@@ -7,7 +7,7 @@ async function main() {
 
   if (currentEntries.length === 0) {
     console.error(
-      "Scrape returned zero entries - the page's selectors probably need adjusting (see README). Aborting without touching state.",
+      "Trackr API returned zero programmes - something's likely wrong upstream or the query params need adjusting. Aborting without touching state.",
     );
     process.exitCode = 1;
     return;
@@ -22,7 +22,7 @@ async function main() {
     return;
   }
 
-  const newEntries = currentEntries.filter((entry) => !previousEntries.has(entry));
+  const newEntries = currentEntries.filter((entry) => !previousEntries.has(entry.id));
 
   if (newEntries.length === 0) {
     console.log(`No new entries (${currentEntries.length} total, unchanged).`);
@@ -30,9 +30,9 @@ async function main() {
   }
 
   console.log(`Found ${newEntries.length} new entr${newEntries.length === 1 ? "y" : "ies"}:`);
-  for (const entry of newEntries) console.log(`  - ${entry}`);
+  for (const entry of newEntries) console.log(`  - ${entry.label}`);
 
-  await notifyNewEntries(newEntries);
+  await notifyNewEntries(newEntries.map((e) => e.label));
   await saveEntries(currentEntries);
   console.log("Notification email sent and state updated.");
 }

@@ -21,11 +21,17 @@ export async function notifyNewEntries(newEntries) {
     );
   }
 
+  const proxy = process.env.HTTPS_PROXY || process.env.https_proxy;
+
   const transporter = nodemailer.createTransport({
     host: SMTP_HOST,
     port: Number(SMTP_PORT),
     secure: Number(SMTP_PORT) === 465,
     auth: { user: SMTP_USER, pass: SMTP_PASS },
+    // This sandbox's outbound network only goes through a local proxy
+    // (see /root/.ccr/README.md); nodemailer tunnels SMTP through an
+    // http(s):// proxy via CONNECT when this is set.
+    ...(proxy ? { proxy } : {}),
   });
 
   const listHtml = newEntries.map((entry) => `<li>${escapeHtml(entry)}</li>`).join("\n");
