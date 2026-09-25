@@ -1,0 +1,14 @@
+{
+  "name": "spring-week-watcher",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Watches The Trackr's UK Finance Spring Weeks page and emails when new entries appear.",
+  "type": "module",
+  "scripts": {
+    "check": "node src/index.js"
+  },
+  "dependencies": {
+    "nodemailer": "^10.0.10",
+    "playwright": "^1.47.0"
+  }
+}
