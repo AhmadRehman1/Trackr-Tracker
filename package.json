@@ -9,6 +9,6 @@
   },
   "dependencies": {
     "nodemailer": "^10.0.10",
-    "playwright": "^1.47.0"
+    "undici": "^8.11.2"
   }
 }
