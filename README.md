@@ -1,7 +1,3 @@
-# mobile-sandbox-1
-
-Scratch repo for Claude Code mobile cloud sessions.
-
 ## Spring Week watcher
 
 Watches [The Trackr's UK Finance Spring Weeks page](https://app.the-trackr.com/uk-finance/spring-weeks)
