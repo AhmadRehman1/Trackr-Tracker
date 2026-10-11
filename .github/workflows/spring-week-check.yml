@@ -1,4 +1,4 @@
-name: Spring Week watcher
+name: First-year opportunity watcher
 
 on:
   workflow_dispatch: {}
@@ -12,13 +12,15 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
 
       - run: npm install
+
+      - run: npm test
 
       - name: Run watcher
         env:
@@ -27,16 +29,22 @@ jobs:
           SMTP_USER: ${{ secrets.SMTP_USER }}
           SMTP_PASS: ${{ secrets.SMTP_PASS }}
           NOTIFY_EMAIL_TO: ${{ secrets.NOTIFY_EMAIL_TO }}
+          NOTIFY_EMAIL_FROM: ${{ secrets.NOTIFY_EMAIL_FROM }}
         run: npm run check
 
+      # Also runs when the watcher exits non-zero because one source failed:
+      # it still saved the other sources' results, which need committing so
+      # they aren't re-emailed tomorrow. (If the email itself fails, nothing
+      # is saved, so there's nothing to commit and tomorrow's run retries.)
       - name: Commit updated state if changed
+        if: ${{ !cancelled() }}
         run: |
-          if ! git diff --quiet -- data/state.json; then
+          git add data/
+          if ! git diff --cached --quiet; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add data/state.json
-            git commit -m "Update Spring Week state.json ($(date -u +%Y-%m-%dT%H:%M:%SZ))"
+            git commit -m "Update watcher state ($(date -u +%Y-%m-%dT%H:%M:%SZ))"
             git push origin HEAD:${{ github.ref_name }}
           else
-            echo "No changes to data/state.json"
+            echo "No changes in data/"
           fi
