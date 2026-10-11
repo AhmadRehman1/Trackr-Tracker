@@ -9,11 +9,16 @@ import nodemailer from "nodemailer";
  *   NOTIFY_EMAIL_TO                               - recipient address
  */
 export async function notifyNewEntries(newEntries) {
-  const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, NOTIFY_EMAIL_TO } =
-    process.env;
+  const [SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, NOTIFY_EMAIL_TO] = [
+    "SMTP_HOST",
+    "SMTP_PORT",
+    "SMTP_USER",
+    "SMTP_PASS",
+    "NOTIFY_EMAIL_TO",
+  ].map(env);
 
   const missing = ["SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASS", "NOTIFY_EMAIL_TO"].filter(
-    (key) => !process.env[key],
+    (key) => !env(key),
   );
   if (missing.length > 0) {
     throw new Error(
@@ -38,12 +43,18 @@ export async function notifyNewEntries(newEntries) {
   const listText = newEntries.map((entry) => `- ${entry}`).join("\n");
 
   await transporter.sendMail({
-    from: process.env.NOTIFY_EMAIL_FROM || SMTP_USER,
+    from: env("NOTIFY_EMAIL_FROM") || SMTP_USER,
     to: NOTIFY_EMAIL_TO,
     subject: `${newEntries.length} new UK Finance Spring Week listing${newEntries.length === 1 ? "" : "s"}`,
     text: `New Spring Week entries found on The Trackr:\n\n${listText}\n\nhttps://app.the-trackr.com/uk-finance/spring-weeks`,
     html: `<p>New Spring Week entries found on <a href="https://app.the-trackr.com/uk-finance/spring-weeks">The Trackr</a>:</p><ul>${listHtml}</ul>`,
   });
+}
+
+// Secrets pasted into GitHub with a trailing newline (as SMTP_HOST was) made
+// every scheduled run fail with "getaddrinfo ENOTFOUND <host>\n".
+function env(key) {
+  return process.env[key]?.trim() || undefined;
 }
 
 function escapeHtml(str) {
