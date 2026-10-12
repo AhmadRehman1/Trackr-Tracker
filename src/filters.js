@@ -73,6 +73,27 @@ export function eligibilityExcludesFirstYears(eligibility, now = new Date()) {
   return years.every((y) => y < firstYearGraduation);
 }
 
+// Women-only programmes and events, which aren't relevant to this watcher's
+// user. Mixed diversity eligibility ("Black/Women", "BAME/LGBT/Women") is open
+// to more than just women, so it's kept.
+const WOMEN_ONLY_TITLE = /\bwom[ae]ns?\b|\bfemales?\b|\bgirls?\b/i;
+const WOMEN_ONLY_ELIGIBILITY = /^\s*(wom[ae]n|females?)\s*$/i;
+
+export function isWomenOnly(title, eligibility = null) {
+  return WOMEN_ONLY_TITLE.test(title) || WOMEN_ONLY_ELIGIBILITY.test(eligibility ?? "");
+}
+
+/** Short type label for the email, from the title when a site has no type field. */
+export function kindFromTitle(title, fallback = "Programme") {
+  if (/work\s*experience/i.test(title)) return "Work experience";
+  // Before "event": "Spring Insight Event" is a multi-day programme.
+  if (/spring/i.test(title)) return "Spring week";
+  if (/\bevent|evening|webinar|networking|showcase|masterclass|master class/i.test(title)) return "Event";
+  if (/insight\s*days?\b|open\s*days?|discovery\s*days?/i.test(title)) return "Insight day";
+  if (/insight|discover/i.test(title)) return "Insight programme";
+  return fallback;
+}
+
 // UK (or pan-European/remote) locations; empty counts as unknown and is kept.
 const UK_LOCATION =
   /united kingdom|\bu\.?k\.?\b|great britain|england|scotland|wales|northern ireland|london|edinburgh|glasgow|manchester|birmingham|leeds|bristol|belfast|cambridge|oxford|newcastle|cardiff|nottingham|reading|sheffield|liverpool|emea|europe|remote/i;

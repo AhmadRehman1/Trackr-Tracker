@@ -1,5 +1,7 @@
 import { fetchJson } from "../http.js";
 import { isUnwantedTitle } from "../filters.js";
+import { today, toIsoDate } from "../dates.js";
+import { fromText } from "../application.js";
 
 // TargetJobs' own search service, as called by its frontend. It returns empty
 // results unless the request carries the same Origin and x-host headers.
@@ -47,7 +49,17 @@ export default {
         anyOf("opportunity_type", ["Insight programme", "Work experience"]),
         { conjunction: "OR", conditions: [{ name: "application_deadline_date", value: ["0", "NOW"], operator: "NOT BETWEEN" }] },
       ],
-      ["nid", "title", "url", "location", "application_deadline_date", "source_organisation_name", "parent_organisation_title"],
+      [
+        "nid",
+        "title",
+        "url",
+        "location",
+        "opportunity_type",
+        "application_deadline_date",
+        "body",
+        "source_organisation_name",
+        "parent_organisation_title",
+      ],
     );
     for (const doc of opportunities) {
       if (isUnwantedTitle(doc.title)) continue;
@@ -56,30 +68,32 @@ export default {
         company: companyOf(doc),
         title: doc.title.trim(),
         url: SITE + doc.path,
-        details: [doc.location, doc.applicationDeadline && `Deadline ${formatUnix(doc.applicationDeadline)}`]
-          .filter(Boolean)
-          .join(" · "),
+        kind: doc.opportunityType?.[0] ?? "Insight programme",
+        application: fromText(doc.body),
+        deadline: toIsoDate(doc.applicationDeadline),
+        details: doc.location ?? "",
       });
     }
 
     // Employer events (insight evenings, webinars, networking) that haven't happened yet.
     const events = await search(
       [anyOf("type", ["event"]), anyOf("exclude_from_search", ["0"])],
-      ["nid", "title", "url", "location", "event_start_date", "parent_organisation_title", "source_organisation_name"],
+      ["nid", "title", "url", "location", "event_start_date", "parent_organisation_title", "source_organisation_name", "body"],
     );
-    const today = new Date().toISOString().slice(0, 10);
     for (const doc of events) {
       if (isUnwantedTitle(doc.title)) continue;
-      if (doc.startDate && doc.startDate.slice(0, 10) < today) continue;
+      const eventDate = toIsoDate(doc.startDate);
+      if (eventDate && eventDate < today()) continue;
       entries.push({
         id: `event-${doc.nid}`,
         company: companyOf(doc),
         title: doc.title.trim(),
         url: SITE + doc.path,
+        kind: "Event",
+        eventDate,
+        application: fromText(doc.body),
         // Event locations are full postal addresses; the first part is the venue.
-        details: ["Event", doc.startDate && formatIso(doc.startDate), doc.location?.split(",")[0]]
-          .filter(Boolean)
-          .join(" · "),
+        details: doc.location?.split(",")[0] ?? "",
       });
     }
 
@@ -119,12 +133,4 @@ async function search(groups, fields) {
 
 function companyOf(doc) {
   return (doc.organisation?.title || doc.sourceOrganisationName || "Unknown company").trim();
-}
-
-function formatUnix(seconds) {
-  return formatIso(new Date(seconds * 1000).toISOString());
-}
-
-function formatIso(iso) {
-  return new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 }
