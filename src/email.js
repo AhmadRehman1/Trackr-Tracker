@@ -17,27 +17,41 @@ const KIND_COLOURS = {
 const DEFAULT_KIND_COLOURS = ["#f3f4f6", "#374151"];
 
 /**
- * `sections` is [{ name, firstScan, entries }], each entry
- * { company, title, url, kind, deadline, eventDate, details, notOnTrackr }.
+ * `sections` is [{ name, firstScan, entries }] of new listings, each entry
+ * { company, title, url, kind, deadline, eventDate, details, notOnTrackr,
+ * application }. `outstanding` is earlier listings that are still open and
+ * not ticked off in the tracker issue (`trackerUrl`).
  * Returns { subject, text, html }.
  */
-export function renderEmail({ sections, warnings = [], reportUrl = null, now = new Date() }) {
+export function renderEmail({
+  sections,
+  outstanding = [],
+  trackerUrl = null,
+  warnings = [],
+  reportUrl = null,
+  now = new Date(),
+}) {
   const groups = groupEntries(sections);
-  const all = groups.flatMap((g) => g.entries);
-  const total = all.length;
-  const flagged = all.filter((e) => e.notOnTrackr).length;
-  const soon = all.filter((e) => isClosingSoon(e, now)).length;
+  const fresh = groups.flatMap((g) => g.entries);
+  const todo = [...outstanding].sort(byDate);
+  const flagged = fresh.filter((e) => e.notOnTrackr).length;
+  const soon = [...fresh, ...todo].filter((e) => isClosingSoon(e, now)).length;
 
+  const headline =
+    fresh.length > 0
+      ? `${fresh.length} new first-year opportunit${fresh.length === 1 ? "y" : "ies"}`
+      : `${todo.length} opportunit${todo.length === 1 ? "y" : "ies"} still to do`;
   const highlights = [
+    fresh.length > 0 && todo.length > 0 && `${todo.length} still to do`,
     flagged > 0 && `${flagged} not on The Trackr`,
     soon > 0 && `${soon} closing within ${SOON_DAYS} days`,
   ].filter(Boolean);
-  const headline = `${total} new first-year opportunit${total === 1 ? "y" : "ies"}`;
 
+  const view = { groups, todo, trackerUrl, headline, highlights, warnings, reportUrl, now };
   return {
     subject: [headline, ...highlights].join(" · "),
-    text: renderText({ groups, headline, highlights, warnings, reportUrl, now }),
-    html: renderHtml({ groups, headline, highlights, warnings, reportUrl, now }),
+    text: renderText(view),
+    html: renderHtml(view),
   };
 }
 
@@ -110,7 +124,7 @@ function metaParts(entry) {
 
 const NOT_LISTED = "Requirements not listed, so check the listing";
 
-function renderText({ groups, headline, highlights, warnings, reportUrl, now }) {
+function renderText({ groups, todo, trackerUrl, headline, highlights, warnings, reportUrl, now }) {
   const out = [headline];
   if (highlights.length > 0) out.push(highlights.join(" · "));
 
@@ -130,7 +144,23 @@ function renderText({ groups, headline, highlights, warnings, reportUrl, now }) 
     }
   }
 
+  if (todo.length > 0) {
+    out.push("", "", `STILL TO DO (${todo.length})`, "Open listings you haven't ticked off yet, soonest deadline first.");
+    if (trackerUrl) out.push(`Tick off what you've done: ${trackerUrl}`);
+    for (const e of todo) {
+      const when = describeWhen(e, now);
+      const applyWith = describeApplication(e.application)?.applyWith;
+      out.push(
+        "",
+        `${e.company} — ${e.title}`,
+        `  ${[e.kind, when?.label, applyWith && `Apply with: ${applyWith}`].filter(Boolean).join(" · ")}`,
+        `  ${e.url}`,
+      );
+    }
+  }
+
   out.push("", "");
+  if (trackerUrl) out.push(`Tick off what you've done: ${trackerUrl}`);
   if (reportUrl) out.push(`Every open opportunity: ${reportUrl}`);
   if (warnings.length > 0) out.push("", "Couldn't check this time:", ...warnings.map((w) => `- ${w}`));
   return out.join("\n") + "\n";
@@ -150,20 +180,26 @@ function applicationLines(app) {
 
 // ---------------------------------------------------------------- html
 
-function renderHtml({ groups, headline, highlights, warnings, reportUrl, now }) {
-  const firms = [...new Set(groups.flatMap((g) => g.entries.map((e) => e.company)))];
+function renderHtml({ groups, todo, trackerUrl, headline, highlights, warnings, reportUrl, now }) {
+  const firms = [...new Set([...groups.flatMap((g) => g.entries), ...todo].map((e) => e.company))];
   const preheader = [...highlights, firms.slice(0, 6).join(", ")].filter(Boolean).join(" · ");
 
   const pills = highlights
     .map((h) => {
-      const [bg, fg] = h.includes("Trackr") ? ["#fef3c7", "#92400e"] : ["#fee2e2", "#991b1b"];
+      const [bg, fg] = h.includes("Trackr")
+        ? ["#fef3c7", "#92400e"]
+        : h.includes("still to do")
+          ? ["#e0e7ff", "#3730a3"]
+          : ["#fee2e2", "#991b1b"];
       return `<span style="display:inline-block;margin:8px 6px 0 0;padding:4px 10px;border-radius:999px;background:${bg};color:${fg};font-size:13px;font-weight:600;">${esc(h)}</span>`;
     })
     .join("");
 
-  const body = groups.map((g) => renderGroup(g, now)).join("");
+  const body = groups.map((g) => renderGroup(g, now)).join("") + renderTodo(todo, trackerUrl, now);
 
   const footer = [
+    trackerUrl &&
+      `<p style="margin:0 0 8px;"><a href="${esc(trackerUrl)}" style="color:#1d4ed8;font-weight:600;text-decoration:none;">Tick off what you've done &rarr;</a></p>`,
     reportUrl &&
       `<p style="margin:0 0 12px;"><a href="${esc(reportUrl)}" style="color:#1d4ed8;font-weight:600;text-decoration:none;">See every open opportunity &rarr;</a></p>`,
     warnings.length > 0 &&
@@ -220,11 +256,6 @@ ${rows}
 function renderEntry(entry, index, now, highlight) {
   const [kindBg, kindFg] = KIND_COLOURS[entry.kind] ?? DEFAULT_KIND_COLOURS;
   const when = describeWhen(entry, now);
-  const whenStyle = when?.urgent
-    ? "background:#fee2e2;color:#991b1b;font-weight:600;"
-    : when?.soon
-      ? "background:#fef3c7;color:#92400e;font-weight:600;"
-      : "color:#4b5563;";
   const meta = metaParts(entry)
     .map((m) => `<span style="color:#6b7280;">${esc(m)}</span>`)
     .join(` <span style="color:#d1d5db;">&middot;</span> `);
@@ -236,12 +267,52 @@ function renderEntry(entry, index, now, highlight) {
 <div style="margin-top:2px;font-size:14px;line-height:1.4;"><a href="${esc(entry.url)}" style="color:#1d4ed8;text-decoration:none;">${esc(entry.title)}</a></div>
 <div style="margin-top:6px;font-size:12px;line-height:1.6;">${entry.kind ? `<span style="display:inline-block;padding:1px 8px;border-radius:999px;background:${kindBg};color:${kindFg};font-weight:600;">${esc(entry.kind)}</span>${meta ? " " : ""}` : ""}${meta}</div>
 </td>
-${when ? `<td valign="top" align="right" style="padding-left:12px;white-space:nowrap;font-family:${FONT};"><span style="display:inline-block;padding:3px 8px;border-radius:6px;font-size:12px;${whenStyle}">${esc(when.label)}</span></td>` : ""}
+${when ? `<td valign="top" align="right" style="padding-left:12px;white-space:nowrap;font-family:${FONT};"><span style="display:inline-block;padding:3px 8px;border-radius:6px;font-size:12px;${whenStyle(when)}">${esc(when.label)}</span></td>` : ""}
 </tr>
 ${renderApplication(entry.application, highlight, when ? 2 : 1)}
 </table>
 </td></tr>
 `;
+}
+
+// "Still to do": compact rows, since these were shown in full when new.
+function renderTodo(todo, trackerUrl, now) {
+  if (todo.length === 0) return "";
+  const rows = todo
+    .map((e, i) => {
+      const when = describeWhen(e, now);
+      const applyWith = describeApplication(e.application)?.applyWith;
+      const meta = [e.kind, applyWith && `Apply with ${applyWith}`].filter(Boolean).join(" · ");
+      return `<tr><td style="padding:10px 16px;${i > 0 ? "border-top:1px solid #f0f1f3;" : ""}">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+<td valign="top" style="font-family:${FONT};font-size:14px;line-height:1.4;">
+<strong style="color:#111827;">${esc(e.company)}</strong> <span style="color:#9ca3af;">&mdash;</span> <a href="${esc(e.url)}" style="color:#1d4ed8;text-decoration:none;">${esc(e.title)}</a>
+${meta ? `<div style="margin-top:2px;font-size:12px;color:#6b7280;">${esc(meta)}</div>` : ""}
+</td>
+${when ? `<td valign="top" align="right" style="padding-left:12px;white-space:nowrap;font-family:${FONT};"><span style="display:inline-block;padding:2px 8px;border-radius:6px;font-size:12px;${whenStyle(when)}">${esc(when.label)}</span></td>` : ""}
+</tr></table>
+</td></tr>`;
+    })
+    .join("\n");
+  const tickLink = trackerUrl
+    ? ` <a href="${esc(trackerUrl)}" style="color:#1d4ed8;font-weight:600;text-decoration:none;">Tick off what you've done &rarr;</a>`
+    : "";
+  return `<tr><td style="padding:24px 4px 8px;">
+<div style="font-size:16px;font-weight:700;color:#111827;">Still to do <span style="font-weight:400;color:#6b7280;">&middot; ${todo.length}</span></div>
+<div style="margin-top:2px;font-size:13px;line-height:1.5;color:#6b7280;">Open listings you haven't ticked off yet, soonest deadline first.${tickLink}</div>
+</td></tr>
+<tr><td>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#ffffff;border:1px solid #e5e7eb;border-radius:12px;border-collapse:separate;">
+${rows}
+</table>
+</td></tr>
+`;
+}
+
+function whenStyle(when) {
+  if (when.urgent) return "background:#fee2e2;color:#991b1b;font-weight:600;";
+  if (when.soon) return "background:#fef3c7;color:#92400e;font-weight:600;";
+  return "color:#4b5563;";
 }
 
 // "How to apply" panel: what to submit, the stages after, and flags such as

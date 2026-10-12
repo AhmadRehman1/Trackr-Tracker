@@ -60,7 +60,8 @@ function fetchRaw(url, method, headers, body) {
       ...headers,
     },
     body: body === undefined ? undefined : JSON.stringify(body),
-    dispatcher,
+    // The proxy can't reach local servers (used by the tests).
+    dispatcher: /^http:\/\/(localhost|127\.0\.0\.1)[:/]/.test(url) ? undefined : dispatcher,
     signal: AbortSignal.timeout(30_000),
   });
 }

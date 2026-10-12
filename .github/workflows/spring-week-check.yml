@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       test_email:
-        description: "Send a test email listing everything currently open (doesn't change saved state)"
+        description: "Send a test email now (new listings plus everything still to do; doesn't change saved state)"
         type: boolean
         default: false
   schedule:
@@ -12,6 +12,7 @@ on:
 
 permissions:
   contents: write
+  issues: write # the tracker issue (the checklist of listings to tick off)
 
 jobs:
   check:
@@ -35,6 +36,7 @@ jobs:
           SMTP_PASS: ${{ secrets.SMTP_PASS }}
           NOTIFY_EMAIL_TO: ${{ secrets.NOTIFY_EMAIL_TO }}
           NOTIFY_EMAIL_FROM: ${{ secrets.NOTIFY_EMAIL_FROM }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: npm run check -- ${{ inputs.test_email && '--test-email' || '' }}
 
       # Also runs when the watcher exits non-zero because one source failed:

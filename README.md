@@ -29,8 +29,13 @@ source in the order above.
 
 ### Output
 
-- **Email** (`src/email.js`): one digest per run with only the new listings. It's built with tables and inline styles so it renders properly in iCloud Mail, Gmail and phone apps.
-  - The subject and header show the number of new listings, how many are at firms not on The Trackr, and how many close within 7 days.
+- **Tracker issue** (`src/tracker.js`): a GitHub issue titled "First-year opportunities: tick what you've done", which the watcher creates and keeps up to date.
+  - It's a checklist of every open listing, soonest deadline first, rebuilt each run: new listings are added, closed ones removed, and your ticks kept.
+  - Tick anything you've applied to or aren't interested in, from the GitHub app or website (issue checklists are clickable there).
+  - Ticks are also saved in `data/state.json`, so they survive the issue being closed; a new one is then created.
+- **Email** (`src/email.js`): sent when there's something new, or when something you haven't ticked closes within 3 days. It's built with tables and inline styles so it renders properly in iCloud Mail, Gmail and phone apps.
+  - New listings come first, in full. After them comes **Still to do**: every earlier listing that's still open and not ticked off, as a compact list, soonest deadline first, with a "Tick off what you've done" link to the tracker issue.
+  - The subject and header show the number of new listings, how many are still to do, how many are at firms not on The Trackr, and how many close within 7 days.
   - Firms not on The Trackr come first, in their own highlighted group. The rest are grouped by source.
   - Within each group, listings are sorted by closing date (or event date), soonest first. A red badge marks deadlines within 7 days and an amber badge marks events within 7 days.
   - Each listing shows a type tag (Spring week, Insight day, Insight programme, Work experience, Event) and details such as eligibility or location.
@@ -43,7 +48,7 @@ source in the order above.
   - The first time a source is checked, its section lists everything it currently has ("first check").
   - A plain-text version is included for clients that don't show HTML.
 - **`data/opportunities.md`**: the full current list from every source, regenerated each run. Browse it on GitHub.
-- **`data/state.json`**: ids of everything seen so far, keyed `<source>:<id>`, used for the diff. Entries from before the multi-source change were bare Trackr ids and are migrated automatically.
+- **`data/state.json`**: ids of everything seen so far, keyed `<source>:<id>`, used for the diff, plus the ids you've ticked off and the tracker issue's number. Entries from before the multi-source change were bare Trackr ids and are migrated automatically.
 
 If one source fails (for example a site changes its API), the others still run
 and are saved. The failed source's previous state is kept, so nothing gets
@@ -86,7 +91,11 @@ override it, set `TRACKR_SEASON`.
 (and on demand from the Actions tab). It commits `data/` back to the repo
 whenever anything changed.
 
-To see what the email looks like, run the workflow from the Actions tab with
-**"Send a test email"** ticked. It emails everything currently open, with
-"[Test]" in the subject, and doesn't change the saved state, so the next
-daily email still only has new listings. (Locally: `npm run check -- --test-email`.)
+To see the email now, run the workflow from the Actions tab with **"Send a
+test email"** ticked. It sends what a run would send (new listings plus
+everything still to do), even if a normal run wouldn't email today, with
+"[Test]" in the subject, and doesn't change the saved state. (Locally:
+`npm run check -- --test-email`.)
+
+The workflow needs `issues: write` permission for the tracker issue. It has
+that through its built-in `GITHUB_TOKEN`, so there's nothing to set up.

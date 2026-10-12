@@ -5,7 +5,9 @@ import targetjobs from "./sources/targetjobs.js";
 import efinancialcareers from "./sources/efinancialcareers.js";
 import { companyKey, isKnownCompany, isSameProgramme, isWomenOnly } from "./filters.js";
 import { writeFile } from "node:fs/promises";
-import { loadPreviousEntries, saveEntries } from "./state.js";
+import { loadState, saveState } from "./state.js";
+import { daysUntil } from "./dates.js";
+import { findTrackerIssue, parseTicks, renderTrackerBody, trackerConfig, writeTrackerIssue } from "./tracker.js";
 import { renderEmail } from "./email.js";
 import { sendEmail } from "./notify.js";
 import { writeReport } from "./report.js";
@@ -18,15 +20,21 @@ const SOURCES = [trackr, firmBoards, higherin, targetjobs, efinancialcareers];
 // email-preview.html, without emailing or touching data/.
 // --fresh (with --dry-run): ignore saved state, so everything currently
 // listed counts as new - for previewing the full email.
-// --test-email: email everything currently listed (as if nothing had been
-// seen before), with "[Test]" in the subject, without touching data/.
+// --test-email: send the email a run would send now (new listings plus
+// everything still to do), even if it otherwise wouldn't, with "[Test]" in
+// the subject, without touching data/.
 const DRY_RUN = process.argv.includes("--dry-run");
 const TEST_EMAIL = process.argv.includes("--test-email");
-const FRESH = TEST_EMAIL || (DRY_RUN && process.argv.includes("--fresh"));
+const FRESH = DRY_RUN && process.argv.includes("--fresh");
 const PREVIEW_PATH = new URL("../email-preview.html", import.meta.url).pathname;
 
+// A run emails when something is new, or when something not ticked off yet
+// closes within this many days.
+const REMIND_DAYS = 3;
+
 async function main() {
-  const previous = FRESH ? null : await loadPreviousEntries();
+  const state = await loadState();
+  const previous = FRESH ? null : state.entries;
   const results = await Promise.all(SOURCES.map(runSource));
 
   const failed = results.filter((r) => r.error);
@@ -62,7 +70,34 @@ async function main() {
   ];
   for (const w of warnings) console.warn(`Warning: ${w}`);
 
-  const email = sections.length > 0 ? renderEmail({ sections, warnings, reportUrl: reportUrl() }) : null;
+  // Everything currently listed (once each), and what's still to do: open,
+  // not new this run, and not ticked off in the tracker issue.
+  const current = results.flatMap((r) => (r.error ? [] : r.entries.filter((e) => !e.duplicate)));
+  const freshKeys = new Set(sections.flatMap((s) => s.entries.map((e) => e.key)));
+  const tracker = await readTracker(state, warnings);
+  const done = new Set(state.done);
+  for (const [key, ticked] of parseTicks(tracker.issue?.body)) {
+    if (ticked) done.add(key);
+    else done.delete(key);
+  }
+  const outstanding = current.filter((e) => !freshKeys.has(e.key) && !done.has(e.key));
+  console.log(`Still to do: ${outstanding.length} (${done.size} ticked off)`);
+
+  // Rebuild the checklist before emailing, so the email can link to it.
+  if (tracker.cfg && !DRY_RUN) {
+    try {
+      tracker.issue = await writeTrackerIssue(tracker.cfg, tracker.issue, renderTrackerBody(current, done));
+    } catch (err) {
+      warnings.push(`Tracker issue: ${err.message}`);
+      console.warn(`Warning: couldn't update the tracker issue: ${err.message}`);
+    }
+  }
+
+  const closingSoon = outstanding.filter((e) => e.deadline && daysUntil(e.deadline) <= REMIND_DAYS);
+  const shouldEmail = (sections.length > 0 || closingSoon.length > 0 || TEST_EMAIL) && current.length > 0;
+  const email = shouldEmail
+    ? renderEmail({ sections, outstanding, trackerUrl: tracker.issue?.html_url, warnings, reportUrl: reportUrl() })
+    : null;
 
   if (DRY_RUN) {
     if (!email) {
@@ -84,10 +119,31 @@ async function main() {
   }
   if (TEST_EMAIL) return; // leave saved state alone, so real runs are unaffected
 
-  await saveEntries(nextState(results, previous));
+  const entries = nextState(results, previous);
+  const listed = new Set(entries.map((e) => e.id));
+  await saveState({
+    entries,
+    // Ticks for listings that have closed no longer matter.
+    done: [...done].filter((key) => listed.has(key)),
+    trackerIssue: tracker.issue?.number ?? state.trackerIssue,
+  });
   await writeReport(
     results.map((r) => ({ ...r, entries: (r.entries ?? []).filter((e) => !e.duplicate) })),
   );
+}
+
+/** The tracker issue, when running with a GitHub token; failures only warn. */
+async function readTracker(state, warnings) {
+  const cfg = trackerConfig();
+  if (!cfg) return { cfg: null, issue: null };
+  try {
+    return { cfg, issue: await findTrackerIssue(cfg, state.trackerIssue) };
+  } catch (err) {
+    warnings.push(`Tracker issue: ${err.message}`);
+    console.warn(`Warning: couldn't read the tracker issue: ${err.message}`);
+    // Without the issue's current ticks, don't overwrite it.
+    return { cfg: null, issue: null };
+  }
 }
 
 async function runSource(source) {

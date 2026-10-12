@@ -98,3 +98,32 @@ test("renderEmail escapes content and keeps style attributes intact", () => {
   assert.doesNotMatch(html, /style="[^"]*"[A-Za-z]/);
   assert.ok(html.includes("Closes in 4 days"));
 });
+
+const OUTSTANDING = [
+  { company: "Rede Partners", title: "Spring into Rede", url: "https://x.test/r", kind: "Spring week", application: { basis: "trackr", materials: [{ name: "CV", optional: false }], stages: [], noProcess: false, rolling: null, conversion: null, acceptance: null, note: null } },
+  { company: "Macquarie", title: "2027 Spring Insight Programme", url: "https://x.test/m", kind: "Spring week", deadline: "2026-10-14" },
+];
+
+test("renderEmail adds a 'Still to do' list after the new listings", () => {
+  const { subject, text, html } = renderEmail({
+    sections: SECTIONS,
+    outstanding: OUTSTANDING,
+    trackerUrl: "https://github.test/issues/7",
+    now: NOW,
+  });
+  assert.equal(subject, "3 new first-year opportunities · 2 still to do · 1 not on The Trackr · 2 closing within 7 days");
+  const todoAt = text.indexOf("STILL TO DO (2)");
+  assert.ok(todoAt > text.indexOf("THE TRACKR (2)"), "after the new listings");
+  // Soonest deadline first, with the short "apply with" summary.
+  assert.ok(text.indexOf("Macquarie") < text.indexOf("Rede Partners"));
+  assert.ok(text.includes("Spring week · Apply with: CV"));
+  assert.ok(text.includes("Tick off what you've done: https://github.test/issues/7"));
+  assert.ok(html.includes('href="https://github.test/issues/7"'));
+  assert.doesNotMatch(html, /style="[^"]*"[A-Za-z]/);
+});
+
+test("renderEmail with nothing new leads with what's still to do", () => {
+  const { subject, text } = renderEmail({ sections: [], outstanding: OUTSTANDING, now: NOW });
+  assert.equal(subject, "2 opportunities still to do · 1 closing within 7 days");
+  assert.ok(text.startsWith("2 opportunities still to do\n"));
+});
