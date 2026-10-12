@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-10-12T08:46:43.669Z",
+  "updatedAt": "2026-10-12T14:25:43.414Z",
   "entries": [
     {
       "id": "efinancialcareers:0O7CzZjchN7RdXue",
@@ -10,16 +10,8 @@
       "label": "Evercore — Spring Insight (2027) (via Wiser)"
     },
     {
-      "id": "efinancialcareers:e0F7klOOm7dkXSf5",
-      "label": "Acturis — Women in STEM Insight Day, London, November 2026"
-    },
-    {
       "id": "efinancialcareers:Fc33SpRcDefY3iRR",
       "label": "Rothschild & Co — 2027 UK Global Advisory Spring Insight Programme"
-    },
-    {
-      "id": "efinancialcareers:FhOeMLTuRFkob6xS",
-      "label": "Acturis — Women in STEM Insight Day, Birmingham, November 2026"
     },
     {
       "id": "efinancialcareers:gDciIPygJcLE4yjv",
@@ -34,12 +26,8 @@
       "label": "Point72 — 2027 Point72 Academy Spring Insight Programme - UK"
     },
     {
-      "id": "efinancialcareers:WdXwkOxIfkXW9ZZN",
-      "label": "Rothschild & Co — 2027 UK Global Advisory Women's Horizon Insight Programme - London"
-    },
-    {
-      "id": "firm-boards:greenhouse-gsacapital-8518528002",
-      "label": "GSA Capital — Women in Trading & Technology Insight Programme - 2027"
+      "id": "efinancialcareers:UYJuoAnLrmPA1KpJ",
+      "label": "Macquarie Group — 2027 Spring Insight Programme"
     },
     {
       "id": "firm-boards:greenhouse-gsacapital-8870173002",
@@ -66,10 +54,6 @@
       "label": "British Airways — Register Your Interest - Discover BA Programme 2027"
     },
     {
-      "id": "higherin:43733",
-      "label": "Deloitte — Register Your Interest - Inspiring Women - Spring into Deloitte: Audit & Tax Insight 2027"
-    },
-    {
       "id": "higherin:43734",
       "label": "Deloitte — Register Your Interest - Inspiring Black Talent - Spring into Deloitte: Advisory Insight 2027"
     },
@@ -92,10 +76,6 @@
     {
       "id": "higherin:44104",
       "label": "Nomura — Discover Nomura Programme - Insight Programme 2027"
-    },
-    {
-      "id": "higherin:45139",
-      "label": "Rothschild & Co — Global Advisory Women’s Horizon Insight Programme - London"
     },
     {
       "id": "higherin:45140",
@@ -174,10 +154,6 @@
       "label": "J.P. Morgan — Aspiring Professionals Work Experience Program"
     },
     {
-      "id": "targetjobs:job-247833",
-      "label": "Rothschild & Co — UK Horizon Women's Work Experience Programme - Summer 2027"
-    },
-    {
       "id": "targetjobs:job-248015",
       "label": "G-Research — Spring into Quant Finance 2027"
     },
@@ -190,20 +166,8 @@
       "label": "PwC — Black Talent in Business Programme 2027"
     },
     {
-      "id": "targetjobs:job-248573",
-      "label": "PwC — Women in Business Programme 2027"
-    },
-    {
-      "id": "targetjobs:job-249753",
-      "label": "Acturis — Women in STEM Insight Day, London, November 2026"
-    },
-    {
       "id": "trackr:05wiet4wck",
       "label": "Optiver — Discover tech-driven trading"
-    },
-    {
-      "id": "trackr:43q4iqsaw4",
-      "label": "Nomura — 2027 - Women’s Immersion Programme - Global Markets & Investment Banking"
     },
     {
       "id": "trackr:4epxbmm2el",
@@ -270,10 +234,6 @@
       "label": "McKinsey & Company — Meet McKinsey Series"
     },
     {
-      "id": "trackr:bnzr0u08my",
-      "label": "Liberty Global — Women in Finance Insight Week"
-    },
-    {
       "id": "trackr:bs46tqc01y",
       "label": "D.E. Shaw — London Insight Programme 2027"
     },
@@ -326,16 +286,8 @@
       "label": "Hudson River Trading — Explore HRT"
     },
     {
-      "id": "trackr:e32piimi19",
-      "label": "Fidelity International — 2027 Women in Investment Management Spring Insight Programme"
-    },
-    {
       "id": "trackr:eoyijydkp9",
       "label": "BDO Global — Black Heritage Insight Programme"
-    },
-    {
-      "id": "trackr:evxovycg6h",
-      "label": "Ardea Partners — Women's Insight Day 2027"
     },
     {
       "id": "trackr:eyw46cup4h",
@@ -344,10 +296,6 @@
     {
       "id": "trackr:fkzf25st95",
       "label": "DRW — Discover DRW"
-    },
-    {
-      "id": "trackr:fmzz6gktpw",
-      "label": "Marshall Wace — Women in Quant Investing - Spring Insights Day 2027"
     },
     {
       "id": "trackr:ft8e2j9o7q",
@@ -390,10 +338,6 @@
       "label": "BMO Capital Markets — 2027 Investment Banking Summer Intern"
     },
     {
-      "id": "trackr:hkmxv6n33r",
-      "label": "PA Consulting — 2027 PA Futures - Women in Consulting"
-    },
-    {
       "id": "trackr:htqm2hw3ug",
       "label": "GSA Capital — General Trading & Technology Insight Programme - 2027"
     },
@@ -420,10 +364,6 @@
     {
       "id": "trackr:jo4ayb4gi7",
       "label": "Rothschild & Co. — 2027 Spring Insight Programme"
-    },
-    {
-      "id": "trackr:ju0bhnmo75",
-      "label": "Howden — Adventure: Exploring Reinsurance"
     },
     {
       "id": "trackr:jxwyoygygp",
@@ -458,12 +398,8 @@
       "label": "Point72 — 2028 Academy Investment Summer Internship"
     },
     {
-      "id": "trackr:lurhz8hp3k",
-      "label": "Maven Securities — Women in Trading Spring Week 2027"
-    },
-    {
       "id": "trackr:m0qpd2c88t",
-      "label": "AmplifyME — Investing Simulator Challenge 2026"
+      "label": "AmplifyME — Market & Banking Finance Accelerator"
     },
     {
       "id": "trackr:m46ts36ilu",
@@ -492,14 +428,6 @@
     {
       "id": "trackr:mpxqrjyhrp",
       "label": "Susquehanna International Group — Discovery Programme: Quantitative Trading"
-    },
-    {
-      "id": "trackr:mrnzfa2ghs",
-      "label": "GIC — GIC INSPIRES – Women Mentorship Programme"
-    },
-    {
-      "id": "trackr:nl33zq6y9r",
-      "label": "Standard Chartered — Women in Financial Markets 2026"
     },
     {
       "id": "trackr:nwmh8kq61c",
@@ -574,16 +502,8 @@
       "label": "Optiver — FutureFocus: Quants 2027"
     },
     {
-      "id": "trackr:q9fxk139yo",
-      "label": "Deloitte — Women who Audit: Step into Summer"
-    },
-    {
       "id": "trackr:qhh2ifgjfi",
       "label": "Ares Management — Exploring Ares: Diversity in Alternative Investing"
-    },
-    {
-      "id": "trackr:qmlcaz01ox",
-      "label": "Rothschild & Co. — 2027 Women's Horizon Insight Programme"
     },
     {
       "id": "trackr:qodmk6xrfc",
@@ -606,14 +526,6 @@
       "label": "Frontier Economics — Work Experience Programme 2027"
     },
     {
-      "id": "trackr:rdnqrmhoi3",
-      "label": "Scotiabank — UK Women in Finance Development Programme"
-    },
-    {
-      "id": "trackr:rzqmz1a0ui",
-      "label": "Virtu Financial — Women's Winternship"
-    },
-    {
       "id": "trackr:s07se1yhgq",
       "label": "GP Bullhound — Future Stars - Work Experience & Insight Programme"
     },
@@ -624,10 +536,6 @@
     {
       "id": "trackr:skergypzhk",
       "label": "Jefferies — Discover the role of an Equity Research Associate"
-    },
-    {
-      "id": "trackr:smugjc9mec",
-      "label": "GSA Capital — Women in Trading Insight Programme - 2027"
     },
     {
       "id": "trackr:snpf5u5ao0",
@@ -670,10 +578,6 @@
       "label": "HSBC — 2027 Spring Insight Programme"
     },
     {
-      "id": "trackr:ujjbrogc7q",
-      "label": "Houlihan Lokey — 2027 Women in Banking Insight Day"
-    },
-    {
       "id": "trackr:ujmcyny95w",
       "label": "Future Planet Capital — Venture Capital & Investment Micro-Internship - March 2027"
     },
@@ -690,10 +594,6 @@
       "label": "RBC Capital Markets — 2026 STEM into Spring"
     },
     {
-      "id": "trackr:w9q1exa2zf",
-      "label": "Legal & General — Spring Start 2027"
-    },
-    {
       "id": "trackr:wa26gblfe1",
       "label": "Jane Street — FOCUS / FTTP"
     },
@@ -702,16 +602,8 @@
       "label": "McKinsey & Company — McKinsey Discover"
     },
     {
-      "id": "trackr:werawlun6s",
-      "label": "Sky — Females into Finance 2027"
-    },
-    {
       "id": "trackr:wf9i2elf5e",
       "label": "Citi — Black Heritage Insight Programme 2027"
-    },
-    {
-      "id": "trackr:wm6l0zymsy",
-      "label": "PwC — Women in Business"
     },
     {
       "id": "trackr:wqgjka7t5w",

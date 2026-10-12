@@ -1,201 +1,177 @@
 # First-year opportunities
 
-Everything the watcher currently sees, regenerated on every run (last run: 2026-10-12 08:46 UTC).
+Everything the watcher currently sees, regenerated on every run (last run: 2026-10-12 14:25 UTC).
 ★ = the firm isn't listed anywhere on The Trackr, so it's likely a smaller firm worth a look.
 Listings that appear on more than one site are only shown under the first source.
 
-## The Trackr (141)
+## The Trackr (122)
 
-| | Firm | Opportunity | Details |
-|---|---|---|---|
-|  | 7IM | [Work Experience 2027](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Listed under internships |
-|  | Allstate | [Northern Ireland Insights Programme 2027](<https://app.the-trackr.com/uk-finance/spring-weeks>) |  |
-|  | AlphaSights | [Insight Days, Client Service](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Listed under internships |
-|  | Aluna Partners | [Spring Internship](<https://jobs.recruit.charliehr.com/alunapartners/spring-internship-40dd97e1-ce81-4456-83df-f7b5e6f2a6f3/view-job?utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027&q=desc&isFrame=true>) |  |
-|  | American Express | [Find Your Place - Insight Day](<https://app.the-trackr.com/uk-finance/spring-weeks>) |  |
-|  | AmplifyME | [Investing Simulator Challenge 2026](<https://global.cfainstituteevents.org/event/c1f2c68c-a6ac-40ec-b263-3e792e529dd8/summary?RefId=AmplifyME%20Reg&rt=c-c35ftBF0OzRG1zwrtwAw&utm_content=385180984&utm_medium=social&utm_source=linkedin&hss_channel=lcp-68777274>) |  |
-|  | APR Actuarial Solutions | [APR Actuarial Insight Programme](<https://app.the-trackr.com/uk-finance/spring-weeks>) |  |
-|  | Aquatic Capital Management | [Quantitative Researcher, Intern (Summer 2028)](<https://app.the-trackr.com/uk-finance/spring-weeks>) |  |
-|  | Ardea Partners | [Women's Insight Day 2027](<https://app.the-trackr.com/uk-finance/spring-weeks>) |  |
-|  | Ares Management | [Exploring Ares: Diversity in Alternative Investing](<https://app.the-trackr.com/uk-finance/spring-weeks>) |  |
-|  | Bank of America | [Spring Insight Program 2027](<https://app.the-trackr.com/uk-finance/spring-weeks>) |  |
-|  | Barclays | [Discovery Programme 2027](<https://app.the-trackr.com/uk-finance/spring-weeks>) |  |
-|  | Barings | [2027 See the Possibilities Programme](<https://app.the-trackr.com/uk-finance/spring-weeks>) |  |
-|  | BCG | [London Insight Programe 2027](<https://app.the-trackr.com/uk-finance/spring-weeks>) |  |
-|  | BDO Global | [Black Heritage Insight Programme](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Black Heritage |
-|  | BlackRock | [2027 Spring Insight Event - EMEA](<https://blackrock.tal.net/vx/lang-en-GB/mobile-0/brand-3/user-1735377/xf-bce35dd61046/candidate/so/pm/1/pl/1/opp/12223-2027-Spring-Insight-Event-EMEA/en-GB?utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027>) | Closes 4 Dec 2026 |
-|  | Blackstone | [2027 Future Leaders Program](<https://app.the-trackr.com/uk-finance/spring-weeks>) |  |
-|  | Blackstone | [2027 Spring Insight Programme](<https://blackstone.wd1.myworkdayjobs.com/en-US/Blackstone_Campus_Careers/job/XMLNAME-2027-EMEA-Future-Leaders-Spring-Insight-Programme_45529?utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027&source=Trackr>) | Closes 16 Oct 2026 |
-|  | Bloomberg | [2026 Discover Bloomberg - London](<https://bloomberg.avature.net/events/EventDetail?jobId=20798&utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027&source=Trackr>) | Event: 14 Oct 26 · Closes 13 Oct 2026 |
-|  | BMO Capital Markets | [2027 Investment Banking Summer Intern](<https://www.linkedin.com/jobs/view/4475777705/?utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027>) |  |
-|  | BNP Paribas | [2027 Spring Insight Programme](<https://app.the-trackr.com/uk-finance/spring-weeks>) |  |
-|  | bp | [Discovery Week 2027](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Black/Women/SocMob |
-|  | British Land | [British Land, Insight Programme](<https://app.the-trackr.com/uk-finance/spring-weeks>) |  |
-|  | Caledonia Investments | [2027 Summer Internship](<https://app.the-trackr.com/uk-finance/spring-weeks>) |  |
-|  | Canaccord Genuity | [CG Asset Management: Investment Insight programme](<https://www.linkedin.com/feed/update/urn:li:activity:7499023394089164800/?utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027>) | Event: 2026-27 |
-|  | Canary Wharf Group | [Internship Programme 2027](<https://app.the-trackr.com/uk-finance/spring-weeks>) |  |
-|  | Capula Investment Management | [Discover Capula - Insight Day](<https://app.the-trackr.com/uk-finance/spring-weeks>) |  |
-|  | Capula Investment Management | [2028 Trading & Research Summer Internship](<https://app.the-trackr.com/uk-finance/spring-weeks>) |  |
-|  | CD&R | [Private Equity Spring Insight 2027](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Listed under internships |
-|  | Citadel | [Discover Citadel \| Citadel Securities](<https://www.citadelsecurities.com/careers/programs-and-events/discover-citadel-securities/emea-apply/?utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027>) | Closes 29 Jan 2027 |
-|  | Citadel | [Fixed Income and Macro Central Bank Challenge](<https://app.the-trackr.com/uk-finance/spring-weeks>) |  |
-|  | Citi | [2027, Spring Insight, 1st Year Programme](<https://app.the-trackr.com/uk-finance/spring-weeks>) |  |
-|  | Citi | [2027 Citi Summer Insight Programme](<https://app.the-trackr.com/uk-finance/spring-weeks>) |  |
-|  | Citi | [Black Heritage Insight Programme 2027](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Black Heritage |
-|  | Compass Lexecon | [2027 Spring Insight Day](<https://app.the-trackr.com/uk-finance/spring-weeks>) |  |
-|  | Crédit Agricole | [Summer Internship Programme 2027](<https://app.the-trackr.com/uk-finance/spring-weeks>) |  |
-|  | D.E. Shaw | [London Insight Programme 2027](<https://app.the-trackr.com/uk-finance/spring-weeks>) |  |
-|  | Da Vinci Trading | [Quant Trading Intern (May 2028)](<https://app.the-trackr.com/uk-finance/spring-weeks>) |  |
-|  | Dare | [Spring Insight Week 2027](<https://app.the-trackr.com/uk-finance/spring-weeks>) |  |
-|  | Deloitte | [Women who Audit: Step into Summer](<https://app.the-trackr.com/uk-finance/spring-weeks>) |  |
-|  | Deloitte | [Spring Into Deloitte](<https://app.the-trackr.com/uk-finance/spring-weeks>) |  |
-|  | Deloitte | [A Day with Deloitte: Planning your Future Impact](<https://targetjobs.co.uk/events/day-deloitte-planning-your-future-impact?utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027>) | Event: 2 Nov 26 · Closes 1 Nov 2026 |
-|  | Deutsche Bank | [Spring Into Banking Programme 2027](<https://app.the-trackr.com/uk-finance/spring-weeks>) |  |
-|  | Deutsche Bank | [Deutsche Bank Event Series](<https://careers.db.com/students-graduates/Events/?utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027>) | Event: Sep-Nov |
-|  | DRW | [Discover DRW](<https://app.the-trackr.com/uk-finance/spring-weeks>) |  |
-|  | Enstar Group | [Summer Internship Programme 2027](<https://app.the-trackr.com/uk-finance/spring-weeks>) |  |
-|  | Evercore | [Spring Insight (2027)](<https://jobs.smartrecruiters.com/Wiser/744000153422919-spring-insight-2027-evercore?utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027&trid=Trackr&dcr_ci=Trackr>) |  |
-|  | EY | [Discover EY](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Black/Women |
-|  | Fidelity International | [2027 Women in Investment Management Spring Insight Programme](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Women |
-|  | Fidelity International | [2027 Spring Insight Programme](<https://app.the-trackr.com/uk-finance/spring-weeks>) |  |
-|  | First Wealth | [Summer Internship 2027](<https://app.the-trackr.com/uk-finance/spring-weeks>) |  |
-|  | Forvis Mazars | [Spring Insight Programme](<https://app.the-trackr.com/uk-finance/spring-weeks>) |  |
-|  | Frontier Economics | [Work Experience Programme 2027](<https://app.the-trackr.com/uk-finance/spring-weeks>) |  |
-|  | Future Planet Capital | [Venture Capital Micro-Internship - December 2026](<https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=wVsTnFuMOke0zjQMrZqPi8sxwioP9yNPq8C9XAxuUwtUMDk5QVFUWEdXUkM3QzM0NFJJNVEzS1VCUC4u&utm_source=Trackr&utm_medium=tracker&utm_content=ap_y3q43skhdv&utm_campaign=UK_Finance_2027>) | Closes 2 Nov 2026 |
-|  | Future Planet Capital | [Venture Capital & Investment Micro-Internship - March 2027](<https://app.the-trackr.com/uk-finance/spring-weeks>) |  |
-|  | G-Research | [Spring into Quant Finance 2027](<https://share-eu1.hsforms.com/1zMPdeUlqRmmsRkIiUE4NjA2b8apt?utm_campaign=UK_Finance_2027&utm_medium=tracker&_hsenc=p2ANqtz-8iWEGAPAUjzPg5jVL34pblrdMJ8LFNgLjyRRV4tTDHSvKks4MXvQsE3yiK-R3cS6BRanmEE34oGkCc2EMW_LOxVcV59g&_hsmi=144698052&utm_content=144698052&utm_source=Trackr>) |  |
-|  | GIC | [GIC INSPIRES – Women Mentorship Programme](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Women |
-|  | GIC | [GIC Internship Programme 2027](<https://gic.careers/programmes/gic-internship-programme/?utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027>) |  |
-|  | Glencore | [2027 Commodities Spring Week](<https://app.the-trackr.com/uk-finance/spring-weeks>) |  |
-|  | GP Bullhound | [Future Stars - Work Experience & Insight Programme](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Listed under internships |
-|  | GSA Capital | [General Trading & Technology Insight Programme - 2027](<https://job-boards.greenhouse.io/embed/job_app?for=gsacapital&token=8870173002&utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027&gh_src=Trackr>) |  |
-|  | GSA Capital | [Women in Trading Insight Programme - 2027](<https://job-boards.greenhouse.io/embed/job_app?utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027&gh_src=Trackr&for=gsacapital&token=8518528002>) | Women |
-|  | Houlihan Lokey | [2027 Spring Insight Week - Corporate Finance](<https://app.the-trackr.com/uk-finance/spring-weeks>) |  |
-|  | Houlihan Lokey | [2027 Black Heritage Investment Banking Insight](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Black Heritage |
-|  | Houlihan Lokey | [2027 Women in Banking Insight Day](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Women |
-|  | Howden | [Adventure: Exploring Reinsurance](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Women |
-|  | HSBC | [2027 Spring Insight Programme](<https://app.the-trackr.com/uk-finance/spring-weeks>) |  |
-|  | Hudson River Trading | [Explore HRT](<https://app.the-trackr.com/uk-finance/spring-weeks>) |  |
-|  | IMC Trading | [Launchpad Programme - Trading](<https://app.the-trackr.com/uk-finance/spring-weeks>) |  |
-|  | J.P. Morgan | [2027 Spring Insights: Influence & Execute](<https://jpmc.fa.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/job/210795468/?utm_medium=tracker&utm_source=Trackr&utm_campaign=UK_Finance_2027&iis=Trackr&sType=Trackr>) | Closes 1 Nov 2026 |
-|  | J.P. Morgan | [2027 Spring Insights: Analyse & Trade](<https://jpmc.fa.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/job/210795361/?utm_medium=tracker&utm_source=Trackr&utm_campaign=UK_Finance_2027&iis=Trackr&sType=Trackr>) | Closes 1 Nov 2026 |
-|  | J.P. Morgan | [2027 Spring Insights: Shape & Advance](<https://jpmc.fa.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/job/210795382/?utm_medium=tracker&utm_source=Trackr&utm_campaign=UK_Finance_2027&iis=Trackr&sType=Trackr>) | Closes 1 Nov 2026 |
-|  | J.P. Morgan | [2027 Spring Insights: Advise & Invest](<https://jpmc.fa.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/job/210795419/?utm_medium=tracker&utm_source=Trackr&utm_campaign=UK_Finance_2027&iis=Trackr&sType=Trackr>) | Closes 1 Nov 2026 |
-|  | Jane Street | [FOCUS / FTTP](<https://www.janestreet.com/join-jane-street/programs-and-events/?location=europe&program-type=university&event-type=all-events&show-programs=true&show-events=true&utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027>) | Closes 8 Nov 2026 |
-|  | Jefferies | [2027 Equity Research Spring Week Programme](<https://jefferies.tal.net/vx/lang-en-GB/mobile-0/appcentre-1/brand-4/candidate/so/pm/1/pl/2/opp/1933-2027-Equity-Research-Spring-Week-Programme-London/en-GB?utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027>) | Closes 30 Nov 2026 |
-|  | Jefferies | [2027 Investment Banking Spring Week Programme](<https://jefferies.tal.net/vx/lang-en-GB/mobile-0/appcentre-1/brand-4/candidate/so/pm/1/pl/2/opp/1934-2027-Investment-Banking-Spring-Week-Programme-London/en-GB?utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027>) | Closes 30 Nov 2026 |
-|  | Jefferies | [Discover the role of an Equity Research Associate](<https://jefferies.tal.net/vx/lang-en-GB/mobile-0/appcentre-1/brand-4/user-415213/xf-4b8d73683da4/candidate/so/pm/1/pl/1/opp/1962-Jefferies-Discover-the-role-of-an-Equity-Research-Associate/en-GB?utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027>) | Event: 13 Oct 2026 · 1st Year |
-|  | Kline Hill Partners | [Summer 2027 Intern](<https://klinehill.bamboohr.com/careers/132?utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027&source=Trackr>) |  |
-|  | Lazard | [2027 Spring Insight Programme](<https://app.the-trackr.com/uk-finance/spring-weeks>) |  |
-|  | Legal & General | [Spring Start 2027](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Women |
-|  | Liberty Global | [Women in Finance Insight Week](<https://app.the-trackr.com/uk-finance/spring-weeks>) |  |
-|  | M&G | [Shape Your Future: An Insight Into M&G](<https://apply-events.targetjobs.co.uk/shape-your/84/viewdetails?utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027>) | Event: Oct 26 |
-|  | Macquarie Group | [2027 Spring Insight Programme](<https://recruitment.macquarie.com/en_US/careers/JobDetail?jobId=24250&utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027>) |  |
-|  | Marsh McLennan | [Spring Insight 2027](<https://app.the-trackr.com/uk-finance/spring-weeks>) |  |
-|  | Marshall Wace | [Women in Quant Investing - Spring Insights Day 2027](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Women |
-|  | Maven Securities | [Women in Trading Spring Week 2027](<https://job-boards.greenhouse.io/mavensecuritiesholdingltd/jobs/8229982?utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027&gh_src=Trackr>) | Women |
-|  | Maven Securities | [Trading Spring Week 2027](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Listed under internships |
-|  | McKinsey & Company | [Future Black Leaders](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Black Heritage |
-|  | McKinsey & Company | [Future Talent Programme](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Social Mobility |
-|  | McKinsey & Company | [McKinsey Discover](<https://app.the-trackr.com/uk-finance/spring-weeks>) |  |
-|  | McKinsey & Company | [Meet McKinsey Series](<https://www.mckinsey.com/uk/careers/upcoming-events?utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027>) | Event: Sep - Oct |
-|  | Millennium Management | [Millennium Investment Internship 2028](<https://app.the-trackr.com/uk-finance/spring-weeks>) |  |
-|  | Millennium Management | [Meet Millennium](<https://app.the-trackr.com/uk-finance/spring-weeks>) |  |
-|  | Moelis & Co | [Moelis Virtual Discovery Series](<https://moelis-careers.tal.net/vx/lang-en-GB/mobile-0/appcentre-ext/brand-4/xf-a047cffd28fe/candidate/jobboard/vacancy/1/adv/?utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027>) | Event: Sep - Nov |
-|  | Moody's | [EMEA Spring Insight Programme](<https://app.the-trackr.com/uk-finance/spring-weeks>) |  |
-|  | Morgan Stanley | [2027 Company and ISG Spring Insight Event](<https://app.the-trackr.com/uk-finance/spring-weeks>) |  |
-|  | Nationwide | [2027 Summer Internship](<https://app.the-trackr.com/uk-finance/spring-weeks>) |  |
-|  | NatWest Markets | [Insight Experience](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Black/Women |
-|  | NextWave Consulting | [Financial Markets Intern 2027](<https://app.the-trackr.com/uk-finance/spring-weeks>) |  |
-|  | Nomura | [2027 - Women’s Immersion Programme - Global Markets & Investment Banking](<https://nomuracampus.tal.net/vx/lang-en-GB/mobile-0/appcentre-1/brand-4/user-598163/xf-1181ef381c7b/candidate/so/pm/1/pl/1/opp/1477-2027-Women-s-Immersion-Programme-Global-Markets-Investment-Banking-London/en-GB?utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027>) | Women · Closes 10 Jan 2027 |
-|  | Nomura | [2027 - Discover Nomura Programme - Insight Programme](<https://nomuracampus.tal.net/vx/lang-en-GB/mobile-0/appcentre-1/brand-4/user-598163/xf-1181ef381c7b/candidate/so/pm/1/pl/1/opp/1478-2027-Discover-Nomura-Programme-Insight-Programme/en-GB?utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027>) | Closes 10 Jan 2027 |
-|  | Nomura | [2027 - Explore Nomura - SEO Programme](<https://nomuracampus.tal.net/vx/lang-en-GB/mobile-0/appcentre-1/brand-4/user-598163/xf-1181ef381c7b/candidate/so/pm/1/pl/1/opp/1476-2027-Explore-Nomura-SEO-Programme-London/en-GB?utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027>) | SEO London · Closes 10 Jan 2027 |
-|  | Optiver | [FutureFocus: Quants 2027](<https://grnh.se/z8d26oow2us>) | Closes 6 Dec 2026 |
-|  | Optiver | [Discover tech-driven trading](<https://www.optiver.com/join-us/events/virtual-presentation-discover-tech-driven-trading/?utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027>) | Event: 30 Nov 26 |
-|  | P&G | [P&G Insight Week - North](<https://app.the-trackr.com/uk-finance/spring-weeks>) |  |
-|  | PA Consulting | [2027 PA Futures - Women in Consulting](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Women |
-|  | Perella Weinberg Partners | [2027 Advisory Prep Programme](<https://app.the-trackr.com/uk-finance/spring-weeks>) | BAME/LGBT/Women |
-|  | PIMCO | [PIMCO Prep 2027](<https://app.the-trackr.com/uk-finance/spring-weeks>) |  |
-|  | Piper Sandler | [2027 Spring Week Programme](<https://app.the-trackr.com/uk-finance/spring-weeks>) |  |
-|  | PJT Partners | [2027 Spring Insight Programme](<https://app.the-trackr.com/uk-finance/spring-weeks>) |  |
-|  | PKF Littlejohn | [Summer Work Placement 2027](<https://app.the-trackr.com/uk-finance/spring-weeks>) |  |
-|  | Point72 | [2027 Point72 Academy Spring Insight Programme](<https://job-boards.greenhouse.io/point72/jobs/8845395002?utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027&gh_src=Trackr&gh_jid=8845395002>) | Closes 15 Nov 2026 |
-|  | Point72 | [2028 Academy Investment Summer Internship](<https://app.the-trackr.com/uk-finance/spring-weeks>) |  |
-|  | Principal Asset Management | [Intern](<https://app.the-trackr.com/uk-finance/spring-weeks>) |  |
-|  | Private Equity Insights | [Global Internship Program](<https://app.the-trackr.com/uk-finance/spring-weeks>) |  |
-|  | PwC | [Black Talent in Business](<https://jobs.pwc.co.uk/earlycareers/uk/en/search-results?utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027&keywords=%22black+talent+in+business%22>) | Black Heritage |
-|  | PwC | [Women in Business](<https://jobs.pwc.co.uk/earlycareers/uk/en/search-results?utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027&keywords=%22women+in+business%22>) | Women |
-|  | PwC | [Advancing Social Mobility](<https://jobs.pwc.co.uk/earlycareers/uk/en/search-results?utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027&keywords=%22advancing+social+mobility%22>) | Social Mobility |
-|  | RBC Capital Markets | [2027 Spring Insight Programme](<https://app.the-trackr.com/uk-finance/spring-weeks>) |  |
-|  | RBC Capital Markets | [2026 STEM into Spring](<https://app.the-trackr.com/uk-finance/spring-weeks>) | STEM or Diversity Org. |
-|  | Rede Partners | [Spring into Rede Insight Programme 2027](<https://app.the-trackr.com/uk-finance/spring-weeks>) |  |
-|  | Rothschild & Co. | [2027 Spring Insight Programme](<https://rothschildandco.tal.net/vx/lang-en-GB/mobile-0/appcentre-1/brand-4/user-705386/xf-33ec7b62067b/candidate/so/pm/1/pl/2/opp/994-2027-UK-Global-Advisory-Spring-Insight-Programme/en-GB?utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027>) | Closes 1 Nov 2026 |
-|  | Rothschild & Co. | [2027 Women's Horizon Insight Programme](<https://rothschildandco.tal.net/vx/lang-en-GB/mobile-0/appcentre-1/brand-4/user-705386/xf-33ec7b62067b/candidate/so/pm/1/pl/2/opp/996-2027-UK-Global-Advisory-Women-s-Horizon-Insight-Programme-London/en-GB?utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027>) | Closes 1 Nov 2026 |
-|  | Rothschild & Co. | [2026 London Networking Event](<https://rothschildandco.tal.net/vx/lang-en-GB/mobile-0/appcentre-1/brand-4/candidate/so/pm/1/pl/1/opp/1028-Rothschild-Co-2026-London-Networking-Event/en-GB?utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027>) | Event: 22 Oct 26 · Class of 2029 |
-|  | Santander | [Spring Insight Programme 2027](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Social Mobility |
-|  | Schroders | [2027 Spring Insight Programme](<https://app.the-trackr.com/uk-finance/spring-weeks>) |  |
-|  | Scotiabank | [2027 Summer Internship](<https://app.the-trackr.com/uk-finance/spring-weeks>) |  |
-|  | Scotiabank | [UK Women in Finance Development Programme](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Women |
-|  | Sky | [Black Heritage Insight Week](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Black Heritage |
-|  | Sky | [Females into Finance 2027](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Female |
-|  | Standard Chartered | [Insight Programme 2027](<https://app.the-trackr.com/uk-finance/spring-weeks>) |  |
-|  | Standard Chartered | [Women in Financial Markets 2026](<https://www.brightnetwork.co.uk/graduate-events/standard-chartered-bank/standard-chartered-women-in-financial-markets-2026?utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027>) | Event: 6 Nov 26 · Women · Closes 30 Oct 2026 |
-|  | Susquehanna International Group | [Discovery Programme: Equity Research](<https://careers.sig.com/jobs/11573?lang=en-us&utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027>) |  |
-|  | Susquehanna International Group | [Discovery Programme: Quantitative Trading](<https://careers.sig.com/jobs/11203?utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027>) |  |
-|  | TD Securities | [Spring Insight Day](<https://app.the-trackr.com/uk-finance/spring-weeks>) |  |
-|  | UBS | [2027 Tomorrow's Talent & Spring Insight Program](<https://jobs.ubs.com/TGnewUI/Search/home/HomeWithPreLoad?utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027&partnerid=25008&siteid=5131&PageType=JobDetails&jobid=351789>) | Closes 31 Oct 2026 |
-|  | Virtu Financial | [Women's Winternship](<https://job-boards.greenhouse.io/virtu/jobs/8551689002?utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027&gh_src=Trackr>) | Women |
-|  | Visa | [Spring Insight Day](<https://app.the-trackr.com/uk-finance/spring-weeks>) |  |
-|  | Wells Fargo | [Spring Week 2027](<https://talent.wellsfargojobs.com/flows/spring2027?utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027>) |  |
-|  | Wells Fargo | [London Open House 2026](<https://talent.wellsfargojobs.com/flows/london-open-house-2026?utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027>) | Event |
-|  | ZS | [Spring Insight Day](<https://app.the-trackr.com/uk-finance/spring-weeks>) |  |
+| | Firm | Opportunity | Type | When | How to apply | Details |
+|---|---|---|---|---|---|---|
+|  | Bloomberg | [2026 Discover Bloomberg - London](<https://bloomberg.avature.net/events/EventDetail?jobId=20798&utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027&source=Trackr>) | Event | Closes tomorrow | Apply with: CV | In person |
+|  | Jefferies | [Discover the role of an Equity Research Associate](<https://jefferies.tal.net/vx/lang-en-GB/mobile-0/appcentre-1/brand-4/user-415213/xf-4b8d73683da4/candidate/so/pm/1/pl/1/opp/1962-Jefferies-Discover-the-role-of-an-Equity-Research-Associate/en-GB?utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027>) | Event | Tomorrow | Apply with: CV | 1st Year · Online |
+|  | Blackstone | [2027 Spring Insight Programme](<https://blackstone.wd1.myworkdayjobs.com/en-US/Blackstone_Campus_Careers/job/XMLNAME-2027-EMEA-Future-Leaders-Spring-Insight-Programme_45529?utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027&source=Trackr>) | Spring week | Closes in 4 days | Apply with: CV \| Then: Online test → Video interview \| Non-Convertible \| Note: Typically only 3 first-year students receive an offer |  |
+|  | Rothschild & Co. | [2026 London Networking Event](<https://rothschildandco.tal.net/vx/lang-en-GB/mobile-0/appcentre-1/brand-4/candidate/so/pm/1/pl/1/opp/1028-Rothschild-Co-2026-London-Networking-Event/en-GB?utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027>) | Event | On 22 Oct | Apply with: CV | Class of 2029 · In person |
+|  | UBS | [2027 Tomorrow's Talent & Spring Insight Program](<https://jobs.ubs.com/TGnewUI/Search/home/HomeWithPreLoad?utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027&partnerid=25008&siteid=5131&PageType=JobDetails&jobid=351789>) | Spring week | Closes 31 Oct | Apply with: CV · Written answers \| Then: Online test → Video interview → Interview \| Rolling – apply early \| 100% fast-tracked \| Note: Fast-tracks to HireVue stage |  |
+|  | Deloitte | [A Day with Deloitte: Planning your Future Impact](<https://targetjobs.co.uk/events/day-deloitte-planning-your-future-impact?utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027>) | Event | Closes 1 Nov | Apply with: CV | In person |
+|  | J.P. Morgan | [2027 Spring Insights: Influence & Execute](<https://jpmc.fa.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/job/210795468/?utm_medium=tracker&utm_source=Trackr&utm_campaign=UK_Finance_2027&iis=Trackr&sType=Trackr>) | Spring week | Closes 1 Nov | Apply with: CV · Cover letter \| Then: Video interview \| Rolling – apply early \| 100% fast-tracked \| ~1% accepted \| Note: HireVue consists of 3 questions |  |
+|  | J.P. Morgan | [2027 Spring Insights: Analyse & Trade](<https://jpmc.fa.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/job/210795361/?utm_medium=tracker&utm_source=Trackr&utm_campaign=UK_Finance_2027&iis=Trackr&sType=Trackr>) | Spring week | Closes 1 Nov | Apply with: CV · Cover letter \| Then: Video interview \| Rolling – apply early \| 100% fast-tracked \| ~1% accepted \| Note: HireVue consists of 3 questions |  |
+|  | J.P. Morgan | [2027 Spring Insights: Shape & Advance](<https://jpmc.fa.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/job/210795382/?utm_medium=tracker&utm_source=Trackr&utm_campaign=UK_Finance_2027&iis=Trackr&sType=Trackr>) | Spring week | Closes 1 Nov | Apply with: CV · Cover letter \| Then: Video interview \| Rolling – apply early \| 100% fast-tracked \| ~1% accepted \| Note: HireVue consists of 3 questions |  |
+|  | J.P. Morgan | [2027 Spring Insights: Advise & Invest](<https://jpmc.fa.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/job/210795419/?utm_medium=tracker&utm_source=Trackr&utm_campaign=UK_Finance_2027&iis=Trackr&sType=Trackr>) | Spring week | Closes 1 Nov | Apply with: CV · Cover letter \| Then: Video interview \| Rolling – apply early \| 100% fast-tracked \| ~1% accepted \| Note: HireVue consists of 3 questions |  |
+|  | Rothschild & Co. | [2027 Spring Insight Programme](<https://rothschildandco.tal.net/vx/lang-en-GB/mobile-0/appcentre-1/brand-4/user-705386/xf-33ec7b62067b/candidate/so/pm/1/pl/2/opp/994-2027-UK-Global-Advisory-Spring-Insight-Programme/en-GB?utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027>) | Spring week | Closes 1 Nov | Apply with: CV · Cover letter \| Then: Online test → Assessment centre → Interview \| Rolling – apply early \| 100% AC, 35% offer \| ~1% accepted |  |
+|  | Future Planet Capital | [Venture Capital Micro-Internship - December 2026](<https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=wVsTnFuMOke0zjQMrZqPi8sxwioP9yNPq8C9XAxuUwtUMDk5QVFUWEdXUkM3QzM0NFJJNVEzS1VCUC4u&utm_source=Trackr&utm_medium=tracker&utm_content=ap_y3q43skhdv&utm_campaign=UK_Finance_2027>) | Spring week | Closes 2 Nov | Apply with: CV · Cover letter · Written answers \| Then: Video interview \| Rolling – apply early |  |
+|  | Jane Street | [FOCUS / FTTP](<https://www.janestreet.com/join-jane-street/programs-and-events/?location=europe&program-type=university&event-type=all-events&show-programs=true&show-events=true&utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027>) | Spring week | Closes 8 Nov | Apply with: CV · Written answers \| Then: Online test \| Rolling – apply early \| Very Low |  |
+|  | Point72 | [2027 Point72 Academy Spring Insight Programme](<https://job-boards.greenhouse.io/point72/jobs/8845395002?utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027&gh_src=Trackr&gh_jid=8845395002>) | Spring week | Closes 15 Nov | Apply with: CV · Written answers \| Then: Online test → Case study → Video interview → Interview \| 100% fast-tracked \| Note: Fast-tracks only to the case study stage, 6/15 received offers. |  |
+|  | Jefferies | [2027 Equity Research Spring Week Programme](<https://jefferies.tal.net/vx/lang-en-GB/mobile-0/appcentre-1/brand-4/candidate/so/pm/1/pl/2/opp/1933-2027-Equity-Research-Spring-Week-Programme-London/en-GB?utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027>) | Spring week | Closes 30 Nov | Apply with: CV · Cover letter · Written answers \| Then: Online test → 2 interviews \| Rolling – apply early \| 100% Interview, 25% Offer \| ~0.33% accepted |  |
+|  | Jefferies | [2027 Investment Banking Spring Week Programme](<https://jefferies.tal.net/vx/lang-en-GB/mobile-0/appcentre-1/brand-4/candidate/so/pm/1/pl/2/opp/1934-2027-Investment-Banking-Spring-Week-Programme-London/en-GB?utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027>) | Spring week | Closes 30 Nov | Apply with: CV · Cover letter · Written answers \| Then: Online test → 2 interviews \| Rolling – apply early \| 100% Interview, 25% Offer \| ~0.33% accepted |  |
+|  | Optiver | [Discover tech-driven trading](<https://www.optiver.com/join-us/events/virtual-presentation-discover-tech-driven-trading/?utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027>) | Event | On 30 Nov |  | Online |
+|  | BlackRock | [2027 Spring Insight Event - EMEA](<https://blackrock.tal.net/vx/lang-en-GB/mobile-0/brand-3/user-1735377/xf-bce35dd61046/candidate/so/pm/1/pl/1/opp/12223-2027-Spring-Insight-Event-EMEA/en-GB?utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027>) | Spring week | Closes 4 Dec | Apply with: CV \| Then: Video interview → Interview \| 30% |  |
+|  | Optiver | [FutureFocus: Quants 2027](<https://grnh.se/z8d26oow2us>) | Spring week | Closes 6 Dec | Apply with: CV \| Then: Online test → Interview \| 25% Direct Summer Internship Offers \| ~1% accepted \| Note: Held in Amsterdam office, conversions based off Spring Week performance |  |
+|  | Nomura | [2027 - Discover Nomura Programme - Insight Programme](<https://nomuracampus.tal.net/vx/lang-en-GB/mobile-0/appcentre-1/brand-4/user-598163/xf-1181ef381c7b/candidate/so/pm/1/pl/1/opp/1478-2027-Discover-Nomura-Programme-Insight-Programme/en-GB?utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027>) | Insight programme | Closes 10 Jan 2027 | Apply with: CV · Written answers \| Then: Online test → Interview \| Rolling – apply early \| 100% fast-tracked |  |
+|  | Nomura | [2027 - Explore Nomura - SEO Programme](<https://nomuracampus.tal.net/vx/lang-en-GB/mobile-0/appcentre-1/brand-4/user-598163/xf-1181ef381c7b/candidate/so/pm/1/pl/1/opp/1476-2027-Explore-Nomura-SEO-Programme-London/en-GB?utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027>) | Spring week | Closes 10 Jan 2027 | Apply with: CV · Written answers \| Then: Online test → Interview \| Rolling – apply early \| 100% fast-tracked | SEO London |
+|  | Citadel | [Discover Citadel \| Citadel Securities](<https://www.citadelsecurities.com/careers/programs-and-events/discover-citadel-securities/emea-apply/?utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027>) | Insight programme | Closes 29 Jan 2027 | Apply with: CV \| Non-Convertible \| ~2% accepted |  |
+|  | 7IM | [Work Experience 2027](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Work experience |  | Apply with: CV · Cover letter \| Rolling – apply early |  |
+|  | Allstate | [Northern Ireland Insights Programme 2027](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Insight programme |  | Apply with: CV · Written answers \| Then: No tests or interviews \| Rolling – apply early \| 100% fast-tracked |  |
+|  | AlphaSights | [Insight Days, Client Service](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Insight day |  | Apply with: CV · Cover letter (optional) \| Then: Interview \| Rolling – apply early \| Note: Can fast-track interview process for full-time positions |  |
+|  | Aluna Partners | [Spring Internship](<https://jobs.recruit.charliehr.com/alunapartners/spring-internship-40dd97e1-ce81-4456-83df-f7b5e6f2a6f3/view-job?utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027&q=desc&isFrame=true>) | Spring week |  | Apply with: CV · Cover letter · Written answers \| Rolling – apply early |  |
+|  | American Express | [Find Your Place - Insight Day](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Insight day |  | Apply with: CV \| Then: Video interview \| Rolling – apply early \| 100% fast-tracked \| ~5% accepted |  |
+|  | AmplifyME | [Market & Banking Finance Accelerator](<https://amplifyme.com/for-learners/finance-accelerator-free-experience>) | Spring week |  | Rolling – apply early |  |
+|  | APR Actuarial Solutions | [APR Actuarial Insight Programme](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Insight programme |  | Apply with: CV · Cover letter \| Then: Online test → Interview \| Rolling – apply early |  |
+|  | Aquatic Capital Management | [Quantitative Researcher, Intern (Summer 2028)](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Spring week |  | Apply with: CV \| Rolling – apply early |  |
+|  | Ares Management | [Exploring Ares: Diversity in Alternative Investing](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Spring week |  | Apply with: CV · Written answers \| Then: 2 interviews \| Rolling – apply early |  |
+|  | Bank of America | [Spring Insight Program 2027](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Spring week |  | Apply with: CV · Written answers \| Then: Video interview → Interview \| Rolling – apply early \| 30% AC \| ~2% accepted \| Note: Offers sent in several batches |  |
+|  | Barclays | [Discovery Programme 2027](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Insight programme |  | Apply with: CV \| Then: Online test → Interview \| Rolling – apply early \| 100% AC, 50% offer |  |
+|  | Barings | [2027 See the Possibilities Programme](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Spring week |  | Apply with: CV \| Then: Interview \| Rolling – apply early |  |
+|  | BCG | [London Insight Programe 2027](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Insight programme |  | Apply with: CV · Cover letter (optional) \| Then: Online test → Interview \| Note: Run in mid september for 2 days |  |
+|  | BDO Global | [Black Heritage Insight Programme](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Insight programme |  | Apply with: CV \| Then: Online test → Video interview \| Rolling – apply early \| 100% fast-tracked | Black Heritage |
+|  | Blackstone | [2027 Future Leaders Program](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Spring week |  | Apply with: CV · Written answers \| Then: Online test → Video interview \| ~1% accepted |  |
+|  | BMO Capital Markets | [2027 Investment Banking Summer Intern](<https://www.linkedin.com/jobs/view/4475777705/?utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027>) | Spring week |  | Apply with: CV · Cover letter \| Rolling – apply early |  |
+|  | BNP Paribas | [2027 Spring Insight Programme](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Spring week |  | Apply with: CV \| Then: Online test → Interview \| Rolling – apply early \| 100% AC, 30% offer \| ~1% accepted \| Note: Unique online test, see Test Prep column |  |
+|  | bp | [Discovery Week 2027](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Insight programme |  | Apply with: CV \| Rolling – apply early \| Note: Other programmes opening 25 September | Black/Women/SocMob |
+|  | British Land | [British Land, Insight Programme](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Insight programme |  | Apply with: CV · Written answers \| Then: Video interview \| Rolling – apply early \| 100% fast-tracked \| ~2% accepted |  |
+|  | Caledonia Investments | [2027 Summer Internship](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Spring week |  | Apply with: CV · Cover letter \| Then: Interview → Assessment centre |  |
+|  | Canaccord Genuity | [CG Asset Management: Investment Insight programme](<https://www.linkedin.com/feed/update/urn:li:activity:7499023394089164800/?utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027>) | Event |  |  | 2026-27 · Online |
+|  | Canary Wharf Group | [Internship Programme 2027](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Spring week |  | Apply with: CV · Written answers \| Rolling – apply early \| Note: Explicitly open for first-year students |  |
+|  | Capula Investment Management | [Discover Capula - Insight Day](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Insight day |  | Apply with: CV \| Then: Online test → Interview \| Rolling – apply early |  |
+|  | Capula Investment Management | [2028 Trading & Research Summer Internship](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Spring week |  | Apply with: CV · Written answers \| Then: 2 interviews → Assessment centre \| Rolling – apply early |  |
+|  | CD&R | [Private Equity Spring Insight 2027](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Spring week |  | Apply with: CV · Written answers \| Then: Online test → Interview \| Rolling – apply early |  |
+|  | Citadel | [Fixed Income and Macro Central Bank Challenge](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Spring week |  | Apply with: CV \| Then: No tests or interviews \| Only winning team fast tracked to interview stages |  |
+|  | Citi | [2027, Spring Insight, 1st Year Programme](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Spring week |  | Apply with: CV \| Then: Online test → Interview \| Rolling – apply early \| 100% AC \| ~2% accepted |  |
+|  | Citi | [2027 Citi Summer Insight Programme](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Insight programme |  | Apply with: CV \| Then: Online test → 2 interviews \| Rolling – apply early |  |
+|  | Citi | [Black Heritage Insight Programme 2027](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Insight programme |  | Apply with: CV \| Then: Online test → 2 interviews \| Rolling – apply early | Black Heritage |
+|  | Compass Lexecon | [2027 Spring Insight Day](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Spring week |  | Apply with: CV · Written answers \| Then: No tests or interviews \| Rolling – apply early \| Non-convertible |  |
+|  | Crédit Agricole | [Summer Internship Programme 2027](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Spring week |  | Apply with: CV · Cover letter (optional) \| Rolling – apply early \| Note: Open to all year groups; first-year students have previously received offers |  |
+|  | D.E. Shaw | [London Insight Programme 2027](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Insight programme |  | Apply with: CV · Written answers \| Then: No tests or interviews \| Rolling – apply early \| Non-Convertible \| ~1% accepted |  |
+|  | Da Vinci Trading | [Quant Trading Intern (May 2028)](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Spring week |  | Apply with: CV · Cover letter \| Then: Online test → Interview → Online test → Interview → Assessment centre \| Rolling – apply early |  |
+|  | Dare | [Spring Insight Week 2027](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Spring week |  | Apply with: CV · Cover letter (optional) \| Then: Video interview → Interview \| Rolling – apply early \| ~1% accepted \| Note: Now open for first-year students (previously not) |  |
+|  | Deloitte | [Spring Into Deloitte](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Spring week |  | Apply with: CV \| Then: Online test → Video interview \| Rolling – apply early \| 100% receive direct summer internship offer |  |
+|  | Deutsche Bank | [Spring Into Banking Programme 2027](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Spring week |  | Apply with: CV \| Then: Online test → Interview \| Rolling – apply early \| 100% AC, 70% offer \| ~1% accepted \| Note: GROW - Women's Programme, Rise - Black Students |  |
+|  | Deutsche Bank | [Deutsche Bank Event Series](<https://careers.db.com/students-graduates/Events/?utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027>) | Event |  | Apply with: CV | Sep-Nov |
+|  | DRW | [Discover DRW](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Insight programme |  | Apply with: CV · Written answers \| Then: Online test → Interview \| Rolling – apply early \| ~1% accepted \| Note: Fast-tracks to superday |  |
+|  | Enstar Group | [Summer Internship Programme 2027](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Spring week |  | Rolling – apply early |  |
+|  | Evercore | [Spring Insight (2027)](<https://jobs.smartrecruiters.com/Wiser/744000153422919-spring-insight-2027-evercore?utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027&trid=Trackr&dcr_ci=Trackr>) | Spring week |  | Apply with: CV · Cover letter \| Then: Online test → Video interview → 2 interviews \| Rolling – apply early \| 50% AC, 15% offer \| ~2% accepted \| Note: First VI with HR, other VI's with bankers |  |
+|  | EY | [Discover EY](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Insight programme |  | Apply with: CV \| Then: Online test → Video interview \| Rolling – apply early \| 100% fast-tracked | Black/Women |
+|  | Fidelity International | [2027 Spring Insight Programme](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Spring week |  | Apply with: CV · Written answers \| Then: Online test → Interview \| Rolling – apply early \| Note: 1 day virtual, 2 days in person |  |
+|  | First Wealth | [Summer Internship 2027](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Spring week |  | Apply with: CV · Written answers \| Then: Video interview → Assessment centre \| Note: Open to first-year students |  |
+|  | Forvis Mazars | [Spring Insight Programme](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Spring week |  | Apply with: Written answers \| Then: No tests or interviews \| Rolling – apply early |  |
+|  | Frontier Economics | [Work Experience Programme 2027](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Work experience |  | Apply with: CV · Written answers \| Then: Interview \| Rolling – apply early \| Note: Separate diversity programme for Black Heritage/Social Mobility |  |
+|  | Future Planet Capital | [Venture Capital & Investment Micro-Internship - March 2027](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Spring week |  | Apply with: CV · Written answers \| Then: Video interview \| Rolling – apply early \| Note: Video response as part of application |  |
+|  | G-Research | [Spring into Quant Finance 2027](<https://share-eu1.hsforms.com/1zMPdeUlqRmmsRkIiUE4NjA2b8apt?utm_campaign=UK_Finance_2027&utm_medium=tracker&_hsenc=p2ANqtz-8iWEGAPAUjzPg5jVL34pblrdMJ8LFNgLjyRRV4tTDHSvKks4MXvQsE3yiK-R3cS6BRanmEE34oGkCc2EMW_LOxVcV59g&_hsmi=144698052&utm_content=144698052&utm_source=Trackr>) | Spring week |  | Apply with: CV \| Rolling – apply early \| ~1% accepted \| Note: 12-17 April |  |
+|  | GIC | [GIC Internship Programme 2027](<https://gic.careers/programmes/gic-internship-programme/?utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027>) | Spring week |  | Apply with: CV \| Rolling – apply early \| Note: Open to first-year students - confirmed by HR |  |
+|  | Glencore | [2027 Commodities Spring Week](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Spring week |  | Apply with: CV · Written answers \| Then: 2 interviews \| Rolling – apply early \| ~1% accepted |  |
+|  | GP Bullhound | [Future Stars - Work Experience & Insight Programme](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Work experience |  | Apply with: CV · Cover letter (optional) \| Then: Interview \| Rolling – apply early \| Note: Recorded video answer as part of application |  |
+|  | GSA Capital | [General Trading & Technology Insight Programme - 2027](<https://job-boards.greenhouse.io/embed/job_app?for=gsacapital&token=8870173002&utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027&gh_src=Trackr>) | Insight programme |  | Apply with: CV \| Rolling – apply early |  |
+|  | Houlihan Lokey | [2027 Spring Insight Week - Corporate Finance](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Spring week |  | Apply with: CV · Cover letter (optional) · Written answers \| Then: Online test → 2 interviews \| 50% AC, 20% offer \| Note: Selective online test, first TI with HR, second TI with banker |  |
+|  | Houlihan Lokey | [2027 Black Heritage Investment Banking Insight](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Insight programme |  | Apply with: CV · Cover letter (optional) \| Note: Fast-track opportunities for summer internship | Black Heritage |
+|  | HSBC | [2027 Spring Insight Programme](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Spring week |  | Apply with: CV \| Then: Online test → Video interview \| Rolling – apply early \| 100% fast-tracked \| ~1% accepted \| Note: Also runs a summer insight program |  |
+|  | Hudson River Trading | [Explore HRT](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Spring week |  | Apply with: CV \| Then: Online test → Interview \| 100% AC, 15% Offer |  |
+|  | IMC Trading | [Launchpad Programme - Trading](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Spring week |  | Apply with: CV · Written answers \| Then: Online test → Video interview → Interview \| Rolling – apply early \| Selective fast-track to AC, Very low offer rate |  |
+|  | Kline Hill Partners | [Summer 2027 Intern](<https://klinehill.bamboohr.com/careers/132?utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027&source=Trackr>) | Spring week |  | Apply with: CV · Cover letter \| Rolling – apply early |  |
+|  | Lazard | [2027 Spring Insight Programme](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Spring week |  | Apply with: CV \| Then: Online test → Video interview → Interview \| Rolling – apply early \| 20% AC \| ~2% accepted |  |
+|  | M&G | [Shape Your Future: An Insight Into M&G](<https://apply-events.targetjobs.co.uk/shape-your/84/viewdetails?utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027>) | Event |  |  | Oct 26 · In person |
+|  | Macquarie Group | [2027 Spring Insight Programme](<https://recruitment.macquarie.com/en_US/careers/JobDetail?jobId=24250&utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027>) | Spring week |  | Apply with: CV \| Then: Online test → Video interview \| 90% AC, 35% offer \| ~1% accepted \| Note: Online tests are selective |  |
+|  | Marsh McLennan | [Spring Insight 2027](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Spring week |  | Apply with: CV · Written answers \| Then: No tests or interviews \| Rolling – apply early \| Note: Applying first massively increases your chances. |  |
+|  | Maven Securities | [Trading Spring Week 2027](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Spring week |  | Apply with: CV \| Rolling – apply early \| Note: Open to penultimate-year students |  |
+|  | McKinsey & Company | [Future Black Leaders](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Spring week |  | Apply with: CV · Cover letter \| Then: Online test \| Rolling – apply early | Black Heritage |
+|  | McKinsey & Company | [Future Talent Programme](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Spring week |  | Apply with: CV \| Then: Online test \| Note: Ongoing 6 month mentorship and training academy. | Social Mobility |
+|  | McKinsey & Company | [McKinsey Discover](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Insight programme |  | Apply with: CV \| Then: Online test \| Non-Convertible |  |
+|  | McKinsey & Company | [Meet McKinsey Series](<https://www.mckinsey.com/uk/careers/upcoming-events?utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027>) | Event |  | Apply with: CV | Sep - Oct · Online |
+|  | Millennium Management | [Millennium Investment Internship 2028](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Spring week |  | Apply with: CV · Written answers \| Then: Online test → Interview → Case study → Interview \| Rolling – apply early |  |
+|  | Millennium Management | [Meet Millennium](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Spring week |  | Apply with: CV \| Then: Online test \| Rolling – apply early \| 100% fast-tracked \| ~2% accepted |  |
+|  | Moelis & Co | [Moelis Virtual Discovery Series](<https://moelis-careers.tal.net/vx/lang-en-GB/mobile-0/appcentre-ext/brand-4/xf-a047cffd28fe/candidate/jobboard/vacancy/1/adv/?utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027>) | Event |  | Apply with: CV | Sep - Nov · Online |
+|  | Moody's | [EMEA Spring Insight Programme](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Spring week |  | Apply with: Written answers \| Then: No tests or interviews \| Rolling – apply early \| Non-Convertible \| Note: Virtual |  |
+|  | Morgan Stanley | [2027 Company and ISG Spring Insight Event](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Spring week |  | Apply with: CV · Written answers \| Then: Online test → Video interview \| Rolling – apply early |  |
+|  | Nationwide | [2027 Summer Internship](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Spring week |  | Apply with: CV \| Rolling – apply early \| Note: Requires 2027/28 placement year as part of course |  |
+|  | NatWest Markets | [Insight Experience](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Insight programme |  | Apply with: CV \| Then: Online test → Video interview \| Rolling – apply early \| 100% fast-tracked | Black/Women |
+|  | NextWave Consulting | [Financial Markets Intern 2027](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Spring week |  | Apply with: CV \| Rolling – apply early \| Note: 2-weeks and paid |  |
+|  | P&G | [P&G Insight Week - North](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Insight programme |  | Apply with: CV \| Then: Online test → Video interview \| Rolling – apply early |  |
+|  | Perella Weinberg Partners | [2027 Advisory Prep Programme](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Spring week |  | Apply with: CV · Written answers \| Then: Interview → Online test → Interview \| Rolling – apply early \| 100% fast-tracked \| ~0.5% accepted | BAME/LGBT/Women |
+|  | PIMCO | [PIMCO Prep 2027](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Spring week |  | Apply with: CV \| Then: No tests or interviews \| Non-Convertible \| Note: Run virtually through Zoom |  |
+|  | Piper Sandler | [2027 Spring Week Programme](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Spring week |  | Apply with: CV · Cover letter \| Then: Video interview → Interview \| Rolling – apply early \| 40% offer \| ~0.5% accepted |  |
+|  | PJT Partners | [2027 Spring Insight Programme](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Spring week |  | Apply with: CV · Written answers \| Then: Online test → 2 interviews \| Rolling – apply early \| 80% AC, 30% offer \| ~0.5% accepted \| Note: Written answer as part of CV |  |
+|  | PKF Littlejohn | [Summer Work Placement 2027](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Spring week |  | Apply with: CV \| Rolling – apply early |  |
+|  | Point72 | [2028 Academy Investment Summer Internship](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Spring week |  | Apply with: CV · Written answers \| Then: Case study → 3 interviews \| Rolling – apply early |  |
+|  | Principal Asset Management | [Intern](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Spring week |  | Apply with: CV \| Rolling – apply early |  |
+|  | Private Equity Insights | [Global Internship Program](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Spring week |  | Apply with: CV · Cover letter (optional) \| Rolling – apply early \| Note: Internship program, runs at various times throughout the year |  |
+|  | PwC | [Black Talent in Business](<https://jobs.pwc.co.uk/earlycareers/uk/en/search-results?utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027&keywords=%22black+talent+in+business%22>) | Spring week |  | Apply with: CV \| Then: Online test → Video interview \| Rolling – apply early \| 100% fast-tracked to AC | Black Heritage |
+|  | PwC | [Advancing Social Mobility](<https://jobs.pwc.co.uk/earlycareers/uk/en/search-results?utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027&keywords=%22advancing+social+mobility%22>) | Spring week |  | Apply with: CV \| Then: Online test → Video interview \| Rolling – apply early \| 100% fast-tracked to AC | Social Mobility |
+|  | RBC Capital Markets | [2027 Spring Insight Programme](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Spring week |  | Apply with: CV · Written answers \| Then: Online test → Interview \| Rolling – apply early \| 100% fast-tracked \| Note: Fast-tracked to first-round interview; there are different diversity programs for STEM, women and diversity |  |
+|  | RBC Capital Markets | [2026 STEM into Spring](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Spring week |  | Apply with: CV · Written answers \| Then: Online test → Interview \| Rolling – apply early \| 100% fast-tracked | STEM or Diversity Org. |
+|  | Rede Partners | [Spring into Rede Insight Programme 2027](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Spring week |  | Apply with: CV · Written answers \| Then: 2 interviews \| Rolling – apply early \| 100% fast-tracked \| ~1% accepted |  |
+|  | Santander | [Spring Insight Programme 2027](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Spring week |  | Apply with: CV \| Then: Online test → Video interview → Interview \| Rolling – apply early \| 50% fast-tracked, 10% Offer | Social Mobility |
+|  | Schroders | [2027 Spring Insight Programme](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Spring week |  | Apply with: CV · Cover letter (optional) \| Then: Online test \| Rolling – apply early \| Non-Convertible \| ~10% accepted |  |
+|  | Scotiabank | [2027 Summer Internship](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Spring week |  | Apply with: CV \| Rolling – apply early \| Note: Only open for first-year students |  |
+|  | Sky | [Black Heritage Insight Week](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Insight programme |  | Apply with: CV \| Then: Online test \| Rolling – apply early | Black Heritage |
+|  | Standard Chartered | [Insight Programme 2027](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Insight programme |  | Apply with: CV \| Then: Online test → Video interview \| Rolling – apply early \| 100% fast-tracked |  |
+|  | Susquehanna International Group | [Discovery Programme: Equity Research](<https://careers.sig.com/jobs/11573?lang=en-us&utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027>) | Insight programme |  | Apply with: CV \| Then: Online test → Interview \| Non-Convertible \| Note: 2nd years are strongly preferred for in person program. SIG run a virtual insight session for everyone else. |  |
+|  | Susquehanna International Group | [Discovery Programme: Quantitative Trading](<https://careers.sig.com/jobs/11203?utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027>) | Insight programme |  | Apply with: CV \| Then: Online test → Interview \| Non-Convertible \| Note: 2nd years are strongly preferred for in person program. SIG run a virtual insight session for everyone else. |  |
+|  | TD Securities | [Spring Insight Day](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Spring week |  | Apply with: CV · Cover letter · Written answers \| Then: No tests or interviews \| Rolling – apply early |  |
+|  | Visa | [Spring Insight Day](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Spring week |  | Apply with: CV · Cover letter (optional) · Written answers \| Then: Online test → Video interview \| Rolling – apply early \| 50% fast-tracked |  |
+|  | Wells Fargo | [Spring Week 2027](<https://talent.wellsfargojobs.com/flows/spring2027?utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027>) | Spring week |  | Apply with: CV \| Then: Interview \| Rolling – apply early |  |
+|  | Wells Fargo | [London Open House 2026](<https://talent.wellsfargojobs.com/flows/london-open-house-2026?utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027>) | Event |  | Apply with: CV | In person |
+|  | ZS | [Spring Insight Day](<https://app.the-trackr.com/uk-finance/spring-weeks>) | Spring week |  | Apply with: CV \| Then: No tests or interviews \| Rolling – apply early \| Non-convertible \| Note: Virtual Insight Session |  |
 
 ## Firms' own careers pages (0)
 
 _Nothing first-year-relevant listed right now._
 
-## Higherin (RateMyPlacement) (11)
+## Higherin (RateMyPlacement) (9)
 
-| | Firm | Opportunity | Details |
-|---|---|---|---|
-|  | BlackRock | [Client and Product Spring Insight Event - EMEA 2027](<https://higherin.com/jobs/43546/blackrock/client-and-product-spring-insight-event-emea-2027>) | For 1st-year and 2nd-year · Deadline 4th December 2026 |
-|  | British Airways | [Register Your Interest - Discover BA Programme 2027](<https://higherin.com/jobs/43650/british-airways/register-your-interest-discover-ba-programme-2027>) | For 1st-year and 2nd-year |
-|  | Deloitte | [Register Your Interest - Inspiring Black Talent - Spring into Deloitte: Audit & Tax Insight 2027](<https://higherin.com/jobs/43735/deloitte/register-your-interest-inspiring-black-talent-spring-into-deloitte-audit-tax-insight-2027>) | For 1st-year and 2nd-year |
-|  | Deloitte | [Register Your Interest - Inspiring Black Talent - Spring into Deloitte: Advisory Insight 2027](<https://higherin.com/jobs/43734/deloitte/register-your-interest-inspiring-black-talent-spring-into-deloitte-advisory-insight-2027>) | For 1st-year and 2nd-year |
-|  | Deloitte | [Register Your Interest - Inspiring Women - Spring into Deloitte: Audit & Tax Insight 2027](<https://higherin.com/jobs/43733/deloitte/register-your-interest-inspiring-women-spring-into-deloitte-audit-tax-insight-2027>) | For 1st-year and 2nd-year |
-|  | Deloitte | [Register Your Interest - Business & Financial Advisory Summer Vacation Scheme 2027](<https://higherin.com/jobs/43738/deloitte/register-your-interest-business-financial-advisory-summer-vacation-scheme-2027>) | For 1st-year and 2nd-year |
-|  | Deloitte | [Register Your Interest - Real Estate Summer Vacation Scheme 2027](<https://higherin.com/jobs/43737/deloitte/register-your-interest-real-estate-summer-vacation-scheme-2027>) | For 1st-year and 2nd-year |
-|  | EY | [Register Your Interest - Discover EY Insight Programme 2027](<https://higherin.com/jobs/43378/ey/register-your-interest-discover-ey-insight-programme-2027>) |  |
-|  | Forvis Mazars | [Register Your Interest - Insight Programmes 2027](<https://higherin.com/jobs/43790/forvis-mazars/register-your-interest-insight-programmes-2027>) |  |
-|  | Rothschild & Co | [Global Advisory Spring Insight Programme](<https://higherin.com/jobs/45140/rothschild-co/global-advisory-spring-insight-programme>) | Deadline 31st January 2027 |
-|  | Rothschild & Co | [Global Advisory Women’s Horizon Insight Programme - London](<https://higherin.com/jobs/45139/rothschild-co/global-advisory-womens-horizon-insight-programme-london>) | Deadline 31st January 2027 |
+| | Firm | Opportunity | Type | When | How to apply | Details |
+|---|---|---|---|---|---|---|
+|  | BlackRock | [Client and Product Spring Insight Event - EMEA 2027](<https://higherin.com/jobs/43546/blackrock/client-and-product-spring-insight-event-emea-2027>) | Spring week | Closes 4 Dec | Then: Online test \| Rolling – apply early \| (from the listing text) | For 1st and 2nd years · London |
+|  | Rothschild & Co | [Global Advisory Spring Insight Programme](<https://higherin.com/jobs/45140/rothschild-co/global-advisory-spring-insight-programme>) | Spring week | Closes 31 Jan 2027 | Then: Interview \| Rolling – apply early \| (from the listing text) | London |
+|  | British Airways | [Register Your Interest - Discover BA Programme 2027](<https://higherin.com/jobs/43650/british-airways/register-your-interest-discover-ba-programme-2027>) | Insight programme |  |  | For 1st and 2nd years · London Heathrow |
+|  | Deloitte | [Register Your Interest - Inspiring Black Talent - Spring into Deloitte: Audit & Tax Insight 2027](<https://higherin.com/jobs/43735/deloitte/register-your-interest-inspiring-black-talent-spring-into-deloitte-audit-tax-insight-2027>) | Spring week |  |  | For 1st and 2nd years · Manchester |
+|  | Deloitte | [Register Your Interest - Inspiring Black Talent - Spring into Deloitte: Advisory Insight 2027](<https://higherin.com/jobs/43734/deloitte/register-your-interest-inspiring-black-talent-spring-into-deloitte-advisory-insight-2027>) | Spring week |  |  | For 1st and 2nd years · London |
+|  | Deloitte | [Register Your Interest - Business & Financial Advisory Summer Vacation Scheme 2027](<https://higherin.com/jobs/43738/deloitte/register-your-interest-business-financial-advisory-summer-vacation-scheme-2027>) | Insight programme |  |  | For 1st and 2nd years |
+|  | Deloitte | [Register Your Interest - Real Estate Summer Vacation Scheme 2027](<https://higherin.com/jobs/43737/deloitte/register-your-interest-real-estate-summer-vacation-scheme-2027>) | Insight programme |  |  | For 1st and 2nd years |
+|  | EY | [Register Your Interest - Discover EY Insight Programme 2027](<https://higherin.com/jobs/43378/ey/register-your-interest-discover-ey-insight-programme-2027>) | Insight programme |  |  | Liverpool, Londonderry, Luton, Leeds, Birmingham + 11 more. |
+|  | Forvis Mazars | [Register Your Interest - Insight Programmes 2027](<https://higherin.com/jobs/43790/forvis-mazars/register-your-interest-insight-programmes-2027>) | Insight programme |  |  |  |
 
-## TargetJobs (17)
+## TargetJobs (14)
 
-| | Firm | Opportunity | Details |
-|---|---|---|---|
-| ★ | Acturis | [Women in STEM Insight Day, London, November 2026](<https://targetjobs.co.uk/jobs/women-stem-insight-day-london-november-2026-249753>) | London · Deadline 26 Nov 2026 |
-|  | BDO | [Find your career match-a and taste beyond the ordinary](<https://targetjobs.co.uk/organisations/bdo/events/find-your-career-match-and-taste-beyond-ordinary>) | Event · 6 Nov 2026 · Multiple locations |
-|  | British International Investment | [Black Heritage in Impact Investing](<https://targetjobs.co.uk/organisations/british-international-investment/events/black-heritage-impact-investing>) | Event · 13 Oct 2026 · Victoria |
-|  | FTI Consulting | [Careers in 'Strategic Communications' Insight Event](<https://targetjobs.co.uk/organisations/fti-consulting/events/careers-strategic-communications-insight-event>) | Event · 13 Oct 2026 · Virtual |
-|  | FTI Consulting | [Careers in 'Corporate Finance: Tax Advisory' Insight Event](<https://targetjobs.co.uk/organisations/fti-consulting/events/careers-corporate-finance-tax-advisory-insight-event>) | Event · 15 Oct 2026 · Virtual |
-|  | J.P. Morgan | [Work Experience Program](<https://targetjobs.co.uk/jobs/work-experience-program-247543>) | United Kingdom · Deadline 1 Nov 2026 |
-|  | J.P. Morgan | [Aspiring Professionals Work Experience Program](<https://targetjobs.co.uk/jobs/aspiring-professionals-work-experience-program-247545>) | United Kingdom · Deadline 1 Nov 2026 |
-|  | PwC | [Women in Business Programme 2027](<https://targetjobs.co.uk/jobs/women-business-programme-2027-248573>) | Deadline 31 Oct 2026 |
-|  | PwC | [Meet PwC at University of Sheffield](<https://targetjobs.co.uk/organisations/pwc/events/meet-pwc-university-sheffield>) | Event · 12 Oct 2026 · The University of Sheffield |
-|  | PwC | [Meet PwC at University of Manchester](<https://targetjobs.co.uk/organisations/pwc/events/meet-pwc-university-manchester>) | Event · 14 Oct 2026 · University of Manchester |
-|  | PwC | [Meet PwC at Durham University](<https://targetjobs.co.uk/organisations/pwc/events/meet-pwc-durham-university>) | Event · 15 Oct 2026 · Durham University |
-|  | PwC | [Meet PwC at University of Leeds](<https://targetjobs.co.uk/organisations/pwc/events/meet-pwc-university-leeds>) | Event · 16 Oct 2026 · University of Leeds |
-|  | PwC | [Meet PWC at Queen Mary University of London](<https://targetjobs.co.uk/organisations/pwc/events/meet-pwc-queen-mary-university-london>) | Event · 19 Oct 2026 · Queen Mary University of London |
-|  | PwC | [Meet PwC at University of Birmingham](<https://targetjobs.co.uk/organisations/pwc/events/meet-pwc-university-birmingham>) | Event · 20 Oct 2026 · University of Birmingham |
-|  | PwC | [Meet PwC at Newcastle University](<https://targetjobs.co.uk/organisations/pwc/events/meet-pwc-newcastle-university>) | Event · 21 Oct 2026 · Newcastle University |
-|  | PwC | [Meet PwC at University of Liverpool](<https://targetjobs.co.uk/organisations/pwc/events/meet-pwc-university-liverpool>) | Event · 22 Oct 2026 · University of Liverpool |
-|  | Rothschild & Co | [UK Horizon Women's Work Experience Programme - Summer 2027](<https://targetjobs.co.uk/jobs/uk-horizon-womens-work-experience-programme-summer-2027-247833>) | London |
+| | Firm | Opportunity | Type | When | How to apply | Details |
+|---|---|---|---|---|---|---|
+|  | PwC | [Meet PwC at University of Sheffield](<https://targetjobs.co.uk/organisations/pwc/events/meet-pwc-university-sheffield>) | Event | Today |  | The University of Sheffield |
+|  | British International Investment | [Black Heritage in Impact Investing](<https://targetjobs.co.uk/organisations/british-international-investment/events/black-heritage-impact-investing>) | Event | Tomorrow |  | Victoria |
+|  | FTI Consulting | [Careers in 'Strategic Communications' Insight Event](<https://targetjobs.co.uk/organisations/fti-consulting/events/careers-strategic-communications-insight-event>) | Event | Tomorrow |  | Virtual |
+|  | PwC | [Meet PwC at University of Manchester](<https://targetjobs.co.uk/organisations/pwc/events/meet-pwc-university-manchester>) | Event | In 2 days |  | University of Manchester |
+|  | FTI Consulting | [Careers in 'Corporate Finance: Tax Advisory' Insight Event](<https://targetjobs.co.uk/organisations/fti-consulting/events/careers-corporate-finance-tax-advisory-insight-event>) | Event | In 3 days |  | Virtual |
+|  | PwC | [Meet PwC at Durham University](<https://targetjobs.co.uk/organisations/pwc/events/meet-pwc-durham-university>) | Event | In 3 days |  | Durham University |
+|  | PwC | [Meet PwC at University of Leeds](<https://targetjobs.co.uk/organisations/pwc/events/meet-pwc-university-leeds>) | Event | In 4 days |  | University of Leeds |
+|  | PwC | [Meet PWC at Queen Mary University of London](<https://targetjobs.co.uk/organisations/pwc/events/meet-pwc-queen-mary-university-london>) | Event | In 7 days |  | Queen Mary University of London |
+|  | PwC | [Meet PwC at University of Birmingham](<https://targetjobs.co.uk/organisations/pwc/events/meet-pwc-university-birmingham>) | Event | On 20 Oct |  | University of Birmingham |
+|  | PwC | [Meet PwC at Newcastle University](<https://targetjobs.co.uk/organisations/pwc/events/meet-pwc-newcastle-university>) | Event | On 21 Oct |  | Newcastle University |
+|  | PwC | [Meet PwC at University of Liverpool](<https://targetjobs.co.uk/organisations/pwc/events/meet-pwc-university-liverpool>) | Event | On 22 Oct |  | University of Liverpool |
+|  | J.P. Morgan | [Work Experience Program](<https://targetjobs.co.uk/jobs/work-experience-program-247543>) | Work experience | Closes 1 Nov |  | United Kingdom |
+|  | J.P. Morgan | [Aspiring Professionals Work Experience Program](<https://targetjobs.co.uk/jobs/aspiring-professionals-work-experience-program-247545>) | Work experience | Closes 1 Nov |  | United Kingdom |
+|  | BDO | [Find your career match-a and taste beyond the ordinary](<https://targetjobs.co.uk/organisations/bdo/events/find-your-career-match-and-taste-beyond-ordinary>) | Event | On 6 Nov |  | Multiple locations |
 
 ## eFinancialCareers (3)
 
-| | Firm | Opportunity | Details |
-|---|---|---|---|
-|  | Evercore | [Spring Insight (2027) (via Wiser)](<https://www.efinancialcareers.co.uk/jobs-United_Kingdom-London-Spring_Insight_2027__Evercore.id24857609>) | London, United Kingdom · Posted 2026-10-06 |
-|  | Marsh McLennan | [Marsh Insight Day - Witham](<https://www.efinancialcareers.co.uk/jobs-United_Kingdom-Witham-Marsh_Insight_Day_-_Witham.id24766758>) | Witham, United Kingdom · Posted 2026-09-11 |
-|  | MUFG Bank, Ltd. | [2027 MUFG Insight Event - Breaking Barriers: Social Mobility Insight Day (in person)](<https://www.efinancialcareers.co.uk/jobs-United_Kingdom-London-2027_MUFG_Insight_Event_-_Breaking_Barriers_Social_Mobility_Insight_Day_in_person.id24707676>) | London, United Kingdom · Posted 2026-08-25 |
+| | Firm | Opportunity | Type | When | How to apply | Details |
+|---|---|---|---|---|---|---|
+|  | Evercore | [Spring Insight (2027) (via Wiser)](<https://www.efinancialcareers.co.uk/jobs-United_Kingdom-London-Spring_Insight_2027__Evercore.id24857609>) | Spring week |  | Apply with: CV \| Rolling – apply early \| (from the listing text) | London · Posted 6 Oct |
+|  | Marsh McLennan | [Marsh Insight Day - Witham](<https://www.efinancialcareers.co.uk/jobs-United_Kingdom-Witham-Marsh_Insight_Day_-_Witham.id24766758>) | Insight day |  |  | Witham · Posted 11 Sept |
+|  | MUFG Bank, Ltd. | [2027 MUFG Insight Event - Breaking Barriers: Social Mobility Insight Day (in person)](<https://www.efinancialcareers.co.uk/jobs-United_Kingdom-London-2027_MUFG_Insight_Event_-_Breaking_Barriers_Social_Mobility_Insight_Day_in_person.id24707676>) | Event |  |  | London · Posted 25 Aug |
