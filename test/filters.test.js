@@ -1,0 +1,113 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  academicStartYear,
+  companyKey,
+  eligibilityExcludesFirstYears,
+  isFirstYearTitle,
+  isKnownCompany,
+  isSameProgramme,
+  isUkLocation,
+  isUnwantedTitle,
+} from "../src/filters.js";
+
+const OCT_2026 = new Date("2026-10-11T12:00:00Z");
+
+test("isFirstYearTitle accepts spring weeks, insight and discovery programmes", () => {
+  for (const title of [
+    "Trading Spring Week 2027",
+    "Spring into Quant Finance 2027",
+    "2027 Spring Insights: Analyse & Trade",
+    "Discover Nomura Programme - Insight Programme 2027",
+    "Discovery Programme: Equity Research",
+    "AlphaSights Insight Days, Client Service",
+    "Pathways to Practice First Year Insight Scheme",
+    "Future Stars - Work Experience & Insight Programme",
+    "Spring Internship",
+  ]) {
+    assert.ok(isFirstYearTitle(title, OCT_2026), title);
+  }
+});
+
+test("isFirstYearTitle rejects roles that only share a keyword", () => {
+  for (const title of [
+    "Customer Insights & Discovery Enablement Lead",
+    "Strategy Insights & Planning Associate - Intern",
+    "Off Cycle Internship - Spring 2027",
+    "Campus Quantitative Researcher (Off-Cycle - Winter/Spring 2027 Intern)",
+    "Insight Penultimate Year Social Mobility Talent",
+    "First Year Associate - 2027",
+    "Discover Bloomberg - Graduate Roles",
+    "Senior Java Developer",
+  ]) {
+    assert.ok(!isFirstYearTitle(title, OCT_2026), title);
+  }
+});
+
+test("isUnwantedTitle drops listings dated to a month that has passed", () => {
+  assert.ok(isUnwantedTitle("Marsh Work Experience Programme 6th - 10th July 2026", OCT_2026));
+  assert.ok(isUnwantedTitle("Insight Day, 3 Sept 2026", OCT_2026));
+  assert.ok(!isUnwantedTitle("Women in STEM Insight Day, London, November 2026", OCT_2026));
+  assert.ok(!isUnwantedTitle("Insight Day - October 2026", OCT_2026));
+  // "Markets" starts with "Mar" but isn't March.
+  assert.ok(!isUnwantedTitle("Women in Financial Markets 2026", OCT_2026));
+});
+
+test("isUnwantedTitle drops law and other off-topic listings", () => {
+  assert.ok(isUnwantedTitle("Register Your Interest - Law, Unlocked Insight Events 2027", OCT_2026));
+  assert.ok(isUnwantedTitle("Launch into Law: Solicitor Apprenticeship Open Day", OCT_2026));
+  assert.ok(!isUnwantedTitle("Lawrence Capital Spring Week", OCT_2026));
+});
+
+test("eligibilityExcludesFirstYears reads graduation years relative to now", () => {
+  assert.equal(academicStartYear(OCT_2026), 2026);
+  assert.equal(academicStartYear(new Date("2027-03-01T00:00:00Z")), 2026);
+  assert.equal(academicStartYear(new Date("2027-08-01T00:00:00Z")), 2027);
+
+  for (const excluded of ["Class of 2028", "Class of 2026/27", "2027/28 Grads", "STEM & 2027 Grads", "Final Year"]) {
+    assert.ok(eligibilityExcludesFirstYears(excluded, OCT_2026), excluded);
+  }
+  for (const allowed of [null, "Women", "Class of 2029", "Class of 2028/29", "1st Year", "1st/2nd Years", "STEM"]) {
+    assert.ok(!eligibilityExcludesFirstYears(allowed, OCT_2026), String(allowed));
+  }
+});
+
+test("isUkLocation keeps UK, pan-European and unknown locations", () => {
+  assert.ok(isUkLocation("London, UK"));
+  assert.ok(isUkLocation("Edinburgh"));
+  assert.ok(isUkLocation("EMEA"));
+  assert.ok(isUkLocation(""));
+  assert.ok(!isUkLocation("Hong Kong; Shanghai"));
+  assert.ok(!isUkLocation("Philadelphia, United States"));
+});
+
+test("isKnownCompany matches the same firm written differently", () => {
+  const known = new Set(["J.P. Morgan", "Rothschild & Co.", "MUFG", "Nomura"].map(companyKey));
+  assert.ok(isKnownCompany("JPMorgan Chase & Co.", known));
+  assert.ok(isKnownCompany("Rothschild & Co", known));
+  assert.ok(isKnownCompany("MUFG Bank, Ltd.", known));
+  assert.ok(!isKnownCompany("Acturis", known));
+  assert.ok(!isKnownCompany("Rede Partners", known));
+
+  // Short names match only as whole leading words.
+  const short = new Set(["BDO Global", "GSA Capital", "IG"].map(companyKey));
+  assert.ok(isKnownCompany("BDO", short));
+  assert.ok(isKnownCompany("GSA", short));
+  assert.ok(!isKnownCompany("Ignite Partners", short));
+  assert.ok(!isKnownCompany("BDOX Advisory", new Set([companyKey("BDO")])));
+});
+
+test("isSameProgramme matches cross-posted listings but not different ones", () => {
+  const same = (a, b) =>
+    isSameProgramme({ company: a[0], title: a[1] }, { company: b[0], title: b[1] });
+
+  assert.ok(same(["BlackRock", "2027 Spring Insight Event - EMEA"], ["BlackRock", "Spring Insight Event - EMEA 2027"]));
+  assert.ok(same(["GSA Capital", "Women in Trading Insight Programme - 2027"], ["GSA Capital", "Women in Trading & Technology Insight Programme - 2027"]));
+  assert.ok(
+    same(["J.P. Morgan", "2027 Spring Insights: Analyse & Trade"], ["JPMorgan Chase & Co.", "2027 Spring Insights: Analyse & Trade - London"]),
+  );
+
+  assert.ok(!same(["J.P. Morgan", "2027 Spring Insights: Analyse & Trade"], ["J.P. Morgan", "2027 Spring Insights: Advise & Invest"]));
+  assert.ok(!same(["Deloitte", "Audit Summer Vacation Scheme - Bristol"], ["Deloitte", "Audit Summer Vacation Scheme - Aberdeen"]));
+  assert.ok(!same(["Nomura", "Spring Insight Programme"], ["Rothschild & Co", "Spring Insight Programme"]));
+});

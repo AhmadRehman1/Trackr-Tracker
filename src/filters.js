@@ -1,0 +1,148 @@
+// Shared heuristics for deciding whether a listing is aimed at (or open to)
+// first-year undergraduates. Each source applies these to whatever fields it
+// has; aggregator searches are fuzzy, so titles are re-checked locally.
+
+// Titles that signal a programme aimed at first years: spring weeks, insight
+// days/programmes, discovery/open days, explicit "first year" schemes.
+// ("Discover X" as a verb, but "Discovery" only as a programme/day, so that
+// e.g. "Customer Insights & Discovery Enablement Lead" doesn't match.)
+const FIRST_YEAR_TITLE =
+  /spring\s*(week|insight|into|intern|programme|program|scheme|forward|open)|insights?\s*(day|week|programme|program|event|evening|scheme|series)|first[\s-]*year|1st[\s-]*year|\bdiscover\b|discovery\s*(day|programme|program|week|series|scheme|insight|event)|open\s*days?|taster|work\s*experience/i;
+
+// Wording that rules a listing out for first years, even if it also matches
+// the above (e.g. "Insight Penultimate Year", "First Year Associate").
+const NOT_FIRST_YEAR =
+  /penultimate|final[\s-]*year|\bgraduate\b|apprentice|school[\s-]*leaver|sixth[\s-]*form|\byear\s*1[23]\b|first[\s-]*year\s+(associate|analyst|trainee)|\b(manager|director|head of|senior|vice president)\b/i;
+
+// The aggregators mix in law, teaching etc.; this watcher is finance-focused.
+const OFF_TOPIC = /\blaw\b|\blegal\b|solicitor|training contract|pupillage|teaching|nursing|clinical/i;
+
+/** True for a spring week / insight / first-year style title that isn't ruled out. */
+export function isFirstYearTitle(title, now = new Date()) {
+  return FIRST_YEAR_TITLE.test(title) && !isUnwantedTitle(title, now);
+}
+
+/**
+ * True if the title rules a listing out on its own: not for first years,
+ * off-topic, or dated to a month that's already over ("... July 2026").
+ */
+export function isUnwantedTitle(title, now = new Date()) {
+  return NOT_FIRST_YEAR.test(title) || OFF_TOPIC.test(title) || mentionsPastMonth(title, now);
+}
+
+const MONTHS = "janfebmaraprmayjunjulaugsepoctnovdec";
+// Whole month names or abbreviations only, so "Markets 2026" isn't March.
+const MONTH_YEAR =
+  /\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t|tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\b\.?,?\s+(20\d\d)\b/gi;
+
+function mentionsPastMonth(title, now) {
+  const thisMonth = now.getUTCFullYear() * 12 + now.getUTCMonth();
+  for (const m of title.matchAll(MONTH_YEAR)) {
+    const month = Number(m[2]) * 12 + MONTHS.indexOf(m[1].slice(0, 3).toLowerCase()) / 3;
+    if (month < thisMonth) return true;
+  }
+  return false;
+}
+
+/**
+ * Academic year (by its starting calendar year) that current first years are
+ * in. Recruiting for the next spring's programmes opens over the summer, so
+ * the switch-over is August rather than September.
+ */
+export function academicStartYear(now = new Date()) {
+  return now.getUTCMonth() >= 7 ? now.getUTCFullYear() : now.getUTCFullYear() - 1;
+}
+
+/**
+ * True if an eligibility note like "Class of 2028", "2027/28 Grads" or
+ * "Final Year" rules out current first years, who graduate in
+ * academicStartYear + 3 (or + 4 on a four-year course).
+ */
+export function eligibilityExcludesFirstYears(eligibility, now = new Date()) {
+  if (!eligibility) return false;
+  if (/penultimate|final[\s-]*year/i.test(eligibility)) return true;
+  if (!/class|grad/i.test(eligibility)) return false;
+
+  const years = [];
+  for (const m of eligibility.matchAll(/\b20(\d\d)(?:\s*\/\s*(\d\d))?\b/g)) {
+    years.push(2000 + Number(m[1]));
+    if (m[2]) years.push(2000 + Number(m[2]));
+  }
+  if (years.length === 0) return false;
+  const firstYearGraduation = academicStartYear(now) + 3;
+  return years.every((y) => y < firstYearGraduation);
+}
+
+// UK (or pan-European/remote) locations; empty counts as unknown and is kept.
+const UK_LOCATION =
+  /united kingdom|\bu\.?k\.?\b|great britain|england|scotland|wales|northern ireland|london|edinburgh|glasgow|manchester|birmingham|leeds|bristol|belfast|cambridge|oxford|newcastle|cardiff|nottingham|reading|sheffield|liverpool|emea|europe|remote/i;
+
+export function isUkLocation(location) {
+  return !location || UK_LOCATION.test(location);
+}
+
+/**
+ * Reduces a company name to comparable words, so "JPMorgan Chase & Co." and
+ * "J.P. Morgan" or "Rothschild & Co" and "Rothschild & Co." line up.
+ */
+export function companyKey(name) {
+  return (name ?? "")
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/&/g, " and ")
+    .replace(/\b(the|and|co|company|group|plc|llp|llc|ltd|limited|inc|lp|holdings)\b/g, " ")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+/**
+ * True if two listings look like the same programme, as posted on different
+ * sites: same firm, and titles sharing most of their words once years and
+ * filler are dropped ("2027 Spring Insight Event - EMEA" vs "Spring Insight
+ * Event - EMEA 2027").
+ */
+export function isSameProgramme(a, b) {
+  if (!isKnownCompany(a.company, new Set([companyKey(b.company)]))) return false;
+  const ta = titleWords(a.title);
+  const tb = titleWords(b.title);
+  if (ta.size === 0 || tb.size === 0) return false;
+  const shared = [...ta].filter((w) => tb.has(w)).length;
+  return shared / (ta.size + tb.size - shared) >= 0.75;
+}
+
+// Most programmes are in London, so sites differ on whether they say so.
+const FILLER_WORDS = new Set(["the", "a", "an", "and", "of", "in", "at", "for", "to", "with", "uk", "london", "emea"]);
+
+function titleWords(title) {
+  return new Set(
+    title
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, " ")
+      .split(" ")
+      .map((w) => w.replace(/^program$/, "programme").replace(/(insight|day|week|event|programme)s$/, "$1"))
+      .filter((w) => w.length > 1 && !/^\d+$/.test(w) && !FILLER_WORDS.has(w)),
+  );
+}
+
+/**
+ * True if `name` is the same firm as one of `knownKeys` (from companyKey):
+ * an exact match ignoring spaces, one name continuing the other ("MUFG" /
+ * "MUFG Bank", "JP Morgan" / "JPMorgan Chase"), but not a short name that
+ * merely starts another word ("IG" / "Ignite").
+ */
+export function isKnownCompany(name, knownKeys) {
+  const key = companyKey(name);
+  if (!key) return true; // nothing to compare, so don't flag it
+  if (knownKeys.has(key)) return true;
+  const compact = key.replace(/ /g, "");
+  for (const known of knownKeys) {
+    const knownCompact = known.replace(/ /g, "");
+    if (compact === knownCompact) return true;
+    const [shorter, longer] = known.length < key.length ? [known, key] : [key, known];
+    if (`${longer} `.startsWith(`${shorter} `)) return true;
+    const [shortC, longC] = knownCompact.length < compact.length ? [knownCompact, compact] : [compact, knownCompact];
+    if (shortC.length >= 4 && longC.startsWith(shortC)) return true;
+  }
+  return false;
+}

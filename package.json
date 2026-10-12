@@ -1,11 +1,13 @@
 {
   "name": "spring-week-watcher",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "Watches The Trackr's UK Finance Spring Weeks page and emails when new entries appear.",
+  "description": "Watches The Trackr and other UK job sites for spring weeks and other first-year finance opportunities, and emails when new ones appear.",
   "type": "module",
   "scripts": {
-    "check": "node src/index.js"
+    "check": "node src/index.js",
+    "check:dry": "node src/index.js --dry-run",
+    "test": "node --test"
   },
   "dependencies": {
     "nodemailer": "^10.0.10",

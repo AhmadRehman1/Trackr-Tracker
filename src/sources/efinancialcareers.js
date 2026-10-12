@@ -1,0 +1,67 @@
+import { fetchJson } from "../http.js";
+import { isFirstYearTitle, isUkLocation } from "../filters.js";
+
+// eFinancialCareers' public job-search API (used by its own site). Its search
+// is relevance-ranked and fuzzy - "spring week" also returns Java developer
+// roles - so each query only needs its first page, and titles are re-checked
+// locally.
+const SEARCH_URL = "https://job-search-api.efinancialcareers.com/v1/efc/jobs/search";
+const SITE = "https://www.efinancialcareers.co.uk";
+
+const QUERIES = [
+  "spring week",
+  "spring insight",
+  "insight programme",
+  "insight day",
+  "first year",
+  "discovery programme",
+  "open day",
+  "work experience",
+];
+
+export default {
+  id: "efinancialcareers",
+  name: "eFinancialCareers",
+
+  async fetch() {
+    const entries = new Map();
+
+    for (const q of QUERIES) {
+      const params = new URLSearchParams({ q, countryCode2: "GB", page: "1", pageSize: "100", language: "en" });
+      const data = await fetchJson(`${SEARCH_URL}?${params}`);
+
+      for (const job of data.data ?? []) {
+        const location = job.jobLocation?.displayName ?? "";
+        if (entries.has(job.id) || !isFirstYearTitle(job.title)) continue;
+        if (!isUkLocation(location) || isLawFirmPosting(job)) continue;
+        entries.set(job.id, {
+          id: job.id,
+          ...companyAndTitle(job),
+          url: SITE + job.detailsPageUrl,
+          details: [location, job.postedDate && `Posted ${job.postedDate.slice(0, 10)}`].filter(Boolean).join(" · "),
+        });
+      }
+    }
+
+    return { entries: [...entries.values()] };
+  },
+};
+
+// Recruiting platforms post on firms' behalf as "Spring Insight (2027) |
+// Evercore", under their own name; credit the firm instead.
+function companyAndTitle(job) {
+  const poster = job.companyName || job.clientBrandName || "Unknown company";
+  const m = /^(.+?)\s*\|\s*([^|]+)$/.exec(job.title);
+  if (m && m[2].trim().toLowerCase() !== poster.toLowerCase()) {
+    return { company: m[2].trim(), title: `${m[1]} (via ${poster})` };
+  }
+  return { company: poster, title: job.title };
+}
+
+// Law firms post their insight days here too; they're tagged with a legal
+// sub-sector (COMPLIANCE_LEGAL/OTHER, .../IN_HOUSE_LEGAL), unlike banks'
+// compliance roles (COMPLIANCE_LEGAL/COMPLIANCE...).
+function isLawFirmPosting(job) {
+  const sectors = job.sectors ?? [];
+  return sectors.length > 0 && sectors.every((s) => /^COMPLIANCE_LEGAL\/(?!COMPLIANCE)/.test(s));
+}

@@ -1,65 +1,74 @@
-## Spring Week watcher
+## First-year opportunity watcher
 
-Watches [The Trackr's UK Finance Spring Weeks page](https://app.the-trackr.com/uk-finance/spring-weeks)
-and emails a summary whenever new programmes appear.
+Started as a watcher for [The Trackr's UK Finance Spring Weeks page](https://app.the-trackr.com/uk-finance/spring-weeks).
+It now also checks other sites for spring weeks, insight days and events open
+to first years, so smaller firms that The Trackr doesn't cover still turn up.
+It emails a digest whenever something new appears.
 
-### How it works
+### Sources
 
-- `src/scrape.js` calls The Trackr's own JSON API directly
-  (`api.the-trackr.com/programmes?region=UK&industry=Finance&season=2027&type=spring-weeks`
-  — the same endpoint its Angular frontend calls), rather than rendering the
-  page in a browser. Each programme has a stable `id`.
-- `src/state.js` persists the last-seen set of `{id, label}` entries to
-  `data/state.json`, which is committed to this repo so state survives across
-  runs.
-- `src/notify.js` sends an email via SMTP (nodemailer) when the diff finds
-  new ids.
-- `src/index.js` ties it together: fetch → diff against `data/state.json` by
-  id → email if there's anything new → save the new state.
+| Source | What's checked |
+|---|---|
+| **The Trackr** (`src/sources/trackr.js`) | UK Finance spring weeks, plus first-year-relevant events (eligibility like "Class of 2028" or "Final Year" is filtered out). Also internship listings with spring/insight titles, because Trackr files some smaller firms' spring weeks there (e.g. Maven Securities, CD&R, Rede Partners, Dare). |
+| **Firms' own careers pages** (`src/sources/firm-boards.js`) | Greenhouse/Lever boards of ~30 trading firms, hedge funds and boutiques (GSA, Five Rings, Mako, XTX, Squarepoint, Lincoln International...). These often list programmes before the aggregators do. Add a firm by putting its board slug in `BOARDS`. |
+| **Higherin** (ex-RateMyPlacement) (`src/sources/higherin.js`) | "Insights" listings in banking, financial services, accountancy and business, where the employer marks them as for 1st years or the title says spring/insight. |
+| **TargetJobs** (`src/sources/targetjobs.js`) | Insight programmes, work experience and upcoming employer events in finance-related sectors. |
+| **eFinancialCareers** (`src/sources/efinancialcareers.js`) | Keyword searches ("spring week", "insight day", "first year"...), re-filtered by title, UK only, law firms excluded. |
 
-### One-time setup required
+All sources call each site's own JSON API (the same one its frontend uses), not
+rendered pages. Shared filtering lives in `src/filters.js`:
+- First-year relevance from titles: spring week, insight day/programme, discovery, open day, work experience, "first year".
+- Exclusions: penultimate/final year, graduate, senior roles, law, and listings dated to a month that's already over.
+- Graduation-year eligibility, worked out from today's date.
 
-1. **Network access**: this sandbox's outbound network policy must allow
-   both `app.the-trackr.com` and `api.the-trackr.com` (the API host is
-   separate from the page's host — add both). Set this in the environment's
-   settings (environment menu in the session title bar → Edit → Network
-   access).
-2. **SMTP credentials**: set these as environment variables/secrets on the
-   environment (Edit → environment variables), not pasted into chat:
+Each listing from the other sources is checked against every firm on The
+Trackr (all programme types). Firms The Trackr doesn't list at all are marked
+**★ not on The Trackr**: these are the smaller firms to look at. When the same
+programme appears on several sites, it's only reported once, under the first
+source in the order above.
+
+### Output
+
+- **Email**: one digest per run with the new listings, grouped by source, ★ firms first. The first time a source is checked, its section lists everything it currently has ("first check").
+- **`data/opportunities.md`**: the full current list from every source, regenerated each run. Browse it on GitHub.
+- **`data/state.json`**: ids of everything seen so far, keyed `<source>:<id>`, used for the diff. Entries from before the multi-source change were bare Trackr ids and are migrated automatically.
+
+If one source fails (for example a site changes its API), the others still run
+and are saved. The failed source's previous state is kept, so nothing gets
+re-emailed. The run then exits non-zero, so GitHub shows it as failed.
+
+### Setup
+
+1. **SMTP credentials** as repository secrets (Settings → Secrets and variables → Actions):
    - `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`
-   - `NOTIFY_EMAIL_TO` — where to send alerts (e.g. ahmadrehman2@icloud.com)
-   - `NOTIFY_EMAIL_FROM` — optional, defaults to `SMTP_USER`
+   - `NOTIFY_EMAIL_TO`: where to send alerts
+   - `NOTIFY_EMAIL_FROM`: optional, defaults to `SMTP_USER`
 
-   For an iCloud Mail account this is `smtp.mail.me.com:587` with an
+   For an iCloud Mail account this is `smtp.mail.me.com:587`, with an
    [app-specific password](https://support.apple.com/en-us/102654) as `SMTP_PASS`.
-   Any other SMTP provider (Gmail app password, SendGrid, Resend SMTP, etc.) works too.
-
-Both the scraper and the mailer route through this sandbox's outbound proxy
-automatically when `HTTPS_PROXY`/`https_proxy` is set (see
-`/root/.ccr/README.md` for how that proxy works) — no extra config needed
-for that part.
+   Any other SMTP provider works too. Surrounding whitespace in the secrets is
+   ignored. A trailing newline in `SMTP_HOST` used to make every run fail with
+   `getaddrinfo ENOTFOUND`.
+2. **Network access** (only when running inside a Claude Code sandbox): the
+   environment's network policy must allow `api.the-trackr.com`, `higherin.com`,
+   `targetjobs.co.uk`, `job-search-api.efinancialcareers.com`,
+   `boards-api.greenhouse.io` and `api.lever.co`. GitHub Actions runners need
+   no setup.
 
 ### Running it
 
 ```bash
 npm install
-npm run check
+npm test            # filter heuristics
+npm run check:dry   # fetch everything and print what would be emailed; doesn't email or touch data/
+npm run check       # the real thing
 ```
 
-First run only establishes a baseline (`data/state.json`, currently 116
-programmes) and does not send an email, since there's nothing to compare
-against yet. Every run after that emails only the entries that weren't in
-the previous state, identified by The Trackr's own programme id (robust to
-programmes being edited/reordered).
-
-Verified end-to-end against the live API on 2026-09-25: baseline fetch works,
-and the diff/email-trigger path was verified by temporarily removing entries
-from `data/state.json` and confirming they were correctly detected as "new"
-on the next run (email itself couldn't be sent in that test since SMTP
-credentials weren't configured yet).
+The Trackr season (e.g. `2027`) rolls over automatically each August. To
+override it, set `TRACKR_SEASON`.
 
 ### Scheduling
 
-This runs on demand, not on its own schedule. Set up a recurring Claude Code
-Routine to fire `npm run check` in this repo periodically (e.g. every few
-hours) and to `git commit` + push `data/state.json` whenever it changes.
+`.github/workflows/spring-week-check.yml` runs the check daily at 06:00 UTC
+(and on demand from the Actions tab). It commits `data/` back to the repo
+whenever anything changed.
