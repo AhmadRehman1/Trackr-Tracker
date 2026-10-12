@@ -61,7 +61,7 @@ async function main() {
         (duplicates > 0 ? ` (+${duplicates} already listed by a source above)` : "") +
         (firstScan ? " [first check]" : ""),
     );
-    if (fresh.length > 0) sections.push({ name: r.source.name, firstScan, entries: fresh });
+    if (fresh.length > 0) sections.push({ name: r.source.name, sourceId: r.source.id, firstScan, entries: fresh });
   }
 
   const warnings = [

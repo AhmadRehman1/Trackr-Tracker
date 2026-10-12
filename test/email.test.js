@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { byDate, describeWhen, renderEmail } from "../src/email.js";
+import { byDate, collapseSeries, describeWhen, renderEmail } from "../src/email.js";
 import { daysUntil, formatDate, parseDayMonthYear, toIsoDate } from "../src/dates.js";
 
 const NOW = new Date("2026-10-12T08:00:00Z");
@@ -51,14 +51,17 @@ test("byDate puts the soonest first and undated last", () => {
 const SECTIONS = [
   {
     name: "The Trackr",
+    sourceId: "trackr",
     firstScan: false,
     entries: [
       { company: "Blackstone", title: "2027 Spring Insight Programme", url: "https://x.test/1", kind: "Spring week", deadline: "2026-10-16" },
       { company: "Dare", title: "Spring Insight Week 2027", url: "https://x.test/2", kind: "Spring week" },
+      { company: "Optiver", title: "Discover tech-driven trading", url: "https://x.test/o", kind: "Event", eventDate: "2026-11-30" },
     ],
   },
   {
     name: "TargetJobs",
+    sourceId: "targetjobs",
     firstScan: true,
     entries: [
       {
@@ -76,16 +79,19 @@ const SECTIONS = [
 
 test("renderEmail summarises counts in the subject", () => {
   const { subject } = renderEmail({ sections: SECTIONS, now: NOW });
-  assert.equal(subject, "3 new first-year opportunities · 1 not on The Trackr · 1 closing within 7 days");
+  assert.equal(subject, "4 new first-year opportunities · 1 not on The Trackr · 1 closing within 7 days");
 });
 
-test("renderEmail lists firms not on The Trackr first, once", () => {
+test("renderEmail groups new listings by type, firms not on The Trackr first", () => {
   const { text } = renderEmail({ sections: SECTIONS, now: NOW, reportUrl: "https://github.test/report" });
-  const flaggedAt = text.indexOf("★ FIRMS NOT ON THE TRACKR (1)");
-  assert.ok(flaggedAt > 0 && flaggedAt < text.indexOf("THE TRACKR (2)"));
+  const order = ["★ NEW AT FIRMS NOT ON THE TRACKR (1)", "NEW SPRING WEEKS (2)", "NEW EVENTS (1)"].map((h) => text.indexOf(h));
+  assert.ok(order.every((i) => i > 0), JSON.stringify(order));
+  assert.deepEqual([...order].sort((a, b) => a - b), order);
   assert.equal(text.match(/Acturis/g).length, 1);
-  assert.ok(!text.includes("TARGETJOBS"), "a source left empty by the ★ group gets no heading");
+  // Only non-Trackr listings say where they came from.
   assert.ok(text.includes("Insight day · Closes 26 Nov · London · via TargetJobs"));
+  assert.ok(!text.includes("via The Trackr"));
+  assert.ok(text.includes("First check of TargetJobs, so this includes everything currently listed there."));
   assert.ok(text.includes("Every open opportunity: https://github.test/report"));
 });
 
@@ -99,31 +105,83 @@ test("renderEmail escapes content and keeps style attributes intact", () => {
   assert.ok(html.includes("Closes in 4 days"));
 });
 
+const APPLY_WITH_CV = {
+  basis: "trackr",
+  materials: [{ name: "CV", optional: false }],
+  stages: [],
+  noProcess: false,
+  rolling: null,
+  conversion: null,
+  acceptance: null,
+  note: null,
+};
+
 const OUTSTANDING = [
-  { company: "Rede Partners", title: "Spring into Rede", url: "https://x.test/r", kind: "Spring week", application: { basis: "trackr", materials: [{ name: "CV", optional: false }], stages: [], noProcess: false, rolling: null, conversion: null, acceptance: null, note: null } },
+  // Coming up: deadline within 2 weeks, or an event this week.
+  { company: "Rede Partners", title: "Spring into Rede", url: "https://x.test/r", kind: "Spring week", deadline: "2026-10-25", application: APPLY_WITH_CV },
   { company: "Macquarie", title: "2027 Spring Insight Programme", url: "https://x.test/m", kind: "Spring week", deadline: "2026-10-14" },
+  { company: "FTI", title: "Insight Event", url: "https://x.test/f", kind: "Event", eventDate: "2026-10-13" },
+  // Everything else: later or rolling.
+  { company: "Point72", title: "Academy Spring Insight", url: "https://x.test/p", kind: "Spring week", deadline: "2026-11-15" },
+  { company: "Capula", title: "Discover Capula - Insight Day", url: "https://x.test/c", kind: "Insight day" },
+  { company: "Optiver", title: "Discover tech-driven trading", url: "https://x.test/o2", kind: "Event", eventDate: "2026-11-30" },
 ];
 
-test("renderEmail adds a 'Still to do' list after the new listings", () => {
+test("renderEmail lists only what's coming up, and counts the rest", () => {
   const { subject, text, html } = renderEmail({
     sections: SECTIONS,
     outstanding: OUTSTANDING,
     trackerUrl: "https://github.test/issues/7",
     now: NOW,
   });
-  assert.equal(subject, "3 new first-year opportunities · 2 still to do · 1 not on The Trackr · 2 closing within 7 days");
-  const todoAt = text.indexOf("STILL TO DO (2)");
-  assert.ok(todoAt > text.indexOf("THE TRACKR (2)"), "after the new listings");
-  // Soonest deadline first, with the short "apply with" summary.
-  assert.ok(text.indexOf("Macquarie") < text.indexOf("Rede Partners"));
-  assert.ok(text.includes("Spring week · Apply with: CV"));
-  assert.ok(text.includes("Tick off what you've done: https://github.test/issues/7"));
+  assert.equal(subject, "4 new first-year opportunities · 3 coming up · 1 not on The Trackr · 2 closing within 7 days");
+  const comingUpAt = text.indexOf("COMING UP (3)");
+  assert.ok(comingUpAt > text.indexOf("NEW EVENTS (1)"), "after the new listings");
+  // Soonest first, with the short "apply with" summary.
+  const comingUp = text.slice(comingUpAt, text.indexOf("EVERYTHING ELSE"));
+  const positions = ["FTI", "Macquarie", "Rede Partners"].map((firm) => comingUp.indexOf(firm));
+  assert.ok(positions[0] > 0 && positions[0] < positions[1] && positions[1] < positions[2], JSON.stringify(positions));
+  assert.ok(comingUp.includes("Spring week · Closes 25 Oct · Apply with: CV"));
+  // The rest is only counted, not listed.
+  assert.ok(text.includes("EVERYTHING ELSE (3)"));
+  assert.ok(text.includes("1 spring week · 1 insight day or programme · 1 event"));
+  assert.ok(!text.includes("Point72") && !text.includes("Capula"));
+  assert.ok(text.includes("Your checklist (tick off what you've done): https://github.test/issues/7"));
   assert.ok(html.includes('href="https://github.test/issues/7"'));
   assert.doesNotMatch(html, /style="[^"]*"[A-Za-z]/);
 });
 
-test("renderEmail with nothing new leads with what's still to do", () => {
+test("renderEmail with nothing new leads with what's coming up", () => {
   const { subject, text } = renderEmail({ sections: [], outstanding: OUTSTANDING, now: NOW });
-  assert.equal(subject, "2 opportunities still to do · 1 closing within 7 days");
-  assert.ok(text.startsWith("2 opportunities still to do\n"));
+  assert.equal(subject, "3 coming up in the next 2 weeks · 1 closing within 7 days");
+  assert.ok(text.startsWith("3 coming up in the next 2 weeks\n"));
+  const quiet = renderEmail({ sections: [], outstanding: OUTSTANDING.slice(3), now: NOW });
+  assert.equal(quiet.subject, "3 opportunities still to do");
+});
+
+test("collapseSeries merges a firm's events that differ only by place", () => {
+  const event = (title, eventDate) => ({ company: "PwC", title, url: `https://x.test/${eventDate}`, kind: "Event", eventDate });
+  const rows = collapseSeries(
+    [
+      event("Meet PwC at University of Manchester", "2026-10-14"),
+      event("Meet PWC at Durham University", "2026-10-15"),
+      { company: "FTI", title: "Insight Event", url: "https://x.test/f", kind: "Event", eventDate: "2026-10-13" },
+      event("Meet PwC at the University of Leeds", "2026-10-16"),
+      { company: "Optiver", title: "Discover trading at Optiver", url: "https://x.test/o", kind: "Event", eventDate: "2026-10-17" },
+    ],
+    NOW,
+  );
+  assert.equal(rows.length, 3);
+  assert.equal(rows[0].title, "Meet PwC at…");
+  assert.deepEqual(
+    rows[0].places.map((p) => [p.place, p.when]),
+    [
+      ["University of Manchester", "In 2 days"],
+      ["Durham University", "In 3 days"],
+      ["University of Leeds", "In 4 days"],
+    ],
+  );
+  // A one-off event with "at" in its title stays as it was.
+  assert.equal(rows[2].title, "Discover trading at Optiver");
+  assert.equal(rows[2].places, undefined);
 });

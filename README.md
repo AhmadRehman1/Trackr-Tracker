@@ -30,13 +30,16 @@ source in the order above.
 ### Output
 
 - **Tracker issue** (`src/tracker.js`): a GitHub issue titled "First-year opportunities: tick what you've done", which the watcher creates and keeps up to date.
-  - It's a checklist of every open listing, soonest deadline first, rebuilt each run: new listings are added, closed ones removed, and your ticks kept.
+  - It's a checklist of every open listing, rebuilt each run: new listings are added, closed ones removed, and your ticks kept.
+  - It's in sections, each sorted soonest first: **Coming up** (closing in the next 2 weeks, or events this week), then **Spring weeks**, **Insight days & programmes**, **Work experience**, **Events**, and **Done**.
   - Tick anything you've applied to or aren't interested in, from the GitHub app or website (issue checklists are clickable there).
   - Ticks are also saved in `data/state.json`, so they survive the issue being closed; a new one is then created.
 - **Email** (`src/email.js`): sent when there's something new, or when something you haven't ticked closes within 3 days. It's built with tables and inline styles so it renders properly in iCloud Mail, Gmail and phone apps.
-  - New listings come first, in full. After them comes **Still to do**: every earlier listing that's still open and not ticked off, as a compact list, soonest deadline first, with a "Tick off what you've done" link to the tracker issue.
-  - The subject and header show the number of new listings, how many are still to do, how many are at firms not on The Trackr, and how many close within 7 days.
-  - Firms not on The Trackr come first, in their own highlighted group. The rest are grouped by source.
+  - It only lists what needs attention, so it stays short:
+    1. **New** listings, in full. Firms not on The Trackr come first, in their own highlighted group; the rest are grouped by type (spring weeks, insight days & programmes, work experience, events).
+    2. **Coming up**: earlier listings you haven't ticked off that close in the next 2 weeks, or events this week, as a compact list. A firm's series of campus events ("Meet PwC at University of Manchester", "…at Durham University") is merged into one row.
+    3. **Everything else**: just counts by type ("85 spring weeks · 32 insight days & programmes · …") and a link to the checklist, which has the full list.
+  - The subject and header show the number of new listings, how many are coming up, how many are at firms not on The Trackr, and how many close within 7 days.
   - Within each group, listings are sorted by closing date (or event date), soonest first. A red badge marks deadlines within 7 days and an amber badge marks events within 7 days.
   - Each listing shows a type tag (Spring week, Insight day, Insight programme, Work experience, Event) and details such as eligibility or location.
   - Each listing also has a **How to apply** panel (`src/application.js`):
@@ -93,7 +96,7 @@ whenever anything changed.
 
 To see the email now, run the workflow from the Actions tab with **"Send a
 test email"** ticked. It sends what a run would send (new listings plus
-everything still to do), even if a normal run wouldn't email today, with
+what's coming up), even if a normal run wouldn't email today, with
 "[Test]" in the subject, and doesn't change the saved state. (Locally:
 `npm run check -- --test-email`.)
 

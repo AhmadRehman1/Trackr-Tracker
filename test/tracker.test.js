@@ -32,12 +32,19 @@ const ENTRIES = [
   },
 ];
 
-test("renderTrackerBody lists to-do and done items, soonest first, with hidden ids", () => {
+test("renderTrackerBody puts what's coming up first, then the rest by type, then done", () => {
   const body = renderTrackerBody(ENTRIES, new Set(["trackr:b"]), NOW);
   assert.ok(body.startsWith("<!-- spring-week-watcher:tracker -->"));
-  assert.match(body, /### To do \(2\)\n\n- \[ \] \*\*Blackstone\*\* — \[2027 Spring Insight Programme\]\(<https:\/\/x\.test\/a>\) · Spring week · closes 16 Oct <!-- id:trackr:a -->\n/);
-  assert.match(body, /- \[ \] ★ \*\*Acme \\\[UK\\\]\*\* — \[Insight \\\*evening\\\*\]\(<https:\/\/x\.test\/c\?a=1>\) · Event · on 6 Nov <!-- id:targetjobs:event-1 -->/);
-  assert.match(body, /### Done \(1\)\n\n- \[x\] \*\*Dare\*\* — \[Spring Insight Week 2027\]\(<https:\/\/x\.test\/b>\) · Spring week <!-- id:trackr:b -->/);
+  assert.ok(body.includes("**2 to do, 1 done.**"));
+  const headings = body.split("\n").filter((l) => l.startsWith("### "));
+  assert.deepEqual(headings, [
+    "### Coming up: closing in the next 2 weeks, or this week's events (1)",
+    "### Events (1)",
+    "### Done (1)",
+  ]);
+  assert.ok(body.includes("- [ ] **Blackstone** — [2027 Spring Insight Programme](<https://x.test/a>) · Spring week · closes 16 Oct <!-- id:trackr:a -->\n"));
+  assert.ok(body.includes("- [ ] ★ **Acme \\[UK\\]** — [Insight \\*evening\\*](<https://x.test/c?a=1>) · Event · on 6 Nov <!-- id:targetjobs:event-1 -->"));
+  assert.ok(body.includes("- [x] **Dare** — [Spring Insight Week 2027](<https://x.test/b>) · Spring week <!-- id:trackr:b -->"));
 });
 
 test("renderTrackerBody drops links rather than exceed GitHub's size limit", () => {

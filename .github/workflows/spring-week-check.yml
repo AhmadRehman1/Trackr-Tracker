@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       test_email:
-        description: "Send a test email now (new listings plus everything still to do; doesn't change saved state)"
+        description: "Send a test email now (new listings plus what's coming up; doesn't change saved state)"
         type: boolean
         default: false
   schedule:
