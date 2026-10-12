@@ -16,20 +16,29 @@ const USER_AGENT =
  * errors and 5xx responses are retried once, since a single blip otherwise
  * shows up as "couldn't check" in the email.
  */
-export async function fetchJson(url, options = {}) {
+export function fetchJson(url, options = {}) {
+  return withRetry(() => request(url, options, (response) => response.json()));
+}
+
+/** Like fetchJson, for HTML pages. */
+export function fetchText(url, options = {}) {
+  return withRetry(() => request(url, { accept: "text/html", ...options }, (response) => response.text()));
+}
+
+async function withRetry(attempt) {
   try {
-    return await fetchJsonOnce(url, options);
+    return await attempt();
   } catch (err) {
     if (!err.retryable) throw err;
     await new Promise((resolve) => setTimeout(resolve, 2000));
-    return fetchJsonOnce(url, options);
+    return attempt();
   }
 }
 
-async function fetchJsonOnce(url, { method = "GET", headers = {}, body } = {}) {
+async function request(url, { method = "GET", headers = {}, body, accept = "application/json" }, parse) {
   let response;
   try {
-    response = await fetchRaw(url, method, headers, body);
+    response = await fetchRaw(url, method, { Accept: accept, ...headers }, body);
   } catch (err) {
     throw Object.assign(new Error(`${method} ${url} failed: ${err.cause?.code ?? err.message}`), { retryable: true });
   }
@@ -39,14 +48,13 @@ async function fetchJsonOnce(url, { method = "GET", headers = {}, body } = {}) {
       retryable: response.status >= 500,
     });
   }
-  return response.json();
+  return parse(response);
 }
 
 function fetchRaw(url, method, headers, body) {
   return fetch(url, {
     method,
     headers: {
-      Accept: "application/json",
       "User-Agent": USER_AGENT,
       ...(body === undefined ? {} : { "Content-Type": "application/json" }),
       ...headers,

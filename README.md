@@ -34,6 +34,12 @@ source in the order above.
   - Firms not on The Trackr come first, in their own highlighted group. The rest are grouped by source.
   - Within each group, listings are sorted by closing date (or event date), soonest first. A red badge marks deadlines within 7 days and an amber badge marks events within 7 days.
   - Each listing shows a type tag (Spring week, Insight day, Insight programme, Work experience, Event) and details such as eligibility or location.
+  - Each listing also has a **How to apply** panel (`src/application.js`):
+    - what to submit: CV, cover letter (or "optional"), written answers;
+    - the stages that follow, e.g. "Online test → Video interview → 2 interviews";
+    - flags such as "Rolling – apply early", fast-track/conversion rates and acceptance rates, plus The Trackr's notes (e.g. which tests are used).
+
+    For The Trackr's listings this comes from The Trackr's own data. For other sites it's inferred from the listing's description (Higherin's job pages, TargetJobs, eFinancialCareers, Greenhouse/Lever), ignoring negated wording ("no cover letter required") and descriptions of what the programme teaches. It's marked "From the listing text, so double-check". When nothing is found, the card says "Requirements not listed".
   - The first time a source is checked, its section lists everything it currently has ("first check").
   - A plain-text version is included for clients that don't show HTML.
 - **`data/opportunities.md`**: the full current list from every source, regenerated each run. Browse it on GitHub.

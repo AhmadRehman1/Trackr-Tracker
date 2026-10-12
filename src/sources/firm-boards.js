@@ -1,5 +1,6 @@
 import { fetchJson, mapWithConcurrency } from "../http.js";
 import { isFirstYearTitle, isUkLocation, kindFromTitle } from "../filters.js";
+import { fromText } from "../application.js";
 
 // Smaller trading firms, hedge funds and boutiques often post spring/insight
 // programmes on their own careers pages before (or instead of) any
@@ -39,19 +40,40 @@ const BOARDS = [
   { ats: "lever", slug: "raine", company: "The Raine Group" },
 ];
 
-// Each returns [{ id, title, location, url }].
+// Each returns [{ id, title, location, url, description }], where
+// description is a function, since Greenhouse needs a request per job and
+// only the few matching jobs need it.
 const ADAPTERS = {
   async greenhouse(slug) {
     const data = await fetchJson(`https://boards-api.greenhouse.io/v1/boards/${slug}/jobs`);
-    return data.jobs.map((j) => ({ id: j.id, title: j.title, location: j.location?.name, url: j.absolute_url }));
+    return data.jobs.map((j) => ({
+      id: j.id,
+      title: j.title,
+      location: j.location?.name,
+      url: j.absolute_url,
+      description: async () => (await fetchJson(`https://boards-api.greenhouse.io/v1/boards/${slug}/jobs/${j.id}`)).content,
+    }));
   },
   async lever(slug) {
     const data = await fetchJson(`https://api.lever.co/v0/postings/${slug}?mode=json`);
-    return data.map((j) => ({ id: j.id, title: j.text, location: j.categories?.location, url: j.hostedUrl }));
+    return data.map((j) => ({
+      id: j.id,
+      title: j.text,
+      location: j.categories?.location,
+      url: j.hostedUrl,
+      description: async () =>
+        [j.descriptionPlain, ...(j.lists ?? []).map((l) => `${l.text}\n${l.content}`), j.additionalPlain].join("\n"),
+    }));
   },
   async ashby(slug) {
     const data = await fetchJson(`https://api.ashbyhq.com/posting-api/job-board/${slug}`);
-    return data.jobs.map((j) => ({ id: j.id, title: j.title, location: j.location, url: j.jobUrl }));
+    return data.jobs.map((j) => ({
+      id: j.id,
+      title: j.title,
+      location: j.location,
+      url: j.jobUrl,
+      description: async () => j.descriptionHtml ?? j.descriptionPlain,
+    }));
   },
 };
 
@@ -64,16 +86,18 @@ export default {
     const perBoard = await mapWithConcurrency(BOARDS, 6, async (board) => {
       try {
         const jobs = await ADAPTERS[board.ats](board.slug);
-        return jobs
-          .filter((j) => isFirstYearTitle(j.title) && isUkLocation(j.location))
-          .map((j) => ({
+        const matching = jobs.filter((j) => isFirstYearTitle(j.title) && isUkLocation(j.location));
+        return Promise.all(
+          matching.map(async (j) => ({
             id: `${board.ats}-${board.slug}-${j.id}`,
             company: board.company,
             title: j.title.trim(),
             url: j.url,
             kind: kindFromTitle(j.title),
             details: j.location ?? "",
-          }));
+            application: fromText(await j.description().catch(() => null)),
+          })),
+        );
       } catch (err) {
         failures.push(`${board.company} (${board.ats}/${board.slug}): ${err.message}`);
         return [];

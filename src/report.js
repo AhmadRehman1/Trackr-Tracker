@@ -1,6 +1,7 @@
 import { writeFile, mkdir } from "node:fs/promises";
 import { dirname } from "node:path";
 import { byDate, describeWhen } from "./email.js";
+import { summariseApplication } from "./application.js";
 
 const REPORT_PATH = new URL("../data/opportunities.md", import.meta.url).pathname;
 
@@ -36,12 +37,15 @@ export async function writeReport(results) {
 
     // ★ firms first, then soonest deadline/event first.
     const sorted = [...entries].sort((a, b) => Number(b.notOnTrackr) - Number(a.notOnTrackr) || byDate(a, b));
-    lines.push("| | Firm | Opportunity | Type | When | Details |", "|---|---|---|---|---|---|");
+    lines.push(
+      "| | Firm | Opportunity | Type | When | How to apply | Details |",
+      "|---|---|---|---|---|---|---|",
+    );
     for (const e of sorted) {
       const link = `[${cell(e.title)}](<${e.url.replace(/[<>\s]/g, encodeURIComponent)}>)`;
       const when = describeWhen(e)?.label;
       lines.push(
-        `| ${e.notOnTrackr ? "★" : ""} | ${cell(e.company)} | ${link} | ${cell(e.kind)} | ${cell(when)} | ${cell(e.details)} |`,
+        `| ${e.notOnTrackr ? "★" : ""} | ${cell(e.company)} | ${link} | ${cell(e.kind)} | ${cell(when)} | ${cell([summariseApplication(e.application), e.application?.note && `Note: ${e.application.note}`].filter(Boolean).join(" | "))} | ${cell(e.details)} |`,
       );
     }
     lines.push("");

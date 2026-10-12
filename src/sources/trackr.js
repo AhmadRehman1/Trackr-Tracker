@@ -7,6 +7,7 @@ import {
   kindFromTitle,
 } from "../filters.js";
 import { parseDayMonthYear, toIsoDate } from "../dates.js";
+import { fromTrackr } from "../application.js";
 
 const API_URL = "https://api.the-trackr.com/programmes";
 
@@ -73,7 +74,8 @@ export default {
           deadline: toIsoDate(p.closingDate),
           eventDate,
           // Unparsed event dates are ranges like "Sep - Nov"; still worth showing.
-          details: [p.eligibility, !eventDate && p.eventDate].filter(Boolean).join(" · "),
+          details: [p.eligibility, !eventDate && p.eventDate, formatLabel(p.format)].filter(Boolean).join(" · "),
+          application: fromTrackr(p),
         });
       }
     }
@@ -87,4 +89,11 @@ function isOver(p, today) {
   if (p.closingDate && p.closingDate.slice(0, 10) < today) return true;
   const eventDay = parseDayMonthYear(p.eventDate);
   return eventDay !== null && eventDay < today;
+}
+
+// Events' format: "In-Person", "Remote", "Various".
+function formatLabel(format) {
+  if (format === "In-Person") return "In person";
+  if (format === "Remote") return "Online";
+  return null;
 }

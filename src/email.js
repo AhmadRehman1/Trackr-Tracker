@@ -1,4 +1,5 @@
 import { daysUntil, formatDate } from "./dates.js";
+import { describeApplication } from "./application.js";
 
 // Renders the digest email. Layout is tables with inline styles, which is
 // what iCloud Mail, Gmail and phone mail apps reliably render.
@@ -107,6 +108,8 @@ function metaParts(entry) {
 
 // ---------------------------------------------------------------- text
 
+const NOT_LISTED = "Requirements not listed, so check the listing";
+
 function renderText({ groups, headline, highlights, warnings, reportUrl, now }) {
   const out = [headline];
   if (highlights.length > 0) out.push(highlights.join(" · "));
@@ -116,10 +119,12 @@ function renderText({ groups, headline, highlights, warnings, reportUrl, now }) 
     if (g.note) out.push(g.note);
     for (const e of g.entries) {
       const when = describeWhen(e, now);
+      const app = describeApplication(e.application);
       out.push(
         "",
         `${e.company} — ${e.title}`,
         `  ${[e.kind, when?.label, ...metaParts(e)].filter(Boolean).join(" · ")}`,
+        ...applicationLines(app).map((line) => `  ${line}`),
         `  ${e.url}`,
       );
     }
@@ -129,6 +134,18 @@ function renderText({ groups, headline, highlights, warnings, reportUrl, now }) 
   if (reportUrl) out.push(`Every open opportunity: ${reportUrl}`);
   if (warnings.length > 0) out.push("", "Couldn't check this time:", ...warnings.map((w) => `- ${w}`));
   return out.join("\n") + "\n";
+}
+
+function applicationLines(app) {
+  if (!app) return [NOT_LISTED];
+  const source = app.inferred ? " (from the listing text, so double-check)" : "";
+  return [
+    app.applyWith && `Apply with: ${app.applyWith}${source}`,
+    app.then && `Then: ${app.then}${app.applyWith ? "" : source}`,
+    !app.applyWith && !app.then && app.flags.length > 0 && app.inferred && `From the listing text:`,
+    app.flags.length > 0 && app.flags.map((f) => f.text).join(" · "),
+    app.note && `Note: ${app.note}`,
+  ].filter(Boolean);
 }
 
 // ---------------------------------------------------------------- html
@@ -187,7 +204,7 @@ ${body}
 
 function renderGroup(group, now) {
   const [bg, border] = group.highlight ? ["#fffbeb", "#fcd34d"] : ["#ffffff", "#e5e7eb"];
-  const rows = group.entries.map((e, i) => renderEntry(e, i, now)).join("");
+  const rows = group.entries.map((e, i) => renderEntry(e, i, now, group.highlight)).join("");
   return `<tr><td style="padding:20px 4px 8px;">
 <div style="font-size:16px;font-weight:700;color:#111827;">${esc(group.title)} <span style="font-weight:400;color:#6b7280;">&middot; ${group.entries.length}</span></div>
 ${group.note ? `<div style="margin-top:2px;font-size:13px;color:#6b7280;">${esc(group.note)}</div>` : ""}
@@ -200,7 +217,7 @@ ${rows}
 `;
 }
 
-function renderEntry(entry, index, now) {
+function renderEntry(entry, index, now, highlight) {
   const [kindBg, kindFg] = KIND_COLOURS[entry.kind] ?? DEFAULT_KIND_COLOURS;
   const when = describeWhen(entry, now);
   const whenStyle = when?.urgent
@@ -220,9 +237,36 @@ function renderEntry(entry, index, now) {
 <div style="margin-top:6px;font-size:12px;line-height:1.6;">${entry.kind ? `<span style="display:inline-block;padding:1px 8px;border-radius:999px;background:${kindBg};color:${kindFg};font-weight:600;">${esc(entry.kind)}</span>${meta ? " " : ""}` : ""}${meta}</div>
 </td>
 ${when ? `<td valign="top" align="right" style="padding-left:12px;white-space:nowrap;font-family:${FONT};"><span style="display:inline-block;padding:3px 8px;border-radius:6px;font-size:12px;${whenStyle}">${esc(when.label)}</span></td>` : ""}
-</tr></table>
+</tr>
+${renderApplication(entry.application, highlight, when ? 2 : 1)}
+</table>
 </td></tr>
 `;
+}
+
+// "How to apply" panel: what to submit, the stages after, and flags such as
+// rolling deadlines and fast-track rates.
+function renderApplication(application, highlight, colspan) {
+  const app = describeApplication(application);
+  if (!app) {
+    return `<tr><td colspan="${colspan}" style="padding-top:8px;font-family:${FONT};font-size:12px;color:#9ca3af;">${NOT_LISTED}</td></tr>`;
+  }
+  const label = (text) => `<span style="color:#6b7280;">${text}</span>`;
+  const pill = ([bg, fg], text) =>
+    `<span style="display:inline-block;margin:2px 4px 0 0;padding:1px 8px;border-radius:999px;background:${bg};color:${fg};font-weight:600;">${esc(text)}</span>`;
+  const FLAG_COLOURS = { rolling: ["#fef3c7", "#92400e"], good: ["#dcfce7", "#166534"], neutral: ["#eceef1", "#374151"] };
+
+  const lines = [
+    app.applyWith && `<div>${label("Apply with")} <strong style="color:#111827;">${esc(app.applyWith)}</strong></div>`,
+    app.then && `<div>${label("Then")} ${esc(app.then)}</div>`,
+    app.flags.length > 0 && `<div>${app.flags.map((f) => pill(FLAG_COLOURS[f.tone], f.text)).join("")}</div>`,
+    app.note && `<div style="margin-top:2px;font-style:italic;color:#4b5563;">${esc(app.note)}</div>`,
+    app.inferred && `<div style="margin-top:2px;color:#9ca3af;">From the listing text, so double-check</div>`,
+  ].filter(Boolean);
+
+  return `<tr><td colspan="${colspan}" style="padding-top:10px;font-family:${FONT};">
+<div style="padding:8px 10px;border-radius:8px;background:${highlight ? "#fef6d8" : "#f9fafb"};font-size:12px;line-height:1.7;color:#374151;">${lines.join("")}</div>
+</td></tr>`;
 }
 
 function esc(value) {

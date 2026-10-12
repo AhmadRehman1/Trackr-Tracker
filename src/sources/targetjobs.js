@@ -1,6 +1,7 @@
 import { fetchJson } from "../http.js";
 import { isUnwantedTitle } from "../filters.js";
 import { today, toIsoDate } from "../dates.js";
+import { fromText } from "../application.js";
 
 // TargetJobs' own search service, as called by its frontend. It returns empty
 // results unless the request carries the same Origin and x-host headers.
@@ -55,6 +56,7 @@ export default {
         "location",
         "opportunity_type",
         "application_deadline_date",
+        "body",
         "source_organisation_name",
         "parent_organisation_title",
       ],
@@ -67,6 +69,7 @@ export default {
         title: doc.title.trim(),
         url: SITE + doc.path,
         kind: doc.opportunityType?.[0] ?? "Insight programme",
+        application: fromText(doc.body),
         deadline: toIsoDate(doc.applicationDeadline),
         details: doc.location ?? "",
       });
@@ -75,7 +78,7 @@ export default {
     // Employer events (insight evenings, webinars, networking) that haven't happened yet.
     const events = await search(
       [anyOf("type", ["event"]), anyOf("exclude_from_search", ["0"])],
-      ["nid", "title", "url", "location", "event_start_date", "parent_organisation_title", "source_organisation_name"],
+      ["nid", "title", "url", "location", "event_start_date", "parent_organisation_title", "source_organisation_name", "body"],
     );
     for (const doc of events) {
       if (isUnwantedTitle(doc.title)) continue;
@@ -88,6 +91,7 @@ export default {
         url: SITE + doc.path,
         kind: "Event",
         eventDate,
+        application: fromText(doc.body),
         // Event locations are full postal addresses; the first part is the venue.
         details: doc.location?.split(",")[0] ?? "",
       });
