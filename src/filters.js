@@ -73,6 +73,16 @@ export function eligibilityExcludesFirstYears(eligibility, now = new Date()) {
   return years.every((y) => y < firstYearGraduation);
 }
 
+// Women-only programmes and events, which aren't relevant to this watcher's
+// user. Mixed diversity eligibility ("Black/Women", "BAME/LGBT/Women") is open
+// to more than just women, so it's kept.
+const WOMEN_ONLY_TITLE = /\bwom[ae]ns?\b|\bfemales?\b|\bgirls?\b/i;
+const WOMEN_ONLY_ELIGIBILITY = /^\s*(wom[ae]n|females?)\s*$/i;
+
+export function isWomenOnly(title, eligibility = null) {
+  return WOMEN_ONLY_TITLE.test(title) || WOMEN_ONLY_ELIGIBILITY.test(eligibility ?? "");
+}
+
 /** Short type label for the email, from the title when a site has no type field. */
 export function kindFromTitle(title, fallback = "Programme") {
   if (/work\s*experience/i.test(title)) return "Work experience";

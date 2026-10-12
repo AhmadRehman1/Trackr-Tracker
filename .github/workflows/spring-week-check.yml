@@ -1,7 +1,12 @@
 name: First-year opportunity watcher
 
 on:
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      test_email:
+        description: "Send a test email listing everything currently open (doesn't change saved state)"
+        type: boolean
+        default: false
   schedule:
     - cron: "0 6 * * *"
 
@@ -30,7 +35,7 @@ jobs:
           SMTP_PASS: ${{ secrets.SMTP_PASS }}
           NOTIFY_EMAIL_TO: ${{ secrets.NOTIFY_EMAIL_TO }}
           NOTIFY_EMAIL_FROM: ${{ secrets.NOTIFY_EMAIL_FROM }}
-        run: npm run check
+        run: npm run check -- ${{ inputs.test_email && '--test-email' || '' }}
 
       # Also runs when the watcher exits non-zero because one source failed:
       # it still saved the other sources' results, which need committing so

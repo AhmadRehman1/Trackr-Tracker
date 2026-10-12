@@ -9,6 +9,7 @@ import {
   isSameProgramme,
   isUkLocation,
   isUnwantedTitle,
+  isWomenOnly,
   kindFromTitle,
 } from "../src/filters.js";
 
@@ -120,4 +121,22 @@ test("kindFromTitle labels listings for the email", () => {
   assert.equal(kindFromTitle("Future Stars - Work Experience & Insight Programme"), "Work experience");
   assert.equal(kindFromTitle("Discover Nomura Programme"), "Insight programme");
   assert.equal(kindFromTitle("Venture Capital Micro-Internship", "Spring week"), "Spring week");
+});
+
+test("isWomenOnly drops women-only programmes but keeps mixed diversity ones", () => {
+  for (const title of [
+    "2027 - Women’s Immersion Programme - Global Markets",
+    "Women's Insight Day 2027",
+    "Womens Trading Spring Week",
+    "Females into Finance 2027",
+    "Girls Who Invest Summer Programme",
+  ]) {
+    assert.ok(isWomenOnly(title), title);
+  }
+  assert.ok(isWomenOnly("Insight Day", "Women"));
+  assert.ok(isWomenOnly("Insight Day", "Female"));
+  assert.ok(!isWomenOnly("Insight Day", "Black/Women"));
+  assert.ok(!isWomenOnly("Insight Day", "BAME/LGBT/Women"));
+  assert.ok(!isWomenOnly("2027 Spring Insight Programme", null));
+  assert.ok(!isWomenOnly("Discover Nomura Programme"));
 });

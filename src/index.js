@@ -3,7 +3,7 @@ import firmBoards from "./sources/firm-boards.js";
 import higherin from "./sources/higherin.js";
 import targetjobs from "./sources/targetjobs.js";
 import efinancialcareers from "./sources/efinancialcareers.js";
-import { companyKey, isKnownCompany, isSameProgramme } from "./filters.js";
+import { companyKey, isKnownCompany, isSameProgramme, isWomenOnly } from "./filters.js";
 import { writeFile } from "node:fs/promises";
 import { loadPreviousEntries, saveEntries } from "./state.js";
 import { renderEmail } from "./email.js";
@@ -18,8 +18,11 @@ const SOURCES = [trackr, firmBoards, higherin, targetjobs, efinancialcareers];
 // email-preview.html, without emailing or touching data/.
 // --fresh (with --dry-run): ignore saved state, so everything currently
 // listed counts as new - for previewing the full email.
+// --test-email: email everything currently listed (as if nothing had been
+// seen before), with "[Test]" in the subject, without touching data/.
 const DRY_RUN = process.argv.includes("--dry-run");
-const FRESH = DRY_RUN && process.argv.includes("--fresh");
+const TEST_EMAIL = process.argv.includes("--test-email");
+const FRESH = TEST_EMAIL || (DRY_RUN && process.argv.includes("--fresh"));
 const PREVIEW_PATH = new URL("../email-preview.html", import.meta.url).pathname;
 
 async function main() {
@@ -28,6 +31,8 @@ async function main() {
 
   const failed = results.filter((r) => r.error);
   for (const r of failed) console.error(`${r.source.name}: check failed - ${r.error.message}`);
+  // Surface a broken source as a failed run; the working ones still get saved.
+  if (failed.length > 0) process.exitCode = 1;
   if (failed.length === results.length) {
     console.error("Every source failed. Aborting without touching state.");
     process.exitCode = 1;
@@ -71,19 +76,18 @@ async function main() {
   }
 
   if (email) {
+    if (TEST_EMAIL) email.subject = `[Test] ${email.subject}`;
     await sendEmail(email);
     console.log(`Notification email sent: ${email.subject}`);
   } else {
     console.log("Nothing new.");
   }
+  if (TEST_EMAIL) return; // leave saved state alone, so real runs are unaffected
 
   await saveEntries(nextState(results, previous));
   await writeReport(
     results.map((r) => ({ ...r, entries: (r.entries ?? []).filter((e) => !e.duplicate) })),
   );
-
-  // Surface a broken source as a failed run, after the working ones are saved.
-  if (failed.length > 0) process.exitCode = 1;
 }
 
 async function runSource(source) {
@@ -93,7 +97,9 @@ async function runSource(source) {
       source,
       companies,
       warnings,
-      entries: entries.map((e) => ({ ...e, key: `${source.id}:${e.id}`, notOnTrackr: false })),
+      entries: entries
+        .filter((e) => !isWomenOnly(e.title))
+        .map((e) => ({ ...e, key: `${source.id}:${e.id}`, notOnTrackr: false })),
     };
   } catch (err) {
     return { source, error: err };

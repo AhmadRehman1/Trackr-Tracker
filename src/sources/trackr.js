@@ -4,6 +4,7 @@ import {
   eligibilityExcludesFirstYears,
   isFirstYearTitle,
   isUnwantedTitle,
+  isWomenOnly,
   kindFromTitle,
 } from "../filters.js";
 import { parseDayMonthYear, toIsoDate } from "../dates.js";
@@ -62,7 +63,8 @@ export default {
         const company = p.company?.name ?? p.companyId ?? "Unknown company";
         companies.add(company);
         const name = `${company}|${p.name.trim().toLowerCase()}`;
-        if (!feed.keep(p) || isOver(p, today) || entries.has(p.id) || seenNames.has(name)) continue;
+        if (!feed.keep(p) || isWomenOnly(p.name, p.eligibility) || isOver(p, today)) continue;
+        if (entries.has(p.id) || seenNames.has(name)) continue;
         seenNames.add(name);
         const eventDate = parseDayMonthYear(p.eventDate);
         entries.set(p.id, {

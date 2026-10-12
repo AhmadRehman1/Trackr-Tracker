@@ -18,7 +18,7 @@ It emails a digest whenever something new appears.
 All sources call each site's own JSON API (the same one its frontend uses), not
 rendered pages. Shared filtering lives in `src/filters.js`:
 - First-year relevance from titles: spring week, insight day/programme, discovery, open day, work experience, "first year".
-- Exclusions: penultimate/final year, graduate, senior roles, law, and listings dated to a month that's already over.
+- Exclusions: penultimate/final year, graduate, senior roles, law, women-only programmes, and listings dated to a month that's already over.
 - Graduation-year eligibility, worked out from today's date.
 
 Each listing from the other sources is checked against every firm on The
@@ -85,3 +85,8 @@ override it, set `TRACKR_SEASON`.
 `.github/workflows/spring-week-check.yml` runs the check daily at 06:00 UTC
 (and on demand from the Actions tab). It commits `data/` back to the repo
 whenever anything changed.
+
+To see what the email looks like, run the workflow from the Actions tab with
+**"Send a test email"** ticked. It emails everything currently open, with
+"[Test]" in the subject, and doesn't change the saved state, so the next
+daily email still only has new listings. (Locally: `npm run check -- --test-email`.)
