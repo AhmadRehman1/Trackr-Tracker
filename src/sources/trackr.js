@@ -1,5 +1,12 @@
 import { fetchJson } from "../http.js";
-import { academicStartYear, eligibilityExcludesFirstYears, isFirstYearTitle, isUnwantedTitle } from "../filters.js";
+import {
+  academicStartYear,
+  eligibilityExcludesFirstYears,
+  isFirstYearTitle,
+  isUnwantedTitle,
+  kindFromTitle,
+} from "../filters.js";
+import { parseDayMonthYear, toIsoDate } from "../dates.js";
 
 const API_URL = "https://api.the-trackr.com/programmes";
 
@@ -8,10 +15,14 @@ const API_URL = "https://api.the-trackr.com/programmes";
 // under internships (e.g. "Maven Securities — Trading Spring Week"), and its
 // events feed has first-year insight days, so those are checked too.
 const FEEDS = [
-  { type: "spring-weeks", keep: () => true },
-  { type: "events", keep: (p) => !eligibilityExcludesFirstYears(p.eligibility) && !isUnwantedTitle(p.name) },
-  { type: "summer-internships", keep: (p) => isFirstYearTitle(p.name) },
-  { type: "off-cycle-internships", keep: (p) => isFirstYearTitle(p.name) },
+  { type: "spring-weeks", kind: "Spring week", keep: () => true },
+  {
+    type: "events",
+    kind: "Event",
+    keep: (p) => !eligibilityExcludesFirstYears(p.eligibility) && !isUnwantedTitle(p.name),
+  },
+  { type: "summer-internships", kind: "Spring week", keep: (p) => isFirstYearTitle(p.name) },
+  { type: "off-cycle-internships", kind: "Spring week", keep: (p) => isFirstYearTitle(p.name) },
   // Fetched only to learn which firms The Trackr covers at all, for the
   // "not on The Trackr" flag on other sources' listings.
   { type: "graduate-programmes", keep: () => false },
@@ -52,12 +63,17 @@ export default {
         const name = `${company}|${p.name.trim().toLowerCase()}`;
         if (!feed.keep(p) || isOver(p, today) || entries.has(p.id) || seenNames.has(name)) continue;
         seenNames.add(name);
+        const eventDate = parseDayMonthYear(p.eventDate);
         entries.set(p.id, {
           id: p.id,
           company,
           title: p.name,
           url: p.url || "https://app.the-trackr.com/uk-finance/spring-weeks",
-          details: describe(p, feed.type),
+          kind: feed.kind === "Event" ? "Event" : kindFromTitle(p.name, feed.kind),
+          deadline: toIsoDate(p.closingDate),
+          eventDate,
+          // Unparsed event dates are ranges like "Sep - Nov"; still worth showing.
+          details: [p.eligibility, !eventDate && p.eventDate].filter(Boolean).join(" · "),
         });
       }
     }
@@ -69,35 +85,6 @@ export default {
 /** Applications closed, or (for events) the event date has passed. */
 function isOver(p, today) {
   if (p.closingDate && p.closingDate.slice(0, 10) < today) return true;
-  const eventDay = parseEventDate(p.eventDate);
+  const eventDay = parseDayMonthYear(p.eventDate);
   return eventDay !== null && eventDay < today;
-}
-
-// Event dates are free text: "30 Nov 26", "27 Aug 2026", "Sep - Nov",
-// "2026-27". Only single dates are parsed; anything else is kept.
-function parseEventDate(text) {
-  const m = /^(\d{1,2})\s+([A-Za-z]{3})[A-Za-z]*\s+(\d{2}|\d{4})$/.exec(text?.trim() ?? "");
-  if (!m) return null;
-  const month = "janfebmaraprmayjunjulaugsepoctnovdec".indexOf(m[2].toLowerCase()) / 3;
-  if (!Number.isInteger(month) || month < 0) return null;
-  const year = m[3].length === 2 ? 2000 + Number(m[3]) : Number(m[3]);
-  return new Date(Date.UTC(year, month, Number(m[1]))).toISOString().slice(0, 10);
-}
-
-function describe(p, type) {
-  const parts = [];
-  if (type === "events") parts.push(p.eventDate ? `Event: ${p.eventDate}` : "Event");
-  else if (type !== "spring-weeks") parts.push("Listed under internships");
-  if (p.eligibility) parts.push(p.eligibility);
-  if (p.closingDate) parts.push(`Closes ${formatDate(p.closingDate)}`);
-  return parts.join(" · ");
-}
-
-function formatDate(iso) {
-  return new Date(iso).toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  });
 }

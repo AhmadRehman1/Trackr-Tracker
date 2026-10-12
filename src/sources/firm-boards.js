@@ -1,5 +1,5 @@
 import { fetchJson, mapWithConcurrency } from "../http.js";
-import { isFirstYearTitle, isUkLocation } from "../filters.js";
+import { isFirstYearTitle, isUkLocation, kindFromTitle } from "../filters.js";
 
 // Smaller trading firms, hedge funds and boutiques often post spring/insight
 // programmes on their own careers pages before (or instead of) any
@@ -71,6 +71,7 @@ export default {
             company: board.company,
             title: j.title.trim(),
             url: j.url,
+            kind: kindFromTitle(j.title),
             details: j.location ?? "",
           }));
       } catch (err) {

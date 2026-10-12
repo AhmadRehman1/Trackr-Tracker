@@ -4,20 +4,26 @@ import higherin from "./sources/higherin.js";
 import targetjobs from "./sources/targetjobs.js";
 import efinancialcareers from "./sources/efinancialcareers.js";
 import { companyKey, isKnownCompany, isSameProgramme } from "./filters.js";
+import { writeFile } from "node:fs/promises";
 import { loadPreviousEntries, saveEntries } from "./state.js";
-import { sendDigest } from "./notify.js";
+import { renderEmail } from "./email.js";
+import { sendEmail } from "./notify.js";
 import { writeReport } from "./report.js";
 
 // Priority order: when the same programme is listed on several sites, it's
 // only reported under the first source that has it.
 const SOURCES = [trackr, firmBoards, higherin, targetjobs, efinancialcareers];
 
-// --dry-run: fetch and print what would be emailed, without emailing or
-// touching data/.
+// --dry-run: fetch and print what would be emailed, and write it to
+// email-preview.html, without emailing or touching data/.
+// --fresh (with --dry-run): ignore saved state, so everything currently
+// listed counts as new - for previewing the full email.
 const DRY_RUN = process.argv.includes("--dry-run");
+const FRESH = DRY_RUN && process.argv.includes("--fresh");
+const PREVIEW_PATH = new URL("../email-preview.html", import.meta.url).pathname;
 
 async function main() {
-  const previous = await loadPreviousEntries();
+  const previous = FRESH ? null : await loadPreviousEntries();
   const results = await Promise.all(SOURCES.map(runSource));
 
   const failed = results.filter((r) => r.error);
@@ -42,13 +48,7 @@ async function main() {
         (duplicates > 0 ? ` (+${duplicates} already listed by a source above)` : "") +
         (firstScan ? " [first check]" : ""),
     );
-    if (fresh.length > 0) {
-      sections.push({
-        name: r.source.name,
-        firstScan,
-        entries: fresh.sort((a, b) => Number(b.notOnTrackr) - Number(a.notOnTrackr)),
-      });
-    }
+    if (fresh.length > 0) sections.push({ name: r.source.name, firstScan, entries: fresh });
   }
 
   const warnings = [
@@ -57,14 +57,22 @@ async function main() {
   ];
   for (const w of warnings) console.warn(`Warning: ${w}`);
 
+  const email = sections.length > 0 ? renderEmail({ sections, warnings, reportUrl: reportUrl() }) : null;
+
   if (DRY_RUN) {
-    printSections(sections);
+    if (!email) {
+      console.log("\n[dry run] Nothing new.");
+      return;
+    }
+    await writeFile(PREVIEW_PATH, email.html, "utf8");
+    console.log(`\n[dry run] Would email "${email.subject}" (HTML version written to email-preview.html):\n`);
+    console.log(email.text);
     return;
   }
 
-  if (sections.length > 0) {
-    await sendDigest({ sections, warnings });
-    console.log("Notification email sent.");
+  if (email) {
+    await sendEmail(email);
+    console.log(`Notification email sent: ${email.subject}`);
   } else {
     console.log("Nothing new.");
   }
@@ -130,18 +138,11 @@ function nextState(results, previous) {
   return [...state].map(([id, label]) => ({ id, label }));
 }
 
-function printSections(sections) {
-  if (sections.length === 0) {
-    console.log("\n[dry run] Nothing new.");
-    return;
-  }
-  console.log("\n[dry run] Would email:");
-  for (const s of sections) {
-    console.log(`\n== ${s.name}${s.firstScan ? " (first check)" : ""}: ${s.entries.length}`);
-    for (const e of s.entries) {
-      console.log(`  ${e.notOnTrackr ? "★" : " "} ${e.company} — ${e.title}${e.details ? `  [${e.details}]` : ""}`);
-    }
-  }
+/** Link to data/opportunities.md on GitHub, when running in GitHub Actions. */
+function reportUrl() {
+  const { GITHUB_SERVER_URL, GITHUB_REPOSITORY, GITHUB_REF_NAME } = process.env;
+  if (!GITHUB_SERVER_URL || !GITHUB_REPOSITORY) return null;
+  return `${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/blob/${GITHUB_REF_NAME || "main"}/data/opportunities.md`;
 }
 
 main().catch((err) => {

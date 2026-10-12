@@ -11,9 +11,39 @@ const dispatcher = proxyUrl ? new ProxyAgent(proxyUrl) : undefined;
 const USER_AGENT =
   "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36";
 
-/** Fetches a URL and parses the JSON response, throwing on non-2xx. */
-export async function fetchJson(url, { method = "GET", headers = {}, body } = {}) {
-  const response = await fetch(url, {
+/**
+ * Fetches a URL and parses the JSON response, throwing on non-2xx. Network
+ * errors and 5xx responses are retried once, since a single blip otherwise
+ * shows up as "couldn't check" in the email.
+ */
+export async function fetchJson(url, options = {}) {
+  try {
+    return await fetchJsonOnce(url, options);
+  } catch (err) {
+    if (!err.retryable) throw err;
+    await new Promise((resolve) => setTimeout(resolve, 2000));
+    return fetchJsonOnce(url, options);
+  }
+}
+
+async function fetchJsonOnce(url, { method = "GET", headers = {}, body } = {}) {
+  let response;
+  try {
+    response = await fetchRaw(url, method, headers, body);
+  } catch (err) {
+    throw Object.assign(new Error(`${method} ${url} failed: ${err.cause?.code ?? err.message}`), { retryable: true });
+  }
+
+  if (!response.ok) {
+    throw Object.assign(new Error(`${method} ${url} failed: ${response.status} ${response.statusText}`), {
+      retryable: response.status >= 500,
+    });
+  }
+  return response.json();
+}
+
+function fetchRaw(url, method, headers, body) {
+  return fetch(url, {
     method,
     headers: {
       Accept: "application/json",
@@ -25,11 +55,6 @@ export async function fetchJson(url, { method = "GET", headers = {}, body } = {}
     dispatcher,
     signal: AbortSignal.timeout(30_000),
   });
-
-  if (!response.ok) {
-    throw new Error(`${method} ${url} failed: ${response.status} ${response.statusText}`);
-  }
-  return response.json();
 }
 
 /** Runs `fn` over `items` with at most `limit` calls in flight. */

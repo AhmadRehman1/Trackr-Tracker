@@ -29,7 +29,13 @@ source in the order above.
 
 ### Output
 
-- **Email**: one digest per run with the new listings, grouped by source, ★ firms first. The first time a source is checked, its section lists everything it currently has ("first check").
+- **Email** (`src/email.js`): one digest per run with only the new listings. It's built with tables and inline styles so it renders properly in iCloud Mail, Gmail and phone apps.
+  - The subject and header show the number of new listings, how many are at firms not on The Trackr, and how many close within 7 days.
+  - Firms not on The Trackr come first, in their own highlighted group. The rest are grouped by source.
+  - Within each group, listings are sorted by closing date (or event date), soonest first. A red badge marks deadlines within 7 days and an amber badge marks events within 7 days.
+  - Each listing shows a type tag (Spring week, Insight day, Insight programme, Work experience, Event) and details such as eligibility or location.
+  - The first time a source is checked, its section lists everything it currently has ("first check").
+  - A plain-text version is included for clients that don't show HTML.
 - **`data/opportunities.md`**: the full current list from every source, regenerated each run. Browse it on GitHub.
 - **`data/state.json`**: ids of everything seen so far, keyed `<source>:<id>`, used for the diff. Entries from before the multi-source change were bare Trackr ids and are migrated automatically.
 
@@ -61,6 +67,7 @@ re-emailed. The run then exits non-zero, so GitHub shows it as failed.
 npm install
 npm test            # filter heuristics
 npm run check:dry   # fetch everything and print what would be emailed; doesn't email or touch data/
+npm run preview     # like check:dry, but treats everything as new; open email-preview.html to see the full email
 npm run check       # the real thing
 ```
 

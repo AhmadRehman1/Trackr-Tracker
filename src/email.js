@@ -1,0 +1,234 @@
+import { daysUntil, formatDate } from "./dates.js";
+
+// Renders the digest email. Layout is tables with inline styles, which is
+// what iCloud Mail, Gmail and phone mail apps reliably render.
+
+const SOON_DAYS = 7;
+const FONT = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
+
+const KIND_COLOURS = {
+  "Spring week": ["#eef2ff", "#3730a3"],
+  "Insight day": ["#ecfeff", "#155e75"],
+  "Insight programme": ["#ecfeff", "#155e75"],
+  "Work experience": ["#fdf4ff", "#86198f"],
+  Event: ["#ecfdf5", "#065f46"],
+};
+const DEFAULT_KIND_COLOURS = ["#f3f4f6", "#374151"];
+
+/**
+ * `sections` is [{ name, firstScan, entries }], each entry
+ * { company, title, url, kind, deadline, eventDate, details, notOnTrackr }.
+ * Returns { subject, text, html }.
+ */
+export function renderEmail({ sections, warnings = [], reportUrl = null, now = new Date() }) {
+  const groups = groupEntries(sections);
+  const all = groups.flatMap((g) => g.entries);
+  const total = all.length;
+  const flagged = all.filter((e) => e.notOnTrackr).length;
+  const soon = all.filter((e) => isClosingSoon(e, now)).length;
+
+  const highlights = [
+    flagged > 0 && `${flagged} not on The Trackr`,
+    soon > 0 && `${soon} closing within ${SOON_DAYS} days`,
+  ].filter(Boolean);
+  const headline = `${total} new first-year opportunit${total === 1 ? "y" : "ies"}`;
+
+  return {
+    subject: [headline, ...highlights].join(" · "),
+    text: renderText({ groups, headline, highlights, warnings, reportUrl, now }),
+    html: renderHtml({ groups, headline, highlights, warnings, reportUrl, now }),
+  };
+}
+
+/**
+ * Human label for an entry's date: the application deadline if known
+ * ("Closes in 3 days", "Closes 1 Nov"), else the event date ("Tomorrow",
+ * "On 13 Oct").
+ */
+export function describeWhen(entry, now = new Date()) {
+  if (entry.deadline) {
+    const days = daysUntil(entry.deadline, now);
+    if (days <= 0) return { label: "Closes today", urgent: true };
+    if (days === 1) return { label: "Closes tomorrow", urgent: true };
+    if (days <= SOON_DAYS) return { label: `Closes in ${days} days`, urgent: true };
+    return { label: `Closes ${formatDate(entry.deadline, now)}`, urgent: false };
+  }
+  if (entry.eventDate) {
+    const days = daysUntil(entry.eventDate, now);
+    if (days <= 0) return { label: "Today", soon: true };
+    if (days === 1) return { label: "Tomorrow", soon: true };
+    if (days <= SOON_DAYS) return { label: `In ${days} days`, soon: true };
+    return { label: `On ${formatDate(entry.eventDate, now)}` };
+  }
+  return null;
+}
+
+/** Soonest date first, undated last, then by firm. */
+export function byDate(a, b) {
+  const da = a.deadline ?? a.eventDate ?? "9999";
+  const db = b.deadline ?? b.eventDate ?? "9999";
+  return da.localeCompare(db) || a.company.localeCompare(b.company);
+}
+
+function isClosingSoon(entry, now) {
+  return Boolean(entry.deadline) && daysUntil(entry.deadline, now) <= SOON_DAYS;
+}
+
+// Firms not on The Trackr are pulled out of their sources into one group at
+// the top, since finding those is the point of the extra sources.
+function groupEntries(sections) {
+  const flagged = sections.flatMap((s) =>
+    s.entries.filter((e) => e.notOnTrackr).map((e) => ({ ...e, sourceName: s.name })),
+  );
+  const groups = [];
+  if (flagged.length > 0) {
+    groups.push({
+      title: "★ Firms not on The Trackr",
+      note: "Likely smaller firms worth a look",
+      highlight: true,
+      entries: flagged.sort(byDate),
+    });
+  }
+  for (const s of sections) {
+    const entries = s.entries.filter((e) => !e.notOnTrackr).sort(byDate);
+    if (entries.length === 0) continue;
+    groups.push({
+      title: s.name,
+      note: s.firstScan ? "First check of this site, so this is everything it currently lists" : null,
+      entries,
+    });
+  }
+  return groups;
+}
+
+function metaParts(entry) {
+  return [entry.details, entry.sourceName && `via ${entry.sourceName}`].filter(Boolean);
+}
+
+// ---------------------------------------------------------------- text
+
+function renderText({ groups, headline, highlights, warnings, reportUrl, now }) {
+  const out = [headline];
+  if (highlights.length > 0) out.push(highlights.join(" · "));
+
+  for (const g of groups) {
+    out.push("", "", `${g.title.toUpperCase()} (${g.entries.length})`);
+    if (g.note) out.push(g.note);
+    for (const e of g.entries) {
+      const when = describeWhen(e, now);
+      out.push(
+        "",
+        `${e.company} — ${e.title}`,
+        `  ${[e.kind, when?.label, ...metaParts(e)].filter(Boolean).join(" · ")}`,
+        `  ${e.url}`,
+      );
+    }
+  }
+
+  out.push("", "");
+  if (reportUrl) out.push(`Every open opportunity: ${reportUrl}`);
+  if (warnings.length > 0) out.push("", "Couldn't check this time:", ...warnings.map((w) => `- ${w}`));
+  return out.join("\n") + "\n";
+}
+
+// ---------------------------------------------------------------- html
+
+function renderHtml({ groups, headline, highlights, warnings, reportUrl, now }) {
+  const firms = [...new Set(groups.flatMap((g) => g.entries.map((e) => e.company)))];
+  const preheader = [...highlights, firms.slice(0, 6).join(", ")].filter(Boolean).join(" · ");
+
+  const pills = highlights
+    .map((h) => {
+      const [bg, fg] = h.includes("Trackr") ? ["#fef3c7", "#92400e"] : ["#fee2e2", "#991b1b"];
+      return `<span style="display:inline-block;margin:8px 6px 0 0;padding:4px 10px;border-radius:999px;background:${bg};color:${fg};font-size:13px;font-weight:600;">${esc(h)}</span>`;
+    })
+    .join("");
+
+  const body = groups.map((g) => renderGroup(g, now)).join("");
+
+  const footer = [
+    reportUrl &&
+      `<p style="margin:0 0 12px;"><a href="${esc(reportUrl)}" style="color:#1d4ed8;font-weight:600;text-decoration:none;">See every open opportunity &rarr;</a></p>`,
+    warnings.length > 0 &&
+      `<p style="margin:0 0 4px;color:#9a3412;">Couldn't check this time:</p><ul style="margin:0 0 12px;padding-left:18px;color:#9a3412;">${warnings.map((w) => `<li>${esc(w)}</li>`).join("")}</ul>`,
+    `<p style="margin:0;">Sources: The Trackr, firms' own careers pages, Higherin, TargetJobs and eFinancialCareers.</p>`,
+  ]
+    .filter(Boolean)
+    .join("");
+
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="supported-color-schemes" content="light">
+<title>${esc(headline)}</title>
+</head>
+<body style="margin:0;padding:0;background:#f3f4f6;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;">${esc(preheader)}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f3f4f6;">
+<tr><td align="center" style="padding:24px 12px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:640px;font-family:${FONT};">
+<tr><td style="padding:0 4px 8px;">
+<div style="font-size:12px;letter-spacing:0.06em;text-transform:uppercase;color:#6b7280;">Spring week watcher &middot; ${esc(formatDate(now.toISOString().slice(0, 10)))}</div>
+<div style="margin-top:4px;font-size:24px;line-height:1.25;font-weight:700;color:#111827;">${esc(headline)}</div>
+${pills ? `<div>${pills}</div>` : ""}
+</td></tr>
+${body}
+<tr><td style="padding:20px 4px 0;font-size:12px;line-height:1.5;color:#6b7280;">${footer}</td></tr>
+</table>
+</td></tr>
+</table>
+</body>
+</html>
+`;
+}
+
+function renderGroup(group, now) {
+  const [bg, border] = group.highlight ? ["#fffbeb", "#fcd34d"] : ["#ffffff", "#e5e7eb"];
+  const rows = group.entries.map((e, i) => renderEntry(e, i, now)).join("");
+  return `<tr><td style="padding:20px 4px 8px;">
+<div style="font-size:16px;font-weight:700;color:#111827;">${esc(group.title)} <span style="font-weight:400;color:#6b7280;">&middot; ${group.entries.length}</span></div>
+${group.note ? `<div style="margin-top:2px;font-size:13px;color:#6b7280;">${esc(group.note)}</div>` : ""}
+</td></tr>
+<tr><td>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${bg};border:1px solid ${border};border-radius:12px;border-collapse:separate;">
+${rows}
+</table>
+</td></tr>
+`;
+}
+
+function renderEntry(entry, index, now) {
+  const [kindBg, kindFg] = KIND_COLOURS[entry.kind] ?? DEFAULT_KIND_COLOURS;
+  const when = describeWhen(entry, now);
+  const whenStyle = when?.urgent
+    ? "background:#fee2e2;color:#991b1b;font-weight:600;"
+    : when?.soon
+      ? "background:#fef3c7;color:#92400e;font-weight:600;"
+      : "color:#4b5563;";
+  const meta = metaParts(entry)
+    .map((m) => `<span style="color:#6b7280;">${esc(m)}</span>`)
+    .join(` <span style="color:#d1d5db;">&middot;</span> `);
+
+  return `<tr><td style="padding:14px 16px;${index > 0 ? "border-top:1px solid #f0f1f3;" : ""}">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+<td valign="top" style="font-family:${FONT};">
+<div style="font-size:15px;font-weight:700;color:#111827;">${esc(entry.company)}</div>
+<div style="margin-top:2px;font-size:14px;line-height:1.4;"><a href="${esc(entry.url)}" style="color:#1d4ed8;text-decoration:none;">${esc(entry.title)}</a></div>
+<div style="margin-top:6px;font-size:12px;line-height:1.6;">${entry.kind ? `<span style="display:inline-block;padding:1px 8px;border-radius:999px;background:${kindBg};color:${kindFg};font-weight:600;">${esc(entry.kind)}</span>${meta ? " " : ""}` : ""}${meta}</div>
+</td>
+${when ? `<td valign="top" align="right" style="padding-left:12px;white-space:nowrap;font-family:${FONT};"><span style="display:inline-block;padding:3px 8px;border-radius:6px;font-size:12px;${whenStyle}">${esc(when.label)}</span></td>` : ""}
+</tr></table>
+</td></tr>
+`;
+}
+
+function esc(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}

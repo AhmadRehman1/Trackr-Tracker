@@ -1,17 +1,14 @@
 import nodemailer from "nodemailer";
 
 /**
- * Emails a digest of newly-seen opportunities, grouped by source.
- *
- * `sections` is [{ name, firstScan, entries: [{ company, title, url, details, notOnTrackr }] }].
- * `warnings` is a list of strings about sources that couldn't be checked.
+ * Sends an already-rendered email ({ subject, text, html }, see email.js).
  *
  * Reads SMTP config from environment variables:
  *   SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS  - transport credentials
  *   NOTIFY_EMAIL_FROM                            - "From" address (defaults to SMTP_USER)
  *   NOTIFY_EMAIL_TO                              - recipient address
  */
-export async function sendDigest({ sections, warnings = [] }) {
+export async function sendEmail({ subject, text, html }) {
   const missing = ["SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASS", "NOTIFY_EMAIL_TO"].filter(
     (key) => !env(key),
   );
@@ -35,17 +32,13 @@ export async function sendDigest({ sections, warnings = [] }) {
     ...(proxy ? { proxy } : {}),
   });
 
-  const total = sections.reduce((n, s) => n + s.entries.length, 0);
-  const flagged = sections.reduce((n, s) => n + s.entries.filter((e) => e.notOnTrackr).length, 0);
-
   await transporter.sendMail({
-    from: env("NOTIFY_EMAIL_FROM") || env("SMTP_USER"),
+    // A custom From is used as given (it may already be "Name <address>").
+    from: env("NOTIFY_EMAIL_FROM") || { name: "Spring week watcher", address: env("SMTP_USER") },
     to: env("NOTIFY_EMAIL_TO"),
-    subject:
-      `${total} new first-year opportunit${total === 1 ? "y" : "ies"}` +
-      (flagged > 0 ? ` (${flagged} at firms not on The Trackr)` : ""),
-    text: renderText(sections, warnings),
-    html: renderHtml(sections, warnings),
+    subject,
+    text,
+    html,
   });
 }
 
@@ -53,54 +46,4 @@ export async function sendDigest({ sections, warnings = [] }) {
 // every scheduled run fail with "getaddrinfo ENOTFOUND <host>\n".
 function env(key) {
   return process.env[key]?.trim() || undefined;
-}
-
-function heading(section) {
-  return section.firstScan
-    ? `${section.name}: first check, ${section.entries.length} currently listed`
-    : `${section.name}: ${section.entries.length} new`;
-}
-
-const FLAG = "★ not on The Trackr";
-
-function renderText(sections, warnings) {
-  const blocks = sections.map((s) => {
-    const lines = s.entries.map((e) =>
-      [
-        `- ${e.company} — ${e.title}${e.notOnTrackr ? `  [${FLAG}]` : ""}`,
-        e.details && `  ${e.details}`,
-        `  ${e.url}`,
-      ]
-        .filter(Boolean)
-        .join("\n"),
-    );
-    return `${heading(s)}\n\n${lines.join("\n")}`;
-  });
-  if (warnings.length > 0) blocks.push(`Couldn't check:\n${warnings.map((w) => `- ${w}`).join("\n")}`);
-  return blocks.join("\n\n");
-}
-
-function renderHtml(sections, warnings) {
-  const blocks = sections.map((s) => {
-    const items = s.entries.map(
-      (e) =>
-        `<li><a href="${escapeHtml(e.url)}">${escapeHtml(`${e.company} — ${e.title}`)}</a>` +
-        (e.notOnTrackr ? ` <strong>${FLAG}</strong>` : "") +
-        (e.details ? `<br><small>${escapeHtml(e.details)}</small>` : "") +
-        `</li>`,
-    );
-    return `<h3>${escapeHtml(heading(s))}</h3><ul>${items.join("\n")}</ul>`;
-  });
-  if (warnings.length > 0) {
-    blocks.push(`<p><small>Couldn't check:</small></p><ul>${warnings.map((w) => `<li><small>${escapeHtml(w)}</small></li>`).join("")}</ul>`);
-  }
-  return blocks.join("\n");
-}
-
-function escapeHtml(str) {
-  return String(str)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
 }

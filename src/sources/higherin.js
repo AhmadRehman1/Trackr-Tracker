@@ -1,5 +1,6 @@
 import { fetchJson } from "../http.js";
-import { isFirstYearTitle, isUnwantedTitle } from "../filters.js";
+import { isFirstYearTitle, isUnwantedTitle, kindFromTitle } from "../filters.js";
+import { parseDayMonthYear } from "../dates.js";
 
 // Higherin (formerly RateMyPlacement). Its search pages return JSON when
 // requested as XHR, which is what the site's own Vue frontend does.
@@ -25,12 +26,21 @@ export default {
 
         for (const job of data.data ?? []) {
           if (!entries.has(job.id) && isForFirstYears(job)) {
+            // `deadline` is text: "31st January 2027", "Ongoing", or null.
+            const deadline = parseDayMonthYear(job.deadline);
             entries.set(job.id, {
               id: String(job.id),
               company: job.companyName,
               title: job.jobTitle,
               url: job.url,
-              details: [job.relevantFor && `For ${job.relevantFor}`, job.deadline && `Deadline ${job.deadline}`]
+              kind: kindFromTitle(job.jobTitle, "Insight programme"),
+              deadline,
+              details: [
+                // "1st-year and 2nd-year" -> "For 1st and 2nd years"
+                job.relevantFor && `For ${job.relevantFor.replace(/-year/g, "")} years`,
+                job.jobLocationNamesTrimmed,
+                !deadline && job.deadline === "Ongoing" && "Rolling deadline",
+              ]
                 .filter(Boolean)
                 .join(" · "),
             });

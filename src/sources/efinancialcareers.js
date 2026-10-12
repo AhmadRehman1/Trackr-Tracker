@@ -1,5 +1,6 @@
 import { fetchJson } from "../http.js";
-import { isFirstYearTitle, isUkLocation } from "../filters.js";
+import { isFirstYearTitle, isUkLocation, kindFromTitle } from "../filters.js";
+import { formatDate } from "../dates.js";
 
 // eFinancialCareers' public job-search API (used by its own site). Its search
 // is relevance-ranked and fuzzy - "spring week" also returns Java developer
@@ -38,7 +39,14 @@ export default {
           id: job.id,
           ...companyAndTitle(job),
           url: SITE + job.detailsPageUrl,
-          details: [location, job.postedDate && `Posted ${job.postedDate.slice(0, 10)}`].filter(Boolean).join(" · "),
+          kind: kindFromTitle(job.title),
+          // No usable deadline: eFC's expirationDate is a far-future placeholder.
+          details: [
+            job.jobLocation?.city || location,
+            job.postedDate && `Posted ${formatDate(job.postedDate.slice(0, 10))}`,
+          ]
+            .filter(Boolean)
+            .join(" · "),
         });
       }
     }
