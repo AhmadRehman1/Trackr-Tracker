@@ -1,2 +1,4 @@
 node_modules/
 email-preview.html
+site/.wrangler/
+site/.dev.vars

@@ -1,0 +1,15 @@
+# The tracker website: a Cloudflare Worker (free plan) with a D1 database.
+# Deployed by .github/workflows/deploy-site.yml, which fills in database_id.
+name = "first-year-tracker"
+main = "src/worker.js"
+compatibility_date = "2025-09-01"
+workers_dev = true
+
+[assets]
+directory = "./public"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "first-year-tracker"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"

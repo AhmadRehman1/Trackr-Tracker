@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import {
+  closeTrackerIssue,
   findTrackerIssue,
   parseTicks,
   renderTrackerBody,
@@ -112,6 +113,12 @@ async function fakeGitHub(issues) {
         issues.push(issue);
         return send(201, issue);
       }
+      const comments = /^\/repos\/o\/r\/issues\/(\d+)\/comments$/.exec(req.url);
+      if (req.method === "POST" && comments) {
+        const issue = issues.find((i) => i.number === Number(comments[1]));
+        (issue.comments ??= []).push(body.body);
+        return send(201, { body: body.body });
+      }
       if (req.method === "PATCH" && one) {
         const issue = issues.find((i) => i.number === Number(one[1]));
         Object.assign(issue, body);
@@ -155,6 +162,20 @@ test("the tracker issue is created, found again, and only updated when it change
     // A closed tracker isn't reused.
     issues[2].state = "closed";
     assert.equal(await findTrackerIssue(gh.cfg, 3), null);
+  } finally {
+    await gh.close();
+  }
+});
+
+test("the checklist is closed with a pointer to the website, without the link itself", async () => {
+  const issues = [{ number: 1, state: "open", body: renderTrackerBody(ENTRIES, new Set(), NOW) }];
+  const gh = await fakeGitHub(issues);
+  try {
+    const closed = await closeTrackerIssue(gh.cfg, issues[0]);
+    assert.equal(closed.state, "closed");
+    assert.match(issues[0].comments[0], /moved to your tracker website/);
+    assert.doesNotMatch(issues[0].comments[0], /#t=|https?:/);
+    assert.equal(await findTrackerIssue(gh.cfg, 1), null);
   } finally {
     await gh.close();
   }

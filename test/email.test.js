@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { byDate, collapseSeries, describeWhen, renderEmail } from "../src/email.js";
+import { byDate, collapseSeries, describeWhen, renderEmail, renderLinkEmail } from "../src/email.js";
 import { daysUntil, formatDate, parseDayMonthYear, toIsoDate } from "../src/dates.js";
 
 const NOW = new Date("2026-10-12T08:00:00Z");
@@ -194,4 +194,35 @@ test("the friends' version doesn't mention your checklist or ticks", () => {
   assert.ok(!/tick|checklist/i.test(html.replace(/<[^>]+>/g, "")), "no tick/checklist wording in HTML");
   assert.ok(text.includes("a friend added you"));
   assert.ok(html.includes("a friend added you"));
+});
+
+test("with the tracker website, each person gets their own link and site wording", () => {
+  const link = "https://first-year-tracker.x.workers.dev/#t=abc";
+  const friend = renderEmail({
+    sections: SECTIONS,
+    outstanding: OUTSTANDING,
+    trackerUrl: link,
+    trackerKind: "site",
+    personal: false,
+    welcome: "Ahmad added you to their first-year opportunity tracker.",
+    now: NOW,
+  });
+  assert.ok(friend.text.includes("COMING UP (3)\nNot marked on your tracker yet"));
+  assert.ok(friend.text.includes(`Your tracker (statuses, stages and notes): ${link}`));
+  assert.ok(!/tick|checklist/i.test(friend.text), "no checklist wording");
+  assert.ok(friend.text.includes("Ahmad added you"));
+  assert.ok(friend.text.includes("don't share it"));
+  assert.ok(friend.html.includes("Open your tracker &rarr;"));
+  assert.ok(friend.text.includes("a friend added you"));
+  assert.doesNotMatch(friend.html, /style="[^"]*"[A-Za-z]/);
+
+  const later = renderEmail({ sections: [], outstanding: OUTSTANDING, trackerUrl: link, trackerKind: "site", now: NOW });
+  assert.ok(!later.text.includes("don't share it"), "the welcome only comes once");
+});
+
+test("renderLinkEmail sends the new link", () => {
+  const { subject, text, html } = renderLinkEmail({ link: "https://t.test/#t=new", name: "Sam" });
+  assert.equal(subject, "Your new tracker link");
+  assert.ok(text.startsWith("Hi Sam,") && text.includes("https://t.test/#t=new"));
+  assert.ok(html.includes('href="https://t.test/#t=new"'));
 });

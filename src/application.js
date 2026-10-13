@@ -1,10 +1,12 @@
+import { detectTests, practiceLinks } from "./practice.js";
+
 // What applying involves: what to submit (CV, cover letter, written
 // answers) and the selection stages after that (online test, video
 // interview, interviews, assessment centre).
 //
 // An application is
 //   { basis, materials: [{ name, optional }], stages: [name], noProcess,
-//     rolling, conversion, acceptance, note }
+//     rolling, conversion, acceptance, note, tests }
 // where basis is "trackr" (The Trackr's own researched data) or "listing"
 // (inferred from the job description's wording, so less certain).
 
@@ -36,6 +38,7 @@ export function fromTrackr(p) {
     conversion: p.conversionRate ?? null,
     acceptance: /\((~?[\d.]+%)\)/.exec(p.acceptanceRate ?? "")?.[1] ?? null,
     note: p.notes?.trim() || null,
+    tests: detectTests(p.notes),
   };
   return isEmpty(application) ? null : application;
 }
@@ -131,6 +134,7 @@ export function fromText(text) {
     conversion: null,
     acceptance: null,
     note: null,
+    tests: detectTests(processSentences.join("\n")),
   };
   return isEmpty(application) ? null : application;
 }
@@ -161,7 +165,8 @@ function isEmpty(a) {
     a.rolling === null &&
     !a.conversion &&
     !a.acceptance &&
-    !a.note
+    !a.note &&
+    a.tests.length === 0
   );
 }
 
@@ -172,6 +177,7 @@ function isEmpty(a) {
  *   { applyWith: "CV · Cover letter (optional)",
  *     then: "Online test → 2 interviews",
  *     flags: [{ text: "Rolling – apply early", tone: "rolling" }, ...],
+ *     practice: [{ label: "SHL practice tests", url, named }],
  *     note, inferred }
  */
 export function describeApplication(app) {
@@ -203,8 +209,9 @@ export function describeApplication(app) {
   }
   if (app.acceptance) flags.push({ text: `${app.acceptance} accepted`, tone: "neutral" });
 
-  if (!applyWith && !then && flags.length === 0 && !app.note) return null;
-  return { applyWith, then, flags, note: app.note, inferred: app.basis === "listing" };
+  const practice = practiceLinks(app);
+  if (!applyWith && !then && flags.length === 0 && !app.note && practice.length === 0) return null;
+  return { applyWith, then, flags, practice, note: app.note, inferred: app.basis === "listing" };
 }
 
 /** One-line summary for the plain-text email and the Markdown report. */

@@ -1,0 +1,489 @@
+"use strict";
+
+// The tracker page. Everything is rendered with textContent, never
+// innerHTML, since listing text comes from other websites.
+
+const STATUS_LABELS = {
+  not_started: "To do",
+  applied: "Applied",
+  online_test: "Online test",
+  interview: "Interview",
+  offer: "Offer",
+  rejected: "Rejected",
+  not_interested: "Not interested",
+};
+const IN_PROGRESS = ["applied", "online_test", "interview"];
+const FINISHED = ["offer", "rejected"];
+// "My applications" order: furthest along first.
+const PIPELINE = ["offer", "interview", "online_test", "applied", "rejected", "not_interested"];
+
+const TYPES = [
+  { id: "all", label: "All" },
+  { id: "spring", label: "Spring weeks", kinds: ["Spring week"] },
+  { id: "insight", label: "Insight", kinds: ["Insight day", "Insight programme", "Programme"] },
+  { id: "work", label: "Work experience", kinds: ["Work experience"] },
+  { id: "events", label: "Events", kinds: ["Event"] },
+];
+
+const NEW_DAYS = 7;
+const SOON_DAYS = 7;
+
+const $ = (id) => document.getElementById(id);
+const state = {
+  token: null,
+  data: null,
+  view: { tab: "browse", q: "", type: "all", smaller: false, soon: false, fresh: false, status: "todo", sort: "date" },
+};
+
+// ---------------------------------------------------------------- start
+
+function start() {
+  state.token = readToken();
+  Object.assign(state.view, loadPrefs());
+  setUpControls();
+  if (!state.token) {
+    showMessage("Open your personal link", "Use the link from your tracker email. It signs you in on this device, and there's no password.");
+    return;
+  }
+  load();
+}
+
+/** The token from the link (#t=...), saved for next time and removed from the address bar. */
+function readToken() {
+  const fromLink = new URLSearchParams(location.hash.slice(1)).get("t");
+  if (fromLink) {
+    store("tracker-token", fromLink);
+    history.replaceState(null, "", location.pathname + location.search);
+    return fromLink;
+  }
+  return store("tracker-token");
+}
+
+async function load() {
+  setSave("Loading…");
+  try {
+    const res = await api("GET", "/api/me");
+    state.data = res;
+    setSave("");
+    render();
+  } catch (err) {
+    setSave("");
+    if (err.status === 401) {
+      store("tracker-token", null);
+      showMessage("This link doesn't work any more", "Ask whoever invited you to send you a new link.");
+    } else {
+      showMessage("Couldn't load your tracker", "Check your connection and refresh the page.");
+    }
+  }
+}
+
+async function api(method, path, body) {
+  const res = await fetch(path, {
+    method,
+    headers: { Authorization: `Bearer ${state.token}`, ...(body ? { "Content-Type": "application/json" } : {}) },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  if (!res.ok) throw Object.assign(new Error(`HTTP ${res.status}`), { status: res.status });
+  return res.json();
+}
+
+// ------------------------------------------------------------- controls
+
+function setUpControls() {
+  const chips = $("type-chips");
+  for (const type of TYPES) {
+    const b = el("button", "chip", type.label);
+    b.dataset.type = type.id;
+    b.addEventListener("click", () => update({ type: type.id }));
+    chips.append(b);
+  }
+  for (const b of document.querySelectorAll("[data-toggle]")) {
+    b.addEventListener("click", () => update({ [b.dataset.toggle]: !state.view[b.dataset.toggle] }));
+  }
+  const q = $("q");
+  q.value = state.view.q;
+  q.addEventListener("input", () => update({ q: q.value }, { keepFocus: true }));
+  $("status-filter").addEventListener("change", (e) => update({ status: e.target.value }));
+  $("sort").addEventListener("change", (e) => update({ sort: e.target.value }));
+  $("tab-browse").addEventListener("click", () => update({ tab: "browse" }));
+  $("tab-mine").addEventListener("click", () => update({ tab: "mine" }));
+}
+
+function update(changes) {
+  Object.assign(state.view, changes);
+  const { tab, type, smaller, soon, fresh, status, sort } = state.view;
+  store("tracker-view", JSON.stringify({ tab, type, smaller, soon, fresh, status, sort }));
+  render();
+}
+
+function loadPrefs() {
+  try {
+    return JSON.parse(store("tracker-view") ?? "{}") ?? {};
+  } catch {
+    return {};
+  }
+}
+
+// --------------------------------------------------------------- render
+
+function render() {
+  const v = state.view;
+  for (const b of document.querySelectorAll("[data-type]")) b.setAttribute("aria-pressed", String(b.dataset.type === v.type));
+  for (const b of document.querySelectorAll("[data-toggle]")) b.setAttribute("aria-pressed", String(!!v[b.dataset.toggle]));
+  $("status-filter").value = v.status;
+  $("sort").value = v.sort;
+  $("tab-browse").setAttribute("aria-selected", String(v.tab === "browse"));
+  $("tab-mine").setAttribute("aria-selected", String(v.tab === "mine"));
+  if (!state.data) return;
+
+  $("message").hidden = true;
+  $("browse").hidden = v.tab !== "browse";
+  $("mine").hidden = v.tab !== "mine";
+  $("hello").textContent = state.data.me.name ? `Hi ${state.data.me.name}` : "Your spring weeks, insights and events";
+  renderStats();
+  if (v.tab === "browse") renderBrowse();
+  else renderPipeline();
+}
+
+function renderStats() {
+  const counts = {};
+  for (const l of state.data.listings) {
+    const s = statusOf(l.key);
+    if (s === "not_started" && !l.active) continue;
+    counts[s] = (counts[s] ?? 0) + 1;
+  }
+  const soon = state.data.listings.filter((l) => l.active && statusOf(l.key) === "not_started" && closesWithin(l, SOON_DAYS)).length;
+  const stats = $("stats");
+  stats.replaceChildren(
+    stat(counts.not_started ?? 0, "to do"),
+    ...(soon ? [stat(soon, "closing this week")] : []),
+    ...["applied", "online_test", "interview", "offer"].filter((s) => counts[s]).map((s) => stat(counts[s], STATUS_LABELS[s].toLowerCase())),
+  );
+  const tracked = Object.values(state.data.progress).filter((p) => p.status !== "not_started").length;
+  $("mine-count").textContent = tracked ? String(tracked) : "";
+}
+
+function stat(n, label) {
+  const s = el("span", "stat");
+  s.append(el("strong", null, String(n)), ` ${label}`);
+  return s;
+}
+
+function renderBrowse() {
+  const v = state.view;
+  const type = TYPES.find((t) => t.id === v.type) ?? TYPES[0];
+  const words = v.q.toLowerCase().split(/\s+/).filter(Boolean);
+  const matches = state.data.listings.filter((l) => {
+    if (!l.active && statusOf(l.key) === "not_started") return false;
+    if (type.kinds && !type.kinds.includes(l.kind)) return false;
+    if (v.smaller && !l.notOnTrackr) return false;
+    if (v.soon && !closesWithin(l, SOON_DAYS)) return false;
+    if (v.fresh && !isNew(l)) return false;
+    if (!statusMatches(statusOf(l.key), v.status)) return false;
+    if (words.length) {
+      const hay = [l.company, l.title, l.kind, l.details, l.via, noteOf(l.key)].join(" ").toLowerCase();
+      if (!words.every((w) => hay.includes(w))) return false;
+    }
+    return true;
+  });
+  matches.sort(SORTS[v.sort] ?? SORTS.date);
+
+  $("summary").textContent = `${matches.length} ${matches.length === 1 ? "listing" : "listings"}`;
+  const list = $("cards");
+  if (matches.length === 0) {
+    list.replaceChildren(el("li", "empty", v.status === "todo" && !words.length ? "Nothing left to do here. Nice work." : "Nothing matches these filters."));
+    return;
+  }
+  list.replaceChildren(...matches.map(card));
+}
+
+function statusMatches(status, filter) {
+  if (filter === "all") return true;
+  if (filter === "todo") return status === "not_started";
+  if (filter === "active") return IN_PROGRESS.includes(status);
+  if (filter === "finished") return FINISHED.includes(status);
+  return status === filter;
+}
+
+const SORTS = {
+  date: (a, b) => (dateOf(a) ?? "9999") .localeCompare(dateOf(b) ?? "9999") || a.company.localeCompare(b.company),
+  new: (a, b) => (b.firstSeen ?? "").localeCompare(a.firstSeen ?? "") || SORTS.date(a, b),
+  firm: (a, b) => a.company.localeCompare(b.company, "en", { sensitivity: "base" }) || SORTS.date(a, b),
+};
+
+function renderPipeline() {
+  const root = $("pipeline");
+  const tracked = state.data.listings.filter((l) => statusOf(l.key) !== "not_started");
+  if (tracked.length === 0) {
+    root.replaceChildren(
+      el("p", "empty", "Nothing here yet. Set a listing's status to Applied (or anything else) and it shows up here, grouped by stage."),
+    );
+    return;
+  }
+  const sections = PIPELINE.map((status) => {
+    const items = tracked.filter((l) => statusOf(l.key) === status).sort(SORTS.date);
+    if (items.length === 0) return null;
+    const section = el("section", "stage");
+    const h = el("h2", null, STATUS_LABELS[status]);
+    h.append(el("span", "count", String(items.length)));
+    const list = el("ol", "cards");
+    list.append(...items.map(card));
+    section.append(h, list);
+    return section;
+  }).filter(Boolean);
+  root.replaceChildren(...sections);
+}
+
+// ------------------------------------------------------------------ card
+
+function card(listing) {
+  const node = $("card").content.firstElementChild.cloneNode(true);
+  const status = statusOf(listing.key);
+  node.classList.toggle("star-card", !!listing.notOnTrackr);
+  node.classList.toggle("is-done", status === "not_interested" || status === "rejected");
+
+  node.querySelector(".firm").textContent = listing.company;
+  node.querySelector(".star").hidden = !listing.notOnTrackr;
+  node.querySelector(".new").hidden = !isNew(listing) || !listing.active;
+  node.querySelector(".closed").hidden = listing.active;
+
+  const when = describeWhen(listing);
+  const whenEl = node.querySelector(".when");
+  if (when) {
+    whenEl.textContent = when.label;
+    if (when.urgent) whenEl.classList.add("urgent");
+    else if (when.soon) whenEl.classList.add("soon");
+  } else {
+    whenEl.remove();
+  }
+
+  const title = node.querySelector(".title");
+  title.textContent = listing.title;
+  if (/^https?:\/\//i.test(listing.url ?? "")) title.href = listing.url;
+
+  const meta = node.querySelector(".meta");
+  if (listing.kind) meta.append(el("span", "kind", listing.kind));
+  for (const part of [listing.details, listing.via && `via ${listing.via}`]) if (part) meta.append(el("span", null, part));
+
+  renderApply(node.querySelector(".apply"), listing.apply);
+  wireStatus(node, listing);
+  wireNote(node, listing);
+  return node;
+}
+
+function renderApply(details, app) {
+  const body = details.querySelector(".apply-body");
+  if (!app) {
+    body.append(el("span", "hint", "Requirements not listed, so check the listing."));
+    return;
+  }
+  const line = (label, value) => {
+    const div = el("div");
+    div.append(el("span", "label", `${label} `), el("strong", null, value));
+    return div;
+  };
+  if (app.applyWith) body.append(line("Apply with", app.applyWith));
+  if (app.then) body.append(line("Then", app.then));
+  if (app.flags?.length) {
+    const flags = el("div");
+    for (const f of app.flags) flags.append(el("span", `flag ${f.tone ?? ""}`, f.text));
+    body.append(flags);
+  }
+  if (app.note) body.append(el("div", null, app.note));
+  if (app.practice?.length) {
+    const named = app.practice.filter((p) => p.named).length;
+    const heading = named === app.practice.length ? "Practice for the tests it uses" : named === 0 ? "Free practice" : "Practice";
+    const div = el("div", "practice");
+    div.append(el("span", "label", `${heading} `));
+    for (const p of app.practice) {
+      if (!/^https:\/\//.test(p.url)) continue;
+      const a = el("a", null, p.label);
+      a.href = p.url;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      div.append(a);
+    }
+    body.append(div);
+  }
+  if (app.inferred) body.append(el("div", "hint", "From the listing text, so double-check."));
+  // Show the summary on the card when it's short.
+  if (app.applyWith) details.querySelector("summary").textContent = `How to apply: ${app.applyWith}`;
+}
+
+function wireStatus(node, listing) {
+  const select = node.querySelector(".status select");
+  for (const [value, label] of Object.entries(STATUS_LABELS)) {
+    const option = el("option", null, label);
+    option.value = value;
+    select.append(option);
+  }
+  select.value = statusOf(listing.key);
+  select.dataset.status = select.value;
+  select.addEventListener("change", () => {
+    select.dataset.status = select.value;
+    save(listing.key, { status: select.value });
+    // Re-render after a moment, so the change is visible before the card moves.
+    setTimeout(render, 450);
+  });
+}
+
+function wireNote(node, listing) {
+  const wrap = node.querySelector(".note");
+  const area = wrap.querySelector("textarea");
+  const toggle = node.querySelector(".note-toggle");
+  area.value = noteOf(listing.key);
+  const showing = () => {
+    wrap.hidden = false;
+    toggle.hidden = true;
+  };
+  if (area.value) showing();
+  toggle.addEventListener("click", () => {
+    showing();
+    area.focus();
+  });
+  area.addEventListener("input", () => save(listing.key, { note: area.value }, 700));
+}
+
+// ------------------------------------------------------------------ saving
+
+// One pending save per listing; notes wait until typing pauses. Failed saves
+// are retried, and the latest value always wins.
+const pending = new Map();
+let inFlight = 0;
+
+function save(key, change, delay = 0) {
+  const progress = (state.data.progress[key] ??= { status: "not_started", note: "" });
+  Object.assign(progress, change);
+  const entry = pending.get(key) ?? { change: {}, timer: null, attempt: 0 };
+  Object.assign(entry.change, change);
+  clearTimeout(entry.timer);
+  entry.timer = setTimeout(() => flush(key), delay);
+  pending.set(key, entry);
+  setSave("Saving…");
+  renderStats();
+}
+
+async function flush(key) {
+  const entry = pending.get(key);
+  if (!entry) return;
+  pending.delete(key);
+  inFlight++;
+  try {
+    await api("PUT", `/api/progress/${encodeURIComponent(key)}`, entry.change);
+    inFlight--;
+    if (pending.size === 0 && inFlight === 0) setSave("Saved ✓");
+  } catch (err) {
+    inFlight--;
+    if (err.status === 401) {
+      showMessage("This link doesn't work any more", "Ask whoever invited you to send you a new link.");
+      return;
+    }
+    if (err.status >= 400 && err.status < 500) {
+      setSave("Couldn't save that", true);
+      return;
+    }
+    // Offline or a server blip: try again, unless a newer change is queued.
+    const newer = pending.get(key);
+    const retry = { change: { ...entry.change, ...newer?.change }, attempt: entry.attempt + 1, timer: null };
+    clearTimeout(newer?.timer);
+    retry.timer = setTimeout(() => flush(key), Math.min(30_000, 1000 * 2 ** retry.attempt));
+    pending.set(key, retry);
+    setSave("Offline, will retry…", true);
+  }
+}
+
+addEventListener("beforeunload", (e) => {
+  if (pending.size > 0 || inFlight > 0) e.preventDefault();
+});
+
+function setSave(text, error = false) {
+  const s = $("save");
+  s.textContent = text;
+  s.classList.toggle("error", error);
+}
+
+// ------------------------------------------------------------------ helpers
+
+function statusOf(key) {
+  return state.data.progress[key]?.status ?? "not_started";
+}
+
+function noteOf(key) {
+  return state.data.progress[key]?.note ?? "";
+}
+
+function dateOf(l) {
+  return l.deadline ?? l.eventDate ?? null;
+}
+
+function daysUntil(iso) {
+  const today = new Date();
+  const start = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+  const [y, m, d] = iso.split("-").map(Number);
+  return Math.round((Date.UTC(y, m - 1, d) - start) / 86_400_000);
+}
+
+function closesWithin(l, days) {
+  return !!l.deadline && daysUntil(l.deadline) <= days && daysUntil(l.deadline) >= 0;
+}
+
+/** Listed in the last week, and not part of the very first upload (when everything was "first seen"). */
+function isNew(l) {
+  if (!l.firstSeen || l.firstSeen === state.data.firstUpload) return false;
+  return Date.now() - Date.parse(l.firstSeen) < NEW_DAYS * 86_400_000;
+}
+
+function formatDate(iso) {
+  const [y, m, d] = iso.split("-").map(Number);
+  const date = new Date(Date.UTC(y, m - 1, d));
+  const opts = { day: "numeric", month: "short", timeZone: "UTC" };
+  if (y !== new Date().getFullYear()) opts.year = "numeric";
+  return date.toLocaleDateString("en-GB", opts);
+}
+
+/** "Closes in 3 days", "Closes 1 Nov", "Tomorrow", "6 Nov", "Rolling". */
+function describeWhen(l) {
+  if (l.deadline) {
+    const days = daysUntil(l.deadline);
+    if (days < 0) return { label: `Closed ${formatDate(l.deadline)}` };
+    const label = days === 0 ? "Closes today" : days === 1 ? "Closes tomorrow" : days <= SOON_DAYS ? `Closes in ${days} days` : `Closes ${formatDate(l.deadline)}`;
+    return { label, urgent: days <= SOON_DAYS };
+  }
+  if (l.eventDate) {
+    const days = daysUntil(l.eventDate);
+    if (days < 0) return { label: `Was ${formatDate(l.eventDate)}` };
+    const label = days === 0 ? "Today" : days === 1 ? "Tomorrow" : days <= SOON_DAYS ? `In ${days} days` : formatDate(l.eventDate);
+    return { label: l.kind === "Event" ? label : `Starts ${label.toLowerCase().startsWith("in ") ? label.toLowerCase() : label}`, soon: days <= SOON_DAYS };
+  }
+  if (l.apply?.flags?.some((f) => f.tone === "rolling")) return { label: "Rolling", soon: true };
+  return null;
+}
+
+function showMessage(title, text) {
+  const box = $("message");
+  box.replaceChildren(el("h2", null, title), el("p", null, text));
+  box.hidden = false;
+  $("browse").hidden = true;
+  $("mine").hidden = true;
+}
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+/** localStorage, which can be unavailable (private mode, blocked storage). */
+function store(key, value) {
+  try {
+    if (value === undefined) return localStorage.getItem(key);
+    if (value === null) localStorage.removeItem(key);
+    else localStorage.setItem(key, value);
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+start();

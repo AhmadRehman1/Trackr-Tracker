@@ -8,7 +8,7 @@ import nodemailer from "nodemailer";
  *   SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS  - transport credentials
  *   NOTIFY_EMAIL_FROM                            - "From" address (defaults to SMTP_USER)
  *   NOTIFY_EMAIL_TO                              - your address
- *   FRIENDS_EMAILS                               - optional, see friendAddresses()
+ *   FRIENDS_EMAILS                               - optional, see parseRecipients()
  */
 export async function sendEmail({ subject, text, html }, { to = env("NOTIFY_EMAIL_TO") } = {}) {
   const missing = ["SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASS"].filter((key) => !env(key));
@@ -35,7 +35,7 @@ export async function sendEmail({ subject, text, html }, { to = env("NOTIFY_EMAI
 
   await transporter.sendMail({
     // A custom From is used as given (it may already be "Name <address>").
-    from: env("NOTIFY_EMAIL_FROM") || { name: "Spring week watcher", address: env("SMTP_USER") },
+    from: env("NOTIFY_EMAIL_FROM") || { name: "Ahmad's Trackr", address: env("SMTP_USER") },
     to,
     subject,
     text,
@@ -43,9 +43,28 @@ export async function sendEmail({ subject, text, html }, { to = env("NOTIFY_EMAI
   });
 }
 
-/** Friends' addresses from FRIENDS_EMAILS: separated by commas, semicolons, spaces or new lines. */
+/** Friends' addresses from FRIENDS_EMAILS (see parseRecipients). */
 export function friendAddresses(value = process.env.FRIENDS_EMAILS) {
-  return [...new Set((value ?? "").split(/[\s,;]+/).filter((a) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(a)))];
+  return parseRecipients(value).map((r) => r.email);
+}
+
+/**
+ * [{ email, name }] from a list like "Sam <sam@gmail.com>, alex@uni.ac.uk":
+ * entries separated by commas, semicolons or new lines (or spaces, between
+ * bare addresses), each an address or "Name <address>". Addresses are
+ * lower-cased; blanks, junk and repeats are skipped.
+ */
+export function parseRecipients(value) {
+  const out = new Map();
+  for (const item of (value ?? "").split(/[,;\n]+/)) {
+    const named = /^\s*"?([^"<]*?)"?\s*<\s*([^>\s]+)\s*>\s*$/.exec(item);
+    const found = named ? [{ email: named[2], name: named[1].trim() || null }] : item.split(/\s+/).map((email) => ({ email, name: null }));
+    for (const { email, name } of found) {
+      const address = email.toLowerCase();
+      if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(address) && !out.has(address)) out.set(address, { email: address, name });
+    }
+  }
+  return [...out.values()];
 }
 
 /** "a***@gmail.com", for logs (the run logs are visible to anyone with access to the repo). */

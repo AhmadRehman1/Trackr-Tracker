@@ -47,17 +47,23 @@ export function isComingUp(entry, now = new Date()) {
  * each entry { company, title, url, kind, deadline, eventDate, details,
  * notOnTrackr, application }. `outstanding` is earlier listings that are
  * still open and not ticked off in the tracker issue (`trackerUrl`).
- * `personal: false` is the version for friends: the checklist is yours, so
- * it doesn't mention ticking off, and says who added them.
+ * `trackerKind` is "issue" (the GitHub checklist) or "site" (the tracker
+ * website, where everyone has their own link). `personal: false` is the
+ * version for friends: it says who added them, and without a tracker link
+ * of their own it doesn't mention ticking off. `welcome` is an optional
+ * intro for someone's first email.
  * Returns { subject, text, html }.
  */
 export function renderEmail({
   sections,
   outstanding = [],
   trackerUrl = null,
+  trackerKind = "issue",
   warnings = [],
   reportUrl = null,
   personal = true,
+  welcome = null,
+  brandImage = null,
   now = new Date(),
 }) {
   const fresh = sections.flatMap((s) =>
@@ -87,7 +93,8 @@ export function renderEmail({
       ? `First check of ${firstChecks.join(", ")}, so this includes everything currently listed there.`
       : null;
 
-  const view = { groups, comingUp, later, trackerUrl, headline, highlights, intro, warnings, reportUrl, personal, now };
+  const words = trackerWords(trackerKind, personal || !!trackerUrl);
+  const view = { groups, comingUp, later, trackerUrl, words, headline, highlights, intro, welcome, brandImage, warnings, reportUrl, personal, now };
   return {
     subject: [headline, ...highlights].join(" · "),
     text: renderText(view),
@@ -202,9 +209,10 @@ function seriesSummary(row) {
 
 const NOT_LISTED = "Requirements not listed, so check the listing";
 
-function renderText({ groups, comingUp, later, trackerUrl, headline, highlights, intro, warnings, reportUrl, personal, now }) {
+function renderText({ groups, comingUp, later, trackerUrl, words, headline, highlights, intro, welcome, warnings, reportUrl, personal, now }) {
   const out = [headline];
   if (highlights.length > 0) out.push(highlights.join(" · "));
+  if (welcome) out.push("", welcome, ...(trackerUrl ? [`Your tracker: ${trackerUrl}`, LINK_IS_PRIVATE] : []));
   if (intro) out.push("", intro);
 
   for (const g of groups) {
@@ -224,7 +232,7 @@ function renderText({ groups, comingUp, later, trackerUrl, headline, highlights,
   }
 
   if (comingUp.length > 0) {
-    out.push("", "", `COMING UP (${comingUp.length})`, comingUpNote(personal));
+    out.push("", "", `COMING UP (${comingUp.length})`, comingUpNote(words));
     for (const e of collapseSeries(comingUp, now)) {
       if (e.places) {
         out.push("", `${e.company} — ${e.title}`, `  Event · ${seriesSummary(e)}`, `  ${e.url}`);
@@ -242,31 +250,59 @@ function renderText({ groups, comingUp, later, trackerUrl, headline, highlights,
   }
 
   if (later.length > 0) {
-    out.push("", "", `EVERYTHING ELSE (${later.length})`, laterNote(later, personal));
+    out.push("", "", `EVERYTHING ELSE (${later.length})`, laterNote(later, words));
   }
 
   out.push("", "");
-  if (trackerUrl) out.push(`Your checklist (tick off what you've done): ${trackerUrl}`);
+  if (trackerUrl) out.push(`${words.footer}: ${trackerUrl}`);
   if (reportUrl) out.push(`Every open opportunity: ${reportUrl}`);
   if (warnings.length > 0) out.push("", "Couldn't check this time:", ...warnings.map((w) => `- ${w}`));
   if (!personal) out.push("", FRIEND_NOTE);
   return out.join("\n") + "\n";
 }
 
-function comingUpNote(personal) {
-  return personal
-    ? "Not ticked off yet, and closing in the next 2 weeks or happening this week."
+/**
+ * Wording for the tracker: the GitHub checklist ("ticked off") or the
+ * website ("marked on your tracker"). Without one, nothing about ticking.
+ */
+function trackerWords(kind, tracking) {
+  if (!tracking) return null;
+  return kind === "site"
+    ? {
+        notDone: "not marked on your tracker",
+        place: "your tracker",
+        update: "Update your tracker",
+        open: "Open your tracker",
+        footer: "Your tracker (statuses, stages and notes)",
+      }
+    : {
+        notDone: "not ticked off",
+        place: "your checklist",
+        update: "Tick off what you've done",
+        open: "Open your checklist",
+        footer: "Your checklist (tick off what you've done)",
+      };
+}
+
+function comingUpNote(words) {
+  return words
+    ? `${capitalise(words.notDone)} yet, and closing in the next 2 weeks or happening this week.`
     : "Closing in the next 2 weeks or happening this week.";
 }
 
-function laterNote(later, personal) {
-  return personal
-    ? `Still open and not ticked off, with later or rolling deadlines: ${countByType(later)}. They're all in your checklist, soonest first.`
+function laterNote(later, words) {
+  return words
+    ? `Still open and ${words.notDone}, with later or rolling deadlines: ${countByType(later)}. They're all in ${words.place}, soonest first.`
     : `Also open, with later or rolling deadlines: ${countByType(later)}.`;
 }
 
+function capitalise(text) {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
 const FRIEND_NOTE =
-  "You're getting this because a friend added you to their spring week watcher. Ask them if you'd rather not get it.";
+  "You're getting this because a friend added you to their first-year opportunity tracker. Ask them if you'd rather not get it.";
+const LINK_IS_PRIVATE = "This link is just for you: anyone with it can see and change your tracker, so don't share it.";
 
 function applicationLines(app) {
   if (!app) return [NOT_LISTED];
@@ -277,12 +313,19 @@ function applicationLines(app) {
     !app.applyWith && !app.then && app.flags.length > 0 && app.inferred && `From the listing text:`,
     app.flags.length > 0 && app.flags.map((f) => f.text).join(" · "),
     app.note && `Note: ${app.note}`,
+    app.practice.length > 0 && `${practiceHeading(app.practice)}: ${app.practice.map((p) => `${p.label} ${p.url}`).join(" · ")}`,
   ].filter(Boolean);
+}
+
+/** "Practice for the tests it uses" when the listing names every provider, "Free practice" when none. */
+function practiceHeading(practice) {
+  const named = practice.filter((p) => p.named).length;
+  return named === practice.length ? "Practice for the tests it uses" : named === 0 ? "Free practice" : "Practice";
 }
 
 // ---------------------------------------------------------------- html
 
-function renderHtml({ groups, comingUp, later, trackerUrl, headline, highlights, intro, warnings, reportUrl, personal, now }) {
+function renderHtml({ groups, comingUp, later, trackerUrl, words, headline, highlights, intro, welcome, brandImage, warnings, reportUrl, personal, now }) {
   const firms = [...new Set([...groups.flatMap((g) => g.entries), ...comingUp].map((e) => e.company))];
   const preheader = [...highlights, firms.slice(0, 6).join(", ")].filter(Boolean).join(" · ");
 
@@ -299,12 +342,13 @@ function renderHtml({ groups, comingUp, later, trackerUrl, headline, highlights,
 
   const body =
     groups.map((g) => renderGroup(g, now)).join("") +
-    renderComingUp(comingUp, trackerUrl, personal, now) +
-    renderLater(later, trackerUrl, personal);
+    renderComingUp(comingUp, trackerUrl, words, now) +
+    renderLater(later, trackerUrl, words);
 
   const footer = [
     trackerUrl &&
-      `<p style="margin:0 0 8px;"><a href="${esc(trackerUrl)}" style="color:#1d4ed8;font-weight:600;text-decoration:none;">Your checklist: tick off what you've done &rarr;</a></p>`,
+      words &&
+      `<p style="margin:0 0 8px;"><a href="${esc(trackerUrl)}" style="color:#1d4ed8;font-weight:600;text-decoration:none;">${esc(words.footer)} &rarr;</a></p>`,
     reportUrl &&
       `<p style="margin:0 0 12px;"><a href="${esc(reportUrl)}" style="color:#1d4ed8;font-weight:600;text-decoration:none;">See every open opportunity &rarr;</a></p>`,
     warnings.length > 0 &&
@@ -330,11 +374,13 @@ function renderHtml({ groups, comingUp, later, trackerUrl, headline, highlights,
 <tr><td align="center" style="padding:24px 12px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:640px;font-family:${FONT};">
 <tr><td style="padding:0 4px 8px;">
-<div style="font-size:12px;letter-spacing:0.06em;text-transform:uppercase;color:#6b7280;">Spring week watcher &middot; ${esc(formatDate(now.toISOString().slice(0, 10)))}</div>
+${wordmark(brandImage)}
+<div style="margin-top:2px;font-size:12px;letter-spacing:0.06em;text-transform:uppercase;color:#6b7280;">${esc(formatDate(now.toISOString().slice(0, 10)))}</div>
 <div style="margin-top:4px;font-size:24px;line-height:1.25;font-weight:700;color:#111827;">${esc(headline)}</div>
 ${pills ? `<div>${pills}</div>` : ""}
 ${intro ? `<div style="margin-top:10px;font-size:13px;line-height:1.5;color:#6b7280;">${esc(intro)}</div>` : ""}
 </td></tr>
+${welcome ? renderWelcome(welcome, trackerUrl) : ""}
 ${body}
 <tr><td style="padding:20px 4px 0;font-size:12px;line-height:1.5;color:#6b7280;">${footer}</td></tr>
 </table>
@@ -383,7 +429,7 @@ ${renderApplication(entry.application, highlight, when ? 2 : 1)}
 }
 
 // "Coming up": compact rows, since these were shown in full when new.
-function renderComingUp(entries, trackerUrl, personal, now) {
+function renderComingUp(entries, trackerUrl, words, now) {
   if (entries.length === 0) return "";
   const rows = collapseSeries(entries, now)
     .map((e, i) => {
@@ -403,7 +449,7 @@ ${when ? `<td valign="top" align="right" style="padding-left:12px;white-space:no
 </td></tr>`;
     })
     .join("\n");
-  return `${sectionHeading("Coming up", entries.length, comingUpNote(personal), trackerUrl && checklistLink(trackerUrl, "Tick off what you've done"))}
+  return `${sectionHeading("Coming up", entries.length, comingUpNote(words), trackerUrl && words && checklistLink(trackerUrl, words.update))}
 <tr><td>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#ffffff;border:1px solid #e5e7eb;border-radius:12px;border-collapse:separate;">
 ${rows}
@@ -413,14 +459,73 @@ ${rows}
 }
 
 // "Everything else": just counts and a link, so the email stays short.
-function renderLater(later, trackerUrl, personal) {
+function renderLater(later, trackerUrl, words) {
   if (later.length === 0) return "";
   return sectionHeading(
     "Everything else",
     later.length,
-    laterNote(later, personal),
-    trackerUrl && checklistLink(trackerUrl, "Open your checklist"),
+    laterNote(later, words),
+    trackerUrl && words && checklistLink(trackerUrl, words.open),
   );
+}
+
+// "Ahmad's Trackr" with Trackr crossed out diagonally. Email apps can't draw
+// that with CSS, so it's an image (served by the tracker website) when there
+// is one, with a plain strikethrough otherwise and as the alt text.
+export const BRAND = "Ahmad's Trackr";
+
+function wordmark(brandImage) {
+  if (brandImage) {
+    return `<img src="${esc(brandImage)}" width="143" height="30" alt="${esc(BRAND)}" style="display:block;border:0;width:143px;height:30px;">`;
+  }
+  return `<div style="font-size:18px;font-weight:800;color:#111827;">Ahmad's <s style="color:#6b7280;text-decoration-color:#2f5bea;text-decoration-thickness:3px;">Trackr</s></div>`;
+}
+
+// First email after joining: what the tracker is, and a big button.
+function renderWelcome(welcome, trackerUrl) {
+  return `<tr><td style="padding:12px 0 4px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#eef2ff;border:1px solid #c7d2fe;border-radius:12px;border-collapse:separate;">
+<tr><td style="padding:16px;font-family:${FONT};font-size:14px;line-height:1.5;color:#1e1b4b;">
+<div>${esc(welcome)}</div>
+${
+  trackerUrl
+    ? `<div style="margin-top:12px;"><a href="${esc(trackerUrl)}" style="display:inline-block;padding:10px 16px;border-radius:8px;background:#2f5bea;color:#ffffff;font-weight:700;text-decoration:none;">Open your tracker &rarr;</a></div>
+<div style="margin-top:10px;font-size:12px;color:#4338ca;">${esc(LINK_IS_PRIVATE)}</div>`
+    : ""
+}
+</td></tr>
+</table>
+</td></tr>
+`;
+}
+
+/** The email for someone who asked for a new link. */
+export function renderLinkEmail({ link, name }) {
+  const hello = name ? `Hi ${name},` : "Hi,";
+  const lines = [
+    hello,
+    "",
+    "Here's your new link to your first-year tracker. Your old link has stopped working; your statuses and notes are all still there.",
+    "",
+    link,
+    "",
+    LINK_IS_PRIVATE,
+  ];
+  return {
+    subject: "Your new tracker link",
+    text: lines.join("\n") + "\n",
+    html: `<!doctype html><html lang="en"><body style="margin:0;padding:24px 12px;background:#f3f4f6;font-family:${FONT};">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #e5e7eb;border-radius:12px;border-collapse:separate;">
+<tr><td style="padding:20px;font-size:14px;line-height:1.5;color:#111827;">
+${wordmark(null)}
+<p style="margin:12px 0 10px;">${esc(hello)}</p>
+<p style="margin:0 0 16px;">Here's your new link to your first-year tracker. Your old link has stopped working; your statuses and notes are all still there.</p>
+<p style="margin:0 0 16px;"><a href="${esc(link)}" style="display:inline-block;padding:10px 16px;border-radius:8px;background:#2f5bea;color:#ffffff;font-weight:700;text-decoration:none;">Open your tracker &rarr;</a></p>
+<p style="margin:0;font-size:12px;color:#6b7280;">${esc(LINK_IS_PRIVATE)}</p>
+</td></tr></table>
+</body></html>
+`,
+  };
 }
 
 function sectionHeading(title, count, note, link) {
@@ -458,6 +563,10 @@ function renderApplication(application, highlight, colspan) {
     app.then && `<div>${label("Then")} ${esc(app.then)}</div>`,
     app.flags.length > 0 && `<div>${app.flags.map((f) => pill(FLAG_COLOURS[f.tone], f.text)).join("")}</div>`,
     app.note && `<div style="margin-top:2px;font-style:italic;color:#4b5563;">${esc(app.note)}</div>`,
+    app.practice.length > 0 &&
+      `<div>${label(practiceHeading(app.practice))} ${app.practice
+        .map((p) => `<a href="${esc(p.url)}" style="color:#1d4ed8;text-decoration:none;font-weight:600;">${esc(p.label)}</a>`)
+        .join(` <span style="color:#d1d5db;">&middot;</span> `)}</div>`,
     app.inferred && `<div style="margin-top:2px;color:#9ca3af;">From the listing text, so double-check</div>`,
   ].filter(Boolean);
 

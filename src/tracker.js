@@ -132,3 +132,19 @@ export async function writeTrackerIssue(cfg, issue, body) {
   if (issue.body === body) return issue;
   return github(cfg, `/issues/${issue.number}`, { method: "PATCH", body: { body } });
 }
+
+/**
+ * Closes the checklist once the tracker website has taken over (its ticks
+ * have been copied there), with a comment saying where to go instead.
+ */
+export async function closeTrackerIssue(cfg, issue) {
+  await github(cfg, `/issues/${issue.number}/comments`, {
+    method: "POST",
+    body: {
+      body:
+        "This checklist has moved to your tracker website, where you can set each listing's stage (applied, online test, interview, offer...) and keep notes. Your ticks were copied across as \"Applied\".\n\n" +
+        "Your personal link is in your next watcher email. It isn't posted here because anyone with it can change your tracker.",
+    },
+  });
+  return github(cfg, `/issues/${issue.number}`, { method: "PATCH", body: { state: "closed", state_reason: "completed" } });
+}

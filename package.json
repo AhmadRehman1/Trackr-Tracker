@@ -2,13 +2,14 @@
   "name": "spring-week-watcher",
   "version": "2.0.0",
   "private": true,
-  "description": "Watches The Trackr and other UK job sites for spring weeks and other first-year finance opportunities, and emails when new ones appear.",
+  "description": "Watches The Trackr and other UK job sites for spring weeks and other first-year finance opportunities, emails when new ones appear, and runs a tracker website where you and your friends track applications.",
   "type": "module",
   "scripts": {
     "check": "node src/index.js",
     "check:dry": "node src/index.js --dry-run",
     "preview": "node src/index.js --dry-run --fresh",
-    "test": "node --test"
+    "test": "node --test",
+    "site:dev": "cd site && npx --yes wrangler@4.140.0 d1 migrations apply first-year-tracker --local && npx --yes wrangler@4.140.0 dev --local"
   },
   "dependencies": {
     "nodemailer": "^10.0.10",
