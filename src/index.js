@@ -74,6 +74,7 @@ async function main() {
     return;
   }
 
+  dropClosed(results);
   flagFirmsNotOnTrackr(results);
   dropCrossSourceDuplicates(results);
   const notOpen = settleLinks(results.flatMap((r) => r.entries ?? []));
@@ -385,9 +386,7 @@ async function runSource(source) {
       companies,
       warnings,
       entries: entries
-        // Women-only programmes, and anything whose closing date has passed
-        // (some sites keep closed postings up).
-        .filter((e) => !isWomenOnly(e.title) && !(e.deadline && e.deadline < today()))
+        .filter((e) => !isWomenOnly(e.title))
         .map((e) => ({ ...e, key: `${source.id}:${e.id}`, notOnTrackr: false })),
     };
   } catch (err) {
@@ -402,6 +401,20 @@ function flagFirmsNotOnTrackr(results) {
   for (const r of results) {
     if (r.error || r.source === trackr) continue;
     for (const e of r.entries) e.notOnTrackr = !isKnownCompany(e.company, known);
+  }
+}
+
+/**
+ * Drops listings whose closing date has passed (some sites keep closed
+ * postings up), and the same programme on any other site, which may not
+ * say it's closed.
+ */
+function dropClosed(results) {
+  const closed = results.flatMap((r) => (r.error ? [] : r.entries.filter((e) => e.deadline && e.deadline < today())));
+  if (closed.length === 0) return;
+  for (const r of results) {
+    if (r.error) continue;
+    r.entries = r.entries.filter((e) => !closed.includes(e) && !closed.some((c) => isSameProgramme(e, c)));
   }
 }
 
