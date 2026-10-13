@@ -45,42 +45,55 @@ test("settleLinks ignores another site's copy with no real link", () => {
   assert.equal(a.details, "Not open yet");
 });
 
-test("repairLinks swaps dead links for a working backup or the home page, and leaves bot walls alone", async () => {
+test("repairLinks swaps dead links for a working backup or the nearest page above, and leaves bot walls alone", async () => {
   const codes = {
-    "https://dead.example/careers/": 404,
-    "https://dead.example/": 200,
+    "https://dead.example/careers/students/2027": 404,
+    "https://dead.example/careers/students/": 404,
+    "https://dead.example/careers/": 200,
     "https://walled.example/careers": 403,
     "https://firm.example/job/1": 404,
     "https://boards.greenhouse.io/embed/job_app?for=firm&token=1": 200,
     "https://ok.example/apply": 200,
   };
   const seen = [];
-  const fetchImpl = async (url) => {
+  const statusOf = async (url) => {
     seen.push(url);
-    return { status: codes[url] ?? 500, body: null };
+    return codes[url] ?? 500;
   };
   const entries = [
-    { url: "https://dead.example/careers/", opening: {} },
+    { url: "https://dead.example/careers/students/2027", opening: {} },
     { url: "https://walled.example/careers", opening: {} },
     { url: "https://firm.example/job/1", fallbacks: ["https://boards.greenhouse.io/embed/job_app?for=firm&token=1"] },
     // Direct application links aren't checked.
     { url: "https://ok.example/apply" },
     { url: "https://dead.example/careers/", opening: {}, duplicate: true },
   ];
-  const swapped = await repairLinks(entries, { fetchImpl });
+  const swapped = await repairLinks(entries, { statusOf });
   assert.equal(swapped, 2);
-  assert.equal(entries[0].url, "https://dead.example/");
+  assert.equal(entries[0].url, "https://dead.example/careers/");
   assert.equal(entries[1].url, "https://walled.example/careers");
   assert.equal(entries[2].url, "https://boards.greenhouse.io/embed/job_app?for=firm&token=1");
   assert.ok(!("fallbacks" in entries[2]));
   assert.ok(!seen.includes("https://ok.example/apply"));
 });
 
-test("repairLinks: an unreachable site with no working backup keeps its link", async () => {
+test("repairLinks: a slow site counts as working; an unreachable one with no working backup keeps its link", async () => {
   const entries = [{ url: "https://gone.example/careers", opening: {} }];
-  const fetchImpl = async () => {
-    throw new TypeError("fetch failed");
-  };
-  assert.equal(await repairLinks(entries, { fetchImpl }), 0);
+  assert.equal(await repairLinks(entries, { statusOf: async () => null }), 0);
   assert.equal(entries[0].url, "https://gone.example/careers");
+  const slow = [{ url: "https://slow.example/careers", opening: {} }];
+  assert.equal(await repairLinks(slow, { statusOf: async (u) => (u.includes("slow") ? "timeout" : 200) }), 0);
+  assert.equal(slow[0].url, "https://slow.example/careers");
+});
+
+test("settleLinks: a link to search results gives way to the firm's own page, but not to another aggregator", () => {
+  const search = "https://jpmc.example/jobs?keyword=%22spring+insights%22";
+  const a = { key: "trackr:1", url: search, opening: null, details: "" };
+  const listing = { key: "higherin:1", url: "https://higherin.com/jobs/1", duplicate: true, duplicateOf: a };
+  settleLinks([a, listing], NOW);
+  assert.equal(a.url, search);
+  const own = { key: "firm-boards:1", url: "https://jpmc.example/job/210795482", direct: true, duplicate: true, duplicateOf: a };
+  settleLinks([a, own], NOW);
+  assert.equal(a.url, "https://jpmc.example/job/210795482");
+  assert.equal(a.details, "");
 });

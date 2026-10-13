@@ -142,3 +142,10 @@ test("isWomenOnly drops women-only programmes but keeps mixed diversity ones", (
   assert.ok(!isWomenOnly("2027 Spring Insight Programme", null));
   assert.ok(!isWomenOnly("Discover Nomura Programme"));
 });
+
+test("isSameProgramme ignores the firm's own name in a title", () => {
+  const jpm = (title) => ({ company: "J.P. Morgan", title });
+  assert.ok(isSameProgramme(jpm("2027 Spring Insights: Shape & Advance at JPMorganChase – Bournemouth"), jpm("2027 Spring Insights: Shape & Advance")));
+  assert.ok(isSameProgramme({ company: "Barclays", title: "Barclays Spring Insight Programme" }, { company: "Barclays", title: "Spring Insight Programme" }));
+  assert.ok(!isSameProgramme(jpm("2027 Spring Insights: Analyse & Trade"), jpm("2027 Spring Insights: Advise & Invest")));
+});

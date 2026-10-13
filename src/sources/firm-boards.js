@@ -5,9 +5,11 @@ import { fromText } from "../application.js";
 // Smaller trading firms, hedge funds and boutiques often post spring/insight
 // programmes on their own careers pages before (or instead of) any
 // aggregator. These are the ones whose careers pages run on an applicant
-// tracking system with a public JSON API. To add a firm, find the board slug
-// in its careers page URL (boards.greenhouse.io/<slug>, jobs.lever.co/<slug>,
-// jobs.ashbyhq.com/<slug>).
+// tracking system with a public JSON API. To add a firm, find the board in
+// its careers page URL: boards.greenhouse.io/<slug>, jobs.lever.co/<slug>,
+// jobs.ashbyhq.com/<slug>, jobs.smartrecruiters.com/<slug>,
+// <tenant>.wd<N>.myworkdayjobs.com/<site>, or <host>/hcmUI/CandidateExperience/en/sites/<site>
+// (Oracle).
 const BOARDS = [
   { ats: "greenhouse", slug: "akunacapital", company: "Akuna Capital" },
   { ats: "greenhouse", slug: "capstoneinvestmentadvisors", company: "Capstone Investment Advisors" },
@@ -38,13 +40,118 @@ const BOARDS = [
   { ats: "greenhouse", slug: "winton", company: "Winton" },
   { ats: "greenhouse", slug: "xtxmarketstechnologies", company: "XTX Markets" },
   { ats: "lever", slug: "raine", company: "The Raine Group" },
+  { ats: "greenhouse", slug: "aqr", company: "AQR Capital Management" },
+  { ats: "greenhouse", slug: "dvtrading", company: "DV Trading" },
+  { ats: "greenhouse", slug: "optiverus", company: "Optiver" },
+  { ats: "greenhouse", slug: "williamblair", company: "William Blair" },
+  { ats: "greenhouse", slug: "chicagotrading", company: "Chicago Trading Company" },
+  { ats: "greenhouse", slug: "genevatrading", company: "Geneva Trading" },
+  { ats: "greenhouse", slug: "pdtpartners", company: "PDT Partners" },
+  { ats: "greenhouse", slug: "lmr", company: "LMR Partners" },
+  { ats: "greenhouse", slug: "xantium", company: "Xantium" },
+  { ats: "greenhouse", slug: "eclipsetrading", company: "Eclipse Trading" },
+  { ats: "greenhouse", slug: "rothesaylife", company: "Rothesay" },
+  { ats: "greenhouse", slug: "monzo", company: "Monzo" },
+  { ats: "greenhouse", slug: "tide", company: "Tide" },
+  { ats: "greenhouse", slug: "ebury", company: "Ebury" },
+  { ats: "greenhouse", slug: "stripe", company: "Stripe" },
+  { ats: "lever", slug: "belvederetrading", company: "Belvedere Trading" },
+  { ats: "lever", slug: "zopa", company: "Zopa" },
+  { ats: "ashby", slug: "trading212", company: "Trading 212" },
+  { ats: "ashby", slug: "clearbank", company: "ClearBank" },
+  { ats: "ashby", slug: "oaknorth", company: "OakNorth" },
+  { ats: "smartrecruiters", slug: "Wise", company: "Wise" },
+  { ats: "smartrecruiters", slug: "Experian", company: "Experian" },
+  { ats: "smartrecruiters", slug: "IQEQ", company: "IQ-EQ" },
+  { ats: "smartrecruiters", slug: "Shawbrook", company: "Shawbrook" },
+  // Banks, asset managers, insurers and others on Workday: <tenant>.wd<N>.myworkdayjobs.com/<site>.
+  ...workday([
+    ["mmc", 1, "Careers", "Marsh McLennan"],
+    ["mufgub", 3, "MUFG-Careers", "MUFG"],
+    ["citi", 5, "2", "Citi"],
+    ["ms", 5, "External", "Morgan Stanley"],
+    ["barclays", 3, "External_Career_Site_Barclays", "Barclays"],
+    ["db", 3, "DBWebSite", "Deutsche Bank"],
+    ["santander", 3, "santandercareers", "Santander"],
+    ["lbg", 3, "lbg_Careers", "Lloyds Banking Group"],
+    ["rbs", 3, "RBS", "NatWest Group"],
+    ["statestreet", 1, "Global", "State Street"],
+    ["ntrs", 1, "northerntrust", "Northern Trust"],
+    ["wf", 1, "WellsFargoJobs", "Wells Fargo"],
+    ["rbc", 3, "RBCGLOBAL1", "RBC Capital Markets"],
+    ["bmo", 3, "Campus", "BMO"],
+    ["td", 3, "TD_Bank_Careers", "TD Securities"],
+    ["mq", 3, "CareersatMQ", "Macquarie Group"],
+    ["rothschildandco", 3, "Rothschildandco_Lateral", "Rothschild & Co"],
+    ["moelis", 1, "Experienced-Hires", "Moelis & Company"],
+    ["hl", 1, "Campus", "Houlihan Lokey"],
+    ["pjtpartners", 1, "Careers", "PJT Partners"],
+    ["blackstone", 1, "Blackstone_Careers", "Blackstone"],
+    ["carlyle", 1, "Carlyle", "Carlyle"],
+    ["blackrock", 1, "BlackRock_Professional", "BlackRock"],
+    ["fil", 3, "001", "Fidelity International"],
+    ["pimco", 1, "pimco-careers", "PIMCO"],
+    ["abrdn", 3, "abrdn", "abrdn"],
+    ["mgpru", 3, "mandgprudential", "M&G"],
+    ["jupiteram", 3, "Jupiter_Careers", "Jupiter Asset Management"],
+    ["wellington", 5, "Campus", "Wellington Management"],
+    ["ameriprise", 5, "Ameriprise", "Columbia Threadneedle"],
+    ["gresearch", 103, "G-Research", "G-Research"],
+    ["brevanhoward", 3, "BH_ExternalCareers", "Brevan Howard"],
+    ["aviva", 1, "External", "Aviva"],
+    ["hiscox", 3, "Hiscox_External_Site", "Hiscox"],
+    ["aig", 1, "aig", "AIG"],
+    ["lseg", 3, "Careers", "LSEG"],
+    ["spgi", 5, "SPGI_Careers", "S&P Global"],
+    ["cmegroup", 1, "cme_careers", "CME Group"],
+    ["mastercard", 1, "Campus", "Mastercard"],
+    ["visa", 5, "Visa", "Visa"],
+    ["hargreaveslansdown", 3, "hargreaveslansdown", "Hargreaves Lansdown"],
+    ["fticonsulting", 108, "fticonsultingcareers", "FTI Consulting"],
+    ["accenture", 103, "accentureCareers", "Accenture"],
+  ]),
+  // Oracle Recruiting Cloud. The API accepts any site number, so take it from the careers page's links.
+  { ats: "oracle", slug: "jpmc", host: "jpmc.fa.oraclecloud.com", site: "CX_1001", locationId: "300000000289276", company: "J.P. Morgan" },
+  { ats: "oracle", slug: "bny", host: "eofe.fa.us2.oraclecloud.com", site: "BNY-Careers", company: "BNY" },
+  { ats: "oracle", slug: "lazard", host: "icbpjb.fa.ocs.oraclecloud.com", site: "LazardProfessionalCareers", company: "Lazard" },
+  { ats: "oracle", slug: "schroders", host: "ekbq.fa.em2.oraclecloud.com", site: "CX_2", company: "Schroders" },
+  { ats: "oracle", slug: "bankofengland", host: "eoff.fa.em1.ukg.oraclecloud.com", site: "CX_1001", company: "Bank of England" },
 ];
+
+function workday(rows) {
+  return rows.map(([tenant, wd, site, company]) => ({ ats: "workday", slug: tenant, wd, site, company }));
+}
+
+// Big employers' boards hold thousands of jobs, so they're searched with
+// these words, and only first-year-sounding titles are looked at closely.
+const SEARCHES = ["insight", "spring", "discovery", "open day"];
+
+/** A closing date that looks real (sites put far-future placeholders in). */
+function plausibleDeadline(value) {
+  const iso = typeof value === "string" ? value.slice(0, 10) : null;
+  if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
+  const days = (Date.parse(iso) - Date.now()) / 86_400_000;
+  return days >= -1 && days <= 300 ? iso : null;
+}
+
+/** "LONDON, LONDON, United Kingdom" -> "London, United Kingdom". */
+function tidyPlace(text) {
+  const parts = (text ?? "").split(/,\s*/).map((p) => (p === p.toUpperCase() ? p.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase()) : p));
+  return [...new Set(parts)].join(", ");
+}
+
+/** Search results for each word, without repeats. */
+async function searchAll(search) {
+  const byId = new Map();
+  for (const word of SEARCHES) for (const job of await search(word)) if (!byId.has(job.id)) byId.set(job.id, job);
+  return [...byId.values()];
+}
 
 // Each returns [{ id, title, location, url, description }], where
 // description is a function, since Greenhouse needs a request per job and
 // only the few matching jobs need it.
 const ADAPTERS = {
-  async greenhouse(slug) {
+  async greenhouse({ slug }) {
     const data = await fetchJson(`https://boards-api.greenhouse.io/v1/boards/${slug}/jobs`);
     return data.jobs.map((j) => ({
       id: j.id,
@@ -56,7 +163,7 @@ const ADAPTERS = {
       description: async () => (await fetchJson(`https://boards-api.greenhouse.io/v1/boards/${slug}/jobs/${j.id}`)).content,
     }));
   },
-  async lever(slug) {
+  async lever({ slug }) {
     const data = await fetchJson(`https://api.lever.co/v0/postings/${slug}?mode=json`);
     return data.map((j) => ({
       id: j.id,
@@ -67,7 +174,7 @@ const ADAPTERS = {
         [j.descriptionPlain, ...(j.lists ?? []).map((l) => `${l.text}\n${l.content}`), j.additionalPlain].join("\n"),
     }));
   },
-  async ashby(slug) {
+  async ashby({ slug }) {
     const data = await fetchJson(`https://api.ashbyhq.com/posting-api/job-board/${slug}`);
     return data.jobs.map((j) => ({
       id: j.id,
@@ -75,6 +182,63 @@ const ADAPTERS = {
       location: j.location,
       url: j.jobUrl,
       description: async () => j.descriptionHtml ?? j.descriptionPlain,
+    }));
+  },
+  async smartrecruiters({ slug }) {
+    const api = `https://api.smartrecruiters.com/v1/companies/${slug}/postings`;
+    const jobs = await searchAll(async (q) => (await fetchJson(`${api}?${new URLSearchParams({ q, country: "gb", limit: "100" })}`)).content ?? []);
+    return jobs.map((j) => ({
+      id: j.id,
+      title: j.name,
+      location: j.location?.fullLocation ?? j.location?.city ?? "United Kingdom",
+      url: `https://jobs.smartrecruiters.com/${slug}/${j.id}`,
+      description: async () => {
+        const sections = (await fetchJson(`${api}/${j.id}`)).jobAd?.sections ?? {};
+        return Object.values(sections).map((section) => section?.text ?? "").join("\n");
+      },
+    }));
+  },
+  async workday({ slug: tenant, wd, site }) {
+    const base = `https://${tenant}.wd${wd}.myworkdayjobs.com`;
+    const api = `${base}/wday/cxs/${tenant}/${site}`;
+    const found = await searchAll(async (searchText) => {
+      const data = await fetchJson(`${api}/jobs`, { method: "POST", body: { appliedFacets: {}, limit: 20, offset: 0, searchText } });
+      return (data.jobPostings ?? []).filter((j) => j.externalPath).map((j) => ({ ...j, id: j.externalPath }));
+    });
+    // The list only says "2 Locations" for some jobs; each job's own page
+    // has its places and country, and the description.
+    const jobs = [];
+    for (const j of found.filter((j) => isFirstYearTitle(j.title))) {
+      const info = (await fetchJson(`${api}${j.externalPath}`)).jobPostingInfo ?? {};
+      jobs.push({
+        id: info.jobReqId ?? j.bulletFields?.[0] ?? j.externalPath,
+        title: j.title,
+        location: [info.location ?? j.locationsText, ...(info.additionalLocations ?? []), info.country?.descriptor].filter(Boolean).join(", "),
+        url: info.externalUrl || `${base}/${site}${j.externalPath}`,
+        deadline: plausibleDeadline(info.endDate),
+        description: async () => info.jobDescription,
+      });
+    }
+    return jobs;
+  },
+  async oracle({ host, site, locationId }) {
+    const api = `https://${host}/hcmRestApi/resources/latest`;
+    const jobs = await searchAll(async (word) => {
+      const finder = [`siteNumber=${site}`, "limit=25", "offset=0", `keyword="${word}"`, locationId && `locationId=${locationId}`, "sortBy=RELEVANCY"]
+        .filter(Boolean)
+        .join(",");
+      const data = await fetchJson(`${api}/recruitingCEJobRequisitions?onlyData=true&expand=requisitionList&finder=findReqs;${encodeURI(finder)}`);
+      return (data.items?.[0]?.requisitionList ?? []).filter((j) => j.PrimaryLocationCountry === "GB").map((j) => ({ ...j, id: j.Id }));
+    });
+    return jobs.map((j) => ({
+      id: j.Id,
+      title: j.Title,
+      location: tidyPlace(j.PrimaryLocation),
+      url: `https://${host}/hcmUI/CandidateExperience/en/sites/${site}/job/${j.Id}`,
+      details: async () => {
+        const finder = encodeURI(`ById;Id="${j.Id}",siteNumber=${site}`);
+        return (await fetchJson(`${api}/recruitingCEJobRequisitionDetails?expand=all&onlyData=true&finder=${finder}`)).items?.[0] ?? {};
+      },
     }));
   },
 };
@@ -87,20 +251,26 @@ export default {
     const failures = [];
     const perBoard = await mapWithConcurrency(BOARDS, 6, async (board) => {
       try {
-        const jobs = await ADAPTERS[board.ats](board.slug);
+        const jobs = await ADAPTERS[board.ats](board);
         const matching = jobs.filter((j) => isFirstYearTitle(j.title) && isUkLocation(j.location));
         return Promise.all(
-          matching.map(async (j) => ({
-            id: `${board.ats}-${board.slug}-${j.id}`,
-            company: board.company,
-            title: j.title.trim(),
-            url: j.url,
-            direct: true,
-            fallbacks: j.fallbacks,
-            kind: kindFromTitle(j.title),
-            details: j.location ?? "",
-            application: fromText(await j.description().catch(() => null)),
-          })),
+          matching.map(async (j) => {
+            // Oracle has the description and closing date on the job's own record.
+            const more = j.details ? await j.details().catch(() => ({})) : null;
+            const description = more ? more.ExternalDescriptionStr : await j.description().catch(() => null);
+            return {
+              id: `${board.ats}-${board.slug}-${j.id}`,
+              company: board.company,
+              title: j.title.trim(),
+              url: j.url,
+              direct: true,
+              fallbacks: j.fallbacks,
+              kind: kindFromTitle(j.title),
+              deadline: j.deadline ?? plausibleDeadline(more?.ExternalPostedEndDate),
+              details: j.location ?? "",
+              application: fromText(description ?? null),
+            };
+          }),
         );
       } catch (err) {
         failures.push(`${board.company} (${board.ats}/${board.slug}): ${err.message}`);

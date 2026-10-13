@@ -1,4 +1,5 @@
 import { daysUntil } from "./dates.js";
+import { fetchStatus } from "./http.js";
 
 // Making every listing link somewhere useful. The Trackr only has an
 // application link once a programme opens; before that, a listing links to
@@ -38,16 +39,24 @@ function dayMonth(iso) {
   return new Date(`${iso.slice(0, 10)}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
 }
 
+/** A link to a careers site's search results rather than one programme. */
+export function isSearchPage(url) {
+  return /[?&](keyword|keywords|q|query|search|searchText)=/i.test(url ?? "");
+}
+
 /**
  * After duplicates are marked (`e.duplicateOf`): a listing that isn't open
  * yet on The Trackr takes the programme's own page from another site, when
- * one has it (a firm's careers site first). Then each not-yet-open listing
+ * one has it (a firm's careers site first), as does one that only links to
+ * search results, when the firm's own site has the programme's page. Then each not-yet-open listing
  * says so in its details. Returns the keys of listings still not open.
  */
 export function settleLinks(entries, now = new Date()) {
   for (const e of entries) {
     const s = e.duplicateOf;
-    if (!s?.opening || !e.url || e.url === TRACKR_PAGE) continue;
+    if (!s || !e.url || e.url === TRACKR_PAGE) continue;
+    // A link to search results is improved on by the firm's own page for it.
+    if (!s.opening && !(isSearchPage(s.url) && e.direct && !isSearchPage(e.url))) continue;
     if (!s.takenFrom || (e.direct && !s.takenFrom.direct)) {
       s.url = e.url;
       s.takenFrom = e;
@@ -65,31 +74,20 @@ export function settleLinks(entries, now = new Date()) {
   return notOpen;
 }
 
-const BROWSER_UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36";
-
 /**
  * Checks the links most likely to break (careers pages, and listings with a
  * backup link) and swaps a dead one (404/410, or the site doesn't answer)
- * for its first working backup: `e.fallbacks`, then the site's home page.
- * Bot walls (403 and the like) count as working, since people get through.
+ * for its first working backup: `e.fallbacks`, then the pages above it on
+ * the same site (".../careers/students/x" -> ".../careers/students/" -> ...).
+ * Bot walls (403 and the like) and slow sites count as working, since people
+ * get through. `statusOf(url)` is fetchStatus (src/http.js) or a stand-in.
  * Returns how many links were swapped.
  */
-export async function repairLinks(entries, { fetchImpl = fetch, concurrency = 8, timeoutMs = 15_000 } = {}) {
-  const status = new Map();
-  const works = async (url) => {
-    if (!status.has(url)) {
-      status.set(
-        url,
-        fetchImpl(url, { redirect: "follow", headers: { "User-Agent": BROWSER_UA }, signal: AbortSignal.timeout(timeoutMs) })
-          .then((res) => {
-            res.body?.cancel?.().catch(() => {});
-            return res.status !== 404 && res.status !== 410;
-          })
-          // A timeout is a slow site rather than a dead one.
-          .catch((err) => err?.name === "TimeoutError"),
-      );
-    }
-    return status.get(url);
+export async function repairLinks(entries, { statusOf = fetchStatus, concurrency = 8 } = {}) {
+  const checked = new Map();
+  const works = (url) => {
+    if (!checked.has(url)) checked.set(url, statusOf(url).then((s) => s !== null && s !== 404 && s !== 410));
+    return checked.get(url);
   };
 
   const toCheck = entries.filter((e) => !e.duplicate && (e.opening || e.fallbacks?.length));
@@ -99,8 +97,7 @@ export async function repairLinks(entries, { fetchImpl = fetch, concurrency = 8,
     while (next < toCheck.length) {
       const e = toCheck[next++];
       if (await works(e.url)) continue;
-      const home = cleanUrl(e.url) && new URL(e.url).origin + "/";
-      for (const candidate of [...(e.fallbacks ?? []), home].filter((u) => u && u !== e.url)) {
+      for (const candidate of [...(e.fallbacks ?? []), ...parentPages(e.url)].filter((u) => u !== e.url)) {
         if (await works(candidate)) {
           e.url = candidate;
           swapped++;
@@ -112,4 +109,14 @@ export async function repairLinks(entries, { fetchImpl = fetch, concurrency = 8,
   await Promise.all(Array.from({ length: concurrency }, worker));
   for (const e of entries) delete e.fallbacks;
   return swapped;
+}
+
+/** The pages above a URL, nearest first, ending with the home page. */
+function parentPages(url) {
+  if (!cleanUrl(url)) return [];
+  const { origin, pathname } = new URL(url);
+  const parts = pathname.split("/").filter(Boolean);
+  const pages = [];
+  for (let n = parts.length - 1; n >= 0; n--) pages.push(`${origin}/${parts.slice(0, n).map((p) => `${p}/`).join("")}`);
+  return pages.slice(0, 4).concat(pages.length > 4 ? [`${origin}/`] : []);
 }

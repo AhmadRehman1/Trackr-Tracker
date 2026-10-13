@@ -79,3 +79,22 @@ export async function mapWithConcurrency(items, limit, fn) {
   await Promise.all(workers);
   return results;
 }
+
+/**
+ * The HTTP status a page answers with (redirects followed), or null if the
+ * site doesn't answer; "timeout" if it's just slow. For checking links.
+ */
+export async function fetchStatus(url, timeoutMs = 15_000) {
+  try {
+    const response = await fetch(url, {
+      headers: { "User-Agent": USER_AGENT, Accept: "text/html" },
+      redirect: "follow",
+      dispatcher: /^http:\/\/(localhost|127\.0\.0\.1)[:/]/.test(url) ? undefined : dispatcher,
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    response.body?.cancel().catch(() => {});
+    return response.status;
+  } catch (err) {
+    return err?.name === "TimeoutError" ? "timeout" : null;
+  }
+}

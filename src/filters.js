@@ -125,8 +125,16 @@ export function companyKey(name) {
  */
 export function isSameProgramme(a, b) {
   if (!isKnownCompany(a.company, new Set([companyKey(b.company)]))) return false;
-  const ta = titleWords(a.title);
-  const tb = titleWords(b.title);
+  // "Spring Insights at JPMorganChase" on one site is "Spring Insights" on another.
+  const keys = [companyKey(a.company), companyKey(b.company)];
+  const isFirmWord = (w) =>
+    keys.some((k) => {
+      const squashed = k.replace(/ /g, "");
+      return k.split(" ").includes(w) || (w.length > 3 && (w.includes(squashed) || squashed.includes(w)));
+    });
+  const notFirm = (words) => new Set([...words].filter((w) => !isFirmWord(w)));
+  const ta = notFirm(titleWords(a.title));
+  const tb = notFirm(titleWords(b.title));
   if (ta.size === 0 || tb.size === 0) return false;
   const shared = [...ta].filter((w) => tb.has(w)).length;
   return shared / (ta.size + tb.size - shared) >= 0.75;
