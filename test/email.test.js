@@ -84,7 +84,7 @@ test("renderEmail summarises counts in the subject", () => {
 
 test("renderEmail groups new listings by type, firms not on The Trackr first", () => {
   const { text } = renderEmail({ sections: SECTIONS, now: NOW, reportUrl: "https://github.test/report" });
-  const order = ["★ NEW AT FIRMS NOT ON THE TRACKR (1)", "NEW SPRING WEEKS (2)", "NEW EVENTS (1)"].map((h) => text.indexOf(h));
+  const order = ["NEW AT FIRMS NOT ON THE TRACKR (1)", "NEW SPRING WEEKS (2)", "NEW EVENTS (1)"].map((h) => text.indexOf(h));
   assert.ok(order.every((i) => i > 0), JSON.stringify(order));
   assert.deepEqual([...order].sort((a, b) => a - b), order);
   assert.equal(text.match(/Acturis/g).length, 1);
@@ -212,7 +212,7 @@ test("with the tracker website, each person gets their own link and site wording
   assert.ok(!/tick|checklist/i.test(friend.text), "no checklist wording");
   assert.ok(friend.text.includes("Ahmad added you"));
   assert.ok(friend.text.includes("don't share it"));
-  assert.ok(friend.html.includes("Open your tracker &rarr;"));
+  assert.ok(friend.html.includes("Open your tracker</a>"));
   assert.ok(friend.text.includes("a friend added you"));
   assert.doesNotMatch(friend.html, /style="[^"]*"[A-Za-z]/);
 
@@ -252,8 +252,8 @@ test("next steps due today or tomorrow lead the email, with practice links", asy
   const { subject, text, html } = renderEmail({ sections: [], outstanding: OUTSTANDING, trackerUrl: link, trackerKind: "site", applications, now: NOW });
   assert.equal(subject, "2 next steps due soon · 1 closing within 7 days");
   assert.ok(text.indexOf("YOUR NEXT STEPS (2)") < text.indexOf("COMING UP"));
-  assert.ok(text.includes("Blackstone — Spring Insight\n  Online test due today\n  Practice: SHL practice tests https://www.shl.com/shldirect/en/practice-tests/"));
-  assert.ok(text.includes("Goldman Sachs — Spring Programme\n  Interview tomorrow"));
+  assert.ok(text.includes("Blackstone: Spring Insight\n  Online test due today\n  Practice: SHL practice tests https://www.shl.com/shldirect/en/practice-tests/"));
+  assert.ok(text.includes("Goldman Sachs: Spring Programme\n  Interview tomorrow"));
   assert.ok(text.includes("YOUR APPLICATIONS\n1 applied · 1 online test · 1 interview · 1 offer\nSee them: https://t.test/#t=abc&tab=mine"));
   assert.ok(html.includes("Your next steps") && html.includes("Online test due today"));
   assert.doesNotMatch(html, /style="[^"]*"[A-Za-z]/);

@@ -61,11 +61,50 @@ function start() {
   setUpSettings();
   setUpFeedback();
   setUpApp();
+  showSkeleton(!state.token);
   if (!state.token) {
-    loadDemo();
+    loadDemo().then(() => {
+      if (hash.has("deleted")) joinNote("Your tracker has been deleted.", "ok");
+    });
     return;
   }
   load(stopEmails);
+}
+
+/**
+ * Grey placeholders in the shape of what's loading, shown until the
+ * listings arrive (the front page for visitors, the list for everyone).
+ */
+function showSkeleton(guest) {
+  document.body.classList.toggle("guest", guest);
+  $("landing").hidden = !guest;
+  $("landing-end").hidden = !guest;
+  $("tracker").hidden = !guest;
+  if (guest) $("tracker-tabs").append($("tabs"));
+  $("browse").hidden = false;
+  const bar = (width) => {
+    const b = el("span", "sk");
+    b.style.width = width;
+    return b;
+  };
+  const card = () => {
+    const li = el("li", "card skeleton");
+    li.setAttribute("aria-hidden", "true");
+    li.append(bar("38%"), bar("72%"), bar("26%"));
+    return li;
+  };
+  $("cards").replaceChildren(...Array.from({ length: 5 }, card));
+  $("summary").textContent = "Loading listings";
+  if (guest) {
+    $("preview-list").replaceChildren(
+      ...Array.from({ length: 5 }, () => {
+        const li = el("li", "skeleton");
+        li.append(bar("45%"), bar("80%"));
+        return li;
+      }),
+    );
+    $("firm-list").replaceChildren(...Array.from({ length: 8 }, () => el("li", "sk sk-word")));
+  }
 }
 
 /** The token from the link (#t=...), saved for next time and removed from the address bar. */
@@ -80,7 +119,6 @@ function readToken() {
 }
 
 async function load(stopEmails = false) {
-  setSave("Loading…");
   try {
     const res = await api("GET", "/api/me");
     state.data = res;
@@ -126,7 +164,6 @@ function readCopy() {
 /** The demo: today's listings, with progress saved only in this browser. */
 async function loadDemo() {
   state.demo = true;
-  setSave("Loading…");
   try {
     const res = await fetch("/api/demo").then((r) => {
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
@@ -207,7 +244,7 @@ async function setEmails(on) {
     state.data.me = res;
     renderFoot();
     fillSettings();
-    setSave(on ? "Emails on ✓" : "Emails off ✓");
+    setSave(on ? "Emails on" : "Emails off");
   } catch {
     setSave("Couldn't change that", true);
   }
@@ -236,6 +273,7 @@ function setUpSettings() {
       $("settings").scrollIntoView({ behavior: "smooth", block: "start" });
     }
   });
+  $("delete-button").addEventListener("click", deleteTracker);
   $("settings-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const form = e.target;
@@ -249,12 +287,26 @@ function setUpSettings() {
     if (frequency !== "off") body.frequency = frequency;
     try {
       state.data.me = await api("PUT", "/api/me/settings", body);
-      settingsNote("Saved ✓");
+      settingsNote("Saved");
       render();
     } catch (err) {
       settingsNote(err.status === 400 ? "Check the name (40 characters max) and pick at least one type." : "Couldn't save: check your connection.", true);
     }
   });
+}
+
+async function deleteTracker() {
+  if (!confirm("Delete your tracker? Everything you've marked and your notes will be gone, and the emails stop.")) return;
+  const note = $("delete-note");
+  try {
+    await api("DELETE", "/api/me");
+    store("tracker-token", null);
+    store("tracker-copy", null);
+    location.replace("/#deleted");
+    location.reload();
+  } catch (err) {
+    note.textContent = err.message || "Couldn't delete it: check your connection.";
+  }
 }
 
 function fillSettings() {
@@ -270,7 +322,7 @@ function fillSettings() {
 function settingsNote(text, error = false) {
   const n = $("settings-note");
   n.textContent = text;
-  n.style.color = error ? "var(--urgent-fg)" : "";
+  n.style.color = error ? "var(--alert)" : "";
 }
 
 // ------------------------------------------------------------- feedback
@@ -396,7 +448,10 @@ async function api(method, path, body) {
     headers: { Authorization: `Bearer ${state.token}`, ...(body ? { "Content-Type": "application/json" } : {}) },
     body: body ? JSON.stringify(body) : undefined,
   });
-  if (!res.ok) throw Object.assign(new Error(`HTTP ${res.status}`), { status: res.status });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw Object.assign(new Error(data.error ?? `HTTP ${res.status}`), { status: res.status });
+  }
   return res.json();
 }
 
@@ -474,7 +529,6 @@ function render() {
   $("landing").hidden = !guest;
   $("landing-end").hidden = !guest;
   $("tracker").hidden = !guest;
-  $("disclaimer").hidden = !guest;
   const tabsHome = guest ? $("tracker-tabs") : document.querySelector(".top .wrap");
   if ($("tabs").parentElement !== tabsHome) tabsHome.append($("tabs"));
   renderLanding();
@@ -501,10 +555,9 @@ function renderLanding() {
   const firms = new Set(open.map((l) => l.company));
   $("hero-stats").replaceChildren(
     ...[
-      [open.length, "opportunities"],
-      [open.filter(isOpenNow).length, "open now"],
+      [open.length, "listed"],
+      [open.filter(isOpenNow).length, "taking applications"],
       [firms.size, "firms"],
-      ["6am", "daily email"],
     ].flatMap(([n, label]) => {
       const box = el("div", "hero-stat");
       box.append(el("dt", null, label), el("dd", null, String(n)));
@@ -884,7 +937,7 @@ async function flush(key) {
     clearTimeout(pending.get(key).timer);
     flush(key);
   } else if (saved && pending.size === 0 && inFlight === 0) {
-    setSave("Saved ✓");
+    setSave("Saved");
   }
 }
 
