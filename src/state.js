@@ -13,31 +13,34 @@ const LEGACY_SOURCE_ID = "trackr";
  *   done: Set<key> of listings ticked off in the tracker issue
  *   trackerIssue: the tracker issue's number, if one was created
  *   siteImported: whether those ticks have been moved to the tracker website
+ *   lastDailyRun: the date (YYYY-MM-DD, UTC) of the last full run
  */
 export async function loadState() {
   let raw;
   try {
     raw = await readFile(STATE_PATH, "utf8");
   } catch (err) {
-    if (err.code === "ENOENT") return { entries: null, done: new Set(), trackerIssue: null, siteImported: false }; // first run
+    if (err.code === "ENOENT") return { entries: null, done: new Set(), trackerIssue: null, siteImported: false, lastDailyRun: null }; // first run
     throw err;
   }
-  const { entries, done = [], trackerIssue = null, siteImported = false } = JSON.parse(raw);
+  const { entries, done = [], trackerIssue = null, siteImported = false, lastDailyRun = null } = JSON.parse(raw);
   return {
     entries: new Map(entries.map((e) => [e.id.includes(":") ? e.id : `${LEGACY_SOURCE_ID}:${e.id}`, e.label])),
     done: new Set(done),
     trackerIssue,
     siteImported,
+    lastDailyRun,
   };
 }
 
 /** Saves state, sorted so the committed file diffs cleanly. */
-export async function saveState({ entries, done, trackerIssue, siteImported }) {
+export async function saveState({ entries, done, trackerIssue, siteImported, lastDailyRun }) {
   await mkdir(dirname(STATE_PATH), { recursive: true });
   const payload = {
     updatedAt: new Date().toISOString(),
     trackerIssue: trackerIssue ?? null,
     ...(siteImported ? { siteImported: true } : {}),
+    ...(lastDailyRun ? { lastDailyRun } : {}),
     done: [...done].sort(),
     entries: [...entries].sort((a, b) => a.id.localeCompare(b.id)),
   };

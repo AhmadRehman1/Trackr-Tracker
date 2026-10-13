@@ -53,9 +53,12 @@ function start() {
   state.token = readToken();
   Object.assign(state.view, loadPrefs());
   // Links from the email can open a tab directly (#t=...&tab=mine).
-  if (linkTab === "mine" || linkTab === "browse") state.view.tab = linkTab;
+  if (["mine", "browse", "stats"].includes(linkTab)) state.view.tab = linkTab;
   setUpControls();
   setUpJoin();
+  setUpSettings();
+  setUpFeedback();
+  setUpApp();
   if (!state.token) {
     loadDemo();
     return;
@@ -79,11 +82,23 @@ async function load(stopEmails = false) {
   try {
     const res = await api("GET", "/api/me");
     state.data = res;
+    // A copy for when there's no signal (this device only).
+    store("tracker-copy", JSON.stringify({ token: state.token, data: res }));
     setSave("");
+    personalManifest();
     render();
     if (stopEmails && res.me.emailsOn) await setEmails(false);
   } catch (err) {
     setSave("");
+    const copy = readCopy();
+    if (!err.status && copy) {
+      // Offline (no response at all): show the last copy; changes queue up and save later.
+      state.data = copy;
+      personalManifest();
+      render();
+      setSave("Offline: showing your last copy", true);
+      return;
+    }
     if (err.status === 401) {
       // An old link (e.g. replaced by a newer one): show the demo, and the
       // box to email yourself your current link.
@@ -94,6 +109,15 @@ async function load(stopEmails = false) {
     } else {
       showMessage("Couldn't load your tracker", "Check your connection and refresh the page.");
     }
+  }
+}
+
+function readCopy() {
+  try {
+    const copy = JSON.parse(store("tracker-copy") ?? "null");
+    return copy?.token === state.token ? copy.data : null;
+  } catch {
+    return null;
   }
 }
 
@@ -138,7 +162,7 @@ function setUpJoin() {
       const res = await fetch("/api/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, website: $("join-website").value }),
+        body: JSON.stringify({ email, name: $("join-name").value.trim() || undefined, website: $("join-website").value }),
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok) joinNote(`${data.message ?? "Check your inbox."} It can take a minute; check spam too.`, "ok");
@@ -160,22 +184,191 @@ function joinNote(text, tone = "") {
 
 async function setEmails(on) {
   try {
-    const res = await api("PUT", "/api/me/emails", { on });
-    state.data.me.emailsOn = res.emailsOn;
+    const res = await api("PUT", "/api/me/settings", { emailsOn: on });
+    state.data.me = res;
     renderFoot();
-    setSave(on ? "Daily emails on ✓" : "Daily emails off ✓");
+    fillSettings();
+    setSave(on ? "Emails on ✓" : "Emails off ✓");
   } catch {
     setSave("Couldn't change that", true);
   }
 }
 
 function renderFoot() {
-  const foot = $("foot");
-  foot.hidden = state.demo || !state.data;
-  if (foot.hidden) return;
-  const on = state.data.me.emailsOn !== false;
-  $("emails-state").textContent = on ? "Daily emails are on." : "Daily emails are off.";
+  const line = $("emails-line");
+  line.hidden = state.demo || !state.data;
+  if (line.hidden) return;
+  const me = state.data.me;
+  const on = me.emailsOn !== false;
+  $("emails-state").textContent = on ? `${me.frequency === "weekly" ? "Weekly" : "Daily"} emails are on.` : "Emails are off.";
   $("emails-toggle").textContent = on ? "Turn off" : "Turn back on";
+}
+
+// ------------------------------------------------------------- settings
+
+function setUpSettings() {
+  const gear = $("gear");
+  gear.addEventListener("click", () => {
+    const open = $("settings").hidden;
+    $("settings").hidden = !open;
+    gear.setAttribute("aria-expanded", String(open));
+    if (open) {
+      fillSettings();
+      $("settings").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  });
+  $("settings-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const form = e.target;
+    const frequency = form.querySelector('input[name="frequency"]:checked')?.value ?? "daily";
+    const types = [...form.querySelectorAll('input[name="types"]:checked')].map((c) => c.value);
+    if (types.length === 0) {
+      settingsNote("Pick at least one type.", true);
+      return;
+    }
+    const body = { name: $("set-name").value.trim(), types, emailsOn: frequency !== "off" };
+    if (frequency !== "off") body.frequency = frequency;
+    try {
+      state.data.me = await api("PUT", "/api/me/settings", body);
+      settingsNote("Saved ✓");
+      render();
+    } catch (err) {
+      settingsNote(err.status === 400 ? "Check the name (40 characters max) and pick at least one type." : "Couldn't save: check your connection.", true);
+    }
+  });
+}
+
+function fillSettings() {
+  const me = state.data?.me;
+  if (!me || state.demo) return;
+  $("set-name").value = me.name ?? "";
+  const frequency = me.emailsOn === false ? "off" : me.frequency;
+  for (const r of document.querySelectorAll('input[name="frequency"]')) r.checked = r.value === frequency;
+  for (const c of document.querySelectorAll('input[name="types"]')) c.checked = (me.types ?? []).includes(c.value);
+  settingsNote("");
+}
+
+function settingsNote(text, error = false) {
+  const n = $("settings-note");
+  n.textContent = text;
+  n.style.color = error ? "var(--urgent-fg)" : "";
+}
+
+// ------------------------------------------------------------- feedback
+
+function setUpFeedback() {
+  $("feedback-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const message = $("feedback-message").value.trim();
+    const note = $("feedback-note");
+    if (!message) {
+      note.textContent = "Write a message first.";
+      return;
+    }
+    note.textContent = "Sending…";
+    try {
+      const res = await fetch("/api/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...(state.token ? { Authorization: `Bearer ${state.token}` } : {}) },
+        body: JSON.stringify({ message, email: $("feedback-email").value.trim() || undefined, website: $("feedback-website").value }),
+      });
+      const data = await res.json().catch(() => ({}));
+      note.textContent = res.ok ? data.message ?? "Thanks!" : data.error ?? "Couldn't send that. Try again later.";
+      if (res.ok) $("feedback-message").value = "";
+    } catch {
+      note.textContent = "Couldn't send that: check your connection.";
+    }
+  });
+}
+
+// ------------------------------------------------------------- the app
+
+let installPrompt = null;
+
+/** Works offline and installs to the home screen. */
+function setUpApp() {
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+  // Android/desktop Chrome: our own "Install app" button.
+  addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    installPrompt = e;
+    $("install-button").hidden = false;
+  });
+  $("install-button").addEventListener("click", async () => {
+    if (!installPrompt) return;
+    installPrompt.prompt();
+    await installPrompt.userChoice.catch(() => {});
+    installPrompt = null;
+    $("install-button").hidden = true;
+  });
+  // Opened from the home screen without a link (e.g. installed from the
+  // demo): offer to paste the link from the email.
+  const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  $("paste-form").hidden = !standalone;
+  $("paste-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const t = /#(?:.*&)?t=([A-Za-z0-9_-]{20,})/.exec($("paste-link").value)?.[1];
+    if (!t) {
+      joinNote("That doesn't look like a tracker link. Copy the whole link from the email.", "error");
+      return;
+    }
+    location.hash = `t=${t}`;
+  });
+  if (standalone) document.documentElement.classList.add("standalone");
+}
+
+/** With a personal link, installing opens straight into your own tracker. */
+function personalManifest() {
+  if (state.token) $("manifest").href = `/app.webmanifest?t=${encodeURIComponent(state.token)}`;
+}
+
+// ------------------------------------------------------------- stats (owner)
+
+async function renderOwnerStats() {
+  const root = $("owner-stats");
+  root.replaceChildren(el("p", "empty", "Loading…"));
+  try {
+    const s = await api("GET", "/api/stats");
+    const tiles = el("div", "owner-grid");
+    for (const [n, label] of [
+      [s.people.active, "people with a tracker"],
+      [s.people.signups, "signed up from the site"],
+      [s.people.signupsThisWeek, "signed up this week"],
+      [s.people.tracking, "tracking applications"],
+      [s.people.weekly, "on weekly emails"],
+      [s.people.emailsOff, "turned emails off"],
+    ]) {
+      const t = el("div", "tile");
+      t.append(el("strong", null, String(n)), el("span", null, label));
+      tiles.append(t);
+    }
+    const stages = Object.entries(s.statuses)
+      .map(([k, n]) => `${n} ${STATUS_LABELS[k]?.toLowerCase() ?? k}`)
+      .join(" · ");
+    const top = el("ol", "owner-list");
+    for (const t of s.topTracked) {
+      const li = el("li", null, `${t.company}: ${t.title}`);
+      li.append(el("span", "muted", `${t.count} tracking`));
+      top.append(li);
+    }
+    const fb = el("ul", "owner-list");
+    for (const f of s.feedback) {
+      const li = el("li", null, f.message);
+      li.append(el("span", "muted", `${f.email ?? "no reply address"} · ${new Date(f.at).toLocaleString("en-GB")}`));
+      fb.append(li);
+    }
+    root.replaceChildren(
+      tiles,
+      el("h2", null, "Applications by stage"),
+      el("p", null, stages || "No one's tracking anything yet."),
+      el("h2", null, "Most-tracked programmes"),
+      s.topTracked.length ? top : el("p", null, "Nothing yet."),
+      el("h2", null, `Feedback (${s.feedback.length})`),
+      s.feedback.length ? fb : el("p", null, "No messages yet."),
+    );
+  } catch {
+    root.replaceChildren(el("p", "empty", "Couldn't load stats."));
+  }
 }
 
 async function api(method, path, body) {
@@ -208,6 +401,7 @@ function setUpControls() {
   $("sort").addEventListener("change", (e) => update({ sort: e.target.value }));
   $("tab-browse").addEventListener("click", () => update({ tab: "browse" }));
   $("tab-mine").addEventListener("click", () => update({ tab: "mine" }));
+  $("tab-stats").addEventListener("click", () => update({ tab: "stats" }));
 }
 
 function update(changes) {
@@ -237,9 +431,19 @@ function render() {
   $("tab-mine").setAttribute("aria-selected", String(v.tab === "mine"));
   if (!state.data) return;
 
+  // Stats are for the owner only; anyone else on that tab goes back to the list.
+  const owner = !state.demo && state.data.me.owner === true;
+  $("tab-stats").hidden = !owner;
+  if (v.tab === "stats" && !owner) v.tab = "browse";
+  $("tab-stats").setAttribute("aria-selected", String(v.tab === "stats"));
+  $("gear").hidden = state.demo;
+  if (state.demo) $("settings").hidden = true;
+
   $("message").hidden = true;
   $("browse").hidden = v.tab !== "browse";
   $("mine").hidden = v.tab !== "mine";
+  $("stats-panel").hidden = v.tab !== "stats";
+  $("stats").hidden = v.tab === "stats";
   $("hello").textContent = state.demo
     ? "Live demo: try anything"
     : state.data.me.name
@@ -248,8 +452,25 @@ function render() {
   $("join").hidden = !state.demo;
   renderFoot();
   renderStats();
+  renderHeroStats();
   if (v.tab === "browse") renderBrowse();
+  else if (v.tab === "stats") renderOwnerStats();
   else renderPipeline();
+}
+
+/** "145 open now · 23 not on The Trackr · 9 closing this week", for the demo's intro. */
+function renderHeroStats() {
+  if (!state.demo) return;
+  const open = state.data.listings.filter((l) => l.active);
+  const smaller = open.filter((l) => l.notOnTrackr).length;
+  const soon = open.filter((l) => closesWithin(l, SOON_DAYS)).length;
+  $("hero-stats").textContent = [
+    `${open.length} open now`,
+    smaller && `${smaller} not on The Trackr`,
+    soon && `${soon} closing this week`,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 }
 
 function renderStats() {

@@ -218,3 +218,19 @@ test("sign-up emails: the Resend key and sending domain are set when both are gi
   }
 });
 
+
+test("6am emails: with a dispatch token, the scheduler and repo are set up", async () => {
+  const cf = await fakeCloudflare({ zones: [{ name: "ahmadstrackr.me", status: "active" }] });
+  try {
+    const r = await run(cf, { TRACKER_DOMAIN: "ahmadstrackr.me", DISPATCH_TOKEN: "github_pat_x\n", GITHUB_REPOSITORY: "o/r" });
+    assert.equal(r.code, 0, r.out);
+    assert.ok(r.wrangler.includes("secret put DISPATCH_TOKEN <<< github_pat_x"), r.wrangler.join("\n"));
+    assert.match(r.toml, /\n\[triggers\]\ncrons = \["45 5 \* \* \*"\]\n/);
+    assert.match(r.toml, /\n\[vars\]\nMAIL_DOMAIN = "ahmadstrackr\.me"\nGITHUB_REPO = "o\/r"\n$/);
+    const off = await run(cf, { GITHUB_REPOSITORY: "o/r" });
+    assert.ok(!off.toml.includes("[triggers]"));
+    assert.match(off.out, /6am scheduler is off/);
+  } finally {
+    await cf.close();
+  }
+});

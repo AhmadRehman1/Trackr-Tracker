@@ -56,4 +56,5 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           TRACKER_DOMAIN: ${{ vars.TRACKER_DOMAIN }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          DISPATCH_TOKEN: ${{ secrets.DISPATCH_TOKEN }}
         run: ./deploy.sh

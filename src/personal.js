@@ -1,0 +1,61 @@
+import { typeGroupOf } from "./email.js";
+import { daysUntil } from "./dates.js";
+import { applicationsFor, doneKeys } from "./site.js";
+
+// What each person's email holds today, from their own settings: which
+// types they want, daily or weekly (Mondays), and what they've already done.
+
+const WEEK_MS = 7 * 86_400_000;
+
+/**
+ * person: { types (ids or null = all), frequency, progress, welcomedAt }.
+ * sections: today's new listings [{ name, sourceId, firstScan, entries }].
+ * firstSeen: { firstUpload, firstSeen: { key: ISO } } for weekly roundups.
+ * Returns { send, weekly, sections, outstanding, applications }.
+ */
+export function emailFor(person, { sections, current, freshKeys, listings, firstSeen, sourceNames, remindDays, now = new Date(), test = false }) {
+  const wanted = person.types ? (e) => person.types.includes(typeGroupOf(e).id) : () => true;
+  const done = doneKeys(person);
+  const keep = (e) => wanted(e) && !done.has(e.key);
+  const weekly = person.frequency === "weekly";
+
+  let mySections;
+  let newKeys;
+  if (weekly) {
+    // New in the last 7 days (not counting the very first upload, when
+    // everything was "first seen"), grouped by site like the daily email.
+    const since = now.getTime() - WEEK_MS;
+    const isNew = (e) => {
+      const seen = firstSeen?.firstSeen?.[e.key];
+      return !!seen && seen !== firstSeen.firstUpload && Date.parse(seen) > since;
+    };
+    const fresh = current.filter((e) => isNew(e) && keep(e));
+    newKeys = new Set(fresh.map((e) => e.key));
+    const bySource = new Map();
+    for (const e of fresh) {
+      const sourceId = e.key.split(":")[0];
+      if (!bySource.has(sourceId)) bySource.set(sourceId, { name: sourceNames[sourceId] ?? sourceId, sourceId, firstScan: false, entries: [] });
+      bySource.get(sourceId).entries.push(e);
+    }
+    mySections = [...bySource.values()];
+  } else {
+    mySections = sections
+      .map((s) => ({ ...s, entries: s.entries.filter(keep) }))
+      .filter((s) => s.entries.length > 0);
+    newKeys = freshKeys;
+  }
+
+  const outstanding = current.filter((e) => !newKeys.has(e.key) && keep(e));
+  const closingSoon = outstanding.filter((e) => e.deadline && daysUntil(e.deadline, now) <= remindDays);
+  const applications = applicationsFor(person, listings, now);
+  const welcome = !person.welcomedAt;
+  const reminders = applications.reminders.length > 0;
+
+  let send;
+  if (current.length === 0) send = false;
+  else if (test || welcome || reminders) send = true;
+  else if (weekly) send = now.getUTCDay() === 1 && (mySections.length > 0 || closingSoon.length > 0);
+  else send = mySections.length > 0 || closingSoon.length > 0;
+
+  return { send, weekly, sections: mySections, outstanding, applications };
+}

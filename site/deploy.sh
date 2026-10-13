@@ -79,9 +79,21 @@ if [ -n "$DOMAIN" ]; then
   sed -i.bak "s#^workers_dev = true\$#workers_dev = true\nroutes = [ $ROUTES ]#" wrangler.toml && rm -f wrangler.toml.bak
   grep -q "pattern = \"$DOMAIN\"" wrangler.toml || fail "Couldn't add $DOMAIN to wrangler.toml."
   SITE="${SITE_URL:-https://$DOMAIN}"
-  # Sign-up emails come from noreply@<domain>.
-  printf '\n[vars]\nMAIL_DOMAIN = "%s"\n' "$DOMAIN" >> wrangler.toml
 fi
+
+# Settings for the site, written to wrangler.toml as [vars] and [triggers].
+VARS=""
+# Sign-up emails come from noreply@<domain>.
+[ -n "$DOMAIN" ] && VARS="${VARS}MAIL_DOMAIN = \"$DOMAIN\"\n"
+# 6am emails: with a DISPATCH_TOKEN (a GitHub token that can start
+# workflows), Cloudflare's scheduler starts the daily run at 05:45 UTC.
+DISPATCH="$(printf '%s' "${DISPATCH_TOKEN:-}" | tr -d '[:space:]')"
+REPO="${GITHUB_REPOSITORY:-}"
+if [ -n "$DISPATCH" ] && [ -n "$REPO" ]; then
+  VARS="${VARS}GITHUB_REPO = \"$REPO\"\n"
+  printf '\n[triggers]\ncrons = ["45 5 * * *"]\n' >> wrangler.toml
+fi
+[ -n "$VARS" ] && printf '\n[vars]\n%b' "$VARS" >> wrangler.toml
 
 echo "Finding the database..."
 res="$(cf GET "/accounts/$ACCOUNT/d1/database?name=$DB_NAME")"
@@ -119,6 +131,14 @@ elif [ -n "$RESEND_KEY" ]; then
   echo "::warning::RESEND_API_KEY is set but TRACKER_DOMAIN isn't, so sign-up emails stay off (they're sent from noreply@your-domain)."
 else
   echo "Sign-up emails are off (no RESEND_API_KEY secret). The site works as a demo plus personal links."
+fi
+
+if [ -n "$DISPATCH" ] && [ -n "$REPO" ]; then
+  echo "Setting the GitHub token for 6am emails..."
+  printf '%s' "$DISPATCH" | $WRANGLER secret put DISPATCH_TOKEN
+  echo "Daily emails will start at 05:45 UTC from Cloudflare's scheduler."
+else
+  echo "6am scheduler is off (no DISPATCH_TOKEN secret): GitHub's own schedule runs the daily emails, sometimes late."
 fi
 
 # A new workers.dev address can take a minute or two to start answering.

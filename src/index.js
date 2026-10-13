@@ -6,7 +6,7 @@ import efinancialcareers from "./sources/efinancialcareers.js";
 import { companyKey, isKnownCompany, isSameProgramme, isWomenOnly } from "./filters.js";
 import { writeFile } from "node:fs/promises";
 import { loadState, saveState } from "./state.js";
-import { daysUntil } from "./dates.js";
+import { daysUntil, today } from "./dates.js";
 import {
   closeTrackerIssue,
   findTrackerIssue,
@@ -17,9 +17,9 @@ import {
 } from "./tracker.js";
 import { renderEmail, renderLinkEmail } from "./email.js";
 import { friendAddresses, maskAddress, parseRecipients, sendEmail } from "./notify.js";
+import { emailFor } from "./personal.js";
 import {
-  applicationsFor,
-  doneKeys,
+  fetchFirstSeen,
   fetchPeople,
   importProgress,
   markWelcomed,
@@ -54,6 +54,12 @@ const REMIND_DAYS = 3;
 
 async function main() {
   const state = await loadState();
+  // The daily run is started at 6am by the website's scheduler; GitHub's own
+  // schedule is a later backup, and does nothing if today's run already happened.
+  if (process.env.RUN_REASON === "schedule" && !DRY_RUN && !TEST_EMAIL && state.lastDailyRun === today()) {
+    console.log(`Today's run already happened (${state.lastDailyRun}), so this backup run has nothing to do.`);
+    return;
+  }
   const previous = FRESH ? null : state.entries;
   const results = await Promise.all(SOURCES.map(runSource));
 
@@ -167,6 +173,7 @@ async function main() {
     done: [...done].filter((key) => listed.has(key)),
     trackerIssue: siteImported ? null : trackerIssue,
     siteImported,
+    lastDailyRun: today(),
   });
   await writeReport(
     results.map((r) => ({ ...r, entries: (r.entries ?? []).filter((e) => !e.duplicate) })),
@@ -218,20 +225,31 @@ async function emailFromSite({ current, sections, freshKeys, warnings, done, sta
   }
   for (const e of current) listings.set(e.key, { company: e.company, title: e.title, url: e.url, application: e.application });
 
+  // For weekly roundups: when each open listing was first seen.
+  const weeklyPeople = people.some((p) => p.active && p.frequency === "weekly");
+  const firstSeen = weeklyPeople ? await fetchFirstSeen(site) : null;
+
   for (const person of people) {
     // Switched off, or turned off daily emails (the test email always reaches you).
     if (!person.active || (TEST_EMAIL && !person.owner) || (person.emailsOn === false && !TEST_EMAIL)) continue;
-    const mine = doneKeys(person);
-    const outstanding = current.filter((e) => !freshKeys.has(e.key) && !mine.has(e.key));
-    const closingSoon = outstanding.filter((e) => e.deadline && daysUntil(e.deadline) <= REMIND_DAYS);
-    const applications = applicationsFor(person, listings);
+    const plan = emailFor(person, {
+      sections,
+      current,
+      freshKeys,
+      listings,
+      firstSeen,
+      sourceNames,
+      remindDays: REMIND_DAYS,
+      test: TEST_EMAIL,
+    });
+    if (!plan.send) continue;
+    const { applications } = plan;
     const welcome = !person.welcomedAt;
-    const due = sections.length > 0 || closingSoon.length > 0 || applications.reminders.length > 0;
-    if (current.length === 0 || !(TEST_EMAIL || welcome || due)) continue;
 
     const email = renderEmail({
-      sections,
-      outstanding,
+      sections: plan.sections,
+      outstanding: plan.outstanding,
+      weekly: plan.weekly,
       trackerUrl: personLink(site, person),
       stopUrl: `${personLink(site, person)}&stop=1`,
       whyNote: person.source === "signup" ? `You're getting this because you signed up at ${new URL(site.url).host}.` : null,
