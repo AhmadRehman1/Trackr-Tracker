@@ -33,6 +33,8 @@ const TYPES = [
 
 const NEW_DAYS = 7;
 const SOON_DAYS = 7;
+// Listings shown on the front page before "Show all".
+const PREVIEW_COUNT = 12;
 
 const $ = (id) => document.getElementById(id);
 const state = {
@@ -174,6 +176,23 @@ function setUpJoin() {
     }
   });
   $("emails-toggle").addEventListener("click", () => setEmails(!state.data.me.emailsOn));
+  // "Get started" buttons go to the sign-up box, ready to type.
+  for (const a of document.querySelectorAll("[data-start]")) {
+    a.addEventListener("click", (e) => {
+      e.preventDefault();
+      goToJoin();
+    });
+  }
+  $("sign-in").addEventListener("click", () => {
+    goToJoin();
+    $("join-button").textContent = "Email me my link";
+    joinNote("Signed up before? Enter your email and we'll send your private link again.");
+  });
+}
+
+function goToJoin() {
+  $("join").scrollIntoView({ behavior: "smooth", block: "start" });
+  $("join-email").focus({ preventScroll: true });
 }
 
 function joinNote(text, tone = "") {
@@ -445,14 +464,22 @@ function render() {
   $("stats-panel").hidden = v.tab !== "stats";
   $("stats").hidden = v.tab === "stats";
   $("hello").textContent = state.demo
-    ? "Live demo: try anything"
+    ? "Every spring week, tracked"
     : state.data.me.name
       ? `Hi ${state.data.me.name}`
       : "Your spring weeks, insights and events";
-  $("join").hidden = !state.demo;
+  // Visitors get the front page around the live tracker; a personal link is just the app.
+  const guest = state.demo;
+  document.body.classList.toggle("guest", guest);
+  $("landing").hidden = !guest;
+  $("landing-end").hidden = !guest;
+  $("tracker").hidden = !guest;
+  $("disclaimer").hidden = !guest;
+  const tabsHome = guest ? $("tracker-tabs") : document.querySelector(".top .wrap");
+  if ($("tabs").parentElement !== tabsHome) tabsHome.append($("tabs"));
+  renderLanding();
   renderFoot();
   renderStats();
-  renderHeroStats();
   if (v.tab === "browse") renderBrowse();
   else if (v.tab === "stats") renderOwnerStats();
   else renderPipeline();
@@ -467,20 +494,58 @@ function isOpenNow(listing) {
   return !/^(Not open yet|Opens \d)/.test(listing.details ?? "");
 }
 
-/** "160 listed · 72 open now · 23 not on The Trackr · 9 closing this week", for the demo's intro. */
-function renderHeroStats() {
+/** The front page's numbers, "closing soon" preview and firm names, from today's listings. */
+function renderLanding() {
   if (!state.demo) return;
   const open = state.data.listings.filter((l) => l.active);
-  const smaller = open.filter((l) => l.notOnTrackr).length;
-  const soon = open.filter((l) => closesWithin(l, SOON_DAYS)).length;
-  $("hero-stats").textContent = [
-    `${open.length} listed`,
-    `${open.filter(isOpenNow).length} open now`,
-    smaller && `${smaller} not on The Trackr`,
-    soon && `${soon} closing this week`,
-  ]
-    .filter(Boolean)
-    .join(" · ");
+  const firms = new Set(open.map((l) => l.company));
+  $("hero-stats").replaceChildren(
+    ...[
+      [open.length, "opportunities"],
+      [open.filter(isOpenNow).length, "open now"],
+      [firms.size, "firms"],
+      ["6am", "daily email"],
+    ].flatMap(([n, label]) => {
+      const box = el("div", "hero-stat");
+      box.append(el("dt", null, label), el("dd", null, String(n)));
+      return [box];
+    }),
+  );
+  $("tracker-title").textContent = `All ${open.length} opportunities, live`;
+
+  // Closing soonest first (events by date when nothing closes soon).
+  const upcoming = open
+    .filter((l) => (l.deadline && daysUntil(l.deadline) >= 0) || (l.eventDate && daysUntil(l.eventDate) >= 0))
+    .sort((a, b) => (a.deadline ?? a.eventDate).localeCompare(b.deadline ?? b.eventDate))
+    .slice(0, 5);
+  $("preview-list").replaceChildren(
+    ...upcoming.map((l) => {
+      const li = el("li");
+      const a = el("a");
+      if (/^https?:\/\//i.test(l.url ?? "")) {
+        a.href = l.url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+      }
+      const text = el("span", "preview-text");
+      text.append(el("strong", null, l.company), el("span", null, l.title));
+      const when = describeWhen(l);
+      const badge = el("span", `preview-when${when?.urgent ? " urgent" : when?.soon ? " soon" : ""}`, when?.label ?? "");
+      a.append(text, badge);
+      li.append(a);
+      return li;
+    }),
+  );
+  $("preview-more").textContent = `See all ${open.length}`;
+
+  // Best-known names first, then the rest, as a sample.
+  const names = [...firms].sort((a, b) => fame(b) - fame(a) || a.localeCompare(b)).slice(0, 16);
+  $("firm-list").replaceChildren(...names.map((n) => el("li", null, n)));
+}
+
+const FAMOUS = /goldman|j\.?p\.? ?morgan|morgan stanley|barclays|citi\b|hsbc|ubs|deutsche|bank of america|blackrock|nomura|jane street|citadel|lazard|rothschild|evercore|bnp|mckinsey|bcg|pwc|deloitte|ey\b|kpmg|man group|point72|millennium|optiver|blackstone|macquarie|santander|natwest|lloyds|marsh/i;
+function fame(name) {
+  return FAMOUS.test(name) ? 1 : 0;
 }
 
 function renderStats() {
@@ -533,7 +598,20 @@ function renderBrowse() {
     list.replaceChildren(el("li", "empty", v.status === "todo" && !words.length ? "Nothing left to do here. Nice work." : "Nothing matches these filters."));
     return;
   }
-  list.replaceChildren(...matches.map(card));
+  // On the front page, a taste first, so the rest of the page is reachable.
+  const shown = state.demo && !state.showAll ? matches.slice(0, PREVIEW_COUNT) : matches;
+  list.replaceChildren(...shown.map(card));
+  if (shown.length < matches.length) {
+    const more = el("li", "show-all");
+    const button = el("button", "button", `Show all ${matches.length}`);
+    button.type = "button";
+    button.addEventListener("click", () => {
+      state.showAll = true;
+      renderBrowse();
+    });
+    more.append(button);
+    list.append(more);
+  }
 }
 
 function statusMatches(status, filter) {
