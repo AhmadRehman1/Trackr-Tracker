@@ -4,24 +4,66 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex">
 <title>Page not found: Ahmad's Trackr</title>
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/styles.css">
+<script src="/nav.js" defer></script>
 </head>
-<body class="doc-page">
+<body class="guest doc-page">
+<a class="skip" href="#content">Skip to content</a>
 <header class="top">
   <div class="wrap">
     <div class="brand">
       <a href="/" class="wordmark-link"><span class="wordmark">Ahmad's <span class="struck">Trackr</span></span></a>
+      <nav class="guest-nav" aria-label="Site">
+        <div class="menu-group">
+          <button type="button" class="nav-link nav-trigger" id="trigger-product" aria-expanded="false" aria-controls="menu-product">Product<span class="caret" aria-hidden="true"></span></button>
+          <div class="nav-panel" id="menu-product" hidden>
+            <ul class="panel-list two">
+              <li><a href="/opportunities"><strong>Opportunities</strong><span>Every first-year spring week, insight day and event, updated each morning.</span></a></li>
+              <li><a href="/opportunities#tab=mine"><strong>Application tracker</strong><span>Applied, online test, interview, offer, with dates and notes.</span></a></li>
+              <li><a href="/how-it-works#email"><strong>Morning email</strong><span>New openings and closing dates at 6am, daily or weekly.</span></a></li>
+              <li><a href="/how-it-works#calendar"><strong>Calendar</strong><span>Your test and interview dates in Apple or Google Calendar, with reminders.</span></a></li>
+              <li><a href="/how-it-works#features"><strong>Opening alerts</strong><span>See when last year's programmes opened, and hear when they open again.</span></a></li>
+              <li><a href="/how-it-works#features"><strong>Test preparation</strong><span>What each application asks for, and where to practise.</span></a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="menu-group">
+          <button type="button" class="nav-link nav-trigger" id="trigger-resources" aria-expanded="false" aria-controls="menu-resources">Resources<span class="caret" aria-hidden="true"></span></button>
+          <div class="nav-panel" id="menu-resources" hidden>
+            <ul class="panel-list">
+              <li><a href="/how-it-works"><strong>How it works</strong><span>Three steps, about a minute.</span></a></li>
+              <li><a href="/faq"><strong>Questions</strong><span>Cost, privacy, where listings come from.</span></a></li>
+              <li><a href="/privacy"><strong>Privacy policy</strong><span>What's kept and how to delete it.</span></a></li>
+              <li><a href="/terms"><strong>Terms of use</strong><span>The short version of the rules.</span></a></li>
+              <li><a href="/#feedback" data-feedback><strong>Send feedback</strong><span>Suggest something or report a problem.</span></a></li>
+            </ul>
+          </div>
+        </div>
+        <a href="/#signin" class="nav-link" id="sign-in">Sign in</a>
+        <a href="/#join" class="button small" data-start>Get started</a>
+        <button type="button" class="nav-link menu-button" id="menu-button" aria-expanded="false" aria-controls="mobile-menu">Menu</button>
+      </nav>
     </div>
+    <div class="mobile-menu" id="mobile-menu" hidden></div>
   </div>
 </header>
-<main class="wrap doc">
+<main class="wrap doc" id="content">
+<p class="kicker">404</p>
 <h1>This page doesn't exist</h1>
-<p>The link may be mistyped or out of date. Your private tracker link starts with <strong>ahmadstrackr.me/#t=</strong>. If you've lost it, enter your email on the home page and we'll send it again.</p>
+<p>The link may be mistyped or out of date.</p>
+<p>Looking for your tracker? Your private link starts with <strong>ahmadstrackr.me/#t=</strong>. If you've lost it, <a href="/#signin">enter your email</a> and we'll send it again.</p>
+<ul class="lost-links">
+  <li><a href="/opportunities">Every opportunity</a>: spring weeks, insight days and events, live</li>
+  <li><a href="/how-it-works">How it works</a></li>
+  <li><a href="/faq">Questions</a></li>
+</ul>
 <p><a href="/" class="button">Go to the home page</a></p>
 <footer class="foot">
-  <nav class="legal" aria-label="Legal"><a href="/">Home</a> <a href="/privacy">Privacy</a> <a href="/terms">Terms</a></nav>
+  <p class="disclaimer">Not affiliated with The Trackr or any employer. Listings come from public job sites and can change, so check the firm's own page before you apply.</p>
+  <nav class="legal" aria-label="Site"><a href="/">Home</a> <a href="/opportunities">Opportunities</a> <a href="/how-it-works">How it works</a> <a href="/faq">Questions</a> <a href="/privacy">Privacy</a> <a href="/terms">Terms</a> <a href="/#feedback">Feedback</a></nav>
 </footer>
 </main>
 </body>

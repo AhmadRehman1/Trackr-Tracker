@@ -566,3 +566,22 @@ test("a malformed listing key is a 400, not a crash", async () => {
   const { call, me } = await setUp();
   assert.equal((await call("PUT", "/api/progress/%E0%A4%A", { token: me.token, body: { status: "applied" } })).status, 400);
 });
+
+test("/opportunities serves the front page's file; other unknown pages get the 404 page", async () => {
+  const seen = [];
+  const ASSETS = {
+    fetch: async (req) => {
+      const path = new URL(req.url ?? req).pathname;
+      seen.push(path);
+      return path === "/" ? new Response("<!doctype html>front", { headers: { "Content-Type": "text/html" } }) : new Response("<h1>404 page</h1>", { status: 200 });
+    },
+  };
+  const env = { DB: fakeD1(), ADMIN_TOKEN: "x", ASSETS };
+  const page = await worker.fetch(new Request("https://ahmadstrackr.me/opportunities"), env);
+  assert.equal(page.status, 200);
+  assert.match(await page.text(), /front/);
+  const missing = await worker.fetch(new Request("https://ahmadstrackr.me/opportunities/x"), env);
+  assert.equal(missing.status, 404);
+  assert.match(await missing.text(), /404 page/);
+  assert.deepEqual(seen, ["/", "/404.html"]);
+});

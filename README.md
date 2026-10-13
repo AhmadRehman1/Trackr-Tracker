@@ -188,8 +188,16 @@ source in the order above.
 ### Tracker website
 
 `site/` is a small website on Cloudflare's free plan (a Worker plus a D1
-database, no subscription). Everyone gets their own private link; there's no
-login. On it you can:
+database, no subscription). Its pages:
+- `/`: the front page for visitors (sign-up, firms, what's coming up); with a
+  personal link, your tracker.
+- `/opportunities`: every listing, live, to try without signing up.
+- `/how-it-works`, `/faq`, `/privacy`, `/terms`, and a 404 page for anything else.
+
+Every page shares one header (`site/public/nav.js` runs its menus; a test
+checks the menus match and that links between pages all exist).
+
+Everyone gets their own private link; there's no login. On it you can:
 - **Browse** every open listing, with search, type filters (spring weeks,
   insight, work experience, events), ★ not on The Trackr, closing within
   7 days and new this week, sorted by deadline, newest or firm.

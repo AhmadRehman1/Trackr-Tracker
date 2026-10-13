@@ -1,0 +1,111 @@
+// The site header on every page: Product and Resources dropdowns (click, or
+// hover with a mouse), and on phones a Menu button that opens the same links
+// as a sheet. Esc closes and returns focus; clicking elsewhere closes.
+// Someone with a tracker already sees "My tracker" instead of signing up.
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, className, text) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  };
+
+  // Only on pages without the app (it decides that itself on the home page).
+  if (!document.body.classList.contains("app-page")) {
+    let signedIn = false;
+    try {
+      signedIn = !!localStorage.getItem("tracker-token");
+    } catch {
+      // storage blocked: treat as a visitor
+    }
+    if (signedIn) {
+      for (const a of document.querySelectorAll("[data-start]")) {
+        a.textContent = "My tracker";
+        a.href = "/";
+        a.removeAttribute("data-start");
+      }
+      $("sign-in")?.remove();
+    }
+  }
+
+  const triggers = [...document.querySelectorAll(".nav-trigger")];
+  const panelOf = (t) => $(t.getAttribute("aria-controls"));
+  const close = (t, focus = false) => {
+    t.setAttribute("aria-expanded", "false");
+    panelOf(t).hidden = true;
+    if (focus) t.focus();
+  };
+  const open = (t) => {
+    for (const other of triggers) if (other !== t) close(other);
+    t.setAttribute("aria-expanded", "true");
+    panelOf(t).hidden = false;
+  };
+  const hover = matchMedia("(hover: hover) and (pointer: fine)");
+  for (const t of triggers) {
+    const group = t.closest(".menu-group");
+    let timer = null;
+    let hoveredOpenAt = 0;
+    t.addEventListener("click", () => {
+      // A click straight after the mouse opened it keeps it open, rather than closing it again.
+      if (t.getAttribute("aria-expanded") === "true" && Date.now() - hoveredOpenAt > 400) close(t);
+      else open(t);
+    });
+    group.addEventListener("mouseenter", () => {
+      if (!hover.matches) return;
+      clearTimeout(timer);
+      if (t.getAttribute("aria-expanded") !== "true") hoveredOpenAt = Date.now();
+      open(t);
+    });
+    group.addEventListener("mouseleave", () => {
+      if (!hover.matches) return;
+      timer = setTimeout(() => close(t), 120);
+    });
+    group.addEventListener("focusout", (e) => {
+      // Focus going nowhere (a click on the panel's padding) isn't leaving.
+      if (e.relatedTarget && !group.contains(e.relatedTarget)) close(t);
+    });
+  }
+
+  // Phones: the same links, built from the panels, so there's one list to keep.
+  const sheet = $("mobile-menu");
+  const menuButton = $("menu-button");
+  if (!sheet || !menuButton) return;
+  for (const [title, id] of [["Product", "menu-product"], ["Resources", "menu-resources"]]) {
+    const section = el("div", "sheet-group");
+    section.append(el("p", "sheet-title", title), $(id).querySelector("ul").cloneNode(true));
+    sheet.append(section);
+  }
+  const headerStart = document.querySelector(".guest-nav .button");
+  const start = el("a", "button sheet-start", headerStart?.textContent ?? "Get started");
+  start.href = headerStart?.getAttribute("href") ?? "/#join";
+  if (headerStart?.hasAttribute("data-start")) start.setAttribute("data-start", "");
+  sheet.append(start);
+  const setSheet = (openIt) => {
+    menuButton.setAttribute("aria-expanded", String(openIt));
+    menuButton.textContent = openIt ? "Close" : "Menu";
+    sheet.hidden = !openIt;
+    document.body.classList.toggle("menu-open", openIt);
+  };
+  menuButton.addEventListener("click", () => setSheet(sheet.hidden));
+
+  // Any menu link closes the menus (the app may do more with some of them).
+  for (const a of document.querySelectorAll(".nav-panel a, .mobile-menu a")) {
+    a.addEventListener("click", () => {
+      for (const t of triggers) close(t);
+      setSheet(false);
+    });
+  }
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    const openTrigger = triggers.find((t) => t.getAttribute("aria-expanded") === "true");
+    if (openTrigger) close(openTrigger, true);
+    if (!sheet.hidden) {
+      setSheet(false);
+      menuButton.focus();
+    }
+  });
+  document.addEventListener("click", (e) => {
+    for (const t of triggers) if (!t.closest(".menu-group").contains(e.target)) close(t);
+  });
+})();

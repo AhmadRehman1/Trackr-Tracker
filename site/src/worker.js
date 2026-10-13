@@ -41,6 +41,9 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === "/app.webmanifest") return personalManifest(url);
+    // The live list for visitors is the same page as the front page (app.js
+    // shows the list instead of the landing sections).
+    if (/^\/opportunities\/?$/.test(url.pathname) && env.ASSETS) return env.ASSETS.fetch(new Request(new URL("/", url), request));
     const cal = /^\/cal\/([A-Za-z0-9_-]{20,100})\.ics$/.exec(url.pathname);
     if (cal && (request.method === "GET" || request.method === "HEAD")) return calendar(env.DB, url, cal[1]).catch((err) => {
       console.error(err);
