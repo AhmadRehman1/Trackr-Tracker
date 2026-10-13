@@ -37,6 +37,8 @@ const SOON_DAYS = 7;
 const $ = (id) => document.getElementById(id);
 const state = {
   token: null,
+  // No personal link: a live demo, with progress kept on this device only.
+  demo: false,
   data: null,
   view: { tab: "browse", q: "", type: "all", smaller: false, soon: false, fresh: false, status: "todo", sort: "date" },
 };
@@ -44,17 +46,21 @@ const state = {
 // ---------------------------------------------------------------- start
 
 function start() {
-  const linkTab = new URLSearchParams(location.hash.slice(1)).get("tab");
+  const hash = new URLSearchParams(location.hash.slice(1));
+  const linkTab = hash.get("tab");
+  // "Stop daily emails" links in the emails end in &stop=1.
+  const stopEmails = hash.get("stop") === "1";
   state.token = readToken();
   Object.assign(state.view, loadPrefs());
   // Links from the email can open a tab directly (#t=...&tab=mine).
   if (linkTab === "mine" || linkTab === "browse") state.view.tab = linkTab;
   setUpControls();
+  setUpJoin();
   if (!state.token) {
-    showMessage("Open your personal link", "Use the link from your tracker email. It signs you in on this device, and there's no password.");
+    loadDemo();
     return;
   }
-  load();
+  load(stopEmails);
 }
 
 /** The token from the link (#t=...), saved for next time and removed from the address bar. */
@@ -68,22 +74,108 @@ function readToken() {
   return store("tracker-token");
 }
 
-async function load() {
+async function load(stopEmails = false) {
   setSave("Loading…");
   try {
     const res = await api("GET", "/api/me");
     state.data = res;
     setSave("");
     render();
+    if (stopEmails && res.me.emailsOn) await setEmails(false);
   } catch (err) {
     setSave("");
     if (err.status === 401) {
+      // An old link (e.g. replaced by a newer one): show the demo, and the
+      // box to email yourself your current link.
       store("tracker-token", null);
-      showMessage("This link doesn't work any more", "Ask whoever invited you to send you a new link.");
+      state.token = null;
+      await loadDemo();
+      joinNote("That link doesn't work any more. Enter your email and we'll send you your current one.", "error");
     } else {
       showMessage("Couldn't load your tracker", "Check your connection and refresh the page.");
     }
   }
+}
+
+/** The demo: today's listings, with progress saved only in this browser. */
+async function loadDemo() {
+  state.demo = true;
+  setSave("Loading…");
+  try {
+    const res = await fetch("/api/demo").then((r) => {
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      return r.json();
+    });
+    let progress = {};
+    try {
+      progress = JSON.parse(store("demo-progress") ?? "{}") ?? {};
+    } catch {
+      // ignore a corrupt or blocked store
+    }
+    state.data = { me: { name: null }, statuses: res.statuses, firstUpload: res.firstUpload, listings: res.listings, progress };
+    setSave("");
+    render();
+  } catch {
+    setSave("");
+    showMessage("Couldn't load the tracker", "Check your connection and refresh the page.");
+  }
+}
+
+// ------------------------------------------------------------- join box
+
+function setUpJoin() {
+  $("join-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const email = $("join-email").value.trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+      joinNote("Enter a valid email address.", "error");
+      return;
+    }
+    const button = $("join-button");
+    button.disabled = true;
+    joinNote("Sending…");
+    try {
+      const res = await fetch("/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, website: $("join-website").value }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) joinNote(`${data.message ?? "Check your inbox."} It can take a minute; check spam too.`, "ok");
+      else joinNote(data.error ?? "Couldn't send that. Try again in a minute.", "error");
+    } catch {
+      joinNote("Couldn't send that: check your connection and try again.", "error");
+    } finally {
+      button.disabled = false;
+    }
+  });
+  $("emails-toggle").addEventListener("click", () => setEmails(!state.data.me.emailsOn));
+}
+
+function joinNote(text, tone = "") {
+  const note = $("join-note");
+  note.textContent = text;
+  note.className = `join-note ${tone}`.trim();
+}
+
+async function setEmails(on) {
+  try {
+    const res = await api("PUT", "/api/me/emails", { on });
+    state.data.me.emailsOn = res.emailsOn;
+    renderFoot();
+    setSave(on ? "Daily emails on ✓" : "Daily emails off ✓");
+  } catch {
+    setSave("Couldn't change that", true);
+  }
+}
+
+function renderFoot() {
+  const foot = $("foot");
+  foot.hidden = state.demo || !state.data;
+  if (foot.hidden) return;
+  const on = state.data.me.emailsOn !== false;
+  $("emails-state").textContent = on ? "Daily emails are on." : "Daily emails are off.";
+  $("emails-toggle").textContent = on ? "Turn off" : "Turn back on";
 }
 
 async function api(method, path, body) {
@@ -148,7 +240,13 @@ function render() {
   $("message").hidden = true;
   $("browse").hidden = v.tab !== "browse";
   $("mine").hidden = v.tab !== "mine";
-  $("hello").textContent = state.data.me.name ? `Hi ${state.data.me.name}` : "Your spring weeks, insights and events";
+  $("hello").textContent = state.demo
+    ? "Live demo: try anything"
+    : state.data.me.name
+      ? `Hi ${state.data.me.name}`
+      : "Your spring weeks, insights and events";
+  $("join").hidden = !state.demo;
+  renderFoot();
   renderStats();
   if (v.tab === "browse") renderBrowse();
   else renderPipeline();
@@ -423,6 +521,13 @@ let inFlight = 0;
 function save(key, change, delay = 0) {
   const progress = (state.data.progress[key] ??= { status: "not_started", note: "", nextStep: null });
   Object.assign(progress, change);
+  if (state.demo) {
+    // The demo never touches the server.
+    store("demo-progress", JSON.stringify(state.data.progress));
+    setSave("Saved on this device");
+    renderStats();
+    return;
+  }
   const entry = pending.get(key) ?? { change: {}, timer: null, attempt: 0 };
   Object.assign(entry.change, change);
   clearTimeout(entry.timer);
@@ -570,5 +675,10 @@ function store(key, value) {
   }
   return null;
 }
+
+// A personal link opened while the page is already open (same tab): start over with it.
+addEventListener("hashchange", () => {
+  if (new URLSearchParams(location.hash.slice(1)).has("t")) location.reload();
+});
 
 start();

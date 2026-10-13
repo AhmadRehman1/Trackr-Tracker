@@ -2,7 +2,9 @@
 // database. The page itself (public/) is served as static assets; requests
 // that don't match a file come here.
 //
-// Two kinds of caller:
+// Three kinds of caller:
+// - anyone: the demo (open listings, no personal data) and "email me my
+//   link", which sends a personal link through Resend;
 // - people, with the token from their personal link (Authorization: Bearer);
 // - the daily watcher run, with ADMIN_TOKEN, which uploads listings, keeps
 //   the list of people in sync and reads everyone's progress for the emails.
@@ -11,6 +13,12 @@ export const STATUSES = ["not_started", "applied", "online_test", "interview", "
 const MAX_NOTE = 2000;
 // Listing uploads come in chunks of 50 (src/site.js); anything far bigger is a bug.
 const MAX_BODY = 1_000_000;
+
+// "Email me my link" limits. Resend's free plan allows about 100 emails a
+// day, so stop a little under that (LOGIN_DAILY_LIMIT overrides).
+const LOGIN_DAILY_LIMIT = 90;
+const LOGIN_PER_EMAIL_MINUTES = 10;
+const LOGIN_PER_IP_PER_HOUR = 5;
 
 export default {
   async fetch(request, env) {
@@ -47,8 +55,12 @@ async function route(request, env, url) {
     throw new HttpError(404, "Not found");
   }
 
+  if (method === "GET" && path === "/api/demo") return json(await demo(db));
+  if (method === "POST" && path === "/api/login") return json(await emailLink(request, env, url, await body(request)));
+
   const me = await authenticate(request, db);
   if (method === "GET" && path === "/api/me") return json(await myTracker(db, me));
+  if (method === "PUT" && path === "/api/me/emails") return json(await setEmails(db, me, await body(request)));
   const progress = /^\/api\/progress\/(.+)$/.exec(path);
   if (method === "PUT" && progress) {
     return json(await saveProgress(db, me, decodeURIComponent(progress[1]), await body(request)));
@@ -61,7 +73,10 @@ async function route(request, env, url) {
 async function authenticate(request, db) {
   const token = bearer(request);
   if (!token) throw new HttpError(401, "Missing link token");
-  const person = await db.prepare("SELECT id, name, email FROM people WHERE token = ?1 AND active = 1").bind(token).first();
+  const person = await db
+    .prepare("SELECT id, name, email, emails_off FROM people WHERE token = ?1 AND active = 1")
+    .bind(token)
+    .first();
   if (!person) throw new HttpError(401, "This link isn't valid any more");
   return person;
 }
@@ -80,7 +95,7 @@ async function myTracker(db, me) {
     db.prepare("SELECT MIN(first_seen) AS at FROM listings").first(),
   ]);
   return {
-    me: { name: me.name },
+    me: { name: me.name, emailsOn: me.emails_off !== 1 },
     // When listings were first uploaded: those are all "first seen" then, so not new.
     firstUpload: first?.at ?? null,
     statuses: STATUSES,
@@ -120,6 +135,106 @@ async function saveProgress(db, me, key, input) {
     .bind(me.id, key, status ?? null, note ?? null, now, nextStep === undefined ? 0 : 1, nextStep || null)
     .first();
   return { key, status: saved.status, note: saved.note, nextStep: saved.next_step, updatedAt: saved.updated_at };
+}
+
+/** { on: true|false } - the daily emails (the tracker itself keeps working). */
+async function setEmails(db, me, { on }) {
+  if (typeof on !== "boolean") throw new HttpError(400, "Expected { on: true or false }");
+  await db.prepare("UPDATE people SET emails_off = ?1 WHERE id = ?2").bind(on ? 0 : 1, me.id).run();
+  return { emailsOn: on };
+}
+
+// ------------------------------------------------------------------- public
+
+/** The demo: every open listing, with no one's progress. */
+async function demo(db) {
+  const [listings, first] = await Promise.all([
+    db.prepare("SELECT key, data, first_seen, active FROM listings WHERE active = 1").all(),
+    db.prepare("SELECT MIN(first_seen) AS at FROM listings").first(),
+  ]);
+  return { statuses: STATUSES, firstUpload: first?.at ?? null, listings: listings.results.map(listingRow) };
+}
+
+/**
+ * { email, website } - emails that address its personal link, creating a
+ * tracker for anyone new. The answer never says whether the address already
+ * had one. `website` is a hidden field only bots fill in.
+ */
+async function emailLink(request, env, url, { email, website }) {
+  const address = String(email ?? "").trim().toLowerCase();
+  if (address.length > 254 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(address)) throw new HttpError(400, "Enter a valid email address");
+  const sent = { ok: true, message: `Check your inbox: we've emailed a link to ${address}.` };
+  if (website) return sent;
+  if (!env.RESEND_API_KEY || !env.MAIL_DOMAIN) throw new HttpError(503, "Email sign-up isn't switched on yet");
+
+  const db = env.DB;
+  const ip = request.headers.get("CF-Connecting-IP") ?? "";
+  const ago = (minutes) => new Date(Date.now() - minutes * 60_000).toISOString();
+  const [perEmail, perIp, today] = await Promise.all([
+    db.prepare("SELECT COUNT(*) AS n FROM link_requests WHERE email = ?1 AND sent = 1 AND created_at > ?2").bind(address, ago(LOGIN_PER_EMAIL_MINUTES)).first(),
+    db.prepare("SELECT COUNT(*) AS n FROM link_requests WHERE ip = ?1 AND created_at > ?2").bind(ip, ago(60)).first(),
+    db.prepare("SELECT COUNT(*) AS n FROM link_requests WHERE sent = 1 AND created_at > ?1").bind(ago(24 * 60)).first(),
+  ]);
+  if (perIp.n >= LOGIN_PER_IP_PER_HOUR) throw new HttpError(429, "Too many tries. Try again in an hour.");
+  const now = new Date().toISOString();
+  await db.batch([
+    db.prepare("INSERT INTO link_requests (email, ip, created_at) VALUES (?1, ?2, ?3)").bind(address, ip, now),
+    // Only the last day matters for the limits.
+    db.prepare("DELETE FROM link_requests WHERE created_at < ?1").bind(ago(2 * 24 * 60)),
+  ]);
+  // Already sent one recently: say the same thing, without sending another.
+  if (perEmail.n > 0) return sent;
+  if (today.n >= Number(env.LOGIN_DAILY_LIMIT || LOGIN_DAILY_LIMIT)) {
+    throw new HttpError(503, "Lots of sign-ups today, so we've hit our daily email limit. Try again tomorrow.");
+  }
+
+  // Find or create their tracker. Someone switched off (e.g. removed from
+  // the friends list) is switched back on, since they've asked to be in.
+  await db
+    .prepare(
+      `INSERT INTO people (email, token, source, active, created_at, welcomed_at) VALUES (?1, ?2, 'signup', 1, ?3, ?3)
+       ON CONFLICT (email) DO UPDATE SET active = 1`,
+    )
+    .bind(address, newToken(), now)
+    .run();
+  const person = await db.prepare("SELECT token, name FROM people WHERE email = ?1").bind(address).first();
+
+  const link = `${url.origin}/#t=${person.token}`;
+  const res = await fetch(`${env.RESEND_API_URL || "https://api.resend.com"}/emails`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${env.RESEND_API_KEY}`,
+      "Content-Type": "application/json",
+      "User-Agent": "ahmads-trackr",
+    },
+    body: JSON.stringify({ from: `Ahmad's Trackr <noreply@${env.MAIL_DOMAIN}>`, to: [address], ...linkEmail(link, person.name) }),
+  });
+  if (!res.ok) {
+    console.error("Resend", res.status, await res.text());
+    throw new HttpError(502, "Couldn't send the email just now. Try again in a minute.");
+  }
+  await db.prepare("UPDATE link_requests SET sent = 1 WHERE email = ?1 AND created_at = ?2").bind(address, now).run();
+  return sent;
+}
+
+function linkEmail(link, name) {
+  const hello = name ? `Hi ${name},` : "Hi,";
+  const intro = "Here's your link to Ahmad's Trackr: spring weeks, insight days and events for first years, with your own statuses, next steps and notes.";
+  const privateNote = "This link is just for you: anyone with it can see and change your tracker, so don't share it. If you didn't ask for this, you can ignore this email.";
+  const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  return {
+    subject: "Your Ahmad's Trackr link",
+    text: `${hello}\n\n${intro}\n\n${link}\n\n${privateNote}\n`,
+    html: `<!doctype html><html lang="en"><body style="margin:0;padding:24px 12px;background:#f3f4f6;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #e5e7eb;border-radius:12px;border-collapse:separate;">
+<tr><td style="padding:20px;font-size:14px;line-height:1.5;color:#111827;">
+<p style="margin:0 0 10px;font-size:18px;font-weight:800;">Ahmad's <s style="color:#6b7280;text-decoration-color:#2f5bea;">Trackr</s></p>
+<p style="margin:0 0 10px;">${esc(hello)}</p>
+<p style="margin:0 0 16px;">${esc(intro)}</p>
+<p style="margin:0 0 16px;"><a href="${esc(link)}" style="display:inline-block;padding:10px 16px;border-radius:8px;background:#2f5bea;color:#ffffff;font-weight:700;text-decoration:none;">Open your tracker &rarr;</a></p>
+<p style="margin:0;font-size:12px;color:#6b7280;">${esc(privateNote)}</p>
+</td></tr></table></body></html>`,
+  };
 }
 
 // ------------------------------------------------------------------- admin
@@ -194,7 +309,9 @@ async function syncPeople(db, { people }) {
       )
       .bind(list, now),
     db
-      .prepare("UPDATE people SET active = 0 WHERE email NOT IN (SELECT json_extract(value, '$.email') FROM json_each(?1))")
+      .prepare(
+        "UPDATE people SET active = 0 WHERE source = 'config' AND email NOT IN (SELECT json_extract(value, '$.email') FROM json_each(?1))",
+      )
       .bind(list),
   ]);
   return allPeople(db);
@@ -203,7 +320,7 @@ async function syncPeople(db, { people }) {
 /** Everyone, with their link token and progress, for the watcher's emails. */
 async function allPeople(db) {
   const [people, progress] = await Promise.all([
-    db.prepare("SELECT id, email, name, token, is_owner, active, welcomed_at FROM people ORDER BY id").all(),
+    db.prepare("SELECT id, email, name, token, is_owner, active, welcomed_at, source, emails_off FROM people ORDER BY id").all(),
     db.prepare("SELECT person_id, key, status, note, next_step FROM progress").all(),
   ]);
   return {
@@ -215,6 +332,8 @@ async function allPeople(db) {
       owner: p.is_owner === 1,
       active: p.active === 1,
       welcomedAt: p.welcomed_at,
+      source: p.source,
+      emailsOn: p.emails_off !== 1,
       progress: Object.fromEntries(
         progress.results.filter((r) => r.person_id === p.id).map((r) => [r.key, { status: r.status, note: r.note, nextStep: r.next_step }]),
       ),

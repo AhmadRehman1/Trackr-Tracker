@@ -61,6 +61,38 @@ If the domain isn't ready, the deploy stops before changing anything and says
 what's missing (not added yet, nameservers not switched, or token permissions).
 The `workers.dev` address keeps working alongside the domain.
 
+### Showing it to people, and sign-ups
+
+Opening the site **without a personal link** (e.g. just `https://ahmadstrackr.me`)
+shows a **live demo**: today's real listings, where visitors can try everything.
+Their changes stay in their own browser and never reach the database. A box at
+the top lets anyone **email themselves their own link**:
+
+- New addresses get their own tracker (and the daily emails), straight away.
+- An address that already has one gets the same link again, so it doubles as
+  "log in" on a new device or after losing the link.
+- The answer never reveals whether an address was already signed up.
+- Limits: one email per address every 10 minutes, 5 tries per device per hour,
+  and 90 sign-up emails a day (Resend's free plan allows about 100). Bots are
+  caught by a hidden form field.
+- Every daily email has a **stop daily emails** link, and the page has an
+  on/off switch at the bottom. Turning emails off keeps the tracker working.
+
+Sign-up emails are sent through [Resend](https://resend.com) from
+`noreply@<your domain>`. To switch them on:
+
+1. Make a free Resend account. **Domains → Add domain** → `ahmadstrackr.me`.
+2. Add the DNS records Resend shows to the domain in Cloudflare (**DNS →
+   Records → Add record**, one per row Resend lists; leave them **DNS only**,
+   grey cloud). If Resend offers to set them up in Cloudflare automatically,
+   that works too. Wait until Resend shows the domain as **Verified**.
+3. Resend: **API Keys → Create API key** (sending access is enough). Copy it.
+4. GitHub: add the repository secret `RESEND_API_KEY` with that key.
+5. Run **Deploy tracker website**. Its log says "Setting the Resend key for
+   sign-up emails...".
+
+Until then, the box answers "Email sign-up isn't switched on yet".
+
 ### Sources
 
 | Source | What's checked |

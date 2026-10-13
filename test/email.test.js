@@ -261,3 +261,22 @@ test("next steps due today or tomorrow lead the email, with practice links", asy
   const one = renderEmail({ sections: [], outstanding: [], applications: { counts: {}, reminders: applications.reminders.slice(1) }, now: NOW });
   assert.equal(one.subject, "Interview tomorrow: Goldman Sachs");
 });
+
+test("people who signed up get a stop link and the right reason", () => {
+  const link = "https://ahmadstrackr.me/#t=abc";
+  const { text, html } = renderEmail({
+    sections: SECTIONS,
+    outstanding: OUTSTANDING,
+    trackerUrl: link,
+    trackerKind: "site",
+    personal: false,
+    stopUrl: `${link}&stop=1`,
+    whyNote: "You're getting this because you signed up at ahmadstrackr.me.",
+    now: NOW,
+  });
+  assert.ok(text.includes("signed up at ahmadstrackr.me"));
+  assert.ok(!text.includes("a friend added you"));
+  assert.ok(text.includes("Stop these daily emails: https://ahmadstrackr.me/#t=abc&stop=1"));
+  assert.ok(html.includes('href="https://ahmadstrackr.me/#t=abc&amp;stop=1"'));
+  assert.doesNotMatch(html, /style="[^"]*"[A-Za-z]/);
+});
