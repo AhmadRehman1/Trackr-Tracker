@@ -56,6 +56,11 @@ test("siteConfig needs either the Cloudflare secrets or an explicit URL and toke
   assert.equal(adminTokenFor("abc"), "725638d030539a537b0d075300fc934877636a8ea709fb171fc0cfc62fda4029");
 });
 
+test("siteConfig uses your own domain when TRACKER_DOMAIN is set", async () => {
+  const cfg = await siteConfig({ CLOUDFLARE_API_TOKEN: "cf-token", CLOUDFLARE_ACCOUNT_ID: "acc", TRACKER_DOMAIN: " https://AhmadsTrackr.me/ " });
+  assert.deepEqual(cfg, { url: "https://ahmadstrackr.me", adminToken: adminTokenFor("cf-token") });
+});
+
 test("siteConfig finds the workers.dev address from the Cloudflare account", async () => {
   const server = createServer((req, res) => {
     assert.equal(req.headers.authorization, "Bearer cf-token");

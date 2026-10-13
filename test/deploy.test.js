@@ -12,7 +12,7 @@ import { adminTokenFor } from "../src/site.js";
 
 const SITE_DIR = new URL("../site/", import.meta.url).pathname;
 
-async function fakeCloudflare({ token = "cf-token", subdomain = "ahmad", databases = [], acceptAdmin = true } = {}) {
+async function fakeCloudflare({ token = "cf-token", subdomain = "ahmad", databases = [], acceptAdmin = true, zones = [] } = {}) {
   const calls = [];
   const server = createServer((req, res) => {
     const send = (status, body) => {
@@ -34,6 +34,11 @@ async function fakeCloudflare({ token = "cf-token", subdomain = "ahmad", databas
       }
       const fail = (message) => send(403, { success: false, errors: [{ message }] });
       if (req.url === "/user/tokens/verify") return send(200, { success: true, result: { status: "active" } });
+      if (req.url.startsWith("/zones?")) {
+        if (zones === "forbidden") return fail("Authentication error");
+        const name = new URL(req.url, "http://x").searchParams.get("name");
+        return send(200, { success: true, result: zones.filter((z) => z.name === name) });
+      }
       if (req.url === "/accounts/acc/workers/subdomain") {
         return send(200, { success: true, result: subdomain ? { subdomain } : {} });
       }
@@ -152,5 +157,42 @@ test("a site that rejects the admin token fails the deploy", async () => {
     assert.match(r.out, /rejected the admin token \(HTTP 401\)/);
   } finally {
     await cf.close();
+  }
+});
+
+test("own domain: an active one is attached to the site", async () => {
+  const cf = await fakeCloudflare({ zones: [{ name: "ahmadstrackr.me", status: "active" }] });
+  try {
+    const r = await run(cf, { TRACKER_DOMAIN: " https://AhmadsTrackr.me/ " });
+    assert.equal(r.code, 0, r.out);
+    assert.ok(cf.calls.includes("GET /zones?name=ahmadstrackr.me&account.id=acc"));
+    // At the top level, before any [table], so wrangler reads it as a route.
+    assert.match(r.toml, /^workers_dev = true\nroutes = \[ \{ pattern = "ahmadstrackr\.me", custom_domain = true \} \]\n/m);
+    assert.ok(r.toml.indexOf("routes =") < r.toml.indexOf("[assets]"));
+    assert.equal(r.wrangler[1], "deploy");
+  } finally {
+    await cf.close();
+  }
+});
+
+test("own domain: clear errors when it isn't ready, before deploying anything", async () => {
+  const cases = [
+    [[], /ahmadstrackr\.me isn't on this Cloudflare account yet\. In Cloudflare: Add a domain/],
+    [
+      [{ name: "ahmadstrackr.me", status: "pending", name_servers: ["ana.ns.cloudflare.com", "bob.ns.cloudflare.com"] }],
+      /not active yet \(status: pending\)\. At Namecheap, set the domain's nameservers \(Custom DNS\) to ana\.ns\.cloudflare\.com and bob\.ns\.cloudflare\.com/,
+    ],
+    ["forbidden", /add Zone → Zone → Read and Zone → DNS → Edit/],
+  ];
+  for (const [zones, message] of cases) {
+    const cf = await fakeCloudflare({ zones });
+    try {
+      const r = await run(cf, { TRACKER_DOMAIN: "ahmadstrackr.me" });
+      assert.equal(r.code, 1, r.out);
+      assert.match(r.out, message);
+      assert.deepEqual(r.wrangler, []);
+    } finally {
+      await cf.close();
+    }
   }
 });
