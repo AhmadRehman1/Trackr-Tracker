@@ -9,7 +9,8 @@
     "check:dry": "node src/index.js --dry-run",
     "preview": "node src/index.js --dry-run --fresh",
     "test": "node --test",
-    "site:dev": "cd site && npx --yes wrangler@4.140.0 d1 migrations apply first-year-tracker --local && npx --yes wrangler@4.140.0 dev --local"
+    "site:dev": "cd site && npx --yes wrangler@4.140.0 d1 migrations apply first-year-tracker --local && npx --yes wrangler@4.140.0 dev --local",
+    "check:links": "node scripts/check-links.js"
   },
   "dependencies": {
     "nodemailer": "^10.0.10",

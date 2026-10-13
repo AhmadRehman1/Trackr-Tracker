@@ -33,3 +33,16 @@ test("no tests, no practice links", () => {
   const app = fromTrackr({ cv: true, process: ["INT"] });
   assert.deepEqual(describeApplication(app).practice, []);
 });
+
+test("providers with no official practice get a tip, not general links", () => {
+  const app = fromTrackr({ cv: true, process: ["OA"], notes: "Pymetrics games" });
+  const practice = describeApplication(app).practice;
+  assert.equal(practice.length, 1);
+  assert.equal(practice[0].url, null);
+  assert.match(practice[0].label, /no official practice/);
+});
+
+test("Aon's own listing isn't mistaken for an Aon test", () => {
+  assert.deepEqual(detectTests("Aon 2027 Spring Insight Programme in London"), []);
+  assert.deepEqual(detectTests("You'll complete an Aon assessment (cut-e)"), ["Aon"]);
+});

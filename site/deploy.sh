@@ -1,0 +1,99 @@
+#!/usr/bin/env bash
+# Deploys the tracker website to Cloudflare (free plan): checks the setup,
+# finds or creates the D1 database, applies migrations, deploys the Worker,
+# sets its admin token, then checks the live site. Run from site/ by
+# .github/workflows/deploy-site.yml; safe to re-run.
+#
+# Needs CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID. CF_API and WRANGLER
+# can be overridden (the tests point them at a fake API and a stub).
+set -euo pipefail
+
+CF_API="${CF_API:-https://api.cloudflare.com/client/v4}"
+WRANGLER="${WRANGLER:-npx --yes wrangler@4.140.0}"
+DB_NAME="first-year-tracker"
+WORKER_NAME="first-year-tracker"
+SMOKE_TRIES="${SMOKE_TRIES:-24}"
+SMOKE_WAIT="${SMOKE_WAIT:-5}"
+
+# Secrets pasted with a trailing newline break the API calls.
+TOKEN="$(printf '%s' "${CLOUDFLARE_API_TOKEN:-}" | tr -d '[:space:]')"
+ACCOUNT="$(printf '%s' "${CLOUDFLARE_ACCOUNT_ID:-}" | tr -d '[:space:]')"
+export CLOUDFLARE_API_TOKEN="$TOKEN" CLOUDFLARE_ACCOUNT_ID="$ACCOUNT"
+
+fail() {
+  echo "::error::$1"
+  exit 1
+}
+
+# cf METHOD PATH [JSON]: prints the response body; never fails on HTTP errors.
+cf() {
+  curl -sS -X "$1" "$CF_API$2" -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" ${3:+--data "$3"} ||
+    echo '{"success":false,"errors":[{"message":"network error"}]}'
+}
+
+ok() { jq -e '.success == true' >/dev/null 2>&1 <<<"$1"; }
+errors() { jq -r '[.errors[]?.message] | join("; ")' <<<"$1" 2>/dev/null || echo "unexpected response"; }
+
+[ -n "$TOKEN" ] || fail "CLOUDFLARE_API_TOKEN is empty."
+[ -n "$ACCOUNT" ] || fail "CLOUDFLARE_ACCOUNT_ID is empty."
+
+echo "Checking the API token..."
+res="$(cf GET /user/tokens/verify)"
+if ! ok "$res"; then
+  # Account-owned tokens are verified per account.
+  res="$(cf GET "/accounts/$ACCOUNT/tokens/verify")"
+  ok "$res" || fail "The API token isn't valid ($(errors "$res")). Create a new one from the \"Edit Cloudflare Workers\" template and update the CLOUDFLARE_API_TOKEN secret."
+fi
+
+echo "Checking the account and its workers.dev subdomain..."
+res="$(cf GET "/accounts/$ACCOUNT/workers/subdomain")"
+if ! ok "$res"; then
+  fail "Couldn't read the account's workers.dev subdomain ($(errors "$res")). Check CLOUDFLARE_ACCOUNT_ID is the Account ID from the Workers & Pages page, and that the token is for that account."
+fi
+SUBDOMAIN="$(jq -r '.result.subdomain // empty' <<<"$res")"
+[ -n "$SUBDOMAIN" ] || fail "No workers.dev subdomain yet. In the Cloudflare dashboard, open Workers & Pages once and pick a subdomain, then run this again."
+SITE="${SITE_URL:-https://$WORKER_NAME.$SUBDOMAIN.workers.dev}"
+
+echo "Finding the database..."
+res="$(cf GET "/accounts/$ACCOUNT/d1/database?name=$DB_NAME")"
+ok "$res" || fail "Couldn't list D1 databases ($(errors "$res")). Edit the API token and add the permission Account → D1 → Edit."
+DB_ID="$(jq -r --arg n "$DB_NAME" '[.result[]? | select(.name == $n)][0].uuid // empty' <<<"$res")"
+if [ -z "$DB_ID" ]; then
+  echo "Creating the database..."
+  res="$(cf POST "/accounts/$ACCOUNT/d1/database" "{\"name\":\"$DB_NAME\"}")"
+  ok "$res" || fail "Couldn't create the D1 database ($(errors "$res")). Does the API token have Account → D1 → Edit?"
+  DB_ID="$(jq -r '.result.uuid // empty' <<<"$res")"
+fi
+[ -n "$DB_ID" ] || fail "Couldn't find the database's id."
+echo "Database: $DB_ID"
+sed -i.bak "s/^database_id = .*/database_id = \"$DB_ID\"/" wrangler.toml && rm -f wrangler.toml.bak
+
+echo "Applying database migrations..."
+$WRANGLER d1 migrations apply "$DB_NAME" --remote
+
+echo "Deploying..."
+$WRANGLER deploy
+
+# The daily watcher run works out the same token from the API token
+# (src/site.js, adminTokenFor), so there's no extra secret to manage.
+echo "Setting the admin token..."
+ADMIN_TOKEN="$(printf 'trackr-admin:%s' "$TOKEN" | sha256sum | cut -d' ' -f1)"
+printf '%s' "$ADMIN_TOKEN" | $WRANGLER secret put ADMIN_TOKEN
+
+# A new workers.dev address can take a minute or two to start answering.
+echo "Checking the live site at $SITE ..."
+page="" admin=""
+for _ in $(seq 1 "$SMOKE_TRIES"); do
+  page="$(curl -s -o /dev/null -w '%{http_code}' "$SITE/" || true)"
+  admin="$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $ADMIN_TOKEN" "$SITE/api/admin/people" || true)"
+  [ "$page" = 200 ] && [ "$admin" = 200 ] && break
+  sleep "$SMOKE_WAIT"
+done
+if [ "$page" = 200 ] && [ "$admin" = 200 ]; then
+  echo "Live: $SITE"
+  echo "::notice::Tracker website is live at $SITE. Run the watcher with \"Send a test email\" to get your personal link."
+elif [ "$page" = 200 ]; then
+  fail "The site is up but rejected the admin token (HTTP $admin). Re-run this workflow; if it keeps happening, the CLOUDFLARE_API_TOKEN secret may have changed since the last deploy."
+else
+  echo "::warning::Deployed, but $SITE isn't answering yet (HTTP ${page:-none}). New workers.dev addresses can take a few minutes; try opening it shortly."
+fi

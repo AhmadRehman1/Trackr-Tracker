@@ -226,3 +226,38 @@ test("renderLinkEmail sends the new link", () => {
   assert.ok(text.startsWith("Hi Sam,") && text.includes("https://t.test/#t=new"));
   assert.ok(html.includes('href="https://t.test/#t=new"'));
 });
+
+test("next steps due today or tomorrow lead the email, with practice links", async () => {
+  const { applicationsFor } = await import("../src/site.js");
+  const { fromTrackr } = await import("../src/application.js");
+  const listings = new Map([
+    ["trackr:bx", { company: "Blackstone", title: "Spring Insight", url: "https://x.test/bx", application: fromTrackr({ cv: true, process: ["OA"], notes: "SHL" }) }],
+    ["trackr:gs", { company: "Goldman Sachs", title: "Spring Programme", url: null, application: null }],
+    ["trackr:later", { company: "Later", title: "Week", url: null, application: null }],
+  ]);
+  const person = {
+    progress: {
+      "trackr:bx": { status: "online_test", nextStep: "2026-10-12" },
+      "trackr:gs": { status: "interview", nextStep: "2026-10-13" },
+      "trackr:later": { status: "applied", nextStep: "2026-10-19" },
+      "trackr:x": { status: "offer" },
+      "trackr:y": { status: "rejected", nextStep: "2026-10-12" },
+    },
+  };
+  const applications = applicationsFor(person, listings, NOW);
+  assert.deepEqual(applications.counts, { online_test: 1, interview: 1, applied: 1, offer: 1 });
+  assert.deepEqual(applications.reminders.map((r) => [r.company, r.days]), [["Blackstone", 0], ["Goldman Sachs", 1]]);
+
+  const link = "https://t.test/#t=abc";
+  const { subject, text, html } = renderEmail({ sections: [], outstanding: OUTSTANDING, trackerUrl: link, trackerKind: "site", applications, now: NOW });
+  assert.equal(subject, "2 next steps due soon · 1 closing within 7 days");
+  assert.ok(text.indexOf("YOUR NEXT STEPS (2)") < text.indexOf("COMING UP"));
+  assert.ok(text.includes("Blackstone — Spring Insight\n  Online test due today\n  Practice: SHL practice tests https://www.shl.com/shldirect/en/practice-tests/"));
+  assert.ok(text.includes("Goldman Sachs — Spring Programme\n  Interview tomorrow"));
+  assert.ok(text.includes("YOUR APPLICATIONS\n1 applied · 1 online test · 1 interview · 1 offer\nSee them: https://t.test/#t=abc&tab=mine"));
+  assert.ok(html.includes("Your next steps") && html.includes("Online test due today"));
+  assert.doesNotMatch(html, /style="[^"]*"[A-Za-z]/);
+
+  const one = renderEmail({ sections: [], outstanding: [], applications: { counts: {}, reminders: applications.reminders.slice(1) }, now: NOW });
+  assert.equal(one.subject, "Interview tomorrow: Goldman Sachs");
+});

@@ -18,6 +18,7 @@ import {
 import { renderEmail, renderLinkEmail } from "./email.js";
 import { friendAddresses, maskAddress, parseRecipients, sendEmail } from "./notify.js";
 import {
+  applicationsFor,
   doneKeys,
   fetchPeople,
   importProgress,
@@ -123,7 +124,7 @@ async function main() {
   let sentViaSite = false;
   if (siteConfigured()) {
     try {
-      await emailFromSite({ current, sections, freshKeys, warnings, done, state, sourceNames: sourceNamesOf(results) });
+      await emailFromSite({ current, sections, freshKeys, warnings, done, state, sourceNames: sourceNamesOf(results), previous });
       sentViaSite = true;
       siteImported = true;
     } catch (err) {
@@ -165,7 +166,7 @@ async function main() {
  * own progress, with their own link. Throws (before emailing anyone) if the
  * site can't be reached; a failed email to one person only warns.
  */
-async function emailFromSite({ current, sections, freshKeys, warnings, done, state, sourceNames }) {
+async function emailFromSite({ current, sections, freshKeys, warnings, done, state, sourceNames, previous }) {
   const site = await siteConfig();
   const owner = parseRecipients(process.env.NOTIFY_EMAIL_TO)[0];
   if (!owner) throw new Error("NOTIFY_EMAIL_TO isn't set");
@@ -195,13 +196,24 @@ async function emailFromSite({ current, sections, freshKeys, warnings, done, sta
     }
   }
 
+  // Every listing a reminder could be about: open ones, plus closed ones
+  // (by their saved "Company — Title" label) that someone is still tracking.
+  const listings = new Map();
+  for (const [key, label] of previous ?? []) {
+    const [company, ...title] = label.split(" — ");
+    listings.set(key, { company, title: title.join(" — ") || company, url: null, application: null });
+  }
+  for (const e of current) listings.set(e.key, { company: e.company, title: e.title, url: e.url, application: e.application });
+
   for (const person of people) {
     if (!person.active || (TEST_EMAIL && !person.owner)) continue;
     const mine = doneKeys(person);
     const outstanding = current.filter((e) => !freshKeys.has(e.key) && !mine.has(e.key));
     const closingSoon = outstanding.filter((e) => e.deadline && daysUntil(e.deadline) <= REMIND_DAYS);
+    const applications = applicationsFor(person, listings);
     const welcome = !person.welcomedAt;
-    if (current.length === 0 || !(TEST_EMAIL || welcome || sections.length > 0 || closingSoon.length > 0)) continue;
+    const due = sections.length > 0 || closingSoon.length > 0 || applications.reminders.length > 0;
+    if (current.length === 0 || !(TEST_EMAIL || welcome || due)) continue;
 
     const email = renderEmail({
       sections,
@@ -213,6 +225,7 @@ async function emailFromSite({ current, sections, freshKeys, warnings, done, sta
       personal: person.owner,
       welcome: welcome ? welcomeText(person, owner, imported) : null,
       brandImage: `${site.url}/brand.png`,
+      applications,
     });
     if (TEST_EMAIL) email.subject = `[Test] ${email.subject}`;
     try {

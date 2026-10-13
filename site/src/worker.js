@@ -9,6 +9,8 @@
 
 export const STATUSES = ["not_started", "applied", "online_test", "interview", "offer", "rejected", "not_interested"];
 const MAX_NOTE = 2000;
+// Listing uploads come in chunks of 50 (src/site.js); anything far bigger is a bug.
+const MAX_BODY = 1_000_000;
 
 export default {
   async fetch(request, env) {
@@ -70,11 +72,11 @@ async function myTracker(db, me) {
     db
       .prepare(
         `SELECT key, data, first_seen, active FROM listings
-         WHERE active = 1 OR key IN (SELECT key FROM progress WHERE person_id = ?1 AND (status != 'not_started' OR note != ''))`,
+         WHERE active = 1 OR key IN (SELECT key FROM progress WHERE person_id = ?1 AND (status != 'not_started' OR note != '' OR next_step IS NOT NULL))`,
       )
       .bind(me.id)
       .all(),
-    db.prepare("SELECT key, status, note, updated_at FROM progress WHERE person_id = ?1").bind(me.id).all(),
+    db.prepare("SELECT key, status, note, next_step, updated_at FROM progress WHERE person_id = ?1").bind(me.id).all(),
     db.prepare("SELECT MIN(first_seen) AS at FROM listings").first(),
   ]);
   return {
@@ -84,7 +86,7 @@ async function myTracker(db, me) {
     statuses: STATUSES,
     listings: listings.results.map(listingRow),
     progress: Object.fromEntries(
-      progress.results.map((p) => [p.key, { status: p.status, note: p.note, updatedAt: p.updated_at }]),
+      progress.results.map((p) => [p.key, { status: p.status, note: p.note, nextStep: p.next_step, updatedAt: p.updated_at }]),
     ),
   };
 }
@@ -96,22 +98,28 @@ async function saveProgress(db, me, key, input) {
   if (note !== undefined && (typeof note !== "string" || note.length > MAX_NOTE)) {
     throw new HttpError(400, `Notes can be up to ${MAX_NOTE} characters`);
   }
-  if (status === undefined && note === undefined) throw new HttpError(400, "Nothing to save");
+  // nextStep: "YYYY-MM-DD" to set, "" or null to clear, absent to leave as is.
+  const nextStep = input.nextStep;
+  if (nextStep !== undefined && nextStep !== null && nextStep !== "" && !isIsoDate(nextStep)) {
+    throw new HttpError(400, "Next step must be a date (YYYY-MM-DD)");
+  }
+  if (status === undefined && note === undefined && nextStep === undefined) throw new HttpError(400, "Nothing to save");
   const listing = await db.prepare("SELECT key FROM listings WHERE key = ?1").bind(key).first();
   if (!listing) throw new HttpError(404, "No such listing");
 
   const now = new Date().toISOString();
   const saved = await db
     .prepare(
-      `INSERT INTO progress (person_id, key, status, note, updated_at)
-       VALUES (?1, ?2, COALESCE(?3, 'not_started'), COALESCE(?4, ''), ?5)
+      `INSERT INTO progress (person_id, key, status, note, next_step, updated_at)
+       VALUES (?1, ?2, COALESCE(?3, 'not_started'), COALESCE(?4, ''), ?7, ?5)
        ON CONFLICT (person_id, key) DO UPDATE SET
-         status = COALESCE(?3, status), note = COALESCE(?4, note), updated_at = ?5
-       RETURNING status, note, updated_at`,
+         status = COALESCE(?3, status), note = COALESCE(?4, note),
+         next_step = CASE WHEN ?6 = 1 THEN ?7 ELSE next_step END, updated_at = ?5
+       RETURNING status, note, next_step, updated_at`,
     )
-    .bind(me.id, key, status ?? null, note ?? null, now)
+    .bind(me.id, key, status ?? null, note ?? null, now, nextStep === undefined ? 0 : 1, nextStep || null)
     .first();
-  return { key, status: saved.status, note: saved.note, updatedAt: saved.updated_at };
+  return { key, status: saved.status, note: saved.note, nextStep: saved.next_step, updatedAt: saved.updated_at };
 }
 
 // ------------------------------------------------------------------- admin
@@ -182,7 +190,7 @@ async function syncPeople(db, { people }) {
 async function allPeople(db) {
   const [people, progress] = await Promise.all([
     db.prepare("SELECT id, email, name, token, is_owner, active, welcomed_at FROM people ORDER BY id").all(),
-    db.prepare("SELECT person_id, key, status, note FROM progress").all(),
+    db.prepare("SELECT person_id, key, status, note, next_step FROM progress").all(),
   ]);
   return {
     people: people.results.map((p) => ({
@@ -194,7 +202,7 @@ async function allPeople(db) {
       active: p.active === 1,
       welcomedAt: p.welcomed_at,
       progress: Object.fromEntries(
-        progress.results.filter((r) => r.person_id === p.id).map((r) => [r.key, { status: r.status, note: r.note }]),
+        progress.results.filter((r) => r.person_id === p.id).map((r) => [r.key, { status: r.status, note: r.note, nextStep: r.next_step }]),
       ),
     })),
   };
@@ -244,9 +252,18 @@ function bearer(request) {
   return /^Bearer\s+(\S+)$/.exec(request.headers.get("Authorization") ?? "")?.[1] ?? null;
 }
 
+function isIsoDate(value) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const d = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === value;
+}
+
 async function body(request) {
+  if (Number(request.headers.get("Content-Length") ?? 0) > MAX_BODY) throw new HttpError(413, "Too big");
+  const text = await request.text();
+  if (text.length > MAX_BODY) throw new HttpError(413, "Too big");
   try {
-    const value = await request.json();
+    const value = JSON.parse(text);
     if (value && typeof value === "object") return value;
   } catch {
     // fall through

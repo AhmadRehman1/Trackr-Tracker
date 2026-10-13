@@ -50,6 +50,17 @@
 
 * { box-sizing: border-box; }
 
+/* Headings and the wordmark. Self-hosted (SIL Open Font License), so the
+   page makes no requests to Google. Body text uses the device's own font. */
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("fonts/plus-jakarta-sans.woff2") format("woff2");
+  font-weight: 700 800;
+  font-style: normal;
+  font-display: swap;
+}
+:root { --heading: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+
 body {
   margin: 0;
   background: var(--bg);
@@ -75,36 +86,43 @@ main.wrap { padding-bottom: 48px; }
   border-bottom: 1px solid var(--border);
   padding-top: env(safe-area-inset-top);
 }
-.brand { display: flex; align-items: center; gap: 10px; padding: 14px 0 6px; }
+.brand { display: flex; align-items: center; gap: 12px; padding: 16px 0 12px; }
 .logo {
-  display: grid; place-items: center; width: 32px; height: 32px; flex: none;
-  border-radius: 9px; background: var(--accent); color: #fff; font-weight: 800;
+  display: grid; place-items: center; width: 36px; height: 36px; flex: none;
+  border-radius: 10px; background: var(--accent); color: #fff; font-weight: 800;
 }
 h1 { margin: 0; font-size: 18px; line-height: 1.2; }
 
 /* "Ahmad's Trackr", with Trackr struck through on a diagonal. */
-.wordmark { font-size: 20px; font-weight: 800; letter-spacing: -0.01em; }
+.wordmark { font-family: var(--heading); font-size: 21px; font-weight: 800; letter-spacing: -0.02em; }
 .struck { position: relative; display: inline-block; color: var(--muted); }
 .struck::after {
   content: ""; position: absolute; left: -6%; right: -6%; top: 50%;
   height: 3px; border-radius: 3px; background: var(--accent);
   transform: rotate(-16deg);
 }
-.hello { margin: 0; color: var(--muted); font-size: 13px; }
+.hello { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
 .save { margin-left: auto; font-size: 12px; color: var(--muted); white-space: nowrap; }
 .save.error { color: var(--urgent-fg); }
 
-.stats { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 0 10px; }
-.stat {
-  padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
-  background: var(--surface-2); color: var(--muted);
+/* Summary row under the header: its own quiet strip, scrolling away with the page. */
+.stats {
+  display: flex; gap: 8px; padding: 16px 16px 2px; margin: 0 -16px;
+  overflow-x: auto; scrollbar-width: none;
 }
-.stat strong { color: var(--text); }
+.stats::-webkit-scrollbar { display: none; }
+.stats:empty { display: none; }
+.stat {
+  flex: none; padding: 4px 11px; border-radius: 999px; font-size: 12px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+}
+.stat strong { color: var(--text); font-weight: 700; margin-right: 2px; }
+.stat.alert strong { color: var(--urgent-fg); }
 
 .tabs { display: flex; gap: 4px; }
 .tabs button {
   appearance: none; border: 0; background: none; color: var(--muted);
-  font: inherit; font-weight: 600; padding: 10px 12px; cursor: pointer;
+  font: inherit; font-family: var(--heading); font-weight: 700; padding: 10px 12px; cursor: pointer;
   border-bottom: 2px solid transparent; margin-bottom: -1px;
 }
 .tabs button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); }
@@ -145,7 +163,7 @@ select {
   margin: 24px 0; padding: 18px; border-radius: 14px;
   background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow);
 }
-.message h2 { margin: 0 0 6px; font-size: 17px; }
+.message h2 { margin: 0 0 6px; font-family: var(--heading); font-size: 17px; }
 .message p { margin: 0; color: var(--muted); }
 
 /* ------------------------------------------------------------- cards */
@@ -159,7 +177,7 @@ select {
 .card.is-done { opacity: 0.72; }
 .card-head { display: flex; align-items: flex-start; gap: 10px; }
 .firm-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; flex: 1; }
-.firm { font-weight: 700; font-size: 15px; overflow-wrap: anywhere; }
+.firm { font-family: var(--heading); font-weight: 700; font-size: 15px; overflow-wrap: anywhere; }
 .badge { font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; white-space: nowrap; }
 .badge.star { background: var(--star-bg); color: var(--star-fg); }
 .badge.new { background: var(--new-bg); color: var(--new-fg); }
@@ -192,6 +210,7 @@ select {
   display: inline-block; margin: 2px 10px 0 0; color: var(--accent); font-weight: 600; text-decoration: none;
 }
 .apply-body .practice a::after { content: " ↗"; font-size: 11px; }
+.practice .tip { display: block; margin-top: 2px; color: var(--text); }
 .apply-body .hint { color: var(--faint); font-size: 12px; }
 
 .actions { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
@@ -212,14 +231,35 @@ select {
   background: var(--surface-2); color: var(--text); font: inherit; font-size: 16px;
 }
 
+.next-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; font-size: 13px; }
+.next { display: flex; align-items: center; gap: 8px; color: var(--muted); font-weight: 600; }
+.next input {
+  font: inherit; font-size: 14px; color: var(--text); background: var(--surface);
+  border: 1px solid var(--border); border-radius: 8px; padding: 4px 8px; min-height: 32px;
+}
+.next-badge {
+  padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 700;
+  background: var(--accent-soft); color: var(--accent);
+}
+.next-badge.urgent { background: var(--urgent-bg); color: var(--urgent-fg); }
+.practice-quick {
+  margin-top: 10px; padding: 8px 10px; border-radius: 10px; background: var(--surface-2);
+  font-size: 13px; line-height: 1.6;
+}
+.practice-quick .label { color: var(--muted); font-weight: 600; }
+.practice-quick a { display: inline-block; margin-right: 10px; color: var(--accent); font-weight: 600; text-decoration: none; }
+.practice-quick a::after { content: " ↗"; font-size: 11px; }
+.practice-quick .tip { display: block; }
+
 /* ---------------------------------------------------------- pipeline */
 
 .stage { margin: 18px 0 0; }
-.stage h2 { font-size: 15px; margin: 0 0 8px; display: flex; align-items: center; gap: 8px; }
+.stage h2 { font-family: var(--heading); font-size: 15px; margin: 0 0 8px; display: flex; align-items: center; gap: 8px; }
 .stage h2 .count { font-weight: 600; }
 .empty { color: var(--muted); text-align: center; padding: 32px 8px; }
 
 @media (min-width: 720px) {
+  .stats { margin: 0; padding: 18px 0 2px; flex-wrap: wrap; }
   .controls { grid-template-columns: 1fr; }
   .chips { margin: 0; padding: 0; flex-wrap: wrap; }
 }

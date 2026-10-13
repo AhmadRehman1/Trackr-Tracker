@@ -38,8 +38,11 @@ const state = {
 // ---------------------------------------------------------------- start
 
 function start() {
+  const linkTab = new URLSearchParams(location.hash.slice(1)).get("tab");
   state.token = readToken();
   Object.assign(state.view, loadPrefs());
+  // Links from the email can open a tab directly (#t=...&tab=mine).
+  if (linkTab === "mine" || linkTab === "browse") state.view.tab = linkTab;
   setUpControls();
   if (!state.token) {
     showMessage("Open your personal link", "Use the link from your tracker email. It signs you in on this device, and there's no password.");
@@ -156,15 +159,15 @@ function renderStats() {
   const stats = $("stats");
   stats.replaceChildren(
     stat(counts.not_started ?? 0, "to do"),
-    ...(soon ? [stat(soon, "closing this week")] : []),
+    ...(soon ? [stat(soon, "closing this week", "alert")] : []),
     ...["applied", "online_test", "interview", "offer"].filter((s) => counts[s]).map((s) => stat(counts[s], STATUS_LABELS[s].toLowerCase())),
   );
   const tracked = Object.values(state.data.progress).filter((p) => p.status !== "not_started").length;
   $("mine-count").textContent = tracked ? String(tracked) : "";
 }
 
-function stat(n, label) {
-  const s = el("span", "stat");
+function stat(n, label, tone) {
+  const s = el("span", tone ? `stat ${tone}` : "stat");
   s.append(el("strong", null, String(n)), ` ${label}`);
   return s;
 }
@@ -221,7 +224,8 @@ function renderPipeline() {
     return;
   }
   const sections = PIPELINE.map((status) => {
-    const items = tracked.filter((l) => statusOf(l.key) === status).sort(SORTS.date);
+    const byNextStep = (a, b) => (nextStepOf(a.key) ?? "9999").localeCompare(nextStepOf(b.key) ?? "9999") || SORTS.date(a, b);
+    const items = tracked.filter((l) => statusOf(l.key) === status).sort(byNextStep);
     if (items.length === 0) return null;
     const section = el("section", "stage");
     const h = el("h2", null, STATUS_LABELS[status]);
@@ -268,6 +272,8 @@ function card(listing) {
   renderApply(node.querySelector(".apply"), listing.apply);
   wireStatus(node, listing);
   wireNote(node, listing);
+  wireNextStep(node, listing);
+  showQuickPractice(node, listing);
   return node;
 }
 
@@ -295,19 +301,22 @@ function renderApply(details, app) {
     const heading = named === app.practice.length ? "Practice for the tests it uses" : named === 0 ? "Free practice" : "Practice";
     const div = el("div", "practice");
     div.append(el("span", "label", `${heading} `));
-    for (const p of app.practice) {
-      if (!/^https:\/\//.test(p.url)) continue;
-      const a = el("a", null, p.label);
-      a.href = p.url;
-      a.target = "_blank";
-      a.rel = "noopener noreferrer";
-      div.append(a);
-    }
+    for (const p of app.practice) div.append(practiceItem(p));
     body.append(div);
   }
   if (app.inferred) body.append(el("div", "hint", "From the listing text, so double-check."));
   // Show the summary on the card when it's short.
   if (app.applyWith) details.querySelector("summary").textContent = `How to apply: ${app.applyWith}`;
+}
+
+/** A practice link, or a plain tip for providers with no official practice. */
+function practiceItem(p) {
+  if (!p.url || !/^https:\/\//.test(p.url)) return el("span", "tip", p.label);
+  const a = el("a", null, p.label);
+  a.href = p.url;
+  a.target = "_blank";
+  a.rel = "noopener noreferrer";
+  return a;
 }
 
 function wireStatus(node, listing) {
@@ -325,6 +334,57 @@ function wireStatus(node, listing) {
     // Re-render after a moment, so the change is visible before the card moves.
     setTimeout(render, 450);
   });
+}
+
+// "Next step" date for listings in progress: when the test is due or the
+// interview is. It shows as a badge, and as a reminder in that day's email.
+const NEXT_STEP_LABELS = {
+  applied: ["Next step on", "Next step"],
+  online_test: ["Test due", "Test due"],
+  interview: ["Interview on", "Interview"],
+};
+
+function wireNextStep(node, listing) {
+  const status = statusOf(listing.key);
+  const labels = NEXT_STEP_LABELS[status];
+  if (!labels) return;
+  const row = node.querySelector(".next-row");
+  const input = row.querySelector("input");
+  const badge = row.querySelector(".next-badge");
+  row.hidden = false;
+  row.querySelector(".next-label").textContent = labels[0];
+  input.value = nextStepOf(listing.key) ?? "";
+  const showBadge = () => {
+    const when = input.value ? relativeDay(input.value) : null;
+    badge.hidden = !when;
+    badge.textContent = when ?? "";
+    badge.classList.toggle("urgent", !!input.value && daysUntil(input.value) <= 1 && daysUntil(input.value) >= 0);
+  };
+  showBadge();
+  input.addEventListener("change", () => {
+    save(listing.key, { nextStep: input.value || "" });
+    showBadge();
+  });
+}
+
+/** Practice links on the card itself, while you're at the test or interview stage. */
+function showQuickPractice(node, listing) {
+  const practice = listing.apply?.practice ?? [];
+  if (!["online_test", "interview"].includes(statusOf(listing.key)) || practice.length === 0) return;
+  const box = node.querySelector(".practice-quick");
+  box.hidden = false;
+  box.append(el("span", "label", "Practice "));
+  for (const p of practice) box.append(practiceItem(p));
+}
+
+/** "today", "tomorrow", "in 3 days", "17 Oct", or "was 12 Oct". */
+function relativeDay(iso) {
+  const days = daysUntil(iso);
+  if (days < 0) return `was ${formatDate(iso)}`;
+  if (days === 0) return "today";
+  if (days === 1) return "tomorrow";
+  if (days <= SOON_DAYS) return `in ${days} days`;
+  return formatDate(iso);
 }
 
 function wireNote(node, listing) {
@@ -352,7 +412,7 @@ const pending = new Map();
 let inFlight = 0;
 
 function save(key, change, delay = 0) {
-  const progress = (state.data.progress[key] ??= { status: "not_started", note: "" });
+  const progress = (state.data.progress[key] ??= { status: "not_started", note: "", nextStep: null });
   Object.assign(progress, change);
   const entry = pending.get(key) ?? { change: {}, timer: null, attempt: 0 };
   Object.assign(entry.change, change);
@@ -406,6 +466,10 @@ function setSave(text, error = false) {
 
 function statusOf(key) {
   return state.data.progress[key]?.status ?? "not_started";
+}
+
+function nextStepOf(key) {
+  return state.data.progress[key]?.nextStep ?? null;
 }
 
 function noteOf(key) {

@@ -1,0 +1,53 @@
+name: Check practice links
+
+# Test providers move their candidate pages around. This checks every
+# practice link weekly and opens an issue if one breaks.
+
+on:
+  schedule:
+    - cron: "17 7 * * 1" # Mondays
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - run: npm install
+
+      - name: Check links
+        id: links
+        run: |
+          set +e
+          npm run --silent check:links > links.txt 2>&1
+          status=$?
+          cat links.txt
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+
+      - name: Open an issue if any broke
+        if: steps.links.outputs.status != '0'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          title="Practice links broken"
+          if gh issue list --state open --search "in:title \"$title\"" --json number --jq 'length' | grep -qv '^0$'; then
+            echo "An issue is already open."
+            exit 0
+          fi
+          {
+            echo "The weekly check found practice links that no longer load. Update the url in \`src/practice.js\`."
+            echo
+            echo '```'
+            grep -E "BROKEN" links.txt
+            echo '```'
+          } > body.md
+          gh issue create --title "$title" --body-file body.md

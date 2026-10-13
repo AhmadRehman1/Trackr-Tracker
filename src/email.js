@@ -64,6 +64,7 @@ export function renderEmail({
   personal = true,
   welcome = null,
   brandImage = null,
+  applications = null,
   now = new Date(),
 }) {
   const fresh = sections.flatMap((s) =>
@@ -77,13 +78,19 @@ export function renderEmail({
   const firstChecks = sections.filter((s) => s.firstScan).map((s) => s.name);
 
   const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+  const reminders = applications?.reminders ?? [];
   const headline =
     fresh.length > 0
       ? `${plural(fresh.length, "new first-year opportunity", "new first-year opportunities")}`
-      : comingUp.length > 0
+      : reminders.length === 1
+        ? `${reminderLabel(reminders[0])}: ${reminders[0].company}`
+        : reminders.length > 1
+          ? `${reminders.length} next steps due soon`
+          : comingUp.length > 0
         ? `${comingUp.length} coming up in the next 2 weeks`
         : `${plural(later.length, "opportunity", "opportunities")} still to do`;
   const highlights = [
+    fresh.length > 0 && reminders.length > 0 && plural(reminders.length, "next step due", "next steps due"),
     fresh.length > 0 && comingUp.length > 0 && `${comingUp.length} coming up`,
     flagged > 0 && `${flagged} not on The Trackr`,
     urgent > 0 && `${urgent} closing within ${SOON_DAYS} days`,
@@ -94,7 +101,23 @@ export function renderEmail({
       : null;
 
   const words = trackerWords(trackerKind, personal || !!trackerUrl);
-  const view = { groups, comingUp, later, trackerUrl, words, headline, highlights, intro, welcome, brandImage, warnings, reportUrl, personal, now };
+  const view = {
+    groups,
+    comingUp,
+    later,
+    trackerUrl,
+    words,
+    headline,
+    highlights,
+    intro,
+    welcome,
+    brandImage,
+    applications,
+    warnings,
+    reportUrl,
+    personal,
+    now,
+  };
   return {
     subject: [headline, ...highlights].join(" · "),
     text: renderText(view),
@@ -209,11 +232,18 @@ function seriesSummary(row) {
 
 const NOT_LISTED = "Requirements not listed, so check the listing";
 
-function renderText({ groups, comingUp, later, trackerUrl, words, headline, highlights, intro, welcome, warnings, reportUrl, personal, now }) {
+function renderText({ groups, comingUp, later, trackerUrl, words, headline, highlights, intro, welcome, applications, warnings, reportUrl, personal, now }) {
   const out = [headline];
   if (highlights.length > 0) out.push(highlights.join(" · "));
   if (welcome) out.push("", welcome, ...(trackerUrl ? [`Your tracker: ${trackerUrl}`, LINK_IS_PRIVATE] : []));
   if (intro) out.push("", intro);
+  const reminders = applications?.reminders ?? [];
+  if (reminders.length > 0) {
+    out.push("", "", `YOUR NEXT STEPS (${reminders.length})`);
+    for (const r of reminders) {
+      out.push("", `${r.company} — ${r.title}`, `  ${reminderLabel(r)}`, ...practiceFor(r).map((line) => `  ${line}`), ...(r.url ? [`  ${r.url}`] : []));
+    }
+  }
 
   for (const g of groups) {
     out.push("", "", `${g.title.toUpperCase()} (${g.entries.length})`);
@@ -252,6 +282,8 @@ function renderText({ groups, comingUp, later, trackerUrl, words, headline, high
   if (later.length > 0) {
     out.push("", "", `EVERYTHING ELSE (${later.length})`, laterNote(later, words));
   }
+  const summary = applicationsSummary(applications);
+  if (summary) out.push("", "", `YOUR APPLICATIONS`, summary, ...(trackerUrl ? [`See them: ${myApplicationsUrl(trackerUrl)}`] : []));
 
   out.push("", "");
   if (trackerUrl) out.push(`${words.footer}: ${trackerUrl}`);
@@ -296,6 +328,38 @@ function laterNote(later, words) {
     : `Also open, with later or rolling deadlines: ${countByType(later)}.`;
 }
 
+// "Online test due tomorrow", "Interview today", "Next step tomorrow".
+const REMINDER_LABELS = { online_test: "Online test due", interview: "Interview", applied: "Next step" };
+
+function reminderLabel(r) {
+  return `${REMINDER_LABELS[r.status] ?? "Next step"} ${r.days === 0 ? "today" : "tomorrow"}`;
+}
+
+function practiceFor(r) {
+  const practice = r.status === "online_test" || r.status === "interview" ? (describeApplication(r.application)?.practice ?? []) : [];
+  return practice.length > 0 ? [`Practice: ${practice.map((p) => (p.url ? `${p.label} ${p.url}` : p.label)).join(" · ")}`] : [];
+}
+
+const STAGE_COUNT_LABELS = [
+  ["applied", "applied", "applied"],
+  ["online_test", "online test", "online tests"],
+  ["interview", "interview", "interviews"],
+  ["offer", "offer", "offers"],
+];
+
+/** "2 applied · 1 online test · 1 interview", or null when there's nothing in progress. */
+function applicationsSummary(applications) {
+  const counts = applications?.counts ?? {};
+  const parts = STAGE_COUNT_LABELS.filter(([status]) => counts[status]).map(
+    ([status, one, many]) => `${counts[status]} ${counts[status] === 1 ? one : many}`,
+  );
+  return parts.length > 0 ? parts.join(" · ") : null;
+}
+
+function myApplicationsUrl(trackerUrl) {
+  return trackerUrl.includes("#") ? `${trackerUrl}&tab=mine` : trackerUrl;
+}
+
 function capitalise(text) {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
@@ -313,7 +377,7 @@ function applicationLines(app) {
     !app.applyWith && !app.then && app.flags.length > 0 && app.inferred && `From the listing text:`,
     app.flags.length > 0 && app.flags.map((f) => f.text).join(" · "),
     app.note && `Note: ${app.note}`,
-    app.practice.length > 0 && `${practiceHeading(app.practice)}: ${app.practice.map((p) => `${p.label} ${p.url}`).join(" · ")}`,
+    app.practice.length > 0 && `${practiceHeading(app.practice)}: ${app.practice.map((p) => (p.url ? `${p.label} ${p.url}` : p.label)).join(" · ")}`,
   ].filter(Boolean);
 }
 
@@ -325,7 +389,7 @@ function practiceHeading(practice) {
 
 // ---------------------------------------------------------------- html
 
-function renderHtml({ groups, comingUp, later, trackerUrl, words, headline, highlights, intro, welcome, brandImage, warnings, reportUrl, personal, now }) {
+function renderHtml({ groups, comingUp, later, trackerUrl, words, headline, highlights, intro, welcome, brandImage, applications, warnings, reportUrl, personal, now }) {
   const firms = [...new Set([...groups.flatMap((g) => g.entries), ...comingUp].map((e) => e.company))];
   const preheader = [...highlights, firms.slice(0, 6).join(", ")].filter(Boolean).join(" · ");
 
@@ -341,9 +405,11 @@ function renderHtml({ groups, comingUp, later, trackerUrl, words, headline, high
     .join("");
 
   const body =
+    renderReminders(applications?.reminders ?? [], trackerUrl) +
     groups.map((g) => renderGroup(g, now)).join("") +
     renderComingUp(comingUp, trackerUrl, words, now) +
-    renderLater(later, trackerUrl, words);
+    renderLater(later, trackerUrl, words) +
+    renderApplicationsSummary(applications, trackerUrl);
 
   const footer = [
     trackerUrl &&
@@ -476,9 +542,44 @@ export const BRAND = "Ahmad's Trackr";
 
 function wordmark(brandImage) {
   if (brandImage) {
-    return `<img src="${esc(brandImage)}" width="143" height="30" alt="${esc(BRAND)}" style="display:block;border:0;width:143px;height:30px;">`;
+    return `<img src="${esc(brandImage)}" width="135" height="30" alt="${esc(BRAND)}" style="display:block;border:0;width:135px;height:30px;">`;
   }
   return `<div style="font-size:18px;font-weight:800;color:#111827;">Ahmad's <s style="color:#6b7280;text-decoration-color:#2f5bea;text-decoration-thickness:3px;">Trackr</s></div>`;
+}
+
+// "Your next steps": tests and interviews due today or tomorrow, at the top.
+function renderReminders(reminders, trackerUrl) {
+  if (reminders.length === 0) return "";
+  const rows = reminders
+    .map((r, i) => {
+      const practice = r.status === "online_test" || r.status === "interview" ? (describeApplication(r.application)?.practice ?? []) : [];
+      const links = practice
+        .map((p) => (p.url ? `<a href="${esc(p.url)}" style="color:#1d4ed8;text-decoration:none;font-weight:600;">${esc(p.label)}</a>` : esc(p.label)))
+        .join(` <span style="color:#d1d5db;">&middot;</span> `);
+      const title = r.url ? `<a href="${esc(r.url)}" style="color:#1d4ed8;text-decoration:none;">${esc(r.title)}</a>` : esc(r.title);
+      return `<tr><td style="padding:12px 16px;${i > 0 ? "border-top:1px solid #fde2e2;" : ""}font-family:${FONT};font-size:14px;line-height:1.4;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+<td valign="top"><strong style="color:#111827;">${esc(r.company)}</strong> <span style="color:#9ca3af;">&mdash;</span> ${title}
+${links ? `<div style="margin-top:4px;font-size:12px;color:#6b7280;">Practice: ${links}</div>` : ""}</td>
+<td valign="top" align="right" style="padding-left:12px;white-space:nowrap;"><span style="display:inline-block;padding:2px 8px;border-radius:6px;font-size:12px;background:#fee2e2;color:#991b1b;font-weight:700;">${esc(reminderLabel(r))}</span></td>
+</tr></table>
+</td></tr>`;
+    })
+    .join("\n");
+  return `${sectionHeading("Your next steps", reminders.length, "Due today or tomorrow, from the dates on your tracker.", trackerUrl && checklistLink(myApplicationsUrl(trackerUrl), "My applications"))}
+<tr><td>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#fff7f7;border:1px solid #fecaca;border-radius:12px;border-collapse:separate;">
+${rows}
+</table>
+</td></tr>
+`;
+}
+
+// One line: what you've got in progress.
+function renderApplicationsSummary(applications, trackerUrl) {
+  const summary = applicationsSummary(applications);
+  if (!summary) return "";
+  return sectionHeading("Your applications", null, summary, trackerUrl && checklistLink(myApplicationsUrl(trackerUrl), "See them"));
 }
 
 // First email after joining: what the tracker is, and a big button.
@@ -530,7 +631,7 @@ ${wordmark(null)}
 
 function sectionHeading(title, count, note, link) {
   return `<tr><td style="padding:24px 4px 8px;">
-<div style="font-size:16px;font-weight:700;color:#111827;">${esc(title)} <span style="font-weight:400;color:#6b7280;">&middot; ${count}</span></div>
+<div style="font-size:16px;font-weight:700;color:#111827;">${esc(title)}${count === null ? "" : ` <span style="font-weight:400;color:#6b7280;">&middot; ${count}</span>`}</div>
 <div style="margin-top:2px;font-size:13px;line-height:1.5;color:#6b7280;">${esc(note)}${link ? ` ${link}` : ""}</div>
 </td></tr>
 `;
@@ -565,7 +666,11 @@ function renderApplication(application, highlight, colspan) {
     app.note && `<div style="margin-top:2px;font-style:italic;color:#4b5563;">${esc(app.note)}</div>`,
     app.practice.length > 0 &&
       `<div>${label(practiceHeading(app.practice))} ${app.practice
-        .map((p) => `<a href="${esc(p.url)}" style="color:#1d4ed8;text-decoration:none;font-weight:600;">${esc(p.label)}</a>`)
+        .map((p) =>
+          p.url
+            ? `<a href="${esc(p.url)}" style="color:#1d4ed8;text-decoration:none;font-weight:600;">${esc(p.label)}</a>`
+            : `<span style="color:#374151;">${esc(p.label)}</span>`,
+        )
         .join(` <span style="color:#d1d5db;">&middot;</span> `)}</div>`,
     app.inferred && `<div style="margin-top:2px;color:#9ca3af;">From the listing text, so double-check</div>`,
   ].filter(Boolean);
