@@ -167,7 +167,11 @@ test("own domain: an active one is attached to the site", async () => {
     assert.equal(r.code, 0, r.out);
     assert.ok(cf.calls.includes("GET /zones?name=ahmadstrackr.me&account.id=acc"));
     // At the top level, before any [table], so wrangler reads it as a route.
-    assert.match(r.toml, /^workers_dev = true\nroutes = \[ \{ pattern = "ahmadstrackr\.me", custom_domain = true \} \]\n/m);
+    // The whole domain, plus www (browsers often add it).
+    assert.match(
+      r.toml,
+      /^workers_dev = true\nroutes = \[ \{ pattern = "ahmadstrackr\.me", custom_domain = true \}, \{ pattern = "www\.ahmadstrackr\.me", custom_domain = true \} \]\n/m,
+    );
     assert.ok(r.toml.indexOf("routes =") < r.toml.indexOf("[assets]"));
     assert.equal(r.wrangler[1], "deploy");
   } finally {
@@ -213,3 +217,4 @@ test("sign-up emails: the Resend key and sending domain are set when both are gi
     await cf.close();
   }
 });
+
