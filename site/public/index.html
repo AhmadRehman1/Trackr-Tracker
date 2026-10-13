@@ -23,7 +23,6 @@
       </div>
       <span class="save" id="save" role="status" aria-live="polite"></span>
     </div>
-    <div class="stats" id="stats"></div>
     <nav class="tabs" role="tablist">
       <button role="tab" id="tab-browse" aria-controls="browse" aria-selected="true">Opportunities</button>
       <button role="tab" id="tab-mine" aria-controls="mine" aria-selected="false">My applications <span class="count" id="mine-count"></span></button>
@@ -32,6 +31,7 @@
 </header>
 
 <main class="wrap">
+  <div class="stats" id="stats" aria-label="Summary"></div>
   <div id="message" class="message" hidden></div>
 
   <section id="browse" role="tabpanel" aria-labelledby="tab-browse" hidden>
@@ -98,6 +98,14 @@
       </label>
       <button class="note-toggle" type="button">Add note</button>
     </div>
+    <div class="next-row" hidden>
+      <label class="next">
+        <span class="next-label">Next step on</span>
+        <input type="date">
+      </label>
+      <span class="next-badge" hidden></span>
+    </div>
+    <div class="practice-quick" hidden></div>
     <label class="note" hidden>
       <span class="visually-hidden">Notes</span>
       <textarea rows="2" maxlength="2000" placeholder="e.g. used CV v3, HireVue done 12 Oct"></textarea>

@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { fetchJson } from "./http.js";
 import { describeApplication } from "./application.js";
+import { daysUntil } from "./dates.js";
 
 // The watcher's side of the tracker website (site/): uploads the listings,
 // keeps the list of people in sync, and reads everyone's progress so each
@@ -110,4 +111,27 @@ export async function rotateLink(cfg, person) {
 /** Keys the person has done something with: any status but "To do". */
 export function doneKeys(person) {
   return new Set(Object.entries(person.progress ?? {}).filter(([, p]) => p.status !== "not_started").map(([key]) => key));
+}
+
+const IN_PROGRESS = ["applied", "online_test", "interview"];
+
+/**
+ * A person's applications, for their email: counts by stage
+ * ({ applied: 2, online_test: 1, ... }, offers included), and reminders for
+ * next steps due today or tomorrow, soonest first. `listings` maps a key to
+ * { company, title, url } (closed listings included, so reminders still
+ * work after a deadline has passed).
+ */
+export function applicationsFor(person, listings, now = new Date()) {
+  const counts = {};
+  const reminders = [];
+  for (const [key, p] of Object.entries(person.progress ?? {})) {
+    if ([...IN_PROGRESS, "offer"].includes(p.status)) counts[p.status] = (counts[p.status] ?? 0) + 1;
+    if (!p.nextStep || !IN_PROGRESS.includes(p.status)) continue;
+    const days = daysUntil(p.nextStep, now);
+    const listing = listings.get(key);
+    if ((days === 0 || days === 1) && listing) reminders.push({ ...listing, key, status: p.status, nextStep: p.nextStep, days });
+  }
+  reminders.sort((a, b) => a.nextStep.localeCompare(b.nextStep) || a.company.localeCompare(b.company));
+  return { counts, reminders };
 }

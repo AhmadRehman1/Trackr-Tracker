@@ -122,8 +122,8 @@ test("importing ticks never overwrites progress", async () => {
   assert.equal(data.imported, 1);
   const people = (await admin("GET", "/api/admin/people")).data.people;
   assert.deepEqual(people[0].progress, {
-    "trackr:a": { status: "interview", note: "" },
-    "higherin:b": { status: "applied", note: "" },
+    "trackr:a": { status: "interview", note: "", nextStep: null },
+    "higherin:b": { status: "applied", note: "", nextStep: null },
   });
 });
 
@@ -134,4 +134,25 @@ test("a new link replaces the old one", async () => {
   assert.equal((await call("GET", "/api/me", { token: sam.token })).status, 401);
   assert.equal((await call("GET", "/api/me", { token: data.token })).status, 200);
   assert.equal((await admin("POST", "/api/admin/people/999/rotate")).status, 404);
+});
+
+test("a next-step date can be set, kept, and cleared", async () => {
+  const { call, admin, me } = await setUp();
+  const put = (body) => call("PUT", "/api/progress/trackr%3Aa", { token: me.token, body });
+  assert.equal((await put({ nextStep: "17/10/2026" })).status, 400);
+  assert.equal((await put({ nextStep: "2026-02-30" })).status, 400, "not a real date");
+
+  let res = await put({ status: "online_test", nextStep: "2026-10-17" });
+  assert.deepEqual([res.data.status, res.data.nextStep], ["online_test", "2026-10-17"]);
+  res = await put({ note: "SHL numerical" });
+  assert.equal(res.data.nextStep, "2026-10-17", "left alone when not sent");
+  assert.equal((await admin("GET", "/api/admin/people")).data.people[0].progress["trackr:a"].nextStep, "2026-10-17");
+  res = await put({ nextStep: "" });
+  assert.equal(res.data.nextStep, null);
+});
+
+test("oversized uploads are refused", async () => {
+  const { admin } = await setUp();
+  const huge = [{ key: "x:1", company: "A", title: "B", details: "x".repeat(1_100_000) }];
+  assert.equal((await admin("POST", "/api/admin/listings", { listings: huge, seenAt: "2026-10-14T06:00:00Z" })).status, 413);
 });

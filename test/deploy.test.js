@@ -1,0 +1,156 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import { execFile } from "node:child_process";
+import { cpSync, mkdtempSync, readFileSync, writeFileSync, chmodSync, existsSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { adminTokenFor } from "../src/site.js";
+
+// Runs site/deploy.sh against a fake Cloudflare API, with a stub `wrangler`
+// that records its arguments (and what's piped to it), and a fake live site.
+
+const SITE_DIR = new URL("../site/", import.meta.url).pathname;
+
+async function fakeCloudflare({ token = "cf-token", subdomain = "ahmad", databases = [], acceptAdmin = true } = {}) {
+  const calls = [];
+  const server = createServer((req, res) => {
+    const send = (status, body) => {
+      res.writeHead(status, { "Content-Type": "application/json" });
+      res.end(JSON.stringify(body));
+    };
+    let raw = "";
+    req.on("data", (c) => (raw += c));
+    req.on("end", () => {
+      calls.push(`${req.method} ${req.url}`);
+      // The live site, for the final check.
+      if (req.url === "/") return send(200, {});
+      if (req.url === "/api/admin/people") {
+        const ok = acceptAdmin && req.headers.authorization === `Bearer ${adminTokenFor(token)}`;
+        return send(ok ? 200 : 401, {});
+      }
+      if (req.headers.authorization !== `Bearer ${token}`) {
+        return send(401, { success: false, errors: [{ message: "Invalid API Token" }] });
+      }
+      const fail = (message) => send(403, { success: false, errors: [{ message }] });
+      if (req.url === "/user/tokens/verify") return send(200, { success: true, result: { status: "active" } });
+      if (req.url === "/accounts/acc/workers/subdomain") {
+        return send(200, { success: true, result: subdomain ? { subdomain } : {} });
+      }
+      if (req.url.startsWith("/accounts/acc/d1/database")) {
+        if (databases === "forbidden") return fail("Authentication error");
+        if (req.method === "POST") {
+          const db = { uuid: "new-db-uuid", name: JSON.parse(raw).name };
+          databases.push(db);
+          return send(200, { success: true, result: db });
+        }
+        return send(200, { success: true, result: databases });
+      }
+      fail(`Could not route to ${req.url}`);
+    });
+  });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const url = `http://127.0.0.1:${server.address().port}`;
+  return { url, calls, close: () => new Promise((r) => server.close(r)) };
+}
+
+function run(cf, env = {}) {
+  const dir = mkdtempSync(join(tmpdir(), "deploy-"));
+  cpSync(SITE_DIR, dir, { recursive: true, filter: (src) => !src.includes(".wrangler") });
+  const log = join(dir, "wrangler.log");
+  const stub = join(dir, "wrangler-stub.sh");
+  writeFileSync(
+    stub,
+    `#!/usr/bin/env bash\nif [ "$1 $2" = "secret put" ]; then echo "$* <<< $(cat)" >> "${log}"; else echo "$*" >> "${log}"; fi\n`,
+  );
+  chmodSync(stub, 0o755);
+  return new Promise((resolve) => {
+    execFile(
+      "bash",
+      ["deploy.sh"],
+      {
+        cwd: dir,
+        env: {
+          PATH: process.env.PATH,
+          CLOUDFLARE_API_TOKEN: "cf-token\n",
+          CLOUDFLARE_ACCOUNT_ID: "acc",
+          CF_API: cf.url,
+          SITE_URL: cf.url,
+          WRANGLER: stub,
+          SMOKE_TRIES: "1",
+          SMOKE_WAIT: "0",
+          ...env,
+        },
+      },
+      (err, stdout, stderr) =>
+        resolve({
+          code: err ? err.code : 0,
+          out: stdout + stderr,
+          wrangler: existsSync(log) ? readFileSync(log, "utf8").trim().split("\n") : [],
+          toml: readFileSync(join(dir, "wrangler.toml"), "utf8"),
+        }),
+    );
+  });
+}
+
+test("first deploy: creates the database, migrates, deploys, sets the admin token, checks the site", async () => {
+  const cf = await fakeCloudflare();
+  try {
+    const r = await run(cf);
+    assert.equal(r.code, 0, r.out);
+    assert.ok(cf.calls.includes("POST /accounts/acc/d1/database"), "database created");
+    assert.match(r.toml, /^database_id = "new-db-uuid"$/m);
+    assert.deepEqual(r.wrangler, [
+      "d1 migrations apply first-year-tracker --remote",
+      "deploy",
+      // The token's trailing newline was trimmed before deriving this.
+      `secret put ADMIN_TOKEN <<< ${adminTokenFor("cf-token")}`,
+    ]);
+    assert.match(r.out, /Live: http:\/\/127\.0\.0\.1/);
+  } finally {
+    await cf.close();
+  }
+});
+
+test("re-deploy: uses the existing database", async () => {
+  const cf = await fakeCloudflare({ databases: [{ uuid: "old-db", name: "first-year-tracker" }, { uuid: "x", name: "other" }] });
+  try {
+    const r = await run(cf);
+    assert.equal(r.code, 0, r.out);
+    assert.ok(!cf.calls.includes("POST /accounts/acc/d1/database"));
+    assert.match(r.toml, /^database_id = "old-db"$/m);
+  } finally {
+    await cf.close();
+  }
+});
+
+test("clear errors, before deploying anything", async () => {
+  const cases = [
+    [{ subdomain: null }, {}, /No workers\.dev subdomain yet\. In the Cloudflare dashboard, open Workers & Pages once/],
+    [{}, { CLOUDFLARE_API_TOKEN: "wrong" }, /The API token isn't valid \(Invalid API Token\)/],
+    [{}, { CLOUDFLARE_ACCOUNT_ID: "nope" }, /Check CLOUDFLARE_ACCOUNT_ID is the Account ID/],
+    [{ databases: "forbidden" }, {}, /add the permission Account → D1 → Edit/],
+  ];
+  for (const [setup, env, message] of cases) {
+    const cf = await fakeCloudflare(setup);
+    try {
+      const r = await run(cf, env);
+      assert.equal(r.code, 1, r.out);
+      assert.match(r.out, message);
+      assert.deepEqual(r.wrangler, [], "nothing deployed");
+    } finally {
+      await cf.close();
+    }
+  }
+});
+
+test("a site that rejects the admin token fails the deploy", async () => {
+  const cf = await fakeCloudflare({ acceptAdmin: false });
+  try {
+    const r = await run(cf);
+    assert.equal(r.code, 1);
+    assert.match(r.out, /rejected the admin token \(HTTP 401\)/);
+  } finally {
+    await cf.close();
+  }
+});

@@ -1,9 +1,11 @@
 // Free practice for a listing's online test or video interview: the test
 // provider's own practice page when the listing (or The Trackr's notes)
 // names one, otherwise general practice for that kind of stage. Every link
-// is the provider's official candidate page, checked by hand.
+// is the provider's official candidate page, checked by hand and weekly by
+// `npm run check:links`. Providers with no official practice (url: null)
+// get a short tip instead, since general practice wouldn't help with them.
 
-const PROVIDERS = [
+export const PROVIDERS = [
   { name: "HireVue", stage: "Video interview", pattern: /hire\s?vue/i, label: "HireVue interview tips", url: "https://www.hirevue.com/candidates/interview-tips" },
   { name: "SHL", stage: "Online test", pattern: /\bshl\b/i, label: "SHL practice tests", url: "https://www.shl.com/shldirect/en/practice-tests/" },
   { name: "Cappfinity", stage: "Online test", pattern: /cappfinity/i, label: "Cappfinity practice assessments", url: "https://www.cappfinity.com/practice-assessments/" },
@@ -15,6 +17,9 @@ const PROVIDERS = [
   { name: "Clevry", stage: "Online test", pattern: /\bclevry\b/i, label: "Clevry test advice", url: "https://hub.clevry.com/en/job-seekers/psychometric-test-advice" },
   { name: "Codility", stage: "Online test", pattern: /codility/i, label: "Codility practice lessons", url: "https://app.codility.com/programmers/" },
   { name: "HackerRank", stage: "Online test", pattern: /hackerrank/i, label: "HackerRank interview prep", url: "https://www.hackerrank.com/interview/interview-preparation-kit" },
+  { name: "Pymetrics", stage: "Online test", pattern: /pymetrics|harver/i, label: "Pymetrics games: there's no official practice. They measure traits, not knowledge, so play naturally and read each game's instructions", url: null },
+  { name: "Aon", stage: "Online test", pattern: /cut-e|\baon(['’]s)?\s+(assessment|test|online|numerical|verbal|logical|game)/i, label: "Aon (cut-e) tests: there's no free official practice. The invite usually includes practice questions first, so do those", url: null },
+  { name: "Korn Ferry", stage: "Online test", pattern: /korn\s*ferry|talent\s*q\b/i, label: "Korn Ferry tests: practice questions come with the test link, so do them before starting", url: null },
 ];
 
 // When the stage is known but not the provider. SHL and Cappfinity are the
@@ -32,8 +37,9 @@ export function detectTests(text) {
 
 /**
  * Practice links for an application: [{ label, url, named }], where `named`
- * means the listing names that provider. General links are only added for
- * stages the application has and no named provider covers.
+ * means the listing names that provider (url is null for a tip with no
+ * link). General links are only added for stages the application has and
+ * no named provider covers.
  */
 export function practiceLinks(app) {
   if (!app) return [];
