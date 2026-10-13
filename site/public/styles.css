@@ -325,7 +325,7 @@ select {
 .foot { margin: 40px 0 0; padding-top: 16px; border-top: 1px solid var(--border); font-size: 13px; color: var(--muted); display: grid; gap: 12px; }
 .foot p { margin: 0; }
 .disclaimer { font-size: 13px; color: var(--muted); }
-.legal { display: flex; gap: 16px; }
+.legal { display: flex; flex-wrap: wrap; gap: 0 16px; }
 .legal a { color: var(--muted); }
 .link-button {
   appearance: none; border: 0; background: none; padding: 0; cursor: pointer;
@@ -475,6 +475,8 @@ body.menu-open { overflow: hidden; }
 /* The live tracker, on the front page */
 .tracker-head { margin: 112px 0 0; padding-top: 32px; border-top: 1px solid var(--border); scroll-margin-top: 80px; }
 .tracker-head .section-title { margin-bottom: 8px; }
+/* /opportunities: the list is the page, so it starts at the top. */
+.list-page .tracker-head { margin-top: 0; border-top: 0; padding-top: 56px; }
 .tracker-head p { margin: 0 0 16px; color: var(--muted); font-size: 16px; }
 .tracker-tabs .tabs { border-bottom: 1px solid var(--border); }
 .show-all { list-style: none; padding: 16px 0 0; }
@@ -555,6 +557,26 @@ details > :not(summary) { animation: open 180ms var(--ease); }
 .doc ul { padding-left: 20px; }
 .doc li { margin: 4px 0; }
 .updated { color: var(--faint); font-size: 13px; margin-top: 6px; }
+.doc .kicker { margin: 32px 0 0; }
+.lost-links { margin: 24px 0; }
+.doc p a:not(.button), .doc li a, .content-page main section a:not(.button), .lede a { color: var(--accent); }
+
+/* ------------------------------------- how it works, questions */
+
+.page-head { padding: 72px 0 0; max-width: 760px; }
+.page-head h1 {
+  margin: 0; font-family: var(--display); font-weight: 600; letter-spacing: -0.035em;
+  font-size: clamp(36px, 4.6vw, 52px); line-height: 1.05; max-width: 14em;
+}
+.calendar-section { margin: 96px 0 0; scroll-margin-top: 80px; max-width: 760px; }
+.content-page .faq { margin-top: 48px; max-width: 760px; }
+.content-page .foot { max-width: none; }
+.cta-more { margin: 20px 0 0; display: flex; justify-content: center; gap: 24px; font-size: 15px; }
+.cta-more a { color: var(--accent); font-weight: 600; }
+@media (max-width: 560px) {
+  .page-head { padding-top: 40px; }
+  .calendar-section { margin-top: 64px; }
+}
 
 /* ------------------------------------------------ added after the QA pass */
 
@@ -588,6 +610,8 @@ details > :not(summary) { animation: open 180ms var(--ease); }
 @media (max-width: 560px) {
   .chips { flex-wrap: wrap; overflow: visible; margin: 0; padding: 0; }
   .chip, .status select, select, .note-toggle, .nav-link, .button.small, .secondary, .secondary-plain, .gear { min-height: 44px; }
+  .button.small { display: inline-flex; align-items: center; }
+  .list-page .tracker-head { padding-top: 32px; }
   .apply summary { padding: 10px 0; }
   .apply-body .practice a, .practice-quick a, .preview-more, .legal a { display: inline-block; padding: 10px 0; }
   .tabs button { min-height: 44px; }

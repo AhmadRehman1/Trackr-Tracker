@@ -2,8 +2,8 @@
 // the device and used when the network fails. Always tries the network
 // first, so a new version shows up as soon as you're online. Personal
 // data isn't cached here (the page keeps its own last copy).
-const CACHE = "trackr-v4";
-const SHELL = ["/", "/index.html", "/styles.css", "/app.js", "/icon.svg", "/fonts/schibsted-grotesk.woff2", "/fonts/newsreader.woff2", "/fonts/newsreader-italic.woff2", "/manifest.webmanifest"];
+const CACHE = "trackr-v5";
+const SHELL = ["/", "/index.html", "/opportunities", "/how-it-works", "/faq", "/styles.css", "/app.js", "/nav.js", "/icon.svg", "/fonts/schibsted-grotesk.woff2", "/fonts/newsreader.woff2", "/fonts/newsreader-italic.woff2", "/manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting()));

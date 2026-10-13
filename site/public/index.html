@@ -16,26 +16,27 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="preload" href="fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <!-- Install as an app. With a personal link, the page points this at a
      manifest that opens straight into your own tracker. -->
-<link rel="manifest" href="manifest.webmanifest" id="manifest">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest" id="manifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Trackr">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="stylesheet" href="styles.css">
-<script src="app.js" defer></script>
+<link rel="stylesheet" href="/styles.css">
+<script src="/nav.js" defer></script>
+<script src="/app.js" defer></script>
 </head>
-<body>
+<body class="app-page">
 <a class="skip" id="skip" href="#browse">Skip to listings</a>
 <header class="top">
   <div class="wrap">
     <div class="brand">
       <div>
-        <p class="wordmark">Ahmad's <span class="struck">Trackr</span></p>
+        <p class="wordmark"><a href="/" class="wordmark-link">Ahmad's <span class="struck">Trackr</span></a></p>
         <p class="hello" id="hello"></p>
       </div>
       <span class="save" id="save" role="status" aria-live="polite"></span>
@@ -45,12 +46,12 @@
           <button type="button" class="nav-link nav-trigger" id="trigger-product" aria-expanded="false" aria-controls="menu-product">Product<span class="caret" aria-hidden="true"></span></button>
           <div class="nav-panel" id="menu-product" hidden>
             <ul class="panel-list two">
-              <li><a href="#tracker"><strong>Opportunities</strong><span>Every first-year spring week, insight day and event, updated each morning.</span></a></li>
-              <li><a href="#tracker" data-tab="mine"><strong>Application tracker</strong><span>Applied, online test, interview, offer, with dates and notes.</span></a></li>
-              <li><a href="#email"><strong>Morning email</strong><span>New openings and closing dates at 6am, daily or weekly.</span></a></li>
-              <li><a href="#features"><strong>Opening alerts</strong><span>See when last year's programmes opened, and hear when they open again.</span></a></li>
-              <li><a href="#features"><strong>Test preparation</strong><span>What each application asks for, and where to practise.</span></a></li>
-              <li><a href="#features"><strong>On your phone</strong><span>Add it to your home screen. Works without signal.</span></a></li>
+              <li><a href="/opportunities"><strong>Opportunities</strong><span>Every first-year spring week, insight day and event, updated each morning.</span></a></li>
+              <li><a href="/opportunities#tab=mine"><strong>Application tracker</strong><span>Applied, online test, interview, offer, with dates and notes.</span></a></li>
+              <li><a href="/how-it-works#email"><strong>Morning email</strong><span>New openings and closing dates at 6am, daily or weekly.</span></a></li>
+              <li><a href="/how-it-works#calendar"><strong>Calendar</strong><span>Your test and interview dates in Apple or Google Calendar, with reminders.</span></a></li>
+              <li><a href="/how-it-works#features"><strong>Opening alerts</strong><span>See when last year's programmes opened, and hear when they open again.</span></a></li>
+              <li><a href="/how-it-works#features"><strong>Test preparation</strong><span>What each application asks for, and where to practise.</span></a></li>
             </ul>
           </div>
         </div>
@@ -58,16 +59,16 @@
           <button type="button" class="nav-link nav-trigger" id="trigger-resources" aria-expanded="false" aria-controls="menu-resources">Resources<span class="caret" aria-hidden="true"></span></button>
           <div class="nav-panel" id="menu-resources" hidden>
             <ul class="panel-list">
-              <li><a href="#how"><strong>How it works</strong><span>Three steps, about a minute.</span></a></li>
-              <li><a href="#faq"><strong>Questions</strong><span>Cost, privacy, where listings come from.</span></a></li>
+              <li><a href="/how-it-works"><strong>How it works</strong><span>Three steps, about a minute.</span></a></li>
+              <li><a href="/faq"><strong>Questions</strong><span>Cost, privacy, where listings come from.</span></a></li>
               <li><a href="/privacy"><strong>Privacy policy</strong><span>What's kept and how to delete it.</span></a></li>
               <li><a href="/terms"><strong>Terms of use</strong><span>The short version of the rules.</span></a></li>
-              <li><a href="#feedback" data-feedback><strong>Send feedback</strong><span>Suggest something or report a problem.</span></a></li>
+              <li><a href="/#feedback" data-feedback><strong>Send feedback</strong><span>Suggest something or report a problem.</span></a></li>
             </ul>
           </div>
         </div>
-        <button type="button" class="nav-link" id="sign-in">Sign in</button>
-        <a href="#join" class="button small" data-start>Get started</a>
+        <a href="/#signin" class="nav-link" id="sign-in">Sign in</a>
+        <a href="/#join" class="button small" data-start>Get started</a>
         <button type="button" class="nav-link menu-button" id="menu-button" aria-expanded="false" aria-controls="mobile-menu">Menu</button>
       </nav>
     </div>
@@ -109,10 +110,10 @@
       </div>
       <figure class="shot hero-shot">
         <picture>
-          <source srcset="shots/app-phone-dark.png" media="(max-width: 560px) and (prefers-color-scheme: dark)">
-          <source srcset="shots/app-phone-light.png" media="(max-width: 560px)">
-          <source srcset="shots/app-desktop-dark.png" media="(prefers-color-scheme: dark)">
-          <img src="shots/app-desktop-light.png" width="840" height="620" alt="The tracker on a laptop: listings with deadlines, and applications marked as applied, online test and interview.">
+          <source srcset="/shots/app-phone-dark.png" media="(max-width: 560px) and (prefers-color-scheme: dark)">
+          <source srcset="/shots/app-phone-light.png" media="(max-width: 560px)">
+          <source srcset="/shots/app-desktop-dark.png" media="(prefers-color-scheme: dark)">
+          <img src="/shots/app-desktop-light.png" width="840" height="620" alt="The tracker on a laptop: listings with deadlines, and applications marked as applied, online test and interview.">
         </picture>
       </figure>
     </section>
@@ -129,62 +130,8 @@
       </div>
       <div class="closing">
         <ol class="preview-list" id="preview-list"></ol>
-        <a href="#tracker" class="preview-more" id="preview-more">See all</a>
+        <a href="/opportunities" class="preview-more" id="preview-more">See all</a>
       </div>
-    </section>
-
-    <section class="features" id="features" aria-labelledby="features-title">
-      <h2 id="features-title" class="section-title">What it does</h2>
-      <dl class="feature-list">
-        <div>
-          <dt>One list instead of five</dt>
-          <dd>The Trackr, TargetJobs, Higherin, eFinancialCareers and the careers sites of over 100 firms, checked before 6am. Firms The Trackr doesn't cover are labelled when they appear.</dd>
-        </div>
-        <div>
-          <dt>Your applications, in order</dt>
-          <dd>Mark each one applied, online test, interview or offer. Add the date of your next step and a note, and see where everything stands.</dd>
-        </div>
-        <div>
-          <dt>A short email at 6am</dt>
-          <dd>New openings and anything closing soon, daily or weekly. Things you've already applied to are left out. You also get reminders for your own test and interview dates.</dd>
-        </div>
-        <div>
-          <dt>Programmes that haven't opened</dt>
-          <dd>You can see when each one opened last year, and you're told the morning it opens. Links go to the firm's own page.</dd>
-        </div>
-        <div>
-          <dt>What each application asks for</dt>
-          <dd>CV, cover letter or written answers, and practice links for the online test provider the firm uses, where we know it.</dd>
-        </div>
-        <div>
-          <dt>Works on your phone</dt>
-          <dd>Add it to your home screen and it opens like an app. Your last copy is there without signal.</dd>
-        </div>
-      </dl>
-    </section>
-
-    <section class="email-section" id="email" aria-labelledby="email-title">
-      <div class="email-copy">
-        <h2 class="section-title" id="email-title">One short email, at 6am</h2>
-        <ul class="email-points">
-          <li><strong>What opened yesterday.</strong> New spring weeks, insight days and events, grouped by type.</li>
-          <li><strong>What's about to close.</strong> Anything due in the next two weeks that you haven't applied to.</li>
-          <li><strong>Your own next steps.</strong> Tests and interviews due today or tomorrow, with practice links.</li>
-        </ul>
-        <p class="hint">Daily or weekly, or off. Change it any time in Settings.</p>
-      </div>
-      <figure class="shot email-shot">
-        <img src="shots/email.png" width="640" height="900" loading="lazy" alt="The 6am email: new spring weeks with closing dates, and what each application asks for.">
-      </figure>
-    </section>
-
-    <section class="how" id="how" aria-labelledby="how-title">
-      <h2 id="how-title" class="section-title">How it works</h2>
-      <ol class="steps">
-        <li><strong>Enter your email.</strong> We send you a private link. There's no password and nothing to download.</li>
-        <li><strong>Mark what you apply to.</strong> One tap per stage, with dates and notes if you want them.</li>
-        <li><strong>Read the morning email.</strong> New openings and closing dates arrive at 6am, so you hear about them in time.</li>
-      </ol>
     </section>
   </div>
 
@@ -244,7 +191,7 @@
   </section>
   <div id="message" class="message" hidden></div>
   <div class="tracker-head" id="tracker">
-    <h2 class="section-title" id="tracker-title">Every opportunity, live</h2>
+    <h1 class="section-title" id="tracker-title">Every opportunity, live</h1>
     <p id="tracker-note">Try it now: mark anything as applied and it's saved on this device. Get your free tracker to keep it everywhere and get the emails.</p>
     <div class="tracker-tabs" id="tracker-tabs"></div>
   </div>
@@ -295,19 +242,10 @@
   </section>
 
   <div class="landing-end" id="landing-end" hidden>
-    <section class="faq" id="faq" aria-labelledby="faq-title">
-      <h2 id="faq-title" class="section-title">Questions</h2>
-      <details><summary>Is it free?</summary><p>Yes. There are no adverts, no paid version and no card details. It runs on free hosting.</p></details>
-      <details><summary>How is this different from The Trackr?</summary><p>It includes The Trackr's first-year listings, plus programmes from TargetJobs, Higherin, eFinancialCareers and over 100 firms' own careers sites, including smaller firms The Trackr doesn't list. You also get your own application tracker and a morning email.</p></details>
-      <details><summary>Where do the listings come from, and how fresh are they?</summary><p>They're checked every morning before 6am. Listings that close or disappear are removed, and links go to the programme's own page where we can find it, and to the firm's careers page until applications open.</p></details>
-      <details><summary>Is this The Trackr?</summary><p>No. It's an independent student project and isn't affiliated with The Trackr or any employer. It includes listings from The Trackr alongside other sites, and every link goes to the original source.</p></details>
-      <details><summary>Do I need a password?</summary><p>No. Your tracker lives at a private link we email you. Open it on your phone and laptop, or add it to your home screen. Lost it? Enter your email again and we'll resend it.</p></details>
-      <details><summary>What do you keep about me?</summary><p>Your email, your first name if you give it, what you've marked and your notes. Nothing is sold or shared for marketing. Every email has a link to stop them, and you can delete your tracker in Settings. The <a href="/privacy">privacy policy</a> has the details.</p></details>
-      <details><summary>Who made this?</summary><p>Ahmad, a student, built it for friends and coursemates going through spring week season. Ideas and bug reports are welcome: use the box at the bottom of the page.</p></details>
-    </section>
     <section class="cta" aria-labelledby="cta-title">
       <h2 id="cta-title">New programmes open most weeks between September and March.</h2>
-      <a href="#join" class="button" data-start>Get my tracker</a>
+      <a href="/#join" class="button" data-start>Get my tracker</a>
+      <p class="cta-more"><a href="/how-it-works">How it works</a> <a href="/faq">Questions</a></p>
     </section>
   </div>
 
@@ -326,7 +264,7 @@
       </form>
     </details>
     <p class="disclaimer" id="disclaimer">Not affiliated with The Trackr or any employer. Listings come from public job sites and can change, so check the firm's own page before you apply.</p>
-    <nav class="legal" aria-label="Legal"><a href="/privacy">Privacy</a> <a href="/terms">Terms</a></nav>
+    <nav class="legal" aria-label="Site"><a href="/">Home</a> <a href="/opportunities">Opportunities</a> <a href="/how-it-works">How it works</a> <a href="/faq">Questions</a> <a href="/privacy">Privacy</a> <a href="/terms">Terms</a></nav>
   </footer>
 </main>
 

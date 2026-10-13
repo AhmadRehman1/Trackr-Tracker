@@ -37,6 +37,9 @@ const SOON_DAYS = 7;
 const PREVIEW_COUNT = 12;
 
 const $ = (id) => document.getElementById(id);
+// Visitors: "/" is the front page, "/opportunities" the live list. With a
+// personal link, "/" is your tracker.
+const PAGE = location.pathname.replace(/\/+$/, "") === "/opportunities" ? "opportunities" : "home";
 const state = {
   token: null,
   // No personal link: a live demo, with progress kept on this device only.
@@ -53,6 +56,12 @@ function start() {
   // "Stop daily emails" links in the emails end in &stop=1.
   const stopEmails = hash.get("stop") === "1";
   state.token = readToken();
+  // Your tracker lives at "/" (keeping "#tab=mine" and the like).
+  if (state.token && PAGE === "opportunities") {
+    location.replace(`/${location.hash}`);
+    return;
+  }
+  if (PAGE === "opportunities") document.title = "Opportunities: Ahmad's Trackr";
   Object.assign(state.view, loadPrefs());
   // Links from the email can open a tab directly (#t=...&tab=mine).
   if (["mine", "browse", "stats"].includes(linkTab)) state.view.tab = linkTab;
@@ -61,10 +70,15 @@ function start() {
   setUpSettings();
   setUpFeedback();
   setUpApp();
-  setUpNav();
   showSkeleton(!state.token);
+  // Links from other pages: "/#join", "/#signin", "/#feedback".
+  const goTo = location.hash.slice(1);
+  if (goTo === "feedback") openFeedback();
   if (!state.token) {
     loadDemo().then(() => {
+      // Once the page has its full height, so the scroll lands in the right place.
+      if (goTo === "join") goToJoin();
+      if (goTo === "signin") signIn();
       if (hash.has("deleted")) joinNote("Your tracker has been deleted.", "ok");
     });
     return;
@@ -72,110 +86,20 @@ function start() {
   load(stopEmails);
 }
 
-// --------------------------------------------------------------- header menus
-
-/**
- * The visitor header: Product and Resources dropdowns (click, or hover with
- * a mouse), and on phones a Menu button that opens the same links as a sheet.
- * Esc closes and returns focus; clicking elsewhere closes.
- */
-function setUpNav() {
-  const triggers = [...document.querySelectorAll(".nav-trigger")];
-  const panelOf = (t) => $(t.getAttribute("aria-controls"));
-  const close = (t, focus = false) => {
-    t.setAttribute("aria-expanded", "false");
-    panelOf(t).hidden = true;
-    if (focus) t.focus();
-  };
-  const open = (t) => {
-    for (const other of triggers) if (other !== t) close(other);
-    t.setAttribute("aria-expanded", "true");
-    panelOf(t).hidden = false;
-  };
-  const hover = matchMedia("(hover: hover) and (pointer: fine)");
-  for (const t of triggers) {
-    const group = t.closest(".menu-group");
-    let timer = null;
-    let hoveredOpenAt = 0;
-    t.addEventListener("click", () => {
-      // A click straight after the mouse opened it keeps it open, rather than closing it again.
-      if (t.getAttribute("aria-expanded") === "true" && Date.now() - hoveredOpenAt > 400) close(t);
-      else open(t);
-    });
-    group.addEventListener("mouseenter", () => {
-      if (!hover.matches) return;
-      clearTimeout(timer);
-      if (t.getAttribute("aria-expanded") !== "true") hoveredOpenAt = Date.now();
-      open(t);
-    });
-    group.addEventListener("mouseleave", () => {
-      if (!hover.matches) return;
-      timer = setTimeout(() => close(t), 120);
-    });
-    group.addEventListener("focusout", (e) => {
-      // Focus going nowhere (a click on the panel's padding) isn't leaving.
-      if (e.relatedTarget && !group.contains(e.relatedTarget)) close(t);
-    });
-  }
-
-  // Phones: the same links, built from the panels, so there's one list to keep.
-  const sheet = $("mobile-menu");
-  for (const [title, id] of [["Product", "menu-product"], ["Resources", "menu-resources"]]) {
-    const section = el("div", "sheet-group");
-    section.append(el("p", "sheet-title", title), $(id).querySelector("ul").cloneNode(true));
-    sheet.append(section);
-  }
-  const start = el("a", "button sheet-start", "Get started");
-  start.href = "#join";
-  start.setAttribute("data-start", "");
-  sheet.append(start);
-  const menuButton = $("menu-button");
-  const setSheet = (openIt) => {
-    menuButton.setAttribute("aria-expanded", String(openIt));
-    menuButton.textContent = openIt ? "Close" : "Menu";
-    sheet.hidden = !openIt;
-    document.body.classList.toggle("menu-open", openIt);
-  };
-  menuButton.addEventListener("click", () => setSheet(sheet.hidden));
-
-  // Links in any menu: close it, and some do a little more.
-  for (const a of document.querySelectorAll(".nav-panel a, .mobile-menu a")) {
-    a.addEventListener("click", (e) => {
-      for (const t of triggers) close(t);
-      setSheet(false);
-      if (a.dataset.tab === "mine") update({ tab: "mine" });
-      if (a.hasAttribute("data-feedback")) $("feedback").open = true;
-      if (a.hasAttribute("data-start")) {
-        e.preventDefault();
-        goToJoin();
-      }
-    });
-  }
-  document.addEventListener("keydown", (e) => {
-    if (e.key !== "Escape") return;
-    const openTrigger = triggers.find((t) => t.getAttribute("aria-expanded") === "true");
-    if (openTrigger) close(openTrigger, true);
-    if (!sheet.hidden) {
-      setSheet(false);
-      menuButton.focus();
-    }
-  });
-  document.addEventListener("click", (e) => {
-    for (const t of triggers) if (!t.closest(".menu-group").contains(e.target)) close(t);
-  });
-}
-
 /**
  * Grey placeholders in the shape of what's loading, shown until the
  * listings arrive (the front page for visitors, the list for everyone).
  */
 function showSkeleton(guest) {
+  const home = guest && PAGE === "home";
   document.body.classList.toggle("guest", guest);
-  $("landing").hidden = !guest;
+  document.body.classList.toggle("list-page", guest && !home);
+  $("landing").hidden = !home;
   $("landing-end").hidden = !guest;
-  $("tracker").hidden = !guest;
+  $("tracker").hidden = !guest || home;
+  $("tabs").hidden = home;
   if (guest) $("tracker-tabs").append($("tabs"));
-  $("browse").hidden = false;
+  $("browse").hidden = home;
   const bar = (width) => {
     const b = el("span", "sk");
     b.style.width = width;
@@ -325,18 +249,39 @@ function setUpJoin() {
     }
   });
   $("emails-toggle").addEventListener("click", () => setEmails(!state.data.me.emailsOn));
-  // "Get started" buttons go to the sign-up box, ready to type.
+  // On the front page, "Get started" and "Sign in" go to the sign-up box,
+  // ready to type (elsewhere they're links to it). The menus are built by
+  // nav.js, which runs first.
   for (const a of document.querySelectorAll("[data-start]")) {
     a.addEventListener("click", (e) => {
+      if (PAGE !== "home" || state.token) return;
       e.preventDefault();
       goToJoin();
     });
   }
-  $("sign-in").addEventListener("click", () => {
-    goToJoin();
-    $("join-button").textContent = "Email me my link";
-    joinNote("Signed up before? Enter your email and we'll send your private link again.");
+  $("sign-in").addEventListener("click", (e) => {
+    if (PAGE !== "home") return;
+    e.preventDefault();
+    signIn();
   });
+  for (const a of document.querySelectorAll("[data-feedback]")) {
+    a.addEventListener("click", (e) => {
+      e.preventDefault();
+      openFeedback();
+    });
+  }
+}
+
+function signIn() {
+  goToJoin();
+  $("join-button").textContent = "Email me my link";
+  joinNote("Signed up before? Enter your email and we'll send your private link again.");
+}
+
+function openFeedback() {
+  $("feedback").open = true;
+  $("feedback").scrollIntoView({ block: "center" });
+  $("feedback-message").focus({ preventScroll: true });
 }
 
 function goToJoin() {
@@ -738,33 +683,39 @@ function render() {
   $("tab-stats").hidden = !owner;
   // The "not on The Trackr" filter only when some listings have that label.
   document.querySelector('[data-toggle="smaller"]').hidden = !state.data.listings.some((l) => l.active && l.notOnTrackr);
-  $("skip").href = state.demo ? "#tracker" : "#browse";
+  const guest = state.demo;
+  // Visitors on the front page see the landing page; the list is on /opportunities.
+  const home = guest && PAGE === "home";
+  $("skip").href = home ? "#join" : guest ? "#tracker" : "#browse";
   if (v.tab === "stats" && !owner) v.tab = "browse";
   $("tab-stats").setAttribute("aria-selected", String(v.tab === "stats"));
   $("gear").hidden = state.demo;
   if (state.demo) $("settings").hidden = true;
 
   $("message").hidden = true;
-  $("browse").hidden = v.tab !== "browse";
-  $("mine").hidden = v.tab !== "mine";
-  $("stats-panel").hidden = v.tab !== "stats";
-  $("stats").hidden = v.tab === "stats";
+  $("tabs").hidden = home;
+  $("browse").hidden = home || v.tab !== "browse";
+  $("mine").hidden = home || v.tab !== "mine";
+  $("stats-panel").hidden = home || v.tab !== "stats";
+  $("stats").hidden = home || v.tab === "stats";
   $("hello").textContent = state.demo
     ? "Every spring week, tracked"
     : state.data.me.name
       ? `Hi ${state.data.me.name}`
       : "Your spring weeks, insights and events";
-  // Visitors get the front page around the live tracker; a personal link is just the app.
-  const guest = state.demo;
+  // A personal link is just the app.
   document.body.classList.toggle("guest", guest);
-  $("landing").hidden = !guest;
+  document.body.classList.toggle("list-page", guest && !home);
+  $("landing").hidden = !home;
   $("landing-end").hidden = !guest;
-  $("tracker").hidden = !guest;
+  $("tracker").hidden = !guest || home;
+  if (guest) $("tracker-title").textContent = `All ${state.data.listings.filter((l) => l.active).length} opportunities, live`;
   const tabsHome = guest ? $("tracker-tabs") : document.querySelector(".top .wrap");
   if ($("tabs").parentElement !== tabsHome) tabsHome.append($("tabs"));
-  renderLanding();
+  if (home) renderLanding();
   renderFoot();
   renderStats();
+  if (home) return;
   if (v.tab === "browse") renderBrowse();
   else if (v.tab === "stats") renderOwnerStats();
   else renderPipeline();
@@ -801,7 +752,6 @@ function renderLanding() {
       return [box];
     }),
   );
-  $("tracker-title").textContent = `All ${open.length} opportunities, live`;
 
   // Closing soonest first (events by date when nothing closes soon).
   const upcoming = open

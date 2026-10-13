@@ -52,6 +52,14 @@ fake testimonials, pricing tiers, Inter/Geist/Space Grotesk, em dashes,
 "it's not X, it's Y" copy. Keep the Privacy and Terms pages, skeleton
 loaders and real product screenshots.
 
+## Pages
+`/` (front page; your tracker with a personal link), `/opportunities` (the
+live list, the same file as `/`), `/how-it-works`, `/faq`, `/privacy`,
+`/terms`, `404.html`. Every page uses the same header markup (copy it from
+index.html; `test/pages.test.js` fails if they differ) and loads `/nav.js`.
+Keep the front page short: hero, firms, what's coming up, call to action.
+Longer explanations belong on their own page.
+
 ## Product screenshots
 `node scripts/screenshots.mjs` rebuilds `site/public/shots/` (app on desktop
 and phone, the morning email; light and dark) from sample data. Re-run it
