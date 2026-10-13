@@ -15,7 +15,7 @@ const SERIF = "Georgia, 'Times New Roman', serif";
 export const TYPE_GROUPS = [
   { id: "spring", title: "Spring weeks", kinds: ["Spring week"] },
   { id: "insight", title: "Insight days & programmes", kinds: ["Insight day", "Insight programme", "Programme"] },
-  { id: "work", title: "Work experience", kinds: ["Work experience"] },
+  { id: "work", title: "Work experience & internships", kinds: ["Work experience", "Internship"] },
   { id: "events", title: "Events", kinds: ["Event"] },
 ];
 
@@ -386,7 +386,7 @@ function applicationLines(app) {
 /** "Practice for the tests it uses" when the listing names every provider, "Free practice" when none. */
 function practiceHeading(practice) {
   const named = practice.filter((p) => p.named).length;
-  return named === practice.length ? "Practice for the tests it uses" : named === 0 ? "Free practice" : "Practice";
+  return named === practice.length ? "Practice for the tests it uses" : named === 0 ? "General practice (the firm's test provider isn't confirmed)" : "Practice";
 }
 
 // ---------------------------------------------------------------- html
@@ -671,6 +671,7 @@ function renderApplication(application, highlight, colspan) {
         )
         .join(` <span style="color:#d8d2c6;">&middot;</span> `)}</div>`,
     app.inferred && `<div style="margin-top:2px;color:#8a847a;">From the listing text, so double-check</div>`,
+    app.credit && `<div style="margin-top:2px;color:#8a847a;">${esc(app.credit)}</div>`,
   ].filter(Boolean);
 
   return `<tr><td colspan="${colspan}" style="padding-top:10px;font-family:${FONT};">

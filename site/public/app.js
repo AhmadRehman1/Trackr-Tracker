@@ -27,7 +27,7 @@ const TYPES = [
   { id: "all", label: "All" },
   { id: "spring", label: "Spring weeks", kinds: ["Spring week"] },
   { id: "insight", label: "Insight", kinds: ["Insight day", "Insight programme", "Programme"] },
-  { id: "work", label: "Work experience", kinds: ["Work experience"] },
+  { id: "work", label: "Work & internships", kinds: ["Work experience", "Internship"] },
   { id: "events", label: "Events", kinds: ["Event"] },
 ];
 
@@ -765,13 +765,14 @@ function renderApply(details, app) {
   if (app.note) body.append(el("div", null, app.note));
   if (app.practice?.length) {
     const named = app.practice.filter((p) => p.named).length;
-    const heading = named === app.practice.length ? "Practice for the tests it uses" : named === 0 ? "Free practice" : "Practice";
+    const heading = named === app.practice.length ? "Practice for the tests it uses" : named === 0 ? "General practice (the firm's test provider isn't confirmed)" : "Practice";
     const div = el("div", "practice");
     div.append(el("span", "label", `${heading} `));
     for (const p of app.practice) div.append(practiceItem(p));
     body.append(div);
   }
   if (app.inferred) body.append(el("div", "hint", "From the listing text, so double-check."));
+  if (app.credit) body.append(el("div", "hint", app.credit));
   // Show the summary on the card when it's short.
   if (app.applyWith) details.querySelector("summary").textContent = `How to apply: ${app.applyWith}`;
 }
@@ -1008,7 +1009,6 @@ function describeWhen(l) {
     const label = days === 0 ? "Today" : days === 1 ? "Tomorrow" : days <= SOON_DAYS ? `In ${days} days` : formatDate(l.eventDate);
     return { label: l.kind === "Event" ? label : `Starts ${label.toLowerCase().startsWith("in ") ? label.toLowerCase() : label}`, soon: days <= SOON_DAYS };
   }
-  if (l.apply?.flags?.some((f) => f.tone === "rolling")) return { label: "Rolling", soon: true };
   return null;
 }
 

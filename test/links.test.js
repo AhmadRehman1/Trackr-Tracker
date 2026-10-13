@@ -10,6 +10,10 @@ test("cleanUrl drops tracking parameters and rejects non-links", () => {
     "https://www.nomura.com/careers/?x=1",
   );
   assert.equal(cleanUrl("https://careers.sky.com/earlycareers"), "https://careers.sky.com/earlycareers");
+  assert.equal(
+    cleanUrl("https://jpmc.example/jobs?keyword=spring&iis=Trackr&sType=Trackr&gh_src=trackr&trid=Trackr"),
+    "https://jpmc.example/jobs?keyword=spring",
+  );
   assert.equal(cleanUrl(""), null);
   assert.equal(cleanUrl(null), null);
   assert.equal(cleanUrl("javascript:alert(1)"), null);

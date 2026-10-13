@@ -9,14 +9,15 @@ import { fetchStatus } from "./http.js";
 /** The Trackr's spring weeks page: only for a listing with no link at all. */
 export const TRACKR_PAGE = "https://app.the-trackr.com/uk-finance/spring-weeks";
 
-/** The URL without tracking parameters (utm_*), or null if it isn't a web address. */
+/** The URL without tracking parameters (utm_*, The Trackr's), or null if it isn't a web address. */
 export function cleanUrl(url) {
   const raw = typeof url === "string" ? url.trim() : "";
   if (!/^https?:\/\//i.test(raw)) return null;
   try {
     const u = new URL(raw);
-    for (const key of [...u.searchParams.keys()]) {
-      if (/^utm_/i.test(key)) u.searchParams.delete(key);
+    // utm_* tags, and The Trackr's own (iis=Trackr, source=Trackr, gh_src=Trackr...).
+    for (const [key, value] of [...u.searchParams]) {
+      if (/^utm_/i.test(key) || /trackr/i.test(value)) u.searchParams.delete(key);
     }
     return u.toString();
   } catch {

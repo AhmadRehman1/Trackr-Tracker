@@ -7,7 +7,7 @@ import {
   isWomenOnly,
   kindFromTitle,
 } from "../filters.js";
-import { parseDayMonthYear, toIsoDate } from "../dates.js";
+import { monthRangeIsOver, parseDayMonthYear, toIsoDate } from "../dates.js";
 import { fromTrackr } from "../application.js";
 import { TRACKR_PAGE, cleanUrl } from "../links.js";
 
@@ -67,7 +67,7 @@ export default {
         const company = p.company?.name ?? p.companyId ?? "Unknown company";
         companies.add(company);
         const name = `${company}|${p.name.trim().toLowerCase()}`;
-        if (!feed.keep(p) || isWomenOnly(p.name, p.eligibility) || isOver(p, today)) continue;
+        if (!feed.keep(p) || isUnwantedTitle(p.name) || isWomenOnly(p.name, p.eligibility) || isOver(p, today)) continue;
         if (entries.has(p.id) || seenNames.has(name)) continue;
         seenNames.add(name);
         const eventDate = parseDayMonthYear(p.eventDate);
@@ -100,7 +100,9 @@ function day(value) {
 function isOver(p, today) {
   if (p.closingDate && p.closingDate.slice(0, 10) < today) return true;
   const eventDay = parseDayMonthYear(p.eventDate);
-  return eventDay !== null && eventDay < today;
+  if (eventDay !== null) return eventDay < today;
+  // "Sep - Oct": a series whose last month has passed.
+  return monthRangeIsOver(p.eventDate, new Date(`${today}T12:00:00Z`));
 }
 
 // Events' format: "In-Person", "Remote", "Various".
