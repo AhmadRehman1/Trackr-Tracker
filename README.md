@@ -113,6 +113,12 @@ Until then, the box answers "Email sign-up isn't switched on yet".
   which types to hear about (spring weeks, insight, work experience, events).
   Each person's email follows their own settings. Reminders for your own test
   and interview dates still come on the day before and the day itself.
+- **Calendar** (in Settings): **Apple Calendar**, **Google Calendar** or
+  **Copy link** subscribes your calendar to a private feed of your test and
+  interview dates (with a reminder at 6pm the evening before) and the dates of
+  programmes you're tracking; tick "Also every open closing date" to add those
+  too. Calendar apps refresh it by themselves. The feed has its own link that
+  can only read dates; making a new tracker link stops it, so add it again.
 - **Install as an app**: on iPhone, open your link, then Share → Add to Home
   Screen; on Android, ⋮ → Install app. It opens straight into your tracker
   (the install carries your link), works full-screen, and shows your last
@@ -128,7 +134,7 @@ Until then, the box answers "Email sign-up isn't switched on yet".
 ### Emails at 6am sharp
 
 GitHub's own schedule often runs hours late, so Cloudflare's free scheduler
-starts the daily run at **05:45 UTC** instead. GitHub's schedule (07:00 UTC)
+starts the daily run at **05:45 UK time** (BST or GMT) instead. GitHub's schedule (07:00 UTC)
 stays as a backup and does nothing if that day's run already happened, so no
 one gets two emails. To switch it on:
 
@@ -139,7 +145,7 @@ one gets two emails. To switch it on:
 2. This repo: **Settings → Secrets and variables → Actions → New repository
    secret** `DISPATCH_TOKEN` with that token.
 3. Run **Deploy tracker website**. Its log says "Daily emails will start at
-   05:45 UTC from Cloudflare's scheduler."
+   05:45 UK time from Cloudflare's scheduler."
 
 Fine-grained tokens expire (you choose when, up to a year): make a new one and
 update the secret before then. If it lapses, GitHub's backup schedule still

@@ -218,6 +218,17 @@
       <p id="install-text">On iPhone: tap Share, then <strong>Add to Home Screen</strong>. On Android: tap ⋮, then <strong>Install app</strong>. It opens straight into your tracker.</p>
       <button type="button" class="primary" id="install-button" hidden>Install app</button>
     </div>
+    <div class="install" id="calendar-box">
+      <h3>Add your dates to your calendar</h3>
+      <p>Your test and interview dates, with a reminder at 6pm the evening before, and the dates of programmes you're tracking. Your calendar keeps it up to date.</p>
+      <label class="check"><input type="checkbox" id="cal-all"> <span>Also every open closing date <span id="cal-count"></span></span></label>
+      <div class="cal-actions">
+        <a class="primary" id="cal-apple" href="#">Apple Calendar</a>
+        <a class="secondary-plain" id="cal-google" href="#" target="_blank" rel="noopener noreferrer">Google Calendar</a>
+        <button type="button" class="link-button" id="cal-copy">Copy link</button>
+      </div>
+      <p class="hint" id="cal-note" role="status" aria-live="polite">Outlook and others: copy the link and add it as an internet calendar. Making a new link (below) stops this one.</p>
+    </div>
     <div class="install">
       <h3>Make a new link</h3>
       <p>If you've shared your link by mistake, make a new one. The old link stops working, including on your other devices and home screen.</p>

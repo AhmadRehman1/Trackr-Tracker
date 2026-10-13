@@ -8,6 +8,9 @@
 // - people, with the token from their personal link (Authorization: Bearer);
 // - the daily watcher run, with ADMIN_TOKEN, which uploads listings, keeps
 //   the list of people in sync and reads everyone's progress for the emails.
+// Calendar apps fetch /cal/<calendar token>.ics (src/calendar.js).
+
+import { calendarFeed } from "./calendar.js";
 
 export const STATUSES = ["not_started", "applied", "online_test", "interview", "offer", "rejected", "not_interested"];
 // Email settings: how often, and which types (the page's type filters).
@@ -28,14 +31,21 @@ const LOGIN_PER_IP_PER_HOUR = 5;
 
 export default {
   // Cloudflare's scheduler (crons in wrangler.toml): start the daily GitHub
-  // run on time, since GitHub's own schedule often runs hours late.
+  // run on time, since GitHub's own schedule often runs hours late. The
+  // crons fire at 04:45 and 05:45 UTC; only the one that's 05:45 in London
+  // (BST or GMT) starts the run, so emails arrive by 6am all year.
   async scheduled(event, env, ctx) {
-    ctx.waitUntil(startDailyRun(env));
+    if (isLondonRunTime(new Date(event.scheduledTime ?? Date.now()))) ctx.waitUntil(startDailyRun(env));
   },
 
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === "/app.webmanifest") return personalManifest(url);
+    const cal = /^\/cal\/([A-Za-z0-9_-]{20,100})\.ics$/.exec(url.pathname);
+    if (cal && (request.method === "GET" || request.method === "HEAD")) return calendar(env.DB, url, cal[1]).catch((err) => {
+      console.error(err);
+      return new Response("Something went wrong", { status: 500 });
+    });
     if (!url.pathname.startsWith("/api/")) return notFoundPage(env, url);
     try {
       return await route(request, env, url);
@@ -55,6 +65,7 @@ async function route(request, env, url) {
   if (path.startsWith("/api/admin/")) {
     requireAdmin(request, env);
     if (method === "POST" && path === "/api/admin/listings") return json(await upsertListings(db, await body(request)));
+    if (method === "POST" && path === "/api/admin/listings/merge") return json(await mergeListings(db, await body(request)));
     if (method === "POST" && path === "/api/admin/listings/retire") return json(await retireListings(db, await body(request)));
     if (method === "POST" && path === "/api/admin/people") return json(await syncPeople(db, await body(request)));
     if (method === "GET" && path === "/api/admin/people") return json(await allPeople(db));
@@ -82,9 +93,16 @@ async function route(request, env, url) {
   // A new private link; the old one stops working.
   if (method === "POST" && path === "/api/me/rotate") return json({ token: (await rotateToken(db, me.id)).token });
   if (method === "GET" && path === "/api/stats") return json(await stats(db, me));
+  if (method === "POST" && path === "/api/me/calendar") return json(await calendarLink(db, me, url));
   const progress = /^\/api\/progress\/(.+)$/.exec(path);
   if (method === "PUT" && progress) {
-    return json(await saveProgress(db, me, decodeURIComponent(progress[1]), await body(request)));
+    let key;
+    try {
+      key = decodeURIComponent(progress[1]);
+    } catch {
+      throw new HttpError(400, "Bad listing key");
+    }
+    return json(await saveProgress(db, me, key, await body(request)));
   }
   throw new HttpError(404, "Not found");
 }
@@ -158,6 +176,46 @@ async function saveProgress(db, me, key, input) {
     .bind(me.id, key, status ?? null, note ?? null, now, nextStep === undefined ? 0 : 1, nextStep || null)
     .first();
   return { key, status: saved.status, note: saved.note, nextStep: saved.next_step, updatedAt: saved.updated_at };
+}
+
+// ---------------------------------------------------------------- calendar
+
+/** Your calendar feed's address, made the first time you ask. */
+async function calendarLink(db, me, url) {
+  await db.prepare("UPDATE people SET cal_token = ?1 WHERE id = ?2 AND cal_token IS NULL").bind(newToken(), me.id).run();
+  const { cal_token: token } = await db.prepare("SELECT cal_token FROM people WHERE id = ?1").bind(me.id).first();
+  return { url: `${url.origin}/cal/${token}.ics` };
+}
+
+/** The .ics feed: your dates, and with ?all=1 every open closing date. An unknown link gets a bare 404. */
+async function calendar(db, url, token) {
+  const person = await db.prepare("SELECT id FROM people WHERE cal_token = ?1 AND active = 1").bind(token).first();
+  if (!person) return new Response("Not found", { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8" } });
+  const all = url.searchParams.get("all") === "1";
+  const [listings, progress] = await Promise.all([
+    db
+      .prepare(
+        `SELECT key, data, first_seen, active FROM listings
+         WHERE ${all ? "active = 1 OR " : ""}key IN (SELECT key FROM progress WHERE person_id = ?1)`,
+      )
+      .bind(person.id)
+      .all(),
+    db.prepare("SELECT key, status, next_step FROM progress WHERE person_id = ?1").bind(person.id).all(),
+  ]);
+  const body = calendarFeed({
+    personId: person.id,
+    listings: listings.results.map(listingRow),
+    progress: Object.fromEntries(progress.results.map((p) => [p.key, { status: p.status, nextStep: p.next_step }])),
+    all,
+    host: url.host,
+  });
+  return new Response(body, {
+    headers: {
+      "Content-Type": "text/calendar; charset=utf-8",
+      "Content-Disposition": 'inline; filename="trackr.ics"',
+      "Cache-Control": "private, max-age=900",
+    },
+  });
 }
 
 /** What the page shows and edits about you. */
@@ -287,17 +345,22 @@ async function sendFeedback(request, env, { message, email, website }) {
   const db = env.DB;
   const ip = request.headers.get("CF-Connecting-IP") ?? "";
   const hourAgo = new Date(Date.now() - 3_600_000).toISOString();
-  const recent = await db.prepare("SELECT COUNT(*) AS n FROM feedback WHERE ip = ?1 AND created_at > ?2").bind(ip, hourAgo).first();
-  if (recent.n >= FEEDBACK_PER_IP_PER_HOUR) throw new HttpError(429, "That's a lot of messages! Try again in an hour.");
 
   // With a personal link, it's from that person; otherwise an optional reply address.
   const token = bearer(request);
   const from = token ? await db.prepare("SELECT id, email FROM people WHERE token = ?1 AND active = 1").bind(token).first() : null;
   const replyTo = from?.email ?? (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(email ?? "").trim()) ? String(email).trim().toLowerCase() : null);
-  await db
-    .prepare("INSERT INTO feedback (person_id, email, message, ip, created_at) VALUES (?1, ?2, ?3, ?4, ?5)")
+  // Saved first, then counted with the others, so messages sent at the same
+  // moment can't all slip under the limit.
+  const saved = await db
+    .prepare("INSERT INTO feedback (person_id, email, message, ip, created_at) VALUES (?1, ?2, ?3, ?4, ?5) RETURNING id")
     .bind(from?.id ?? null, replyTo, text, ip, new Date().toISOString())
-    .run();
+    .first();
+  const recent = await db.prepare("SELECT COUNT(*) AS n FROM feedback WHERE ip = ?1 AND created_at > ?2 AND id <= ?3").bind(ip, hourAgo, saved.id).first();
+  if (recent.n > FEEDBACK_PER_IP_PER_HOUR) {
+    await db.prepare("DELETE FROM feedback WHERE id = ?1").bind(saved.id).run();
+    throw new HttpError(429, "That's a lot of messages! Try again in an hour.");
+  }
 
   const owner = await db.prepare("SELECT email FROM people WHERE is_owner = 1 AND active = 1 LIMIT 1").first();
   if (owner && env.RESEND_API_KEY && env.MAIL_DOMAIN) {
@@ -324,6 +387,12 @@ async function sendMail(env, message) {
     body: JSON.stringify({ from: `Ahmad's Trackr <noreply@${env.MAIL_DOMAIN}>`, ...message, to: [message.to] }),
   });
   if (!res.ok) throw new Error(`Resend ${res.status}: ${await res.text()}`);
+}
+
+/** True when it's 5am-something in London: the hour the daily run starts. */
+export function isLondonRunTime(date) {
+  const hour = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", hour: "numeric", hourCycle: "h23" }).format(date);
+  return Number(hour) === 5;
 }
 
 /** Asks GitHub to run the daily watcher now (the scheduled trigger). */
@@ -384,22 +453,30 @@ async function emailLink(request, env, url, { email, name, website }) {
   const db = env.DB;
   const ip = request.headers.get("CF-Connecting-IP") ?? "";
   const ago = (minutes) => new Date(Date.now() - minutes * 60_000).toISOString();
+  const now = new Date().toISOString();
+  // Record the request first, then count it with the others, so requests
+  // sent at the same moment can't all slip under the limits.
+  const { id: requestId } = await db
+    .prepare("INSERT INTO link_requests (email, ip, created_at) VALUES (?1, ?2, ?3) RETURNING id")
+    .bind(address, ip, now)
+    .first();
+  // Only the last day matters for the limits.
+  await db.prepare("DELETE FROM link_requests WHERE created_at < ?1").bind(ago(2 * 24 * 60)).run();
   const [perEmail, perIp, today] = await Promise.all([
-    db.prepare("SELECT COUNT(*) AS n FROM link_requests WHERE email = ?1 AND sent = 1 AND created_at > ?2").bind(address, ago(LOGIN_PER_EMAIL_MINUTES)).first(),
-    db.prepare("SELECT COUNT(*) AS n FROM link_requests WHERE ip = ?1 AND created_at > ?2").bind(ip, ago(60)).first(),
+    // Sent (1), or being sent by an earlier request right now (0). Refused ones are 2.
+    db.prepare("SELECT COUNT(*) AS n FROM link_requests WHERE email = ?1 AND (sent = 1 OR (sent = 0 AND id < ?3)) AND created_at > ?2").bind(address, ago(LOGIN_PER_EMAIL_MINUTES), requestId).first(),
+    db.prepare("SELECT COUNT(*) AS n FROM link_requests WHERE ip = ?1 AND created_at > ?2 AND id <= ?3").bind(ip, ago(60), requestId).first(),
     db.prepare("SELECT COUNT(*) AS n FROM link_requests WHERE sent = 1 AND created_at > ?1").bind(ago(24 * 60)).first(),
   ]);
-  if (perIp.n >= LOGIN_PER_IP_PER_HOUR) throw new HttpError(429, "Too many tries. Try again in an hour.");
-  const now = new Date().toISOString();
-  await db.batch([
-    db.prepare("INSERT INTO link_requests (email, ip, created_at) VALUES (?1, ?2, ?3)").bind(address, ip, now),
-    // Only the last day matters for the limits.
-    db.prepare("DELETE FROM link_requests WHERE created_at < ?1").bind(ago(2 * 24 * 60)),
-  ]);
+  const refuse = async (status, message) => {
+    await db.prepare("UPDATE link_requests SET sent = 2 WHERE id = ?1").bind(requestId).run();
+    return new HttpError(status, message);
+  };
+  if (perIp.n > LOGIN_PER_IP_PER_HOUR) throw await refuse(429, "Too many tries. Try again in an hour.");
   // Already sent one recently: say the same thing, without sending another.
   if (perEmail.n > 0) return sent;
   if (today.n >= Number(env.LOGIN_DAILY_LIMIT || LOGIN_DAILY_LIMIT)) {
-    throw new HttpError(503, "Lots of sign-ups today, so we've hit our daily email limit. Try again tomorrow.");
+    throw await refuse(503, "Lots of sign-ups today, so we've hit our daily email limit. Try again tomorrow.");
   }
 
   // Find or create their tracker. Someone switched off (e.g. removed from
@@ -407,7 +484,8 @@ async function emailLink(request, env, url, { email, name, website }) {
   await db
     .prepare(
       `INSERT INTO people (email, name, token, source, active, created_at, welcomed_at) VALUES (?1, ?4, ?2, 'signup', 1, ?3, ?3)
-       ON CONFLICT (email) DO UPDATE SET active = 1, name = COALESCE(name, excluded.name)`,
+       ON CONFLICT (email) DO UPDATE SET active = 1, name = COALESCE(name, excluded.name),
+         source = CASE WHEN active = 0 THEN 'signup' ELSE source END`,
     )
     .bind(address, newToken(), now, firstName)
     .run();
@@ -418,9 +496,9 @@ async function emailLink(request, env, url, { email, name, website }) {
     await sendMail(env, { to: address, ...linkEmail(link, person.name) });
   } catch (err) {
     console.error(err);
-    throw new HttpError(502, "Couldn't send the email just now. Try again in a minute.");
+    throw await refuse(502, "Couldn't send the email just now. Try again in a minute.");
   }
-  await db.prepare("UPDATE link_requests SET sent = 1 WHERE email = ?1 AND created_at = ?2").bind(address, now).run();
+  await db.prepare("UPDATE link_requests SET sent = 1 WHERE id = ?1").bind(requestId).run();
   return sent;
 }
 
@@ -475,6 +553,36 @@ async function upsertListings(db, { listings, seenAt }) {
  * loaded this run, e.g. ["trackr", "higherin"]), only their listings are
  * retired, so a site that's down for a day doesn't make its listings vanish.
  */
+/**
+ * { pairs: [[fromKey, toKey]] } - a listing now shown under another site's
+ * copy of the same programme: everyone's progress on it moves to that copy
+ * (the newer of the two wins when someone has both), so it isn't left on a
+ * listing about to be marked closed.
+ */
+async function mergeListings(db, { pairs }) {
+  if (!Array.isArray(pairs) || !pairs.every((p) => Array.isArray(p) && p.length === 2 && p.every((k) => typeof k === "string") && p[0] !== p[1])) {
+    throw new HttpError(400, "Expected { pairs: [[fromKey, toKey]] }");
+  }
+  let moved = 0;
+  for (const [from, to] of pairs) {
+    const [copied] = await db.batch([
+      db
+        .prepare(
+          `INSERT INTO progress (person_id, key, status, note, next_step, updated_at)
+           SELECT person_id, ?2, status, note, next_step, updated_at FROM progress
+           WHERE key = ?1 AND ?2 IN (SELECT key FROM listings) AND true
+           ON CONFLICT (person_id, key) DO UPDATE SET
+             status = excluded.status, note = excluded.note, next_step = excluded.next_step, updated_at = excluded.updated_at
+           WHERE excluded.updated_at > progress.updated_at`,
+        )
+        .bind(from, to),
+      db.prepare("DELETE FROM progress WHERE key = ?1 AND ?2 IN (SELECT key FROM listings)").bind(from, to),
+    ]);
+    moved += copied.meta?.changes ?? 0;
+  }
+  return { moved };
+}
+
 async function retireListings(db, { seenAt, sources }) {
   if (typeof seenAt !== "string") throw new HttpError(400, "Expected { seenAt }");
   if (sources !== undefined && (!Array.isArray(sources) || !sources.every((s) => typeof s === "string"))) {
@@ -512,7 +620,7 @@ async function syncPeople(db, { people }) {
                 json_extract(value, '$.owner'), 1, ?2
          FROM json_each(?1) WHERE true
          ON CONFLICT (email) DO UPDATE SET
-           name = COALESCE(excluded.name, name), is_owner = excluded.is_owner, active = 1`,
+           name = COALESCE(name, excluded.name), is_owner = excluded.is_owner, active = 1`,
       )
       .bind(list, now),
     db
@@ -565,7 +673,8 @@ async function allPeople(db) {
 
 async function rotateToken(db, id) {
   const token = newToken();
-  const result = await db.prepare("UPDATE people SET token = ?1 WHERE id = ?2").bind(token, id).run();
+  // The calendar feed's link stops working too; a new one is made when asked for.
+  const result = await db.prepare("UPDATE people SET token = ?1, cal_token = NULL WHERE id = ?2").bind(token, id).run();
   if (!result.meta?.changes) throw new HttpError(404, "No such person");
   return { id, token };
 }

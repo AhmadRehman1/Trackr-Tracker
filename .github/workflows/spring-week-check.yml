@@ -11,7 +11,7 @@ on:
         description: "Email someone a new tracker link (their email address; the old link stops working)"
         type: string
         default: ""
-  # The website's scheduler starts this at 05:45 UTC (see site/deploy.sh);
+  # The website's scheduler starts this at 05:45 London time (see site/deploy.sh);
   # GitHub's schedule is a backup (it often runs hours late), and skips
   # itself if today's run already happened.
   schedule:

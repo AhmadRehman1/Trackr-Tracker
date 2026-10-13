@@ -113,7 +113,8 @@ function setUpNav() {
       timer = setTimeout(() => close(t), 120);
     });
     group.addEventListener("focusout", (e) => {
-      if (!group.contains(e.relatedTarget)) close(t);
+      // Focus going nowhere (a click on the panel's padding) isn't leaving.
+      if (e.relatedTarget && !group.contains(e.relatedTarget)) close(t);
     });
   }
 
@@ -204,6 +205,10 @@ function showSkeleton(guest) {
 function readToken() {
   const fromLink = new URLSearchParams(location.hash.slice(1)).get("t");
   if (fromLink) {
+    // Kept in case the link is an old one (from an older email): the saved
+    // one may be newer, and still work.
+    const saved = store("tracker-token");
+    if (saved && saved !== fromLink) store("tracker-token-before", saved);
     store("tracker-token", fromLink);
     history.replaceState(null, "", location.pathname + location.search);
     return fromLink;
@@ -215,8 +220,8 @@ async function load(stopEmails = false) {
   try {
     const res = await api("GET", "/api/me");
     state.data = res;
-    // A copy for when there's no signal (this device only).
-    store("tracker-copy", JSON.stringify({ token: state.token, data: res }));
+    store("tracker-token-before", null);
+    keepCopy();
     setSave("");
     personalManifest();
     render();
@@ -232,6 +237,14 @@ async function load(stopEmails = false) {
       setSave("Offline: showing your last copy", true);
       return;
     }
+    const before = store("tracker-token-before");
+    if (err.status === 401 && before && before !== state.token) {
+      // An old link from an email, on a device that has the newer one: use that.
+      store("tracker-token-before", null);
+      state.token = before;
+      store("tracker-token", before);
+      return load(stopEmails);
+    }
     if (err.status === 401) {
       // An old link (e.g. replaced by a newer one): show the demo, and the
       // box to email yourself your current link.
@@ -243,6 +256,11 @@ async function load(stopEmails = false) {
       showMessage("Couldn't load your tracker", "Check your connection and refresh the page.");
     }
   }
+}
+
+/** A copy for when there's no signal (this device only), kept up to date as you make changes. */
+function keepCopy() {
+  if (!state.demo && state.data) store("tracker-copy", JSON.stringify({ token: state.token, data: state.data }));
 }
 
 function readCopy() {
@@ -369,6 +387,22 @@ function setUpSettings() {
   });
   $("delete-button").addEventListener("click", deleteTracker);
   $("rotate-button").addEventListener("click", newLink);
+  $("cal-all").addEventListener("change", showCalendarLinks);
+  for (const id of ["cal-apple", "cal-google"]) {
+    $(id).addEventListener("click", (e) => {
+      if (!state.calendar) e.preventDefault();
+    });
+  }
+  $("cal-copy").addEventListener("click", async () => {
+    const link = calendarUrl();
+    if (!link) return;
+    try {
+      await navigator.clipboard.writeText(link);
+      $("cal-note").textContent = "Copied. Anyone with this link can see these dates, so keep it to yourself.";
+    } catch {
+      prompt("Copy your calendar link:", link);
+    }
+  });
   $("settings-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const form = e.target;
@@ -396,12 +430,34 @@ async function newLink() {
     const { token } = await api("POST", "/api/me/rotate");
     state.token = token;
     store("tracker-token", token);
-    store("tracker-copy", null);
+    store("tracker-token-before", null);
     personalManifest();
-    $("rotate-note").textContent = "Done. Bookmark this page again; we'll also use the new link in your emails.";
+    showNewLink(`${location.origin}/#t=${token}`);
+    // Reload with the new link, which also refreshes the offline copy, and
+    // show the calendar feed's new link (the old one has stopped).
+    await load();
+    loadCalendarLink();
   } catch (err) {
     $("rotate-note").textContent = err.message || "Couldn't make a new link: check your connection.";
   }
+}
+
+/** The new link, to bookmark or copy, since the old one has stopped working. */
+function showNewLink(link) {
+  const note = $("rotate-note");
+  const anchor = el("a", null, "your new link");
+  anchor.href = link;
+  const copy = el("button", "link-button", "copy it");
+  copy.type = "button";
+  copy.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(link);
+      copy.textContent = "Copied";
+    } catch {
+      prompt("Copy your new link:", link);
+    }
+  });
+  note.replaceChildren("Done. Bookmark ", anchor, " (or ", copy, "); your emails will use it too. Calendar subscriptions need adding again.");
 }
 
 async function deleteTracker() {
@@ -426,6 +482,38 @@ function fillSettings() {
   for (const r of document.querySelectorAll('input[name="frequency"]')) r.checked = r.value === frequency;
   for (const c of document.querySelectorAll('input[name="types"]')) c.checked = (me.types ?? []).includes(c.value);
   settingsNote("");
+  loadCalendarLink();
+}
+
+// ---------------------------------------------------------------- calendar
+
+/** The feed's address (made by the server the first time), for the calendar buttons. */
+async function loadCalendarLink() {
+  if (state.calendar?.token === state.token) return showCalendarLinks();
+  for (const id of ["cal-apple", "cal-google"]) $(id).setAttribute("aria-disabled", "true");
+  try {
+    const { url } = await api("POST", "/api/me/calendar");
+    state.calendar = { token: state.token, url };
+    showCalendarLinks();
+  } catch {
+    $("cal-note").textContent = "Couldn't get your calendar link: check your connection.";
+  }
+}
+
+function calendarUrl() {
+  if (!state.calendar) return null;
+  return state.calendar.url + ($("cal-all").checked ? "?all=1" : "");
+}
+
+function showCalendarLinks() {
+  const link = calendarUrl();
+  const open = state.data?.listings.filter((l) => l.active && l.deadline && daysUntil(l.deadline) >= 0).length ?? 0;
+  $("cal-count").textContent = open ? `(${open} now)` : "";
+  if (!link) return;
+  const webcal = link.replace(/^https?:/, "webcal:");
+  $("cal-apple").href = webcal;
+  $("cal-google").href = `https://calendar.google.com/calendar/r?cid=${encodeURIComponent(webcal)}`;
+  for (const id of ["cal-apple", "cal-google"]) $(id).removeAttribute("aria-disabled");
 }
 
 function settingsNote(text, error = false) {
@@ -620,6 +708,20 @@ function loadPrefs() {
 // --------------------------------------------------------------- render
 
 function render() {
+  // Typing in a card (a note, a date): redraw once you've finished, so the
+  // cursor isn't lost mid-word.
+  const active = document.activeElement;
+  if (active?.matches?.("textarea, input") && active.closest(".card")) {
+    if (!state.renderLater) {
+      state.renderLater = true;
+      active.addEventListener("blur", () => {
+        state.renderLater = false;
+        // After the click that moved focus has done its work.
+        setTimeout(render, 0);
+      }, { once: true });
+    }
+    return;
+  }
   const v = state.view;
   for (const b of document.querySelectorAll("[data-type]")) b.setAttribute("aria-pressed", String(b.dataset.type === v.type));
   for (const b of document.querySelectorAll("[data-toggle]")) b.setAttribute("aria-pressed", String(!!v[b.dataset.toggle]));
@@ -674,7 +776,13 @@ function render() {
  * careers page.
  */
 function isOpenNow(listing) {
+  if (listing.deadline && daysUntil(listing.deadline) < 0) return false;
   return !/^(Not open yet|Opens \d)/.test(listing.details ?? "");
+}
+
+/** The listing's next date still ahead (closing date, else event date), or null. */
+function nextDateOf(l) {
+  return [l.deadline, l.eventDate].find((d) => d && daysUntil(d) >= 0) ?? null;
 }
 
 /** The front page's numbers, "closing soon" preview and firm names, from today's listings. */
@@ -697,8 +805,8 @@ function renderLanding() {
 
   // Closing soonest first (events by date when nothing closes soon).
   const upcoming = open
-    .filter((l) => (l.deadline && daysUntil(l.deadline) >= 0) || (l.eventDate && daysUntil(l.eventDate) >= 0))
-    .sort((a, b) => (a.deadline ?? a.eventDate).localeCompare(b.deadline ?? b.eventDate))
+    .filter((l) => nextDateOf(l))
+    .sort((a, b) => nextDateOf(a).localeCompare(nextDateOf(b)))
     .slice(0, 5);
   $("preview-list").replaceChildren(
     ...upcoming.map((l) => {
@@ -745,7 +853,8 @@ function renderStats() {
     ...(soon ? [stat(soon, "closing this week", "alert")] : []),
     ...Object.entries(STAT_LABELS).filter(([s]) => counts[s]).map(([s, [one, many]]) => stat(counts[s], counts[s] === 1 ? one : many)),
   );
-  const tracked = Object.values(state.data.progress).filter((p) => p.status !== "not_started").length;
+  // Only listings still here (the demo keeps progress on ones that have gone).
+  const tracked = state.data.listings.filter((l) => statusOf(l.key) !== "not_started").length;
   $("mine-count").textContent = tracked ? String(tracked) : "";
 }
 
@@ -984,8 +1093,9 @@ function wireStatus(node, listing) {
   }
   select.value = statusOf(listing.key);
   select.dataset.status = select.value;
+  // Undo goes back to the status the card showed, even after two quick changes.
+  const before = statusOf(listing.key);
   select.addEventListener("change", () => {
-    const before = statusOf(listing.key);
     select.dataset.status = select.value;
     save(listing.key, { status: select.value });
     // If the card is about to leave this list, say where it went, with an undo.
@@ -1041,7 +1151,7 @@ function wireNextStep(node, listing) {
   };
   showBadge();
   input.addEventListener("change", () => {
-    save(listing.key, { nextStep: input.value || "" });
+    save(listing.key, { nextStep: input.value || null });
     showBadge();
   });
 }
@@ -1103,6 +1213,7 @@ function save(key, change, delay = 0) {
     renderStats();
     return;
   }
+  keepCopy();
   const entry = pending.get(key) ?? { change: {}, timer: null, attempt: 0 };
   Object.assign(entry.change, change);
   clearTimeout(entry.timer);
@@ -1122,12 +1233,19 @@ async function flush(key) {
   inFlight++;
   let retryIn = null;
   let saved = false;
+  const token = state.token;
   try {
     await api("PUT", `/api/progress/${encodeURIComponent(key)}`, entry.change);
     saved = true;
   } catch (err) {
-    if (err.status === 401) {
-      showMessage("This link doesn't work any more", "Ask whoever invited you to send you a new link.");
+    if (err.status === 401 && state.token !== token) {
+      // Sent just before you made a new link: send it again with the new one.
+      const newer = pending.get(key);
+      clearTimeout(newer?.timer);
+      pending.set(key, { change: { ...entry.change, ...newer?.change }, attempt: entry.attempt, timer: null });
+      retryIn = 0;
+    } else if (err.status === 401) {
+      showMessage("This link doesn't work any more", "Open your newest link (from your latest email), or enter your email on the home page and we'll send it.");
     } else if (err.status >= 400 && err.status < 500) {
       setSave("Couldn't save that", true);
     } else {
