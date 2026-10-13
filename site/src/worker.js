@@ -36,7 +36,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === "/app.webmanifest") return personalManifest(url);
-    if (!url.pathname.startsWith("/api/")) return json({ error: "Not found" }, 404);
+    if (!url.pathname.startsWith("/api/")) return notFoundPage(env, url);
     try {
       return await route(request, env, url);
     } catch (err) {
@@ -69,7 +69,8 @@ async function route(request, env, url) {
     throw new HttpError(404, "Not found");
   }
 
-  if (method === "GET" && path === "/api/demo") return json(await demo(db));
+  // Public listings only, so browsers and Cloudflare may keep them for 5 minutes.
+  if (method === "GET" && path === "/api/demo") return json(await demo(db), 200, { "Cache-Control": "public, max-age=300" });
   if (method === "POST" && path === "/api/login") return json(await emailLink(request, env, url, await body(request)));
   if (method === "POST" && path === "/api/feedback") return json(await sendFeedback(request, env, await body(request)));
 
@@ -78,6 +79,8 @@ async function route(request, env, url) {
   if (method === "PUT" && path === "/api/me/emails") return json(await setEmails(db, me, await body(request)));
   if (method === "PUT" && path === "/api/me/settings") return json(await saveSettings(db, me, await body(request)));
   if (method === "DELETE" && path === "/api/me") return json(await deleteMe(db, me));
+  // A new private link; the old one stops working.
+  if (method === "POST" && path === "/api/me/rotate") return json({ token: (await rotateToken(db, me.id)).token });
   if (method === "GET" && path === "/api/stats") return json(await stats(db, me));
   const progress = /^\/api\/progress\/(.+)$/.exec(path);
   if (method === "PUT" && progress) {
@@ -665,11 +668,18 @@ function timingSafeEqual(a, b) {
   return diff === 0;
 }
 
-function json(data, status = 200) {
+function json(data, status = 200, headers = {}) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
+    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...headers },
   });
+}
+
+/** A page that doesn't exist: the site's own 404 page (public/404.html). */
+async function notFoundPage(env, url) {
+  const page = await env.ASSETS?.fetch(new URL("/404.html", url)).catch(() => null);
+  if (!page?.ok) return json({ error: "Not found" }, 404);
+  return new Response(page.body, { status: 404, headers: { "Content-Type": "text/html; charset=utf-8" } });
 }
 
 class HttpError extends Error {

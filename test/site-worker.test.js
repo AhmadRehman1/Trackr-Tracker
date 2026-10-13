@@ -457,3 +457,33 @@ test("deleting your tracker removes you and everything you saved; listed people 
     await resend.close();
   }
 });
+
+test("a new link replaces your old one, from the page", async () => {
+  const { call, sam } = await setUp();
+  const res = await call("POST", "/api/me/rotate", { token: sam.token });
+  assert.equal(res.status, 200);
+  assert.match(res.data.token, /^[A-Za-z0-9_-]{43}$/);
+  assert.notEqual(res.data.token, sam.token);
+  assert.equal((await call("GET", "/api/me", { token: sam.token })).status, 401, "the old link stops working");
+  assert.equal((await call("GET", "/api/me", { token: res.data.token })).status, 200);
+  assert.equal((await call("POST", "/api/me/rotate")).status, 401);
+});
+
+test("the public listings can be cached briefly; personal data never is", async () => {
+  const { me } = await setUp();
+  const env = { DB: fakeD1(), ADMIN_TOKEN: "admin-secret" };
+  const demo = await worker.fetch(new Request("https://t.test/api/demo"), env);
+  assert.equal(demo.headers.get("Cache-Control"), "public, max-age=300");
+  const mine = await worker.fetch(new Request("https://t.test/api/me", { headers: { Authorization: `Bearer ${me.token}` } }), env);
+  assert.equal(mine.headers.get("Cache-Control"), "no-store");
+});
+
+test("pages that don't exist get the site's 404 page", async () => {
+  const assets = { fetch: async (url) => new Response(`<h1>404 for ${new URL(url).pathname}</h1>`, { status: 200 }) };
+  const res = await worker.fetch(new Request("https://t.test/nope"), { DB: fakeD1(), ASSETS: assets });
+  assert.equal(res.status, 404);
+  assert.match(res.headers.get("Content-Type"), /text\/html/);
+  assert.match(await res.text(), /404 for \/404\.html/);
+  // Without the assets binding (as in tests), plain JSON.
+  assert.equal((await worker.fetch(new Request("https://t.test/nope"), { DB: fakeD1() })).status, 404);
+});

@@ -190,8 +190,9 @@ function setUpJoin() {
   $("join-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const email = $("join-email").value.trim();
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
-      joinNote("Enter a valid email address.", "error");
+    if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+      joinNote(email ? "That email address doesn't look right. Check it and try again." : "Enter your email address.", "error");
+      $("join-email").focus();
       return;
     }
     const button = $("join-button");
@@ -274,6 +275,7 @@ function setUpSettings() {
     }
   });
   $("delete-button").addEventListener("click", deleteTracker);
+  $("rotate-button").addEventListener("click", newLink);
   $("settings-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const form = e.target;
@@ -293,6 +295,20 @@ function setUpSettings() {
       settingsNote(err.status === 400 ? "Check the name (40 characters max) and pick at least one type." : "Couldn't save: check your connection.", true);
     }
   });
+}
+
+async function newLink() {
+  if (!confirm("Make a new link? Your current link will stop working, including on your other devices.")) return;
+  try {
+    const { token } = await api("POST", "/api/me/rotate");
+    state.token = token;
+    store("tracker-token", token);
+    store("tracker-copy", null);
+    personalManifest();
+    $("rotate-note").textContent = "Done. Bookmark this page again; we'll also use the new link in your emails.";
+  } catch (err) {
+    $("rotate-note").textContent = err.message || "Couldn't make a new link: check your connection.";
+  }
 }
 
 async function deleteTracker() {
@@ -476,18 +492,33 @@ function setUpControls() {
   $("tab-browse").addEventListener("click", () => update({ tab: "browse" }));
   $("tab-mine").addEventListener("click", () => update({ tab: "mine" }));
   $("tab-stats").addEventListener("click", () => update({ tab: "stats" }));
+  $("tabs").addEventListener("keydown", (e) => {
+    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
+    const tabs = [...document.querySelectorAll('[role="tab"]')].filter((t) => !t.hidden);
+    const at = tabs.indexOf(document.activeElement);
+    if (at < 0) return;
+    e.preventDefault();
+    const next = e.key === "Home" ? 0 : e.key === "End" ? tabs.length - 1 : (at + (e.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length;
+    tabs[next].click();
+    tabs[next].focus();
+  });
+  $("clear-filters").addEventListener("click", clearFilters);
+  $("toast-undo").addEventListener("click", () => state.undo?.());
 }
 
 function update(changes) {
   Object.assign(state.view, changes);
-  const { tab, type, smaller, openNow, soon, fresh, status, sort } = state.view;
-  store("tracker-view", JSON.stringify({ tab, type, smaller, openNow, soon, fresh, status, sort }));
+  // Only the tab, type, list and sort are remembered; filter chips start
+  // off each visit, so nobody comes back to an empty, filtered list.
+  const { tab, type, status, sort } = state.view;
+  store("tracker-view", JSON.stringify({ tab, type, status, sort }));
   render();
 }
 
 function loadPrefs() {
   try {
-    return JSON.parse(store("tracker-view") ?? "{}") ?? {};
+    const { tab, type, status, sort } = JSON.parse(store("tracker-view") ?? "{}") ?? {};
+    return Object.fromEntries(Object.entries({ tab, type, status, sort }).filter(([, v]) => typeof v === "string"));
   } catch {
     return {};
   }
@@ -503,11 +534,16 @@ function render() {
   $("sort").value = v.sort;
   $("tab-browse").setAttribute("aria-selected", String(v.tab === "browse"));
   $("tab-mine").setAttribute("aria-selected", String(v.tab === "mine"));
+  // One tab stop for the tab list; arrow keys move between tabs.
+  for (const t of document.querySelectorAll('[role="tab"]')) t.tabIndex = t.getAttribute("aria-selected") === "true" ? 0 : -1;
   if (!state.data) return;
 
   // Stats are for the owner only; anyone else on that tab goes back to the list.
   const owner = !state.demo && state.data.me.owner === true;
   $("tab-stats").hidden = !owner;
+  // The "not on The Trackr" filter only when some listings have that label.
+  document.querySelector('[data-toggle="smaller"]').hidden = !state.data.listings.some((l) => l.active && l.notOnTrackr);
+  $("skip").href = state.demo ? "#tracker" : "#browse";
   if (v.tab === "stats" && !owner) v.tab = "browse";
   $("tab-stats").setAttribute("aria-selected", String(v.tab === "stats"));
   $("gear").hidden = state.demo;
@@ -592,8 +628,9 @@ function renderLanding() {
   $("preview-more").textContent = `See all ${open.length}`;
 
   // Best-known names first, then the rest, as a sample.
-  const names = [...firms].sort((a, b) => fame(b) - fame(a) || a.localeCompare(b)).slice(0, 16);
-  $("firm-list").replaceChildren(...names.map((n) => el("li", null, n)));
+  const names = [...firms].sort((a, b) => fame(b) - fame(a) || a.localeCompare(b)).slice(0, 12);
+  const rest = firms.size - names.length;
+  $("firm-list").replaceChildren(...names.map((n) => el("li", null, n)), ...(rest > 0 ? [el("li", "more", `and ${rest} more`)] : []));
 }
 
 const FAMOUS = /goldman|j\.?p\.? ?morgan|morgan stanley|barclays|citi\b|hsbc|ubs|deutsche|bank of america|blackrock|nomura|jane street|citadel|lazard|rothschild|evercore|bnp|mckinsey|bcg|pwc|deloitte|ey\b|kpmg|man group|point72|millennium|optiver|blackstone|macquarie|santander|natwest|lloyds|marsh/i;
@@ -628,7 +665,7 @@ function stat(n, label, tone) {
 function renderBrowse() {
   const v = state.view;
   const type = TYPES.find((t) => t.id === v.type) ?? TYPES[0];
-  const words = v.q.toLowerCase().split(/\s+/).filter(Boolean);
+  const words = searchWords(v.q);
   const matches = state.data.listings.filter((l) => {
     if (!l.active && statusOf(l.key) === "not_started") return false;
     if (type.kinds && !type.kinds.includes(l.kind)) return false;
@@ -638,17 +675,27 @@ function renderBrowse() {
     if (v.fresh && !isNew(l)) return false;
     if (!statusMatches(statusOf(l.key), v.status)) return false;
     if (words.length) {
-      const hay = [l.company, l.title, l.kind, l.details, l.via, noteOf(l.key)].join(" ").toLowerCase();
-      if (!words.every((w) => hay.includes(w))) return false;
+      const hay = normalise([l.company, l.title, l.kind, l.details, l.via, noteOf(l.key)].join(" "));
+      const squashed = hay.replace(/ /g, "");
+      if (!words.every((w) => hay.includes(w) || squashed.includes(w.replace(/ /g, "")))) return false;
     }
     return true;
   });
   matches.sort(SORTS[v.sort] ?? SORTS.date);
 
   $("summary").textContent = `${matches.length} ${matches.length === 1 ? "listing" : "listings"}`;
+  const filtered = filtersOn();
+  $("clear-filters").hidden = !filtered;
   const list = $("cards");
   if (matches.length === 0) {
-    list.replaceChildren(el("li", "empty", v.status === "todo" && !words.length ? "Nothing left to do here. Nice work." : "Nothing matches these filters."));
+    const empty = el("li", "empty", filtered ? "Nothing matches these filters. " : "Nothing here yet.");
+    if (filtered) {
+      const clear = el("button", "link-button", "Clear filters");
+      clear.type = "button";
+      clear.addEventListener("click", clearFilters);
+      empty.append(clear);
+    }
+    list.replaceChildren(empty);
     return;
   }
   // On the front page, a taste first, so the rest of the page is reachable.
@@ -665,6 +712,44 @@ function renderBrowse() {
     more.append(button);
     list.append(more);
   }
+}
+
+/** True when anything narrows the list beyond the defaults (all types, to do). */
+function filtersOn() {
+  const v = state.view;
+  return !!(v.q.trim() || v.type !== "all" || v.smaller || v.openNow || v.soon || v.fresh || v.status !== "todo");
+}
+
+function clearFilters() {
+  $("q").value = "";
+  update({ q: "", type: "all", smaller: false, openNow: false, soon: false, fresh: false, status: "todo" });
+}
+
+// Short names people search for.
+const ALIASES = {
+  jpm: "jp morgan",
+  jpmc: "jp morgan",
+  jpmorgan: "jp morgan",
+  gs: "goldman",
+  ms: "morgan stanley",
+  boa: "bank of america",
+  bofa: "bank of america",
+  baml: "bank of america",
+  db: "deutsche",
+  sig: "susquehanna",
+  hrt: "hudson river",
+};
+
+/** Lower case, without the dots and apostrophes in names like "J.P. Morgan". */
+function normalise(text) {
+  return text.toLowerCase().replace(/[.'’]/g, "").replace(/&/g, " and ").replace(/[^a-z0-9]+/g, " ").trim();
+}
+
+function searchWords(query) {
+  return normalise(query)
+    .split(" ")
+    .filter(Boolean)
+    .map((w) => ALIASES[w] ?? w);
 }
 
 function statusMatches(status, filter) {
@@ -730,6 +815,7 @@ function card(listing) {
 
   const title = node.querySelector(".title");
   title.textContent = listing.title;
+  title.append(el("span", "visually-hidden", " (opens in a new tab)"));
   if (/^https?:\/\//i.test(listing.url ?? "")) title.href = listing.url;
 
   const meta = node.querySelector(".meta");
@@ -797,11 +883,34 @@ function wireStatus(node, listing) {
   select.value = statusOf(listing.key);
   select.dataset.status = select.value;
   select.addEventListener("change", () => {
+    const before = statusOf(listing.key);
     select.dataset.status = select.value;
     save(listing.key, { status: select.value });
+    // If the card is about to leave this list, say where it went, with an undo.
+    if (state.view.tab === "browse" && !statusMatches(select.value, state.view.status)) {
+      showToast(`${listing.company} moved to ${STATUS_LABELS[select.value]}.`, () => {
+        save(listing.key, { status: before });
+        render();
+      });
+    }
     // Re-render after a moment, so the change is visible before the card moves.
     setTimeout(render, 450);
   });
+}
+
+let toastTimer = null;
+function showToast(text, undo) {
+  $("toast-text").textContent = text;
+  state.undo = () => {
+    $("toast").hidden = true;
+    undo();
+  };
+  $("toast").hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    $("toast").hidden = true;
+    state.undo = null;
+  }, 6000);
 }
 
 // "Next step" date for listings in progress: when the test is due or the
