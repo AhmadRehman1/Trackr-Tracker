@@ -21,6 +21,11 @@ test("fromTrackr maps Trackr's fields and stage codes", () => {
       { text: "100% fast-tracked", tone: "good" },
       { text: "~1% accepted", tone: "neutral" },
     ],
+    practice: [
+      { label: "SHL practice tests", url: "https://www.shl.com/shldirect/en/practice-tests/", named: false },
+      { label: "Cappfinity practice assessments", url: "https://www.cappfinity.com/practice-assessments/", named: false },
+      { label: "HireVue interview tips", url: "https://www.hirevue.com/candidates/interview-tips", named: false },
+    ],
     note: "2nd years are strongly preferred",
     inferred: false,
   });

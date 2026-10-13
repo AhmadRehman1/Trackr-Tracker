@@ -4,15 +4,19 @@ on:
   workflow_dispatch:
     inputs:
       test_email:
-        description: "Send a test email now (new listings plus everything still to do; doesn't change saved state)"
+        description: "Send a test email now (new listings plus what's coming up; doesn't change saved state)"
         type: boolean
         default: false
+      send_link_to:
+        description: "Email someone a new tracker link (their email address; the old link stops working)"
+        type: string
+        default: ""
   schedule:
     - cron: "0 6 * * *"
 
 permissions:
   contents: write
-  issues: write # the tracker issue (the checklist of listings to tick off)
+  issues: write # the GitHub checklist, until the tracker website replaces it
 
 jobs:
   check:
@@ -36,7 +40,12 @@ jobs:
           SMTP_PASS: ${{ secrets.SMTP_PASS }}
           NOTIFY_EMAIL_TO: ${{ secrets.NOTIFY_EMAIL_TO }}
           NOTIFY_EMAIL_FROM: ${{ secrets.NOTIFY_EMAIL_FROM }}
+          FRIENDS_EMAILS: ${{ secrets.FRIENDS_EMAILS }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # The tracker website (optional; see deploy-site.yml).
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          SEND_LINK_TO: ${{ inputs.send_link_to }}
         run: npm run check -- ${{ inputs.test_email && '--test-email' || '' }}
 
       # Also runs when the watcher exits non-zero because one source failed:

@@ -1,5 +1,5 @@
 import { fetchJson } from "./http.js";
-import { byDate } from "./email.js";
+import { byDate, isComingUp, TYPE_GROUPS, typeGroupOf } from "./email.js";
 import { formatDate } from "./dates.js";
 
 // A GitHub issue the watcher keeps up to date as a checklist of every open
@@ -29,22 +29,38 @@ export function parseTicks(body) {
   return ticks;
 }
 
-/** The issue body: to-do items then done ones, each sorted soonest first. */
+/**
+ * The issue body: what's coming up (closing within two weeks, or events this
+ * week), then the rest of the to-do list by type, then what's done. Each
+ * section is sorted soonest first.
+ */
 export function renderTrackerBody(entries, done, now = new Date()) {
-  const todo = entries.filter((e) => !done.has(e.key)).sort(byDate);
+  const todo = entries.filter((e) => !done.has(e.key));
   const ticked = entries.filter((e) => done.has(e.key)).sort(byDate);
+  const comingUp = todo.filter((e) => isComingUp(e, now)).sort(byDate);
+  const later = todo.filter((e) => !isComingUp(e, now));
+  const sections = [
+    { title: "Coming up: closing in the next 2 weeks, or this week's events", entries: comingUp },
+    ...TYPE_GROUPS.map((type) => ({
+      title: type.title,
+      entries: later.filter((e) => typeGroupOf(e) === type).sort(byDate),
+    })),
+  ].filter((section) => section.entries.length > 0);
 
   const build = (withLinks) =>
     [
       MARKER,
-      "Tick anything you've applied to, or aren't interested in. The daily email leaves ticked listings out of its **Still to do** list.",
+      "Tick anything you've applied to, or aren't interested in. Ticked listings drop out of the email.",
       "",
-      "This list is rebuilt every morning: new listings are added, closed ones are removed, and your ticks are kept. ★ = firm not on The Trackr.",
+      `**${todo.length} to do, ${ticked.length} done.** This list is rebuilt every morning: new listings are added, closed ones are removed, and your ticks are kept. ★ = firm not on The Trackr.`,
       "",
-      `### To do (${todo.length})`,
-      "",
-      ...(todo.length > 0 ? todo.map((e) => line(e, false, withLinks, now)) : ["_Nothing left. Nice work._"]),
-      "",
+      ...(todo.length === 0 ? ["_Nothing left to do. Nice work._", ""] : []),
+      ...sections.flatMap((section) => [
+        `### ${section.title} (${section.entries.length})`,
+        "",
+        ...section.entries.map((e) => line(e, false, withLinks, now)),
+        "",
+      ]),
       `### Done (${ticked.length})`,
       "",
       ...(ticked.length > 0 ? ticked.map((e) => line(e, true, withLinks, now)) : ["_Nothing ticked yet._"]),
@@ -115,4 +131,20 @@ export async function writeTrackerIssue(cfg, issue, body) {
   if (!issue) return github(cfg, "/issues", { method: "POST", body: { title: TITLE, body } });
   if (issue.body === body) return issue;
   return github(cfg, `/issues/${issue.number}`, { method: "PATCH", body: { body } });
+}
+
+/**
+ * Closes the checklist once the tracker website has taken over (its ticks
+ * have been copied there), with a comment saying where to go instead.
+ */
+export async function closeTrackerIssue(cfg, issue) {
+  await github(cfg, `/issues/${issue.number}/comments`, {
+    method: "POST",
+    body: {
+      body:
+        "This checklist has moved to your tracker website, where you can set each listing's stage (applied, online test, interview, offer...) and keep notes. Your ticks were copied across as \"Applied\".\n\n" +
+        "Your personal link is in your next watcher email. It isn't posted here because anyone with it can change your tracker.",
+    },
+  });
+  return github(cfg, `/issues/${issue.number}`, { method: "PATCH", body: { state: "closed", state_reason: "completed" } });
 }

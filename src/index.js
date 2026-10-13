@@ -7,9 +7,28 @@ import { companyKey, isKnownCompany, isSameProgramme, isWomenOnly } from "./filt
 import { writeFile } from "node:fs/promises";
 import { loadState, saveState } from "./state.js";
 import { daysUntil } from "./dates.js";
-import { findTrackerIssue, parseTicks, renderTrackerBody, trackerConfig, writeTrackerIssue } from "./tracker.js";
-import { renderEmail } from "./email.js";
-import { sendEmail } from "./notify.js";
+import {
+  closeTrackerIssue,
+  findTrackerIssue,
+  parseTicks,
+  renderTrackerBody,
+  trackerConfig,
+  writeTrackerIssue,
+} from "./tracker.js";
+import { renderEmail, renderLinkEmail } from "./email.js";
+import { friendAddresses, maskAddress, parseRecipients, sendEmail } from "./notify.js";
+import {
+  doneKeys,
+  fetchPeople,
+  importProgress,
+  markWelcomed,
+  personLink,
+  rotateLink,
+  siteConfig,
+  siteConfigured,
+  syncPeople,
+  uploadListings,
+} from "./site.js";
 import { writeReport } from "./report.js";
 
 // Priority order: when the same programme is listed on several sites, it's
@@ -61,7 +80,7 @@ async function main() {
         (duplicates > 0 ? ` (+${duplicates} already listed by a source above)` : "") +
         (firstScan ? " [first check]" : ""),
     );
-    if (fresh.length > 0) sections.push({ name: r.source.name, firstScan, entries: fresh });
+    if (fresh.length > 0) sections.push({ name: r.source.name, sourceId: r.source.id, firstScan, entries: fresh });
   }
 
   const warnings = [
@@ -74,17 +93,156 @@ async function main() {
   // not new this run, and not ticked off in the tracker issue.
   const current = results.flatMap((r) => (r.error ? [] : r.entries.filter((e) => !e.duplicate)));
   const freshKeys = new Set(sections.flatMap((s) => s.entries.map((e) => e.key)));
-  const tracker = await readTracker(state, warnings);
+  // The GitHub checklist is only read until its ticks have moved to the site.
+  const tracker = state.siteImported ? { cfg: null, issue: null } : await readTracker(state, warnings);
   const done = new Set(state.done);
   for (const [key, ticked] of parseTicks(tracker.issue?.body)) {
     if (ticked) done.add(key);
     else done.delete(key);
   }
+
+  if (DRY_RUN) {
+    const outstanding = current.filter((e) => !freshKeys.has(e.key) && !done.has(e.key));
+    const closingSoon = outstanding.filter((e) => e.deadline && daysUntil(e.deadline) <= REMIND_DAYS);
+    if ((sections.length === 0 && closingSoon.length === 0) || current.length === 0) {
+      console.log("\n[dry run] Nothing new.");
+      return;
+    }
+    const email = renderEmail({ sections, outstanding, trackerUrl: tracker.issue?.html_url, warnings, reportUrl: reportUrl() });
+    await writeFile(PREVIEW_PATH, email.html, "utf8");
+    console.log(`\n[dry run] Would email "${email.subject}" (HTML version written to email-preview.html):\n`);
+    console.log(email.text);
+    const friends = friendAddresses().length;
+    if (siteConfigured()) console.log("[dry run] The tracker website is set up: a real run uploads the listings and emails each person from their own progress.");
+    else if (friends > 0) console.log(`[dry run] Would also email ${friends} friend${friends === 1 ? "" : "s"} their version.`);
+    return;
+  }
+
+  let siteImported = state.siteImported;
+  let trackerIssue = tracker.issue?.number ?? state.trackerIssue;
+  let sentViaSite = false;
+  if (siteConfigured()) {
+    try {
+      await emailFromSite({ current, sections, freshKeys, warnings, done, state, sourceNames: sourceNamesOf(results) });
+      sentViaSite = true;
+      siteImported = true;
+    } catch (err) {
+      // Fall back to the old emails, so nobody misses new listings.
+      warnings.push(`Tracker website: ${err.message}`);
+      console.error(`Tracker website failed, sending the usual emails instead: ${err.message}`);
+      process.exitCode = 1;
+    }
+  }
+  if (sentViaSite && tracker.cfg && tracker.issue && !TEST_EMAIL) {
+    try {
+      await closeTrackerIssue(tracker.cfg, tracker.issue);
+      trackerIssue = null;
+      console.log(`Closed the GitHub checklist (#${tracker.issue.number}): it's been replaced by the tracker website.`);
+    } catch (err) {
+      console.warn(`Warning: couldn't close the old checklist issue: ${err.message}`);
+    }
+  }
+  if (!sentViaSite) await emailWithoutSite({ current, sections, freshKeys, warnings, done, tracker });
+  if (TEST_EMAIL) return; // leave saved state alone, so real runs are unaffected
+
+  const entries = nextState(results, previous);
+  const listed = new Set(entries.map((e) => e.id));
+  await saveState({
+    entries,
+    // Ticks for listings that have closed no longer matter.
+    done: [...done].filter((key) => listed.has(key)),
+    trackerIssue: siteImported ? null : trackerIssue,
+    siteImported,
+  });
+  await writeReport(
+    results.map((r) => ({ ...r, entries: (r.entries ?? []).filter((e) => !e.duplicate) })),
+  );
+}
+
+/**
+ * With the tracker website: uploads the listings, syncs the people
+ * (NOTIFY_EMAIL_TO plus FRIENDS_EMAILS), and emails each person from their
+ * own progress, with their own link. Throws (before emailing anyone) if the
+ * site can't be reached; a failed email to one person only warns.
+ */
+async function emailFromSite({ current, sections, freshKeys, warnings, done, state, sourceNames }) {
+  const site = await siteConfig();
+  const owner = parseRecipients(process.env.NOTIFY_EMAIL_TO)[0];
+  if (!owner) throw new Error("NOTIFY_EMAIL_TO isn't set");
+  const friends = parseRecipients(process.env.FRIENDS_EMAILS).filter((f) => f.email !== owner.email);
+
+  const { uploaded, retired } = await uploadListings(site, current, sourceNames);
+  console.log(`Tracker website (${site.url}): ${uploaded} listings uploaded, ${retired} closed since last run.`);
+  let people = await syncPeople(site, [{ ...owner, owner: true }, ...friends]);
+
+  // One-off: the GitHub checklist's ticks become "Applied" on the site.
+  let imported = 0;
+  if (!state.siteImported && done.size > 0) {
+    imported = await importProgress(site, people.find((p) => p.owner), Object.fromEntries([...done].map((key) => [key, "applied"])));
+    console.log(`Copied ${imported} checklist tick${imported === 1 ? "" : "s"} to the tracker website.`);
+    people = await fetchPeople(site);
+  }
+
+  const resend = process.env.SEND_LINK_TO?.trim().toLowerCase();
+  if (resend) {
+    const person = people.find((p) => p.active && p.email === resend);
+    if (!person) {
+      warnings.push(`New link: ${maskAddress(resend)} isn't in NOTIFY_EMAIL_TO or FRIENDS_EMAILS`);
+    } else {
+      person.token = await rotateLink(site, person);
+      await sendEmail(renderLinkEmail({ link: personLink(site, person), name: person.name }), { to: person.email });
+      console.log(`Sent a new link to ${maskAddress(person.email)}.`);
+    }
+  }
+
+  for (const person of people) {
+    if (!person.active || (TEST_EMAIL && !person.owner)) continue;
+    const mine = doneKeys(person);
+    const outstanding = current.filter((e) => !freshKeys.has(e.key) && !mine.has(e.key));
+    const closingSoon = outstanding.filter((e) => e.deadline && daysUntil(e.deadline) <= REMIND_DAYS);
+    const welcome = !person.welcomedAt;
+    if (current.length === 0 || !(TEST_EMAIL || welcome || sections.length > 0 || closingSoon.length > 0)) continue;
+
+    const email = renderEmail({
+      sections,
+      outstanding,
+      trackerUrl: personLink(site, person),
+      trackerKind: "site",
+      warnings: person.owner ? warnings : [],
+      reportUrl: person.owner ? reportUrl() : null,
+      personal: person.owner,
+      welcome: welcome ? welcomeText(person, owner, imported) : null,
+      brandImage: `${site.url}/brand.png`,
+    });
+    if (TEST_EMAIL) email.subject = `[Test] ${email.subject}`;
+    try {
+      await sendEmail(email, { to: person.email });
+      console.log(`Emailed ${maskAddress(person.email)}: ${email.subject}`);
+      if (welcome) await markWelcomed(site, person);
+    } catch (err) {
+      console.warn(`Warning: couldn't email ${maskAddress(person.email)}: ${err.message}`);
+      process.exitCode = 1;
+    }
+  }
+}
+
+function welcomeText(person, owner, imported) {
+  if (person.owner) {
+    return (
+      "Your tracker website, Ahmad's Trackr, is ready. Set each listing's stage (applied, online test, interview, offer), keep notes, and filter by type or deadline. Anything you mark drops out of these emails." +
+      (imported > 0 ? ` Your ${imported} checklist tick${imported === 1 ? " was" : "s were"} copied across as "Applied".` : "")
+    );
+  }
+  return `${owner.name ?? "A friend"} added you to Ahmad's Trackr, their first-year opportunity tracker, and you've got your own: mark what you've applied to, track each stage and keep notes. These emails then only remind you about what you haven't done.`;
+}
+
+/** The emails without the website: yours (with the GitHub checklist), then the friends' version. */
+async function emailWithoutSite({ current, sections, freshKeys, warnings, done, tracker }) {
   const outstanding = current.filter((e) => !freshKeys.has(e.key) && !done.has(e.key));
   console.log(`Still to do: ${outstanding.length} (${done.size} ticked off)`);
 
   // Rebuild the checklist before emailing, so the email can link to it.
-  if (tracker.cfg && !DRY_RUN) {
+  if (tracker.cfg) {
     try {
       tracker.issue = await writeTrackerIssue(tracker.cfg, tracker.issue, renderTrackerBody(current, done));
     } catch (err) {
@@ -94,42 +252,51 @@ async function main() {
   }
 
   const closingSoon = outstanding.filter((e) => e.deadline && daysUntil(e.deadline) <= REMIND_DAYS);
-  const shouldEmail = (sections.length > 0 || closingSoon.length > 0 || TEST_EMAIL) && current.length > 0;
-  const email = shouldEmail
-    ? renderEmail({ sections, outstanding, trackerUrl: tracker.issue?.html_url, warnings, reportUrl: reportUrl() })
-    : null;
-
-  if (DRY_RUN) {
-    if (!email) {
-      console.log("\n[dry run] Nothing new.");
-      return;
-    }
-    await writeFile(PREVIEW_PATH, email.html, "utf8");
-    console.log(`\n[dry run] Would email "${email.subject}" (HTML version written to email-preview.html):\n`);
-    console.log(email.text);
-    return;
-  }
-
-  if (email) {
+  if ((sections.length > 0 || closingSoon.length > 0 || TEST_EMAIL) && current.length > 0) {
+    const email = renderEmail({ sections, outstanding, trackerUrl: tracker.issue?.html_url, warnings, reportUrl: reportUrl() });
     if (TEST_EMAIL) email.subject = `[Test] ${email.subject}`;
     await sendEmail(email);
     console.log(`Notification email sent: ${email.subject}`);
   } else {
     console.log("Nothing new.");
   }
-  if (TEST_EMAIL) return; // leave saved state alone, so real runs are unaffected
+  await emailFriends({ sections, current, freshKeys });
+}
 
-  const entries = nextState(results, previous);
-  const listed = new Set(entries.map((e) => e.id));
-  await saveState({
-    entries,
-    // Ticks for listings that have closed no longer matter.
-    done: [...done].filter((key) => listed.has(key)),
-    trackerIssue: tracker.issue?.number ?? state.trackerIssue,
-  });
-  await writeReport(
-    results.map((r) => ({ ...r, entries: (r.entries ?? []).filter((e) => !e.duplicate) })),
-  );
+function sourceNamesOf(results) {
+  return Object.fromEntries(results.map((r) => [r.source.id, r.source.name]));
+}
+
+/**
+ * Friends listed in FRIENDS_EMAILS get their own version: the same new
+ * listings, but "coming up" isn't filtered by your ticks (they haven't
+ * applied to what you have), and there are no links to your private
+ * checklist. Each friend gets a separate email, so addresses stay private,
+ * and one failing doesn't stop the others. A test run sends that version to
+ * you instead of them.
+ */
+async function emailFriends({ sections, current, freshKeys }) {
+  const friends = friendAddresses();
+  if (friends.length === 0) return;
+  const open = current.filter((e) => !freshKeys.has(e.key));
+  const closingSoon = open.filter((e) => e.deadline && daysUntil(e.deadline) <= REMIND_DAYS);
+  if (!TEST_EMAIL && sections.length === 0 && closingSoon.length === 0) return;
+
+  const email = renderEmail({ sections, outstanding: open, personal: false });
+  if (TEST_EMAIL) {
+    await sendEmail({ ...email, subject: `[Test: friends' version] ${email.subject}` });
+    console.log(`Friends' version sent to you instead of ${friends.length} friend${friends.length === 1 ? "" : "s"}.`);
+    return;
+  }
+  for (const address of friends) {
+    try {
+      await sendEmail(email, { to: address });
+      console.log(`Friends' version sent to ${maskAddress(address)}`);
+    } catch (err) {
+      console.warn(`Warning: couldn't email ${maskAddress(address)}: ${err.message}`);
+      process.exitCode = 1;
+    }
+  }
 }
 
 /** The tracker issue, when running with a GitHub token; failures only warn. */

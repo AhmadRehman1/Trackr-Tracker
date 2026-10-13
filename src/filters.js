@@ -139,6 +139,8 @@ function titleWords(title) {
   return new Set(
     title
       .toLowerCase()
+      // "Spring Insight (2027) (via Wiser)": who posted it isn't part of the programme.
+      .replace(/\(via [^)]*\)/g, "")
       .replace(/[^a-z0-9]+/g, " ")
       .split(" ")
       .map((w) => w.replace(/^program$/, "programme").replace(/(insight|day|week|event|programme)s$/, "$1"))

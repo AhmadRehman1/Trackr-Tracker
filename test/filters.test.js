@@ -108,6 +108,8 @@ test("isSameProgramme matches cross-posted listings but not different ones", () 
   assert.ok(
     same(["J.P. Morgan", "2027 Spring Insights: Analyse & Trade"], ["JPMorgan Chase & Co.", "2027 Spring Insights: Analyse & Trade - London"]),
   );
+  // Posted by a recruiting platform on the firm's behalf.
+  assert.ok(same(["Evercore", "Spring Insight (2027)"], ["Evercore", "Spring Insight (2027) (via Wiser)"]));
 
   assert.ok(!same(["J.P. Morgan", "2027 Spring Insights: Analyse & Trade"], ["J.P. Morgan", "2027 Spring Insights: Advise & Invest"]));
   assert.ok(!same(["Deloitte", "Audit Summer Vacation Scheme - Bristol"], ["Deloitte", "Audit Summer Vacation Scheme - Aberdeen"]));

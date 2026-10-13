@@ -3,7 +3,9 @@
 Started as a watcher for [The Trackr's UK Finance Spring Weeks page](https://app.the-trackr.com/uk-finance/spring-weeks).
 It now also checks other sites for spring weeks, insight days and events open
 to first years, so smaller firms that The Trackr doesn't cover still turn up.
-It emails a digest whenever something new appears.
+It emails a digest whenever something new appears, and runs a free tracker
+website where you (and friends you add) mark what you've applied to, track
+each stage and keep notes.
 
 ### Sources
 
@@ -27,16 +29,60 @@ Trackr (all programme types). Firms The Trackr doesn't list at all are marked
 programme appears on several sites, it's only reported once, under the first
 source in the order above.
 
+### Tracker website
+
+`site/` is a small website on Cloudflare's free plan (a Worker plus a D1
+database, no subscription). Everyone gets their own private link; there's no
+login. On it you can:
+- **Browse** every open listing, with search, type filters (spring weeks,
+  insight, work experience, events), ★ not on The Trackr, closing within
+  7 days and new this week, sorted by deadline, newest or firm.
+- **Track stages**: set each listing to To do, Applied, Online test,
+  Interview, Offer, Rejected or Not interested. **My applications** groups
+  everything you're tracking by stage, including listings that have since
+  closed.
+- **Keep notes** on each listing (saved as you type).
+- See **How to apply** for each listing, with **practice links** for its
+  online test or video interview (see below).
+
+Each person's progress is their own, and their daily email skips whatever
+they've marked. The page works on phones and has a dark mode. Listings are
+only shown to people with a link, so nothing is public.
+
+The daily run uploads the listings and reads everyone's progress
+(`src/site.js`). Once the website is set up, it:
+- copies your GitHub checklist ticks across as "Applied" and closes that issue;
+- emails each person their link, the first time;
+- emails each person from their own progress after that.
+
+Without the Cloudflare secrets, everything works as before (GitHub checklist,
+plus the friends' version of the email).
+
+**Lost link?** Run the workflow from the Actions tab with **"Email someone a
+new tracker link"** set to their address. Their old link stops working; their
+progress is kept.
+
+**Practice links** (`src/practice.js`): when a listing or The Trackr's notes
+name the test provider (HireVue, SHL, Cappfinity, Watson Glaser, Arctic
+Shores, Sova, Saville, Criteria, Clevry, Codility, HackerRank), you get that
+provider's official free practice page. Otherwise, a listing with an online
+test gets SHL's and Cappfinity's free practice tests, and one with a video
+interview gets HireVue's interview tips. They're shown in the email and on
+the website.
+
 ### Output
 
-- **Tracker issue** (`src/tracker.js`): a GitHub issue titled "First-year opportunities: tick what you've done", which the watcher creates and keeps up to date.
-  - It's a checklist of every open listing, soonest deadline first, rebuilt each run: new listings are added, closed ones removed, and your ticks kept.
+- **Tracker issue** (until the website is set up) (`src/tracker.js`): a GitHub issue titled "First-year opportunities: tick what you've done", which the watcher creates and keeps up to date.
+  - It's a checklist of every open listing, rebuilt each run: new listings are added, closed ones removed, and your ticks kept.
+  - It's in sections, each sorted soonest first: **Coming up** (closing in the next 2 weeks, or events this week), then **Spring weeks**, **Insight days & programmes**, **Work experience**, **Events**, and **Done**.
   - Tick anything you've applied to or aren't interested in, from the GitHub app or website (issue checklists are clickable there).
   - Ticks are also saved in `data/state.json`, so they survive the issue being closed; a new one is then created.
 - **Email** (`src/email.js`): sent when there's something new, or when something you haven't ticked closes within 3 days. It's built with tables and inline styles so it renders properly in iCloud Mail, Gmail and phone apps.
-  - New listings come first, in full. After them comes **Still to do**: every earlier listing that's still open and not ticked off, as a compact list, soonest deadline first, with a "Tick off what you've done" link to the tracker issue.
-  - The subject and header show the number of new listings, how many are still to do, how many are at firms not on The Trackr, and how many close within 7 days.
-  - Firms not on The Trackr come first, in their own highlighted group. The rest are grouped by source.
+  - It only lists what needs attention, so it stays short:
+    1. **New** listings, in full. Firms not on The Trackr come first, in their own highlighted group; the rest are grouped by type (spring weeks, insight days & programmes, work experience, events).
+    2. **Coming up**: earlier listings you haven't ticked off that close in the next 2 weeks, or events this week, as a compact list. A firm's series of campus events ("Meet PwC at University of Manchester", "…at Durham University") is merged into one row.
+    3. **Everything else**: just counts by type ("85 spring weeks · 32 insight days & programmes · …") and a link to the checklist, which has the full list.
+  - The subject and header show the number of new listings, how many are coming up, how many are at firms not on The Trackr, and how many close within 7 days.
   - Within each group, listings are sorted by closing date (or event date), soonest first. A red badge marks deadlines within 7 days and an amber badge marks events within 7 days.
   - Each listing shows a type tag (Spring week, Insight day, Insight programme, Work experience, Event) and details such as eligibility or location.
   - Each listing also has a **How to apply** panel (`src/application.js`):
@@ -60,6 +106,7 @@ re-emailed. The run then exits non-zero, so GitHub shows it as failed.
    - `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`
    - `NOTIFY_EMAIL_TO`: where to send alerts
    - `NOTIFY_EMAIL_FROM`: optional, defaults to `SMTP_USER`
+   - `FRIENDS_EMAILS`: optional, friends who should get the email too (see below)
 
    For an iCloud Mail account this is `smtp.mail.me.com:587`, with an
    [app-specific password](https://support.apple.com/en-us/102654) as `SMTP_PASS`.
@@ -69,17 +116,66 @@ re-emailed. The run then exits non-zero, so GitHub shows it as failed.
 2. **Network access** (only when running inside a Claude Code sandbox): the
    environment's network policy must allow `api.the-trackr.com`, `higherin.com`,
    `targetjobs.co.uk`, `job-search-api.efinancialcareers.com`,
-   `boards-api.greenhouse.io` and `api.lever.co`. GitHub Actions runners need
-   no setup.
+   `boards-api.greenhouse.io` and `api.lever.co` (plus `api.cloudflare.com`
+   and your `workers.dev` address for the tracker website). GitHub Actions
+   runners need no setup.
+
+### Setting up the tracker website (free, about 5 minutes)
+
+1. Make a free [Cloudflare](https://dash.cloudflare.com/sign-up) account. Open
+   **Workers & Pages** once and pick your `workers.dev` subdomain (the site
+   will be `https://first-year-tracker.<subdomain>.workers.dev`).
+2. Create an API token: **My Profile → API Tokens → Create Token**, using the
+   **Edit Cloudflare Workers** template, and add the permission
+   **Account → D1 → Edit**. Copy the token, and your **Account ID** (shown on
+   the Workers & Pages overview page).
+3. Add the repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
+4. Run **Deploy tracker website** from the Actions tab (it also runs whenever
+   `site/` changes on main). It creates the database, deploys the site and
+   sets its admin token, which is derived from the API token, so there's no
+   extra secret.
+5. Run the watcher with **"Send a test email"** ticked. Your email now has
+   your personal link. Friends get theirs on the next scheduled run.
+
+Locally, `npm run site:dev` runs the site at http://localhost:8787 with a
+local database. Put `ADMIN_TOKEN=anything` in `site/.dev.vars`, then run the
+watcher with `TRACKER_URL=http://localhost:8787 TRACKER_ADMIN_TOKEN=anything`.
+
+### Adding friends
+
+Put their addresses in a repository secret called `FRIENDS_EMAILS`
+(Settings → Secrets and variables → Actions → New repository secret),
+separated by commas or new lines, e.g. `Sam <sam@gmail.com>, alex@uni.ac.uk`.
+The name, if given, is used to say hello on their tracker. To add or remove
+someone later, update the secret. Someone removed loses access, but their
+progress is kept in case they're added back.
+
+**With the tracker website**, each friend gets their own link and their own
+progress, exactly like you. Their emails come on the same days as yours,
+and skip what they've marked. Their emails don't show your run's warnings
+or the link to your private repo.
+
+**Without the website**, friends get their own version of the email:
+- the same new listings;
+- "Coming up" isn't filtered by your ticks, because they haven't applied to what you have;
+- no links to your checklist, since it's in your private repo;
+- a footer saying a friend added them.
+
+Each friend gets a separate email, so nobody sees anyone else's address, and
+it comes from your SMTP account. They're sent on the same days as yours: when
+something is new or closes within 3 days. Test emails never go to friends.
+Without the website, if `FRIENDS_EMAILS` is set, a test also sends you a
+"[Test: friends' version]" copy so you can see what they'd get.
 
 ### Running it
 
 ```bash
 npm install
-npm test            # filter heuristics
+npm test            # unit tests, including the website's API (on node:sqlite)
 npm run check:dry   # fetch everything and print what would be emailed; doesn't email or touch data/
 npm run preview     # like check:dry, but treats everything as new; open email-preview.html to see the full email
 npm run check       # the real thing
+npm run site:dev    # the tracker website, locally
 ```
 
 The Trackr season (e.g. `2027`) rolls over automatically each August. To
@@ -93,7 +189,7 @@ whenever anything changed.
 
 To see the email now, run the workflow from the Actions tab with **"Send a
 test email"** ticked. It sends what a run would send (new listings plus
-everything still to do), even if a normal run wouldn't email today, with
+what's coming up), even if a normal run wouldn't email today, with
 "[Test]" in the subject, and doesn't change the saved state. (Locally:
 `npm run check -- --test-email`.)
 

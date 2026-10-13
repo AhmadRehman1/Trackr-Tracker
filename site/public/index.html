@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+<meta name="robots" content="noindex, nofollow">
+<title>Ahmad's Trackr</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">✓</span>
+      <div>
+        <h1 class="wordmark">Ahmad's <span class="struck">Trackr</span></h1>
+        <p class="hello" id="hello"></p>
+      </div>
+      <span class="save" id="save" role="status" aria-live="polite"></span>
+    </div>
+    <div class="stats" id="stats"></div>
+    <nav class="tabs" role="tablist">
+      <button role="tab" id="tab-browse" aria-controls="browse" aria-selected="true">Opportunities</button>
+      <button role="tab" id="tab-mine" aria-controls="mine" aria-selected="false">My applications <span class="count" id="mine-count"></span></button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="message" class="message" hidden></div>
+
+  <section id="browse" role="tabpanel" aria-labelledby="tab-browse" hidden>
+    <div class="controls">
+      <label class="search">
+        <span class="visually-hidden">Search</span>
+        <input id="q" type="search" placeholder="Search firms, programmes, details…" autocomplete="off">
+      </label>
+      <div class="chips" id="type-chips" role="group" aria-label="Type"></div>
+      <div class="chips" role="group" aria-label="Show only">
+        <button class="chip" data-toggle="smaller" aria-pressed="false">★ Not on The Trackr</button>
+        <button class="chip" data-toggle="soon" aria-pressed="false">Closing within 7 days</button>
+        <button class="chip" data-toggle="fresh" aria-pressed="false">New this week</button>
+      </div>
+      <div class="row">
+        <label>Show
+          <select id="status-filter">
+            <option value="todo">To do</option>
+            <option value="active">In progress</option>
+            <option value="finished">Offers &amp; rejections</option>
+            <option value="not_interested">Not interested</option>
+            <option value="all">Everything</option>
+          </select>
+        </label>
+        <label>Sort
+          <select id="sort">
+            <option value="date">Soonest first</option>
+            <option value="new">Newest first</option>
+            <option value="firm">Firm A–Z</option>
+          </select>
+        </label>
+      </div>
+    </div>
+    <p class="summary" id="summary"></p>
+    <ol class="cards" id="cards"></ol>
+  </section>
+
+  <section id="mine" role="tabpanel" aria-labelledby="tab-mine" hidden>
+    <div id="pipeline"></div>
+  </section>
+</main>
+
+<template id="card">
+  <li class="card">
+    <div class="card-head">
+      <div class="firm-line">
+        <span class="firm"></span>
+        <span class="badge star" hidden title="Not on The Trackr">★ Not on The Trackr</span>
+        <span class="badge new" hidden>New</span>
+        <span class="badge closed" hidden>Closed</span>
+      </div>
+      <span class="when"></span>
+    </div>
+    <a class="title" target="_blank" rel="noopener noreferrer"></a>
+    <div class="meta"></div>
+    <details class="apply">
+      <summary>How to apply</summary>
+      <div class="apply-body"></div>
+    </details>
+    <div class="actions">
+      <label class="status">
+        <span class="visually-hidden">Status</span>
+        <select></select>
+      </label>
+      <button class="note-toggle" type="button">Add note</button>
+    </div>
+    <label class="note" hidden>
+      <span class="visually-hidden">Notes</span>
+      <textarea rows="2" maxlength="2000" placeholder="e.g. used CV v3, HireVue done 12 Oct"></textarea>
+    </label>
+  </li>
+</template>
+</body>
+</html>

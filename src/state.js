@@ -12,29 +12,32 @@ const LEGACY_SOURCE_ID = "trackr";
  *            "<source id>:<entry id>", or null on first run
  *   done: Set<key> of listings ticked off in the tracker issue
  *   trackerIssue: the tracker issue's number, if one was created
+ *   siteImported: whether those ticks have been moved to the tracker website
  */
 export async function loadState() {
   let raw;
   try {
     raw = await readFile(STATE_PATH, "utf8");
   } catch (err) {
-    if (err.code === "ENOENT") return { entries: null, done: new Set(), trackerIssue: null }; // first run
+    if (err.code === "ENOENT") return { entries: null, done: new Set(), trackerIssue: null, siteImported: false }; // first run
     throw err;
   }
-  const { entries, done = [], trackerIssue = null } = JSON.parse(raw);
+  const { entries, done = [], trackerIssue = null, siteImported = false } = JSON.parse(raw);
   return {
     entries: new Map(entries.map((e) => [e.id.includes(":") ? e.id : `${LEGACY_SOURCE_ID}:${e.id}`, e.label])),
     done: new Set(done),
     trackerIssue,
+    siteImported,
   };
 }
 
 /** Saves state, sorted so the committed file diffs cleanly. */
-export async function saveState({ entries, done, trackerIssue }) {
+export async function saveState({ entries, done, trackerIssue, siteImported }) {
   await mkdir(dirname(STATE_PATH), { recursive: true });
   const payload = {
     updatedAt: new Date().toISOString(),
     trackerIssue: trackerIssue ?? null,
+    ...(siteImported ? { siteImported: true } : {}),
     done: [...done].sort(),
     entries: [...entries].sort((a, b) => a.id.localeCompare(b.id)),
   };
