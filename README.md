@@ -9,6 +9,13 @@ each stage and keep notes.
 
 ### Morning setup: putting the website live (about 5 minutes, free)
 
+> **Deploy through GitHub Actions, not Cloudflare's "Import a repository" /
+> "Connect to Git".** Cloudflare's own builder runs from the repo's top
+> folder and fails with "Could not detect a directory containing static
+> files". It also can't create the database or admin token. If you already
+> connected it, open that Worker in Workers & Pages → Settings → Builds and
+> disconnect it (or delete the Worker: it never deployed, so nothing is lost).
+
 1. Sign up at [dash.cloudflare.com](https://dash.cloudflare.com/sign-up). In
    the left menu open **Workers & Pages** once; if it asks, pick a
    `workers.dev` subdomain (any name, e.g. `ahmad`).
