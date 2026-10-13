@@ -13,21 +13,27 @@ const CHUNK = 50;
 
 /** True when the site is set up, without making any requests. */
 export function siteConfigured(env = process.env) {
-  return !!((env.TRACKER_URL?.trim() && env.TRACKER_ADMIN_TOKEN?.trim()) || (env.CLOUDFLARE_API_TOKEN?.trim() && env.CLOUDFLARE_ACCOUNT_ID?.trim()));
+  return !!(
+    (env.TRACKER_URL?.trim() && env.TRACKER_ADMIN_TOKEN?.trim()) ||
+    (env.CLOUDFLARE_API_TOKEN?.trim() && env.CLOUDFLARE_ACCOUNT_ID?.trim())
+  );
 }
 
 /**
  * { url, adminToken } for the site, or null when it isn't set up.
  * Normally worked out from the Cloudflare secrets: the admin token is
  * derived from the API token (the deploy workflow does the same), and the
- * address from the account's workers.dev subdomain. TRACKER_URL and
+ * address from TRACKER_DOMAIN (your own domain) if set, else from the
+ * account's workers.dev subdomain. TRACKER_URL and
  * TRACKER_ADMIN_TOKEN override them (e.g. for a local `wrangler dev`).
  */
 export async function siteConfig(env = process.env) {
   if (!siteConfigured(env)) return null;
   const apiToken = env.CLOUDFLARE_API_TOKEN?.trim();
   const adminToken = env.TRACKER_ADMIN_TOKEN?.trim() || adminTokenFor(apiToken);
-  let url = env.TRACKER_URL?.trim();
+  // Your own domain (TRACKER_DOMAIN, e.g. ahmadstrackr.me), when set up.
+  const domain = env.TRACKER_DOMAIN?.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+  let url = env.TRACKER_URL?.trim() || (domain ? `https://${domain}` : "");
   if (!url) {
     const api = env.CLOUDFLARE_API_URL || "https://api.cloudflare.com/client/v4";
     const res = await fetchJson(`${api}/accounts/${env.CLOUDFLARE_ACCOUNT_ID.trim()}/workers/subdomain`, {

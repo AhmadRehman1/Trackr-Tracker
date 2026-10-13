@@ -54,6 +54,26 @@ SUBDOMAIN="$(jq -r '.result.subdomain // empty' <<<"$res")"
 [ -n "$SUBDOMAIN" ] || fail "No workers.dev subdomain yet. In the Cloudflare dashboard, open Workers & Pages once and pick a subdomain, then run this again."
 SITE="${SITE_URL:-https://$WORKER_NAME.$SUBDOMAIN.workers.dev}"
 
+# Your own domain (the TRACKER_DOMAIN GitHub variable, e.g. ahmadstrackr.me):
+# it must already be an active domain on this Cloudflare account. The
+# workers.dev address keeps working alongside it.
+DOMAIN="$(printf '%s' "${TRACKER_DOMAIN:-}" | tr -d '[:space:]' | tr 'A-Z' 'a-z' | sed -E 's#^https?://##; s#/.*$##')"
+if [ -n "$DOMAIN" ]; then
+  echo "Checking $DOMAIN on Cloudflare..."
+  res="$(cf GET "/zones?name=$DOMAIN&account.id=$ACCOUNT")"
+  ok "$res" || fail "Couldn't look up $DOMAIN ($(errors "$res")). Edit the API token and add Zone → Zone → Read and Zone → DNS → Edit."
+  STATUS="$(jq -r '.result[0].status // empty' <<<"$res")"
+  [ -n "$STATUS" ] || fail "$DOMAIN isn't on this Cloudflare account yet. In Cloudflare: Add a domain → $DOMAIN → Free plan, then follow the nameserver steps."
+  if [ "$STATUS" != "active" ]; then
+    NS="$(jq -r '.result[0].name_servers // [] | join(" and ")' <<<"$res")"
+    fail "$DOMAIN is added to Cloudflare but not active yet (status: $STATUS). At Namecheap, set the domain's nameservers (Custom DNS) to ${NS:-the two nameservers shown on its Cloudflare Overview page}. It can take up to 24 hours; run this again once Cloudflare says Active."
+  fi
+  # Top level of wrangler.toml, before the [assets] table, so it isn't read as part of a table.
+  sed -i.bak "s#^workers_dev = true\$#workers_dev = true\nroutes = [ { pattern = \"$DOMAIN\", custom_domain = true } ]#" wrangler.toml && rm -f wrangler.toml.bak
+  grep -q "pattern = \"$DOMAIN\"" wrangler.toml || fail "Couldn't add $DOMAIN to wrangler.toml."
+  SITE="${SITE_URL:-https://$DOMAIN}"
+fi
+
 echo "Finding the database..."
 res="$(cf GET "/accounts/$ACCOUNT/d1/database?name=$DB_NAME")"
 ok "$res" || fail "Couldn't list D1 databases ($(errors "$res")). Edit the API token and add the permission Account → D1 → Edit."

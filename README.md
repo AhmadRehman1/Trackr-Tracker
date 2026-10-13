@@ -41,6 +41,26 @@ each stage and keep notes.
 If the website ever can't be reached, the daily run still sends the usual
 emails and shows as failed, so nothing is missed.
 
+### Your own domain (e.g. ahmadstrackr.me)
+
+The site works on its free `workers.dev` address. To use your own domain:
+
+1. In Cloudflare: **Add a domain** → type it → **Free** plan. Cloudflare shows
+   two nameservers.
+2. At your registrar (Namecheap: **Domain List → Manage → Nameservers →
+   Custom DNS**), paste those two nameservers and save. Wait until Cloudflare
+   shows the domain as **Active** (often minutes, up to 24 hours).
+3. Edit your Cloudflare API token and add **Zone · Zone · Read** and
+   **Zone · DNS · Edit**.
+4. In GitHub: **Settings → Secrets and variables → Actions → Variables** tab →
+   **New repository variable** `TRACKER_DOMAIN` = your domain.
+5. Run **Deploy tracker website**. It attaches the domain and ends with
+   "Live: https://your-domain". Emails then use the domain in everyone's links.
+
+If the domain isn't ready, the deploy stops before changing anything and says
+what's missing (not added yet, nameservers not switched, or token permissions).
+The `workers.dev` address keeps working alongside the domain.
+
 ### Sources
 
 | Source | What's checked |
