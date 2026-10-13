@@ -17,9 +17,9 @@ test("fromTrackr maps Trackr's fields and stage codes", () => {
     applyWith: "CV · Cover letter (optional) · Written answers",
     then: "Online test → Video interview → 2 interviews",
     flags: [
-      { text: "Rolling – apply early", tone: "rolling" },
-      { text: "100% fast-tracked", tone: "good" },
-      { text: "~1% accepted", tone: "neutral" },
+      { text: "Rolling: reviewed as they arrive, so apply early", tone: "rolling" },
+      { text: "100% fast-tracked to the next stage", tone: "good" },
+      { text: "About 1% of applicants accepted", tone: "neutral" },
     ],
     practice: [
       { label: "SHL practice tests", url: "https://www.shl.com/shldirect/en/practice-tests/", named: false },
@@ -28,12 +28,13 @@ test("fromTrackr maps Trackr's fields and stage codes", () => {
     ],
     note: "2nd years are strongly preferred",
     inferred: false,
+    credit: "Figures and notes from The Trackr, not independently checked.",
   });
 });
 
 test("fromTrackr shows non-convertible programmes neutrally", () => {
   assert.deepEqual(describeApplication(fromTrackr({ cv: true, conversionRate: "Non-Convertible" })).flags, [
-    { text: "Non-Convertible", tone: "neutral" },
+    { text: "Doesn't lead straight to an internship offer", tone: "neutral" },
   ]);
 });
 
@@ -83,5 +84,5 @@ test("fromText reads a 'pre-interview assessment' as an online test", () => {
 
 test("fromText spots rolling deadlines", () => {
   // Real Greenhouse listing (GSA Capital).
-  assert.equal(summary("Please note, applicants will be reviewed on a rolling basis."), "Rolling – apply early | (from the listing text)");
+  assert.equal(summary("Please note, applicants will be reviewed on a rolling basis."), "Rolling: reviewed as they arrive, so apply early | (from the listing text)");
 });

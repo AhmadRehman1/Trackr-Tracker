@@ -1,6 +1,7 @@
 import { fetchJson, mapWithConcurrency } from "../http.js";
 import { isFirstYearTitle, isUkLocation, kindFromTitle } from "../filters.js";
 import { fromText } from "../application.js";
+import { deadlineFromText } from "../dates.js";
 
 // Smaller trading firms, hedge funds and boutiques often post spring/insight
 // programmes on their own careers pages before (or instead of) any
@@ -266,7 +267,8 @@ export default {
               direct: true,
               fallbacks: j.fallbacks,
               kind: kindFromTitle(j.title),
-              deadline: j.deadline ?? plausibleDeadline(more?.ExternalPostedEndDate),
+              // The posting's own closing date, else one written in its description.
+              deadline: j.deadline ?? plausibleDeadline(more?.ExternalPostedEndDate) ?? deadlineFromText(description),
               details: j.location ?? "",
               application: fromText(description ?? null),
             };

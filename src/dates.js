@@ -43,3 +43,55 @@ export function formatDate(iso, now = new Date()) {
     timeZone: "UTC",
   });
 }
+
+const MONTH_NAME = "(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\.?";
+const DEADLINE_LEAD =
+  "(?:apply by|apply before|applications? (?:will )?(?:close|closes|closing|are due)(?: on| at)?|closing date(?: for applications)?(?: is)?:?|" +
+  "deadline(?: for applications)?(?: is)?:?|submit (?:your application |applications )?by)\\s*" +
+  "(?:midnight |23:59 |\\d{1,2}(?::\\d{2})?\\s*(?:am|pm) )?(?:on )?(?:(?:mon|tues|wednes|thurs|fri|satur|sun)day,?\\s+)?(?:the\\s+)?";
+// "5 October 2026", "3rd of November"
+const DAY_FIRST = new RegExp(DEADLINE_LEAD + "(\\d{1,2})(?:st|nd|rd|th)?(?:\\s+of)?\\s+" + MONTH_NAME + "(?:,?\\s*(20\\d\\d))?", "i");
+// "October 5, 2026" (US style, as on Workday postings)
+const MONTH_FIRST = new RegExp(DEADLINE_LEAD + MONTH_NAME + "\\s+(\\d{1,2})(?:st|nd|rd|th)?(?:,?\\s*(20\\d\\d))?", "i");
+
+/**
+ * A closing date written in a listing's description: "apply by 5 October",
+ * "applications close on Monday 3rd November 2026", "Closing date: 5 Oct",
+ * "Submit your application by October 5, 2026". Without a year, it's the
+ * date nearest today (within six months either way). Returns "YYYY-MM-DD" or null.
+ */
+export function deadlineFromText(text, now = new Date()) {
+  const plain = String(text ?? "").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ");
+  let day, monthName, yearText;
+  const d = DAY_FIRST.exec(plain);
+  const m = MONTH_FIRST.exec(plain);
+  if (d && (!m || d.index <= m.index)) [, day, monthName, yearText] = d;
+  else if (m) [, monthName, day, yearText] = m;
+  else return null;
+  day = Number(day);
+  const month = MONTHS.indexOf(monthName.slice(0, 3).toLowerCase()) / 3;
+  if (day < 1 || day > 31 || !Number.isInteger(month)) return null;
+  let year = yearText ? Number(yearText) : now.getUTCFullYear();
+  if (!yearText) {
+    const months = (year - now.getUTCFullYear()) * 12 + month - now.getUTCMonth();
+    if (months < -6) year += 1;
+    else if (months > 6) year -= 1;
+  }
+  return new Date(Date.UTC(year, month, day)).toISOString().slice(0, 10);
+}
+
+const SHORT_MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+
+/**
+ * True when a month range like "Sep - Oct" or "Sept-Nov" has fully passed:
+ * its last month is before this month, counting from the start of the
+ * recruiting season (August), so "Jan - Mar" in October is still ahead.
+ */
+export function monthRangeIsOver(text, now = new Date()) {
+  const m = /^\s*([a-z]{3})[a-z]*\.?\s*[-–]\s*([a-z]{3})[a-z]*\.?\s*$/i.exec(text ?? "");
+  if (!m) return false;
+  const end = SHORT_MONTHS.indexOf(m[2].toLowerCase());
+  if (end < 0 || SHORT_MONTHS.indexOf(m[1].toLowerCase()) < 0) return false;
+  const seasonMonth = (month) => (month - 7 + 12) % 12; // August = 0
+  return seasonMonth(end) < seasonMonth(now.getUTCMonth());
+}

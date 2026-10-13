@@ -172,7 +172,7 @@ select {
 .firm-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; min-width: 0; flex: 1; }
 .firm { font-family: var(--serif); font-weight: 600; font-size: 18px; line-height: 1.25; overflow-wrap: anywhere; }
 /* Labels are small capitals in a colour, not filled pills. */
-.badge { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
+.badge { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
 .badge.star { color: var(--accent); }
 .badge.new { color: var(--ok); }
 .badge.closed { color: var(--faint); }
@@ -185,7 +185,7 @@ select {
 }
 .title:hover { text-decoration: underline; }
 .meta { margin-top: 5px; font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 2px 12px; }
-.kind { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text); align-self: center; }
+.kind { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text); align-self: center; }
 
 .apply { margin-top: 8px; font-size: 13px; }
 .apply summary { cursor: pointer; color: var(--muted); font-weight: 600; }
@@ -312,7 +312,7 @@ select {
 
 .foot { margin: 40px 0 0; padding-top: 16px; border-top: 1px solid var(--border); font-size: 13px; color: var(--muted); display: grid; gap: 12px; }
 .foot p { margin: 0; }
-.disclaimer { font-size: 12px; color: var(--faint); }
+.disclaimer { font-size: 13px; color: var(--muted); }
 .legal { display: flex; gap: 16px; }
 .legal a { color: var(--muted); }
 .link-button {
@@ -352,7 +352,7 @@ select {
 /* Hero: words on the left, the next deadlines on the right. */
 .hero { display: grid; gap: 36px; padding: 40px 0 8px; scroll-margin-top: 90px; }
 .kicker { margin: 0 0 14px; font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
-.hero h2 {
+.hero h1 {
   margin: 0; font-family: var(--serif); font-weight: 500; letter-spacing: -0.02em;
   font-size: clamp(36px, 6vw, 60px); line-height: 1.02; max-width: 13em;
 }
@@ -387,6 +387,8 @@ select {
 .firms ul { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 0; }
 .firms li { font-family: var(--serif); font-size: 19px; color: var(--muted); }
 .firms li:not(:last-child)::after { content: ","; margin-right: 0.4em; }
+.firms li:has(+ li.more)::after { content: ""; }
+.firms li.more { font-style: italic; }
 .firms li.sk-word::after { content: none; }
 .firms li.sk-word { margin-right: 10px; }
 
@@ -447,7 +449,12 @@ select {
   .hero .join-form button { flex: 1 1 100%; }
   .hero-stat dd { font-size: 28px; }
 }
-@media (max-width: 380px) { .guest #sign-in { display: none; } }
+@media (max-width: 380px) {
+  .guest .nav-link { padding: 6px 4px; }
+  .guest .button.small { padding: 6px 8px; margin-left: 2px; }
+  .guest .wordmark { font-size: 19px; }
+  .hero-stats { gap: 8px 20px; }
+}
 
 /* ------------------------------------------------- privacy and terms */
 
@@ -459,3 +466,34 @@ select {
 .doc ul { padding-left: 20px; }
 .doc li { margin: 4px 0; }
 .updated { color: var(--faint); font-size: 13px; margin-top: 6px; }
+
+/* ------------------------------------------------ added after the QA pass */
+
+.guest #app-title { display: none; }
+.skip {
+  position: absolute; left: 8px; top: -60px; z-index: 10; padding: 8px 12px;
+  background: var(--ink); color: var(--bg); border-radius: var(--radius); font-weight: 600;
+}
+.skip:focus { top: 8px; }
+.summary-row { display: flex; align-items: baseline; gap: 12px; }
+.empty .link-button { margin-left: 4px; }
+.toast {
+  position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 20;
+  max-width: calc(100% - 32px); padding: 12px 16px; border-radius: var(--radius);
+  background: var(--ink); color: var(--bg); font-size: 14px;
+}
+.toast .link-button { color: var(--bg); margin-left: 8px; }
+.secondary-plain {
+  appearance: none; cursor: pointer; padding: 8px 14px; border-radius: var(--radius);
+  border: 1px solid var(--border); background: none; color: var(--text); font-weight: 600;
+}
+#rotate-note { margin-left: 10px; font-size: 13px; color: var(--muted); }
+
+/* Phones: comfortable tap targets, and filter chips that wrap rather than scroll. */
+@media (max-width: 560px) {
+  .chips { flex-wrap: wrap; overflow: visible; margin: 0; padding: 0; }
+  .chip, .status select, select, .note-toggle, .nav-link, .button.small, .secondary, .secondary-plain, .gear { min-height: 44px; }
+  .apply summary { padding: 10px 0; }
+  .apply-body .practice a, .practice-quick a, .preview-more, .legal a { display: inline-block; padding: 10px 0; }
+  .tabs button { min-height: 44px; }
+}

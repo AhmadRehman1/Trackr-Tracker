@@ -30,11 +30,12 @@
 <script src="app.js" defer></script>
 </head>
 <body>
+<a class="skip" id="skip" href="#browse">Skip to listings</a>
 <header class="top">
   <div class="wrap">
     <div class="brand">
       <div>
-        <h1 class="wordmark">Ahmad's <span class="struck">Trackr</span></h1>
+        <p class="wordmark">Ahmad's <span class="struck">Trackr</span></p>
         <p class="hello" id="hello"></p>
       </div>
       <span class="save" id="save" role="status" aria-live="polite"></span>
@@ -55,11 +56,12 @@
 </header>
 
 <main class="wrap">
+  <h1 class="visually-hidden" id="app-title">Your tracker</h1>
   <div class="landing" id="landing" hidden>
     <section class="hero" id="join" aria-labelledby="hero-title">
       <div class="hero-copy">
         <p class="kicker">For UK first-year students. Free.</p>
-        <h2 id="hero-title">Every spring week, insight day and event, in one place.</h2>
+        <h1 id="hero-title">Every spring week, insight day and event, in one place.</h1>
         <p class="lede" id="join-intro">Listings from The Trackr, TargetJobs, Higherin and over 100 firms' own careers sites, checked every morning. Keep track of what you've applied to, and get an email before anything closes.</p>
         <form class="join-form" id="join-form" novalidate>
           <label class="visually-hidden" for="join-name">First name (optional)</label>
@@ -97,7 +99,7 @@
       <dl class="feature-list">
         <div>
           <dt>One list instead of five</dt>
-          <dd>The Trackr, TargetJobs, Higherin, eFinancialCareers and the careers sites of over 100 firms, checked before 6am. Smaller firms most lists miss are labelled.</dd>
+          <dd>The Trackr, TargetJobs, Higherin, eFinancialCareers and the careers sites of over 100 firms, checked before 6am. Firms The Trackr doesn't cover are labelled when they appear.</dd>
         </div>
         <div>
           <dt>Your applications, in order</dt>
@@ -149,7 +151,7 @@
         <legend>Email me about</legend>
         <label><input type="checkbox" name="types" value="spring"> Spring weeks</label>
         <label><input type="checkbox" name="types" value="insight"> Insight days &amp; programmes</label>
-        <label><input type="checkbox" name="types" value="work"> Work experience</label>
+        <label><input type="checkbox" name="types" value="work"> Work experience &amp; internships</label>
         <label><input type="checkbox" name="types" value="events"> Events</label>
       </fieldset>
       <div class="settings-actions">
@@ -161,6 +163,12 @@
       <h3>Put it on your home screen</h3>
       <p id="install-text">On iPhone: tap Share, then <strong>Add to Home Screen</strong>. On Android: tap ⋮, then <strong>Install app</strong>. It opens straight into your tracker.</p>
       <button type="button" class="primary" id="install-button" hidden>Install app</button>
+    </div>
+    <div class="install">
+      <h3>Make a new link</h3>
+      <p>If you've shared your link by mistake, make a new one. The old link stops working, including on your other devices and home screen.</p>
+      <button type="button" class="secondary-plain" id="rotate-button">Make a new link</button>
+      <span id="rotate-note" role="status" aria-live="polite"></span>
     </div>
     <div class="danger-zone">
       <h3>Delete my tracker</h3>
@@ -209,7 +217,7 @@
         </label>
       </div>
     </div>
-    <p class="summary" id="summary"></p>
+    <div class="summary-row"><p class="summary" id="summary"></p><button type="button" class="link-button" id="clear-filters" hidden>Clear filters</button></div>
     <ol class="cards" id="cards"></ol>
   </section>
 
@@ -226,7 +234,8 @@
       <h2 id="faq-title" class="section-title">Questions</h2>
       <details><summary>Is it free?</summary><p>Yes. There are no adverts, no paid version and no card details. It runs on free hosting.</p></details>
       <details><summary>How is this different from The Trackr?</summary><p>It includes The Trackr's first-year listings, plus programmes from TargetJobs, Higherin, eFinancialCareers and over 100 firms' own careers sites, including smaller firms The Trackr doesn't list. You also get your own application tracker and a morning email.</p></details>
-      <details><summary>Where do the listings come from, and how fresh are they?</summary><p>They're checked every morning before 6am. Listings that close or disappear are removed, and every link goes to the programme's own page, or to the firm's careers page until applications open.</p></details>
+      <details><summary>Where do the listings come from, and how fresh are they?</summary><p>They're checked every morning before 6am. Listings that close or disappear are removed, and links go to the programme's own page where we can find it, and to the firm's careers page until applications open.</p></details>
+      <details><summary>Is this The Trackr?</summary><p>No. It's an independent student project and isn't affiliated with The Trackr or any employer. It includes listings from The Trackr alongside other sites, and every link goes to the original source.</p></details>
       <details><summary>Do I need a password?</summary><p>No. Your tracker lives at a private link we email you. Open it on your phone and laptop, or add it to your home screen. Lost it? Enter your email again and we'll resend it.</p></details>
       <details><summary>What do you keep about me?</summary><p>Your email, your first name if you give it, what you've marked and your notes. Nothing is sold or shared for marketing. Every email has a link to stop them, and you can delete your tracker in Settings. The <a href="/privacy">privacy policy</a> has the details.</p></details>
       <details><summary>Who made this?</summary><p>Ahmad, a student, built it for friends and coursemates going through spring week season. Ideas and bug reports are welcome: use the box at the bottom of the page.</p></details>
@@ -255,6 +264,8 @@
     <nav class="legal" aria-label="Legal"><a href="/privacy">Privacy</a> <a href="/terms">Terms</a></nav>
   </footer>
 </main>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden><span id="toast-text"></span> <button type="button" class="link-button" id="toast-undo">Undo</button></div>
 
 <template id="card">
   <li class="card">

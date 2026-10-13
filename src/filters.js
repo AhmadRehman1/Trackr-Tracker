@@ -27,7 +27,27 @@ export function isFirstYearTitle(title, now = new Date()) {
  * off-topic, or dated to a month that's already over ("... July 2026").
  */
 export function isUnwantedTitle(title, now = new Date()) {
-  return NOT_FIRST_YEAR.test(title) || OFF_TOPIC.test(title) || mentionsPastMonth(title, now);
+  return NOT_FIRST_YEAR.test(title) || OFF_TOPIC.test(title) || mentionsPastMonth(title, now) || mentionsPastYear(title, now);
+}
+
+/**
+ * Dated to a year that's over ("London Open House 2025"), or to this year's
+ * spring once spring is over ("2026 STEM into Spring" in October 2026).
+ * A title that also names a later year ("2026/27") is kept.
+ */
+function mentionsPastYear(title, now) {
+  const thisYear = now.getUTCFullYear();
+  // An academic year ("2025/26", "2026-27") is over once its September has passed.
+  const range = /\b20(\d\d)\s*[/–-]\s*(?:20)?(\d\d)\b/.exec(title);
+  if (range) {
+    const end = 2000 + Number(range[2]);
+    return end < thisYear || (end === thisYear && now.getUTCMonth() >= 8);
+  }
+  const years = [...title.matchAll(/\b(20\d\d)\b/g)].map((m) => Number(m[1]));
+  if (years.length === 0) return false;
+  const latest = Math.max(...years);
+  if (latest < thisYear) return true;
+  return latest === thisYear && /spring/i.test(title) && now.getUTCMonth() >= 5;
 }
 
 const MONTHS = "janfebmaraprmayjunjulaugsepoctnovdec";
@@ -86,6 +106,12 @@ export function isWomenOnly(title, eligibility = null) {
 /** Short type label for the email, from the title when a site has no type field. */
 export function kindFromTitle(title, fallback = "Programme") {
   if (/work\s*experience/i.test(title)) return "Work experience";
+  // Summer internships, vacation schemes and the like (some sites file
+  // these with spring weeks), but not a "Spring Internship" or a short
+  // "Micro-Internship".
+  if (/\bintern(ship)?s?\b|summer|vacation\s*scheme|placement|off[\s-]*cycle/i.test(title) && !/spring\s*(week|insight|intern)|micro[\s-]*intern/i.test(title)) {
+    return "Internship";
+  }
   // Before "event": "Spring Insight Event" is a multi-day programme.
   if (/spring/i.test(title)) return "Spring week";
   if (/\bevent|evening|webinar|networking|showcase|masterclass|master class/i.test(title)) return "Event";

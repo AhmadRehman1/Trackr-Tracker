@@ -3,7 +3,7 @@ import firmBoards from "./sources/firm-boards.js";
 import higherin from "./sources/higherin.js";
 import targetjobs from "./sources/targetjobs.js";
 import efinancialcareers from "./sources/efinancialcareers.js";
-import { repairLinks, settleLinks } from "./links.js";
+import { cleanUrl, repairLinks, settleLinks } from "./links.js";
 import { companyKey, isKnownCompany, isSameProgramme, isWomenOnly } from "./filters.js";
 import { writeFile } from "node:fs/promises";
 import { loadState, saveState } from "./state.js";
@@ -77,6 +77,7 @@ async function main() {
   flagFirmsNotOnTrackr(results);
   dropCrossSourceDuplicates(results);
   const notOpen = settleLinks(results.flatMap((r) => r.entries ?? []));
+  for (const e of results.flatMap((r) => r.entries ?? [])) e.url = cleanUrl(e.url) ?? e.url;
   const repaired = await repairLinks(results.flatMap((r) => r.entries ?? []));
   if (repaired > 0) console.log(`Fixed ${repaired} broken link${repaired === 1 ? "" : "s"}.`);
 
@@ -384,7 +385,9 @@ async function runSource(source) {
       companies,
       warnings,
       entries: entries
-        .filter((e) => !isWomenOnly(e.title))
+        // Women-only programmes, and anything whose closing date has passed
+        // (some sites keep closed postings up).
+        .filter((e) => !isWomenOnly(e.title) && !(e.deadline && e.deadline < today()))
         .map((e) => ({ ...e, key: `${source.id}:${e.id}`, notOnTrackr: false })),
     };
   } catch (err) {

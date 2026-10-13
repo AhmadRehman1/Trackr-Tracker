@@ -123,6 +123,18 @@ test("kindFromTitle labels listings for the email", () => {
   assert.equal(kindFromTitle("Future Stars - Work Experience & Insight Programme"), "Work experience");
   assert.equal(kindFromTitle("Discover Nomura Programme"), "Insight programme");
   assert.equal(kindFromTitle("Venture Capital Micro-Internship", "Spring week"), "Spring week");
+  // Summer internships and the like that sites file with spring weeks.
+  for (const title of ["Quantitative Researcher, Intern (Summer 2028)", "IB Summer Intern", "Millennium Investment Internship 2028", "Summer Vacation Schemes 2027", "2027 Off-Cycle Placement"]) {
+    assert.equal(kindFromTitle(title, "Spring week"), "Internship", title);
+  }
+  assert.equal(kindFromTitle("Accenture Spring Internship 2027"), "Spring week");
+});
+
+test("titles dated to a past year, or to a spring that's over, are dropped", () => {
+  const now = new Date("2026-10-13T06:00:00Z");
+  for (const title of ["2026 STEM into Spring", "Insight Week 2025", "2025/26 Discovery Programme"]) assert.ok(isUnwantedTitle(title, now), title);
+  for (const title of ["London Open House 2026", "Spring Insight 2027", "2026/27 Insight Series", "Discover Nomura"]) assert.ok(!isUnwantedTitle(title, now), title);
+  assert.ok(!isUnwantedTitle("2026 STEM into Spring", new Date("2026-03-01T00:00:00Z")), "still ahead in March");
 });
 
 test("isWomenOnly drops women-only programmes but keeps mixed diversity ones", () => {
@@ -148,4 +160,18 @@ test("isSameProgramme ignores the firm's own name in a title", () => {
   assert.ok(isSameProgramme(jpm("2027 Spring Insights: Shape & Advance at JPMorganChase – Bournemouth"), jpm("2027 Spring Insights: Shape & Advance")));
   assert.ok(isSameProgramme({ company: "Barclays", title: "Barclays Spring Insight Programme" }, { company: "Barclays", title: "Spring Insight Programme" }));
   assert.ok(!isSameProgramme(jpm("2027 Spring Insights: Analyse & Trade"), jpm("2027 Spring Insights: Advise & Invest")));
+});
+
+test("closing dates are read from listing text, and month ranges end", async () => {
+  const { deadlineFromText, monthRangeIsOver } = await import("../src/dates.js");
+  const now = new Date("2026-10-13T06:00:00Z");
+  assert.equal(deadlineFromText("Please apply by 5 October. You will be notified by 12 Oct.", now), "2026-10-05");
+  assert.equal(deadlineFromText("<p>Applications close on Monday 3rd November 2026.</p>", now), "2026-11-03");
+  assert.equal(deadlineFromText("Closing date: 20 Jan", now), "2027-01-20");
+  assert.equal(deadlineFromText("Application Process: Submit your application by  October 5, 2026 . Successful candidates", now), "2026-10-05");
+  assert.equal(deadlineFromText("We review applications all year", now), null);
+  assert.equal(monthRangeIsOver("Aug - Sep", now), true);
+  assert.equal(monthRangeIsOver("Sep - Oct", now), false, "October isn't over");
+  assert.equal(monthRangeIsOver("Jan - Mar", now), false, "next spring");
+  assert.equal(monthRangeIsOver("Ongoing", now), false);
 });
