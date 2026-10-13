@@ -68,8 +68,15 @@ if [ -n "$DOMAIN" ]; then
     NS="$(jq -r '.result[0].name_servers // [] | join(" and ")' <<<"$res")"
     fail "$DOMAIN is added to Cloudflare but not active yet (status: $STATUS). At Namecheap, set the domain's nameservers (Custom DNS) to ${NS:-the two nameservers shown on its Cloudflare Overview page}. It can take up to 24 hours; run this again once Cloudflare says Active."
   fi
-  # Top level of wrangler.toml, before the [assets] table, so it isn't read as part of a table.
-  sed -i.bak "s#^workers_dev = true\$#workers_dev = true\nroutes = [ { pattern = \"$DOMAIN\", custom_domain = true } ]#" wrangler.toml && rm -f wrangler.toml.bak
+  # Top level of wrangler.toml, before the [assets] table, so it isn't read
+  # as part of a table. For a whole domain, www.<domain> works too, since
+  # phones and browsers often add it.
+  ROUTES="{ pattern = \"$DOMAIN\", custom_domain = true }"
+  ZONE_NAME="$(jq -r '.result[0].name // empty' <<<"$res")"
+  if [ "$DOMAIN" = "$ZONE_NAME" ]; then
+    ROUTES="$ROUTES, { pattern = \"www.$DOMAIN\", custom_domain = true }"
+  fi
+  sed -i.bak "s#^workers_dev = true\$#workers_dev = true\nroutes = [ $ROUTES ]#" wrangler.toml && rm -f wrangler.toml.bak
   grep -q "pattern = \"$DOMAIN\"" wrangler.toml || fail "Couldn't add $DOMAIN to wrangler.toml."
   SITE="${SITE_URL:-https://$DOMAIN}"
   # Sign-up emails come from noreply@<domain>.
