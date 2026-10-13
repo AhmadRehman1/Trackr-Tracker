@@ -64,9 +64,13 @@ The `workers.dev` address keeps working alongside the domain.
 ### Showing it to people, and sign-ups
 
 Opening the site **without a personal link** (e.g. just `https://ahmadstrackr.me`)
-shows a **live demo**: today's real listings, where visitors can try everything.
-Their changes stay in their own browser and never reach the database. A box at
-the top lets anyone **email themselves their own link**:
+shows the **front page**: what it does, live numbers, what's coming up, the
+firms on it, how it works and an FAQ, around the **live tracker** with
+today's real listings, where visitors can try everything. Their changes stay
+in their own browser and never reach the database. Sharing the address in a
+chat shows a preview card (`site/public/og.png`). A personal link opens
+straight into the tracker, without the front page. The sign-up box (and
+**Sign in** in the header) lets anyone **email themselves their own link**:
 
 - New addresses get their own tracker (and the daily emails), straight away.
 - An address that already has one gets the same link again, so it doubles as

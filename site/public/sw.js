@@ -2,7 +2,7 @@
 // the device and used when the network fails. Always tries the network
 // first, so a new version shows up as soon as you're online. Personal
 // data isn't cached here (the page keeps its own last copy).
-const CACHE = "trackr-v1";
+const CACHE = "trackr-v2";
 const SHELL = ["/", "/index.html", "/styles.css", "/app.js", "/icon.svg", "/fonts/plus-jakarta-sans.woff2", "/manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {
