@@ -175,3 +175,34 @@ test("closing dates are read from listing text, and month ranges end", async () 
   assert.equal(monthRangeIsOver("Jan - Mar", now), false, "next spring");
   assert.equal(monthRangeIsOver("Ongoing", now), false);
 });
+
+test("audit fixes: dates, years, kinds and closing-date matches", async () => {
+  const { deadlineFromText, monthRangeIsOver } = await import("../src/dates.js");
+  const now = new Date("2026-10-13T06:00:00Z");
+  // "December 2026" isn't the 20th of December.
+  assert.equal(deadlineFromText("Applications close December 2026, so apply early", now), null);
+  // Without a year: up to two months ago is this year's; earlier rolls to next year.
+  assert.equal(deadlineFromText("Apply by 5 August", now), "2026-08-05");
+  assert.equal(deadlineFromText("Apply by 1 April", now), "2027-04-01");
+  assert.equal(deadlineFromText("Apply by 20 Dec", new Date("2027-01-10T06:00:00Z")), "2026-12-20");
+  // A range that wraps past August is next summer's.
+  assert.equal(monthRangeIsOver("Jun - Aug", now), false);
+
+  // "2027 – 24 March" isn't an academic year; "2025/26" is, and it's over.
+  assert.equal(isUnwantedTitle("Spring Week 2027 – 24 March", now), false);
+  assert.equal(isUnwantedTitle("Spring Insight 2025/26", now), true);
+
+  assert.equal(isUnwantedTitle("Legal & General Spring Insight 2027", now), false);
+  assert.equal(isUnwantedTitle("Legal and General Discovery Day", now), false);
+  assert.equal(isUnwantedTitle("Legal Spring Week", now), true);
+
+  assert.equal(kindFromTitle("Summer Insight Programme"), "Insight programme");
+  assert.equal(kindFromTitle("Placement Year Open Day"), "Insight day");
+  assert.equal(kindFromTitle("Summer Internship 2027"), "Internship");
+
+  // Different years are different programmes; strict needs near-identical titles.
+  const gs = (title) => ({ company: "Goldman Sachs", title });
+  assert.ok(!isSameProgramme(gs("Spring Programme 2025"), gs("Spring Programme 2027")));
+  assert.ok(isSameProgramme(gs("2027 Spring Programme"), gs("Spring Programme 2027"), { strict: true }));
+  assert.ok(!isSameProgramme(gs("Spring Insight Programme Engineering"), gs("Spring Insight Programme Engineering Markets Operations"), { strict: true }));
+});

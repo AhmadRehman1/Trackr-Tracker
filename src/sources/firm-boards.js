@@ -127,12 +127,15 @@ function workday(rows) {
 // these words, and only first-year-sounding titles are looked at closely.
 const SEARCHES = ["insight", "spring", "discovery", "open day"];
 
-/** A closing date that looks real (sites put far-future placeholders in). */
+/**
+ * A closing date that looks real. Sites put far-future placeholders in, so
+ * those are ignored; past dates are real (the posting has closed) and kept.
+ */
 function plausibleDeadline(value) {
   const iso = typeof value === "string" ? value.slice(0, 10) : null;
   if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
   const days = (Date.parse(iso) - Date.now()) / 86_400_000;
-  return days >= -1 && days <= 300 ? iso : null;
+  return days >= -365 && days <= 300 ? iso : null;
 }
 
 /** "LONDON, LONDON, United Kingdom" -> "London, United Kingdom". */
@@ -250,6 +253,7 @@ export default {
 
   async fetch() {
     const failures = [];
+    const failedPrefixes = [];
     const perBoard = await mapWithConcurrency(BOARDS, 6, async (board) => {
       try {
         const jobs = await ADAPTERS[board.ats](board);
@@ -276,6 +280,7 @@ export default {
         );
       } catch (err) {
         failures.push(`${board.company} (${board.ats}/${board.slug}): ${err.message}`);
+        failedPrefixes.push(`${board.ats}-${board.slug}-`);
         return [];
       }
     });
@@ -283,6 +288,8 @@ export default {
     if (failures.length === BOARDS.length) {
       throw new Error(`every careers page failed, e.g. ${failures[0]}`);
     }
-    return { entries: perBoard.flat(), warnings: failures };
+    // `partial`: ids starting with these weren't checked today, so their
+    // listings are kept as they were rather than counted as gone.
+    return { entries: perBoard.flat(), warnings: failures, partial: failedPrefixes };
   },
 };

@@ -30,7 +30,11 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
+      # The branch itself, not the commit the run started on, so a backup
+      # run that waited sees the state the earlier run pushed.
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.ref_name }}
 
       - uses: actions/setup-node@v5
         with:
@@ -70,7 +74,14 @@ jobs:
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git commit -m "Update watcher state ($(date -u +%Y-%m-%dT%H:%M:%SZ))"
-            git push origin HEAD:${{ github.ref_name }}
+            # Someone may have pushed meanwhile: replay this commit on top.
+            for attempt in 1 2 3; do
+              git pull --rebase origin ${{ github.ref_name }} && git push origin HEAD:${{ github.ref_name }} && exit 0
+              git rebase --abort 2>/dev/null || true
+              sleep $((attempt * 5))
+            done
+            echo "Couldn't push the updated state" >&2
+            exit 1
           else
             echo "No changes in data/"
           fi

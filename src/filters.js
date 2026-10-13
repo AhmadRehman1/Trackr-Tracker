@@ -15,7 +15,7 @@ const NOT_FIRST_YEAR =
   /penultimate|final[\s-]*year|\bgraduate\b|apprentice|school[\s-]*leaver|sixth[\s-]*form|\byear\s*1[23]\b|first[\s-]*year\s+(associate|analyst|trainee)|\b(manager|director|head of|senior|vice president)\b/i;
 
 // The aggregators mix in law, teaching etc.; this watcher is finance-focused.
-const OFF_TOPIC = /\blaw\b|\blegal\b|solicitor|training contract|pupillage|teaching|nursing|clinical/i;
+const OFF_TOPIC = /\blaw\b|\blegal\b(?!\s*(?:&|and)\s*general)|solicitor|training contract|pupillage|teaching|nursing|clinical/i;
 
 /** True for a spring week / insight / first-year style title that isn't ruled out. */
 export function isFirstYearTitle(title, now = new Date()) {
@@ -38,8 +38,9 @@ export function isUnwantedTitle(title, now = new Date()) {
 function mentionsPastYear(title, now) {
   const thisYear = now.getUTCFullYear();
   // An academic year ("2025/26", "2026-27") is over once its September has passed.
+  // Only a real academic year: the second part is the next year ("2027 - 24 March" isn't one).
   const range = /\b20(\d\d)\s*[/–-]\s*(?:20)?(\d\d)\b/.exec(title);
-  if (range) {
+  if (range && Number(range[2]) === Number(range[1]) + 1) {
     const end = 2000 + Number(range[2]);
     return end < thisYear || (end === thisYear && now.getUTCMonth() >= 8);
   }
@@ -109,7 +110,10 @@ export function kindFromTitle(title, fallback = "Programme") {
   // Summer internships, vacation schemes and the like (some sites file
   // these with spring weeks), but not a "Spring Internship" or a short
   // "Micro-Internship".
-  if (/\bintern(ship)?s?\b|summer|vacation\s*scheme|placement|off[\s-]*cycle/i.test(title) && !/spring\s*(week|insight|intern)|micro[\s-]*intern/i.test(title)) {
+  if (
+    /\bintern(ship)?s?\b|summer|vacation\s*scheme|placement|off[\s-]*cycle/i.test(title) &&
+    !/spring\s*(week|insight|intern)|micro[\s-]*intern|insight|open\s*days?|discover/i.test(title)
+  ) {
     return "Internship";
   }
   // Before "event": "Spring Insight Event" is a multi-day programme.
@@ -149,8 +153,13 @@ export function companyKey(name) {
  * filler are dropped ("2027 Spring Insight Event - EMEA" vs "Spring Insight
  * Event - EMEA 2027").
  */
-export function isSameProgramme(a, b) {
+export function isSameProgramme(a, b, { strict = false } = {}) {
   if (!isKnownCompany(a.company, new Set([companyKey(b.company)]))) return false;
+  // Different years are different programmes ("Spring Insight 2025" isn't "Spring Insight 2027").
+  const yearsOf = (t) => new Set((t.match(/\b20\d\d\b/g) ?? []).map(Number));
+  const ya = yearsOf(a.title);
+  const yb = yearsOf(b.title);
+  if (ya.size && yb.size && ![...ya].some((y) => yb.has(y))) return false;
   // "Spring Insights at JPMorganChase" on one site is "Spring Insights" on another.
   const keys = [companyKey(a.company), companyKey(b.company)];
   const isFirmWord = (w) =>
@@ -163,7 +172,8 @@ export function isSameProgramme(a, b) {
   const tb = notFirm(titleWords(b.title));
   if (ta.size === 0 || tb.size === 0) return false;
   const shared = [...ta].filter((w) => tb.has(w)).length;
-  return shared / (ta.size + tb.size - shared) >= 0.75;
+  // Strict (used to drop closed programmes everywhere): near-identical titles only.
+  return shared / (ta.size + tb.size - shared) >= (strict ? 0.9 : 0.75);
 }
 
 // Most programmes are in London, so sites differ on whether they say so.

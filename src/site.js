@@ -64,13 +64,19 @@ function admin(cfg, method, path, body) {
  * Uploads every current listing; ones not in this upload are marked closed
  * (kept for anyone tracking them). `sourceNames` maps a source id to its
  * name; `sources` lists the ids of the websites that loaded this run, so only
- * their missing listings count as closed.
+ * their missing listings count as closed. `merges` is [[fromKey, toKey]] for
+ * listings now shown under another site's copy.
  */
-export async function uploadListings(cfg, entries, sourceNames = {}, sources = undefined) {
+export async function uploadListings(cfg, entries, sourceNames = {}, sources = undefined, merges = []) {
   const seenAt = new Date().toISOString();
   const listings = entries.map((e) => toListing(e, sourceNames));
   for (let i = 0; i < listings.length; i += CHUNK) {
     await admin(cfg, "POST", "/api/admin/listings", { listings: listings.slice(i, i + CHUNK), seenAt });
+  }
+  // Before retiring: people tracking a listing that's now shown under another
+  // site's copy keep their progress, on that copy.
+  for (let i = 0; i < merges.length; i += CHUNK) {
+    await admin(cfg, "POST", "/api/admin/listings/merge", { pairs: merges.slice(i, i + CHUNK) });
   }
   const { retired } = await admin(cfg, "POST", "/api/admin/listings/retire", { seenAt, sources });
   return { uploaded: listings.length, retired };
