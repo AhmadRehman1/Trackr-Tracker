@@ -49,6 +49,8 @@
 }
 
 * { box-sizing: border-box; }
+/* Elements with their own display (flex rows) must still hide. */
+[hidden] { display: none !important; }
 
 /* Headings and the wordmark. Self-hosted (SIL Open Font License), so the
    page makes no requests to Google. Body text uses the device's own font. */

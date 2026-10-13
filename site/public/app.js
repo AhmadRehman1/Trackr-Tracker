@@ -12,6 +12,12 @@ const STATUS_LABELS = {
   rejected: "Rejected",
   not_interested: "Not interested",
 };
+const STAT_LABELS = {
+  applied: ["applied", "applied"],
+  online_test: ["online test", "online tests"],
+  interview: ["interview", "interviews"],
+  offer: ["offer", "offers"],
+};
 const IN_PROGRESS = ["applied", "online_test", "interview"];
 const FINISHED = ["offer", "rejected"];
 // "My applications" order: furthest along first.
@@ -160,7 +166,7 @@ function renderStats() {
   stats.replaceChildren(
     stat(counts.not_started ?? 0, "to do"),
     ...(soon ? [stat(soon, "closing this week", "alert")] : []),
-    ...["applied", "online_test", "interview", "offer"].filter((s) => counts[s]).map((s) => stat(counts[s], STATUS_LABELS[s].toLowerCase())),
+    ...Object.entries(STAT_LABELS).filter(([s]) => counts[s]).map(([s, [one, many]]) => stat(counts[s], counts[s] === 1 ? one : many)),
   );
   const tracked = Object.values(state.data.progress).filter((p) => p.status !== "not_started").length;
   $("mine-count").textContent = tracked ? String(tracked) : "";

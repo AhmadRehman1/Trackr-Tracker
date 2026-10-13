@@ -7,6 +7,33 @@ It emails a digest whenever something new appears, and runs a free tracker
 website where you (and friends you add) mark what you've applied to, track
 each stage and keep notes.
 
+### Morning setup: putting the website live (about 5 minutes, free)
+
+1. Sign up at [dash.cloudflare.com](https://dash.cloudflare.com/sign-up). In
+   the left menu open **Workers & Pages** once; if it asks, pick a
+   `workers.dev` subdomain (any name, e.g. `ahmad`).
+2. Top right, your profile icon → **My Profile → API Tokens → Create Token**
+   → **Edit Cloudflare Workers** → **Use template**. Under *Permissions* click
+   **+ Add more** and choose **Account · D1 · Edit**. Then **Continue to
+   summary → Create Token** and copy the token (it's only shown once).
+3. Back on **Workers & Pages**, copy your **Account ID** (right-hand side).
+4. In this GitHub repo: **Settings → Secrets and variables → Actions → New
+   repository secret**, and add:
+   - `CLOUDFLARE_API_TOKEN`: the token from step 2;
+   - `CLOUDFLARE_ACCOUNT_ID`: the ID from step 3;
+   - `FRIENDS_EMAILS` (optional): e.g. `Sam <sam@gmail.com>, alex@uni.ac.uk`.
+5. **Actions → Deploy tracker website → Run workflow.** When it works, the
+   log ends with "Live: https://first-year-tracker.<subdomain>.workers.dev".
+   If something's wrong, it stops before deploying and says what to fix
+   (e.g. "No workers.dev subdomain yet", "add the permission Account → D1 →
+   Edit").
+6. **Actions → First-year opportunity watcher → Run workflow**, with **Send a
+   test email** ticked. Your email now has an **Open your tracker** button.
+   Friends get theirs (with a welcome) on the next daily run.
+
+If the website ever can't be reached, the daily run still sends the usual
+emails and shows as failed, so nothing is missed.
+
 ### Sources
 
 | Source | What's checked |
@@ -43,7 +70,11 @@ login. On it you can:
   closed.
 - **Keep notes** on each listing (saved as you type).
 - See **How to apply** for each listing, with **practice links** for its
-  online test or video interview (see below).
+  online test or video interview (see below). They're also shown right on
+  the card while it's at the online test or interview stage.
+- Set a **next step date** on anything you're tracking ("Test due 17 Oct",
+  "Interview on 21 Oct"). Your email reminds you the day before and on the
+  day, with the practice links, and tells you what you've got in progress.
 
 Each person's progress is their own, and their daily email skips whatever
 they've marked. The page works on phones and has a dark mode. Listings are
@@ -67,8 +98,10 @@ name the test provider (HireVue, SHL, Cappfinity, Watson Glaser, Arctic
 Shores, Sova, Saville, Criteria, Clevry, Codility, HackerRank), you get that
 provider's official free practice page. Otherwise, a listing with an online
 test gets SHL's and Cappfinity's free practice tests, and one with a video
-interview gets HireVue's interview tips. They're shown in the email and on
-the website.
+interview gets HireVue's interview tips. For providers with no official
+practice (Pymetrics, Aon, Korn Ferry) it gives a short tip instead. They're
+shown in the email and on the website. `npm run check:links` checks every
+link still loads; a weekly workflow runs it and opens an issue if one breaks.
 
 ### Output
 
@@ -131,9 +164,10 @@ re-emailed. The run then exits non-zero, so GitHub shows it as failed.
    the Workers & Pages overview page).
 3. Add the repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
 4. Run **Deploy tracker website** from the Actions tab (it also runs whenever
-   `site/` changes on main). It creates the database, deploys the site and
-   sets its admin token, which is derived from the API token, so there's no
-   extra secret.
+   `site/` changes on main). `site/deploy.sh` checks the setup first, creates
+   the database, applies migrations, deploys the site, sets its admin token
+   (derived from the API token, so there's no extra secret) and checks the
+   live site.
 5. Run the watcher with **"Send a test email"** ticked. Your email now has
    your personal link. Friends get theirs on the next scheduled run.
 
