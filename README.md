@@ -192,6 +192,8 @@ database, no subscription). Its pages:
 - `/`: the front page for visitors (sign-up, firms, what's coming up); with a
   personal link, your tracker.
 - `/opportunities`: every listing, live, to try without signing up.
+- `/signup`: get your tracker (name and email); `/signin` is the same page for
+  sending your link again. The front page's hero form still signs you up in one step.
 - `/how-it-works`, `/faq`, `/privacy`, `/terms`, and a 404 page for anything else.
 
 Every page shares one header (`site/public/nav.js` runs its menus; a test

@@ -51,6 +51,12 @@ const state = {
 // ---------------------------------------------------------------- start
 
 function start() {
+  // Old links to the sign-up box ("/#join", "/#signin") go to its own page now.
+  const old = { "#join": "/signup", "#signin": "/signin" }[location.hash];
+  if (old) {
+    location.replace(old);
+    return;
+  }
   const hash = new URLSearchParams(location.hash.slice(1));
   const linkTab = hash.get("tab");
   // "Stop daily emails" links in the emails end in &stop=1.
@@ -71,14 +77,11 @@ function start() {
   setUpFeedback();
   setUpApp();
   showSkeleton(!state.token);
-  // Links from other pages: "/#join", "/#signin", "/#feedback".
+  // "Send feedback" from other pages links to "/#feedback".
   const goTo = location.hash.slice(1);
   if (goTo === "feedback") openFeedback();
   if (!state.token) {
     loadDemo().then(() => {
-      // Once the page has its full height, so the scroll lands in the right place.
-      if (goTo === "join") goToJoin();
-      if (goTo === "signin") signIn();
       if (hash.has("deleted")) joinNote("Your tracker has been deleted.", "ok");
     });
     return;
@@ -249,21 +252,6 @@ function setUpJoin() {
     }
   });
   $("emails-toggle").addEventListener("click", () => setEmails(!state.data.me.emailsOn));
-  // On the front page, "Get started" and "Sign in" go to the sign-up box,
-  // ready to type (elsewhere they're links to it). The menus are built by
-  // nav.js, which runs first.
-  for (const a of document.querySelectorAll("[data-start]")) {
-    a.addEventListener("click", (e) => {
-      if (PAGE !== "home" || state.token) return;
-      e.preventDefault();
-      goToJoin();
-    });
-  }
-  $("sign-in").addEventListener("click", (e) => {
-    if (PAGE !== "home") return;
-    e.preventDefault();
-    signIn();
-  });
   for (const a of document.querySelectorAll("[data-feedback]")) {
     a.addEventListener("click", (e) => {
       e.preventDefault();
@@ -272,21 +260,10 @@ function setUpJoin() {
   }
 }
 
-function signIn() {
-  goToJoin();
-  $("join-button").textContent = "Email me my link";
-  joinNote("Signed up before? Enter your email and we'll send your private link again.");
-}
-
 function openFeedback() {
   $("feedback").open = true;
   $("feedback").scrollIntoView({ block: "center" });
   $("feedback-message").focus({ preventScroll: true });
-}
-
-function goToJoin() {
-  $("join").scrollIntoView({ behavior: "smooth", block: "start" });
-  $("join-email").focus({ preventScroll: true });
 }
 
 function joinNote(text, tone = "") {
@@ -1195,7 +1172,7 @@ async function flush(key) {
       pending.set(key, { change: { ...entry.change, ...newer?.change }, attempt: entry.attempt, timer: null });
       retryIn = 0;
     } else if (err.status === 401) {
-      showMessage("This link doesn't work any more", "Open your newest link (from your latest email), or enter your email on the home page and we'll send it.");
+      showMessage("This link doesn't work any more", "Open your newest link (from your latest email), or sign in at ahmadstrackr.me/signin and we'll send it.");
     } else if (err.status >= 400 && err.status < 500) {
       setSave("Couldn't save that", true);
     } else {

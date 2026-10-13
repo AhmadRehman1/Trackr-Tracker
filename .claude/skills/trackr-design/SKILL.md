@@ -54,7 +54,8 @@ loaders and real product screenshots.
 
 ## Pages
 `/` (front page; your tracker with a personal link), `/opportunities` (the
-live list, the same file as `/`), `/how-it-works`, `/faq`, `/privacy`,
+live list, the same file as `/`), `/signup` (and `/signin`, the same file),
+`/how-it-works`, `/faq`, `/privacy`,
 `/terms`, `404.html`. Every page uses the same header markup (copy it from
 index.html; `test/pages.test.js` fails if they differ) and loads `/nav.js`.
 Keep the front page short: hero, firms, what's coming up, call to action.

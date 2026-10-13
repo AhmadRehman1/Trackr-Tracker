@@ -78,7 +78,7 @@
   }
   const headerStart = document.querySelector(".guest-nav .button");
   const start = el("a", "button sheet-start", headerStart?.textContent ?? "Get started");
-  start.href = headerStart?.getAttribute("href") ?? "/#join";
+  start.href = headerStart?.getAttribute("href") ?? "/signup";
   if (headerStart?.hasAttribute("data-start")) start.setAttribute("data-start", "");
   sheet.append(start);
   const setSheet = (openIt) => {
