@@ -143,3 +143,8 @@ export function applicationsFor(person, listings, now = new Date()) {
   reminders.sort((a, b) => a.nextStep.localeCompare(b.nextStep) || a.company.localeCompare(b.company));
   return { counts, reminders };
 }
+
+/** { firstUpload, firstSeen: { key: ISO } } for open listings, for weekly roundups. */
+export async function fetchFirstSeen(cfg) {
+  return admin(cfg, "GET", "/api/admin/listings/first-seen");
+}

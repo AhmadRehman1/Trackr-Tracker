@@ -9,6 +9,14 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Ahmad's Trackr</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<!-- Install as an app. With a personal link, the page points this at a
+     manifest that opens straight into your own tracker. -->
+<link rel="manifest" href="manifest.webmanifest" id="manifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Trackr">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="styles.css">
 <script src="app.js" defer></script>
 </head>
@@ -22,10 +30,12 @@
         <p class="hello" id="hello"></p>
       </div>
       <span class="save" id="save" role="status" aria-live="polite"></span>
+      <button type="button" class="gear" id="gear" aria-label="Settings" aria-expanded="false" aria-controls="settings" hidden>⚙</button>
     </div>
     <nav class="tabs" role="tablist">
       <button role="tab" id="tab-browse" aria-controls="browse" aria-selected="true">Opportunities</button>
       <button role="tab" id="tab-mine" aria-controls="mine" aria-selected="false">My applications <span class="count" id="mine-count"></span></button>
+      <button role="tab" id="tab-stats" aria-controls="stats-panel" aria-selected="false" hidden>Stats</button>
     </nav>
   </div>
 </header>
@@ -33,17 +43,60 @@
 <main class="wrap">
   <section class="join" id="join" hidden>
     <div class="join-text">
-      <h2>Get your own tracker</h2>
-      <p id="join-intro">This is a live demo with today's real listings. Try anything: your changes stay on this device. For your own tracker (saved everywhere, with daily emails about what's new and what's closing), enter your email.</p>
+      <h2>Every first-year spring week, insight day and event, in one place</h2>
+      <p id="join-intro">Including smaller firms The Trackr doesn't list. Track every application from applied to offer, set dates for tests and interviews, and get an email when something new opens or a deadline's close. Free.</p>
+      <p class="hero-stats" id="hero-stats"></p>
     </div>
     <form class="join-form" id="join-form" novalidate>
+      <label class="visually-hidden" for="join-name">First name (optional)</label>
+      <input id="join-name" class="join-name" type="text" autocomplete="given-name" maxlength="40" placeholder="First name">
       <label class="visually-hidden" for="join-email">Email</label>
       <input id="join-email" type="email" inputmode="email" autocomplete="email" placeholder="you@uni.ac.uk" required>
       <!-- Hidden from people; bots fill it in. -->
       <input class="trap" name="website" id="join-website" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <button type="submit" id="join-button">Email me my link</button>
+      <button type="submit" id="join-button">Get my tracker</button>
     </form>
     <p class="join-note" id="join-note" role="status" aria-live="polite">Already have one? Same box: we'll email your link again.</p>
+    <form class="paste-form" id="paste-form" hidden>
+      <label for="paste-link">Got the email? Paste your link here to open it in this app:</label>
+      <div class="paste-row">
+        <input id="paste-link" type="url" inputmode="url" placeholder="https://ahmadstrackr.me/#t=…">
+        <button type="submit">Open</button>
+      </div>
+    </form>
+    <p class="demo-hint">Or try the demo below: your changes stay on this device.</p>
+  </section>
+
+  <section class="settings" id="settings" hidden aria-label="Settings">
+    <h2>Settings</h2>
+    <form id="settings-form">
+      <label class="field">Your first name
+        <input id="set-name" type="text" maxlength="40" autocomplete="given-name" placeholder="e.g. Sam">
+      </label>
+      <fieldset class="field">
+        <legend>Emails</legend>
+        <label><input type="radio" name="frequency" value="daily"> Daily: what's new and what's closing</label>
+        <label><input type="radio" name="frequency" value="weekly"> Weekly: a roundup every Monday</label>
+        <label><input type="radio" name="frequency" value="off"> Off</label>
+        <p class="hint">Reminders for your own test and interview dates come whichever you pick (unless off).</p>
+      </fieldset>
+      <fieldset class="field">
+        <legend>Email me about</legend>
+        <label><input type="checkbox" name="types" value="spring"> Spring weeks</label>
+        <label><input type="checkbox" name="types" value="insight"> Insight days &amp; programmes</label>
+        <label><input type="checkbox" name="types" value="work"> Work experience</label>
+        <label><input type="checkbox" name="types" value="events"> Events</label>
+      </fieldset>
+      <div class="settings-actions">
+        <button type="submit" class="primary">Save</button>
+        <span id="settings-note" role="status" aria-live="polite"></span>
+      </div>
+    </form>
+    <div class="install" id="install">
+      <h3>Put it on your home screen</h3>
+      <p id="install-text">On iPhone: tap Share, then <strong>Add to Home Screen</strong>. On Android: tap ⋮, then <strong>Install app</strong>. It opens straight into your tracker.</p>
+      <button type="button" class="primary" id="install-button" hidden>Install app</button>
+    </div>
   </section>
   <div class="stats" id="stats" aria-label="Summary"></div>
   <div id="message" class="message" hidden></div>
@@ -87,9 +140,24 @@
     <div id="pipeline"></div>
   </section>
 
-  <footer class="foot" id="foot" hidden>
-    <span id="emails-state"></span>
-    <button type="button" class="link-button" id="emails-toggle"></button>
+  <section id="stats-panel" role="tabpanel" aria-labelledby="tab-stats" hidden>
+    <div id="owner-stats"></div>
+  </section>
+
+  <footer class="foot" id="foot">
+    <p id="emails-line" hidden><span id="emails-state"></span> <button type="button" class="link-button" id="emails-toggle"></button></p>
+    <details class="feedback" id="feedback">
+      <summary>Suggest something or report a problem</summary>
+      <form id="feedback-form" novalidate>
+        <label class="visually-hidden" for="feedback-message">Your message</label>
+        <textarea id="feedback-message" rows="3" maxlength="2000" placeholder="What would make this better? Anything broken?"></textarea>
+        <label class="visually-hidden" for="feedback-email">Your email (optional)</label>
+        <input id="feedback-email" type="email" placeholder="Your email, if you'd like a reply (optional)">
+        <input class="trap" name="website" id="feedback-website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <button type="submit" class="primary">Send</button>
+        <span id="feedback-note" role="status" aria-live="polite"></span>
+      </form>
+    </details>
   </footer>
 </main>
 

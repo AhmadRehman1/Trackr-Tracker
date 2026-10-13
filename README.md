@@ -93,6 +93,45 @@ Sign-up emails are sent through [Resend](https://resend.com) from
 
 Until then, the box answers "Email sign-up isn't switched on yet".
 
+### Settings, the app, stats and feedback
+
+- **Settings** (⚙ on your tracker): your first name, emails **daily**,
+  **weekly** (a Monday roundup of everything new that week) or **off**, and
+  which types to hear about (spring weeks, insight, work experience, events).
+  Each person's email follows their own settings. Reminders for your own test
+  and interview dates still come on the day before and the day itself.
+- **Install as an app**: on iPhone, open your link, then Share → Add to Home
+  Screen; on Android, ⋮ → Install app. It opens straight into your tracker
+  (the install carries your link), works full-screen, and shows your last
+  copy when there's no signal. Someone who installed from the demo can paste
+  the link from their email into the app.
+- **Stats** (you only, a tab on your tracker): sign-ups, people tracking,
+  weekly/off counts, applications by stage, the most-tracked programmes and
+  every feedback message.
+- **Feedback**: "Suggest something or report a problem" at the bottom of every
+  page. Messages are saved for your stats tab and emailed to you through
+  Resend (when set up), with the sender's address as reply-to if they gave one.
+
+### Emails at 6am sharp
+
+GitHub's own schedule often runs hours late, so Cloudflare's free scheduler
+starts the daily run at **05:45 UTC** instead. GitHub's schedule (07:00 UTC)
+stays as a backup and does nothing if that day's run already happened, so no
+one gets two emails. To switch it on:
+
+1. GitHub: your profile picture → **Settings → Developer settings →
+   Personal access tokens → Fine-grained tokens → Generate new token**.
+   Repository access: **Only select repositories** → Trackr-Tracker.
+   Permissions: **Actions → Read and write**. Generate and copy it.
+2. This repo: **Settings → Secrets and variables → Actions → New repository
+   secret** `DISPATCH_TOKEN` with that token.
+3. Run **Deploy tracker website**. Its log says "Daily emails will start at
+   05:45 UTC from Cloudflare's scheduler."
+
+Fine-grained tokens expire (you choose when, up to a year): make a new one and
+update the secret before then. If it lapses, GitHub's backup schedule still
+sends the emails, just later.
+
 ### Sources
 
 | Source | What's checked |

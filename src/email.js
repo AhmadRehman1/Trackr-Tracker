@@ -17,11 +17,12 @@ const KIND_COLOURS = {
 const DEFAULT_KIND_COLOURS = ["#f3f4f6", "#374151"];
 
 // Listing types, in the order they're shown, with the kinds each covers.
+// The ids match the website's type filters and each person's email settings.
 export const TYPE_GROUPS = [
-  { title: "Spring weeks", kinds: ["Spring week"] },
-  { title: "Insight days & programmes", kinds: ["Insight day", "Insight programme", "Programme"] },
-  { title: "Work experience", kinds: ["Work experience"] },
-  { title: "Events", kinds: ["Event"] },
+  { id: "spring", title: "Spring weeks", kinds: ["Spring week"] },
+  { id: "insight", title: "Insight days & programmes", kinds: ["Insight day", "Insight programme", "Programme"] },
+  { id: "work", title: "Work experience", kinds: ["Work experience"] },
+  { id: "events", title: "Events", kinds: ["Event"] },
 ];
 
 export function typeGroupOf(entry) {
@@ -63,6 +64,7 @@ export function renderEmail({
   reportUrl = null,
   personal = true,
   welcome = null,
+  weekly = false,
   brandImage = null,
   applications = null,
   stopUrl = null,
@@ -97,8 +99,9 @@ export function renderEmail({
     flagged > 0 && `${flagged} not on The Trackr`,
     urgent > 0 && `${urgent} closing within ${SOON_DAYS} days`,
   ].filter(Boolean);
-  const intro =
-    firstChecks.length > 0
+  const intro = weekly
+    ? "Your weekly roundup: everything new in the last 7 days, and what's coming up."
+    : firstChecks.length > 0
       ? `First check of ${firstChecks.join(", ")}, so this includes everything currently listed there.`
       : null;
 

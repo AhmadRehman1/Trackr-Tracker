@@ -308,3 +308,119 @@ test("daily emails can be switched off and on from the page", async () => {
   await call("PUT", "/api/me/emails", { token: sam.token, body: { on: true } });
   assert.equal((await admin("GET", "/api/admin/people")).data.people[1].emailsOn, true);
 });
+
+test("settings: name, how often, and which types, saved per person", async () => {
+  const { call, admin, sam } = await setUp();
+  const me = (await call("GET", "/api/me", { token: sam.token })).data.me;
+  assert.deepEqual(me, { name: "Sam", emailsOn: true, frequency: "daily", types: ["spring", "insight", "work", "events"], owner: false });
+
+  const put = (body) => call("PUT", "/api/me/settings", { token: sam.token, body });
+  assert.equal((await put({ frequency: "hourly" })).status, 400);
+  assert.equal((await put({ types: [] })).status, 400);
+  assert.equal((await put({ types: ["spring", "crypto"] })).status, 400);
+  assert.equal((await put({ name: "x".repeat(41) })).status, 400);
+
+  const saved = await put({ name: "  Samira ", frequency: "weekly", types: ["events", "spring"] });
+  assert.deepEqual(saved.data, { name: "Samira", emailsOn: true, frequency: "weekly", types: ["spring", "events"], owner: false });
+  const row = (await admin("GET", "/api/admin/people")).data.people[1];
+  assert.deepEqual([row.name, row.frequency, row.types], ["Samira", "weekly", ["spring", "events"]]);
+  // Picking all four is stored as "everything", so new types are included later.
+  await put({ types: ["spring", "insight", "work", "events"] });
+  assert.equal((await admin("GET", "/api/admin/people")).data.people[1].types, null);
+  // Only what's sent changes.
+  assert.equal((await put({ emailsOn: false })).data.name, "Samira");
+});
+
+test("stats are for the owner only", async () => {
+  const { call, me, sam } = await setUp();
+  assert.equal((await call("GET", "/api/stats", { token: sam.token })).status, 403);
+  assert.equal((await call("GET", "/api/stats")).status, 401);
+  await call("PUT", "/api/progress/trackr%3Aa", { token: me.token, body: { status: "applied" } });
+  await call("PUT", "/api/progress/trackr%3Aa", { token: sam.token, body: { status: "interview" } });
+  await call("PUT", "/api/progress/higherin%3Ab", { token: sam.token, body: { status: "not_interested" } });
+  await call("POST", "/api/feedback", { body: { message: "Add law firms?", email: "Kim@x.com" } });
+  const { status, data } = await call("GET", "/api/stats", { token: me.token });
+  assert.equal(status, 200);
+  assert.equal(data.people.total, 2);
+  assert.equal(data.people.active, 2);
+  assert.equal(data.people.tracking, 2);
+  assert.deepEqual(data.statuses, { applied: 1, interview: 1, not_interested: 1 });
+  assert.deepEqual(data.topTracked, [{ key: "trackr:a", company: "Blackstone", title: "Spring Insight", count: 2 }]);
+  assert.deepEqual(data.feedback.map((f) => [f.email, f.message]), [["kim@x.com", "Add law firms?"]]);
+});
+
+test("feedback: saved, emailed to the owner, limited, and bots ignored", async () => {
+  const resend = await fakeResend();
+  try {
+    const s = signupSite(resend);
+    await s.admin("POST", "/api/admin/people", { people: [{ email: "me@x.com", owner: true }, { email: "sam@x.com" }] });
+    const sam = (await s.admin("GET", "/api/admin/people")).data.people[1];
+    assert.equal((await s.call("POST", "/api/feedback", { body: { message: "  " } })).status, 400);
+    assert.equal((await s.call("POST", "/api/feedback", { body: { message: "spam", website: "x" } })).status, 200);
+    assert.equal(resend.sent.length, 0);
+
+    // From someone with a link: their address is the reply address.
+    const r = await s.call("POST", "/api/feedback", { token: sam.token, body: { message: "Love it" } });
+    assert.match(r.data.message, /Thanks/);
+    assert.equal(resend.sent[0].to[0], "me@x.com");
+    assert.equal(resend.sent[0].reply_to, "sam@x.com");
+    assert.match(resend.sent[0].subject, /feedback from sam@x\.com/);
+    for (let i = 0; i < 4; i++) await s.call("POST", "/api/feedback", { body: { message: `m${i}` } });
+    assert.equal((await s.call("POST", "/api/feedback", { body: { message: "one more" } })).status, 429);
+  } finally {
+    await resend.close();
+  }
+});
+
+test("signing up with a name keeps it; logging in again doesn't change it", async () => {
+  const resend = await fakeResend();
+  try {
+    const s = signupSite(resend);
+    await s.call("POST", "/api/login", { body: { email: "zara@uni.ac.uk", name: " Zara " } });
+    assert.match(resend.sent[0].text, /^Hi Zara,/);
+    await s.call("POST", "/api/login", { body: { email: "zara@uni.ac.uk", name: "Someone Else" }, ip: "9.9.9.9" });
+    const zara = (await s.admin("GET", "/api/admin/people")).data.people.find((p) => p.email === "zara@uni.ac.uk");
+    assert.equal(zara.name, "Zara");
+  } finally {
+    await resend.close();
+  }
+});
+
+test("the 6am trigger asks GitHub to start the daily run", async () => {
+  const { startDailyRun } = await import("../site/src/worker.js");
+  const { createServer } = await import("node:http");
+  const calls = [];
+  const server = createServer((req, res) => {
+    let raw = "";
+    req.on("data", (c) => (raw += c));
+    req.on("end", () => {
+      calls.push({ url: req.url, auth: req.headers.authorization, body: JSON.parse(raw) });
+      res.writeHead(204);
+      res.end();
+    });
+  });
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  try {
+    const api = `http://127.0.0.1:${server.address().port}`;
+    assert.deepEqual(await startDailyRun({}), { started: false, reason: "not set up" });
+    assert.deepEqual(await startDailyRun({ DISPATCH_TOKEN: "ghp_x", GITHUB_REPO: "o/r", GITHUB_API_URL: api }), { started: true });
+    assert.deepEqual(calls, [{ url: "/repos/o/r/actions/workflows/spring-week-check.yml/dispatches", auth: "Bearer ghp_x", body: { ref: "main" } }]);
+  } finally {
+    await new Promise((r) => server.close(r));
+  }
+});
+
+test("first-seen times for weekly emails", async () => {
+  const { admin } = await setUp();
+  await admin("POST", "/api/admin/listings", { listings: [{ key: "trackr:new", company: "C", title: "D" }, ...LISTINGS], seenAt: "2026-10-16T06:00:00Z" });
+  const { data } = await admin("GET", "/api/admin/listings/first-seen");
+  assert.equal(data.firstUpload, "2026-10-13T06:00:00Z");
+  assert.deepEqual(data.firstSeen, { "trackr:a": "2026-10-13T06:00:00Z", "higherin:b": "2026-10-13T06:00:00Z", "trackr:new": "2026-10-16T06:00:00Z" });
+});
+
+test("the install manifest opens straight into your tracker, and ignores junk", async () => {
+  const get = async (q) => (await worker.fetch(new Request(`https://ahmadstrackr.me/app.webmanifest${q}`), { DB: fakeD1() })).json();
+  assert.equal((await get("?t=abcdefghijklmnopqrstuvwxyz_-0123")).start_url, "/#t=abcdefghijklmnopqrstuvwxyz_-0123");
+  assert.equal((await get("?t=<script>")).start_url, "/");
+  assert.equal((await get("")).start_url, "/");
+});

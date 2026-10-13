@@ -11,8 +11,16 @@ on:
         description: "Email someone a new tracker link (their email address; the old link stops working)"
         type: string
         default: ""
+  # The website's scheduler starts this at 05:45 UTC (see site/deploy.sh);
+  # GitHub's schedule is a backup (it often runs hours late), and skips
+  # itself if today's run already happened.
   schedule:
-    - cron: "0 6 * * *"
+    - cron: "0 7 * * *"
+
+# One run at a time, so a backup run waits and then sees today's saved state.
+concurrency:
+  group: watcher
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -47,6 +55,7 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           TRACKER_DOMAIN: ${{ vars.TRACKER_DOMAIN }}
           SEND_LINK_TO: ${{ inputs.send_link_to }}
+          RUN_REASON: ${{ github.event_name }}
         run: npm run check -- ${{ inputs.test_email && '--test-email' || '' }}
 
       # Also runs when the watcher exits non-zero because one source failed:
