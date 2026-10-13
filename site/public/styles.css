@@ -573,7 +573,39 @@ details > :not(summary) { animation: open 180ms var(--ease); }
 .content-page .foot { max-width: none; }
 .cta-more { margin: 20px 0 0; display: flex; justify-content: center; gap: 24px; font-size: 15px; }
 .cta-more a { color: var(--accent); font-weight: 600; }
+/* ----------------------------------------------- sign up / sign in */
+
+.signup { display: grid; gap: 64px; padding: 72px 0 0; align-items: start; }
+.signup h1 {
+  margin: 0; font-family: var(--display); font-weight: 600; letter-spacing: -0.035em;
+  font-size: clamp(36px, 4.6vw, 52px); line-height: 1.05;
+}
+.signup-form { margin-top: 32px; max-width: 32em; }
+.signup-form input, .signup-form button { padding: 13px 14px; }
+.signup-form button { font-family: var(--display); font-weight: 600; }
+.signup-have { margin: 24px 0 0; padding: 12px 16px; border: 1px solid var(--border); border-radius: var(--radius); font-size: 15px; }
+.signup-have a { font-weight: 600; }
+.signup-sent { margin-top: 32px; max-width: 32em; padding: 20px 24px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.signup-sent:focus { outline: none; }
+.signup-sent h2 { margin: 0 0 8px; font-family: var(--display); font-size: 20px; font-weight: 600; }
+.signup-sent p { margin: 0 0 12px; color: var(--muted); line-height: 1.6; }
+.signup-switch { margin: 32px 0 0; font-size: 15px; }
+.signup-switch a { font-weight: 600; }
+.signup-legal { margin-top: 12px; max-width: 32em; }
+.side-title { margin: 0 0 8px; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.signup-shot { margin-top: 32px; max-width: 280px; }
+.signup-page .foot { margin-top: 96px; }
+@media (min-width: 900px) {
+  .signup { grid-template-columns: 1.1fr 0.9fr; gap: 96px; padding-top: 96px; }
+  .signup.single { grid-template-columns: minmax(0, 640px); }
+  .signup-form { flex-wrap: nowrap; }
+  .signup-form .join-name { flex: 0 1 150px; }
+}
+
 @media (max-width: 560px) {
+  .signup { padding-top: 40px; gap: 48px; }
+  .signup-form button { flex: 1 1 100%; }
+  .signup-shot { display: none; }
   .page-head { padding-top: 40px; }
   .calendar-section { margin-top: 64px; }
 }

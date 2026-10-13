@@ -8,7 +8,7 @@ const DIR = new URL("../site/public/", import.meta.url);
 const PAGES = readdirSync(DIR).filter((f) => f.endsWith(".html"));
 const read = (f) => readFileSync(new URL(f, DIR), "utf8");
 // Served by the Worker rather than a file of their own.
-const ROUTES = new Set(["/", "/opportunities"]);
+const ROUTES = new Set(["/", "/opportunities", "/signin"]);
 
 test("every page has the same site menu and loads nav.js", () => {
   const navOf = (html) => /<nav class="guest-nav"[\s\S]*?<\/nav>/.exec(html)?.[0];
