@@ -424,3 +424,36 @@ test("the install manifest opens straight into your tracker, and ignores junk", 
   assert.equal((await get("?t=<script>")).start_url, "/");
   assert.equal((await get("")).start_url, "/");
 });
+
+test("deleting your tracker removes you and everything you saved; listed people can't", async () => {
+  const resend = await fakeResend();
+  try {
+    const s = signupSite(resend);
+    await s.admin("POST", "/api/admin/listings", { listings: LISTINGS, seenAt: "2026-10-13T06:00:00Z" });
+    await s.admin("POST", "/api/admin/people", { people: [{ email: "me@x.com", owner: true }, { email: "friend@x.com" }] });
+    await s.call("POST", "/api/login", { body: { email: "new@uni.ac.uk" } });
+    const people = (await s.admin("GET", "/api/admin/people")).data.people;
+    const fresh = people.find((p) => p.email === "new@uni.ac.uk");
+    const owner = people.find((p) => p.owner);
+    const friend = people.find((p) => p.email === "friend@x.com");
+    await s.call("PUT", "/api/progress/trackr%3Aa", { token: fresh.token, body: { status: "applied", note: "CV v2" } });
+
+    assert.equal((await s.call("DELETE", "/api/me")).status, 401);
+    assert.equal((await s.call("DELETE", "/api/me", { token: owner.token })).status, 403);
+    const listed = await s.call("DELETE", "/api/me", { token: friend.token });
+    assert.equal(listed.status, 409);
+    assert.match(listed.data.error, /ask them to remove you/);
+
+    const gone = await s.call("DELETE", "/api/me", { token: fresh.token });
+    assert.equal(gone.status, 200);
+    assert.deepEqual(gone.data, { deleted: true });
+    assert.equal((await s.call("GET", "/api/me", { token: fresh.token })).status, 401);
+    assert.ok(!(await s.admin("GET", "/api/admin/people")).data.people.some((p) => p.email === "new@uni.ac.uk"));
+    // Signing up again starts afresh.
+    await s.call("POST", "/api/login", { body: { email: "new@uni.ac.uk" }, ip: "3.3.3.3" });
+    const again = (await s.admin("GET", "/api/admin/people")).data.people.find((p) => p.email === "new@uni.ac.uk");
+    assert.deepEqual((await s.call("GET", "/api/me", { token: again.token })).data.progress, {});
+  } finally {
+    await resend.close();
+  }
+});

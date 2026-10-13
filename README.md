@@ -69,7 +69,11 @@ firms on it, how it works and an FAQ, around the **live tracker** with
 today's real listings, where visitors can try everything. Their changes stay
 in their own browser and never reach the database. Sharing the address in a
 chat shows a preview card (`site/public/og.png`). A personal link opens
-straight into the tracker, without the front page. The sign-up box (and
+straight into the tracker, without the front page. The footer links to the
+**Privacy policy** (`/privacy`) and **Terms** (`/terms`), and anyone who
+signed up on the site can **delete their tracker** in Settings (people listed
+in `NOTIFY_EMAIL_TO`/`FRIENDS_EMAILS` are removed by taking them out of
+those secrets instead). The sign-up box (and
 **Sign in** in the header) lets anyone **email themselves their own link**:
 
 - New addresses get their own tracker (and the daily emails), straight away.

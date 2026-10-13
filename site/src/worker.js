@@ -77,6 +77,7 @@ async function route(request, env, url) {
   if (method === "GET" && path === "/api/me") return json(await myTracker(db, me));
   if (method === "PUT" && path === "/api/me/emails") return json(await setEmails(db, me, await body(request)));
   if (method === "PUT" && path === "/api/me/settings") return json(await saveSettings(db, me, await body(request)));
+  if (method === "DELETE" && path === "/api/me") return json(await deleteMe(db, me));
   if (method === "GET" && path === "/api/stats") return json(await stats(db, me));
   const progress = /^\/api\/progress\/(.+)$/.exec(path);
   if (method === "PUT" && progress) {
@@ -92,7 +93,7 @@ async function authenticate(request, db) {
   if (!token) throw new HttpError(401, "Missing link token");
   const person = await db
     .prepare(
-      "SELECT id, name, email, emails_off, email_frequency, email_types, is_owner FROM people WHERE token = ?1 AND active = 1",
+      "SELECT id, name, email, emails_off, email_frequency, email_types, is_owner, source FROM people WHERE token = ?1 AND active = 1",
     )
     .bind(token)
     .first();
@@ -206,6 +207,25 @@ async function saveSettings(db, me, input) {
     .bind(me.id)
     .first();
   return settingsOf(fresh);
+}
+
+/**
+ * Deletes your tracker: your progress, notes, feedback and sign-up requests,
+ * then you. Only for people who signed up on the site; anyone listed in the
+ * repository's settings would be added back by the next daily run.
+ */
+async function deleteMe(db, me) {
+  if (me.is_owner === 1) throw new HttpError(403, "The owner's tracker can't be deleted from the page");
+  if (me.source !== "signup") {
+    throw new HttpError(409, "You were added by the site's owner, so ask them to remove you (or turn emails off)");
+  }
+  await db.batch([
+    db.prepare("DELETE FROM progress WHERE person_id = ?1").bind(me.id),
+    db.prepare("DELETE FROM feedback WHERE person_id = ?1").bind(me.id),
+    db.prepare("DELETE FROM link_requests WHERE email = ?1").bind(me.email),
+    db.prepare("DELETE FROM people WHERE id = ?1").bind(me.id),
+  ]);
+  return { deleted: true };
 }
 
 /** Your stats page (the owner only): sign-ups, activity and feedback. */
@@ -409,14 +429,14 @@ function linkEmail(link, name) {
   return {
     subject: "Your Ahmad's Trackr link",
     text: `${hello}\n\n${intro}\n\n${link}\n\n${privateNote}\n`,
-    html: `<!doctype html><html lang="en"><body style="margin:0;padding:24px 12px;background:#f3f4f6;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #e5e7eb;border-radius:12px;border-collapse:separate;">
-<tr><td style="padding:20px;font-size:14px;line-height:1.5;color:#111827;">
-<p style="margin:0 0 10px;font-size:18px;font-weight:800;">Ahmad's <s style="color:#6b7280;text-decoration-color:#2f5bea;">Trackr</s></p>
+    html: `<!doctype html><html lang="en"><body style="margin:0;padding:24px 12px;background:#f4f1ea;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;margin:0 auto;background:#faf8f3;border:1px solid #d8d2c6;border-radius:4px;border-collapse:separate;">
+<tr><td style="padding:20px;font-size:14px;line-height:1.5;color:#1c1a17;">
+<p style="margin:0 0 10px;font-family:Georgia,'Times New Roman',serif;font-size:20px;font-weight:bold;">Ahmad's <s style="color:#5f5a52;font-style:italic;text-decoration-color:#1f4170;">Trackr</s></p>
 <p style="margin:0 0 10px;">${esc(hello)}</p>
 <p style="margin:0 0 16px;">${esc(intro)}</p>
-<p style="margin:0 0 16px;"><a href="${esc(link)}" style="display:inline-block;padding:10px 16px;border-radius:8px;background:#2f5bea;color:#ffffff;font-weight:700;text-decoration:none;">Open your tracker &rarr;</a></p>
-<p style="margin:0;font-size:12px;color:#6b7280;">${esc(privateNote)}</p>
+<p style="margin:0 0 16px;"><a href="${esc(link)}" style="display:inline-block;padding:10px 16px;border-radius:4px;background:#1f4170;color:#ffffff;font-weight:700;text-decoration:none;">Open your tracker</a></p>
+<p style="margin:0;font-size:12px;color:#5f5a52;">${esc(privateNote)}</p>
 </td></tr></table></body></html>`,
   };
 }
@@ -590,8 +610,8 @@ function personalManifest(url) {
     start_url: start,
     scope: "/",
     display: "standalone",
-    background_color: "#f5f6f8",
-    theme_color: "#2f5bea",
+    background_color: "#f4f1ea",
+    theme_color: "#1f4170",
     icons: [
       { src: "/icon-192.png", sizes: "192x192", type: "image/png" },
       { src: "/icon-512.png", sizes: "512x512", type: "image/png" },
