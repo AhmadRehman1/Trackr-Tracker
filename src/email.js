@@ -72,7 +72,7 @@ export function renderEmail({
   now = new Date(),
 }) {
   const fresh = sections.flatMap((s) =>
-    s.entries.map((e) => ({ ...e, sourceName: s.sourceId === "trackr" ? null : s.name })),
+    s.entries.map((e) => ({ ...e, sourceName: s.sourceId === "trackr" || s.sourceId === "opened" ? null : s.name })),
   );
   const groups = groupNew(fresh);
   const comingUp = outstanding.filter((e) => isComingUp(e, now)).sort(byDate);

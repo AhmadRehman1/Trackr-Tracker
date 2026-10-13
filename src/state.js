@@ -14,27 +14,29 @@ const LEGACY_SOURCE_ID = "trackr";
  *   trackerIssue: the tracker issue's number, if one was created
  *   siteImported: whether those ticks have been moved to the tracker website
  *   lastDailyRun: the date (YYYY-MM-DD, UTC) of the last full run
+ *   notOpen: Set<key> of listings that weren't open for applications yet
  */
 export async function loadState() {
   let raw;
   try {
     raw = await readFile(STATE_PATH, "utf8");
   } catch (err) {
-    if (err.code === "ENOENT") return { entries: null, done: new Set(), trackerIssue: null, siteImported: false, lastDailyRun: null }; // first run
+    if (err.code === "ENOENT") return { entries: null, done: new Set(), trackerIssue: null, siteImported: false, lastDailyRun: null, notOpen: new Set() }; // first run
     throw err;
   }
-  const { entries, done = [], trackerIssue = null, siteImported = false, lastDailyRun = null } = JSON.parse(raw);
+  const { entries, done = [], trackerIssue = null, siteImported = false, lastDailyRun = null, notOpen = [] } = JSON.parse(raw);
   return {
     entries: new Map(entries.map((e) => [e.id.includes(":") ? e.id : `${LEGACY_SOURCE_ID}:${e.id}`, e.label])),
     done: new Set(done),
     trackerIssue,
     siteImported,
     lastDailyRun,
+    notOpen: new Set(notOpen),
   };
 }
 
 /** Saves state, sorted so the committed file diffs cleanly. */
-export async function saveState({ entries, done, trackerIssue, siteImported, lastDailyRun }) {
+export async function saveState({ entries, done, trackerIssue, siteImported, lastDailyRun, notOpen = [] }) {
   await mkdir(dirname(STATE_PATH), { recursive: true });
   const payload = {
     updatedAt: new Date().toISOString(),
@@ -42,6 +44,7 @@ export async function saveState({ entries, done, trackerIssue, siteImported, las
     ...(siteImported ? { siteImported: true } : {}),
     ...(lastDailyRun ? { lastDailyRun } : {}),
     done: [...done].sort(),
+    ...(notOpen.length > 0 ? { notOpen: [...notOpen].sort() } : {}),
     entries: [...entries].sort((a, b) => a.id.localeCompare(b.id)),
   };
   await writeFile(STATE_PATH, JSON.stringify(payload, null, 2) + "\n", "utf8");

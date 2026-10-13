@@ -51,6 +51,8 @@ const ADAPTERS = {
       title: j.title,
       location: j.location?.name,
       url: j.absolute_url,
+      // Some firms' own job pages break; Greenhouse's application form always works.
+      fallbacks: [`https://boards.greenhouse.io/embed/job_app?for=${slug}&token=${j.id}`],
       description: async () => (await fetchJson(`https://boards-api.greenhouse.io/v1/boards/${slug}/jobs/${j.id}`)).content,
     }));
   },
@@ -93,6 +95,8 @@ export default {
             company: board.company,
             title: j.title.trim(),
             url: j.url,
+            direct: true,
+            fallbacks: j.fallbacks,
             kind: kindFromTitle(j.title),
             details: j.location ?? "",
             application: fromText(await j.description().catch(() => null)),

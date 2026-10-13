@@ -1,4 +1,5 @@
 import { fetchJson } from "../http.js";
+import { cleanUrl } from "../links.js";
 import { isUnwantedTitle } from "../filters.js";
 import { today, toIsoDate } from "../dates.js";
 import { fromText } from "../application.js";
@@ -53,6 +54,7 @@ export default {
         "nid",
         "title",
         "url",
+        "application_url",
         "location",
         "opportunity_type",
         "application_deadline_date",
@@ -67,7 +69,7 @@ export default {
         id: `job-${doc.nid}`,
         company: companyOf(doc),
         title: doc.title.trim(),
-        url: SITE + doc.path,
+        ...linkOf(doc),
         kind: doc.opportunityType?.[0] ?? "Insight programme",
         application: fromText(doc.body),
         deadline: toIsoDate(doc.applicationDeadline),
@@ -78,7 +80,7 @@ export default {
     // Employer events (insight evenings, webinars, networking) that haven't happened yet.
     const events = await search(
       [anyOf("type", ["event"]), anyOf("exclude_from_search", ["0"])],
-      ["nid", "title", "url", "location", "event_start_date", "parent_organisation_title", "source_organisation_name", "body"],
+      ["nid", "title", "url", "application_url", "location", "event_start_date", "parent_organisation_title", "source_organisation_name", "body"],
     );
     for (const doc of events) {
       if (isUnwantedTitle(doc.title)) continue;
@@ -88,7 +90,7 @@ export default {
         id: `event-${doc.nid}`,
         company: companyOf(doc),
         title: doc.title.trim(),
-        url: SITE + doc.path,
+        ...linkOf(doc),
         kind: "Event",
         eventDate,
         application: fromText(doc.body),
@@ -129,6 +131,12 @@ async function search(groups, fields) {
     if (page.length < PAGE_SIZE || documents.length >= data.search.result_count) break;
   }
   return documents;
+}
+
+// The firm's own application page when TargetJobs has it, else the listing.
+function linkOf(doc) {
+  const direct = cleanUrl(doc.applicationUrl);
+  return direct ? { url: direct, direct: true } : { url: SITE + doc.path };
 }
 
 function companyOf(doc) {
