@@ -1,21 +1,28 @@
 {
-  "updatedAt": "2026-10-12T14:25:43.414Z",
+  "updatedAt": "2026-10-13T11:35:37.694Z",
+  "trackerIssue": null,
+  "siteImported": true,
+  "done": [],
   "entries": [
     {
       "id": "efinancialcareers:0O7CzZjchN7RdXue",
       "label": "MUFG Bank, Ltd. — 2027 MUFG Insight Event - Breaking Barriers: Social Mobility Insight Day (in person)"
     },
     {
+      "id": "efinancialcareers:9qPr2DiiVQbFU31o",
+      "label": "Rothschild & Co — 2027 UK Global Advisory Spring Insight Programme"
+    },
+    {
       "id": "efinancialcareers:BHaoBbIhrwAPeUIl",
       "label": "Evercore — Spring Insight (2027) (via Wiser)"
     },
     {
-      "id": "efinancialcareers:Fc33SpRcDefY3iRR",
-      "label": "Rothschild & Co — 2027 UK Global Advisory Spring Insight Programme"
-    },
-    {
       "id": "efinancialcareers:gDciIPygJcLE4yjv",
       "label": "JPMorgan Chase & Co. — 2027 Spring Insights: Analyse & Trade at JPMorganChase - London"
+    },
+    {
+      "id": "efinancialcareers:HFpBvobXlBOVRgFi",
+      "label": "Rothschild & Co — 2027 UK Global Advisory Spring Insight Programme"
     },
     {
       "id": "efinancialcareers:kHS23loR4KMmJVTh",
@@ -102,10 +109,6 @@
       "label": "British International Investment — Black Heritage in Impact Investing"
     },
     {
-      "id": "targetjobs:event-245857",
-      "label": "PwC — Meet PwC at University of Sheffield"
-    },
-    {
       "id": "targetjobs:event-245859",
       "label": "PwC — Meet PwC at University of Manchester"
     },
@@ -176,10 +179,6 @@
     {
       "id": "trackr:80yd5z8wul",
       "label": "Susquehanna International Group — Discovery Programme: Equity Research"
-    },
-    {
-      "id": "trackr:92zs6fv7yq",
-      "label": "Bloomberg — 2026 Discover Bloomberg - London"
     },
     {
       "id": "trackr:ad3lztlpb6",

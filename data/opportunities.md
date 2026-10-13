@@ -1,16 +1,15 @@
 # First-year opportunities
 
-Everything the watcher currently sees, regenerated on every run (last run: 2026-10-12 14:25 UTC).
+Everything the watcher currently sees, regenerated on every run (last run: 2026-10-13 11:35 UTC).
 ★ = the firm isn't listed anywhere on The Trackr, so it's likely a smaller firm worth a look.
 Listings that appear on more than one site are only shown under the first source.
 
-## The Trackr (122)
+## The Trackr (121)
 
 | | Firm | Opportunity | Type | When | How to apply | Details |
 |---|---|---|---|---|---|---|
-|  | Bloomberg | [2026 Discover Bloomberg - London](<https://bloomberg.avature.net/events/EventDetail?jobId=20798&utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027&source=Trackr>) | Event | Closes tomorrow | Apply with: CV | In person |
-|  | Jefferies | [Discover the role of an Equity Research Associate](<https://jefferies.tal.net/vx/lang-en-GB/mobile-0/appcentre-1/brand-4/user-415213/xf-4b8d73683da4/candidate/so/pm/1/pl/1/opp/1962-Jefferies-Discover-the-role-of-an-Equity-Research-Associate/en-GB?utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027>) | Event | Tomorrow | Apply with: CV | 1st Year · Online |
-|  | Blackstone | [2027 Spring Insight Programme](<https://blackstone.wd1.myworkdayjobs.com/en-US/Blackstone_Campus_Careers/job/XMLNAME-2027-EMEA-Future-Leaders-Spring-Insight-Programme_45529?utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027&source=Trackr>) | Spring week | Closes in 4 days | Apply with: CV \| Then: Online test → Video interview \| Non-Convertible \| Note: Typically only 3 first-year students receive an offer |  |
+|  | Jefferies | [Discover the role of an Equity Research Associate](<https://jefferies.tal.net/vx/lang-en-GB/mobile-0/appcentre-1/brand-4/user-415213/xf-4b8d73683da4/candidate/so/pm/1/pl/1/opp/1962-Jefferies-Discover-the-role-of-an-Equity-Research-Associate/en-GB?utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027>) | Event | Today | Apply with: CV | 1st Year · Online |
+|  | Blackstone | [2027 Spring Insight Programme](<https://blackstone.wd1.myworkdayjobs.com/en-US/Blackstone_Campus_Careers/job/XMLNAME-2027-EMEA-Future-Leaders-Spring-Insight-Programme_45529?utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027&source=Trackr>) | Spring week | Closes in 3 days | Apply with: CV \| Then: Online test → Video interview \| Non-Convertible \| Note: Typically only 3 first-year students receive an offer |  |
 |  | Rothschild & Co. | [2026 London Networking Event](<https://rothschildandco.tal.net/vx/lang-en-GB/mobile-0/appcentre-1/brand-4/candidate/so/pm/1/pl/1/opp/1028-Rothschild-Co-2026-London-Networking-Event/en-GB?utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027>) | Event | On 22 Oct | Apply with: CV | Class of 2029 · In person |
 |  | UBS | [2027 Tomorrow's Talent & Spring Insight Program](<https://jobs.ubs.com/TGnewUI/Search/home/HomeWithPreLoad?utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027&partnerid=25008&siteid=5131&PageType=JobDetails&jobid=351789>) | Spring week | Closes 31 Oct | Apply with: CV · Written answers \| Then: Online test → Video interview → Interview \| Rolling – apply early \| 100% fast-tracked \| Note: Fast-tracks to HireVue stage |  |
 |  | Deloitte | [A Day with Deloitte: Planning your Future Impact](<https://targetjobs.co.uk/events/day-deloitte-planning-your-future-impact?utm_source=Trackr&utm_medium=tracker&utm_campaign=UK_Finance_2027>) | Event | Closes 1 Nov | Apply with: CV | In person |
@@ -149,29 +148,27 @@ _Nothing first-year-relevant listed right now._
 |  | EY | [Register Your Interest - Discover EY Insight Programme 2027](<https://higherin.com/jobs/43378/ey/register-your-interest-discover-ey-insight-programme-2027>) | Insight programme |  |  | Liverpool, Londonderry, Luton, Leeds, Birmingham + 11 more. |
 |  | Forvis Mazars | [Register Your Interest - Insight Programmes 2027](<https://higherin.com/jobs/43790/forvis-mazars/register-your-interest-insight-programmes-2027>) | Insight programme |  |  |  |
 
-## TargetJobs (14)
+## TargetJobs (13)
 
 | | Firm | Opportunity | Type | When | How to apply | Details |
 |---|---|---|---|---|---|---|
-|  | PwC | [Meet PwC at University of Sheffield](<https://targetjobs.co.uk/organisations/pwc/events/meet-pwc-university-sheffield>) | Event | Today |  | The University of Sheffield |
-|  | British International Investment | [Black Heritage in Impact Investing](<https://targetjobs.co.uk/organisations/british-international-investment/events/black-heritage-impact-investing>) | Event | Tomorrow |  | Victoria |
-|  | FTI Consulting | [Careers in 'Strategic Communications' Insight Event](<https://targetjobs.co.uk/organisations/fti-consulting/events/careers-strategic-communications-insight-event>) | Event | Tomorrow |  | Virtual |
-|  | PwC | [Meet PwC at University of Manchester](<https://targetjobs.co.uk/organisations/pwc/events/meet-pwc-university-manchester>) | Event | In 2 days |  | University of Manchester |
-|  | FTI Consulting | [Careers in 'Corporate Finance: Tax Advisory' Insight Event](<https://targetjobs.co.uk/organisations/fti-consulting/events/careers-corporate-finance-tax-advisory-insight-event>) | Event | In 3 days |  | Virtual |
-|  | PwC | [Meet PwC at Durham University](<https://targetjobs.co.uk/organisations/pwc/events/meet-pwc-durham-university>) | Event | In 3 days |  | Durham University |
-|  | PwC | [Meet PwC at University of Leeds](<https://targetjobs.co.uk/organisations/pwc/events/meet-pwc-university-leeds>) | Event | In 4 days |  | University of Leeds |
-|  | PwC | [Meet PWC at Queen Mary University of London](<https://targetjobs.co.uk/organisations/pwc/events/meet-pwc-queen-mary-university-london>) | Event | In 7 days |  | Queen Mary University of London |
-|  | PwC | [Meet PwC at University of Birmingham](<https://targetjobs.co.uk/organisations/pwc/events/meet-pwc-university-birmingham>) | Event | On 20 Oct |  | University of Birmingham |
+|  | British International Investment | [Black Heritage in Impact Investing](<https://targetjobs.co.uk/organisations/british-international-investment/events/black-heritage-impact-investing>) | Event | Today |  | Victoria |
+|  | FTI Consulting | [Careers in 'Strategic Communications' Insight Event](<https://targetjobs.co.uk/organisations/fti-consulting/events/careers-strategic-communications-insight-event>) | Event | Today |  | Virtual |
+|  | PwC | [Meet PwC at University of Manchester](<https://targetjobs.co.uk/organisations/pwc/events/meet-pwc-university-manchester>) | Event | Tomorrow |  | University of Manchester |
+|  | FTI Consulting | [Careers in 'Corporate Finance: Tax Advisory' Insight Event](<https://targetjobs.co.uk/organisations/fti-consulting/events/careers-corporate-finance-tax-advisory-insight-event>) | Event | In 2 days |  | Virtual |
+|  | PwC | [Meet PwC at Durham University](<https://targetjobs.co.uk/organisations/pwc/events/meet-pwc-durham-university>) | Event | In 2 days |  | Durham University |
+|  | PwC | [Meet PwC at University of Leeds](<https://targetjobs.co.uk/organisations/pwc/events/meet-pwc-university-leeds>) | Event | In 3 days |  | University of Leeds |
+|  | PwC | [Meet PWC at Queen Mary University of London](<https://targetjobs.co.uk/organisations/pwc/events/meet-pwc-queen-mary-university-london>) | Event | In 6 days |  | Queen Mary University of London |
+|  | PwC | [Meet PwC at University of Birmingham](<https://targetjobs.co.uk/organisations/pwc/events/meet-pwc-university-birmingham>) | Event | In 7 days |  | University of Birmingham |
 |  | PwC | [Meet PwC at Newcastle University](<https://targetjobs.co.uk/organisations/pwc/events/meet-pwc-newcastle-university>) | Event | On 21 Oct |  | Newcastle University |
 |  | PwC | [Meet PwC at University of Liverpool](<https://targetjobs.co.uk/organisations/pwc/events/meet-pwc-university-liverpool>) | Event | On 22 Oct |  | University of Liverpool |
 |  | J.P. Morgan | [Work Experience Program](<https://targetjobs.co.uk/jobs/work-experience-program-247543>) | Work experience | Closes 1 Nov |  | United Kingdom |
 |  | J.P. Morgan | [Aspiring Professionals Work Experience Program](<https://targetjobs.co.uk/jobs/aspiring-professionals-work-experience-program-247545>) | Work experience | Closes 1 Nov |  | United Kingdom |
 |  | BDO | [Find your career match-a and taste beyond the ordinary](<https://targetjobs.co.uk/organisations/bdo/events/find-your-career-match-and-taste-beyond-ordinary>) | Event | On 6 Nov |  | Multiple locations |
 
-## eFinancialCareers (3)
+## eFinancialCareers (2)
 
 | | Firm | Opportunity | Type | When | How to apply | Details |
 |---|---|---|---|---|---|---|
-|  | Evercore | [Spring Insight (2027) (via Wiser)](<https://www.efinancialcareers.co.uk/jobs-United_Kingdom-London-Spring_Insight_2027__Evercore.id24857609>) | Spring week |  | Apply with: CV \| Rolling – apply early \| (from the listing text) | London · Posted 6 Oct |
 |  | Marsh McLennan | [Marsh Insight Day - Witham](<https://www.efinancialcareers.co.uk/jobs-United_Kingdom-Witham-Marsh_Insight_Day_-_Witham.id24766758>) | Insight day |  |  | Witham · Posted 11 Sept |
 |  | MUFG Bank, Ltd. | [2027 MUFG Insight Event - Breaking Barriers: Social Mobility Insight Day (in person)](<https://www.efinancialcareers.co.uk/jobs-United_Kingdom-London-2027_MUFG_Insight_Event_-_Breaking_Barriers_Social_Mobility_Insight_Day_in_person.id24707676>) | Event |  |  | London · Posted 25 Aug |
