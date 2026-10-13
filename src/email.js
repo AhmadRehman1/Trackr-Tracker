@@ -217,13 +217,13 @@ export function collapseSeries(entries, now = new Date()) {
     if (series.has(key)) {
       series.get(key).places.push(place);
     } else {
-      const row = { ...e, title: `${m[1]}…`, places: [place] };
+      const row = { ...e, title: `${m[1]}…`, places: [place], original: e };
       series.set(key, row);
       rows.push(row);
     }
   }
   // A "series" of one is just the original listing.
-  return rows.map((row) => (row.places?.length === 1 ? entries.find((e) => e.url === row.places[0].url) : row));
+  return rows.map((row) => (row.places?.length === 1 ? row.original : row));
 }
 
 function seriesSummary(row) {

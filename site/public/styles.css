@@ -577,6 +577,12 @@ details > :not(summary) { animation: open 180ms var(--ease); }
   border: 1px solid var(--border); background: none; color: var(--text); font-weight: 600;
 }
 #rotate-note { margin-left: 10px; font-size: 13px; color: var(--muted); }
+.install .check { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; }
+.install .check input { width: 18px; height: 18px; accent-color: var(--accent); }
+#cal-count { color: var(--muted); }
+.cal-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 10px; }
+.cal-actions .primary { padding: 8px 14px; font-size: 14px; }
+.cal-actions .secondary-plain { text-decoration: none; font-size: 14px; }
 
 /* Phones: comfortable tap targets, and filter chips that wrap rather than scroll. */
 @media (max-width: 560px) {

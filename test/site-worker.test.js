@@ -487,3 +487,82 @@ test("pages that don't exist get the site's 404 page", async () => {
   // Without the assets binding (as in tests), plain JSON.
   assert.equal((await worker.fetch(new Request("https://t.test/nope"), { DB: fakeD1() })).status, 404);
 });
+
+test("the daily run starts at 05:45 London time, summer and winter", async () => {
+  const { isLondonRunTime } = await import("../site/src/worker.js");
+  assert.equal(isLondonRunTime(new Date("2026-07-01T04:45:00Z")), true, "BST: 04:45 UTC is 05:45");
+  assert.equal(isLondonRunTime(new Date("2026-07-01T05:45:00Z")), false);
+  assert.equal(isLondonRunTime(new Date("2026-12-01T05:45:00Z")), true, "GMT");
+  assert.equal(isLondonRunTime(new Date("2026-12-01T04:45:00Z")), false);
+  const started = [];
+  const ctx = { waitUntil: (p) => started.push(p) };
+  await worker.scheduled({ scheduledTime: Date.parse("2026-12-01T04:45:00Z") }, {}, ctx);
+  assert.equal(started.length, 0);
+  await worker.scheduled({ scheduledTime: Date.parse("2026-12-01T05:45:00Z") }, {}, ctx);
+  assert.equal(started.length, 1);
+  await Promise.all(started);
+});
+
+test("requests sent at the same moment can't slip under the limits", async () => {
+  const resend = await fakeResend();
+  try {
+    const s = signupSite(resend);
+    const same = await Promise.all(Array.from({ length: 4 }, () => s.call("POST", "/api/login", { body: { email: "a@x.com" }, ip: "5.5.5.5" })));
+    assert.ok(same.every((r) => r.status === 200));
+    assert.equal(resend.sent.length, 1, "one email for one address");
+    const many = await Promise.all(Array.from({ length: 8 }, (_, i) => s.call("POST", "/api/login", { body: { email: `p${i}@x.com` }, ip: "6.6.6.6" })));
+    assert.equal(many.filter((r) => r.status === 429).length, 3, "five an hour per device");
+    // A refused request doesn't stop the address getting its link from elsewhere.
+    const refused = many.findIndex((r) => r.status === 429);
+    await s.call("POST", "/api/login", { body: { email: `p${refused}@x.com` }, ip: "7.7.7.7" });
+    assert.ok(resend.sent.some((m) => m.to[0] === `p${refused}@x.com`));
+
+    const notes = await Promise.all(Array.from({ length: 8 }, (_, i) => s.call("POST", "/api/feedback", { body: { message: `m${i}` }, ip: "8.8.8.8" })));
+    assert.equal(notes.filter((r) => r.status === 429).length, 3);
+  } finally {
+    await resend.close();
+  }
+});
+
+test("re-signing up after being removed sticks; the daily sync keeps a name set on the site", async () => {
+  const resend = await fakeResend();
+  try {
+    const s = signupSite(resend);
+    await s.admin("POST", "/api/admin/people", { people: [{ email: "me@x.com", owner: true }, { email: "kim@x.com", name: "Kimberly" }] });
+    await s.admin("POST", "/api/admin/people", { people: [{ email: "me@x.com", owner: true }] });
+    await s.call("POST", "/api/login", { body: { email: "kim@x.com" } });
+    await s.admin("POST", "/api/admin/people", { people: [{ email: "me@x.com", owner: true }] });
+    let kim = (await s.admin("GET", "/api/admin/people")).data.people.find((p) => p.email === "kim@x.com");
+    assert.equal(kim.active, true);
+    assert.equal(kim.source, "signup");
+
+    await s.call("PUT", "/api/me/settings", { token: kim.token, body: { name: "Kim" } });
+    await s.admin("POST", "/api/admin/people", { people: [{ email: "me@x.com", owner: true }, { email: "kim@x.com", name: "Kimberly" }] });
+    kim = (await s.admin("GET", "/api/admin/people")).data.people.find((p) => p.email === "kim@x.com");
+    assert.equal(kim.name, "Kim");
+  } finally {
+    await resend.close();
+  }
+});
+
+test("merging moves progress to the listing's other copy, newest wins", async () => {
+  const { call, admin, me, sam } = await setUp();
+  await admin("POST", "/api/admin/listings", { listings: [{ key: "firm-boards:a", company: "Blackstone", title: "Spring Insight" }], seenAt: "2026-10-14T06:00:00Z" });
+  await call("PUT", "/api/progress/trackr%3Aa", { token: me.token, body: { status: "applied", note: "sent CV", nextStep: "2026-10-30" } });
+  await call("PUT", "/api/progress/firm-boards%3Aa", { token: sam.token, body: { status: "interview" } });
+  await new Promise((r) => setTimeout(r, 5));
+  await call("PUT", "/api/progress/trackr%3Aa", { token: sam.token, body: { status: "applied" } });
+  const { data } = await admin("POST", "/api/admin/listings/merge", { pairs: [["trackr:a", "firm-boards:a"], ["trackr:a", "gone:z"]] });
+  assert.equal(data.moved, 2);
+  const mine = (await call("GET", "/api/me", { token: me.token })).data.progress;
+  assert.deepEqual(Object.keys(mine), ["firm-boards:a"]);
+  assert.equal(mine["firm-boards:a"].note, "sent CV");
+  assert.equal(mine["firm-boards:a"].nextStep, "2026-10-30");
+  assert.equal((await call("GET", "/api/me", { token: sam.token })).data.progress["firm-boards:a"].status, "applied");
+  assert.equal((await admin("POST", "/api/admin/listings/merge", { pairs: [["a"]] })).status, 400);
+});
+
+test("a malformed listing key is a 400, not a crash", async () => {
+  const { call, me } = await setUp();
+  assert.equal((await call("PUT", "/api/progress/%E0%A4%A", { token: me.token, body: { status: "applied" } })).status, 400);
+});

@@ -280,3 +280,10 @@ test("people who signed up get a stop link and the right reason", () => {
   assert.ok(html.includes('href="https://ahmadstrackr.me/#t=abc&amp;stop=1"'));
   assert.doesNotMatch(html, /style="[^"]*"[A-Za-z]/);
 });
+
+test("collapseSeries keeps each one-off listing even when two share a link", () => {
+  const shared = "https://x.test/events";
+  const a = { company: "PwC", title: "Meet PwC at Durham University", url: shared, kind: "Event", eventDate: "2026-10-15" };
+  const b = { company: "EY", title: "Meet EY at Leeds", url: shared, kind: "Event", eventDate: "2026-10-16" };
+  assert.deepEqual(collapseSeries([a, b], NOW), [a, b]);
+});

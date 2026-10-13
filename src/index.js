@@ -56,9 +56,18 @@ const REMIND_DAYS = 3;
 async function main() {
   const state = await loadState();
   // The daily run is started at 6am by the website's scheduler; GitHub's own
-  // schedule is a later backup, and does nothing if today's run already happened.
-  if (process.env.RUN_REASON === "schedule" && !DRY_RUN && !TEST_EMAIL && state.lastDailyRun === today()) {
-    console.log(`Today's run already happened (${state.lastDailyRun}), so this backup run has nothing to do.`);
+  // schedule is a later backup. Any further run that day (the backup, a
+  // repeated dispatch, a manual run) doesn't email everyone again; a manual
+  // "send a new link" run then only sends that link.
+  if (!DRY_RUN && !TEST_EMAIL && state.lastDailyRun === today()) {
+    if (process.env.SEND_LINK_TO?.trim() && siteConfigured()) {
+      const site = await siteConfig();
+      const warnings = [];
+      await sendNewLink(site, await fetchPeople(site), warnings);
+      for (const w of warnings) console.warn(`Warning: ${w}`);
+      return;
+    }
+    console.log(`Today's run already happened (${state.lastDailyRun}), so this run has nothing to do.`);
     return;
   }
   const previous = FRESH ? null : state.entries;
@@ -153,7 +162,13 @@ async function main() {
         done,
         state,
         sourceNames: sourceNamesOf(results),
-        loaded: results.filter((r) => !r.error).map((r) => r.source.id),
+        // Sources checked in full today: only their missing listings count as closed.
+        loaded: results.filter((r) => !r.error && !r.partial?.length).map((r) => r.source.id),
+        // Without The Trackr, other sites' copies of its programmes look new, so
+        // only listings the site already has are uploaded until it's back.
+        uploadOnlyKnown: results.some((r) => r.source === trackr && r.error),
+        // A listing now shown under another site's copy: its progress moves there.
+        merges: results.flatMap((r) => (r.error ? [] : r.entries.filter((e) => e.duplicateOf).map((e) => [e.key, e.duplicateOf.key]))),
         previous,
       });
       sentViaSite = true;
@@ -182,6 +197,7 @@ async function main() {
 
   const entries = nextState(results, previous);
   const failedIds = new Set(failed.map((r) => r.source.id));
+  const partial = results.flatMap((r) => r.partial ?? []);
   const listed = new Set(entries.map((e) => e.id));
   await saveState({
     entries,
@@ -191,7 +207,7 @@ async function main() {
     siteImported,
     lastDailyRun: today(),
     // Not open yet, kept for a source that failed this run.
-    notOpen: [...notOpen, ...[...state.notOpen].filter((key) => failedIds.has(key.split(":")[0]))],
+    notOpen: [...notOpen, ...[...state.notOpen].filter((key) => failedIds.has(key.split(":")[0]) || partial.some((p) => key.startsWith(p)))],
   });
   await writeReport(
     results.map((r) => ({ ...r, entries: (r.entries ?? []).filter((e) => !e.duplicate) })),
@@ -204,13 +220,14 @@ async function main() {
  * own progress, with their own link. Throws (before emailing anyone) if the
  * site can't be reached; a failed email to one person only warns.
  */
-async function emailFromSite({ current, sections, freshKeys, warnings, done, state, sourceNames, loaded, previous }) {
+async function emailFromSite({ current, sections, freshKeys, warnings, done, state, sourceNames, loaded, previous, uploadOnlyKnown, merges }) {
   const site = await siteConfig();
   const owner = parseRecipients(process.env.NOTIFY_EMAIL_TO)[0];
   if (!owner) throw new Error("NOTIFY_EMAIL_TO isn't set");
   const friends = parseRecipients(process.env.FRIENDS_EMAILS).filter((f) => f.email !== owner.email);
 
-  const { uploaded, retired } = await uploadListings(site, current, sourceNames, loaded);
+  const toUpload = uploadOnlyKnown ? current.filter((e) => previous?.has(e.key)) : current;
+  const { uploaded, retired } = await uploadListings(site, toUpload, sourceNames, loaded, merges);
   console.log(`Tracker website (${site.url}): ${uploaded} listings uploaded, ${retired} closed since last run.`);
   let people = await syncPeople(site, [{ ...owner, owner: true }, ...friends]);
 
@@ -222,17 +239,7 @@ async function emailFromSite({ current, sections, freshKeys, warnings, done, sta
     people = await fetchPeople(site);
   }
 
-  const resend = process.env.SEND_LINK_TO?.trim().toLowerCase();
-  if (resend) {
-    const person = people.find((p) => p.active && p.email === resend);
-    if (!person) {
-      warnings.push(`New link: ${maskAddress(resend)} isn't in NOTIFY_EMAIL_TO or FRIENDS_EMAILS`);
-    } else {
-      person.token = await rotateLink(site, person);
-      await sendEmail(renderLinkEmail({ link: personLink(site, person), name: person.name }), { to: person.email });
-      console.log(`Sent a new link to ${maskAddress(person.email)}.`);
-    }
-  }
+  await sendNewLink(site, people, warnings);
 
   // Every listing a reminder could be about: open ones, plus closed ones
   // (by their saved "Company — Title" label) that someone is still tracking.
@@ -283,11 +290,38 @@ async function emailFromSite({ current, sections, freshKeys, warnings, done, sta
     try {
       await sendEmail(email, { to: person.email });
       console.log(`Emailed ${maskAddress(person.email)}: ${email.subject}`);
-      if (welcome) await markWelcomed(site, person);
     } catch (err) {
       console.warn(`Warning: couldn't email ${maskAddress(person.email)}: ${err.message}`);
       process.exitCode = 1;
+      continue;
     }
+    if (welcome) {
+      await markWelcomed(site, person).catch((err) => {
+        console.warn(`Warning: emailed ${maskAddress(person.email)}, but couldn't record their welcome: ${err.message}`);
+      });
+    }
+  }
+}
+
+/**
+ * SEND_LINK_TO: gives that person a new link and emails it. A failure here
+ * only warns, so it never stops everyone else's emails.
+ */
+async function sendNewLink(site, people, warnings) {
+  const resend = process.env.SEND_LINK_TO?.trim().toLowerCase();
+  if (!resend) return;
+  const person = people.find((p) => p.active && p.email === resend);
+  if (!person) {
+    warnings.push(`New link: ${maskAddress(resend)} isn't signed up`);
+    return;
+  }
+  try {
+    person.token = await rotateLink(site, person);
+    await sendEmail(renderLinkEmail({ link: personLink(site, person), name: person.name }), { to: person.email });
+    console.log(`Sent a new link to ${maskAddress(person.email)}.`);
+  } catch (err) {
+    warnings.push(`New link for ${maskAddress(resend)}: ${err.message}`);
+    process.exitCode = 1;
   }
 }
 
@@ -380,11 +414,13 @@ async function readTracker(state, warnings) {
 
 async function runSource(source) {
   try {
-    const { entries, companies, warnings } = await source.fetch();
+    const { entries, companies, warnings, partial = [] } = await source.fetch();
     return {
       source,
       companies,
       warnings,
+      // Id prefixes this source couldn't check today (one firm's board down).
+      partial: partial.map((p) => `${source.id}:${p}`),
       entries: entries
         .filter((e) => !isWomenOnly(e.title))
         .map((e) => ({ ...e, key: `${source.id}:${e.id}`, notOnTrackr: false })),
@@ -414,7 +450,7 @@ function dropClosed(results) {
   if (closed.length === 0) return;
   for (const r of results) {
     if (r.error) continue;
-    r.entries = r.entries.filter((e) => !closed.includes(e) && !closed.some((c) => isSameProgramme(e, c)));
+    r.entries = r.entries.filter((e) => !closed.includes(e) && !closed.some((c) => isSameProgramme(e, c, { strict: true })));
   }
 }
 
@@ -443,6 +479,10 @@ function nextState(results, previous) {
         if (key.startsWith(`${r.source.id}:`)) state.set(key, label);
       }
     } else {
+      // Listings from the parts of a source that couldn't be checked today stay as they were.
+      for (const [key, label] of previous ?? []) {
+        if (r.partial?.some((p) => key.startsWith(p))) state.set(key, label);
+      }
       for (const e of r.entries) state.set(e.key, `${e.company} — ${e.title}`);
     }
   }
