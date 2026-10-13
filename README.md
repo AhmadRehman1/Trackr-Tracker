@@ -136,8 +136,8 @@ sends the emails, just later.
 
 | Source | What's checked |
 |---|---|
-| **The Trackr** (`src/sources/trackr.js`) | UK Finance spring weeks, plus first-year-relevant events (eligibility like "Class of 2028" or "Final Year" is filtered out). Also internship listings with spring/insight titles, because Trackr files some smaller firms' spring weeks there (e.g. Maven Securities, CD&R, Rede Partners, Dare). |
-| **Firms' own careers pages** (`src/sources/firm-boards.js`) | Greenhouse/Lever boards of ~30 trading firms, hedge funds and boutiques (GSA, Five Rings, Mako, XTX, Squarepoint, Lincoln International...). These often list programmes before the aggregators do. Add a firm by putting its board slug in `BOARDS`. |
+| **The Trackr** (`src/sources/trackr.js`) | UK Finance spring weeks, plus first-year-relevant events (eligibility like "Class of 2028" or "Final Year" is filtered out). Also internship listings with spring/insight titles, because Trackr files some smaller firms' spring weeks there (e.g. Maven Securities, CD&R, Rede Partners, Dare). And first-year spring weeks and events from its Tech list (the banks' and trading firms' technology programmes). |
+| **Firms' own careers pages** (`src/sources/firm-boards.js`) | About 100 firms' own job sites: Greenhouse, Lever, Ashby and SmartRecruiters boards of trading firms, hedge funds, boutiques and fintechs (GSA, Five Rings, XTX, Optiver, Monzo...), plus the Workday and Oracle sites of banks, asset managers and insurers (J.P. Morgan, Citi, Morgan Stanley, Barclays, Deutsche Bank, Lloyds, NatWest, Marsh, BlackRock, Fidelity, LSEG, Aviva...). These often list programmes before the aggregators do, with a direct application link. Add a firm with its board in `BOARDS`. |
 | **Higherin** (ex-RateMyPlacement) (`src/sources/higherin.js`) | "Insights" listings in banking, financial services, accountancy and business, where the employer marks them as for 1st years or the title says spring/insight. |
 | **TargetJobs** (`src/sources/targetjobs.js`) | Insight programmes, work experience and upcoming employer events in finance-related sectors. |
 | **eFinancialCareers** (`src/sources/efinancialcareers.js`) | Keyword searches ("spring week", "insight day", "first year"...), re-filtered by title, UK only, law firms excluded. |
@@ -147,6 +147,18 @@ rendered pages. Shared filtering lives in `src/filters.js`:
 - First-year relevance from titles: spring week, insight day/programme, discovery, open day, work experience, "first year".
 - Exclusions: penultimate/final year, graduate, senior roles, law, women-only programmes, and listings dated to a month that's already over.
 - Graduation-year eligibility, worked out from today's date.
+
+#### Links
+
+Every listing links to the programme itself where possible. The Trackr only
+has an application link once a programme opens, so before then a listing
+links to the firm's careers page (or another site's page for the same
+programme, the firm's own first) and says **Not open yet**, with when it
+opened last year. When it opens, emails flag it as **Applications just
+opened**, and the site's **Open now** filter shows only what's taking
+applications. Tracking parameters are stripped. Each run checks the
+careers-page links and swaps a dead one (404) for the nearest working page
+above it on the same site (`src/links.js`).
 
 Each listing from the other sources is checked against every firm on The
 Trackr (all programme types). Firms The Trackr doesn't list at all are marked
@@ -247,7 +259,9 @@ re-emailed. The run then exits non-zero, so GitHub shows it as failed.
 2. **Network access** (only when running inside a Claude Code sandbox): the
    environment's network policy must allow `api.the-trackr.com`, `higherin.com`,
    `targetjobs.co.uk`, `job-search-api.efinancialcareers.com`,
-   `boards-api.greenhouse.io` and `api.lever.co` (plus `api.cloudflare.com`
+   `boards-api.greenhouse.io`, `api.lever.co`, `api.ashbyhq.com`,
+   `api.smartrecruiters.com`, `*.myworkdayjobs.com`, `*.oraclecloud.com` and
+   the firms' careers sites (for the link check) (plus `api.cloudflare.com`
    and your `workers.dev` address for the tracker website). GitHub Actions
    runners need no setup.
 

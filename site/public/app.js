@@ -40,7 +40,7 @@ const state = {
   // No personal link: a live demo, with progress kept on this device only.
   demo: false,
   data: null,
-  view: { tab: "browse", q: "", type: "all", smaller: false, soon: false, fresh: false, status: "todo", sort: "date" },
+  view: { tab: "browse", q: "", type: "all", smaller: false, openNow: false, soon: false, fresh: false, status: "todo", sort: "date" },
 };
 
 // ---------------------------------------------------------------- start
@@ -406,8 +406,8 @@ function setUpControls() {
 
 function update(changes) {
   Object.assign(state.view, changes);
-  const { tab, type, smaller, soon, fresh, status, sort } = state.view;
-  store("tracker-view", JSON.stringify({ tab, type, smaller, soon, fresh, status, sort }));
+  const { tab, type, smaller, openNow, soon, fresh, status, sort } = state.view;
+  store("tracker-view", JSON.stringify({ tab, type, smaller, openNow, soon, fresh, status, sort }));
   render();
 }
 
@@ -458,14 +458,24 @@ function render() {
   else renderPipeline();
 }
 
-/** "145 open now · 23 not on The Trackr · 9 closing this week", for the demo's intro. */
+/**
+ * Listings that aren't taking applications yet say so first in their
+ * details ("Not open yet ...", "Opens 3 Nov"); they link to the firm's
+ * careers page.
+ */
+function isOpenNow(listing) {
+  return !/^(Not open yet|Opens \d)/.test(listing.details ?? "");
+}
+
+/** "160 listed · 72 open now · 23 not on The Trackr · 9 closing this week", for the demo's intro. */
 function renderHeroStats() {
   if (!state.demo) return;
   const open = state.data.listings.filter((l) => l.active);
   const smaller = open.filter((l) => l.notOnTrackr).length;
   const soon = open.filter((l) => closesWithin(l, SOON_DAYS)).length;
   $("hero-stats").textContent = [
-    `${open.length} open now`,
+    `${open.length} listed`,
+    `${open.filter(isOpenNow).length} open now`,
     smaller && `${smaller} not on The Trackr`,
     soon && `${soon} closing this week`,
   ]
@@ -505,6 +515,7 @@ function renderBrowse() {
     if (!l.active && statusOf(l.key) === "not_started") return false;
     if (type.kinds && !type.kinds.includes(l.kind)) return false;
     if (v.smaller && !l.notOnTrackr) return false;
+    if (v.openNow && !isOpenNow(l)) return false;
     if (v.soon && !closesWithin(l, SOON_DAYS)) return false;
     if (v.fresh && !isNew(l)) return false;
     if (!statusMatches(statusOf(l.key), v.status)) return false;

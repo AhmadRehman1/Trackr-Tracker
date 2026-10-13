@@ -9,6 +9,7 @@ import {
 } from "../filters.js";
 import { parseDayMonthYear, toIsoDate } from "../dates.js";
 import { fromTrackr } from "../application.js";
+import { TRACKR_PAGE, cleanUrl } from "../links.js";
 
 const API_URL = "https://api.the-trackr.com/programmes";
 
@@ -25,6 +26,9 @@ const FEEDS = [
   },
   { type: "summer-internships", kind: "Spring week", keep: (p) => isFirstYearTitle(p.name) },
   { type: "off-cycle-internships", kind: "Spring week", keep: (p) => isFirstYearTitle(p.name) },
+  // Its tech list has the banks' and trading firms' technology spring weeks.
+  { industry: "Tech", type: "spring-weeks", kind: "Spring week", keep: (p) => isFirstYearTitle(p.name) },
+  { industry: "Tech", type: "events", kind: "Event", keep: (p) => isFirstYearTitle(p.name) && !eligibilityExcludesFirstYears(p.eligibility) },
   // Fetched only to learn which firms The Trackr covers at all, for the
   // "not on The Trackr" flag on other sources' listings.
   { type: "graduate-programmes", keep: () => false },
@@ -49,11 +53,11 @@ export default {
     const seenNames = new Set();
 
     for (const feed of FEEDS) {
-      const params = new URLSearchParams({ region: "UK", industry: "Finance", season, type: feed.type });
+      const params = new URLSearchParams({ region: "UK", industry: feed.industry ?? "Finance", season, type: feed.type });
       const data = await fetchJson(`${API_URL}?${params}`);
       const programmes = data.programmes ?? [];
 
-      if (feed.type === "spring-weeks" && programmes.length === 0) {
+      if (feed.type === "spring-weeks" && !feed.industry && programmes.length === 0) {
         throw new Error(
           `Trackr returned zero spring weeks for season ${season} - something's likely wrong upstream or the query params need adjusting`,
         );
@@ -71,7 +75,9 @@ export default {
           id: p.id,
           company,
           title: p.name,
-          url: p.url || "https://app.the-trackr.com/uk-finance/spring-weeks",
+          // Not open yet: no application link, so the firm's careers page.
+          url: cleanUrl(p.url) || cleanUrl(p.company?.careersSite) || TRACKR_PAGE,
+          opening: cleanUrl(p.url) ? null : { opens: day(p.openingDate), lastYear: day(p.lastYearOpening) },
           kind: feed.kind === "Event" ? "Event" : kindFromTitle(p.name, feed.kind),
           deadline: toIsoDate(p.closingDate),
           eventDate,
@@ -85,6 +91,10 @@ export default {
     return { entries: [...entries.values()], companies };
   },
 };
+
+function day(value) {
+  return typeof value === "string" && /^\d{4}-\d{2}-\d{2}/.test(value) ? value.slice(0, 10) : null;
+}
 
 /** Applications closed, or (for events) the event date has passed. */
 function isOver(p, today) {

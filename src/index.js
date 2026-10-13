@@ -3,6 +3,7 @@ import firmBoards from "./sources/firm-boards.js";
 import higherin from "./sources/higherin.js";
 import targetjobs from "./sources/targetjobs.js";
 import efinancialcareers from "./sources/efinancialcareers.js";
+import { repairLinks, settleLinks } from "./links.js";
 import { companyKey, isKnownCompany, isSameProgramme, isWomenOnly } from "./filters.js";
 import { writeFile } from "node:fs/promises";
 import { loadState, saveState } from "./state.js";
@@ -75,6 +76,9 @@ async function main() {
 
   flagFirmsNotOnTrackr(results);
   dropCrossSourceDuplicates(results);
+  const notOpen = settleLinks(results.flatMap((r) => r.entries ?? []));
+  const repaired = await repairLinks(results.flatMap((r) => r.entries ?? []));
+  if (repaired > 0) console.log(`Fixed ${repaired} broken link${repaired === 1 ? "" : "s"}.`);
 
   const sections = [];
   for (const r of results) {
@@ -88,6 +92,15 @@ async function main() {
         (firstScan ? " [first check]" : ""),
     );
     if (fresh.length > 0) sections.push({ name: r.source.name, sourceId: r.source.id, firstScan, entries: fresh });
+  }
+  // Listings that weren't open last run and now have an application link.
+  const opened = results
+    .flatMap((r) => (r.error ? [] : r.entries))
+    .filter((e) => !e.duplicate && state.notOpen.has(e.key) && !notOpen.has(e.key) && previous?.has(e.key));
+  for (const e of opened) e.details = ["Applications just opened", e.details].filter(Boolean).join(" · ");
+  if (opened.length > 0) {
+    console.log(`Just opened: ${opened.length} (${opened.map((e) => e.company).join(", ")})`);
+    sections.unshift({ name: "Just opened", sourceId: "opened", firstScan: false, entries: opened });
   }
 
   const warnings = [
@@ -166,6 +179,7 @@ async function main() {
   if (TEST_EMAIL) return; // leave saved state alone, so real runs are unaffected
 
   const entries = nextState(results, previous);
+  const failedIds = new Set(failed.map((r) => r.source.id));
   const listed = new Set(entries.map((e) => e.id));
   await saveState({
     entries,
@@ -174,6 +188,8 @@ async function main() {
     trackerIssue: siteImported ? null : trackerIssue,
     siteImported,
     lastDailyRun: today(),
+    // Not open yet, kept for a source that failed this run.
+    notOpen: [...notOpen, ...[...state.notOpen].filter((key) => failedIds.has(key.split(":")[0]))],
   });
   await writeReport(
     results.map((r) => ({ ...r, entries: (r.entries ?? []).filter((e) => !e.duplicate) })),
@@ -390,7 +406,10 @@ function dropCrossSourceDuplicates(results) {
   const seen = [];
   for (const r of results) {
     if (r.error) continue;
-    for (const e of r.entries) e.duplicate = seen.some((s) => isSameProgramme(e, s));
+    for (const e of r.entries) {
+      e.duplicateOf = seen.find((s) => isSameProgramme(e, s));
+      e.duplicate = !!e.duplicateOf;
+    }
     seen.push(...r.entries.filter((e) => !e.duplicate));
   }
 }
