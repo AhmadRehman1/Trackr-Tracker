@@ -185,3 +185,13 @@ test("collapseSeries merges a firm's events that differ only by place", () => {
   assert.equal(rows[2].title, "Discover trading at Optiver");
   assert.equal(rows[2].places, undefined);
 });
+
+test("the friends' version doesn't mention your checklist or ticks", () => {
+  const { text, html } = renderEmail({ sections: SECTIONS, outstanding: OUTSTANDING, personal: false, now: NOW });
+  assert.ok(text.includes("COMING UP (3)\nClosing in the next 2 weeks or happening this week."));
+  assert.ok(text.includes("Also open, with later or rolling deadlines: 1 spring week · 1 insight day or programme · 1 event."));
+  assert.ok(!/tick|checklist/i.test(text), "no tick/checklist wording");
+  assert.ok(!/tick|checklist/i.test(html.replace(/<[^>]+>/g, "")), "no tick/checklist wording in HTML");
+  assert.ok(text.includes("a friend added you"));
+  assert.ok(html.includes("a friend added you"));
+});

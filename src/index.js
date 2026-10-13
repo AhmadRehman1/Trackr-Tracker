@@ -9,7 +9,7 @@ import { loadState, saveState } from "./state.js";
 import { daysUntil } from "./dates.js";
 import { findTrackerIssue, parseTicks, renderTrackerBody, trackerConfig, writeTrackerIssue } from "./tracker.js";
 import { renderEmail } from "./email.js";
-import { sendEmail } from "./notify.js";
+import { friendAddresses, maskAddress, sendEmail } from "./notify.js";
 import { writeReport } from "./report.js";
 
 // Priority order: when the same programme is listed on several sites, it's
@@ -107,6 +107,8 @@ async function main() {
     await writeFile(PREVIEW_PATH, email.html, "utf8");
     console.log(`\n[dry run] Would email "${email.subject}" (HTML version written to email-preview.html):\n`);
     console.log(email.text);
+    const friends = friendAddresses().length;
+    if (friends > 0) console.log(`[dry run] Would also email ${friends} friend${friends === 1 ? "" : "s"} their version.`);
     return;
   }
 
@@ -117,6 +119,7 @@ async function main() {
   } else {
     console.log("Nothing new.");
   }
+  await emailFriends({ sections, current, freshKeys });
   if (TEST_EMAIL) return; // leave saved state alone, so real runs are unaffected
 
   const entries = nextState(results, previous);
@@ -130,6 +133,38 @@ async function main() {
   await writeReport(
     results.map((r) => ({ ...r, entries: (r.entries ?? []).filter((e) => !e.duplicate) })),
   );
+}
+
+/**
+ * Friends listed in FRIENDS_EMAILS get their own version: the same new
+ * listings, but "coming up" isn't filtered by your ticks (they haven't
+ * applied to what you have), and there are no links to your private
+ * checklist. Each friend gets a separate email, so addresses stay private,
+ * and one failing doesn't stop the others. A test run sends that version to
+ * you instead of them.
+ */
+async function emailFriends({ sections, current, freshKeys }) {
+  const friends = friendAddresses();
+  if (friends.length === 0) return;
+  const open = current.filter((e) => !freshKeys.has(e.key));
+  const closingSoon = open.filter((e) => e.deadline && daysUntil(e.deadline) <= REMIND_DAYS);
+  if (!TEST_EMAIL && sections.length === 0 && closingSoon.length === 0) return;
+
+  const email = renderEmail({ sections, outstanding: open, personal: false });
+  if (TEST_EMAIL) {
+    await sendEmail({ ...email, subject: `[Test: friends' version] ${email.subject}` });
+    console.log(`Friends' version sent to you instead of ${friends.length} friend${friends.length === 1 ? "" : "s"}.`);
+    return;
+  }
+  for (const address of friends) {
+    try {
+      await sendEmail(email, { to: address });
+      console.log(`Friends' version sent to ${maskAddress(address)}`);
+    } catch (err) {
+      console.warn(`Warning: couldn't email ${maskAddress(address)}: ${err.message}`);
+      process.exitCode = 1;
+    }
+  }
 }
 
 /** The tracker issue, when running with a GitHub token; failures only warn. */

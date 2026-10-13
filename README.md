@@ -63,6 +63,7 @@ re-emailed. The run then exits non-zero, so GitHub shows it as failed.
    - `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`
    - `NOTIFY_EMAIL_TO`: where to send alerts
    - `NOTIFY_EMAIL_FROM`: optional, defaults to `SMTP_USER`
+   - `FRIENDS_EMAILS`: optional, friends who should get the email too (see below)
 
    For an iCloud Mail account this is `smtp.mail.me.com:587`, with an
    [app-specific password](https://support.apple.com/en-us/102654) as `SMTP_PASS`.
@@ -74,6 +75,25 @@ re-emailed. The run then exits non-zero, so GitHub shows it as failed.
    `targetjobs.co.uk`, `job-search-api.efinancialcareers.com`,
    `boards-api.greenhouse.io` and `api.lever.co`. GitHub Actions runners need
    no setup.
+
+### Adding friends
+
+Put their addresses in a repository secret called `FRIENDS_EMAILS`
+(Settings → Secrets and variables → Actions → New repository secret),
+separated by commas or new lines, e.g. `sam@gmail.com, alex@uni.ac.uk`. To
+add or remove someone later, update the secret.
+
+Friends get their own version of the email:
+- the same new listings;
+- "Coming up" isn't filtered by your ticks, because they haven't applied to what you have;
+- no links to your checklist, since it's in your private repo;
+- a footer saying a friend added them.
+
+Each friend gets a separate email, so nobody sees anyone else's address, and
+it comes from your SMTP account. They're sent on the same days as yours: when
+something is new or closes within 3 days. Test emails never go to friends.
+If `FRIENDS_EMAILS` is set, a test also sends you a "[Test: friends' version]"
+copy so you can see what they'd get.
 
 ### Running it
 

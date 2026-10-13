@@ -36,6 +36,7 @@ jobs:
           SMTP_PASS: ${{ secrets.SMTP_PASS }}
           NOTIFY_EMAIL_TO: ${{ secrets.NOTIFY_EMAIL_TO }}
           NOTIFY_EMAIL_FROM: ${{ secrets.NOTIFY_EMAIL_FROM }}
+          FRIENDS_EMAILS: ${{ secrets.FRIENDS_EMAILS }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: npm run check -- ${{ inputs.test_email && '--test-email' || '' }}
 

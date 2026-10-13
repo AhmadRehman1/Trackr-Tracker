@@ -47,6 +47,8 @@ export function isComingUp(entry, now = new Date()) {
  * each entry { company, title, url, kind, deadline, eventDate, details,
  * notOnTrackr, application }. `outstanding` is earlier listings that are
  * still open and not ticked off in the tracker issue (`trackerUrl`).
+ * `personal: false` is the version for friends: the checklist is yours, so
+ * it doesn't mention ticking off, and says who added them.
  * Returns { subject, text, html }.
  */
 export function renderEmail({
@@ -55,6 +57,7 @@ export function renderEmail({
   trackerUrl = null,
   warnings = [],
   reportUrl = null,
+  personal = true,
   now = new Date(),
 }) {
   const fresh = sections.flatMap((s) =>
@@ -84,7 +87,7 @@ export function renderEmail({
       ? `First check of ${firstChecks.join(", ")}, so this includes everything currently listed there.`
       : null;
 
-  const view = { groups, comingUp, later, trackerUrl, headline, highlights, intro, warnings, reportUrl, now };
+  const view = { groups, comingUp, later, trackerUrl, headline, highlights, intro, warnings, reportUrl, personal, now };
   return {
     subject: [headline, ...highlights].join(" · "),
     text: renderText(view),
@@ -199,7 +202,7 @@ function seriesSummary(row) {
 
 const NOT_LISTED = "Requirements not listed, so check the listing";
 
-function renderText({ groups, comingUp, later, trackerUrl, headline, highlights, intro, warnings, reportUrl, now }) {
+function renderText({ groups, comingUp, later, trackerUrl, headline, highlights, intro, warnings, reportUrl, personal, now }) {
   const out = [headline];
   if (highlights.length > 0) out.push(highlights.join(" · "));
   if (intro) out.push("", intro);
@@ -221,7 +224,7 @@ function renderText({ groups, comingUp, later, trackerUrl, headline, highlights,
   }
 
   if (comingUp.length > 0) {
-    out.push("", "", `COMING UP (${comingUp.length})`, COMING_UP_NOTE);
+    out.push("", "", `COMING UP (${comingUp.length})`, comingUpNote(personal));
     for (const e of collapseSeries(comingUp, now)) {
       if (e.places) {
         out.push("", `${e.company} — ${e.title}`, `  Event · ${seriesSummary(e)}`, `  ${e.url}`);
@@ -239,21 +242,31 @@ function renderText({ groups, comingUp, later, trackerUrl, headline, highlights,
   }
 
   if (later.length > 0) {
-    out.push("", "", `EVERYTHING ELSE (${later.length})`, `${laterNote(later)}`);
+    out.push("", "", `EVERYTHING ELSE (${later.length})`, laterNote(later, personal));
   }
 
   out.push("", "");
   if (trackerUrl) out.push(`Your checklist (tick off what you've done): ${trackerUrl}`);
   if (reportUrl) out.push(`Every open opportunity: ${reportUrl}`);
   if (warnings.length > 0) out.push("", "Couldn't check this time:", ...warnings.map((w) => `- ${w}`));
+  if (!personal) out.push("", FRIEND_NOTE);
   return out.join("\n") + "\n";
 }
 
-const COMING_UP_NOTE = "Not ticked off yet, and closing in the next 2 weeks or happening this week.";
-
-function laterNote(later) {
-  return `Still open and not ticked off, with later or rolling deadlines: ${countByType(later)}. They're all in your checklist, soonest first.`;
+function comingUpNote(personal) {
+  return personal
+    ? "Not ticked off yet, and closing in the next 2 weeks or happening this week."
+    : "Closing in the next 2 weeks or happening this week.";
 }
+
+function laterNote(later, personal) {
+  return personal
+    ? `Still open and not ticked off, with later or rolling deadlines: ${countByType(later)}. They're all in your checklist, soonest first.`
+    : `Also open, with later or rolling deadlines: ${countByType(later)}.`;
+}
+
+const FRIEND_NOTE =
+  "You're getting this because a friend added you to their spring week watcher. Ask them if you'd rather not get it.";
 
 function applicationLines(app) {
   if (!app) return [NOT_LISTED];
@@ -269,7 +282,7 @@ function applicationLines(app) {
 
 // ---------------------------------------------------------------- html
 
-function renderHtml({ groups, comingUp, later, trackerUrl, headline, highlights, intro, warnings, reportUrl, now }) {
+function renderHtml({ groups, comingUp, later, trackerUrl, headline, highlights, intro, warnings, reportUrl, personal, now }) {
   const firms = [...new Set([...groups.flatMap((g) => g.entries), ...comingUp].map((e) => e.company))];
   const preheader = [...highlights, firms.slice(0, 6).join(", ")].filter(Boolean).join(" · ");
 
@@ -286,8 +299,8 @@ function renderHtml({ groups, comingUp, later, trackerUrl, headline, highlights,
 
   const body =
     groups.map((g) => renderGroup(g, now)).join("") +
-    renderComingUp(comingUp, trackerUrl, now) +
-    renderLater(later, trackerUrl);
+    renderComingUp(comingUp, trackerUrl, personal, now) +
+    renderLater(later, trackerUrl, personal);
 
   const footer = [
     trackerUrl &&
@@ -297,6 +310,7 @@ function renderHtml({ groups, comingUp, later, trackerUrl, headline, highlights,
     warnings.length > 0 &&
       `<p style="margin:0 0 4px;color:#9a3412;">Couldn't check this time:</p><ul style="margin:0 0 12px;padding-left:18px;color:#9a3412;">${warnings.map((w) => `<li>${esc(w)}</li>`).join("")}</ul>`,
     `<p style="margin:0;">Sources: The Trackr, firms' own careers pages, Higherin, TargetJobs and eFinancialCareers.</p>`,
+    !personal && `<p style="margin:12px 0 0;">${esc(FRIEND_NOTE)}</p>`,
   ]
     .filter(Boolean)
     .join("");
@@ -369,7 +383,7 @@ ${renderApplication(entry.application, highlight, when ? 2 : 1)}
 }
 
 // "Coming up": compact rows, since these were shown in full when new.
-function renderComingUp(entries, trackerUrl, now) {
+function renderComingUp(entries, trackerUrl, personal, now) {
   if (entries.length === 0) return "";
   const rows = collapseSeries(entries, now)
     .map((e, i) => {
@@ -389,7 +403,7 @@ ${when ? `<td valign="top" align="right" style="padding-left:12px;white-space:no
 </td></tr>`;
     })
     .join("\n");
-  return `${sectionHeading("Coming up", entries.length, COMING_UP_NOTE, trackerUrl && checklistLink(trackerUrl, "Tick off what you've done"))}
+  return `${sectionHeading("Coming up", entries.length, comingUpNote(personal), trackerUrl && checklistLink(trackerUrl, "Tick off what you've done"))}
 <tr><td>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#ffffff;border:1px solid #e5e7eb;border-radius:12px;border-collapse:separate;">
 ${rows}
@@ -399,12 +413,12 @@ ${rows}
 }
 
 // "Everything else": just counts and a link, so the email stays short.
-function renderLater(later, trackerUrl) {
+function renderLater(later, trackerUrl, personal) {
   if (later.length === 0) return "";
   return sectionHeading(
     "Everything else",
     later.length,
-    laterNote(later),
+    laterNote(later, personal),
     trackerUrl && checklistLink(trackerUrl, "Open your checklist"),
   );
 }
