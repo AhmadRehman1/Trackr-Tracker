@@ -1,6 +1,6 @@
 # First-year opportunities
 
-Everything the watcher currently sees, regenerated on every run (last run: 2026-10-13 11:35 UTC).
+Everything the watcher currently sees, regenerated on every run (last run: 2026-10-13 12:05 UTC).
 ★ = the firm isn't listed anywhere on The Trackr, so it's likely a smaller firm worth a look.
 Listings that appear on more than one site are only shown under the first source.
 
