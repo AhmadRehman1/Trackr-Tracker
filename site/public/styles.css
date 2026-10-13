@@ -253,6 +253,36 @@ select {
 .practice-quick a::after { content: " ↗"; font-size: 11px; }
 .practice-quick .tip { display: block; }
 
+/* ------------------------------------------------------------- join */
+
+.join {
+  margin: 16px 0 0; padding: 16px; border-radius: 14px;
+  background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent);
+}
+.join h2 { margin: 0 0 4px; font-family: var(--heading); font-size: 17px; }
+.join p { margin: 0; font-size: 14px; color: var(--text); }
+.join-form { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.join-form input[type="email"] {
+  flex: 1 1 200px; min-width: 0; padding: 10px 12px; border-radius: 10px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text);
+  font: inherit; font-size: 16px;
+}
+.join-form button {
+  flex: none; appearance: none; border: 0; cursor: pointer; padding: 10px 16px; border-radius: 10px;
+  background: var(--accent); color: #fff; font: inherit; font-weight: 700;
+}
+.join-form button:disabled { opacity: 0.6; cursor: default; }
+.join .trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.join-note { margin-top: 8px !important; font-size: 13px !important; color: var(--muted) !important; }
+.join-note.ok { color: var(--good-fg) !important; font-weight: 600; }
+.join-note.error { color: var(--urgent-fg) !important; font-weight: 600; }
+
+.foot { margin: 32px 0 0; font-size: 13px; color: var(--muted); display: flex; gap: 8px; flex-wrap: wrap; }
+.link-button {
+  appearance: none; border: 0; background: none; padding: 0; cursor: pointer;
+  color: var(--accent); font: inherit; font-weight: 600;
+}
+
 /* ---------------------------------------------------------- pipeline */
 
 .stage { margin: 18px 0 0; }

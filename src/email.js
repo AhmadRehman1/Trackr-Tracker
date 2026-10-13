@@ -65,6 +65,8 @@ export function renderEmail({
   welcome = null,
   brandImage = null,
   applications = null,
+  stopUrl = null,
+  whyNote = null,
   now = new Date(),
 }) {
   const fresh = sections.flatMap((s) =>
@@ -116,6 +118,8 @@ export function renderEmail({
     warnings,
     reportUrl,
     personal,
+    stopUrl,
+    whyNote,
     now,
   };
   return {
@@ -232,7 +236,7 @@ function seriesSummary(row) {
 
 const NOT_LISTED = "Requirements not listed, so check the listing";
 
-function renderText({ groups, comingUp, later, trackerUrl, words, headline, highlights, intro, welcome, applications, warnings, reportUrl, personal, now }) {
+function renderText({ groups, comingUp, later, trackerUrl, words, headline, highlights, intro, welcome, applications, warnings, reportUrl, personal, stopUrl, whyNote, now }) {
   const out = [headline];
   if (highlights.length > 0) out.push(highlights.join(" · "));
   if (welcome) out.push("", welcome, ...(trackerUrl ? [`Your tracker: ${trackerUrl}`, LINK_IS_PRIVATE] : []));
@@ -289,7 +293,8 @@ function renderText({ groups, comingUp, later, trackerUrl, words, headline, high
   if (trackerUrl) out.push(`${words.footer}: ${trackerUrl}`);
   if (reportUrl) out.push(`Every open opportunity: ${reportUrl}`);
   if (warnings.length > 0) out.push("", "Couldn't check this time:", ...warnings.map((w) => `- ${w}`));
-  if (!personal) out.push("", FRIEND_NOTE);
+  if (!personal) out.push("", whyNote ?? FRIEND_NOTE);
+  if (stopUrl) out.push(`Stop these daily emails: ${stopUrl}`);
   return out.join("\n") + "\n";
 }
 
@@ -389,7 +394,7 @@ function practiceHeading(practice) {
 
 // ---------------------------------------------------------------- html
 
-function renderHtml({ groups, comingUp, later, trackerUrl, words, headline, highlights, intro, welcome, brandImage, applications, warnings, reportUrl, personal, now }) {
+function renderHtml({ groups, comingUp, later, trackerUrl, words, headline, highlights, intro, welcome, brandImage, applications, warnings, reportUrl, personal, stopUrl, whyNote, now }) {
   const firms = [...new Set([...groups.flatMap((g) => g.entries), ...comingUp].map((e) => e.company))];
   const preheader = [...highlights, firms.slice(0, 6).join(", ")].filter(Boolean).join(" · ");
 
@@ -420,7 +425,8 @@ function renderHtml({ groups, comingUp, later, trackerUrl, words, headline, high
     warnings.length > 0 &&
       `<p style="margin:0 0 4px;color:#9a3412;">Couldn't check this time:</p><ul style="margin:0 0 12px;padding-left:18px;color:#9a3412;">${warnings.map((w) => `<li>${esc(w)}</li>`).join("")}</ul>`,
     `<p style="margin:0;">Sources: The Trackr, firms' own careers pages, Higherin, TargetJobs and eFinancialCareers.</p>`,
-    !personal && `<p style="margin:12px 0 0;">${esc(FRIEND_NOTE)}</p>`,
+    !personal && `<p style="margin:12px 0 0;">${esc(whyNote ?? FRIEND_NOTE)}</p>`,
+    stopUrl && `<p style="margin:8px 0 0;"><a href="${esc(stopUrl)}" style="color:#6b7280;">Stop these daily emails</a></p>`,
   ]
     .filter(Boolean)
     .join("");

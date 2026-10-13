@@ -196,3 +196,20 @@ test("own domain: clear errors when it isn't ready, before deploying anything", 
     }
   }
 });
+
+test("sign-up emails: the Resend key and sending domain are set when both are given", async () => {
+  const cf = await fakeCloudflare({ zones: [{ name: "ahmadstrackr.me", status: "active" }] });
+  try {
+    const r = await run(cf, { TRACKER_DOMAIN: "ahmadstrackr.me", RESEND_API_KEY: " re_abc\n" });
+    assert.equal(r.code, 0, r.out);
+    assert.ok(r.wrangler.includes("secret put RESEND_API_KEY <<< re_abc"), r.wrangler.join("\n"));
+    assert.match(r.toml, /\n\[vars\]\nMAIL_DOMAIN = "ahmadstrackr\.me"\n$/);
+    // Without a domain, the key alone doesn't switch sign-ups on.
+    const noDomain = await run(cf, { RESEND_API_KEY: "re_abc" });
+    assert.equal(noDomain.code, 0);
+    assert.ok(!noDomain.wrangler.some((l) => l.includes("RESEND_API_KEY")));
+    assert.match(noDomain.out, /sign-up emails stay off/);
+  } finally {
+    await cf.close();
+  }
+});

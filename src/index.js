@@ -219,7 +219,8 @@ async function emailFromSite({ current, sections, freshKeys, warnings, done, sta
   for (const e of current) listings.set(e.key, { company: e.company, title: e.title, url: e.url, application: e.application });
 
   for (const person of people) {
-    if (!person.active || (TEST_EMAIL && !person.owner)) continue;
+    // Switched off, or turned off daily emails (the test email always reaches you).
+    if (!person.active || (TEST_EMAIL && !person.owner) || (person.emailsOn === false && !TEST_EMAIL)) continue;
     const mine = doneKeys(person);
     const outstanding = current.filter((e) => !freshKeys.has(e.key) && !mine.has(e.key));
     const closingSoon = outstanding.filter((e) => e.deadline && daysUntil(e.deadline) <= REMIND_DAYS);
@@ -232,6 +233,8 @@ async function emailFromSite({ current, sections, freshKeys, warnings, done, sta
       sections,
       outstanding,
       trackerUrl: personLink(site, person),
+      stopUrl: `${personLink(site, person)}&stop=1`,
+      whyNote: person.source === "signup" ? `You're getting this because you signed up at ${new URL(site.url).host}.` : null,
       trackerKind: "site",
       warnings: person.owner ? warnings : [],
       reportUrl: person.owner ? reportUrl() : null,

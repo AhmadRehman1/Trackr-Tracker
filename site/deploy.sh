@@ -72,6 +72,8 @@ if [ -n "$DOMAIN" ]; then
   sed -i.bak "s#^workers_dev = true\$#workers_dev = true\nroutes = [ { pattern = \"$DOMAIN\", custom_domain = true } ]#" wrangler.toml && rm -f wrangler.toml.bak
   grep -q "pattern = \"$DOMAIN\"" wrangler.toml || fail "Couldn't add $DOMAIN to wrangler.toml."
   SITE="${SITE_URL:-https://$DOMAIN}"
+  # Sign-up emails come from noreply@<domain>.
+  printf '\n[vars]\nMAIL_DOMAIN = "%s"\n' "$DOMAIN" >> wrangler.toml
 fi
 
 echo "Finding the database..."
@@ -99,6 +101,18 @@ $WRANGLER deploy
 echo "Setting the admin token..."
 ADMIN_TOKEN="$(printf 'trackr-admin:%s' "$TOKEN" | sha256sum | cut -d' ' -f1)"
 printf '%s' "$ADMIN_TOKEN" | $WRANGLER secret put ADMIN_TOKEN
+
+# "Email me my link" on the website sends through Resend, from
+# noreply@<your domain>. Needs the RESEND_API_KEY secret and TRACKER_DOMAIN.
+RESEND_KEY="$(printf '%s' "${RESEND_API_KEY:-}" | tr -d '[:space:]')"
+if [ -n "$RESEND_KEY" ] && [ -n "$DOMAIN" ]; then
+  echo "Setting the Resend key for sign-up emails..."
+  printf '%s' "$RESEND_KEY" | $WRANGLER secret put RESEND_API_KEY
+elif [ -n "$RESEND_KEY" ]; then
+  echo "::warning::RESEND_API_KEY is set but TRACKER_DOMAIN isn't, so sign-up emails stay off (they're sent from noreply@your-domain)."
+else
+  echo "Sign-up emails are off (no RESEND_API_KEY secret). The site works as a demo plus personal links."
+fi
 
 # A new workers.dev address can take a minute or two to start answering.
 echo "Checking the live site at $SITE ..."
