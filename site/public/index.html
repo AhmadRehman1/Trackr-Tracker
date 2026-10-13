@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#1a1917" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#fafaf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)">
 <title>Ahmad's Trackr: every first-year spring week, tracked</title>
 <meta name="description" content="Every UK first-year spring week, insight day and event in one free tracker, from The Trackr, TargetJobs, Higherin and 100 firms' own careers sites. Track applications and get an email before deadlines.">
 <meta property="og:type" content="website">
@@ -17,7 +17,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="preload" href="fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <!-- Install as an app. With a personal link, the page points this at a
      manifest that opens straight into your own tracker. -->
 <link rel="manifest" href="manifest.webmanifest" id="manifest">
@@ -41,12 +41,37 @@
       <span class="save" id="save" role="status" aria-live="polite"></span>
       <button type="button" class="gear" id="gear" aria-label="Settings" aria-expanded="false" aria-controls="settings" hidden>Settings</button>
       <nav class="guest-nav" aria-label="Site">
-        <a href="#tracker" class="nav-link">Opportunities</a>
-        <a href="#faq" class="nav-link">FAQ</a>
+        <div class="menu-group">
+          <button type="button" class="nav-link nav-trigger" id="trigger-product" aria-expanded="false" aria-controls="menu-product">Product<span class="caret" aria-hidden="true"></span></button>
+          <div class="nav-panel" id="menu-product" hidden>
+            <ul class="panel-list two">
+              <li><a href="#tracker"><strong>Opportunities</strong><span>Every first-year spring week, insight day and event, updated each morning.</span></a></li>
+              <li><a href="#tracker" data-tab="mine"><strong>Application tracker</strong><span>Applied, online test, interview, offer, with dates and notes.</span></a></li>
+              <li><a href="#email"><strong>Morning email</strong><span>New openings and closing dates at 6am, daily or weekly.</span></a></li>
+              <li><a href="#features"><strong>Opening alerts</strong><span>See when last year's programmes opened, and hear when they open again.</span></a></li>
+              <li><a href="#features"><strong>Test preparation</strong><span>What each application asks for, and where to practise.</span></a></li>
+              <li><a href="#features"><strong>On your phone</strong><span>Add it to your home screen. Works without signal.</span></a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="menu-group">
+          <button type="button" class="nav-link nav-trigger" id="trigger-resources" aria-expanded="false" aria-controls="menu-resources">Resources<span class="caret" aria-hidden="true"></span></button>
+          <div class="nav-panel" id="menu-resources" hidden>
+            <ul class="panel-list">
+              <li><a href="#how"><strong>How it works</strong><span>Three steps, about a minute.</span></a></li>
+              <li><a href="#faq"><strong>Questions</strong><span>Cost, privacy, where listings come from.</span></a></li>
+              <li><a href="/privacy"><strong>Privacy policy</strong><span>What's kept and how to delete it.</span></a></li>
+              <li><a href="/terms"><strong>Terms of use</strong><span>The short version of the rules.</span></a></li>
+              <li><a href="#feedback" data-feedback><strong>Send feedback</strong><span>Suggest something or report a problem.</span></a></li>
+            </ul>
+          </div>
+        </div>
         <button type="button" class="nav-link" id="sign-in">Sign in</button>
         <a href="#join" class="button small" data-start>Get started</a>
+        <button type="button" class="nav-link menu-button" id="menu-button" aria-expanded="false" aria-controls="mobile-menu">Menu</button>
       </nav>
     </div>
+    <div class="mobile-menu" id="mobile-menu" hidden></div>
     <nav class="tabs" id="tabs" role="tablist">
       <button role="tab" id="tab-browse" aria-controls="browse" aria-selected="true">Opportunities</button>
       <button role="tab" id="tab-mine" aria-controls="mine" aria-selected="false">My applications <span class="count" id="mine-count"></span></button>
@@ -82,11 +107,14 @@
         </form>
         <dl class="hero-stats" id="hero-stats"></dl>
       </div>
-      <aside class="closing" aria-labelledby="closing-title">
-        <h3 id="closing-title">Coming up</h3>
-        <ol class="preview-list" id="preview-list"></ol>
-        <a href="#tracker" class="preview-more" id="preview-more">See all</a>
-      </aside>
+      <figure class="shot hero-shot">
+        <picture>
+          <source srcset="shots/app-phone-dark.png" media="(max-width: 560px) and (prefers-color-scheme: dark)">
+          <source srcset="shots/app-phone-light.png" media="(max-width: 560px)">
+          <source srcset="shots/app-desktop-dark.png" media="(prefers-color-scheme: dark)">
+          <img src="shots/app-desktop-light.png" width="840" height="620" alt="The tracker on a laptop: listings with deadlines, and applications marked as applied, online test and interview.">
+        </picture>
+      </figure>
     </section>
 
     <section class="firms" aria-label="Firms on the tracker">
@@ -94,7 +122,18 @@
       <ul id="firm-list"></ul>
     </section>
 
-    <section class="features" aria-labelledby="features-title">
+    <section class="upcoming" aria-labelledby="closing-title">
+      <div class="upcoming-copy">
+        <h2 class="section-title" id="closing-title">What's coming up</h2>
+        <p>The next deadlines and events, live. Each one links to the firm's own page.</p>
+      </div>
+      <div class="closing">
+        <ol class="preview-list" id="preview-list"></ol>
+        <a href="#tracker" class="preview-more" id="preview-more">See all</a>
+      </div>
+    </section>
+
+    <section class="features" id="features" aria-labelledby="features-title">
       <h2 id="features-title" class="section-title">What it does</h2>
       <dl class="feature-list">
         <div>
@@ -124,7 +163,22 @@
       </dl>
     </section>
 
-    <section class="how" aria-labelledby="how-title">
+    <section class="email-section" id="email" aria-labelledby="email-title">
+      <div class="email-copy">
+        <h2 class="section-title" id="email-title">One short email, at 6am</h2>
+        <ul class="email-points">
+          <li><strong>What opened yesterday.</strong> New spring weeks, insight days and events, grouped by type.</li>
+          <li><strong>What's about to close.</strong> Anything due in the next two weeks that you haven't applied to.</li>
+          <li><strong>Your own next steps.</strong> Tests and interviews due today or tomorrow, with practice links.</li>
+        </ul>
+        <p class="hint">Daily or weekly, or off. Change it any time in Settings.</p>
+      </div>
+      <figure class="shot email-shot">
+        <img src="shots/email.png" width="640" height="900" loading="lazy" alt="The 6am email: new spring weeks with closing dates, and what each application asks for.">
+      </figure>
+    </section>
+
+    <section class="how" id="how" aria-labelledby="how-title">
       <h2 id="how-title" class="section-title">How it works</h2>
       <ol class="steps">
         <li><strong>Enter your email.</strong> We send you a private link. There's no password and nothing to download.</li>

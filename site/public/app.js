@@ -61,6 +61,7 @@ function start() {
   setUpSettings();
   setUpFeedback();
   setUpApp();
+  setUpNav();
   showSkeleton(!state.token);
   if (!state.token) {
     loadDemo().then(() => {
@@ -69,6 +70,98 @@ function start() {
     return;
   }
   load(stopEmails);
+}
+
+// --------------------------------------------------------------- header menus
+
+/**
+ * The visitor header: Product and Resources dropdowns (click, or hover with
+ * a mouse), and on phones a Menu button that opens the same links as a sheet.
+ * Esc closes and returns focus; clicking elsewhere closes.
+ */
+function setUpNav() {
+  const triggers = [...document.querySelectorAll(".nav-trigger")];
+  const panelOf = (t) => $(t.getAttribute("aria-controls"));
+  const close = (t, focus = false) => {
+    t.setAttribute("aria-expanded", "false");
+    panelOf(t).hidden = true;
+    if (focus) t.focus();
+  };
+  const open = (t) => {
+    for (const other of triggers) if (other !== t) close(other);
+    t.setAttribute("aria-expanded", "true");
+    panelOf(t).hidden = false;
+  };
+  const hover = matchMedia("(hover: hover) and (pointer: fine)");
+  for (const t of triggers) {
+    const group = t.closest(".menu-group");
+    let timer = null;
+    let hoveredOpenAt = 0;
+    t.addEventListener("click", () => {
+      // A click straight after the mouse opened it keeps it open, rather than closing it again.
+      if (t.getAttribute("aria-expanded") === "true" && Date.now() - hoveredOpenAt > 400) close(t);
+      else open(t);
+    });
+    group.addEventListener("mouseenter", () => {
+      if (!hover.matches) return;
+      clearTimeout(timer);
+      if (t.getAttribute("aria-expanded") !== "true") hoveredOpenAt = Date.now();
+      open(t);
+    });
+    group.addEventListener("mouseleave", () => {
+      if (!hover.matches) return;
+      timer = setTimeout(() => close(t), 120);
+    });
+    group.addEventListener("focusout", (e) => {
+      if (!group.contains(e.relatedTarget)) close(t);
+    });
+  }
+
+  // Phones: the same links, built from the panels, so there's one list to keep.
+  const sheet = $("mobile-menu");
+  for (const [title, id] of [["Product", "menu-product"], ["Resources", "menu-resources"]]) {
+    const section = el("div", "sheet-group");
+    section.append(el("p", "sheet-title", title), $(id).querySelector("ul").cloneNode(true));
+    sheet.append(section);
+  }
+  const start = el("a", "button sheet-start", "Get started");
+  start.href = "#join";
+  start.setAttribute("data-start", "");
+  sheet.append(start);
+  const menuButton = $("menu-button");
+  const setSheet = (openIt) => {
+    menuButton.setAttribute("aria-expanded", String(openIt));
+    menuButton.textContent = openIt ? "Close" : "Menu";
+    sheet.hidden = !openIt;
+    document.body.classList.toggle("menu-open", openIt);
+  };
+  menuButton.addEventListener("click", () => setSheet(sheet.hidden));
+
+  // Links in any menu: close it, and some do a little more.
+  for (const a of document.querySelectorAll(".nav-panel a, .mobile-menu a")) {
+    a.addEventListener("click", (e) => {
+      for (const t of triggers) close(t);
+      setSheet(false);
+      if (a.dataset.tab === "mine") update({ tab: "mine" });
+      if (a.hasAttribute("data-feedback")) $("feedback").open = true;
+      if (a.hasAttribute("data-start")) {
+        e.preventDefault();
+        goToJoin();
+      }
+    });
+  }
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    const openTrigger = triggers.find((t) => t.getAttribute("aria-expanded") === "true");
+    if (openTrigger) close(openTrigger, true);
+    if (!sheet.hidden) {
+      setSheet(false);
+      menuButton.focus();
+    }
+  });
+  document.addEventListener("click", (e) => {
+    for (const t of triggers) if (!t.closest(".menu-group").contains(e.target)) close(t);
+  });
 }
 
 /**
@@ -700,7 +793,16 @@ function renderBrowse() {
   }
   // On the front page, a taste first, so the rest of the page is reachable.
   const shown = state.demo && !state.showAll ? matches.slice(0, PREVIEW_COUNT) : matches;
-  list.replaceChildren(...shown.map(card));
+  const cards = shown.map(card);
+  // The first time the list appears, the top cards fade in, one after another.
+  if (!state.cardsShown) {
+    state.cardsShown = true;
+    cards.slice(0, 8).forEach((c, i) => {
+      c.classList.add("enter");
+      c.style.setProperty("--i", i);
+    });
+  }
+  list.replaceChildren(...cards);
   if (shown.length < matches.length) {
     const more = el("li", "show-all");
     const button = el("button", "button", `Show all ${matches.length}`);

@@ -432,14 +432,14 @@ function linkEmail(link, name) {
   return {
     subject: "Your Ahmad's Trackr link",
     text: `${hello}\n\n${intro}\n\n${link}\n\n${privateNote}\n`,
-    html: `<!doctype html><html lang="en"><body style="margin:0;padding:24px 12px;background:#f4f1ea;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;margin:0 auto;background:#faf8f3;border:1px solid #d8d2c6;border-radius:4px;border-collapse:separate;">
-<tr><td style="padding:20px;font-size:14px;line-height:1.5;color:#1c1a17;">
-<p style="margin:0 0 10px;font-family:Georgia,'Times New Roman',serif;font-size:20px;font-weight:bold;">Ahmad's <s style="color:#5f5a52;font-style:italic;text-decoration-color:#1f4170;">Trackr</s></p>
+    html: `<!doctype html><html lang="en"><body style="margin:0;padding:24px 12px;background:#fafaf8;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;margin:0 auto;background:#fffffe;border:1px solid #e6e6e1;border-radius:4px;border-collapse:separate;">
+<tr><td style="padding:20px;font-size:14px;line-height:1.5;color:#14161a;">
+<p style="margin:0 0 10px;font-family:Georgia,'Times New Roman',serif;font-size:20px;font-weight:bold;">Ahmad's <s style="color:#5d616b;font-style:italic;text-decoration-color:#1e3a8a;">Trackr</s></p>
 <p style="margin:0 0 10px;">${esc(hello)}</p>
 <p style="margin:0 0 16px;">${esc(intro)}</p>
-<p style="margin:0 0 16px;"><a href="${esc(link)}" style="display:inline-block;padding:10px 16px;border-radius:4px;background:#1f4170;color:#ffffff;font-weight:700;text-decoration:none;">Open your tracker</a></p>
-<p style="margin:0;font-size:12px;color:#5f5a52;">${esc(privateNote)}</p>
+<p style="margin:0 0 16px;"><a href="${esc(link)}" style="display:inline-block;padding:10px 16px;border-radius:4px;background:#1e3a8a;color:#ffffff;font-weight:700;text-decoration:none;">Open your tracker</a></p>
+<p style="margin:0;font-size:12px;color:#5d616b;">${esc(privateNote)}</p>
 </td></tr></table></body></html>`,
   };
 }
@@ -613,8 +613,8 @@ function personalManifest(url) {
     start_url: start,
     scope: "/",
     display: "standalone",
-    background_color: "#f4f1ea",
-    theme_color: "#1f4170",
+    background_color: "#fafaf8",
+    theme_color: "#1e3a8a",
     icons: [
       { src: "/icon-192.png", sizes: "192x192", type: "image/png" },
       { src: "/icon-512.png", sizes: "512x512", type: "image/png" },
