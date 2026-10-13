@@ -56,15 +56,17 @@ function admin(cfg, method, path, body) {
 
 /**
  * Uploads every current listing; ones not in this upload are marked closed
- * (kept for anyone tracking them). `sourceNames` maps a source id to its name.
+ * (kept for anyone tracking them). `sourceNames` maps a source id to its
+ * name; `sources` lists the ids of the websites that loaded this run, so only
+ * their missing listings count as closed.
  */
-export async function uploadListings(cfg, entries, sourceNames = {}) {
+export async function uploadListings(cfg, entries, sourceNames = {}, sources = undefined) {
   const seenAt = new Date().toISOString();
   const listings = entries.map((e) => toListing(e, sourceNames));
   for (let i = 0; i < listings.length; i += CHUNK) {
     await admin(cfg, "POST", "/api/admin/listings", { listings: listings.slice(i, i + CHUNK), seenAt });
   }
-  const { retired } = await admin(cfg, "POST", "/api/admin/listings/retire", { seenAt });
+  const { retired } = await admin(cfg, "POST", "/api/admin/listings/retire", { seenAt, sources });
   return { uploaded: listings.length, retired };
 }
 

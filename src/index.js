@@ -124,7 +124,17 @@ async function main() {
   let sentViaSite = false;
   if (siteConfigured()) {
     try {
-      await emailFromSite({ current, sections, freshKeys, warnings, done, state, sourceNames: sourceNamesOf(results), previous });
+      await emailFromSite({
+        current,
+        sections,
+        freshKeys,
+        warnings,
+        done,
+        state,
+        sourceNames: sourceNamesOf(results),
+        loaded: results.filter((r) => !r.error).map((r) => r.source.id),
+        previous,
+      });
       sentViaSite = true;
       siteImported = true;
     } catch (err) {
@@ -144,6 +154,9 @@ async function main() {
     }
   }
   if (!sentViaSite) await emailWithoutSite({ current, sections, freshKeys, warnings, done, tracker });
+  if (!siteConfigured() && process.env.SEND_LINK_TO?.trim()) {
+    console.warn("Warning: new tracker links need the website set up first (see the README's Morning setup).");
+  }
   if (TEST_EMAIL) return; // leave saved state alone, so real runs are unaffected
 
   const entries = nextState(results, previous);
@@ -166,13 +179,13 @@ async function main() {
  * own progress, with their own link. Throws (before emailing anyone) if the
  * site can't be reached; a failed email to one person only warns.
  */
-async function emailFromSite({ current, sections, freshKeys, warnings, done, state, sourceNames, previous }) {
+async function emailFromSite({ current, sections, freshKeys, warnings, done, state, sourceNames, loaded, previous }) {
   const site = await siteConfig();
   const owner = parseRecipients(process.env.NOTIFY_EMAIL_TO)[0];
   if (!owner) throw new Error("NOTIFY_EMAIL_TO isn't set");
   const friends = parseRecipients(process.env.FRIENDS_EMAILS).filter((f) => f.email !== owner.email);
 
-  const { uploaded, retired } = await uploadListings(site, current, sourceNames);
+  const { uploaded, retired } = await uploadListings(site, current, sourceNames, loaded);
   console.log(`Tracker website (${site.url}): ${uploaded} listings uploaded, ${retired} closed since last run.`);
   let people = await syncPeople(site, [{ ...owner, owner: true }, ...friends]);
 

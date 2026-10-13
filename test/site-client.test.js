@@ -90,7 +90,10 @@ test("the watcher uploads listings in chunks, syncs people and reads their progr
   try {
     assert.deepEqual(await uploadListings(site.cfg, ENTRIES), { uploaded: 120, retired: 0 });
     // Next run: one has closed.
-    assert.deepEqual(await uploadListings(site.cfg, ENTRIES.slice(1)), { uploaded: 119, retired: 1 });
+    // Next run, Higherin is down: its listing isn't retired.
+    assert.deepEqual(await uploadListings(site.cfg, ENTRIES.slice(1), {}, ["trackr"]), { uploaded: 119, retired: 0 });
+    // The run after, it loads and that listing has really closed.
+    assert.deepEqual(await uploadListings(site.cfg, ENTRIES.slice(1), {}, ["trackr", "higherin"]), { uploaded: 119, retired: 1 });
 
     const people = await syncPeople(site.cfg, [
       { email: "me@x.com", name: null, owner: true },

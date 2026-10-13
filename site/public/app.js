@@ -412,9 +412,12 @@ function wireNote(node, listing) {
 
 // ------------------------------------------------------------------ saving
 
-// One pending save per listing; notes wait until typing pauses. Failed saves
-// are retried, and the latest value always wins.
+// One pending save per listing; notes wait until typing pauses. Only one
+// request per listing is in flight at a time, so saves can't arrive out of
+// order (tap Applied, then Online test, on bad signal). Failed saves are
+// retried, and the latest value always wins.
 const pending = new Map();
+const sending = new Set();
 let inFlight = 0;
 
 function save(key, change, delay = 0) {
@@ -430,31 +433,43 @@ function save(key, change, delay = 0) {
 }
 
 async function flush(key) {
+  // Still sending an earlier change: this one goes as soon as that finishes.
+  if (sending.has(key)) return;
   const entry = pending.get(key);
   if (!entry) return;
   pending.delete(key);
+  sending.add(key);
   inFlight++;
+  let retryIn = null;
+  let saved = false;
   try {
     await api("PUT", `/api/progress/${encodeURIComponent(key)}`, entry.change);
-    inFlight--;
-    if (pending.size === 0 && inFlight === 0) setSave("Saved ✓");
+    saved = true;
   } catch (err) {
-    inFlight--;
     if (err.status === 401) {
       showMessage("This link doesn't work any more", "Ask whoever invited you to send you a new link.");
-      return;
-    }
-    if (err.status >= 400 && err.status < 500) {
+    } else if (err.status >= 400 && err.status < 500) {
       setSave("Couldn't save that", true);
-      return;
+    } else {
+      // Offline or a server blip: try again, merged with anything newer.
+      const newer = pending.get(key);
+      clearTimeout(newer?.timer);
+      pending.set(key, { change: { ...entry.change, ...newer?.change }, attempt: entry.attempt + 1, timer: null });
+      retryIn = Math.min(30_000, 1000 * 2 ** (entry.attempt + 1));
+      setSave("Offline, will retry…", true);
     }
-    // Offline or a server blip: try again, unless a newer change is queued.
-    const newer = pending.get(key);
-    const retry = { change: { ...entry.change, ...newer?.change }, attempt: entry.attempt + 1, timer: null };
-    clearTimeout(newer?.timer);
-    retry.timer = setTimeout(() => flush(key), Math.min(30_000, 1000 * 2 ** retry.attempt));
-    pending.set(key, retry);
-    setSave("Offline, will retry…", true);
+  } finally {
+    inFlight--;
+    sending.delete(key);
+  }
+  if (retryIn !== null) {
+    pending.get(key).timer = setTimeout(() => flush(key), retryIn);
+  } else if (pending.has(key)) {
+    // A newer change came in while this one was sending.
+    clearTimeout(pending.get(key).timer);
+    flush(key);
+  } else if (saved && pending.size === 0 && inFlight === 0) {
+    setSave("Saved ✓");
   }
 }
 
