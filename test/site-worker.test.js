@@ -156,3 +156,19 @@ test("oversized uploads are refused", async () => {
   const huge = [{ key: "x:1", company: "A", title: "B", details: "x".repeat(1_100_000) }];
   assert.equal((await admin("POST", "/api/admin/listings", { listings: huge, seenAt: "2026-10-14T06:00:00Z" })).status, 413);
 });
+
+test("retiring only touches websites that loaded this run", async () => {
+  const { call, admin, me } = await setUp();
+  // Next day: The Trackr is down, so only Higherin's listings are uploaded.
+  await admin("POST", "/api/admin/listings", { listings: [LISTINGS[1]], seenAt: "2026-10-14T06:00:00Z" });
+  const { data } = await admin("POST", "/api/admin/listings/retire", { seenAt: "2026-10-14T06:00:00Z", sources: ["higherin"] });
+  assert.equal(data.retired, 0);
+  const keys = (await call("GET", "/api/me", { token: me.token })).data.listings.map((l) => [l.key, l.active]).sort();
+  assert.deepEqual(keys, [["higherin:b", true], ["trackr:a", true]]);
+
+  // Both load the day after, and one Trackr listing has really closed.
+  await admin("POST", "/api/admin/listings", { listings: [LISTINGS[1]], seenAt: "2026-10-15T06:00:00Z" });
+  const next = await admin("POST", "/api/admin/listings/retire", { seenAt: "2026-10-15T06:00:00Z", sources: ["higherin", "trackr"] });
+  assert.equal(next.data.retired, 1);
+  assert.equal((await admin("POST", "/api/admin/listings/retire", { seenAt: "x", sources: "trackr" })).status, 400);
+});

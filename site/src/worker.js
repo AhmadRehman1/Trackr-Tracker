@@ -147,10 +147,24 @@ async function upsertListings(db, { listings, seenAt }) {
   return { upserted: listings.length };
 }
 
-/** { seenAt } - listings not uploaded in this run have closed. They're kept, but hidden unless tracked. */
-async function retireListings(db, { seenAt }) {
+/**
+ * { seenAt, sources? } - listings not uploaded in this run have closed.
+ * They're kept, but hidden unless tracked. With `sources` (the websites that
+ * loaded this run, e.g. ["trackr", "higherin"]), only their listings are
+ * retired, so a site that's down for a day doesn't make its listings vanish.
+ */
+async function retireListings(db, { seenAt, sources }) {
   if (typeof seenAt !== "string") throw new HttpError(400, "Expected { seenAt }");
-  const result = await db.prepare("UPDATE listings SET active = 0 WHERE active = 1 AND last_seen < ?1").bind(seenAt).run();
+  if (sources !== undefined && (!Array.isArray(sources) || !sources.every((s) => typeof s === "string"))) {
+    throw new HttpError(400, "Expected sources to be a list of names");
+  }
+  const result = await db
+    .prepare(
+      `UPDATE listings SET active = 0 WHERE active = 1 AND last_seen < ?1
+       AND (?2 IS NULL OR substr(key, 1, instr(key, ':') - 1) IN (SELECT value FROM json_each(?2)))`,
+    )
+    .bind(seenAt, sources === undefined ? null : JSON.stringify(sources))
+    .run();
   return { retired: result.meta?.changes ?? 0 };
 }
 
