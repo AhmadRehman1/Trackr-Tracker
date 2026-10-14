@@ -52,7 +52,7 @@ async function fakeResend(statuses = []) {
 }
 
 async function withEnv(vars, fn) {
-  const keys = ["RESEND_API_KEY", "RESEND_API_URL", "TRACKER_DOMAIN", "NOTIFY_EMAIL_TO", "REPLY_TO", "SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASS"];
+  const keys = ["RESEND_API_KEY", "RESEND_API_URL", "TRACKER_DOMAIN", "NOTIFY_EMAIL_TO", "REPLY_TO", "FORCE_SMTP", "SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASS"];
   const saved = Object.fromEntries(keys.map((k) => [k, process.env[k]]));
   for (const k of keys) delete process.env[k];
   Object.assign(process.env, vars);
@@ -113,6 +113,18 @@ test("REPLY_TO overrides where replies go", async () => {
   try {
     await withEnv({ RESEND_API_KEY: "k", RESEND_API_URL: resend.url, TRACKER_DOMAIN: "ahmadstrackr.me", NOTIFY_EMAIL_TO: "me@x.com", REPLY_TO: "help@ahmadstrackr.me" }, () => sendEmail(MESSAGE));
     assert.equal(resend.sent[0].body.reply_to, "help@ahmadstrackr.me");
+  } finally {
+    await resend.close();
+  }
+});
+
+test("FORCE_SMTP skips Resend, to check the backup sender", async () => {
+  const resend = await fakeResend();
+  try {
+    await withEnv({ RESEND_API_KEY: "k", RESEND_API_URL: resend.url, TRACKER_DOMAIN: "ahmadstrackr.me", NOTIFY_EMAIL_TO: "me@x.com", FORCE_SMTP: "1", SMTP_HOST: "127.0.0.1", SMTP_PORT: "1", SMTP_USER: "u", SMTP_PASS: "p" }, () =>
+      assert.rejects(sendEmail(MESSAGE), (err) => !/Resend/.test(err.message)),
+    );
+    assert.equal(resend.sent.length, 0, "Resend not used");
   } finally {
     await resend.close();
   }
