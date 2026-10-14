@@ -395,7 +395,8 @@ async function sendMail(env, message) {
       "Content-Type": "application/json",
       "User-Agent": "ahmads-trackr",
     },
-    body: JSON.stringify({ from: `Ahmad's Trackr <noreply@${env.MAIL_DOMAIN}>`, ...message, to: [message.to] }),
+    // Replies (and questions) go to info@, an inbox; noreply@ only sends.
+    body: JSON.stringify({ from: `Ahmad's Trackr <noreply@${env.MAIL_DOMAIN}>`, reply_to: `info@${env.MAIL_DOMAIN}`, ...message, to: [message.to] }),
   });
   if (!res.ok) throw new Error(`Resend ${res.status}: ${await res.text()}`);
 }
@@ -559,7 +560,7 @@ async function emailLink(request, env, url, { email, name, website }) {
 function linkEmail(link, name) {
   const hello = name ? `Hi ${name},` : "Hi,";
   const intro = "Here's your link to Ahmad's Trackr: spring weeks, insight days and events for first years, with your own statuses, next steps and notes. Open it once to confirm it's you, and your morning emails start the next day.";
-  const privateNote = "This link is just for you: anyone with it can see and change your tracker, so don't share it. If you didn't ask for this, you can ignore this email.";
+  const privateNote = "This link is just for you: anyone with it can see and change your tracker, so don't share it. If you didn't ask for this, you can ignore this email. Questions? Reply to this email.";
   const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   return {
     subject: "Your Ahmad's Trackr link",

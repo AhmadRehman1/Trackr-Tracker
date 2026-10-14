@@ -620,6 +620,8 @@ test("website sign-ups are confirmed by opening their link; listed people alread
     const fresh = await find("new@x.com");
     assert.equal(fresh.confirmed, false, "not until they open the link");
     assert.match(resend.sent[0].text, /Open it once to confirm/);
+    assert.equal(resend.sent[0].from, "Ahmad's Trackr <noreply@ahmadstrackr.me>");
+    assert.equal(resend.sent[0].reply_to, "info@ahmadstrackr.me", "replies go to an inbox");
     await s.call("GET", "/api/me", { token: fresh.token });
     assert.equal((await find("new@x.com")).confirmed, true);
   } finally {

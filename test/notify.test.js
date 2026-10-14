@@ -52,7 +52,7 @@ async function fakeResend(statuses = []) {
 }
 
 async function withEnv(vars, fn) {
-  const keys = ["RESEND_API_KEY", "RESEND_API_URL", "TRACKER_DOMAIN", "NOTIFY_EMAIL_TO", "SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASS"];
+  const keys = ["RESEND_API_KEY", "RESEND_API_URL", "TRACKER_DOMAIN", "NOTIFY_EMAIL_TO", "REPLY_TO", "SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASS"];
   const saved = Object.fromEntries(keys.map((k) => [k, process.env[k]]));
   for (const k of keys) delete process.env[k];
   Object.assign(process.env, vars);
@@ -65,13 +65,13 @@ async function withEnv(vars, fn) {
 
 const MESSAGE = { subject: "Hi", text: "t", html: "<p>t</p>" };
 
-test("emails go through Resend from noreply@ the site's domain, with replies to the owner", async () => {
+test("emails go through Resend from noreply@ the site's domain, with replies to info@", async () => {
   const resend = await fakeResend();
   try {
     await withEnv({ RESEND_API_KEY: "re_key\n", RESEND_API_URL: resend.url, TRACKER_DOMAIN: "https://AhmadsTrackr.me/", NOTIFY_EMAIL_TO: "me@icloud.com" }, () => sendEmail(MESSAGE, { to: "sam@uni.ac.uk" }));
     assert.equal(resend.sent.length, 1);
     assert.equal(resend.sent[0].auth, "Bearer re_key");
-    assert.deepEqual(resend.sent[0].body, { from: "Ahmad's Trackr <noreply@ahmadstrackr.me>", to: ["sam@uni.ac.uk"], reply_to: "me@icloud.com", subject: "Hi", text: "t", html: "<p>t</p>" });
+    assert.deepEqual(resend.sent[0].body, { from: "Ahmad's Trackr <noreply@ahmadstrackr.me>", to: ["sam@uni.ac.uk"], reply_to: "info@ahmadstrackr.me", subject: "Hi", text: "t", html: "<p>t</p>" });
   } finally {
     await resend.close();
   }
@@ -106,4 +106,14 @@ test("if Resend keeps refusing, the email falls back to SMTP, or fails clearly w
 
 test("with neither Resend nor SMTP set up, it says what's missing", async () => {
   await withEnv({ NOTIFY_EMAIL_TO: "me@x.com" }, () => assert.rejects(sendEmail(MESSAGE), /SMTP_HOST.*RESEND_API_KEY/));
+});
+
+test("REPLY_TO overrides where replies go", async () => {
+  const resend = await fakeResend();
+  try {
+    await withEnv({ RESEND_API_KEY: "k", RESEND_API_URL: resend.url, TRACKER_DOMAIN: "ahmadstrackr.me", NOTIFY_EMAIL_TO: "me@x.com", REPLY_TO: "help@ahmadstrackr.me" }, () => sendEmail(MESSAGE));
+    assert.equal(resend.sent[0].body.reply_to, "help@ahmadstrackr.me");
+  } finally {
+    await resend.close();
+  }
 });
