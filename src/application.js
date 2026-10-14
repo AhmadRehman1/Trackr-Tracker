@@ -205,7 +205,12 @@ export function describeApplication(app) {
   const flags = [];
   if (app.rolling === true) flags.push({ text: "Rolling: reviewed as they arrive, so apply early", tone: "rolling" });
   if (app.conversion) {
-    flags.push({ text: plainConversion(app.conversion), tone: /non[- ]?convert/i.test(app.conversion) ? "neutral" : "good" });
+    // A bare figure ("30%", "Very Low") is how often it leads to an internship offer.
+    const rate = /^\s*~?[\d.]+%\s*$|^\s*(?:very\s+)?(?:low|medium|high)\s*$/i.test(app.conversion);
+    flags.push({
+      text: rate ? `Chance of an internship offer afterwards: ${app.conversion.trim().replace(/^~/, "about ").toLowerCase()}` : plainConversion(app.conversion),
+      tone: rate || /non[- ]?convert/i.test(app.conversion) ? "neutral" : "good",
+    });
   }
   if (app.acceptance) flags.push({ text: `About ${app.acceptance.replace(/^~/, "")} of applicants accepted`, tone: "neutral" });
 

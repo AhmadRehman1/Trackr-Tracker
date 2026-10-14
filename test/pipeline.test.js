@@ -1,0 +1,51 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { dropClosed, dropCrossSourceDuplicates } from "../src/pipeline.js";
+
+const NOW = new Date("2026-10-14T05:00:00Z");
+const L = (key, company, title, extra = {}) => ({ key, company, title, url: `https://x.example/${key}`, deadline: null, eventDate: null, ...extra });
+
+test("dropClosed: past closing dates and past events go, everywhere they're listed", () => {
+  const results = [
+    { source: { id: "trackr" }, entries: [L("trackr:1", "Jefferies", "Discover Equity Research", { eventDate: "2026-10-13" }), L("trackr:2", "UBS", "Spring Insight", { deadline: "2026-10-31" })] },
+    { source: { id: "targetjobs" }, entries: [L("targetjobs:9", "Jefferies", "Discover Equity Research"), L("targetjobs:8", "PwC", "Meet PwC", { eventDate: "2026-10-14" })] },
+  ];
+  dropClosed(results, NOW);
+  assert.deepEqual(results.flatMap((r) => r.entries.map((e) => e.key)), ["trackr:2", "targetjobs:8"]);
+});
+
+test("duplicates: another site's copy, or the same site twice on one page; one spelling per firm", () => {
+  const page = "https://blackrock.example/opp/12223?lang=en";
+  const results = [
+    {
+      source: { id: "trackr" },
+      entries: [
+        L("trackr:a", "BlackRock", "2027 Spring Insight Event - EMEA", { url: page, deadline: "2026-12-04" }),
+        L("trackr:b", "BlackRock", "2027 Spring Insight Event", { url: `${page}&x=1`, deadline: "2026-12-04" }),
+        // Same careers page, different programmes: both kept.
+        L("trackr:c", "Morgan Stanley", "2027 Technology Spring Insight (London)", { url: "https://ms.example/students" }),
+        L("trackr:d", "Morgan Stanley", "2027 Technology Spring Insight (Glasgow)", { url: "https://ms.example/students" }),
+        L("trackr:e", "Rothschild & Co.", "2027 Spring Insight Programme"),
+        L("trackr:f", "BDO Global", "Black Heritage Insight Programme"),
+      ],
+    },
+    {
+      source: { id: "higherin" },
+      entries: [
+        L("higherin:1", "Rothschild & Co", "Global Advisory Spring Insight Programme"),
+        L("higherin:2", "Blackrock", "Spring Insight Event 2027 - EMEA"),
+      ],
+    },
+    { source: { id: "targetjobs" }, entries: [L("targetjobs:1", "BDO", "Find your career match")] },
+  ];
+  dropCrossSourceDuplicates(results);
+  const all = results.flatMap((r) => r.entries);
+  const dup = Object.fromEntries(all.map((e) => [e.key, e.duplicateOf?.key ?? null]));
+  assert.equal(dup["trackr:b"], "trackr:a");
+  assert.equal(dup["trackr:d"], null);
+  assert.equal(dup["higherin:2"], "trackr:a");
+  assert.equal(dup["higherin:1"], null);
+  assert.equal(all.find((e) => e.key === "higherin:1").company, "Rothschild & Co.");
+  assert.equal(all.find((e) => e.key === "higherin:2").company, "BlackRock");
+  assert.equal(all.find((e) => e.key === "targetjobs:1").company, "BDO Global");
+});

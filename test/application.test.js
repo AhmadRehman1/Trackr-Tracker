@@ -86,3 +86,9 @@ test("fromText spots rolling deadlines", () => {
   // Real Greenhouse listing (GSA Capital).
   assert.equal(summary("Please note, applicants will be reviewed on a rolling basis."), "Rolling: reviewed as they arrive, so apply early | (from the listing text)");
 });
+
+test("a bare conversion figure says what it means", () => {
+  const flags = (conversionRate) => describeApplication(fromTrackr({ cv: true, conversionRate })).flags.map((f) => [f.text, f.tone]);
+  assert.deepEqual(flags("30%"), [["Chance of an internship offer afterwards: 30%", "neutral"]]);
+  assert.deepEqual(flags("Very Low"), [["Chance of an internship offer afterwards: very low", "neutral"]]);
+});

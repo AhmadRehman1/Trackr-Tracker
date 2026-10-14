@@ -793,7 +793,10 @@ function json(data, status = 200, headers = {}) {
 async function notFoundPage(env, url) {
   const page = await env.ASSETS?.fetch(new URL("/404.html", url)).catch(() => null);
   if (!page?.ok) return json({ error: "Not found" }, 404);
-  return new Response(page.body, { status: 404, headers: { "Content-Type": "text/html; charset=utf-8" } });
+  // Keeps the page's own headers (the security headers from public/_headers).
+  const headers = new Headers(page.headers);
+  headers.set("Content-Type", "text/html; charset=utf-8");
+  return new Response(page.body, { status: 404, headers });
 }
 
 class HttpError extends Error {

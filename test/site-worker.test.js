@@ -573,7 +573,7 @@ test("/opportunities serves the front page's file, /signin the sign-up page; oth
     fetch: async (req) => {
       const path = new URL(req.url ?? req).pathname;
       seen.push(path);
-      return path === "/" ? new Response("<!doctype html>front", { headers: { "Content-Type": "text/html" } }) : new Response("<h1>404 page</h1>", { status: 200 });
+      return path === "/" ? new Response("<!doctype html>front", { headers: { "Content-Type": "text/html" } }) : new Response("<h1>404 page</h1>", { status: 200, headers: { "Content-Security-Policy": "default-src 'self'" } });
     },
   };
   const env = { DB: fakeD1(), ADMIN_TOKEN: "x", ASSETS };
@@ -584,5 +584,6 @@ test("/opportunities serves the front page's file, /signin the sign-up page; oth
   const missing = await worker.fetch(new Request("https://ahmadstrackr.me/opportunities/x"), env);
   assert.equal(missing.status, 404);
   assert.match(await missing.text(), /404 page/);
+  assert.equal(missing.headers.get("Content-Security-Policy"), "default-src 'self'", "keeps the security headers");
   assert.deepEqual(seen, ["/", "/signup", "/404.html"]);
 });
