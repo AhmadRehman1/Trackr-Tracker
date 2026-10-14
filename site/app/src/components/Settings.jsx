@@ -71,7 +71,7 @@ export default function Settings() {
             ))}
           </fieldset>
           <div className="settings-actions">
-            <motion.button type="submit" className="primary" whileTap={{ scale: 0.97 }}>
+            <motion.button type="submit" className="primary" whileHover={{ y: -2 }} whileTap={{ scale: 0.96 }}>
               Save
             </motion.button>
             <AnimatePresence mode="wait">

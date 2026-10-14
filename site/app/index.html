@@ -30,7 +30,19 @@
 <script type="module" src="/src/main.jsx"></script>
 </head>
 <body class="app-page">
-<div id="root"></div>
+<div id="root">
+  <!-- Shown until the app's script arrives; React replaces it. -->
+  <div class="boot" aria-hidden="true">
+    <header class="top"><div class="wrap"><div class="brand"><span class="wordmark">Ahmad's <span class="struck">Trackr</span></span></div></div></header>
+    <div class="wrap skeleton boot-body">
+      <span class="sk boot-kicker"></span>
+      <span class="sk boot-title"></span>
+      <span class="sk boot-title short"></span>
+      <span class="sk boot-line"></span>
+      <span class="sk boot-line"></span>
+    </div>
+  </div>
+</div>
 <noscript><p class="wrap">Ahmad's Trackr needs JavaScript. Every listing is also on <a href="/how-it-works">How it works</a>, or <a href="/signup">sign up</a> for the morning email.</p></noscript>
 </body>
 </html>

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useApp } from "../App.jsx";
 import { NEXT_STEP_LABELS, STATUS_LABELS } from "../lib/constants.js";
@@ -17,12 +17,16 @@ export default function Card({ listing, index = 0 }) {
   const status = progress?.status ?? "not_started";
   const when = describeWhen(listing);
   const [noteOpen, setNoteOpen] = useState(!!progress?.note);
+  const card = useRef(null);
 
   const onStatus = (e) => {
     const next = e.target.value;
     // Undo goes back to the status the card showed, even after two quick changes.
     const before = status;
     saveProgress(listing.key, { status: next });
+    // A brief accent outline, so you see which card changed.
+    const accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
+    card.current?.animate?.([{ borderColor: accent, boxShadow: `0 0 0 2px ${accent}` }, { borderColor: accent, boxShadow: "0 0 0 0 transparent" }], { duration: 900, easing: "ease-out" });
     // If the card is about to leave this list, say where it went, with an undo.
     if (view.tab === "browse" && !statusMatches(next, view.status)) {
       showToast(`${listing.company} moved to ${STATUS_LABELS[next]}.`, () => saveProgress(listing.key, { status: before }));
@@ -34,12 +38,13 @@ export default function Card({ listing, index = 0 }) {
 
   return (
     <motion.li
+      ref={card}
       layout="position"
       layoutId={`card-${listing.key}`}
       className={classes}
-      initial={{ opacity: 0, y: 6 }}
-      animate={{ opacity: 1, y: 0, transition: { ...BASE, delay: Math.min(index, 8) * 0.03 } }}
-      exit={{ opacity: 0, scale: 0.98, transition: { duration: 0.14 } }}
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0, transition: { ...BASE, delay: Math.min(index, 10) * 0.05 } }}
+      exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.2 } }}
       transition={GLIDE}
     >
       <div className="card-head">
@@ -143,7 +148,7 @@ function Apply({ app }) {
   return (
     <div className="apply">
       <button type="button" className="apply-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
-        <motion.span className="apply-caret" aria-hidden="true" animate={{ rotate: open ? 90 : 0 }} transition={{ duration: 0.16 }}>
+        <motion.span className="apply-caret" aria-hidden="true" animate={{ rotate: open ? 90 : 0 }} transition={{ duration: 0.25 }}>
           ▸
         </motion.span>
         {summary}

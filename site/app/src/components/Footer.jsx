@@ -53,7 +53,7 @@ export default function Footer() {
       )}
       <div className="feedback" id="feedback" ref={box}>
         <button type="button" className="feedback-toggle" aria-expanded={feedbackOpen} onClick={() => setFeedbackOpen(!feedbackOpen)}>
-          <motion.span className="apply-caret" aria-hidden="true" animate={{ rotate: feedbackOpen ? 90 : 0 }} transition={{ duration: 0.16 }}>
+          <motion.span className="apply-caret" aria-hidden="true" animate={{ rotate: feedbackOpen ? 90 : 0 }} transition={{ duration: 0.25 }}>
             ▸
           </motion.span>
           Suggest something or report a problem
@@ -102,7 +102,7 @@ function FeedbackForm({ token }) {
       </label>
       <input id="feedback-email" name="email" type="email" placeholder="Your email, if you'd like a reply (optional)" />
       <input className="trap" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
-      <motion.button type="submit" className="primary" whileTap={{ scale: 0.97 }}>
+      <motion.button type="submit" className="primary" whileHover={{ y: -2 }} whileTap={{ scale: 0.96 }}>
         Send
       </motion.button>
       <AnimatePresence mode="wait">
