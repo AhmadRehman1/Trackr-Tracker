@@ -42,3 +42,12 @@ test("links between pages all go somewhere", () => {
     }
   }
 });
+
+test("no page shows a personal email address: contact is info@ the site's domain", () => {
+  for (const page of [...PAGES, "../app/index.html"]) {
+    const html = readFileSync(new URL(page, DIR), "utf8");
+    assert.doesNotMatch(html, /@(icloud|me|mac|gmail|googlemail|outlook|hotmail|live|yahoo)\.(com|co\.uk)\b/i, `${page} shows a personal address`);
+    for (const [, address] of html.matchAll(/mailto:([^"?]+)/g)) assert.match(address, /@ahmadstrackr\.me$/, `${page} links to ${address}`);
+  }
+  assert.match(read("privacy.html"), /mailto:info@ahmadstrackr\.me/);
+});

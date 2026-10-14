@@ -292,6 +292,7 @@ function renderText({ groups, comingUp, later, trackerUrl, words, headline, high
   if (reportUrl) out.push(`Every open opportunity: ${reportUrl}`);
   if (warnings.length > 0) out.push("", "Couldn't check this time:", ...warnings.map((w) => `- ${w}`));
   if (!personal) out.push("", whyNote ?? FRIEND_NOTE);
+  out.push("Questions? Reply to this email.");
   if (stopUrl) out.push(`Stop these daily emails: ${stopUrl}`);
   return out.join("\n") + "\n";
 }
@@ -419,6 +420,7 @@ function renderHtml({ groups, comingUp, later, trackerUrl, words, headline, high
     warnings.length > 0 &&
       `<p style="margin:0 0 4px;color:#a1262b;">Couldn't check this time:</p><ul style="margin:0 0 12px;padding-left:18px;color:#a1262b;">${warnings.map((w) => `<li>${esc(w)}</li>`).join("")}</ul>`,
     `<p style="margin:0;">Sources: The Trackr, firms' own careers pages, Higherin, TargetJobs and eFinancialCareers.</p>`,
+    `<p style="margin:8px 0 0;">Questions? Reply to this email.</p>`,
     !personal && `<p style="margin:12px 0 0;">${esc(whyNote ?? FRIEND_NOTE)}</p>`,
     stopUrl && `<p style="margin:8px 0 0;"><a href="${esc(stopUrl)}" style="color:#5d616b;">Stop these daily emails</a></p>`,
   ]

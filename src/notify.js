@@ -6,7 +6,7 @@ import nodemailer from "nodemailer";
  *
  * Through Resend, from "Ahmad's Trackr <noreply@TRACKER_DOMAIN>" (the same
  * sender as the website's sign-in emails), when RESEND_API_KEY and
- * TRACKER_DOMAIN are set; replies go to NOTIFY_EMAIL_TO. If Resend refuses
+ * TRACKER_DOMAIN are set. Replies go to info@TRACKER_DOMAIN (or REPLY_TO). If Resend refuses
  * (e.g. its daily limit) and SMTP is set up, it falls back to SMTP so the
  * email still goes, and says so in the log.
  *
@@ -14,6 +14,7 @@ import nodemailer from "nodemailer";
  *   RESEND_API_KEY, TRACKER_DOMAIN               - Resend (preferred)
  *   SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS  - SMTP (fallback, or without Resend)
  *   NOTIFY_EMAIL_FROM                            - SMTP "From" (defaults to SMTP_USER)
+ *   REPLY_TO                                     - optional, where replies go (default info@TRACKER_DOMAIN)
  *   NOTIFY_EMAIL_TO                              - your address
  *   FRIENDS_EMAILS                               - optional, see parseRecipients()
  */
@@ -37,7 +38,7 @@ export async function sendEmail(message, { to = env("NOTIFY_EMAIL_TO") } = {}) {
  * limit).
  */
 export async function sendWithResend({ subject, text, html }, to, domain, waits = [1_000, 2_000, 4_000]) {
-  const replyTo = env("NOTIFY_EMAIL_TO");
+  const replyTo = replyAddress();
   for (let attempt = 0; ; attempt++) {
     const res = await fetch(`${env("RESEND_API_URL") || "https://api.resend.com"}/emails`, {
       method: "POST",
@@ -77,6 +78,7 @@ async function sendWithSmtp({ subject, text, html }, to) {
   await transporter.sendMail({
     // A custom From is used as given (it may already be "Name <address>").
     from: env("NOTIFY_EMAIL_FROM") || { name: "Ahmad's Trackr", address: env("SMTP_USER") },
+    ...(replyAddress() ? { replyTo: replyAddress() } : {}),
     to,
     subject,
     text,
@@ -85,6 +87,11 @@ async function sendWithSmtp({ subject, text, html }, to) {
 }
 
 const smtpConfigured = () => ["SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASS"].every((key) => env(key));
+
+/** Where replies go: REPLY_TO, else info@ the site's domain (questions and replies land there). */
+function replyAddress() {
+  return env("REPLY_TO") || (mailDomain() ? `info@${mailDomain()}` : undefined);
+}
 
 /** "ahmadstrackr.me" from TRACKER_DOMAIN (which may be written as a URL). */
 function mailDomain() {
