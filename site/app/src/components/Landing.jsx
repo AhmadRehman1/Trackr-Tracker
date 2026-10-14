@@ -4,7 +4,7 @@ import { useApp } from "../App.jsx";
 import { FAMOUS } from "../lib/constants.js";
 import { describeWhen, isOpenNow, nextDateOf } from "../lib/dates.js";
 import { post } from "../lib/api.js";
-import { BASE, rise, SLOW } from "../lib/motion.js";
+import { BASE, pop, reveal32, rise, SLOW } from "../lib/motion.js";
 
 const fame = (name) => (FAMOUS.test(name) ? 1 : 0);
 
@@ -19,19 +19,24 @@ export default function Landing() {
           <motion.p className="kicker" variants={rise} custom={0}>
             For UK first-year students. Free.
           </motion.p>
-          <motion.h1 id="hero-title" variants={rise} custom={1}>
+          <motion.h1 id="hero-title" variants={rise} custom={1.5}>
             Every spring week, insight day and event, in one place.
           </motion.h1>
-          <motion.p className="lede" variants={rise} custom={2}>
+          <motion.p className="lede" variants={rise} custom={3}>
             Listings from The Trackr, TargetJobs, Higherin and over 100 firms' own careers sites, checked every morning. Keep track of what you've applied to, and get an email before anything closes.
           </motion.p>
-          <motion.div variants={rise} custom={3}>
+          <motion.div variants={rise} custom={4.5}>
             <JoinForm />
             <PasteForm />
           </motion.div>
           <HeroStats open={open} />
         </motion.div>
-        <motion.figure className="shot hero-shot" initial={{ opacity: 0, scale: 0.98, y: 8 }} animate={{ opacity: 1, scale: 1, y: 0, transition: { ...SLOW, delay: 0.15 } }}>
+        <motion.figure
+          className="shot hero-shot"
+          initial={{ opacity: 0, x: 40 }}
+          animate={{ opacity: 1, x: 0, y: [0, -6, 0] }}
+          transition={{ opacity: { ...SLOW, delay: 0.25 }, x: { ...SLOW, delay: 0.25 }, y: { duration: 6, ease: "easeInOut", repeat: Infinity, delay: 1.2 } }}
+        >
           <picture>
             <source srcSet="/shots/app-phone-dark.png" media="(max-width: 560px) and (prefers-color-scheme: dark)" />
             <source srcSet="/shots/app-phone-light.png" media="(max-width: 560px)" />
@@ -88,7 +93,7 @@ function JoinForm() {
         <input id="join-email" name="email" ref={email} type="email" inputMode="email" autoComplete="email" placeholder="you@uni.ac.uk" required />
         {/* Hidden from people; bots fill it in. */}
         <input className="trap" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
-        <motion.button type="submit" id="join-button" disabled={busy} whileTap={{ scale: 0.98 }}>
+        <motion.button type="submit" id="join-button" disabled={busy} whileHover={{ y: -2 }} whileTap={{ scale: 0.96 }}>
           Get my tracker
         </motion.button>
       </form>
@@ -134,7 +139,7 @@ function HeroStats({ open }) {
     [firms, "firms"],
   ];
   return (
-    <motion.dl id="hero-stats" className="hero-stats" variants={rise} custom={4}>
+    <motion.dl id="hero-stats" className="hero-stats" variants={rise} custom={6}>
       {stats.map(([n, label]) => (
         <div className="hero-stat" key={label}>
           <dt>{label}</dt>
@@ -159,8 +164,8 @@ function CountUp({ to }) {
     }
     done.current = true;
     const controls = animate(0, to, {
-      duration: 0.9,
-      ease: [0.2, 0.8, 0.2, 1],
+      duration: 1.6,
+      ease: [0.16, 1, 0.3, 1],
       onUpdate: (v) => {
         if (ref.current) ref.current.textContent = String(Math.round(v));
       },
@@ -180,16 +185,16 @@ function Firms({ open }) {
   const rest = all ? all.length - names.length : 0;
   return (
     <section className="firms" aria-label="Firms on the tracker">
-      <h3>Firms with programmes listed today</h3>
+      <motion.h3 {...reveal32}>Firms with programmes listed today</motion.h3>
       <motion.ul id="firm-list" initial="hidden" whileInView="shown" viewport={{ once: true, margin: "-40px" }}>
         {names
           ? [...names.map((n, i) => (
-              <motion.li key={n} variants={rise} custom={i}>
+              <motion.li key={n} variants={pop} custom={i}>
                 {n}
               </motion.li>
             )),
             rest > 0 && (
-              <motion.li key="more" className="more" variants={rise} custom={names.length}>
+              <motion.li key="more" className="more" variants={pop} custom={names.length}>
                 and {rest} more
               </motion.li>
             )]
@@ -209,7 +214,7 @@ function ComingUp({ open }) {
     : null;
   return (
     <section className="upcoming" aria-labelledby="closing-title">
-      <motion.div className="upcoming-copy" initial={{ opacity: 0, y: 8 }} whileInView={{ opacity: 1, y: 0, transition: BASE }} viewport={{ once: true, margin: "-60px" }}>
+      <motion.div className="upcoming-copy" {...reveal32}>
         <h2 className="section-title" id="closing-title">
           What's coming up
         </h2>
@@ -223,7 +228,7 @@ function ComingUp({ open }) {
                 const link = /^https?:\/\//i.test(l.url ?? "") ? { href: l.url, target: "_blank", rel: "noopener noreferrer" } : {};
                 return (
                   <motion.li key={l.key} variants={rise} custom={i}>
-                    <motion.a {...link} whileHover={{ x: 2 }} transition={{ duration: 0.12 }}>
+                    <motion.a {...link} whileHover={{ x: 6 }} transition={{ duration: 0.2 }}>
                       <span className="preview-text">
                         <strong>{l.company}</strong>
                         <span>{l.title}</span>

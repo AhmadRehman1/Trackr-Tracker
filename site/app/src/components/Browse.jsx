@@ -90,7 +90,7 @@ export default function Browse() {
             )}
             {shown.length < matches.length && (
               <motion.li key="show-all" layout="position" className="show-all" transition={GLIDE}>
-                <motion.button type="button" className="button" whileTap={{ scale: 0.98 }} onClick={() => setShowAll(true)}>
+                <motion.button type="button" className="button" whileTap={{ scale: 0.96 }} onClick={() => setShowAll(true)}>
                   Show all {matches.length}
                 </motion.button>
               </motion.li>
@@ -105,7 +105,7 @@ export default function Browse() {
 /** A filter chip whose pressed state fades in. */
 function Chip({ pressed, onClick, children, ...rest }) {
   return (
-    <motion.button type="button" className="chip" aria-pressed={pressed} onClick={onClick} whileTap={{ scale: 0.96 }} transition={{ duration: 0.12 }} {...rest}>
+    <motion.button type="button" className="chip" aria-pressed={pressed} onClick={onClick} whileHover={{ y: -1 }} whileTap={{ scale: 0.92 }} transition={{ duration: 0.15 }} {...rest}>
       {children}
     </motion.button>
   );

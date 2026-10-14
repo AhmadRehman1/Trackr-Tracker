@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useApp } from "../App.jsx";
 import { SOON_DAYS, STAT_LABELS } from "../lib/constants.js";
 import { closesWithin } from "../lib/dates.js";
-import { FAST } from "../lib/motion.js";
+import { BASE, FAST } from "../lib/motion.js";
 
 /** "154 to do · 1 closing this week · 2 applied …": counts that tick when they change. */
 export default function StatsBar() {
@@ -28,7 +28,7 @@ export default function StatsBar() {
       <AnimatePresence initial={false}>
         {items.map(([id, n, label, tone]) => (
           <motion.span key={id} layout="position" className={tone ? `stat ${tone}` : "stat"} initial={{ opacity: 0 }} animate={{ opacity: 1, transition: FAST }} exit={{ opacity: 0, transition: { duration: 0.1 } }}>
-            <motion.strong key={n} initial={{ y: -4, opacity: 0 }} animate={{ y: 0, opacity: 1, transition: FAST }}>
+            <motion.strong key={n} initial={{ y: -10, opacity: 0 }} animate={{ y: 0, opacity: 1, transition: BASE }}>
               {n}
             </motion.strong>{" "}
             {label}

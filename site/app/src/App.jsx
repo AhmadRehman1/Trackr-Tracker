@@ -4,7 +4,7 @@ import { DEFAULT_VIEW, PAGE } from "./lib/constants.js";
 import { api } from "./lib/api.js";
 import { store, storeJson } from "./lib/storage.js";
 import { createSaver } from "./lib/saver.js";
-import { BASE, FAST } from "./lib/motion.js";
+import { BASE, reveal32 } from "./lib/motion.js";
 import Header from "./components/Header.jsx";
 import Landing from "./components/Landing.jsx";
 import Tabs from "./components/Tabs.jsx";
@@ -250,7 +250,7 @@ export default function App({ boot }) {
             <>
               {guest && (
                 <div className="tracker-head" id="tracker">
-                  <motion.h1 className="section-title" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0, transition: BASE }}>
+                  <motion.h1 className="section-title" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0, transition: BASE }}>
                     {listCount === null ? "Every opportunity, live" : `All ${listCount} opportunities, live`}
                   </motion.h1>
                   <p>Try it now: mark anything as applied and it's saved on this device. Get your free tracker to keep it everywhere and get the emails.</p>
@@ -262,7 +262,7 @@ export default function App({ boot }) {
               {tab !== "stats" && <StatsBar />}
               <LayoutGroup>
                 <AnimatePresence mode="wait" initial={false}>
-                  <motion.div key={tab} initial={{ opacity: 0 }} animate={{ opacity: 1, transition: FAST }} exit={{ opacity: 0, transition: { duration: 0.08 } }}>
+                  <motion.div key={tab} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0, transition: BASE }} exit={{ opacity: 0, x: -24, transition: { duration: 0.15 } }}>
                     {tab === "browse" && <Browse />}
                     {tab === "mine" && <Pipeline />}
                     {tab === "stats" && <OwnerStats />}
@@ -278,12 +278,10 @@ export default function App({ boot }) {
             <motion.section
               className="cta"
               aria-labelledby="cta-title"
-              initial={{ opacity: 0, y: 8 }}
-              whileInView={{ opacity: 1, y: 0, transition: BASE }}
-              viewport={{ once: true, margin: "-60px" }}
+              {...reveal32}
             >
               <h2 id="cta-title">New programmes open most weeks between September and March.</h2>
-              <motion.a href="/signup" className="button" data-start="" whileTap={{ scale: 0.98 }}>
+              <motion.a href="/signup" className="button" data-start="" whileHover={{ y: -2 }} whileTap={{ scale: 0.96 }}>
                 Get my tracker
               </motion.a>
               <p className="cta-more">

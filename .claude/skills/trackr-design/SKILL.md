@@ -41,12 +41,14 @@ One accent colour. Red only for "closing soon", green only for offers.
 ## Motion
 The front page, live list and tracker are a React app (`site/app`) using
 Framer Motion; use the tokens in `site/app/src/lib/motion.js`, not new values.
-- Durations: 160ms (presses, small fades), 240ms (most things), 400ms (the hero only). Ease-out.
-- Opacity plus a small rise (6px) or scale 0.98 on press. Height reveals for expanding panels.
-- Cards glide to their new place with the `GLIDE` spring (`layout`), never bounce.
-- Allowed: button press, dropdown and menu open, panels expanding, toast, tab underline sliding, cards entering, leaving and moving between stages, numbers counting up once.
+Motion should be noticeable (people should see the page come alive) but calm:
+no bounce, no overshoot, nothing that loops except the hero screenshot's slow float.
+- Durations: 200ms (presses, small fades), 550ms (most things), 700ms (the hero screenshot, scroll reveals). Ease-out (`EASE`).
+- Rises: 24px for the hero (staggered about 0.1s apart), 32px for sections scrolling into view, 16px for cards (staggered 50ms). Firm names pop in (scale 0.9 to 1).
+- Cards glide to their new place with the `GLIDE` spring; switching tabs slides the content 24px sideways; the toast rises 40px.
+- Hover: cards lift 3px with an accent edge, done with the CSS `translate` property (never `whileHover` on anything inside `AnimatePresence`: it can stop exits from finishing). Main buttons lift 2px; presses scale to 0.96.
 - No `mode="popLayout"` or anything else that injects a `<style>` tag: the site's CSP (`style-src 'self'`) blocks it.
-- Everything snaps under `prefers-reduced-motion: reduce` (`MotionConfig reducedMotion="user"` in `main.jsx`).
+- Reduced motion (`MotionConfig reducedMotion="user"` in `main.jsx`, and the CSS media queries): no movement, fades only.
 
 ## Never (the "looks vibecoded" list)
 Gradients, radial orbs, dot grids, glass or blur, neon or pastel colours,

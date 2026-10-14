@@ -13,7 +13,7 @@ export default function Toast({ toast, onDone }) {
     <div className="toast-wrap">
       <AnimatePresence>
         {toast && (
-          <motion.div key={toast.id} className="toast" id="toast" role="status" aria-live="polite" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0, transition: BASE }} exit={{ opacity: 0, y: 8, transition: { duration: 0.14 } }}>
+          <motion.div key={toast.id} className="toast" id="toast" role="status" aria-live="polite" initial={{ opacity: 0, y: 40, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1, transition: BASE }} exit={{ opacity: 0, y: 24, transition: { duration: 0.2 } }}>
             <span id="toast-text">{toast.text}</span>{" "}
             <button
               type="button"

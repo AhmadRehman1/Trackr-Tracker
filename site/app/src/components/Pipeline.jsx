@@ -33,7 +33,7 @@ export default function Pipeline() {
               <motion.section key={status} className="stage" layout="position" transition={GLIDE} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.12 } }}>
                 <h2>
                   {STATUS_LABELS[status]}
-                  <motion.span key={items.length} className="count" initial={{ opacity: 0, y: -3 }} animate={{ opacity: 1, y: 0 }}>
+                  <motion.span key={items.length} className="count" initial={{ opacity: 0, y: -8, scale: 0.8 }} animate={{ opacity: 1, y: 0, scale: 1 }}>
                     {" "}
                     {items.length}
                   </motion.span>

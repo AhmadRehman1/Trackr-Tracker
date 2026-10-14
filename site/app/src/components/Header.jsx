@@ -27,7 +27,7 @@ export default function Header({ tabs }) {
           <span id="save" className={`save${save.error ? " error" : ""}`} role="status" aria-live="polite">
             <AnimatePresence mode="wait" initial={false}>
               {save.text && (
-                <motion.span key={save.text} initial={{ opacity: 0, y: 3 }} animate={{ opacity: 1, y: 0, transition: FAST }} exit={{ opacity: 0, transition: { duration: 0.1 } }}>
+                <motion.span key={save.text} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0, transition: FAST }} exit={{ opacity: 0, transition: { duration: 0.1 } }}>
                   {save.text}
                 </motion.span>
               )}
@@ -145,7 +145,7 @@ function GuestNav() {
         <a href="/signin" className="nav-link" id="sign-in">
           Sign in
         </a>
-        <motion.a href="/signup" className="button small" data-start="" whileTap={{ scale: 0.97 }}>
+        <motion.a href="/signup" className="button small" data-start="" whileHover={{ y: -2 }} whileTap={{ scale: 0.96 }}>
           Get started
         </motion.a>
         <button type="button" className="nav-link menu-button" id="menu-button" aria-expanded={sheet} aria-controls="mobile-menu" onClick={() => setSheet(!sheet)}>
@@ -184,7 +184,7 @@ function LinkList({ links, two, onPick, stagger = 0 }) {
   return (
     <ul className={`panel-list${two ? " two" : ""}`}>
       {links.map(([href, title, text], i) => (
-        <motion.li key={title} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0, transition: { ...FAST, delay: (stagger + i) * 0.02 } }}>
+        <motion.li key={title} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0, transition: { ...FAST, delay: (stagger + i) * 0.035 } }}>
           <a href={href} onClick={onPick}>
             <strong>{title}</strong>
             <span>{text}</span>

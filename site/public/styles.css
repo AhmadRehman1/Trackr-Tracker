@@ -685,3 +685,24 @@ details > :not(summary) { animation: open 180ms var(--ease); }
 @media (max-width: 560px) {
   .apply-toggle { padding: 10px 0; }
 }
+
+/* ------------------------------------------------- app motion (site/app) */
+/* Things sliding in from the side never make the page scroll sideways. */
+#root { overflow-x: clip; }
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  /* Cards lift on hover and the edge turns accent. `translate`, not
+     `transform`: Framer Motion owns the card's transform (its glide). */
+  .card { transition: border-color 200ms var(--ease), translate 200ms var(--ease); }
+  .card:hover { border-color: var(--accent); translate: 0 -3px; }
+}
+
+/* The app's loading skeleton (site/app/index.html), until its script arrives. */
+.boot-body { padding-top: 96px; max-width: 640px; }
+.boot-kicker { width: 30%; }
+.boot-title { width: 90%; height: 44px; margin-top: 20px; }
+.boot-title.short { width: 60%; margin-top: 10px; }
+.boot-line { width: 80%; height: 16px; margin-top: 18px; }
+@media (max-width: 560px) { .boot-body { padding-top: 48px; } }
+/* On phones the visitor's header has the menu and Get started: no room for
+   "Saved on this device" (the toast already says where things went). */
+@media (max-width: 560px) { body.guest .save { display: none; } }

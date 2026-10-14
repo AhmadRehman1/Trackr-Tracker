@@ -34,7 +34,7 @@ export default function Tabs({ tab, owner }) {
         >
           {label}
           {count !== null && (
-            <motion.span key={count} className="count" initial={{ opacity: 0, y: -3 }} animate={{ opacity: 1, y: 0 }}>
+            <motion.span key={count} className="count" initial={{ opacity: 0, y: -8, scale: 0.8 }} animate={{ opacity: 1, y: 0, scale: 1 }}>
               {" "}
               {count}
             </motion.span>
