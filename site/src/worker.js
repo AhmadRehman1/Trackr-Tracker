@@ -75,6 +75,7 @@ async function route(request, env, url) {
     if (method === "POST" && path === "/api/admin/people") return json(await syncPeople(db, await body(request)));
     if (method === "GET" && path === "/api/admin/people") return json(await allPeople(db));
     if (method === "GET" && path === "/api/admin/listings/first-seen") return json(await firstSeen(db));
+    if (method === "GET" && path === "/api/admin/listings/tracked") return json(await trackedListings(db));
     const person = /^\/api\/admin\/people\/(\d+)\/(rotate|welcomed|import)$/.exec(path);
     if (method === "POST" && person) {
       const id = Number(person[1]);
@@ -495,8 +496,12 @@ async function emailLink(request, env, url, { email, name, website }) {
     return new HttpError(status, message);
   };
   if (perIp.n > LOGIN_PER_IP_PER_HOUR) throw await refuse(429, "Too many tries. Try again in an hour.");
-  // Already sent one recently: say the same thing, without sending another.
-  if (perEmail.n > 0) return sent;
+  // Already sent one recently: say the same thing, without sending another
+  // (and without this request holding up the next one).
+  if (perEmail.n > 0) {
+    await db.prepare("UPDATE link_requests SET sent = 2 WHERE id = ?1").bind(requestId).run();
+    return sent;
+  }
   if (today.n >= Number(env.LOGIN_DAILY_LIMIT || LOGIN_DAILY_LIMIT)) {
     throw await refuse(503, "Lots of sign-ups today, so we've hit our daily email limit. Try again tomorrow.");
   }
@@ -662,6 +667,17 @@ async function firstSeen(db) {
     db.prepare("SELECT MIN(first_seen) AS at FROM listings").first(),
   ]);
   return { firstUpload: first?.at ?? null, firstSeen: Object.fromEntries(rows.results.map((r) => [r.key, r.first_seen])) };
+}
+
+/** { key: { company, title, url } } for every listing someone has progress on, open or closed: for reminders. */
+async function trackedListings(db) {
+  const rows = await db.prepare("SELECT key, data FROM listings WHERE key IN (SELECT DISTINCT key FROM progress)").all();
+  return Object.fromEntries(
+    rows.results.map((r) => {
+      const { company, title, url } = JSON.parse(r.data);
+      return [r.key, { company, title, url }];
+    }),
+  );
 }
 
 /** Everyone, with their link token and progress, for the watcher's emails. */

@@ -49,3 +49,24 @@ test("duplicates: another site's copy, or the same site twice on one page; one s
   assert.equal(all.find((e) => e.key === "higherin:2").company, "BlackRock");
   assert.equal(all.find((e) => e.key === "targetjobs:1").company, "BDO Global");
 });
+
+test("dropClosed keeps a listing with its own date ahead, and doesn't let last year's round close this year's", () => {
+  const results = [
+    {
+      source: { id: "trackr" },
+      entries: [
+        L("trackr:old", "Barclays", "2026 Spring Insight Programme", { deadline: "2025-11-30" }),
+        L("trackr:jef", "Jefferies", "Discover Equity Research", { eventDate: "2026-10-13" }),
+      ],
+    },
+    {
+      source: { id: "higherin" },
+      entries: [
+        L("higherin:new", "Barclays", "Spring Insight Programme"),
+        L("higherin:jef", "Jefferies", "Discover Equity Research", { deadline: "2026-11-30" }),
+      ],
+    },
+  ];
+  dropClosed(results, NOW);
+  assert.deepEqual(results.flatMap((r) => r.entries.map((e) => e.key)), ["higherin:new", "higherin:jef"]);
+});

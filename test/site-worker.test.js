@@ -623,3 +623,29 @@ test("the owner is told when the 6am run can't start", async () => {
     await resend.close();
   }
 });
+
+test("asking again within 10 minutes doesn't hold up the next email", async () => {
+  const resend = await fakeResend();
+  try {
+    const s = signupSite(resend);
+    await s.call("POST", "/api/login", { body: { email: "a@x.com" } });
+    await s.call("POST", "/api/login", { body: { email: "a@x.com" } });
+    assert.equal(resend.sent.length, 1);
+    // Ten minutes pass after the email that was sent.
+    const old = new Date(Date.now() - 11 * 60_000).toISOString();
+    await s.env.DB.prepare("UPDATE link_requests SET created_at = ?1 WHERE sent = 1").bind(old).run();
+    await s.call("POST", "/api/login", { body: { email: "a@x.com" } });
+    assert.equal(resend.sent.length, 2, "the skipped request doesn't block this one");
+  } finally {
+    await resend.close();
+  }
+});
+
+test("tracked listings, closed ones included, for reminders", async () => {
+  const { call, admin, me } = await setUp();
+  await call("PUT", "/api/progress/trackr%3Aa", { token: me.token, body: { status: "interview", nextStep: "2026-11-20" } });
+  await admin("POST", "/api/admin/listings/retire", { seenAt: "2099-01-01T00:00:00Z", sources: ["trackr"] });
+  const { data } = await admin("GET", "/api/admin/listings/tracked");
+  assert.deepEqual(Object.keys(data), ["trackr:a"]);
+  assert.equal(data["trackr:a"].company, "Blackstone");
+});

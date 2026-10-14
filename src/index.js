@@ -32,6 +32,7 @@ import {
   siteConfigured,
   syncPeople,
   uploadListings,
+  fetchTracked,
 } from "./site.js";
 import { writeReport } from "./report.js";
 
@@ -246,9 +247,18 @@ async function emailFromSite({ current, sections, freshKeys, warnings, done, sta
   await sendNewLink(site, people, warnings);
 
   // Every listing a reminder could be about: open ones, plus closed ones
-  // (by their saved "Company — Title" label) that someone is still tracking.
+  // that someone is still tracking (from the site, else by their saved
+  // "Company — Title" label).
   const listings = new Map();
+  const tracked = await fetchTracked(site).catch((err) => {
+    warnings.push(`Tracked listings: ${err.message}`);
+    return {};
+  });
+  for (const [key, l] of Object.entries(tracked)) {
+    listings.set(key, { company: l.company, title: l.title, url: l.url ?? null, application: withFirmTests(null, l.company) });
+  }
   for (const [key, label] of previous ?? []) {
+    if (listings.has(key)) continue;
     const [company, ...title] = label.split(" — ");
     listings.set(key, { company, title: title.join(" — ") || company, url: null, application: null });
   }
@@ -259,10 +269,20 @@ async function emailFromSite({ current, sections, freshKeys, warnings, done, sta
   const firstSeen = weeklyPeople ? await fetchFirstSeen(site) : null;
 
   for (const person of people) {
+    try {
+      await emailPerson(person);
+    } catch (err) {
+      // Something about this one person's email; everyone else still gets theirs.
+      console.warn(`Warning: couldn't prepare the email for ${maskAddress(person.email)}: ${err.message}`);
+      process.exitCode = 1;
+    }
+  }
+
+  async function emailPerson(person) {
     // Switched off, or turned off daily emails (the test email always reaches you).
-    if (!person.active || (TEST_EMAIL && !person.owner) || (person.emailsOn === false && !TEST_EMAIL)) continue;
+    if (!person.active || (TEST_EMAIL && !person.owner) || (person.emailsOn === false && !TEST_EMAIL)) return;
     // Signed up on the website but hasn't opened their link yet: it may not be their address.
-    if (person.source === "signup" && person.confirmed === false) continue;
+    if (person.source === "signup" && person.confirmed === false) return;
     const plan = emailFor(person, {
       sections,
       current,
@@ -273,7 +293,7 @@ async function emailFromSite({ current, sections, freshKeys, warnings, done, sta
       remindDays: REMIND_DAYS,
       test: TEST_EMAIL,
     });
-    if (!plan.send) continue;
+    if (!plan.send) return;
     const { applications } = plan;
     const welcome = !person.welcomedAt;
 
@@ -299,7 +319,7 @@ async function emailFromSite({ current, sections, freshKeys, warnings, done, sta
     } catch (err) {
       console.warn(`Warning: couldn't email ${maskAddress(person.email)}: ${err.message}`);
       process.exitCode = 1;
-      continue;
+      return;
     }
     if (welcome) {
       await markWelcomed(site, person).catch((err) => {

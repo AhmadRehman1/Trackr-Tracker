@@ -108,6 +108,11 @@ export async function fetchPeople(cfg) {
   return (await admin(cfg, "GET", "/api/admin/people")).people;
 }
 
+/** { key: { company, title, url } } for listings someone is tracking, closed ones included. */
+export async function fetchTracked(cfg) {
+  return admin(cfg, "GET", "/api/admin/listings/tracked");
+}
+
 export async function markWelcomed(cfg, person) {
   await admin(cfg, "POST", `/api/admin/people/${person.id}/welcomed`, {});
 }

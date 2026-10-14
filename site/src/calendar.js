@@ -22,7 +22,7 @@ export function calendarFeed({ personId, listings, progress, all = false, host, 
   const events = [];
   const add = (kind, date, l, summary, alarm) => {
     if (!isDate(date) || date < since) return;
-    events.push({ uid: `${kind}-${personId}-${l.key.replace(/[^A-Za-z0-9]+/g, "-")}@${host}`, date, summary, l, alarm });
+    events.push({ uid: `${kind}-${personId}-${l.key.replace(/[^A-Za-z0-9]/g, (c) => `_${c.charCodeAt(0).toString(16)}`)}@${host}`, date, summary, l, alarm });
   };
   for (const l of listings) {
     const p = progress[l.key];
@@ -72,7 +72,7 @@ export function calendarFeed({ personId, listings, progress, all = false, host, 
 
 /** TEXT value escaping (RFC 5545 3.3.11). */
 export function text(value) {
-  return String(value).replace(/\\/g, "\\\\").replace(/;/g, "\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+  return String(value).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
 }
 
 /** Lines longer than 75 octets continue on the next line after a space, without splitting a character. */

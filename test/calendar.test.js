@@ -8,7 +8,7 @@ const NOW = new Date("2026-10-13T06:00:00Z");
 const L = (key, extra) => ({ key, company: "Goldman Sachs", title: "Spring Programme", url: "https://gs.example/apply", active: true, ...extra });
 
 test("text is escaped and long lines fold at 75 octets without splitting characters", () => {
-  assert.equal(text("A, B; C\\D\nE"), "A\\, B\; C\\\\D\\nE");
+  assert.equal(text("A, B; C\\D\nE"), "A\\, B\\; C\\\\D\\nE");
   const long = `SUMMARY:${"é".repeat(60)}`;
   const folded = fold(long);
   for (const line of folded.split("\r\n")) assert.ok(new TextEncoder().encode(line).length <= 75);
@@ -41,7 +41,7 @@ test("the feed holds next steps with a reminder, and closing dates of tracked pr
   assert.equal(events.length, 2, "test date + UBS closing; not rejected Citi, untracked BlackRock or past Barclays");
   assert.match(events[0], /SUMMARY:Test due: Goldman Sachs: Spring Programme/);
   assert.match(events[0], /DTSTART;VALUE=DATE:20261017\r\nDTEND;VALUE=DATE:20261018/);
-  assert.match(events[0], /UID:step-7-trackr-1@ahmadstrackr\.me/);
+  assert.match(events[0], /UID:step-7-trackr_3a1@ahmadstrackr\.me/);
   assert.match(events[0], /BEGIN:VALARM\r\nACTION:DISPLAY\r\n.*\r\nTRIGGER:-PT6H/);
   assert.match(events[1], /SUMMARY:Closes: UBS: Spring Programme/);
   assert.match(events[1], /URL:https:\/\/gs\.example\/apply/);
@@ -81,7 +81,7 @@ test("the feed URL: made on request, private, and replaced with a new tracker li
   let res = await call("GET", `${path}?all=1`);
   assert.equal(res.status, 200);
   assert.equal(res.headers.get("Content-Type"), "text/calendar; charset=utf-8");
-  assert.match(await res.text(), /SUMMARY:Closes: Jane Street: INSIGHT\\, 2027\; London/);
+  assert.match(await res.text(), /SUMMARY:Closes: Jane Street: INSIGHT\\, 2027\\; London/);
   assert.doesNotMatch(await (await call("GET", path)).text(), /VEVENT/, "untracked: only in the all feed");
 
   assert.equal((await call("GET", "/cal/not-a-real-calendar-token-000.ics")).status, 404);
