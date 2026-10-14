@@ -1,4 +1,5 @@
 import { test } from "node:test";
+import { createServer } from "node:http";
 import assert from "node:assert/strict";
 import { fakeD1 } from "./helpers/fake-d1.js";
 import worker from "../site/src/worker.js";
@@ -494,13 +495,33 @@ test("the daily run starts at 05:45 London time, summer and winter", async () =>
   assert.equal(isLondonRunTime(new Date("2026-07-01T05:45:00Z")), false);
   assert.equal(isLondonRunTime(new Date("2026-12-01T05:45:00Z")), true, "GMT");
   assert.equal(isLondonRunTime(new Date("2026-12-01T04:45:00Z")), false);
-  const started = [];
-  const ctx = { waitUntil: (p) => started.push(p) };
-  await worker.scheduled({ scheduledTime: Date.parse("2026-12-01T04:45:00Z") }, {}, ctx);
-  assert.equal(started.length, 0);
-  await worker.scheduled({ scheduledTime: Date.parse("2026-12-01T05:45:00Z") }, {}, ctx);
-  assert.equal(started.length, 1);
-  await Promise.all(started);
+});
+
+test("every scheduler firing is recorded, with what GitHub said", async () => {
+  // Each firing finishes before the next, as they're hours apart.
+  const fire = (at, e) => worker.scheduled({ scheduledTime: Date.parse(at) }, e, { waitUntil: (p) => (last = p) }).then(() => last);
+  let last;
+  const env = { DB: fakeD1(), ADMIN_TOKEN: "admin-secret" };
+  await fire("2026-12-01T04:45:00Z", env);
+  await fire("2026-12-01T05:45:00Z", env);
+  // A token GitHub rejects, and GitHub unreachable: both recorded, neither throws.
+  const gh = createServer((req, res) => res.writeHead(401).end("Bad credentials"));
+  await new Promise((r) => gh.listen(0, r));
+  try {
+    const api = `http://127.0.0.1:${gh.address().port}`;
+    await fire("2026-12-02T05:45:00Z", { ...env, DISPATCH_TOKEN: "x", GITHUB_REPO: "o/r", GITHUB_API_URL: api });
+    await fire("2026-12-03T05:45:00Z", { ...env, DISPATCH_TOKEN: "x", GITHUB_REPO: "o/r", GITHUB_API_URL: "http://127.0.0.1:1" });
+  } finally {
+    gh.close();
+  }
+  const res = await worker.fetch(new Request("https://t.test/api/admin/cron-runs", { headers: { Authorization: "Bearer admin-secret" } }), env);
+  const { runs } = await res.json();
+  assert.equal(runs.length, 4);
+  assert.deepEqual(runs[3], { at: "2026-12-01T04:45:00.000Z", londonHour: 4, started: null, reason: "not the run time" });
+  assert.deepEqual(runs[2], { at: "2026-12-01T05:45:00.000Z", londonHour: 5, started: false, reason: "not set up" });
+  assert.deepEqual(runs[1].reason, "GitHub 401");
+  assert.match(runs[0].reason, /couldn't reach GitHub/);
+  assert.equal((await worker.fetch(new Request("https://t.test/api/admin/cron-runs"), env)).status, 401);
 });
 
 test("requests sent at the same moment can't slip under the limits", async () => {

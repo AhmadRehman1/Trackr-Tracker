@@ -137,6 +137,19 @@ fi
 if [ -n "$DISPATCH" ] && [ -n "$REPO" ]; then
   echo "Setting the GitHub token for 6am emails..."
   printf '%s' "$DISPATCH" | $WRANGLER secret put DISPATCH_TOKEN
+  # Check Cloudflare actually holds both schedules: a missing one means no
+  # 6am emails, and nothing else would say so.
+  res="$(cf GET "/accounts/$ACCOUNT/workers/scripts/$WORKER_NAME/schedules")"
+  if ok "$res"; then
+    CRONS="$(jq -r '[.result.schedules[]?.cron] | join(", ")' <<<"$res")"
+    for c in "45 4 * * *" "45 5 * * *"; do
+      jq -e --arg c "$c" '[.result.schedules[]?.cron] | index($c) != null' >/dev/null <<<"$res" ||
+        fail "Cloudflare's scheduler doesn't have the \"$c\" schedule (it has: ${CRONS:-none}), so the 6am emails wouldn't start. Re-run this workflow; if it happens again, check Workers & Pages → $WORKER_NAME → Settings → Trigger events."
+    done
+    echo "Scheduler: $CRONS"
+  else
+    echo "::warning::Couldn't read the Worker's schedules to check them ($(errors "$res"))."
+  fi
   echo "Daily emails will start at 05:45 UK time from Cloudflare's scheduler."
 else
   echo "6am scheduler is off (no DISPATCH_TOKEN secret): GitHub's own schedule runs the daily emails, sometimes late."

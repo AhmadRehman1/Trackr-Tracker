@@ -12,9 +12,10 @@ on:
         type: string
         default: ""
   # The website's scheduler starts this at 05:45 London time (see site/deploy.sh);
-  # GitHub's schedule is a backup (it often runs hours late), and skips
-  # itself if today's run already happened.
+  # GitHub's schedule is a backup (it often runs late), and skips itself if
+  # today's run already happened: 05:30 UTC (06:30 UK in summer), then 07:00.
   schedule:
+    - cron: "30 5 * * *"
     - cron: "0 7 * * *"
 
 # One run at a time, so a backup run waits and then sees today's saved state.
