@@ -1,0 +1,59 @@
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import { MotionConfig } from "framer-motion";
+import App from "./App.jsx";
+import { PAGE } from "./lib/constants.js";
+import { store } from "./lib/storage.js";
+
+/**
+ * What the address asks for, read before anything renders: the personal
+ * link's token (#t=..., saved for next time and removed from the address
+ * bar), a tab (#tab=mine), the "stop emails" link (&stop=1), and links from
+ * other pages (#feedback, #deleted). Returns null when the page is moving on.
+ */
+function boot() {
+  // Old links to the sign-up box ("/#join", "/#signin") go to its own page now.
+  const old = { "#join": "/signup", "#signin": "/signin" }[location.hash];
+  if (old) {
+    location.replace(old);
+    return null;
+  }
+  const hash = new URLSearchParams(location.hash.slice(1));
+  let token = hash.get("t");
+  if (token) {
+    // Kept in case the link is an old one (from an older email): the saved one may be newer, and still work.
+    const saved = store("tracker-token");
+    if (saved && saved !== token) store("tracker-token-before", saved);
+    store("tracker-token", token);
+  } else {
+    token = store("tracker-token");
+  }
+  const tab = ["mine", "browse", "stats"].includes(hash.get("tab")) ? hash.get("tab") : null;
+  // Your tracker lives at "/" (keeping "#tab=mine" and the like).
+  if (token && PAGE === "opportunities") {
+    location.replace(`/${tab ? `#tab=${tab}` : ""}`);
+    return null;
+  }
+  const flags = {
+    stopEmails: hash.get("stop") === "1",
+    feedback: hash.has("feedback"),
+    deleted: hash.has("deleted"),
+  };
+  if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+  if (PAGE === "opportunities") document.title = "Opportunities: Ahmad's Trackr";
+  return { token, tab, ...flags };
+}
+
+const state = boot();
+if (state) {
+  createRoot(document.getElementById("root")).render(
+    <StrictMode>
+      <MotionConfig reducedMotion="user">
+        <App boot={state} />
+      </MotionConfig>
+    </StrictMode>,
+  );
+}
+
+// Works offline and installs to the home screen.
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});

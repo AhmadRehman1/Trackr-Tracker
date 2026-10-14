@@ -653,3 +653,35 @@ details > :not(summary) { animation: open 180ms var(--ease); }
 /* The wide Product panel sits under the middle of the header, inside the page. */
 #menu-product { left: -200px; }
 .mobile-menu .panel-list.two { grid-template-columns: 1fr; }
+
+/* ------------------------------------------------ the React pages' motion
+   site/app: the front page, the live list and the tracker. Framer Motion
+   animates; these give the moving parts somewhere to sit. */
+
+.tabs.animated button { position: relative; }
+.tabs.animated button[aria-selected="true"] { border-bottom-color: transparent; }
+.tab-line { position: absolute; left: 0; right: 0; bottom: -2px; height: 2px; background: var(--ink); border-radius: 1px; }
+
+.apply-toggle, .feedback-toggle {
+  display: inline-flex; align-items: center; gap: 6px; appearance: none; border: 0; background: none; padding: 0;
+  font: inherit; font-weight: 600; color: var(--muted); cursor: pointer; text-align: left;
+}
+.apply-toggle:hover, .feedback-toggle:hover { color: var(--text); }
+.feedback-toggle { font-size: 13px; color: var(--accent); }
+.apply-caret { display: inline-block; font-size: 10px; line-height: 1; }
+.apply-wrap > .apply-body { margin-top: 6px; }
+#feedback-form { display: grid; gap: 8px; margin-top: 10px; }
+
+.settings-panel { padding: 0; }
+.settings-inner { padding: 16px 0; }
+
+.toast-wrap {
+  position: fixed; left: 0; right: 0; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 20;
+  display: flex; justify-content: center; padding: 0 16px; pointer-events: none;
+}
+.toast-wrap .toast { position: static; transform: none; animation: none; pointer-events: auto; }
+.stats .stat { display: inline-block; }
+
+@media (max-width: 560px) {
+  .apply-toggle { padding: 10px 0; }
+}

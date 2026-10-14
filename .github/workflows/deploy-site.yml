@@ -46,6 +46,13 @@ jobs:
             echo "ready=true" >> "$GITHUB_OUTPUT"
           fi
 
+      # The front page, live list and tracker are a React app (site/app),
+      # built into site/dist together with the static pages in site/public.
+      - name: Build the website
+        if: steps.secrets.outputs.ready == 'true'
+        working-directory: site/app
+        run: npm ci && npm run build
+
       # Checks the setup (with plain-English errors), creates the database
       # the first time, migrates, deploys, sets the admin token and checks
       # the live site. See site/deploy.sh.

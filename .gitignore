@@ -2,3 +2,5 @@ node_modules/
 email-preview.html
 site/.wrangler/
 site/.dev.vars
+site/app/node_modules/
+site/dist/
