@@ -69,6 +69,8 @@ export default {
         const name = `${company}|${p.name.trim().toLowerCase()}`;
         if (!feed.keep(p) || isUnwantedTitle(p.name) || isWomenOnly(p.name, p.eligibility) || isOver(p, today)) continue;
         if (entries.has(p.id) || seenNames.has(name)) continue;
+        // The Trackr's note says it isn't for first years after all.
+        if (NOT_FOR_FIRST_YEARS.test(fromTrackr(p)?.note ?? "")) continue;
         seenNames.add(name);
         const eventDate = parseDayMonthYear(p.eventDate);
         entries.set(p.id, {
@@ -91,6 +93,9 @@ export default {
     return { entries: [...entries.values()], companies };
   },
 };
+
+// "Open to penultimate-year students", "Requires 2027/28 placement year as part of course".
+const NOT_FOR_FIRST_YEARS = /\bopen (?:only )?to penultimate|penultimate[- ]years? (?:students )?only|requires? [^.]{0,40}placement year/i;
 
 function day(value) {
   return typeof value === "string" && /^\d{4}-\d{2}-\d{2}/.test(value) ? value.slice(0, 10) : null;

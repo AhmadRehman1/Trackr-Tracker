@@ -122,7 +122,10 @@ test("kindFromTitle labels listings for the email", () => {
   assert.equal(kindFromTitle("Women in STEM Insight Day, London"), "Insight day");
   assert.equal(kindFromTitle("Future Stars - Work Experience & Insight Programme"), "Work experience");
   assert.equal(kindFromTitle("Discover Nomura Programme"), "Insight programme");
-  assert.equal(kindFromTitle("Venture Capital Micro-Internship", "Spring week"), "Spring week");
+  assert.equal(kindFromTitle("Venture Capital Micro-Internship", "Spring week"), "Work experience");
+  assert.equal(kindFromTitle("Fixed Income and Macro Central Bank Challenge", "Spring week"), "Event");
+  assert.equal(kindFromTitle("Spring Insight Day 2027"), "Insight day");
+  assert.equal(kindFromTitle("2027 Spring Insight Event"), "Spring week");
   // Summer internships and the like that sites file with spring weeks.
   for (const title of ["Quantitative Researcher, Intern (Summer 2028)", "IB Summer Intern", "Millennium Investment Internship 2028", "Summer Vacation Schemes 2027", "2027 Off-Cycle Placement"]) {
     assert.equal(kindFromTitle(title, "Spring week"), "Internship", title);

@@ -4,7 +4,8 @@ import higherin from "./sources/higherin.js";
 import targetjobs from "./sources/targetjobs.js";
 import efinancialcareers from "./sources/efinancialcareers.js";
 import { cleanUrl, repairLinks, settleLinks } from "./links.js";
-import { companyKey, isKnownCompany, isSameProgramme, isWomenOnly } from "./filters.js";
+import { companyKey, isKnownCompany, isWomenOnly } from "./filters.js";
+import { dropClosed, dropCrossSourceDuplicates } from "./pipeline.js";
 import { writeFile } from "node:fs/promises";
 import { loadState, saveState } from "./state.js";
 import { daysUntil, today } from "./dates.js";
@@ -437,32 +438,6 @@ function flagFirmsNotOnTrackr(results) {
   for (const r of results) {
     if (r.error || r.source === trackr) continue;
     for (const e of r.entries) e.notOnTrackr = !isKnownCompany(e.company, known);
-  }
-}
-
-/**
- * Drops listings whose closing date has passed (some sites keep closed
- * postings up), and the same programme on any other site, which may not
- * say it's closed.
- */
-function dropClosed(results) {
-  const closed = results.flatMap((r) => (r.error ? [] : r.entries.filter((e) => e.deadline && e.deadline < today())));
-  if (closed.length === 0) return;
-  for (const r of results) {
-    if (r.error) continue;
-    r.entries = r.entries.filter((e) => !closed.includes(e) && !closed.some((c) => isSameProgramme(e, c, { strict: true })));
-  }
-}
-
-function dropCrossSourceDuplicates(results) {
-  const seen = [];
-  for (const r of results) {
-    if (r.error) continue;
-    for (const e of r.entries) {
-      e.duplicateOf = seen.find((s) => isSameProgramme(e, s));
-      e.duplicate = !!e.duplicateOf;
-    }
-    seen.push(...r.entries.filter((e) => !e.duplicate));
   }
 }
 

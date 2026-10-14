@@ -17,7 +17,7 @@ export function cleanUrl(url) {
     const u = new URL(raw);
     // utm_* tags, and The Trackr's own (iis=Trackr, source=Trackr, gh_src=Trackr...).
     for (const [key, value] of [...u.searchParams]) {
-      if (/^utm_/i.test(key) || /trackr/i.test(value)) u.searchParams.delete(key);
+      if (/^(utm_|_hs|hsa_|mc_[ce]id$|gclid$|fbclid$|_ga$)/i.test(key) || /trackr/i.test(value)) u.searchParams.delete(key);
     }
     return u.toString();
   } catch {

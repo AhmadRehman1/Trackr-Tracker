@@ -106,7 +106,9 @@ export function isWomenOnly(title, eligibility = null) {
 
 /** Short type label for the email, from the title when a site has no type field. */
 export function kindFromTitle(title, fallback = "Programme") {
-  if (/work\s*experience/i.test(title)) return "Work experience";
+  if (/work\s*experience|micro[\s-]*intern/i.test(title)) return "Work experience";
+  // A competition ("Central Bank Challenge") is a one-off event, not a spring week.
+  if (/\bchallenge\b|\bcompetition\b|case[\s-]*study\s+(challenge|competition)/i.test(title)) return "Event";
   // Summer internships, vacation schemes and the like (some sites file
   // these with spring weeks), but not a "Spring Internship" or a short
   // "Micro-Internship".
@@ -116,6 +118,8 @@ export function kindFromTitle(title, fallback = "Programme") {
   ) {
     return "Internship";
   }
+  // A single day, even in spring, is an insight day.
+  if (/insight\s*day\b|open\s*day\b/i.test(title)) return "Insight day";
   // Before "event": "Spring Insight Event" is a multi-day programme.
   if (/spring/i.test(title)) return "Spring week";
   if (/\bevent|evening|webinar|networking|showcase|masterclass|master class/i.test(title)) return "Event";
