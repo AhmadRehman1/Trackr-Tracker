@@ -29,6 +29,7 @@ test("fromTrackr maps Trackr's fields and stage codes", () => {
     note: "2nd years are strongly preferred",
     inferred: false,
     credit: "Figures and notes from The Trackr, not independently checked.",
+    assessment: null,
   });
 });
 

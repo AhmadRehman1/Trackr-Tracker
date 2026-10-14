@@ -6,6 +6,7 @@ import efinancialcareers from "./sources/efinancialcareers.js";
 import { cleanUrl, repairLinks, settleLinks } from "./links.js";
 import { companyKey, isKnownCompany, isWomenOnly } from "./filters.js";
 import { dropClosed, dropCrossSourceDuplicates } from "./pipeline.js";
+import { withFirmTests } from "./firm-tests.js";
 import { writeFile } from "node:fs/promises";
 import { loadState, saveState } from "./state.js";
 import { daysUntil, today } from "./dates.js";
@@ -87,6 +88,8 @@ async function main() {
   dropClosed(results);
   flagFirmsNotOnTrackr(results);
   dropCrossSourceDuplicates(results);
+  // What each firm usually asks you to sit, with its own preparation pages.
+  for (const r of results) for (const e of r.error ? [] : r.entries) e.application = withFirmTests(e.application, e.company);
   const notOpen = settleLinks(results.flatMap((r) => r.entries ?? []));
   for (const e of results.flatMap((r) => r.entries ?? [])) e.url = cleanUrl(e.url) ?? e.url;
   const repaired = await repairLinks(results.flatMap((r) => r.entries ?? []));

@@ -214,11 +214,14 @@ export function describeApplication(app) {
   }
   if (app.acceptance) flags.push({ text: `About ${app.acceptance.replace(/^~/, "")} of applicants accepted`, tone: "neutral" });
 
-  const practice = practiceLinks(app);
-  if (!applyWith && !then && flags.length === 0 && !app.note && practice.length === 0) return null;
+  // The firm's own preparation pages first, then the test providers' practice.
+  const prep = (app.firm?.prep ?? []).map((p) => ({ label: p.label, url: p.url, named: true }));
+  const practice = [...prep, ...practiceLinks(app)];
+  const assessment = app.firm?.what ?? null;
+  if (!applyWith && !then && flags.length === 0 && !app.note && practice.length === 0 && !assessment) return null;
   // The Trackr's acceptance and conversion figures and notes aren't checked by us.
   const credit = app.basis === "trackr" && (app.conversion || app.acceptance || app.note) ? "Figures and notes from The Trackr, not independently checked." : null;
-  return { applyWith, then, flags, practice, note: app.note, inferred: app.basis === "listing", credit };
+  return { applyWith, then, assessment, flags, practice, note: app.note, inferred: app.basis === "listing", credit };
 }
 
 /** The Trackr's shorthand in plain words: "100% AC" -> "100% get an assessment centre". */
@@ -234,6 +237,7 @@ export function summariseApplication(app) {
   return [
     d.applyWith && `Apply with: ${d.applyWith}`,
     d.then && `Then: ${d.then}`,
+    d.assessment && `Assessments: ${d.assessment}`,
     ...d.flags.map((f) => f.text),
     d.inferred && "(from the listing text)",
   ]
