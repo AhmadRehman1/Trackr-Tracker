@@ -50,6 +50,8 @@ const SOURCES = [trackr, firmBoards, higherin, targetjobs, efinancialcareers];
 // the subject, without touching data/.
 const DRY_RUN = process.argv.includes("--dry-run");
 const TEST_EMAIL = process.argv.includes("--test-email");
+// Checking the backup sender is for test emails only, never everyone's.
+if (!TEST_EMAIL) delete process.env.FORCE_SMTP;
 const FRESH = DRY_RUN && process.argv.includes("--fresh");
 const PREVIEW_PATH = new URL("../email-preview.html", import.meta.url).pathname;
 

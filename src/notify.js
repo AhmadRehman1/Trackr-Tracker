@@ -15,13 +15,14 @@ import nodemailer from "nodemailer";
  *   SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS  - SMTP (fallback, or without Resend)
  *   NOTIFY_EMAIL_FROM                            - SMTP "From" (defaults to SMTP_USER)
  *   REPLY_TO                                     - optional, where replies go (default info@TRACKER_DOMAIN)
+ *   FORCE_SMTP                                   - test runs only: skip Resend, to check the SMTP backup
  *   NOTIFY_EMAIL_TO                              - your address
  *   FRIENDS_EMAILS                               - optional, see parseRecipients()
  */
 export async function sendEmail(message, { to = env("NOTIFY_EMAIL_TO") } = {}) {
   if (!to) throw new Error("Cannot send notification email, missing environment variables: NOTIFY_EMAIL_TO");
   const domain = mailDomain();
-  if (env("RESEND_API_KEY") && domain) {
+  if (env("RESEND_API_KEY") && domain && !env("FORCE_SMTP")) {
     try {
       return await sendWithResend(message, to, domain);
     } catch (err) {
