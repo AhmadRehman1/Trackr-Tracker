@@ -73,6 +73,7 @@ if [ -n "$DOMAIN" ]; then
   # phones and browsers often add it.
   ROUTES="{ pattern = \"$DOMAIN\", custom_domain = true }"
   ZONE_NAME="$(jq -r '.result[0].name // empty' <<<"$res")"
+  ZONE_ID="$(jq -r '.result[0].id // empty' <<<"$res")"
   if [ "$DOMAIN" = "$ZONE_NAME" ]; then
     ROUTES="$ROUTES, { pattern = \"www.$DOMAIN\", custom_domain = true }"
   fi
@@ -128,6 +129,18 @@ RESEND_KEY="$(printf '%s' "${RESEND_API_KEY:-}" | tr -d '[:space:]')"
 if [ -n "$RESEND_KEY" ] && [ -n "$DOMAIN" ]; then
   echo "Setting the Resend key for sign-up emails..."
   printf '%s' "$RESEND_KEY" | $WRANGLER secret put RESEND_API_KEY
+  # A DMARC record: with Resend's SPF and DKIM records it tells mail
+  # providers (iCloud and Gmail especially) the emails really are from this
+  # domain, so they reach the inbox. Only added if there isn't one already.
+  res="$(cf GET "/zones/$ZONE_ID/dns_records?type=TXT&name=_dmarc.$DOMAIN")"
+  if ! ok "$res"; then
+    echo "::warning::Couldn't check the DMARC record ($(errors "$res")). Sign-in emails may land in spam; add a TXT record _dmarc.$DOMAIN = v=DMARC1; p=none;"
+  elif [ "$(jq '.result | length' <<<"$res")" = 0 ]; then
+    res="$(cf POST "/zones/$ZONE_ID/dns_records" "{\"type\":\"TXT\",\"name\":\"_dmarc.$DOMAIN\",\"content\":\"v=DMARC1; p=none;\",\"ttl\":1,\"comment\":\"Email authentication for Resend (site/deploy.sh)\"}")"
+    if ok "$res"; then echo "Added a DMARC record for $DOMAIN."; else echo "::warning::Couldn't add the DMARC record ($(errors "$res")). Add a TXT record _dmarc.$DOMAIN = v=DMARC1; p=none;"; fi
+  else
+    echo "DMARC record: $(jq -r '.result[0].content' <<<"$res")"
+  fi
 elif [ -n "$RESEND_KEY" ]; then
   echo "::warning::RESEND_API_KEY is set but TRACKER_DOMAIN isn't, so sign-up emails stay off (they're sent from noreply@your-domain)."
 else

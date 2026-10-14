@@ -280,8 +280,13 @@ re-emailed. The run then exits non-zero, so GitHub shows it as failed.
 
 ### Setup
 
-1. **SMTP credentials** as repository secrets (Settings → Secrets and variables → Actions):
-   - `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`
+1. **Sending**: with the website's `RESEND_API_KEY` secret and `TRACKER_DOMAIN`
+   variable set (see the website setup), every email goes through Resend from
+   `Ahmad's Trackr <noreply@your-domain>`, with replies to `NOTIFY_EMAIL_TO`.
+   SMTP is then only a fallback for when Resend refuses (for example its free
+   plan's daily limit); delete the SMTP secrets to switch the fallback off.
+   Repository secrets (Settings → Secrets and variables → Actions):
+   - `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` (needed only without Resend, or as the fallback)
    - `NOTIFY_EMAIL_TO`: where to send alerts
    - `NOTIFY_EMAIL_FROM`: optional, defaults to `SMTP_USER`
    - `FRIENDS_EMAILS`: optional, friends who should get the email too (see below)
@@ -343,7 +348,7 @@ or the link to your private repo.
 - a footer saying a friend added them.
 
 Each friend gets a separate email, so nobody sees anyone else's address, and
-it comes from your SMTP account. They're sent on the same days as yours: when
+it comes from noreply@ your domain (or your SMTP account without Resend). They're sent on the same days as yours: when
 something is new or closes within 3 days. Test emails never go to friends.
 Without the website, if `FRIENDS_EMAILS` is set, a test also sends you a
 "[Test: friends' version]" copy so you can see what they'd get.

@@ -12,8 +12,9 @@ import { adminTokenFor } from "../src/site.js";
 
 const SITE_DIR = new URL("../site/", import.meta.url).pathname;
 
-async function fakeCloudflare({ token = "cf-token", subdomain = "ahmad", databases = [], acceptAdmin = true, zones = [], schedules = ["45 4 * * *", "45 5 * * *"] } = {}) {
+async function fakeCloudflare({ token = "cf-token", subdomain = "ahmad", databases = [], acceptAdmin = true, zones = [], schedules = ["45 4 * * *", "45 5 * * *"], dns = [] } = {}) {
   const calls = [];
+  const added = [];
   const server = createServer((req, res) => {
     const send = (status, body) => {
       res.writeHead(status, { "Content-Type": "application/json" });
@@ -39,6 +40,14 @@ async function fakeCloudflare({ token = "cf-token", subdomain = "ahmad", databas
         const name = new URL(req.url, "http://x").searchParams.get("name");
         return send(200, { success: true, result: zones.filter((z) => z.name === name) });
       }
+      if (req.url.startsWith("/zones/zone-1/dns_records")) {
+        if (req.method === "POST") {
+          added.push(JSON.parse(raw));
+          return send(200, { success: true, result: {} });
+        }
+        const name = new URL(req.url, "http://x").searchParams.get("name");
+        return send(200, { success: true, result: dns.filter((r) => r.name === name) });
+      }
       if (req.url === "/accounts/acc/workers/scripts/first-year-tracker/schedules") {
         return send(200, { success: true, result: { schedules: schedules.map((cron) => ({ cron })) } });
       }
@@ -59,7 +68,7 @@ async function fakeCloudflare({ token = "cf-token", subdomain = "ahmad", databas
   });
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
   const url = `http://127.0.0.1:${server.address().port}`;
-  return { url, calls, close: () => new Promise((r) => server.close(r)) };
+  return { url, calls, added, close: () => new Promise((r) => server.close(r)) };
 }
 
 function run(cf, env = {}) {
@@ -201,6 +210,29 @@ test("own domain: clear errors when it isn't ready, before deploying anything", 
     } finally {
       await cf.close();
     }
+  }
+});
+
+test("sign-up emails: a DMARC record is added for the domain if it has none, and left alone if it has", async () => {
+  const zones = [{ id: "zone-1", name: "ahmadstrackr.me", status: "active" }];
+  const cf = await fakeCloudflare({ zones });
+  try {
+    const r = await run(cf, { TRACKER_DOMAIN: "ahmadstrackr.me", RESEND_API_KEY: "re_abc" });
+    assert.equal(r.code, 0, r.out);
+    assert.equal(cf.added.length, 1);
+    assert.deepEqual({ ...cf.added[0], comment: undefined }, { type: "TXT", name: "_dmarc.ahmadstrackr.me", content: "v=DMARC1; p=none;", ttl: 1, comment: undefined });
+    assert.match(r.out, /Added a DMARC record for ahmadstrackr\.me/);
+  } finally {
+    await cf.close();
+  }
+  const has = await fakeCloudflare({ zones, dns: [{ name: "_dmarc.ahmadstrackr.me", content: "v=DMARC1; p=quarantine;" }] });
+  try {
+    const r = await run(has, { TRACKER_DOMAIN: "ahmadstrackr.me", RESEND_API_KEY: "re_abc" });
+    assert.equal(r.code, 0, r.out);
+    assert.equal(has.added.length, 0);
+    assert.match(r.out, /DMARC record: v=DMARC1; p=quarantine;/);
+  } finally {
+    await has.close();
   }
 });
 

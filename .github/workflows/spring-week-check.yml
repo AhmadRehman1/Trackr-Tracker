@@ -47,6 +47,9 @@ jobs:
 
       - name: Run watcher
         env:
+          # Emails go through Resend, from noreply@<TRACKER_DOMAIN>; SMTP is
+          # the fallback if Resend refuses (e.g. its daily limit).
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           SMTP_HOST: ${{ secrets.SMTP_HOST }}
           SMTP_PORT: ${{ secrets.SMTP_PORT }}
           SMTP_USER: ${{ secrets.SMTP_USER }}
