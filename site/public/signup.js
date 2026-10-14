@@ -57,7 +57,7 @@
         return;
       }
       // Done: the form gives way to what happens next.
-      $("signup-sent-text").textContent = `We've emailed a link to ${email.toLowerCase()}. It can take a minute, so check spam too. Open it on any device to get to your tracker.`;
+      $("signup-sent-text").textContent = `We've emailed a link to ${email.toLowerCase()}. It can take a minute, so check spam too. Open it to confirm it's you: that starts your morning emails.`;
       form.hidden = true;
       note.hidden = true;
       sent.hidden = false;

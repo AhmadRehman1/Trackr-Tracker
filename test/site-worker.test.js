@@ -587,3 +587,39 @@ test("/opportunities serves the front page's file, /signin the sign-up page; oth
   assert.equal(missing.headers.get("Content-Security-Policy"), "default-src 'self'", "keeps the security headers");
   assert.deepEqual(seen, ["/", "/signup", "/404.html"]);
 });
+
+test("website sign-ups are confirmed by opening their link; listed people already are", async () => {
+  const resend = await fakeResend();
+  try {
+    const s = signupSite(resend);
+    await s.admin("POST", "/api/admin/people", { people: [{ email: "me@x.com", owner: true }] });
+    await s.call("POST", "/api/login", { body: { email: "new@x.com" } });
+    const find = async (email) => (await s.admin("GET", "/api/admin/people")).data.people.find((p) => p.email === email);
+    assert.equal((await find("me@x.com")).confirmed, true);
+    const fresh = await find("new@x.com");
+    assert.equal(fresh.confirmed, false, "not until they open the link");
+    assert.match(resend.sent[0].text, /Open it once to confirm/);
+    await s.call("GET", "/api/me", { token: fresh.token });
+    assert.equal((await find("new@x.com")).confirmed, true);
+  } finally {
+    await resend.close();
+  }
+});
+
+test("the owner is told when the 6am run can't start", async () => {
+  const { alertIfNotStarted } = await import("../site/src/worker.js");
+  const resend = await fakeResend();
+  try {
+    const s = signupSite(resend);
+    await s.admin("POST", "/api/admin/people", { people: [{ email: "me@x.com", owner: true }] });
+    await alertIfNotStarted(s.env, { started: true });
+    await alertIfNotStarted(s.env, { started: false, reason: "not set up" });
+    assert.equal(resend.sent.length, 0);
+    await alertIfNotStarted(s.env, { started: false, reason: "GitHub 401" });
+    assert.equal(resend.sent.length, 1);
+    assert.equal(resend.sent[0].to[0], "me@x.com");
+    assert.match(resend.sent[0].text, /GitHub 401[\s\S]*DISPATCH_TOKEN/);
+  } finally {
+    await resend.close();
+  }
+});

@@ -261,6 +261,8 @@ async function emailFromSite({ current, sections, freshKeys, warnings, done, sta
   for (const person of people) {
     // Switched off, or turned off daily emails (the test email always reaches you).
     if (!person.active || (TEST_EMAIL && !person.owner) || (person.emailsOn === false && !TEST_EMAIL)) continue;
+    // Signed up on the website but hasn't opened their link yet: it may not be their address.
+    if (person.source === "signup" && person.confirmed === false) continue;
     const plan = emailFor(person, {
       sections,
       current,
@@ -292,7 +294,7 @@ async function emailFromSite({ current, sections, freshKeys, warnings, done, sta
     });
     if (TEST_EMAIL) email.subject = `[Test] ${email.subject}`;
     try {
-      await sendEmail(email, { to: person.email });
+      await sendWithRetry(email, person.email);
       console.log(`Emailed ${maskAddress(person.email)}: ${email.subject}`);
     } catch (err) {
       console.warn(`Warning: couldn't email ${maskAddress(person.email)}: ${err.message}`);
@@ -303,6 +305,19 @@ async function emailFromSite({ current, sections, freshKeys, warnings, done, sta
       await markWelcomed(site, person).catch((err) => {
         console.warn(`Warning: emailed ${maskAddress(person.email)}, but couldn't record their welcome: ${err.message}`);
       });
+    }
+  }
+}
+
+/** Sends one email, trying twice more (after 5s, then 20s) if the mail server refuses or drops it. */
+async function sendWithRetry(email, to, waits = [5_000, 20_000]) {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await sendEmail(email, { to });
+    } catch (err) {
+      if (attempt >= waits.length) throw err;
+      console.warn(`Retrying ${maskAddress(to)} (${err.message})`);
+      await new Promise((resolve) => setTimeout(resolve, waits[attempt]));
     }
   }
 }

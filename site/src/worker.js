@@ -35,7 +35,7 @@ export default {
   // crons fire at 04:45 and 05:45 UTC; only the one that's 05:45 in London
   // (BST or GMT) starts the run, so emails arrive by 6am all year.
   async scheduled(event, env, ctx) {
-    if (isLondonRunTime(new Date(event.scheduledTime ?? Date.now()))) ctx.waitUntil(startDailyRun(env));
+    if (isLondonRunTime(new Date(event.scheduledTime ?? Date.now()))) ctx.waitUntil(startDailyRun(env).then((r) => alertIfNotStarted(env, r)));
   },
 
   async fetch(request, env) {
@@ -119,11 +119,13 @@ async function authenticate(request, db) {
   if (!token) throw new HttpError(401, "Missing link token");
   const person = await db
     .prepare(
-      "SELECT id, name, email, emails_off, email_frequency, email_types, is_owner, source FROM people WHERE token = ?1 AND active = 1",
+      "SELECT id, name, email, emails_off, email_frequency, email_types, is_owner, source, confirmed_at FROM people WHERE token = ?1 AND active = 1",
     )
     .bind(token)
     .first();
   if (!person) throw new HttpError(401, "This link isn't valid any more");
+  // Opening the link from the email confirms the address is theirs.
+  if (!person.confirmed_at) await db.prepare("UPDATE people SET confirmed_at = ?1 WHERE id = ?2").bind(new Date().toISOString(), person.id).run();
   return person;
 }
 
@@ -394,6 +396,21 @@ async function sendMail(env, message) {
   if (!res.ok) throw new Error(`Resend ${res.status}: ${await res.text()}`);
 }
 
+/**
+ * Tells the owner (through Resend) when the 6am run couldn't be started, e.g.
+ * the GitHub token has expired. GitHub's own schedule still runs it later.
+ */
+export async function alertIfNotStarted(env, result) {
+  if (result.started || result.reason === "not set up" || !env.RESEND_API_KEY || !env.MAIL_DOMAIN) return;
+  const owner = await env.DB.prepare("SELECT email FROM people WHERE is_owner = 1 AND active = 1 LIMIT 1").first();
+  if (!owner) return;
+  await sendMail(env, {
+    to: owner.email,
+    subject: "Trackr: the 6am run didn't start",
+    text: `Cloudflare couldn't start today's daily run (${result.reason}). GitHub's backup schedule will still send the emails, just later.\n\nIf it says 401 or 403, the DISPATCH_TOKEN has expired or lost access: make a new fine-grained token (Actions: read and write) and update the DISPATCH_TOKEN secret, then run "Deploy tracker website".\n`,
+  }).catch((err) => console.error("dispatch alert", err));
+}
+
 /** True when it's 5am-something in London: the hour the daily run starts. */
 export function isLondonRunTime(date) {
   const hour = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", hour: "numeric", hourCycle: "h23" }).format(date);
@@ -509,7 +526,7 @@ async function emailLink(request, env, url, { email, name, website }) {
 
 function linkEmail(link, name) {
   const hello = name ? `Hi ${name},` : "Hi,";
-  const intro = "Here's your link to Ahmad's Trackr: spring weeks, insight days and events for first years, with your own statuses, next steps and notes.";
+  const intro = "Here's your link to Ahmad's Trackr: spring weeks, insight days and events for first years, with your own statuses, next steps and notes. Open it once to confirm it's you, and your morning emails start the next day.";
   const privateNote = "This link is just for you: anyone with it can see and change your tracker, so don't share it. If you didn't ask for this, you can ignore this email.";
   const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   return {
@@ -620,12 +637,13 @@ async function syncPeople(db, { people }) {
   await db.batch([
     db
       .prepare(
-        `INSERT INTO people (email, name, token, is_owner, active, created_at)
+        `INSERT INTO people (email, name, token, is_owner, active, created_at, confirmed_at)
          SELECT json_extract(value, '$.email'), json_extract(value, '$.name'), json_extract(value, '$.token'),
-                json_extract(value, '$.owner'), 1, ?2
+                json_extract(value, '$.owner'), 1, ?2, ?2
          FROM json_each(?1) WHERE true
          ON CONFLICT (email) DO UPDATE SET
-           name = COALESCE(name, excluded.name), is_owner = excluded.is_owner, active = 1`,
+           name = COALESCE(name, excluded.name), is_owner = excluded.is_owner, active = 1,
+           confirmed_at = COALESCE(confirmed_at, excluded.confirmed_at)`,
       )
       .bind(list, now),
     db
@@ -651,7 +669,7 @@ async function allPeople(db) {
   const [people, progress] = await Promise.all([
     db
       .prepare(
-        "SELECT id, email, name, token, is_owner, active, welcomed_at, source, emails_off, email_frequency, email_types FROM people ORDER BY id",
+        "SELECT id, email, name, token, is_owner, active, welcomed_at, source, emails_off, email_frequency, email_types, confirmed_at FROM people ORDER BY id",
       )
       .all(),
     db.prepare("SELECT person_id, key, status, note, next_step FROM progress").all(),
@@ -666,6 +684,7 @@ async function allPeople(db) {
       active: p.active === 1,
       welcomedAt: p.welcomed_at,
       source: p.source,
+      confirmed: !!p.confirmed_at,
       emailsOn: p.emails_off !== 1,
       frequency: p.email_frequency ?? "daily",
       types: p.email_types ? JSON.parse(p.email_types) : null,
