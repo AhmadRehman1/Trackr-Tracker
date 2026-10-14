@@ -45,6 +45,8 @@ export function practiceLinks(app) {
   if (!app) return [];
   const named = PROVIDERS.filter((p) => app.tests?.includes(p.name));
   const links = named.map((p) => ({ label: p.label, url: p.url, named: true }));
+  // When we know what the firm uses, a general guess would only mislead.
+  if (app.firm) return links;
   for (const [stage, names] of Object.entries(GENERAL)) {
     if (!app.stages?.includes(stage) || named.some((p) => p.stage === stage)) continue;
     for (const name of names) {

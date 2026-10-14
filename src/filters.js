@@ -202,6 +202,17 @@ function titleWords(title) {
  * "MUFG Bank", "JP Morgan" / "JPMorgan Chase"), but not a short name that
  * merely starts another word ("IG" / "Ignite").
  */
+/** True if, ignoring spaces, `text`'s first `n` letters end at the end of a word. */
+function wordEndsAt(text, n) {
+  let letters = 0;
+  for (let i = 0; i < text.length; i++) {
+    if (text[i] === " ") continue;
+    letters++;
+    if (letters === n) return i === text.length - 1 || text[i + 1] === " ";
+  }
+  return false;
+}
+
 export function isKnownCompany(name, knownKeys) {
   const key = companyKey(name);
   if (!key) return true; // nothing to compare, so don't flag it
@@ -212,8 +223,11 @@ export function isKnownCompany(name, knownKeys) {
     if (compact === knownCompact) return true;
     const [shorter, longer] = known.length < key.length ? [known, key] : [key, known];
     if (`${longer} `.startsWith(`${shorter} `)) return true;
-    const [shortC, longC] = knownCompact.length < compact.length ? [knownCompact, compact] : [compact, knownCompact];
-    if (shortC.length >= 4 && longC.startsWith(shortC)) return true;
+    // "JP Morgan" / "JPMorgan Chase": the shorter name, run together, then a
+    // new word ("Marsh" isn't "Marshall Wace", nor "Citi" "Citizens Advice").
+    const [shortK, longK] = known.length < key.length ? [known, key] : [key, known];
+    const shortC = shortK.replace(/ /g, "");
+    if (shortC.length >= 4 && longK.replace(/ /g, "").startsWith(shortC) && wordEndsAt(longK, shortC.length)) return true;
   }
   return false;
 }

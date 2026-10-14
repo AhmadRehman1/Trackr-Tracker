@@ -209,3 +209,11 @@ test("audit fixes: dates, years, kinds and closing-date matches", async () => {
   assert.ok(isSameProgramme(gs("2027 Spring Programme"), gs("Spring Programme 2027"), { strict: true }));
   assert.ok(!isSameProgramme(gs("Spring Insight Programme Engineering"), gs("Spring Insight Programme Engineering Markets Operations"), { strict: true }));
 });
+
+test("isKnownCompany: run-together names match only at a word break", () => {
+  const keys = (...names) => new Set(names.map(companyKey));
+  assert.ok(isKnownCompany("JPMorgan Chase", keys("JP Morgan")));
+  assert.ok(isKnownCompany("MUFG Bank", keys("MUFG")));
+  assert.ok(!isKnownCompany("Marshall Wace", keys("Marsh")));
+  assert.ok(!isKnownCompany("Citizens Advice", keys("Citi")));
+});

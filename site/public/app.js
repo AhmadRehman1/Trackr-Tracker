@@ -981,6 +981,11 @@ function renderApply(details, app) {
   };
   if (app.applyWith) body.append(line("Apply with", app.applyWith));
   if (app.then) body.append(line("Then", app.then));
+  if (app.assessment) {
+    const div = el("div");
+    div.append(el("span", "label", "Assessments "), app.assessment);
+    body.append(div);
+  }
   if (app.flags?.length) {
     const flags = el("div");
     for (const f of app.flags) flags.append(el("span", `flag ${f.tone ?? ""}`, f.text));

@@ -6,6 +6,7 @@ import efinancialcareers from "./sources/efinancialcareers.js";
 import { cleanUrl, repairLinks, settleLinks } from "./links.js";
 import { companyKey, isKnownCompany, isWomenOnly } from "./filters.js";
 import { dropClosed, dropCrossSourceDuplicates } from "./pipeline.js";
+import { withFirmTests } from "./firm-tests.js";
 import { writeFile } from "node:fs/promises";
 import { loadState, saveState } from "./state.js";
 import { daysUntil, today } from "./dates.js";
@@ -31,6 +32,7 @@ import {
   siteConfigured,
   syncPeople,
   uploadListings,
+  fetchTracked,
 } from "./site.js";
 import { writeReport } from "./report.js";
 
@@ -87,6 +89,8 @@ async function main() {
   dropClosed(results);
   flagFirmsNotOnTrackr(results);
   dropCrossSourceDuplicates(results);
+  // What each firm usually asks you to sit, with its own preparation pages.
+  for (const r of results) for (const e of r.error ? [] : r.entries) e.application = withFirmTests(e.application, e.company);
   const notOpen = settleLinks(results.flatMap((r) => r.entries ?? []));
   for (const e of results.flatMap((r) => r.entries ?? [])) e.url = cleanUrl(e.url) ?? e.url;
   const repaired = await repairLinks(results.flatMap((r) => r.entries ?? []));
@@ -243,9 +247,18 @@ async function emailFromSite({ current, sections, freshKeys, warnings, done, sta
   await sendNewLink(site, people, warnings);
 
   // Every listing a reminder could be about: open ones, plus closed ones
-  // (by their saved "Company — Title" label) that someone is still tracking.
+  // that someone is still tracking (from the site, else by their saved
+  // "Company — Title" label).
   const listings = new Map();
+  const tracked = await fetchTracked(site).catch((err) => {
+    warnings.push(`Tracked listings: ${err.message}`);
+    return {};
+  });
+  for (const [key, l] of Object.entries(tracked)) {
+    listings.set(key, { company: l.company, title: l.title, url: l.url ?? null, application: withFirmTests(null, l.company) });
+  }
   for (const [key, label] of previous ?? []) {
+    if (listings.has(key)) continue;
     const [company, ...title] = label.split(" — ");
     listings.set(key, { company, title: title.join(" — ") || company, url: null, application: null });
   }
@@ -256,8 +269,20 @@ async function emailFromSite({ current, sections, freshKeys, warnings, done, sta
   const firstSeen = weeklyPeople ? await fetchFirstSeen(site) : null;
 
   for (const person of people) {
+    try {
+      await emailPerson(person);
+    } catch (err) {
+      // Something about this one person's email; everyone else still gets theirs.
+      console.warn(`Warning: couldn't prepare the email for ${maskAddress(person.email)}: ${err.message}`);
+      process.exitCode = 1;
+    }
+  }
+
+  async function emailPerson(person) {
     // Switched off, or turned off daily emails (the test email always reaches you).
-    if (!person.active || (TEST_EMAIL && !person.owner) || (person.emailsOn === false && !TEST_EMAIL)) continue;
+    if (!person.active || (TEST_EMAIL && !person.owner) || (person.emailsOn === false && !TEST_EMAIL)) return;
+    // Signed up on the website but hasn't opened their link yet: it may not be their address.
+    if (person.source === "signup" && person.confirmed === false) return;
     const plan = emailFor(person, {
       sections,
       current,
@@ -268,7 +293,7 @@ async function emailFromSite({ current, sections, freshKeys, warnings, done, sta
       remindDays: REMIND_DAYS,
       test: TEST_EMAIL,
     });
-    if (!plan.send) continue;
+    if (!plan.send) return;
     const { applications } = plan;
     const welcome = !person.welcomedAt;
 
@@ -289,17 +314,30 @@ async function emailFromSite({ current, sections, freshKeys, warnings, done, sta
     });
     if (TEST_EMAIL) email.subject = `[Test] ${email.subject}`;
     try {
-      await sendEmail(email, { to: person.email });
+      await sendWithRetry(email, person.email);
       console.log(`Emailed ${maskAddress(person.email)}: ${email.subject}`);
     } catch (err) {
       console.warn(`Warning: couldn't email ${maskAddress(person.email)}: ${err.message}`);
       process.exitCode = 1;
-      continue;
+      return;
     }
     if (welcome) {
       await markWelcomed(site, person).catch((err) => {
         console.warn(`Warning: emailed ${maskAddress(person.email)}, but couldn't record their welcome: ${err.message}`);
       });
+    }
+  }
+}
+
+/** Sends one email, trying twice more (after 5s, then 20s) if the mail server refuses or drops it. */
+async function sendWithRetry(email, to, waits = [5_000, 20_000]) {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await sendEmail(email, { to });
+    } catch (err) {
+      if (attempt >= waits.length) throw err;
+      console.warn(`Retrying ${maskAddress(to)} (${err.message})`);
+      await new Promise((resolve) => setTimeout(resolve, waits[attempt]));
     }
   }
 }

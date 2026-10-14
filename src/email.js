@@ -661,6 +661,7 @@ function renderApplication(application, highlight, colspan) {
   const lines = [
     app.applyWith && `<div>${label("Apply with")} <strong style="color:#14161a;">${esc(app.applyWith)}</strong></div>`,
     app.then && `<div>${label("Then")} ${esc(app.then)}</div>`,
+    app.assessment && `<div>${label("Assessments")} ${esc(app.assessment)}</div>`,
     app.flags.length > 0 && `<div>${app.flags.map((f) => pill(FLAG_COLOURS[f.tone], f.text)).join("")}</div>`,
     app.note && `<div style="margin-top:2px;font-style:italic;color:#3a3d44;">${esc(app.note)}</div>`,
     app.practice.length > 0 &&

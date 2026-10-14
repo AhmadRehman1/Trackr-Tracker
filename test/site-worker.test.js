@@ -587,3 +587,65 @@ test("/opportunities serves the front page's file, /signin the sign-up page; oth
   assert.equal(missing.headers.get("Content-Security-Policy"), "default-src 'self'", "keeps the security headers");
   assert.deepEqual(seen, ["/", "/signup", "/404.html"]);
 });
+
+test("website sign-ups are confirmed by opening their link; listed people already are", async () => {
+  const resend = await fakeResend();
+  try {
+    const s = signupSite(resend);
+    await s.admin("POST", "/api/admin/people", { people: [{ email: "me@x.com", owner: true }] });
+    await s.call("POST", "/api/login", { body: { email: "new@x.com" } });
+    const find = async (email) => (await s.admin("GET", "/api/admin/people")).data.people.find((p) => p.email === email);
+    assert.equal((await find("me@x.com")).confirmed, true);
+    const fresh = await find("new@x.com");
+    assert.equal(fresh.confirmed, false, "not until they open the link");
+    assert.match(resend.sent[0].text, /Open it once to confirm/);
+    await s.call("GET", "/api/me", { token: fresh.token });
+    assert.equal((await find("new@x.com")).confirmed, true);
+  } finally {
+    await resend.close();
+  }
+});
+
+test("the owner is told when the 6am run can't start", async () => {
+  const { alertIfNotStarted } = await import("../site/src/worker.js");
+  const resend = await fakeResend();
+  try {
+    const s = signupSite(resend);
+    await s.admin("POST", "/api/admin/people", { people: [{ email: "me@x.com", owner: true }] });
+    await alertIfNotStarted(s.env, { started: true });
+    await alertIfNotStarted(s.env, { started: false, reason: "not set up" });
+    assert.equal(resend.sent.length, 0);
+    await alertIfNotStarted(s.env, { started: false, reason: "GitHub 401" });
+    assert.equal(resend.sent.length, 1);
+    assert.equal(resend.sent[0].to[0], "me@x.com");
+    assert.match(resend.sent[0].text, /GitHub 401[\s\S]*DISPATCH_TOKEN/);
+  } finally {
+    await resend.close();
+  }
+});
+
+test("asking again within 10 minutes doesn't hold up the next email", async () => {
+  const resend = await fakeResend();
+  try {
+    const s = signupSite(resend);
+    await s.call("POST", "/api/login", { body: { email: "a@x.com" } });
+    await s.call("POST", "/api/login", { body: { email: "a@x.com" } });
+    assert.equal(resend.sent.length, 1);
+    // Ten minutes pass after the email that was sent.
+    const old = new Date(Date.now() - 11 * 60_000).toISOString();
+    await s.env.DB.prepare("UPDATE link_requests SET created_at = ?1 WHERE sent = 1").bind(old).run();
+    await s.call("POST", "/api/login", { body: { email: "a@x.com" } });
+    assert.equal(resend.sent.length, 2, "the skipped request doesn't block this one");
+  } finally {
+    await resend.close();
+  }
+});
+
+test("tracked listings, closed ones included, for reminders", async () => {
+  const { call, admin, me } = await setUp();
+  await call("PUT", "/api/progress/trackr%3Aa", { token: me.token, body: { status: "interview", nextStep: "2026-11-20" } });
+  await admin("POST", "/api/admin/listings/retire", { seenAt: "2099-01-01T00:00:00Z", sources: ["trackr"] });
+  const { data } = await admin("GET", "/api/admin/listings/tracked");
+  assert.deepEqual(Object.keys(data), ["trackr:a"]);
+  assert.equal(data["trackr:a"].company, "Blackstone");
+});
