@@ -1,29 +1,42 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { PRODUCT, RESOURCES } from "../site/app/src/lib/nav.js";
 
-// The website's pages (site/public): one header on all of them, and no links
-// to pages that don't exist.
+// The website's pages: the static ones (site/public) and the React app's
+// page (site/app/index.html, the front page, live list and tracker). One
+// site menu on all of them, and no links to pages that don't exist.
 const DIR = new URL("../site/public/", import.meta.url);
+const APP = new URL("../site/app/index.html", import.meta.url);
 const PAGES = readdirSync(DIR).filter((f) => f.endsWith(".html"));
 const read = (f) => readFileSync(new URL(f, DIR), "utf8");
 // Served by the Worker rather than a file of their own.
 const ROUTES = new Set(["/", "/opportunities", "/signin"]);
+const navOf = (html) => /<nav class="guest-nav"[\s\S]*?<\/nav>/.exec(html)?.[0];
 
-test("every page has the same site menu and loads nav.js", () => {
-  const navOf = (html) => /<nav class="guest-nav"[\s\S]*?<\/nav>/.exec(html)?.[0];
-  const home = navOf(read("index.html"));
-  assert.ok(home);
+test("every static page has the same site menu and loads nav.js", () => {
+  const first = navOf(read(PAGES[0]));
+  assert.ok(first);
   for (const page of PAGES) {
-    assert.equal(navOf(read(page)), home, `${page}'s menu differs from the front page's`);
+    assert.equal(navOf(read(page)), first, `${page}'s menu differs from ${PAGES[0]}'s`);
     assert.match(read(page), /<script src="\/nav\.js" defer><\/script>/, page);
-    assert.equal((read(page).match(/<h1[\s>]/g) ?? []).length, page === "index.html" ? 3 : 1, `${page}: one h1 (the front page has one per view)`);
+    assert.equal((read(page).match(/<h1[\s>]/g) ?? []).length, 1, `${page}: one h1`);
   }
 });
 
+test("the app's menu has the same links as the static pages'", () => {
+  const panel = (id) => [...navOf(read(PAGES[0])).split(`id="menu-${id}"`)[1].split("</ul>")[0].matchAll(/<a href="([^"]+)"[^>]*><strong>([^<]+)<\/strong><span>([^<]+)<\/span>/g)].map((m) => m.slice(1));
+  assert.deepEqual(PRODUCT, panel("product"));
+  assert.deepEqual(RESOURCES, panel("resources"));
+});
+
 test("links between pages all go somewhere", () => {
-  for (const page of PAGES) {
-    for (const [, href] of read(page).matchAll(/href="(\/[^"#?]*)/g)) {
+  const app = readFileSync(APP, "utf8");
+  const sources = [...PAGES.map((p) => [p, read(p)]), ["site/app/index.html", app]];
+  const nav = [...PRODUCT, ...RESOURCES].map(([href]) => `href="${href}"`).join(" ");
+  sources.push(["site/app/src/lib/nav.js", nav]);
+  for (const [page, html] of sources) {
+    for (const [, href] of html.matchAll(/href="(\/[^"#?]*)/g)) {
       const ok = ROUTES.has(href) || existsSync(new URL(`.${href}`, DIR)) || existsSync(new URL(`.${href}.html`, DIR));
       assert.ok(ok, `${page} links to ${href}, which doesn't exist`);
     }

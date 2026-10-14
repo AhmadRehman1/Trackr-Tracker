@@ -2,11 +2,22 @@
 // the device and used when the network fails. Always tries the network
 // first, so a new version shows up as soon as you're online. Personal
 // data isn't cached here (the page keeps its own last copy).
-const CACHE = "trackr-v6";
-const SHELL = ["/", "/index.html", "/opportunities", "/how-it-works", "/faq", "/signup", "/styles.css", "/app.js", "/nav.js", "/signup.js", "/icon.svg", "/fonts/schibsted-grotesk.woff2", "/fonts/newsreader.woff2", "/fonts/newsreader-italic.woff2", "/manifest.webmanifest"];
+const CACHE = "trackr-v7";
+const SHELL = ["/", "/opportunities", "/how-it-works", "/faq", "/signup", "/styles.css", "/nav.js", "/signup.js", "/icon.svg", "/fonts/schibsted-grotesk.woff2", "/fonts/newsreader.woff2", "/fonts/newsreader-italic.woff2", "/manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting()));
+  event.waitUntil(
+    caches
+      .open(CACHE)
+      .then(async (cache) => {
+        await cache.addAll(SHELL);
+        // The app's scripts and styles that the front page loads (their names change each build).
+        const page = await (await cache.match("/")).text();
+        const assets = [...new Set(page.match(/\/assets\/[\w.-]+/g) ?? [])];
+        await cache.addAll(assets);
+      })
+      .then(() => self.skipWaiting()),
+  );
 });
 
 self.addEventListener("activate", (event) => {
@@ -24,7 +35,8 @@ self.addEventListener("fetch", (event) => {
   event.respondWith(
     fetch(event.request)
       .then((res) => {
-        if (res.ok && SHELL.includes(url.pathname)) {
+        // The app's own scripts (/assets/, named by their contents) are kept as they load.
+        if (res.ok && (SHELL.includes(url.pathname) || url.pathname.startsWith("/assets/"))) {
           const copy = res.clone();
           caches.open(CACHE).then((cache) => cache.put(url.pathname, copy));
         }

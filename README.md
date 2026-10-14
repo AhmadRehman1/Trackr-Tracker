@@ -199,6 +199,12 @@ database, no subscription). Its pages:
 Every page shares one header (`site/public/nav.js` runs its menus; a test
 checks the menus match and that links between pages all exist).
 
+The front page, the live list and the tracker are a small React app with
+Framer Motion animations (`site/app`); the other pages are plain files in
+`site/public`. The deploy builds the app (`cd site/app && npm ci && npm run
+build`) into `site/dist`, together with everything in `site/public`, and
+Cloudflare serves that folder.
+
 Everyone gets their own private link; there's no login. On it you can:
 - **Browse** every open listing, with search, type filters (spring weeks,
   insight, work experience, events), ★ not on The Trackr, closing within

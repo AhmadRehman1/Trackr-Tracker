@@ -1,0 +1,300 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
+import { DEFAULT_VIEW, PAGE } from "./lib/constants.js";
+import { api } from "./lib/api.js";
+import { store, storeJson } from "./lib/storage.js";
+import { createSaver } from "./lib/saver.js";
+import { BASE, FAST } from "./lib/motion.js";
+import Header from "./components/Header.jsx";
+import Landing from "./components/Landing.jsx";
+import Tabs from "./components/Tabs.jsx";
+import StatsBar from "./components/StatsBar.jsx";
+import Browse from "./components/Browse.jsx";
+import Pipeline from "./components/Pipeline.jsx";
+import OwnerStats from "./components/OwnerStats.jsx";
+import Settings from "./components/Settings.jsx";
+import Footer from "./components/Footer.jsx";
+import Toast from "./components/Toast.jsx";
+
+// The front page, the live list (/opportunities) and everyone's own tracker
+// (a personal link, /#t=...). Listing text comes from other websites, so it
+// is only ever rendered as text, never as HTML.
+
+const AppContext = createContext(null);
+export const useApp = () => useContext(AppContext);
+
+/** Remembered between visits: the tab, type, list and sort (not the filter chips). */
+function loadPrefs() {
+  const { tab, type, status, sort } = storeJson("tracker-view", {});
+  return Object.fromEntries(Object.entries({ tab, type, status, sort }).filter(([, v]) => typeof v === "string"));
+}
+
+export default function App({ boot }) {
+  const [token, setTokenState] = useState(boot.token);
+  const tokenRef = useRef(boot.token);
+  const setToken = useCallback((t) => {
+    tokenRef.current = t;
+    setTokenState(t);
+    store("tracker-token", t);
+  }, []);
+  const [demo, setDemo] = useState(!boot.token);
+  const [data, setData] = useState(null);
+  const [view, setView] = useState(() => ({ ...DEFAULT_VIEW, ...loadPrefs(), ...(boot.tab ? { tab: boot.tab } : {}) }));
+  const [save, setSaveState] = useState({ text: "", error: false });
+  const [message, setMessage] = useState(null);
+  const [joinNote, setJoinNote] = useState(boot.deleted ? { text: "Your tracker has been deleted.", tone: "ok" } : null);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [toast, setToast] = useState(null);
+  const [feedbackOpen, setFeedbackOpen] = useState(boot.feedback);
+
+  const guest = !token;
+  const home = guest && PAGE === "home";
+  const setSave = useCallback((text, error = false) => setSaveState({ text, error }), []);
+
+  const saver = useMemo(
+    () =>
+      createSaver({
+        getToken: () => tokenRef.current,
+        onStatus: setSave,
+        onUnauthorized: () =>
+          setMessage({
+            title: "This link doesn't work any more",
+            text: "Open your newest link (from your latest email), or sign in at ahmadstrackr.me/signin and we'll send it.",
+          }),
+      }),
+    [setSave],
+  );
+
+  // ------------------------------------------------------------ loading
+
+  const loadDemo = useCallback(async () => {
+    setDemo(true);
+    try {
+      const res = await fetch("/api/demo").then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json();
+      });
+      const progress = storeJson("demo-progress", {});
+      setData({ me: { name: null }, statuses: res.statuses, firstUpload: res.firstUpload, listings: res.listings, progress });
+      setSave("");
+    } catch {
+      setSave("");
+      setMessage({ title: "Couldn't load the tracker", text: "Check your connection and refresh the page." });
+    }
+  }, [setSave]);
+
+  const load = useCallback(
+    async (stopEmails = false) => {
+      const tok = tokenRef.current;
+      try {
+        const res = await api(tok, "GET", "/api/me");
+        setDemo(false);
+        setData(res);
+        setMessage(null);
+        store("tracker-token-before", null);
+        setSave("");
+        if (stopEmails && res.me.emailsOn) {
+          const me = await api(tok, "PUT", "/api/me/settings", { emailsOn: false });
+          setData((d) => ({ ...d, me }));
+          setSave("Emails off");
+        }
+      } catch (err) {
+        setSave("");
+        const copy = storeJson("tracker-copy", null);
+        if (!err.status && copy?.token === tok) {
+          // Offline (no response at all): show the last copy; changes queue up and save later.
+          setDemo(false);
+          setData(copy.data);
+          setSave("Offline: showing your last copy", true);
+          return;
+        }
+        const before = store("tracker-token-before");
+        if (err.status === 401 && before && before !== tok) {
+          // An old link from an email, on a device that has the newer one: use that.
+          store("tracker-token-before", null);
+          setToken(before);
+          return load(stopEmails);
+        }
+        if (err.status === 401) {
+          // An old link (e.g. replaced by a newer one): back to the front page,
+          // with the box to email yourself your current link.
+          setToken(null);
+          await loadDemo();
+          setJoinNote({ text: "That link doesn't work any more. Enter your email and we'll send you your current one.", tone: "error" });
+        } else {
+          setMessage({ title: "Couldn't load your tracker", text: "Check your connection and refresh the page." });
+        }
+      }
+    },
+    [loadDemo, setSave, setToken],
+  );
+
+  useEffect(() => {
+    if (boot.token) load(boot.stopEmails);
+    else loadDemo();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Progress is kept on this device too: the demo's only copy, or the tracker's offline copy.
+  useEffect(() => {
+    if (!data) return;
+    if (demo) store("demo-progress", JSON.stringify(data.progress));
+    else if (tokenRef.current) store("tracker-copy", JSON.stringify({ token: tokenRef.current, data }));
+  }, [data, demo]);
+
+  // With a personal link, installing to the home screen opens straight into your tracker.
+  useEffect(() => {
+    const link = document.getElementById("manifest");
+    if (link) link.href = token ? `/app.webmanifest?t=${encodeURIComponent(token)}` : "/manifest.webmanifest";
+  }, [token]);
+
+  useEffect(() => {
+    document.body.classList.toggle("guest", guest);
+    document.body.classList.toggle("list-page", guest && !home);
+  }, [guest, home]);
+
+  useEffect(() => {
+    // A personal link opened while the page is already open (same tab): start over with it.
+    const onHash = () => {
+      if (new URLSearchParams(location.hash.slice(1)).has("t")) location.reload();
+    };
+    const onLeave = (e) => {
+      if (saver.busy()) e.preventDefault();
+    };
+    addEventListener("hashchange", onHash);
+    addEventListener("beforeunload", onLeave);
+    return () => {
+      removeEventListener("hashchange", onHash);
+      removeEventListener("beforeunload", onLeave);
+    };
+  }, [saver]);
+
+  // ------------------------------------------------------------ actions
+
+  const updateView = useCallback((changes) => {
+    setView((v) => {
+      const next = { ...v, ...changes };
+      const { tab, type, status, sort } = next;
+      store("tracker-view", JSON.stringify({ tab, type, status, sort }));
+      return next;
+    });
+  }, []);
+
+  /** Changes one listing's progress (status, note, next step) and saves it. */
+  const saveProgress = useCallback(
+    (key, change, delay = 0) => {
+      setData((d) => ({
+        ...d,
+        progress: { ...d.progress, [key]: { status: "not_started", note: "", nextStep: null, ...d.progress[key], ...change } },
+      }));
+      if (demo) setSave("Saved on this device");
+      else saver.queue(key, change, delay);
+    },
+    [demo, saver, setSave],
+  );
+
+  const call = useCallback((method, path, body) => api(tokenRef.current, method, path, body), []);
+
+  const showToast = useCallback((text, undo) => setToast({ id: Date.now(), text, undo }), []);
+  const hideToast = useCallback(() => setToast(null), []);
+
+  const ctx = {
+    token,
+    tokenRef,
+    setToken,
+    demo,
+    guest,
+    home,
+    data,
+    setData,
+    view,
+    updateView,
+    saveProgress,
+    save,
+    setSave,
+    call,
+    load,
+    joinNote,
+    setJoinNote,
+    settingsOpen,
+    setSettingsOpen,
+    showToast,
+    feedbackOpen,
+    setFeedbackOpen,
+  };
+
+  const owner = !demo && data?.me?.owner === true;
+  const tab = view.tab === "stats" && !owner ? "browse" : view.tab;
+  const listCount = data?.listings.filter((l) => l.active).length ?? null;
+
+  return (
+    <AppContext.Provider value={ctx}>
+      <a className="skip" id="skip" href={home ? "#join" : guest ? "#tracker" : "#browse"}>
+        Skip to {home ? "sign-up" : "listings"}
+      </a>
+      <Header tabs={guest ? null : <Tabs tab={tab} owner={owner} />} />
+      <main className="wrap">
+        <h1 className="visually-hidden" id="app-title">
+          Your tracker
+        </h1>
+        {home && <Landing />}
+
+        <AnimatePresence initial={false}>{settingsOpen && !guest && <Settings key="settings" />}</AnimatePresence>
+
+        {message ? (
+          <motion.div className="message" id="message" initial={{ opacity: 0 }} animate={{ opacity: 1, transition: BASE }}>
+            <h2>{message.title}</h2>
+            <p>{message.text}</p>
+          </motion.div>
+        ) : (
+          !home && (
+            <>
+              {guest && (
+                <div className="tracker-head" id="tracker">
+                  <motion.h1 className="section-title" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0, transition: BASE }}>
+                    {listCount === null ? "Every opportunity, live" : `All ${listCount} opportunities, live`}
+                  </motion.h1>
+                  <p>Try it now: mark anything as applied and it's saved on this device. Get your free tracker to keep it everywhere and get the emails.</p>
+                  <div className="tracker-tabs">
+                    <Tabs tab={tab} owner={false} />
+                  </div>
+                </div>
+              )}
+              {tab !== "stats" && <StatsBar />}
+              <LayoutGroup>
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div key={tab} initial={{ opacity: 0 }} animate={{ opacity: 1, transition: FAST }} exit={{ opacity: 0, transition: { duration: 0.08 } }}>
+                    {tab === "browse" && <Browse />}
+                    {tab === "mine" && <Pipeline />}
+                    {tab === "stats" && <OwnerStats />}
+                  </motion.div>
+                </AnimatePresence>
+              </LayoutGroup>
+            </>
+          )
+        )}
+
+        {guest && (
+          <div className="landing-end">
+            <motion.section
+              className="cta"
+              aria-labelledby="cta-title"
+              initial={{ opacity: 0, y: 8 }}
+              whileInView={{ opacity: 1, y: 0, transition: BASE }}
+              viewport={{ once: true, margin: "-60px" }}
+            >
+              <h2 id="cta-title">New programmes open most weeks between September and March.</h2>
+              <motion.a href="/signup" className="button" data-start="" whileTap={{ scale: 0.98 }}>
+                Get my tracker
+              </motion.a>
+              <p className="cta-more">
+                <a href="/how-it-works">How it works</a> <a href="/faq">Questions</a>
+              </p>
+            </motion.section>
+          </div>
+        )}
+        <Footer />
+      </main>
+      <Toast toast={toast} onDone={hideToast} />
+    </AppContext.Provider>
+  );
+}

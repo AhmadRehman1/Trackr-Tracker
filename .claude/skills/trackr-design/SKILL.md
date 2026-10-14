@@ -39,9 +39,14 @@ One accent colour. Red only for "closing soon", green only for offers.
 - Corners 6px. 1px hairline borders. No shadows.
 
 ## Motion
-- 120 to 200ms, ease-out, opacity and small translate (at most 4px) or scale 0.98 on press.
-- Allowed: button press, dropdown and menu open, details expand, toast, one fade-in of the listing cards on first load.
-- Everything off under `prefers-reduced-motion: reduce`.
+The front page, live list and tracker are a React app (`site/app`) using
+Framer Motion; use the tokens in `site/app/src/lib/motion.js`, not new values.
+- Durations: 160ms (presses, small fades), 240ms (most things), 400ms (the hero only). Ease-out.
+- Opacity plus a small rise (6px) or scale 0.98 on press. Height reveals for expanding panels.
+- Cards glide to their new place with the `GLIDE` spring (`layout`), never bounce.
+- Allowed: button press, dropdown and menu open, panels expanding, toast, tab underline sliding, cards entering, leaving and moving between stages, numbers counting up once.
+- No `mode="popLayout"` or anything else that injects a `<style>` tag: the site's CSP (`style-src 'self'`) blocks it.
+- Everything snaps under `prefers-reduced-motion: reduce` (`MotionConfig reducedMotion="user"` in `main.jsx`).
 
 ## Never (the "looks vibecoded" list)
 Gradients, radial orbs, dot grids, glass or blur, neon or pastel colours,
@@ -56,8 +61,11 @@ loaders and real product screenshots.
 `/` (front page; your tracker with a personal link), `/opportunities` (the
 live list, the same file as `/`), `/signup` (and `/signin`, the same file),
 `/how-it-works`, `/faq`, `/privacy`,
-`/terms`, `404.html`. Every page uses the same header markup (copy it from
-index.html; `test/pages.test.js` fails if they differ) and loads `/nav.js`.
+`/terms`, `404.html`. `/` and `/opportunities` are the React app
+(`site/app`); the rest are static files in `site/public`. Every static page
+uses the same header markup (copy it from faq.html) and loads `/nav.js`; the
+app's menu links live in `site/app/src/lib/nav.js`. `test/pages.test.js`
+fails if any of them differ.
 Keep the front page short: hero, firms, what's coming up, call to action.
 Longer explanations belong on their own page.
 

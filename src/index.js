@@ -33,6 +33,7 @@ import {
   syncPeople,
   uploadListings,
   fetchTracked,
+  fetchCronRuns,
 } from "./site.js";
 import { writeReport } from "./report.js";
 
@@ -250,6 +251,12 @@ async function emailFromSite({ current, sections, freshKeys, warnings, done, sta
   }
 
   await sendNewLink(site, people, warnings);
+
+  // In the log, so a late or missing 6am start can be traced from GitHub.
+  await fetchCronRuns(site).then(
+    (runs) => console.log(`6am scheduler, last firings: ${runs.slice(0, 4).map((r) => `${r.at} ${r.started === null ? "(not the run time)" : r.started ? "started" : `didn't start: ${r.reason}`}`).join("; ") || "none yet"}`),
+    (err) => console.log(`6am scheduler: couldn't read its firings (${err.message})`),
+  );
 
   // Every listing a reminder could be about: open ones, plus closed ones
   // that someone is still tracking (from the site, else by their saved

@@ -113,6 +113,11 @@ export async function fetchTracked(cfg) {
   return admin(cfg, "GET", "/api/admin/listings/tracked");
 }
 
+/** The website scheduler's last firings, newest first: { at, londonHour, started, reason }. */
+export async function fetchCronRuns(cfg) {
+  return (await admin(cfg, "GET", "/api/admin/cron-runs")).runs;
+}
+
 export async function markWelcomed(cfg, person) {
   await admin(cfg, "POST", `/api/admin/people/${person.id}/welcomed`, {});
 }

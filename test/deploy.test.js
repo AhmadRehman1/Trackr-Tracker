@@ -64,7 +64,7 @@ async function fakeCloudflare({ token = "cf-token", subdomain = "ahmad", databas
 
 function run(cf, env = {}) {
   const dir = mkdtempSync(join(tmpdir(), "deploy-"));
-  cpSync(SITE_DIR, dir, { recursive: true, filter: (src) => !src.includes(".wrangler") });
+  cpSync(SITE_DIR, dir, { recursive: true, filter: (src) => !/\.wrangler|node_modules|\/dist(\/|$)/.test(src) });
   const log = join(dir, "wrangler.log");
   const stub = join(dir, "wrangler-stub.sh");
   writeFileSync(
