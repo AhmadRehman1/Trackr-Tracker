@@ -31,3 +31,79 @@ test("parseRecipients reads names and keeps bare addresses working", () => {
   assert.deepEqual(parseRecipients("<a@x.com>"), [{ email: "a@x.com", name: null }]);
   assert.deepEqual(parseRecipients(undefined), []);
 });
+
+// Sending: Resend (from noreply@<domain>) first, SMTP only as the fallback.
+import { createServer } from "node:http";
+import { sendEmail } from "../src/notify.js";
+
+async function fakeResend(statuses = []) {
+  const sent = [];
+  const server = createServer((req, res) => {
+    let raw = "";
+    req.on("data", (c) => (raw += c));
+    req.on("end", () => {
+      sent.push({ auth: req.headers.authorization, body: JSON.parse(raw) });
+      const status = statuses.shift() ?? 200;
+      res.writeHead(status, { "Content-Type": "application/json" }).end(status === 200 ? '{"id":"x"}' : '{"message":"limit"}');
+    });
+  });
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  return { url: `http://127.0.0.1:${server.address().port}`, sent, close: () => new Promise((r) => server.close(r)) };
+}
+
+async function withEnv(vars, fn) {
+  const keys = ["RESEND_API_KEY", "RESEND_API_URL", "TRACKER_DOMAIN", "NOTIFY_EMAIL_TO", "SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASS"];
+  const saved = Object.fromEntries(keys.map((k) => [k, process.env[k]]));
+  for (const k of keys) delete process.env[k];
+  Object.assign(process.env, vars);
+  try {
+    return await fn();
+  } finally {
+    for (const k of keys) saved[k] === undefined ? delete process.env[k] : (process.env[k] = saved[k]);
+  }
+}
+
+const MESSAGE = { subject: "Hi", text: "t", html: "<p>t</p>" };
+
+test("emails go through Resend from noreply@ the site's domain, with replies to the owner", async () => {
+  const resend = await fakeResend();
+  try {
+    await withEnv({ RESEND_API_KEY: "re_key\n", RESEND_API_URL: resend.url, TRACKER_DOMAIN: "https://AhmadsTrackr.me/", NOTIFY_EMAIL_TO: "me@icloud.com" }, () => sendEmail(MESSAGE, { to: "sam@uni.ac.uk" }));
+    assert.equal(resend.sent.length, 1);
+    assert.equal(resend.sent[0].auth, "Bearer re_key");
+    assert.deepEqual(resend.sent[0].body, { from: "Ahmad's Trackr <noreply@ahmadstrackr.me>", to: ["sam@uni.ac.uk"], reply_to: "me@icloud.com", subject: "Hi", text: "t", html: "<p>t</p>" });
+  } finally {
+    await resend.close();
+  }
+});
+
+test("Resend's per-second limit is waited out, not treated as a failure", async () => {
+  const resend = await fakeResend([429, 429]);
+  try {
+    await withEnv({ RESEND_API_KEY: "k", RESEND_API_URL: resend.url, TRACKER_DOMAIN: "ahmadstrackr.me", NOTIFY_EMAIL_TO: "me@x.com" }, () => sendEmail(MESSAGE));
+    assert.equal(resend.sent.length, 3);
+  } finally {
+    await resend.close();
+  }
+});
+
+test("if Resend keeps refusing, the email falls back to SMTP, or fails clearly without it", async () => {
+  const resend = await fakeResend([500, 500]);
+  try {
+    // No SMTP: Resend's error comes through.
+    await withEnv({ RESEND_API_KEY: "k", RESEND_API_URL: resend.url, TRACKER_DOMAIN: "ahmadstrackr.me", NOTIFY_EMAIL_TO: "me@x.com" }, () =>
+      assert.rejects(sendEmail(MESSAGE), /Resend 500/),
+    );
+    // SMTP set up (pointing nowhere): it's tried after Resend, so its error is the one seen.
+    await withEnv({ RESEND_API_KEY: "k", RESEND_API_URL: resend.url, TRACKER_DOMAIN: "ahmadstrackr.me", NOTIFY_EMAIL_TO: "me@x.com", SMTP_HOST: "127.0.0.1", SMTP_PORT: "1", SMTP_USER: "u", SMTP_PASS: "p" }, () =>
+      assert.rejects(sendEmail(MESSAGE), (err) => !/Resend/.test(err.message)),
+    );
+    assert.equal(resend.sent.length, 2);
+  } finally {
+    await resend.close();
+  }
+});
+
+test("with neither Resend nor SMTP set up, it says what's missing", async () => {
+  await withEnv({ NOTIFY_EMAIL_TO: "me@x.com" }, () => assert.rejects(sendEmail(MESSAGE), /SMTP_HOST.*RESEND_API_KEY/));
+});

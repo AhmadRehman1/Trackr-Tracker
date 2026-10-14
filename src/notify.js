@@ -4,18 +4,59 @@ import nodemailer from "nodemailer";
  * Sends an already-rendered email ({ subject, text, html }, see email.js) to
  * `to`, by default NOTIFY_EMAIL_TO.
  *
- * Reads SMTP config from environment variables:
- *   SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS  - transport credentials
- *   NOTIFY_EMAIL_FROM                            - "From" address (defaults to SMTP_USER)
+ * Through Resend, from "Ahmad's Trackr <noreply@TRACKER_DOMAIN>" (the same
+ * sender as the website's sign-in emails), when RESEND_API_KEY and
+ * TRACKER_DOMAIN are set; replies go to NOTIFY_EMAIL_TO. If Resend refuses
+ * (e.g. its daily limit) and SMTP is set up, it falls back to SMTP so the
+ * email still goes, and says so in the log.
+ *
+ * Environment variables:
+ *   RESEND_API_KEY, TRACKER_DOMAIN               - Resend (preferred)
+ *   SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS  - SMTP (fallback, or without Resend)
+ *   NOTIFY_EMAIL_FROM                            - SMTP "From" (defaults to SMTP_USER)
  *   NOTIFY_EMAIL_TO                              - your address
  *   FRIENDS_EMAILS                               - optional, see parseRecipients()
  */
-export async function sendEmail({ subject, text, html }, { to = env("NOTIFY_EMAIL_TO") } = {}) {
+export async function sendEmail(message, { to = env("NOTIFY_EMAIL_TO") } = {}) {
+  if (!to) throw new Error("Cannot send notification email, missing environment variables: NOTIFY_EMAIL_TO");
+  const domain = mailDomain();
+  if (env("RESEND_API_KEY") && domain) {
+    try {
+      return await sendWithResend(message, to, domain);
+    } catch (err) {
+      if (!smtpConfigured()) throw err;
+      console.warn(`Resend couldn't send to ${maskAddress(to)} (${err.message}), so sending it by SMTP instead.`);
+    }
+  }
+  return sendWithSmtp(message, to);
+}
+
+/**
+ * Resend allows a few requests a second: a 429 is retried after a short
+ * wait (`waits`, in ms) before giving up (a 429 that persists is its daily
+ * limit).
+ */
+export async function sendWithResend({ subject, text, html }, to, domain, waits = [1_000, 2_000, 4_000]) {
+  const replyTo = env("NOTIFY_EMAIL_TO");
+  for (let attempt = 0; ; attempt++) {
+    const res = await fetch(`${env("RESEND_API_URL") || "https://api.resend.com"}/emails`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${env("RESEND_API_KEY")}`, "Content-Type": "application/json", "User-Agent": "ahmads-trackr" },
+      body: JSON.stringify({ from: `Ahmad's Trackr <noreply@${domain}>`, to: [to], ...(replyTo ? { reply_to: replyTo } : {}), subject, text, html }),
+      signal: AbortSignal.timeout(30_000),
+    });
+    if (res.ok) return;
+    const detail = `Resend ${res.status}: ${(await res.text()).slice(0, 200)}`;
+    if (res.status !== 429 || attempt >= waits.length) throw new Error(detail);
+    await new Promise((resolve) => setTimeout(resolve, waits[attempt]));
+  }
+}
+
+async function sendWithSmtp({ subject, text, html }, to) {
   const missing = ["SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASS"].filter((key) => !env(key));
-  if (!to) missing.push("NOTIFY_EMAIL_TO");
   if (missing.length > 0) {
     throw new Error(
-      `Cannot send notification email, missing environment variables: ${missing.join(", ")}`,
+      `Cannot send notification email, missing environment variables: ${missing.join(", ")} (or RESEND_API_KEY and TRACKER_DOMAIN)`,
     );
   }
 
@@ -41,6 +82,13 @@ export async function sendEmail({ subject, text, html }, { to = env("NOTIFY_EMAI
     text,
     html,
   });
+}
+
+const smtpConfigured = () => ["SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASS"].every((key) => env(key));
+
+/** "ahmadstrackr.me" from TRACKER_DOMAIN (which may be written as a URL). */
+function mailDomain() {
+  return env("TRACKER_DOMAIN")?.toLowerCase().replace(/^https?:\/\//, "").replace(/\/.*$/, "") || undefined;
 }
 
 /** Friends' addresses from FRIENDS_EMAILS (see parseRecipients). */
