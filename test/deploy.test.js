@@ -12,7 +12,7 @@ import { adminTokenFor } from "../src/site.js";
 
 const SITE_DIR = new URL("../site/", import.meta.url).pathname;
 
-async function fakeCloudflare({ token = "cf-token", subdomain = "ahmad", databases = [], acceptAdmin = true, zones = [] } = {}) {
+async function fakeCloudflare({ token = "cf-token", subdomain = "ahmad", databases = [], acceptAdmin = true, zones = [], schedules = ["45 4 * * *", "45 5 * * *"] } = {}) {
   const calls = [];
   const server = createServer((req, res) => {
     const send = (status, body) => {
@@ -38,6 +38,9 @@ async function fakeCloudflare({ token = "cf-token", subdomain = "ahmad", databas
         if (zones === "forbidden") return fail("Authentication error");
         const name = new URL(req.url, "http://x").searchParams.get("name");
         return send(200, { success: true, result: zones.filter((z) => z.name === name) });
+      }
+      if (req.url === "/accounts/acc/workers/scripts/first-year-tracker/schedules") {
+        return send(200, { success: true, result: { schedules: schedules.map((cron) => ({ cron })) } });
       }
       if (req.url === "/accounts/acc/workers/subdomain") {
         return send(200, { success: true, result: subdomain ? { subdomain } : {} });
@@ -232,5 +235,24 @@ test("6am emails: with a dispatch token, the scheduler and repo are set up", asy
     assert.match(off.out, /6am scheduler is off/);
   } finally {
     await cf.close();
+  }
+});
+
+test("6am emails: a deploy that leaves a schedule missing fails, saying so", async () => {
+  const cf = await fakeCloudflare({ schedules: ["45 5 * * *"] });
+  try {
+    const r = await run(cf, { DISPATCH_TOKEN: "github_pat_x", GITHUB_REPOSITORY: "o/r" });
+    assert.notEqual(r.code, 0);
+    assert.match(r.out, /doesn't have the "45 4 \* \* \*" schedule \(it has: 45 5 \* \* \*\)/);
+  } finally {
+    await cf.close();
+  }
+  const cf2 = await fakeCloudflare();
+  try {
+    const good = await run(cf2, { DISPATCH_TOKEN: "github_pat_x", GITHUB_REPOSITORY: "o/r" });
+    assert.equal(good.code, 0, good.out);
+    assert.match(good.out, /Scheduler: 45 4 \* \* \*, 45 5 \* \* \*/);
+  } finally {
+    await cf2.close();
   }
 });

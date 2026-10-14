@@ -34,8 +34,10 @@ export default {
   // run on time, since GitHub's own schedule often runs hours late. The
   // crons fire at 04:45 and 05:45 UTC; only the one that's 05:45 in London
   // (BST or GMT) starts the run, so emails arrive by 6am all year.
+  // Every firing is recorded (GET /api/admin/cron-runs), so a missed 6am
+  // email shows whether Cloudflare fired at all and what GitHub said.
   async scheduled(event, env, ctx) {
-    if (isLondonRunTime(new Date(event.scheduledTime ?? Date.now()))) ctx.waitUntil(startDailyRun(env).then((r) => alertIfNotStarted(env, r)));
+    ctx.waitUntil(onSchedule(env, new Date(event.scheduledTime ?? Date.now())));
   },
 
   async fetch(request, env) {
@@ -76,6 +78,7 @@ async function route(request, env, url) {
     if (method === "GET" && path === "/api/admin/people") return json(await allPeople(db));
     if (method === "GET" && path === "/api/admin/listings/first-seen") return json(await firstSeen(db));
     if (method === "GET" && path === "/api/admin/listings/tracked") return json(await trackedListings(db));
+    if (method === "GET" && path === "/api/admin/cron-runs") return json(await cronRuns(db));
     const person = /^\/api\/admin\/people\/(\d+)\/(rotate|welcomed|import)$/.exec(path);
     if (method === "POST" && person) {
       const id = Number(person[1]);
@@ -412,10 +415,34 @@ export async function alertIfNotStarted(env, result) {
   }).catch((err) => console.error("dispatch alert", err));
 }
 
+/** One scheduler firing: starts the daily run if it's the London run time, and records it. */
+export async function onSchedule(env, date) {
+  const runTime = isLondonRunTime(date);
+  let result = null;
+  if (runTime) {
+    result = await startDailyRun(env).catch((err) => ({ started: false, reason: `couldn't reach GitHub: ${err.message}` }));
+  }
+  await env.DB?.prepare("INSERT INTO cron_runs (at, london_hour, started, reason) VALUES (?1, ?2, ?3, ?4)")
+    .bind(date.toISOString(), londonHour(date), result ? (result.started ? 1 : 0) : null, result?.reason ?? (runTime ? null : "not the run time"))
+    .run()
+    .catch((err) => console.error("cron_runs", err));
+  if (result) await alertIfNotStarted(env, result).catch((err) => console.error("dispatch alert", err));
+  return result;
+}
+
+/** The last 20 scheduler firings, newest first. */
+async function cronRuns(db) {
+  const { results } = await db.prepare("SELECT at, london_hour, started, reason FROM cron_runs ORDER BY id DESC LIMIT 20").all();
+  return { runs: results.map((r) => ({ at: r.at, londonHour: r.london_hour, started: r.started === null ? null : r.started === 1, reason: r.reason })) };
+}
+
+function londonHour(date) {
+  return Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", hour: "numeric", hourCycle: "h23" }).format(date));
+}
+
 /** True when it's 5am-something in London: the hour the daily run starts. */
 export function isLondonRunTime(date) {
-  const hour = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", hour: "numeric", hourCycle: "h23" }).format(date);
-  return Number(hour) === 5;
+  return londonHour(date) === 5;
 }
 
 /** Asks GitHub to run the daily watcher now (the scheduled trigger). */

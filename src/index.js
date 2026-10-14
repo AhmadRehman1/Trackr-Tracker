@@ -123,6 +123,11 @@ async function main() {
     ...failed.map((r) => `${r.source.name}: ${r.error.message}`),
     ...results.flatMap((r) => (r.warnings ?? []).map((w) => `${r.source.name}: ${w}`)),
   ];
+  // GitHub's schedule is only the backup: if it's the run that sends today's
+  // emails, the 6am start from the website didn't happen.
+  if (process.env.RUN_REASON === "schedule" && !DRY_RUN && !TEST_EMAIL) {
+    warnings.push("The 6am start didn't happen today, so GitHub's backup schedule sent these. Check /api/admin/cron-runs on the website.");
+  }
   for (const w of warnings) console.warn(`Warning: ${w}`);
 
   // Everything currently listed (once each), and what's still to do: open,
