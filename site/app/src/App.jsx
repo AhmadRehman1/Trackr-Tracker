@@ -25,8 +25,10 @@ export const useApp = () => useContext(AppContext);
 
 /** Remembered between visits: the tab, type, list and sort (not the filter chips). */
 function loadPrefs() {
-  const { tab, type, status, sort } = storeJson("tracker-view", {});
-  return Object.fromEntries(Object.entries({ tab, type, status, sort }).filter(([, v]) => typeof v === "string"));
+  const { tab, type, status, sort, v } = storeJson("tracker-view", {});
+  // Saved before "Open first" became the default (v2): keep the rest, not the sort.
+  const prefs = { tab, type, status, ...(v === 2 ? { sort } : {}) };
+  return Object.fromEntries(Object.entries(prefs).filter(([, val]) => typeof val === "string"));
 }
 
 export default function App({ boot }) {
@@ -174,7 +176,7 @@ export default function App({ boot }) {
     setView((v) => {
       const next = { ...v, ...changes };
       const { tab, type, status, sort } = next;
-      store("tracker-view", JSON.stringify({ tab, type, status, sort }));
+      store("tracker-view", JSON.stringify({ tab, type, status, sort, v: 2 }));
       return next;
     });
   }, []);

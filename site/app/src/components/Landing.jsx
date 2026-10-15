@@ -41,7 +41,7 @@ export default function Landing() {
             <source srcSet="/shots/app-phone-dark.png" media="(max-width: 560px) and (prefers-color-scheme: dark)" />
             <source srcSet="/shots/app-phone-light.png" media="(max-width: 560px)" />
             <source srcSet="/shots/app-desktop-dark.png" media="(prefers-color-scheme: dark)" />
-            <img src="/shots/app-desktop-light.png" width="840" height="620" alt="The tracker on a laptop: listings with deadlines, and applications marked as applied, online test and interview." />
+            <img src="/shots/app-desktop-light.png" width="1040" height="768" alt="The tracker on a laptop: listings with deadlines, and applications marked as applied, online test and interview." />
           </picture>
         </motion.figure>
       </section>

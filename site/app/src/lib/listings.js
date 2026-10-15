@@ -1,5 +1,5 @@
 import { FINISHED, IN_PROGRESS, NEW_DAYS, SOON_DAYS, TYPES } from "./constants.js";
-import { closesWithin, dateOf, isOpenNow } from "./dates.js";
+import { closesWithin, dateOf, isOpenNow, nextDateOf } from "./dates.js";
 
 // Short names people search for.
 const ALIASES = {
@@ -36,7 +36,12 @@ export function statusMatches(status, filter) {
   return status === filter;
 }
 
+/** Taking applications now (0), or opening later (1). */
+export const openRank = (l) => (isOpenNow(l) ? 0 : 1);
+
 export const SORTS = {
+  // Default: open ones first, each group by its next date (closing soonest first), undated last.
+  open: (a, b) => openRank(a) - openRank(b) || (nextDateOf(a) ?? "9999").localeCompare(nextDateOf(b) ?? "9999") || a.company.localeCompare(b.company),
   date: (a, b) => (dateOf(a) ?? "9999").localeCompare(dateOf(b) ?? "9999") || a.company.localeCompare(b.company),
   new: (a, b) => (b.firstSeen ?? "").localeCompare(a.firstSeen ?? "") || SORTS.date(a, b),
   firm: (a, b) => a.company.localeCompare(b.company, "en", { sensitivity: "base" }) || SORTS.date(a, b),
