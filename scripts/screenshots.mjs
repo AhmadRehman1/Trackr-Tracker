@@ -3,7 +3,7 @@
 // Uses made-up sample progress on real-looking listings, served from a tiny
 // local copy of the site, so no real person's data appears.
 //
-//   node scripts/screenshots.mjs
+//   cd site/app && npm run build && cd ../.. && node scripts/screenshots.mjs
 //
 // Needs Playwright with Chromium (npm i -D playwright, or set PLAYWRIGHT_PATH).
 import { createServer } from "node:http";
@@ -13,8 +13,9 @@ import { createRequire } from "node:module";
 import { renderEmail } from "../src/email.js";
 import { describeApplication } from "../src/application.js";
 
-const ROOT = new URL("../site/public/", import.meta.url).pathname;
-const OUT = join(ROOT, "shots");
+// The built site (cd site/app && npm run build), as Cloudflare serves it.
+const ROOT = new URL("../site/dist/", import.meta.url).pathname;
+const OUT = new URL("../site/public/shots/", import.meta.url).pathname;
 const TOKEN = "sample-token-for-screenshots-0000000000";
 
 const playwright = await loadPlaywright();
@@ -72,12 +73,12 @@ await mkdir(OUT, { recursive: true });
 const browser = await playwright.chromium.launch({ args: ["--lang=en-GB"] });
 try {
   for (const scheme of ["light", "dark"]) {
-    for (const [name, width, height] of [["desktop", 840, 620], ["phone", 390, 780]]) {
+    for (const [name, width, height] of [["desktop", 1040, 768], ["phone", 390, 780]]) {
       const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 2, colorScheme: scheme, reducedMotion: "reduce", locale: "en-GB", timezoneId: "Europe/London" });
       // "My applications": the applications grouped by stage.
       await page.addInitScript(() => {
         localStorage.clear();
-        localStorage.setItem("tracker-view", JSON.stringify({ tab: "mine", type: "all", status: "todo", sort: "date" }));
+        localStorage.setItem("tracker-view", JSON.stringify({ tab: "mine", type: "all", status: "todo", sort: "open", v: 2 }));
       });
       await page.goto(`${base}/#t=${TOKEN}`, { waitUntil: "networkidle" });
       await page.waitForSelector("#pipeline .card");
@@ -87,6 +88,12 @@ try {
       await page.evaluate(() => {
         for (const input of document.querySelectorAll('input[type="date"]')) {
           const [y, m, d] = input.value.split("-");
+          if (!d) {
+            input.style.width = `${input.offsetWidth}px`;
+            input.type = "text";
+            input.placeholder = "dd/mm/yyyy";
+            continue;
+          }
           input.style.width = `${input.offsetWidth}px`;
           input.type = "text";
           input.value = `${d}/${m}/${y}`;

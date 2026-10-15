@@ -37,6 +37,12 @@ One accent colour. Red only for "closing soon", green only for offers.
 - Spacing scale (px): 4, 8, 12, 16, 24, 32, 48, 64, 96.
 - Sections 96px apart on desktop, 64px on phones. Hero top padding 96 to 128px.
 - Corners 6px. 1px hairline borders. No shadows.
+- Use the width on computers (1024px and up): the list has a sticky filter
+  sidebar and cards in a grid (equal heights per row, status controls along
+  the bottom); My applications shows the stages side by side; Settings is two
+  columns. Phones stay one column.
+- The list's default sort is "Open first": "Taking applications", then
+  "Opening later", each by closing date.
 
 ## Motion
 The front page, live list and tracker are a React app (`site/app`) using
