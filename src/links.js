@@ -81,8 +81,8 @@ export function settleLinks(entries, now = new Date()) {
 }
 
 /**
- * Checks the links most likely to break (careers pages, and listings with a
- * backup link) and swaps a dead one (404/410, or the site doesn't answer)
+ * Checks every listing's link and swaps a dead one (404/410, or the site
+ * doesn't answer: a closed job, or an event page taken down on the day)
  * for its first working backup: `e.fallbacks`, then the pages above it on
  * the same site (".../careers/students/x" -> ".../careers/students/" -> ...).
  * Bot walls (403 and the like) and slow sites count as working, since people
@@ -96,7 +96,7 @@ export async function repairLinks(entries, { statusOf = fetchStatus, concurrency
     return checked.get(url);
   };
 
-  const toCheck = entries.filter((e) => !e.duplicate && (e.opening || e.fallbacks?.length));
+  const toCheck = entries.filter((e) => !e.duplicate && e.url);
   let swapped = 0;
   let next = 0;
   const worker = async () => {

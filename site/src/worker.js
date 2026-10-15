@@ -27,7 +27,8 @@ const MAX_BODY = 1_000_000;
 // day, so stop a little under that (LOGIN_DAILY_LIMIT overrides).
 const LOGIN_DAILY_LIMIT = 90;
 const LOGIN_PER_EMAIL_MINUTES = 10;
-const LOGIN_PER_IP_PER_HOUR = 5;
+// Per network, not per person: a hall of residence or campus Wi-Fi shares one address.
+const LOGIN_PER_IP_PER_HOUR = 30;
 
 export default {
   // Cloudflare's scheduler (crons in wrangler.toml): start the daily GitHub
@@ -524,11 +525,11 @@ async function emailLink(request, env, url, { email, name, website }) {
     return new HttpError(status, message);
   };
   if (perIp.n > LOGIN_PER_IP_PER_HOUR) throw await refuse(429, "Too many tries. Try again in an hour.");
-  // Already sent one recently: say the same thing, without sending another
-  // (and without this request holding up the next one).
+  // Already sent one recently: don't send another (and don't let this
+  // request hold up the next one), but say where to look.
   if (perEmail.n > 0) {
     await db.prepare("UPDATE link_requests SET sent = 2 WHERE id = ?1").bind(requestId).run();
-    return sent;
+    return { ok: true, repeat: true, message: `We emailed a link to ${address} a few minutes ago. Check your spam or junk folder, or ask again in ${LOGIN_PER_EMAIL_MINUTES} minutes.` };
   }
   if (today.n >= Number(env.LOGIN_DAILY_LIMIT || LOGIN_DAILY_LIMIT)) {
     throw await refuse(503, "Lots of sign-ups today, so we've hit our daily email limit. Try again tomorrow.");

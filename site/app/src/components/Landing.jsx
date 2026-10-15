@@ -71,7 +71,7 @@ function JoinForm() {
       const { ok, data } = await post("/api/login", { email: address, name: form.name.value.trim() || undefined, website: form.website.value });
       setJoinNote(
         ok
-          ? { text: `${data.message ?? "Check your inbox."} It can take a minute; check spam too.`, tone: "ok" }
+          ? { text: data.repeat ? data.message : `${data.message ?? "Check your inbox."} It can take a minute; check spam too.`, tone: "ok" }
           : { text: data.error ?? "Couldn't send that. Try again in a minute.", tone: "error" },
       );
     } catch {

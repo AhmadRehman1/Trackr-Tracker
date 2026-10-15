@@ -70,6 +70,8 @@ export default function Footer() {
 
 function FeedbackForm({ token }) {
   const [note, setNote] = useState("");
+  // One send at a time, so a double tap doesn't send it twice.
+  const [sending, setSending] = useState(false);
   return (
     <motion.form
       id="feedback-form"
@@ -77,6 +79,7 @@ function FeedbackForm({ token }) {
       {...reveal}
       onSubmit={async (e) => {
         e.preventDefault();
+        if (sending) return;
         const form = e.currentTarget;
         const message = form.message.value.trim();
         if (!message) {
@@ -84,12 +87,15 @@ function FeedbackForm({ token }) {
           return;
         }
         setNote("Sending…");
+        setSending(true);
         try {
           const { ok, data } = await post("/api/feedback", { message, email: form.email.value.trim() || undefined, website: form.website.value }, token);
           setNote(ok ? data.message ?? "Thanks!" : data.error ?? "Couldn't send that. Try again later.");
           if (ok) form.message.value = "";
         } catch {
           setNote("Couldn't send that: check your connection.");
+        } finally {
+          setSending(false);
         }
       }}
     >
@@ -102,7 +108,7 @@ function FeedbackForm({ token }) {
       </label>
       <input id="feedback-email" name="email" type="email" placeholder="Your email, if you'd like a reply (optional)" />
       <input className="trap" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
-      <motion.button type="submit" className="primary" whileHover={{ y: -2 }} whileTap={{ scale: 0.96 }}>
+      <motion.button type="submit" className="primary" disabled={sending} whileHover={{ y: -2 }} whileTap={{ scale: 0.96 }}>
         Send
       </motion.button>
       <AnimatePresence mode="wait">

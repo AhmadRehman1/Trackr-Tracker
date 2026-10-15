@@ -264,13 +264,14 @@ test("emailing a link is limited, and bots get nothing", async () => {
     assert.equal((await s.call("POST", "/api/login", { body: { email: "bot@x.com", website: "spam" } })).status, 200);
     assert.equal(resend.sent.length, 0);
 
-    // Asking twice within 10 minutes sends one email.
+    // Asking twice within 10 minutes sends one email, and says where to look.
     await s.call("POST", "/api/login", { body: { email: "a@x.com" }, ip: "3.3.3.3" });
-    await s.call("POST", "/api/login", { body: { email: "a@x.com" }, ip: "3.3.3.3" });
+    const again = await s.call("POST", "/api/login", { body: { email: "a@x.com" }, ip: "3.3.3.3" });
     assert.equal(resend.sent.length, 1);
+    assert.match(again.data.message, /a few minutes ago.*spam/);
 
-    // One device can only ask 5 times an hour.
-    for (let i = 0; i < 3; i++) await s.call("POST", "/api/login", { body: { email: `x${i}@x.com` }, ip: "3.3.3.3" });
+    // One network can only ask 30 times an hour.
+    for (let i = 0; i < 28; i++) await s.call("POST", "/api/login", { body: { email: `x${i}@x.com` }, ip: "3.3.3.3" });
     assert.equal((await s.call("POST", "/api/login", { body: { email: "y@x.com" }, ip: "3.3.3.3" })).status, 429);
 
     // Daily cap (3 here): the 4th email of the day isn't sent.
@@ -531,8 +532,8 @@ test("requests sent at the same moment can't slip under the limits", async () =>
     const same = await Promise.all(Array.from({ length: 4 }, () => s.call("POST", "/api/login", { body: { email: "a@x.com" }, ip: "5.5.5.5" })));
     assert.ok(same.every((r) => r.status === 200));
     assert.equal(resend.sent.length, 1, "one email for one address");
-    const many = await Promise.all(Array.from({ length: 8 }, (_, i) => s.call("POST", "/api/login", { body: { email: `p${i}@x.com` }, ip: "6.6.6.6" })));
-    assert.equal(many.filter((r) => r.status === 429).length, 3, "five an hour per device");
+    const many = await Promise.all(Array.from({ length: 33 }, (_, i) => s.call("POST", "/api/login", { body: { email: `p${i}@x.com` }, ip: "6.6.6.6" })));
+    assert.equal(many.filter((r) => r.status === 429).length, 3, "thirty an hour per network");
     // A refused request doesn't stop the address getting its link from elsewhere.
     const refused = many.findIndex((r) => r.status === 429);
     await s.call("POST", "/api/login", { body: { email: `p${refused}@x.com` }, ip: "7.7.7.7" });
