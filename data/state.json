@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-10-14T06:21:53.310Z",
+  "updatedAt": "2026-10-15T04:46:16.993Z",
   "trackerIssue": null,
   "siteImported": true,
-  "lastDailyRun": "2026-10-14",
+  "lastDailyRun": "2026-10-15",
   "done": [],
   "notOpen": [
     "trackr:adh0jjut4h",
@@ -109,6 +109,10 @@
       "label": "Rothschild & Co. — 2027 UK Global Advisory Spring Insight Programme"
     },
     {
+      "id": "efinancialcareers:kHS23loR4KMmJVTh",
+      "label": "Marsh McLennan — Marsh Insight Day - Witham"
+    },
+    {
       "id": "efinancialcareers:N0xuG1rVpzatkIUc",
       "label": "Point72 — 2027 Point72 Academy Spring Insight Programme - UK"
     },
@@ -205,10 +209,6 @@
       "label": "FTI Consulting — Careers in 'Corporate Finance: Tax Advisory' Insight Event"
     },
     {
-      "id": "targetjobs:event-245859",
-      "label": "PwC — Meet PwC at University of Manchester"
-    },
-    {
       "id": "targetjobs:event-245861",
       "label": "PwC — Meet PwC at Durham University"
     },
@@ -235,6 +235,10 @@
     {
       "id": "targetjobs:event-248641",
       "label": "BDO Global — Find your career match-a and taste beyond the ordinary"
+    },
+    {
+      "id": "targetjobs:event-251091",
+      "label": "Capgemini UK Plc — Telford Early Careers Events - 27th October 2026"
     },
     {
       "id": "targetjobs:job-235487",
@@ -277,12 +281,20 @@
       "label": "Canaccord Genuity — CG Asset Management: Investment Insight programme"
     },
     {
+      "id": "trackr:6jytkc8ecv",
+      "label": "AAB Group — Intern Programme 2027"
+    },
+    {
       "id": "trackr:7z6i8c4clr",
       "label": "G-Research — London quant challenge 2026"
     },
     {
       "id": "trackr:80yd5z8wul",
       "label": "Susquehanna International Group — Discovery Programme: Equity Research"
+    },
+    {
+      "id": "trackr:8s5lmhirlu",
+      "label": "Citi — London Office Open Day"
     },
     {
       "id": "trackr:adh0jjut4h",
