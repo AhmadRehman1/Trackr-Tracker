@@ -82,6 +82,15 @@ export function deadlineFromText(text, now = new Date()) {
   return new Date(Date.UTC(year, month, day)).toISOString().slice(0, 10);
 }
 
+/** True when a month and two-digit year like "Oct 26" has fully passed. */
+export function monthYearIsOver(text, now = new Date()) {
+  const m = /^\s*([a-z]{3})[a-z]*\.?\s+(\d{2})\s*$/i.exec(text ?? "");
+  if (!m) return false;
+  const month = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"].indexOf(m[1].toLowerCase());
+  if (month < 0) return false;
+  return Date.UTC(2000 + Number(m[2]), month + 1, 1) <= now.getTime();
+}
+
 const SHORT_MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
 
 /**

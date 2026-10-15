@@ -217,3 +217,9 @@ test("isKnownCompany: run-together names match only at a word break", () => {
   assert.ok(!isKnownCompany("Marshall Wace", keys("Marsh")));
   assert.ok(!isKnownCompany("Citizens Advice", keys("Citi")));
 });
+
+test("The Trackr's own course is dropped, and a free accelerator is work experience", async () => {
+  const { isUnwantedTitle, kindFromTitle } = await import("../src/filters.js");
+  assert.ok(isUnwantedTitle("Trackr Academy - Autumn 2026"));
+  assert.equal(kindFromTitle("Market & Banking Finance Accelerator", "Spring week"), "Work experience");
+});

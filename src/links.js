@@ -33,7 +33,12 @@ export function cleanUrl(url) {
 export function openingNote(opening, now = new Date()) {
   if (!opening) return null;
   if (opening.opens && daysUntil(opening.opens, now) > 0) return `Opens ${dayMonth(opening.opens)}`;
-  return opening.lastYear ? `Not open yet (last year it opened ${dayMonth(opening.lastYear)})` : "Not open yet";
+  if (!opening.lastYear) return "Not open yet";
+  // A year on from last year's opening is already past: it may be open, the listing just doesn't know.
+  const yearOn = new Date(`${opening.lastYear.slice(0, 10)}T00:00:00Z`);
+  yearOn.setUTCFullYear(yearOn.getUTCFullYear() + 1);
+  if (daysUntil(yearOn.toISOString().slice(0, 10), now) < 0) return `Not open yet here (last year it opened ${dayMonth(opening.lastYear)}), so check the firm's site`;
+  return `Not open yet (last year it opened ${dayMonth(opening.lastYear)})`;
 }
 
 function dayMonth(iso) {

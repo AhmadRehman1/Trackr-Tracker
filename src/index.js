@@ -165,9 +165,10 @@ async function main() {
   let siteImported = state.siteImported;
   let trackerIssue = tracker.issue?.number ?? state.trackerIssue;
   let sentViaSite = false;
+  let delivery = { due: 0, sent: 0 };
   if (siteConfigured()) {
     try {
-      await emailFromSite({
+      delivery = await emailFromSite({
         current,
         sections,
         freshKeys,
@@ -207,6 +208,13 @@ async function main() {
     console.warn("Warning: new tracker links need the website set up first (see the README's Morning setup).");
   }
   if (TEST_EMAIL) return; // leave saved state alone, so real runs are unaffected
+  // Everyone due an email and not one went out (Resend and SMTP both down):
+  // don't mark today's listings as seen, so the next run emails them.
+  if (delivery.due > 0 && delivery.sent === 0) {
+    console.error(`None of the ${delivery.due} emails could be sent, so today's listings stay unseen for the next run.`);
+    process.exitCode = 1;
+    return;
+  }
 
   const entries = nextState(results, previous);
   const failedIds = new Set(failed.map((r) => r.source.id));
@@ -239,14 +247,20 @@ async function emailFromSite({ current, sections, freshKeys, warnings, done, sta
   if (!owner) throw new Error("NOTIFY_EMAIL_TO isn't set");
   const friends = parseRecipients(process.env.FRIENDS_EMAILS).filter((f) => f.email !== owner.email);
 
-  const toUpload = uploadOnlyKnown ? current.filter((e) => previous?.has(e.key)) : current;
-  const { uploaded, retired } = await uploadListings(site, toUpload, sourceNames, loaded, merges);
-  console.log(`Tracker website (${site.url}): ${uploaded} listings uploaded, ${retired} closed since last run.`);
-  let people = await syncPeople(site, [{ ...owner, owner: true }, ...friends]);
+  // A test email only reads from the site: no uploads, closings or merges.
+  let people;
+  if (TEST_EMAIL) {
+    people = await fetchPeople(site);
+  } else {
+    const toUpload = uploadOnlyKnown ? current.filter((e) => previous?.has(e.key)) : current;
+    const { uploaded, retired } = await uploadListings(site, toUpload, sourceNames, loaded, merges);
+    console.log(`Tracker website (${site.url}): ${uploaded} listings uploaded, ${retired} closed since last run.`);
+    people = await syncPeople(site, [{ ...owner, owner: true }, ...friends]);
+  }
 
   // One-off: the GitHub checklist's ticks become "Applied" on the site.
   let imported = 0;
-  if (!state.siteImported && done.size > 0) {
+  if (!TEST_EMAIL && !state.siteImported && done.size > 0) {
     imported = await importProgress(site, people.find((p) => p.owner), Object.fromEntries([...done].map((key) => [key, "applied"])));
     console.log(`Copied ${imported} checklist tick${imported === 1 ? "" : "s"} to the tracker website.`);
     people = await fetchPeople(site);
@@ -280,7 +294,13 @@ async function emailFromSite({ current, sections, freshKeys, warnings, done, sta
 
   // For weekly roundups: when each open listing was first seen.
   const weeklyPeople = people.some((p) => p.active && p.frequency === "weekly");
-  const firstSeen = weeklyPeople ? await fetchFirstSeen(site) : null;
+  const firstSeen = weeklyPeople
+    ? await fetchFirstSeen(site).catch((err) => {
+        warnings.push(`Weekly roundups skipped (couldn't read when listings were first seen): ${err.message}`);
+        return null;
+      })
+    : null;
+  const delivery = { due: 0, sent: 0 };
 
   for (const person of people) {
     try {
@@ -291,12 +311,15 @@ async function emailFromSite({ current, sections, freshKeys, warnings, done, sta
       process.exitCode = 1;
     }
   }
+  return delivery;
 
   async function emailPerson(person) {
     // Switched off, or turned off daily emails (the test email always reaches you).
     if (!person.active || (TEST_EMAIL && !person.owner) || (person.emailsOn === false && !TEST_EMAIL)) return;
     // Signed up on the website but hasn't opened their link yet: it may not be their address.
     if (person.source === "signup" && person.confirmed === false) return;
+    // No first-seen dates today: a weekly roundup would be wrong, so it waits.
+    if (person.frequency === "weekly" && weeklyPeople && !firstSeen) return;
     const plan = emailFor(person, {
       sections,
       current,
@@ -327,8 +350,10 @@ async function emailFromSite({ current, sections, freshKeys, warnings, done, sta
       applications,
     });
     if (TEST_EMAIL) email.subject = `[Test] ${email.subject}`;
+    delivery.due++;
     try {
       await sendWithRetry(email, person.email);
+      delivery.sent++;
       console.log(`Emailed ${maskAddress(person.email)}: ${email.subject}`);
     } catch (err) {
       console.warn(`Warning: couldn't email ${maskAddress(person.email)}: ${err.message}`);

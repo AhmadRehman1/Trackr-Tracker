@@ -29,10 +29,14 @@ export default {
           if (!entries.has(job.id) && isForFirstYears(job)) {
             // `deadline` is text: "31st January 2027", "Ongoing", or null.
             const deadline = parseDayMonthYear(job.deadline);
+            // "Register Your Interest - Spring into Deloitte": not open yet, so
+            // it shows as "Not open yet" and as "Just opened" once it opens.
+            const register = /^register\s+(your\s+)?interest\s*[-–:]\s*/i;
             entries.set(job.id, {
               id: String(job.id),
               company: job.companyName,
-              title: job.jobTitle,
+              title: job.jobTitle.replace(register, ""),
+              opening: register.test(job.jobTitle) && !deadline ? { opens: null, lastYear: null } : null,
               url: job.url,
               kind: kindFromTitle(job.jobTitle, "Insight programme"),
               deadline,

@@ -26,7 +26,10 @@ test("cleanUrl drops tracking parameters and rejects non-links", () => {
 test("openingNote: a known opening date, else last year's as a guide", () => {
   assert.equal(openingNote(null, NOW), null);
   assert.equal(openingNote({ opens: "2026-11-03", lastYear: null }, NOW), "Opens 3 Nov");
-  assert.equal(openingNote({ opens: null, lastYear: "2025-08-31" }, NOW), "Not open yet (last year it opened 31 Aug)");
+  // Last year's date is still ahead this year.
+  assert.equal(openingNote({ opens: null, lastYear: "2025-12-01" }, NOW), "Not open yet (last year it opened 1 Dec)");
+  // A year on from it has passed: it may well be open, so check the firm.
+  assert.equal(openingNote({ opens: null, lastYear: "2025-08-31" }, NOW), "Not open yet here (last year it opened 31 Aug), so check the firm's site");
   assert.equal(openingNote({ opens: "2026-10-01", lastYear: null }, NOW), "Not open yet");
 });
 
@@ -104,4 +107,11 @@ test("settleLinks: a link to search results gives way to the firm's own page, bu
   settleLinks([a, own], NOW);
   assert.equal(a.url, "https://jpmc.example/job/210795482");
   assert.equal(a.details, "");
+});
+
+test("an event dated by month and year (\"Oct 26\") is over once that month has passed", async () => {
+  const { monthYearIsOver } = await import("../src/dates.js");
+  assert.equal(monthYearIsOver("Oct 26", new Date("2026-10-31T12:00:00Z")), false);
+  assert.equal(monthYearIsOver("Oct 26", new Date("2026-11-01T00:00:00Z")), true);
+  assert.equal(monthYearIsOver("Sep - Oct", new Date("2026-11-01T00:00:00Z")), false, "a range is monthRangeIsOver's job");
 });

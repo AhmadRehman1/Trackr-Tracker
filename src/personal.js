@@ -46,7 +46,8 @@ export function emailFor(person, { sections, current, freshKeys, listings, first
   }
 
   const outstanding = current.filter((e) => !newKeys.has(e.key) && keep(e));
-  const closingSoon = outstanding.filter((e) => e.deadline && daysUntil(e.deadline, now) <= remindDays);
+  // Weekly roundups look a week ahead, so a deadline before next Monday counts.
+  const closingSoon = outstanding.filter((e) => e.deadline && daysUntil(e.deadline, now) <= (weekly ? Math.max(remindDays, 7) : remindDays));
   const applications = applicationsFor(person, listings, now);
   const welcome = !person.welcomedAt;
   const reminders = applications.reminders.length > 0;
