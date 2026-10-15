@@ -15,6 +15,10 @@ on:
         description: "Email someone a new tracker link (their email address; the old link stops working)"
         type: string
         default: ""
+      refresh_listings:
+        description: "Update the website's listings now (closed ones out, new ones in), without emailing anyone"
+        type: boolean
+        default: false
   # The website's scheduler starts this at 05:45 London time (see site/deploy.sh);
   # GitHub's schedule is a backup (it often runs late), and skips itself if
   # today's run already happened: 06:15 UTC (after 05:45 London in both
@@ -70,7 +74,7 @@ jobs:
           SEND_LINK_TO: ${{ inputs.send_link_to }}
           RUN_REASON: ${{ github.event_name }}
           FORCE_SMTP: ${{ inputs.test_email && inputs.test_backup_sender && '1' || '' }}
-        run: npm run check -- ${{ inputs.test_email && '--test-email' || '' }}
+        run: npm run check -- ${{ inputs.test_email && '--test-email' || '' }} ${{ inputs.refresh_listings && '--refresh-listings' || '' }}
 
       # Also runs when the watcher exits non-zero because one source failed:
       # it still saved the other sources' results, which need committing so
