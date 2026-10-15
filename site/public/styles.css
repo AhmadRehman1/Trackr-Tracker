@@ -206,7 +206,7 @@ select {
 .apply-body .flag { display: inline-block; margin: 2px 10px 0 0; font-size: 12px; font-weight: 600; color: var(--text); }
 .apply-body .flag.rolling { color: var(--alert); }
 .apply-body .flag.good { color: var(--ok); }
-.apply-body .practice a { display: inline-block; margin: 2px 12px 0 0; color: var(--accent); font-weight: 600; }
+.apply-body .practice a { display: inline-block; max-width: 100%; margin: 2px 12px 0 0; color: var(--accent); font-weight: 600; }
 .practice .tip { display: block; margin-top: 2px; color: var(--text); }
 .apply-body .hint { color: var(--faint); font-size: 12px; }
 
@@ -239,7 +239,7 @@ select {
 .next-badge.urgent { color: var(--alert); }
 .practice-quick { margin-top: 10px; padding-left: 12px; border-left: 1px solid var(--border); font-size: 13px; line-height: 1.6; }
 .practice-quick .label { color: var(--muted); font-weight: 600; }
-.practice-quick a { display: inline-block; margin-right: 12px; color: var(--accent); font-weight: 600; }
+.practice-quick a { display: inline-block; max-width: 100%; margin-right: 12px; color: var(--accent); font-weight: 600; }
 .practice-quick .tip { display: block; }
 
 /* Loading placeholders, in the shape of what's coming. */
@@ -396,7 +396,7 @@ select {
 body.menu-open { overflow: hidden; }
 
 .guest .top .wrap, .guest main.wrap { max-width: 1120px; padding-left: 24px; padding-right: 24px; }
-.guest #browse, .guest #mine, .guest .tracker-head, .guest .stats, .guest .foot, .guest .message, .guest .landing-end {
+.guest #browse, .guest #mine, .guest .tracker-head, .guest .stats, .guest .message {
   max-width: 760px; margin-left: auto; margin-right: auto;
 }
 
@@ -405,7 +405,7 @@ body.menu-open { overflow: hidden; }
 .kicker { margin: 0 0 20px; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
 .hero h1 {
   margin: 0; font-family: var(--display); font-weight: 600; letter-spacing: -0.035em;
-  font-size: clamp(40px, 5vw, 58px); line-height: 1.03; max-width: 12em;
+  font-size: clamp(40px, 5vw, 56px); line-height: 1.03; max-width: 12em;
 }
 .lede { margin: 24px 0 0; font-size: 19px; line-height: 1.55; color: var(--muted); max-width: 30em; }
 .hero .join-form { margin-top: 32px; max-width: 32em; }
@@ -549,9 +549,10 @@ details > :not(summary) { animation: open 180ms var(--ease); }
 
 /* ------------------------------------------------- privacy and terms */
 
-.doc-page .top { position: static; }
-.doc { max-width: 680px; padding-top: 32px; }
-.doc h1 { font-family: var(--display); font-size: clamp(32px, 5vw, 44px); font-weight: 500; line-height: 1.1; }
+/* Privacy, Terms, 404: the page frame like every other page, the text in a readable column. */
+.doc { padding-top: 72px; }
+.doc > :not(.foot) { max-width: 680px; }
+.doc h1 { margin: 0 0 24px; font-family: var(--display); font-size: clamp(32px, 4vw, 40px); font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; }
 .doc h2 { font-family: var(--display); font-size: 22px; font-weight: 600; margin: 30px 0 8px; }
 .doc p, .doc li { line-height: 1.65; }
 .doc ul { padding-left: 20px; }
@@ -566,7 +567,7 @@ details > :not(summary) { animation: open 180ms var(--ease); }
 .page-head { padding: 72px 0 0; max-width: 760px; }
 .page-head h1 {
   margin: 0; font-family: var(--display); font-weight: 600; letter-spacing: -0.035em;
-  font-size: clamp(36px, 4.6vw, 52px); line-height: 1.05; max-width: 14em;
+  font-size: clamp(32px, 4vw, 40px); line-height: 1.1; max-width: 18em;
 }
 .calendar-section { margin: 96px 0 0; scroll-margin-top: 80px; max-width: 760px; }
 .content-page .faq { margin-top: 48px; max-width: 760px; }
@@ -742,7 +743,17 @@ details > :not(summary) { animation: open 180ms var(--ease); }
   .browse-main .cards > .group-head, .browse-main .cards > .show-all, .browse-main .cards > .empty { grid-column: 1 / -1; }
 
   /* My applications: the stages side by side, cards gliding between them. */
-  #pipeline { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 24px 20px; align-items: start; }
+  /* One row, read left to right: Applied, Online test, Interview, Offer, then the rest. */
+  #pipeline { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(232px, 1fr); gap: 16px; align-items: start; overflow-x: auto; padding-bottom: 8px; position: relative; }
+  /* Cards stay inside their column: long links and date fields wrap. */
+  #pipeline .stage, #pipeline .cards, #pipeline .card { min-width: 0; }
+  #pipeline .next-row input { max-width: 100%; }
+  #pipeline .stage-applied { order: 1; }
+  #pipeline .stage-online_test { order: 2; }
+  #pipeline .stage-interview { order: 3; }
+  #pipeline .stage-offer { order: 4; }
+  #pipeline .stage-rejected { order: 5; }
+  #pipeline .stage-not_interested { order: 6; }
   #pipeline > .empty { grid-column: 1 / -1; }
   #pipeline .stage { margin: 20px 0 0; padding: 12px; border-radius: var(--radius); background: var(--surface-2); }
 
@@ -755,3 +766,36 @@ details > :not(summary) { animation: open 180ms var(--ease); }
 @media (min-width: 1440px) {
   .app-page:not(.guest) .top .wrap, .app-page:not(.guest) main.wrap { max-width: 1360px; }
 }
+
+/* ------------------------------------------------- one page frame */
+/* The first tab lines up with the page title and the wordmark. */
+.tabs button:first-child { padding-left: 0; }
+/* The chosen filter in the accent, not black: one accent colour. */
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+@media (prefers-color-scheme: dark) { .chip[aria-pressed="true"] { color: var(--bg); } }
+.search input:focus-visible { outline-offset: -1px; }
+/* Visitors see where things went in the toast; the header stays the same as other pages. */
+body.guest .save { display: none; }
+/* "What's coming up": the intro stays beside the list as it scrolls. */
+@media (min-width: 900px) { .upcoming-copy { position: sticky; top: 96px; align-self: start; } }
+.email-section { align-items: start; }
+
+/* Filters: one button on phones and tablets; always open beside the list on wide screens. */
+.filters-toggle {
+  appearance: none; cursor: pointer; justify-self: start; padding: 7px 12px; border-radius: var(--radius);
+  border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 14px; font-weight: 600;
+}
+.filter-body { display: grid; gap: 10px; }
+@media (max-width: 1023px) {
+  .controls:not(.open) .filter-body { display: none; }
+}
+@media (min-width: 1024px) {
+  .filters-toggle { display: none; }
+  .browse .filter-body { gap: 12px; }
+}
+/* Empty "My applications": the message and a way back to the list, on the page's left edge. */
+.empty-start { text-align: left; padding: 24px 0; }
+.empty-start p { margin: 0 0 16px; }
+/* Front page firm names: each one opens that firm's listings. */
+.firms li a { color: inherit; text-decoration: none; }
+.firms li a:hover { color: var(--accent); text-decoration: underline; }

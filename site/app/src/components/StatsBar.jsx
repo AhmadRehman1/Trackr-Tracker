@@ -6,7 +6,7 @@ import { BASE, FAST } from "../lib/motion.js";
 
 /** "154 to do · 1 closing this week · 2 applied …": counts that tick when they change. */
 export default function StatsBar() {
-  const { data } = useApp();
+  const { data, demo } = useApp();
   if (!data) return <div id="stats" className="stats" aria-label="Summary" />;
   const statusOf = (key) => data.progress[key]?.status ?? "not_started";
   const counts = {};
@@ -17,7 +17,7 @@ export default function StatsBar() {
   }
   const soon = data.listings.filter((l) => l.active && statusOf(l.key) === "not_started" && closesWithin(l, SOON_DAYS)).length;
   const items = [
-    ["todo", counts.not_started ?? 0, "to do"],
+    ...(demo ? [] : [["todo", counts.not_started ?? 0, "to do"]]),
     ...(soon ? [["soon", soon, "closing this week", "alert"]] : []),
     ...Object.entries(STAT_LABELS)
       .filter(([s]) => counts[s])

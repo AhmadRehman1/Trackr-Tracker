@@ -672,3 +672,20 @@ test("tracked listings, closed ones included, for reminders", async () => {
   assert.deepEqual(Object.keys(data), ["trackr:a"]);
   assert.equal(data["trackr:a"].company, "Blackstone");
 });
+
+test("someone removed from the list and signed up again by anyone has to confirm again", async () => {
+  const resend = await fakeResend();
+  try {
+    const s = signupSite(resend);
+    await s.admin("POST", "/api/admin/people", { people: [{ email: "me@x.com", owner: true }, { email: "friend@x.com" }] });
+    // Taken off the friends list: switched off.
+    await s.admin("POST", "/api/admin/people", { people: [{ email: "me@x.com", owner: true }] });
+    // A stranger types their address into the sign-up box.
+    await s.call("POST", "/api/login", { body: { email: "friend@x.com" } });
+    const friend = (await s.admin("GET", "/api/admin/people")).data.people.find((p) => p.email === "friend@x.com");
+    assert.equal(friend.active, true);
+    assert.equal(friend.confirmed, false, "no emails until they open the link themselves");
+  } finally {
+    await resend.close();
+  }
+});

@@ -3,13 +3,24 @@ import { api } from "./api.js";
 // Saving progress. One pending save per listing; notes wait until typing
 // pauses. Only one request per listing is in flight at a time, so saves
 // can't arrive out of order (tap Applied, then Online test, on bad signal).
-// Failed saves are retried, and the latest value always wins.
-export function createSaver({ getToken, onStatus, onUnauthorized }) {
+// Failed saves are retried, and the latest value always wins. Every change
+// not yet confirmed by the server is also handed to `persist`, so it can be
+// kept on the device and sent again if the app is closed before it's saved
+// (offline on a phone, the page is often killed rather than closed).
+export function createSaver({ getToken, onStatus, onUnauthorized, persist = () => {} }) {
   const pending = new Map();
   const sending = new Set();
+  const unsaved = new Map();
   let inFlight = 0;
 
+  function remember(key, change) {
+    if (change) unsaved.set(key, { ...unsaved.get(key), ...change });
+    else unsaved.delete(key);
+    persist(Object.fromEntries(unsaved));
+  }
+
   function queue(key, change, delay = 0) {
+    remember(key, change);
     const entry = pending.get(key) ?? { change: {}, timer: null, attempt: 0 };
     Object.assign(entry.change, change);
     clearTimeout(entry.timer);
@@ -32,6 +43,9 @@ export function createSaver({ getToken, onStatus, onUnauthorized }) {
     try {
       await api(token, "PUT", `/api/progress/${encodeURIComponent(key)}`, entry.change);
       saved = true;
+      // Saved: only what came in meanwhile is still unsaved.
+      remember(key, null);
+      if (pending.has(key)) remember(key, pending.get(key).change);
     } catch (err) {
       if (err.status === 401 && getToken() !== token) {
         // Sent just before you made a new link: send it again with the new one.
@@ -42,6 +56,8 @@ export function createSaver({ getToken, onStatus, onUnauthorized }) {
       } else if (err.status === 401) {
         onUnauthorized();
       } else if (err.status >= 400 && err.status < 500) {
+        // Refused (e.g. the listing has gone): don't keep sending it.
+        remember(key, null);
         onStatus("Couldn't save that", true);
       } else {
         // Offline or a server blip: try again, merged with anything newer.

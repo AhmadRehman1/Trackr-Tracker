@@ -74,6 +74,12 @@ live list, the same file as `/`), `/signup` (and `/signin`, the same file),
 uses the same header markup (copy it from faq.html) and loads `/nav.js`; the
 app's menu links live in `site/app/src/lib/nav.js`. `test/pages.test.js`
 fails if any of them differ.
+Layout from 1024px wide: filters in a sticky sidebar, listings as a card
+grid, and My applications as one row of stages read left to right (Applied,
+Online test, Interview, Offer, then Rejected and Not interested), scrolling
+sideways inside the board, never the page. Below 1024px the filters fold
+behind a "Filters and sort" button. Listings open now come first, then
+"Opening later", then "Closed".
 Keep the front page short: hero, firms, what's coming up, call to action.
 Longer explanations belong on their own page.
 

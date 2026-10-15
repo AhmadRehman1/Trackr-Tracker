@@ -7,7 +7,9 @@ import { drop, FAST } from "../lib/motion.js";
 /** The header: wordmark, greeting, save status, settings, and (for visitors) the site menus. */
 export default function Header({ tabs }) {
   const { guest, demo, data, save, settingsOpen, setSettingsOpen } = useApp();
-  const hello = guest ? "Every spring week, tracked" : data?.me?.name ? `Hi ${data.me.name}` : "Your spring weeks, insights and events";
+  // Visitors get the same header as every other page (no line under the name).
+  const hello = guest ? null : data?.me?.name ? `Hi ${data.me.name}` : "Your spring weeks, insights and events";
+  const [sheet, setSheet] = useState(false);
   return (
     <header className="top">
       <div className="wrap">
@@ -19,9 +21,9 @@ export default function Header({ tabs }) {
               </a>
             </p>
             <AnimatePresence mode="wait" initial={false}>
-              <motion.p key={hello} id="hello" className="hello" initial={{ opacity: 0 }} animate={{ opacity: 1, transition: FAST }} exit={{ opacity: 0, transition: { duration: 0.08 } }}>
+              {hello && <motion.p key={hello} id="hello" className="hello" initial={{ opacity: 0 }} animate={{ opacity: 1, transition: FAST }} exit={{ opacity: 0, transition: { duration: 0.08 } }}>
                 {hello}
-              </motion.p>
+              </motion.p>}
             </AnimatePresence>
           </div>
           <span id="save" className={`save${save.error ? " error" : ""}`} role="status" aria-live="polite">
@@ -50,8 +52,10 @@ export default function Header({ tabs }) {
               Settings
             </motion.button>
           )}
-          <GuestNav />
+          <GuestNav sheet={sheet} setSheet={setSheet} />
         </div>
+        {/* On phones, the Menu sheet opens below the header row, as on the other pages. */}
+        <MenuSheet open={sheet} close={() => setSheet(false)} />
         {tabs}
       </div>
     </header>
@@ -59,9 +63,8 @@ export default function Header({ tabs }) {
 }
 
 /** Product and Resources dropdowns (click, or hover with a mouse), and on phones a Menu sheet with the same links. */
-function GuestNav() {
+function GuestNav({ sheet, setSheet }) {
   const [open, setOpen] = useState(null);
-  const [sheet, setSheet] = useState(false);
   const navRef = useRef(null);
   const hoveredAt = useRef(0);
   const closeTimer = useRef(null);
@@ -152,8 +155,16 @@ function GuestNav() {
           {sheet ? "Close" : "Menu"}
         </button>
       </nav>
+    </>
+  );
+}
+
+/** The phone menu: the same links as the dropdowns, and Get started. */
+function MenuSheet({ open, close }) {
+  return (
+    <>
       <AnimatePresence>
-        {sheet && (
+        {open && (
           <motion.div
             className="mobile-menu"
             id="mobile-menu"
@@ -167,7 +178,7 @@ function GuestNav() {
             ].map(([title, links], g) => (
               <div className="sheet-group" key={title}>
                 <p className="sheet-title">{title}</p>
-                <LinkList links={links} onPick={() => setSheet(false)} stagger={g * links.length} />
+                <LinkList links={links} onPick={close} stagger={g * links.length} />
               </div>
             ))}
             <a href="/signup" className="button sheet-start" data-start="">
