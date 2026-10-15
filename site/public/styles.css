@@ -188,6 +188,7 @@ select {
 .badge.star { color: var(--accent); }
 .badge.new { color: var(--ok); }
 .badge.closed { color: var(--faint); }
+.badge.register { color: var(--muted); }
 .when { flex: none; font-size: 13px; color: var(--muted); white-space: nowrap; }
 .when.urgent { color: var(--alert); font-weight: 700; }
 .when.soon { color: var(--text); font-weight: 700; }
@@ -727,6 +728,9 @@ details > :not(summary) { animation: open 180ms var(--ease); }
 .uni-label { color: var(--muted); }
 .uni-row select { max-width: 100%; }
 .uni-row .hint { flex-basis: 100%; color: var(--muted); font-size: 13px; }
+.uni-row .check { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text); }
+.field select { display: block; margin-top: 6px; max-width: 100%; }
+.field .hint { display: block; margin-top: 4px; }
 
 @media (min-width: 1024px) {
   /* Your tracker uses the whole screen, like the live list. */

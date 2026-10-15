@@ -120,3 +120,35 @@ test("an event dated by month and year (\"Oct 26\") is over once that month has 
   assert.equal(monthYearIsOver("Oct 26", new Date("2026-11-01T00:00:00Z")), true);
   assert.equal(monthYearIsOver("Sep - Oct", new Date("2026-11-01T00:00:00Z")), false, "a range is monthRangeIsOver's job");
 });
+
+test("register-interest listings say so, and count as not open", () => {
+  assert.equal(openingNote({ register: true }), "Register interest");
+  const entries = [{ key: "higherin:1", title: "Discover EY Insight Programme 2027", url: "https://higherin.com/jobs/1", opening: { register: true }, details: "Leeds" }];
+  const notOpen = settleLinks(entries);
+  assert.ok(notOpen.has("higherin:1"));
+  assert.equal(entries[0].details, "Register interest · Leeds");
+});
+
+test("past last year's opening date: looked for on the firm's page every run", async () => {
+  const { isOverdue, recheckOverdue, programmeLink } = await import("../src/links.js");
+  const now = new Date("2026-10-15T06:00:00Z");
+  assert.ok(isOverdue({ opens: null, lastYear: "2025-10-12" }, now));
+  assert.ok(!isOverdue({ opens: null, lastYear: "2025-11-03" }, now));
+  assert.ok(!isOverdue({ opens: null, lastYear: null }, now));
+
+  const page = `<a href="/careers">Careers</a>
+    <a href="/en_US/careers/JobDetail?jobId=24250">2027 Spring Insight Programme</a>
+    <a href="/en_US/careers/JobDetail?jobId=99">2027 Technology Graduate Programme</a>`;
+  const general = { company: "Macquarie Group", title: "2027 Spring Insight Programme", url: "https://recruitment.macquarie.com/careers", opening: { opens: null, lastYear: "2025-10-11" } };
+  const tech = { company: "Macquarie Group", title: "2027 Technology Spring Insight Programme", url: "https://recruitment.macquarie.com/careers", opening: { opens: null, lastYear: "2025-10-13" } };
+  assert.equal(programmeLink(page, general), "https://recruitment.macquarie.com/en_US/careers/JobDetail?jobId=24250");
+  assert.equal(programmeLink(page, tech), null);
+
+  const found = await recheckOverdue([general, tech], { pageOf: async () => page, now });
+  assert.equal(found, 1);
+  assert.equal(general.opening, null);
+  assert.ok(tech.opening, "not on the page yet, so still not open");
+  // A page that's down is just tried again next run.
+  const again = { ...tech };
+  assert.equal(await recheckOverdue([again], { pageOf: async () => { throw new Error("down"); }, now }), 0);
+});

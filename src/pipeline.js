@@ -1,7 +1,39 @@
 // Steps run on every source's listings together, before anything is reported:
 // dropping closed programmes and marking the same programme listed twice.
-import { companyKey, isSameProgramme, titleWords } from "./filters.js";
-import { daysUntil, today } from "./dates.js";
+import { companyKey, isForWomen, isSameProgramme, registerInterestTitle, titleWords } from "./filters.js";
+import { daysUntil, singleDate, today } from "./dates.js";
+
+/** What every source's listings get on arrival: a women's tag, "Register interest", and an event's date out of its details. */
+export function tidyEntry(e) {
+  return withDateFromDetails(withRegisterInterest({ ...e, details: withWomenTag(e) }));
+}
+
+/** An event with its one date only in its details ("In person · 20 Oct 26"): the date moves to eventDate, so it sorts and reaches calendars. */
+function withDateFromDetails(e) {
+  if (e.eventDate || e.kind !== "Event" || !e.details) return e;
+  const parts = e.details.split(" · ");
+  const i = parts.findIndex((part) => singleDate(part));
+  if (i < 0) return e;
+  const eventDate = singleDate(parts[i]);
+  return { ...e, eventDate, details: parts.filter((_, j) => j !== i).join(" · ") };
+}
+
+/**
+ * "Register Your Interest - Spring into Deloitte" isn't open: it's shown
+ * without the prefix and marked "Register interest", and counts as "Just
+ * opened" once the site drops the prefix.
+ */
+function withRegisterInterest(e) {
+  const title = registerInterestTitle(e.title);
+  return title ? { ...e, title, opening: { register: true } } : e;
+}
+
+/** Programmes for women say so in their details, as The Trackr's eligibility tags do. */
+function withWomenTag(e) {
+  if (!isForWomen(e.title) || /\b(wom[ae]n|females?)\b/i.test(e.details ?? "")) return e.details;
+  return ["Women", e.details].filter(Boolean).join(" · ");
+}
+
 
 /**
  * Drops listings whose closing date has passed (some sites keep closed
@@ -77,6 +109,41 @@ function dropCopiesNamedInLinks(results) {
   }
 }
 
+// Words every programme name shares, so they don't tell two programmes apart.
+const GENERIC = new Set(["spring", "insight", "programme", "week", "scheme", "day", "event", "series", "experience", "into", "intern", "internship", "summer", "uk", "london", "emea", "europe"]);
+
+/**
+ * A "not open yet" placeholder (a link to a careers page, no date) gives way
+ * to a live listing at the same firm for the same programme: the same kind
+ * and years, the placeholder's own words all in the live one's title or
+ * link, and nothing in the live one's title that the placeholder lacks.
+ * The Trackr's "2027 Future Leaders Program" (not open) is its "2027 Spring
+ * Insight Programme" at .../2027-EMEA-Future-Leaders-Spring-Insight-Programme.
+ */
+function dropPlaceholders(results) {
+  const kept = results.flatMap((r) => (r.error ? [] : r.entries.filter((e) => !e.duplicate)));
+  const yearsOf = (t) => (t.match(/\b20\d\d\b/g) ?? []).join(",");
+  const firm = (e) => new Set(companyKey(e.company).split(" "));
+  const own = (words, e) => new Set([...words].filter((w) => !GENERIC.has(w) && !firm(e).has(w)));
+  const linkWords = (e) => titleWords(decodeURIComponent(page(e.url).replace(/^https?:\/\/[^/]+/, "")).replace(/[-_/]+/g, " "));
+  const live = (e) => !e.opening && (e.deadline || /\d{3,}|[a-z]+-[a-z]+-[a-z]+/i.test(page(e.url).replace(/^https?:\/\/[^/]+/, "")));
+  for (const x of kept) {
+    if (!x.opening || x.duplicate) continue;
+    const mine = own(titleWords(x.title), x);
+    const y = kept.find((y) => {
+      if (y === x || y.duplicate || !live(y) || companyKey(y.company) !== companyKey(x.company)) return false;
+      if (y.kind !== x.kind || yearsOf(y.title) !== yearsOf(x.title)) return false;
+      const theirs = own(titleWords(y.title), y);
+      const seen = new Set([...titleWords(y.title), ...linkWords(y)]);
+      return [...mine].every((w) => seen.has(w)) && [...theirs].every((w) => mine.has(w));
+    });
+    if (y) {
+      x.duplicateOf = y;
+      x.duplicate = true;
+    }
+  }
+}
+
 /** A link without its query, fragment or trailing slash, for comparing pages. */
 function page(url) {
   return (url ?? "").split(/[?#]/)[0].replace(/\/$/, "").toLowerCase();
@@ -99,6 +166,7 @@ export function dropCrossSourceDuplicates(results) {
     seen.push(...here);
   }
   dropCopiesNamedInLinks(results);
+  dropPlaceholders(results);
   // One spelling per firm: other sites' names follow the first source's
   // ("Rothschild & Co" -> "Rothschild & Co.", "BDO" -> "BDO Global").
   const names = new Map();

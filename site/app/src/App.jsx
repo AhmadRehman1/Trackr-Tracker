@@ -127,7 +127,7 @@ export default function App({ boot }) {
       // keep showing them from the copy saved when you marked them.
       const live = new Set(res.listings.map((l) => l.key));
       const kept = Object.values(storeJson("demo-listings", {})).filter((l) => progress[l.key] && !live.has(l.key));
-      setData({ me: { name: null }, statuses: res.statuses, firstUpload: res.firstUpload, listings: [...res.listings, ...kept.map((l) => ({ ...l, active: false }))], progress });
+      setData({ me: { name: null, university: store("my-university") || null }, statuses: res.statuses, firstUpload: res.firstUpload, listings: [...res.listings, ...kept.map((l) => ({ ...l, active: false }))], progress });
       setSave("");
     } catch {
       setSave("");
@@ -152,6 +152,12 @@ export default function App({ boot }) {
         const res = await api(tok, "GET", "/api/me");
         setDemo(false);
         const carried = carryGuestProgress(res, saver);
+        // A university picked before signing up goes to the new tracker too.
+        const guestUni = store("my-university");
+        if (guestUni && !res.me.university) {
+          res.me = await api(tok, "PUT", "/api/me/settings", { university: guestUni }).catch(() => res.me);
+        }
+        store("my-university", null);
         setData(withOutbox(res, tok));
         resend(tok);
         setMessage(null);
@@ -281,7 +287,27 @@ export default function App({ boot }) {
   const showToast = useCallback((text, undo) => setToast({ id: Date.now(), text, undo }), []);
   const hideToast = useCallback(() => setToast(null), []);
 
+  /** Your university: kept on this device in the demo, saved with your tracker otherwise. */
+  const setUniversity = useCallback(
+    async (university) => {
+      const value = university || null;
+      setData((d) => ({ ...d, me: { ...d.me, university: value } }));
+      if (demo) {
+        store("my-university", value);
+        return;
+      }
+      try {
+        const me = await api(tokenRef.current, "PUT", "/api/me/settings", { university: value });
+        setData((d) => ({ ...d, me }));
+      } catch {
+        setSave("Couldn't save your university", true);
+      }
+    },
+    [demo, setSave],
+  );
+
   const ctx = {
+    setUniversity,
     token,
     tokenRef,
     setToken,

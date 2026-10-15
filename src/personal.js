@@ -1,6 +1,7 @@
 import { typeGroupOf } from "./email.js";
 import { daysUntil } from "./dates.js";
 import { applicationsFor, doneKeys } from "./site.js";
+import { campusAllowed } from "../site/app/src/lib/universities.js";
 
 // What each person's email holds today, from their own settings: which
 // types they want, daily or weekly (Mondays), and what they've already done.
@@ -8,13 +9,15 @@ import { applicationsFor, doneKeys } from "./site.js";
 const WEEK_MS = 7 * 86_400_000;
 
 /**
- * person: { types (ids or null = all), frequency, progress, welcomedAt }.
+ * person: { types (ids or null = all), frequency, progress, welcomedAt, university }.
+ * Campus events only come at the person's own university, as on the site.
  * sections: today's new listings [{ name, sourceId, firstScan, entries }].
  * firstSeen: { firstUpload, firstSeen: { key: ISO } } for weekly roundups.
  * Returns { send, weekly, sections, outstanding, applications }.
  */
 export function emailFor(person, { sections, current, freshKeys, listings, firstSeen, sourceNames, remindDays, now = new Date(), test = false }) {
-  const wanted = person.types ? (e) => person.types.includes(typeGroupOf(e).id) : () => true;
+  const ofType = person.types ? (e) => person.types.includes(typeGroupOf(e).id) : () => true;
+  const wanted = (e) => ofType(e) && campusAllowed(e, person.university);
   const done = doneKeys(person);
   const keep = (e) => wanted(e) && !done.has(e.key);
   const weekly = person.frequency === "weekly";

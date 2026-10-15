@@ -117,7 +117,31 @@ const BOARDS = [
   { ats: "oracle", slug: "lazard", host: "icbpjb.fa.ocs.oraclecloud.com", site: "LazardProfessionalCareers", company: "Lazard" },
   { ats: "oracle", slug: "schroders", host: "ekbq.fa.em2.oraclecloud.com", site: "CX_2", company: "Schroders" },
   { ats: "oracle", slug: "bankofengland", host: "eoff.fa.em1.ukg.oraclecloud.com", site: "CX_1001", company: "Bank of England" },
+  // Goldman's own campus jobs site (higher.gs.com).
+  { ats: "goldman", slug: "gs", company: "Goldman Sachs" },
 ];
+
+// Programmes a firm runs from a page of its own rather than a job board,
+// checked by hand. Listed until `until` (the end of that season) unless the
+// page is updated; the daily link check swaps the link if the page moves.
+export const PROGRAMMES = [
+  {
+    id: "goldman-get-set",
+    company: "Goldman Sachs",
+    title: "Get Set for GS Spring Insight Programme",
+    url: "https://www.goldmansachs.com/careers/students/programs/emea/get-set-for-gs-spring-insight-programme.html",
+    kind: "Spring week",
+    // Opened 15 Aug 2026; no fixed closing date.
+    details: "For first years on a 3-year degree · London, Birmingham · Rolling deadline",
+    until: "2027-03-31",
+  },
+];
+
+/** The hand-checked programme pages still in season. They aren't on The Trackr. */
+export function programmePages(now = new Date()) {
+  const today = now.toISOString().slice(0, 10);
+  return PROGRAMMES.filter((p) => today <= p.until).map(({ until, ...p }) => ({ ...p, direct: true, deadline: null, notOnTrackr: true }));
+}
 
 function workday(rows) {
   return rows.map(([tenant, wd, site, company]) => ({ ats: "workday", slug: tenant, wd, site, company }));
@@ -225,6 +249,31 @@ const ADAPTERS = {
     }
     return jobs;
   },
+  async goldman() {
+    // The same query its search page sends; campus roles only, every page.
+    const query = `query GetCampusRoles($searchQueryInput: RoleSearchQueryInput!) {
+      roleSearch(searchQueryInput: $searchQueryInput) { totalCount items { roleId jobTitle locations { city country } } }
+    }`;
+    const roles = [];
+    for (let page = 0; page < 10; page++) {
+      const variables = { searchQueryInput: { page: { pageSize: 100, pageNumber: page }, sort: null, filters: [], experiences: ["CAMPUS"], searchTerm: "" } };
+      const data = await fetchJson("https://api-higher.gs.com/gateway/api/v1/graphql", {
+        method: "POST",
+        headers: { Origin: "https://higher.gs.com" },
+        body: { operationName: "GetCampusRoles", variables, query },
+      });
+      const items = data.data?.roleSearch?.items ?? [];
+      roles.push(...items);
+      if (items.length < 100) break;
+    }
+    return roles.map((r) => ({
+      id: r.roleId,
+      title: r.jobTitle,
+      location: [...new Set((r.locations ?? []).flatMap((l) => [l.city, l.country]).filter(Boolean))].join(", "),
+      url: `https://higher.gs.com/roles/${String(r.roleId).split("_")[0]}`,
+      description: async () => null,
+    }));
+  },
   async oracle({ host, site, locationId }) {
     const api = `https://${host}/hcmRestApi/resources/latest`;
     const jobs = await searchAll(async (word) => {
@@ -290,6 +339,6 @@ export default {
     }
     // `partial`: ids starting with these weren't checked today, so their
     // listings are kept as they were rather than counted as gone.
-    return { entries: perBoard.flat(), warnings: failures, partial: failedPrefixes };
+    return { entries: [...perBoard.flat(), ...programmePages()], warnings: failures, partial: failedPrefixes };
   },
 };

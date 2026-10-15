@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { animate, motion, useInView, useReducedMotion } from "framer-motion";
 import { useApp } from "../App.jsx";
 import { FAMOUS } from "../lib/constants.js";
-import { describeWhen, isOpenNow, nextDateOf } from "../lib/dates.js";
+import { describeWhen, displayTitle, isOpenNow, nextDateOf } from "../lib/dates.js";
 import { post } from "../lib/api.js";
 import { campusOf } from "../lib/listings.js";
 import { BASE, pop, reveal32, rise, SLOW } from "../lib/motion.js";
@@ -234,7 +234,7 @@ function ComingUp({ open }) {
                     <motion.a {...link} whileHover={{ x: 6 }} transition={{ duration: 0.2 }}>
                       <span className="preview-text">
                         <strong>{l.company}</strong>
-                        <span>{l.title}</span>
+                        <span>{displayTitle(l)}</span>
                       </span>
                       <span className={`preview-when${when?.urgent ? " urgent" : when?.soon ? " soon" : ""}`}>{when?.label ?? ""}</span>
                     </motion.a>

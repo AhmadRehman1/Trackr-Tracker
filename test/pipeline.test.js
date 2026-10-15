@@ -93,3 +93,40 @@ test("the same programme under another title, given away by the other listing's 
   assert.equal(sig2.duplicateOf, sig1);
   for (const e of [trackr, ms, msTech, open, sig1]) assert.ok(!e.duplicate, `${e.title} is kept`);
 });
+
+test("a not-open placeholder gives way to a live listing for the same firm and programme", () => {
+  const sw = { kind: "Spring week" };
+  // BofA-style: the same name, the live one on a job page.
+  const placeholder = { key: "trackr:1", company: "Bank of America", title: "Spring Insight Program 2027", url: "https://careers.bankofamerica.com/en-us/students", opening: {}, ...sw };
+  const liveOne = { key: "trackr:2", company: "Bank of America", title: "Spring Insight Programme 2027", url: "https://bofa.wd1.myworkdayjobs.com/en-US/Campus/job/London/Spring-Insight-Programme-2027_123456", ...sw };
+  // Macquarie-style: the live one is a different programme (no "Technology"), so the placeholder stays.
+  const tech = { key: "trackr:3", company: "Macquarie Group", title: "2027 Technology Spring Insight Programme", url: "https://www.macquarie.com/careers", opening: {}, ...sw };
+  const general = { key: "trackr:4", company: "Macquarie Group", title: "2027 Spring Insight Programme", deadline: "2026-11-01", url: "https://recruitment.macquarie.com/en_US/careers/JobDetail?jobId=24250", ...sw };
+  // A live one with words the placeholder lacks is a different programme too.
+  const markets = { key: "trackr:5", company: "Citi", title: "2027 Spring Insight", url: "https://citi.com/careers", opening: {}, ...sw };
+  const otherOne = { key: "trackr:6", company: "Citi", title: "2027 Markets Spring Insight", deadline: "2026-11-01", url: "https://citi.wd5.myworkdayjobs.com/2/job/London/Markets-Spring-Insight_1", ...sw };
+  const results = [{ source: { id: "trackr" }, entries: [placeholder, liveOne, tech, general, markets, otherOne] }];
+  dropCrossSourceDuplicates(results);
+  assert.equal(placeholder.duplicateOf, liveOne);
+  for (const e of [tech, general, markets, otherOne, liveOne]) assert.ok(!e.duplicate, `${e.title} is kept`);
+});
+
+test("tidyEntry: women's programmes tagged, register-interest not open, an event's one date out of its details", async () => {
+  const { tidyEntry } = await import("../src/pipeline.js");
+  assert.equal(tidyEntry({ title: "Women in Trading Spring Week 2027", details: "London" }).details, "Women · London");
+  // Already tagged by its source ("Black/Women", "Female"): left alone.
+  assert.equal(tidyEntry({ title: "Females into Finance 2027", details: "Female" }).details, "Female");
+  assert.equal(tidyEntry({ title: "Spring Insight Programme", details: "London" }).details, "London");
+
+  const ey = tidyEntry({ title: "Register Your Interest - Discover EY Insight Programme 2027", details: "" });
+  assert.equal(ey.title, "Discover EY Insight Programme 2027");
+  assert.deepEqual(ey.opening, { register: true });
+
+  const ev = tidyEntry({ kind: "Event", title: "Insight evening", details: "In person · 20 Oct 26" });
+  assert.equal(ev.eventDate, "2026-10-20");
+  assert.equal(ev.details, "In person");
+  // A month alone, or a range, isn't one date.
+  for (const details of ["October 2026 · In person", "Sep - Nov · Online", "23-24 Oct"]) {
+    assert.equal(tidyEntry({ kind: "Event", title: "x", details }).eventDate, undefined, details);
+  }
+});

@@ -9,7 +9,8 @@ import {
   isSameProgramme,
   isUkLocation,
   isUnwantedTitle,
-  isWomenOnly,
+  isForWomen,
+  hasFirstYearSignal,
   kindFromTitle,
 } from "../src/filters.js";
 
@@ -140,7 +141,7 @@ test("titles dated to a past year, or to a spring that's over, are dropped", () 
   assert.ok(!isUnwantedTitle("2026 STEM into Spring", new Date("2026-03-01T00:00:00Z")), "still ahead in March");
 });
 
-test("isWomenOnly drops women-only programmes but keeps mixed diversity ones", () => {
+test("isForWomen spots programmes for women, which are kept and tagged", () => {
   for (const title of [
     "2027 - Women’s Immersion Programme - Global Markets",
     "Women's Insight Day 2027",
@@ -148,14 +149,39 @@ test("isWomenOnly drops women-only programmes but keeps mixed diversity ones", (
     "Females into Finance 2027",
     "Girls Who Invest Summer Programme",
   ]) {
-    assert.ok(isWomenOnly(title), title);
+    assert.ok(isForWomen(title), title);
   }
-  assert.ok(isWomenOnly("Insight Day", "Women"));
-  assert.ok(isWomenOnly("Insight Day", "Female"));
-  assert.ok(!isWomenOnly("Insight Day", "Black/Women"));
-  assert.ok(!isWomenOnly("Insight Day", "BAME/LGBT/Women"));
-  assert.ok(!isWomenOnly("2027 Spring Insight Programme", null));
-  assert.ok(!isWomenOnly("Discover Nomura Programme"));
+  assert.ok(isForWomen("Adventure: Exploring Reinsurance", "Women"));
+  assert.ok(isForWomen("Insight Day", "Female"));
+  assert.ok(!isForWomen("2027 Spring Insight Programme", null));
+  assert.ok(!isForWomen("Discover Nomura Programme"));
+  // Nothing about women in a title rules it out any more.
+  assert.ok(!isUnwantedTitle("Women in Trading Spring Week 2027", OCT_2026));
+});
+
+test("hasFirstYearSignal: internships need something saying first years can apply", () => {
+  for (const [title, extra] of [
+    ["Summer Internship 2027", "Open to first-year students"],
+    ["2027 Summer Internship", "Only open for first-year students"],
+    ["Summer Associate Consultant – Internship Program (2029 Grads)", ""],
+    ["2028 Academy Investment Summer Internship", ""],
+    ["Women who Audit: Step into Summer", ""],
+    ["Summer Internship Programme 2027", "Open to all year groups; first-year students have previously received offers"],
+  ]) {
+    assert.ok(hasFirstYearSignal(title, extra, OCT_2026), title);
+  }
+  for (const title of ["2027 Investment Banking Summer Intern", "Investment Banking Summer Internship 2027", "Investment Analyst Internship 2026-2027", "Mergers & Acquisitions Intern"]) {
+    assert.ok(!hasFirstYearSignal(title, "", OCT_2026), title);
+  }
+});
+
+test("a season-filtered site's stale year in a name doesn't drop it", () => {
+  const now = new Date("2026-10-13T06:00:00Z");
+  assert.ok(isUnwantedTitle("2026 STEM into Spring", now));
+  assert.ok(!isUnwantedTitle("2026 STEM into Spring", now, { season: "2027" }));
+  // Other rules still apply.
+  assert.ok(isUnwantedTitle("Trackr Academy - Autumn 2026", now, { season: "2027" }));
+  assert.ok(isUnwantedTitle("Insight Day, 3 Sept 2026", now, { season: "2027" }));
 });
 
 test("isSameProgramme ignores the firm's own name in a title", () => {
@@ -222,4 +248,32 @@ test("The Trackr's own course is dropped, and a free accelerator is work experie
   const { isUnwantedTitle, kindFromTitle } = await import("../src/filters.js");
   assert.ok(isUnwantedTitle("Trackr Academy - Autumn 2026"));
   assert.equal(kindFromTitle("Market & Banking Finance Accelerator", "Spring week"), "Work experience");
+});
+
+test("register-interest prefixes come off titles", async () => {
+  const { registerInterestTitle } = await import("../src/filters.js");
+  assert.equal(registerInterestTitle("Register Your Interest - Discover BA Programme 2027"), "Discover BA Programme 2027");
+  assert.equal(registerInterestTitle("Register interest: Spring into Deloitte"), "Spring into Deloitte");
+  assert.equal(registerInterestTitle("Spring Insight Programme"), null);
+});
+
+test("single dates in free text, and The Trackr's month-year dates spelled out", async () => {
+  const { singleDate, spellMonthYear } = await import("../src/dates.js");
+  const now = new Date("2026-10-15T06:00:00Z");
+  assert.equal(singleDate("20 Oct 26", now), "2026-10-20");
+  assert.equal(singleDate("Thursday 23rd October 2026", now), "2026-10-23");
+  assert.equal(singleDate("25 Mar", now), "2027-03-25");
+  for (const text of ["Oct 26", "Sep - Nov", "23-24 Oct", "October", "2026-27"]) assert.equal(singleDate(text, now), null, text);
+  assert.equal(spellMonthYear("Oct 26"), "October 2026");
+  assert.equal(spellMonthYear("Sep - Nov"), "Sep - Nov");
+});
+
+test("Goldman's Get Set for GS is listed from its own page until the season ends", async () => {
+  const { programmePages } = await import("../src/sources/firm-boards.js");
+  const [gs] = programmePages(new Date("2026-10-15T06:00:00Z"));
+  assert.equal(gs.company, "Goldman Sachs");
+  assert.equal(gs.title, "Get Set for GS Spring Insight Programme");
+  assert.equal(gs.notOnTrackr, true);
+  assert.match(gs.details, /3-year degree · London, Birmingham · Rolling deadline/);
+  assert.equal(programmePages(new Date("2027-04-01T06:00:00Z")).length, 0);
 });

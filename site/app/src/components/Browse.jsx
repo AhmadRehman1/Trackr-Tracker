@@ -2,7 +2,8 @@ import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useApp } from "../App.jsx";
 import { PREVIEW_COUNT, TOGGLES, TYPES } from "../lib/constants.js";
-import { campuses, filtersOn, matchingListings, openRank } from "../lib/listings.js";
+import { campusOf, filtersOn, matchingListings, openRank } from "../lib/listings.js";
+import UniversitySelect from "./UniversitySelect.jsx";
 import { FAST, GLIDE } from "../lib/motion.js";
 import Card, { SkeletonCard } from "./Card.jsx";
 import StatsBar from "./StatsBar.jsx";
@@ -13,16 +14,20 @@ import StatsBar from "./StatsBar.jsx";
  * what's taking applications now and what opens later.
  */
 export default function Browse() {
-  const { data, view, updateView, demo } = useApp();
+  const { data, view, updateView, demo, setUniversity } = useApp();
   const [showAll, setShowAll] = useState(false);
   // On phones the filters fold away behind one button, so listings start near the top.
   const [filtersOpen, setFiltersOpen] = useState(false);
   const matches = useMemo(() => (data ? matchingListings(data, view) : null), [data, view]);
   const filtered = filtersOn(view);
-  const filterCount = [view.type !== "all", !!view.uni, view.smaller, view.openNow, view.soon, view.fresh, view.status !== "todo"].filter(Boolean).length;
+  // Blame the search when it's the reason nothing shows (the filters alone would show something).
+  const q = view.q.trim();
+  const searchIsWhy = useMemo(() => !!(q && data && matches?.length === 0 && matchingListings(data, { ...view, q: "" }).length > 0), [q, data, view, matches]);
+  const emptyText = searchIsWhy ? `Nothing matches "${q}".` : filtered ? "Nothing matches these filters." : "Nothing here yet.";
+  const filterCount = [view.type !== "all", !!view.allCampuses, !!view.myCampus, view.smaller, view.openNow, view.soon, view.fresh, view.status !== "todo"].filter(Boolean).length;
   const smallerShown = data?.listings.some((l) => l.active && l.notOnTrackr);
-  const unis = useMemo(() => (data ? campuses(data.listings.filter((l) => l.active)) : []), [data]);
-  const clear = () => updateView({ q: "", type: "all", uni: "", smaller: false, openNow: false, soon: false, fresh: false, status: "todo" });
+  const campusCount = useMemo(() => (data ? data.listings.filter((l) => l.active && campusOf(l)).length : 0), [data]);
+  const clear = () => updateView({ q: "", type: "all", allCampuses: false, myCampus: false, smaller: false, openNow: false, soon: false, fresh: false, status: "todo" });
   // On the live list for visitors, a taste first, so the rest of the page is reachable.
   const shown = matches && demo && !showAll ? matches.slice(0, PREVIEW_COUNT) : matches;
   const grouped = view.sort === "open" && shown && matches;
@@ -49,26 +54,26 @@ export default function Browse() {
         </div>
         <p className="side-label" aria-hidden="true">Show only</p>
         <div className="chips" role="group" aria-label="Show only">
-          {TOGGLES.filter((t) => t.id !== "smaller" || smallerShown).map((t) => (
+          {TOGGLES.filter((t) => (t.id !== "smaller" || smallerShown) && (t.id !== "myCampus" || data?.me?.university)).map((t) => (
             <Chip key={t.id} pressed={!!view[t.id]} onClick={() => updateView({ [t.id]: !view[t.id] })} data-toggle={t.id}>
               {t.label}
             </Chip>
           ))}
         </div>
-        {unis.length > 0 && (
-          <label className="uni-row">
-            <span className="uni-label">University</span>
-            <select id="uni-filter" value={unis.includes(view.uni) ? view.uni : ""} onChange={(e) => updateView({ uni: e.target.value })}>
-              <option value="">Any university</option>
-              {unis.map((u) => (
-                <option key={u} value={u}>
-                  {u}
-                </option>
-              ))}
-            </select>
-            {unis.includes(view.uni) && <span className="hint">Showing only events on this campus.</span>}
+        <div className="uni-row">
+          <label className="uni-label" htmlFor="uni-filter">
+            Your university
           </label>
-        )}
+          <UniversitySelect id="uni-filter" value={data?.me?.university ?? ""} onChange={setUniversity} />
+          <span className="hint">
+            {data?.me?.university ? "Campus events at other universities are hidden." : "Choose yours to see the events on your campus."}
+          </span>
+          {campusCount > 0 && (
+            <label className="check">
+              <input type="checkbox" id="all-campuses" checked={!!view.allCampuses} onChange={(e) => updateView({ allCampuses: e.target.checked })} /> Show every university&apos;s events ({campusCount})
+            </label>
+          )}
+        </div>
         <div className="row">
           <label>
             Show{" "}
@@ -113,7 +118,7 @@ export default function Browse() {
           <AnimatePresence initial={false}>
             {shown.length === 0 ? (
               <motion.li key="empty" className="empty" initial={{ opacity: 0 }} animate={{ opacity: 1, transition: FAST }} exit={{ opacity: 0 }}>
-                {filtered ? "Nothing matches these filters." : "Nothing here yet."}
+                {emptyText}
               </motion.li>
             ) : (
               shown.map((l, i) => {

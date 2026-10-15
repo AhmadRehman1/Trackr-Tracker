@@ -17,6 +17,7 @@ export const STATUSES = ["not_started", "applied", "online_test", "interview", "
 export const FREQUENCIES = ["daily", "weekly"];
 export const TYPE_IDS = ["spring", "insight", "work", "events"];
 const MAX_NAME = 40;
+const MAX_UNIVERSITY = 80;
 const MAX_FEEDBACK = 2000;
 const FEEDBACK_PER_IP_PER_HOUR = 5;
 const MAX_NOTE = 2000;
@@ -124,7 +125,7 @@ async function authenticate(request, db) {
   if (!token) throw new HttpError(401, "Missing link token");
   const person = await db
     .prepare(
-      "SELECT id, name, email, emails_off, email_frequency, email_types, is_owner, source, confirmed_at FROM people WHERE token = ?1 AND active = 1",
+      "SELECT id, name, email, emails_off, email_frequency, email_types, is_owner, source, confirmed_at, university FROM people WHERE token = ?1 AND active = 1",
     )
     .bind(token)
     .first();
@@ -237,16 +238,21 @@ function settingsOf(p) {
     emailsOn: p.emails_off !== 1,
     frequency: p.email_frequency ?? "daily",
     types: p.email_types ? JSON.parse(p.email_types) : TYPE_IDS,
+    university: p.university ?? null,
     owner: p.is_owner === 1,
   };
 }
 
 /**
- * { name?, emailsOn?, frequency?, types? } - any of them. `types` is the
- * list of type ids to hear about; all four (or none given) means everything.
+ * { name?, emailsOn?, frequency?, types?, university? } - any of them.
+ * `types` is the list of type ids to hear about; all four (or none given)
+ * means everything. `university` is a name, or null/"" to clear it.
  */
 async function saveSettings(db, me, input) {
-  const { name, emailsOn, frequency, types } = input;
+  const { name, emailsOn, frequency, types, university } = input;
+  if (university !== undefined && university !== null && (typeof university !== "string" || university.trim().length > MAX_UNIVERSITY)) {
+    throw new HttpError(400, `University names can be up to ${MAX_UNIVERSITY} characters`);
+  }
   if (name !== undefined && (typeof name !== "string" || name.trim().length > MAX_NAME)) {
     throw new HttpError(400, `Names can be up to ${MAX_NAME} characters`);
   }
@@ -262,7 +268,8 @@ async function saveSettings(db, me, input) {
          name = CASE WHEN ?2 = 1 THEN ?3 ELSE name END,
          emails_off = COALESCE(?4, emails_off),
          email_frequency = COALESCE(?5, email_frequency),
-         email_types = CASE WHEN ?6 = 1 THEN ?7 ELSE email_types END
+         email_types = CASE WHEN ?6 = 1 THEN ?7 ELSE email_types END,
+         university = CASE WHEN ?8 = 1 THEN ?9 ELSE university END
        WHERE id = ?1`,
     )
     .bind(
@@ -273,10 +280,12 @@ async function saveSettings(db, me, input) {
       frequency ?? null,
       types === undefined ? 0 : 1,
       types === undefined || allTypes ? null : JSON.stringify(TYPE_IDS.filter((t) => types.includes(t))),
+      university === undefined ? 0 : 1,
+      university?.trim() || null,
     )
     .run();
   const fresh = await db
-    .prepare("SELECT name, emails_off, email_frequency, email_types, is_owner FROM people WHERE id = ?1")
+    .prepare("SELECT name, emails_off, email_frequency, email_types, is_owner, university FROM people WHERE id = ?1")
     .bind(me.id)
     .first();
   return settingsOf(fresh);
@@ -715,7 +724,7 @@ async function allPeople(db) {
   const [people, progress] = await Promise.all([
     db
       .prepare(
-        "SELECT id, email, name, token, is_owner, active, welcomed_at, source, emails_off, email_frequency, email_types, confirmed_at FROM people ORDER BY id",
+        "SELECT id, email, name, token, is_owner, active, welcomed_at, source, emails_off, email_frequency, email_types, confirmed_at, university FROM people ORDER BY id",
       )
       .all(),
     db.prepare("SELECT person_id, key, status, note, next_step FROM progress").all(),
@@ -734,6 +743,7 @@ async function allPeople(db) {
       emailsOn: p.emails_off !== 1,
       frequency: p.email_frequency ?? "daily",
       types: p.email_types ? JSON.parse(p.email_types) : null,
+      university: p.university ?? null,
       progress: Object.fromEntries(
         progress.results.filter((r) => r.person_id === p.id).map((r) => [r.key, { status: r.status, note: r.note, nextStep: r.next_step }]),
       ),

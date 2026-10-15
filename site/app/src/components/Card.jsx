@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useApp } from "../App.jsx";
 import { NEXT_STEP_LABELS, STATUS_LABELS } from "../lib/constants.js";
-import { daysUntil, describeWhen, relativeDay } from "../lib/dates.js";
+import { daysUntil, describeWhen, displayTitle, isRegisterInterest, relativeDay } from "../lib/dates.js";
 import { isNew, statusMatches } from "../lib/listings.js";
 import { BASE, GLIDE, reveal } from "../lib/motion.js";
 
@@ -51,18 +51,19 @@ export default function Card({ listing, index = 0 }) {
         <div className="firm-line">
           <span className="firm">{listing.company}</span>
           {listing.notOnTrackr && <span className="badge star">Not on The Trackr</span>}
+          {isRegisterInterest(listing) && <span className="badge register">Register interest</span>}
           {listing.active && isNew(listing, data.firstUpload) && <span className="badge new">New</span>}
           {!listing.active && <span className="badge closed">Closed</span>}
         </div>
         {when && <span className={`when${when.urgent ? " urgent" : when.soon ? " soon" : ""}`}>{when.label}</span>}
       </div>
       <a className="title" target="_blank" rel="noopener noreferrer" {...link}>
-        {listing.title}
+        {displayTitle(listing)}
         <span className="visually-hidden"> (opens in a new tab)</span>
       </a>
       <div className="meta">
         {listing.kind && <span className="kind">{listing.kind}</span>}
-        {[listing.details, listing.via && `via ${listing.via}`].filter(Boolean).map((part) => (
+        {[(listing.details ?? "").replace(/^Register interest( · )?/, ""), listing.via && `via ${listing.via}`].filter(Boolean).map((part) => (
           <span key={part}>{part}</span>
         ))}
       </div>

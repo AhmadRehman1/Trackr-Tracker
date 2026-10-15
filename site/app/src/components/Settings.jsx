@@ -4,6 +4,7 @@ import { useApp } from "../App.jsx";
 import { store } from "../lib/storage.js";
 import { daysUntil } from "../lib/dates.js";
 import { FAST, reveal } from "../lib/motion.js";
+import UniversitySelect from "./UniversitySelect.jsx";
 
 const TYPE_OPTIONS = [
   ["spring", "Spring weeks"],
@@ -12,7 +13,7 @@ const TYPE_OPTIONS = [
   ["events", "Events"],
 ];
 
-/** Settings: your name and emails, the app, your calendar, a new link, and deleting your tracker. */
+/** Settings: your name, university and emails, the app, your calendar, a new link, and deleting your tracker. */
 export default function Settings() {
   const { data, setData, call } = useApp();
   const me = data?.me;
@@ -23,7 +24,7 @@ export default function Settings() {
   const [version, setVersion] = useState(0);
   const savedHere = useRef(false);
   const frequency = me?.emailsOn === false ? "off" : me?.frequency;
-  const shape = `${me?.name}|${frequency}|${(me?.types ?? []).join()}`;
+  const shape = `${me?.name}|${frequency}|${(me?.types ?? []).join()}|${me?.university}`;
   useEffect(() => {
     if (savedHere.current) savedHere.current = false;
     else setVersion((v) => v + 1);
@@ -39,7 +40,7 @@ export default function Settings() {
       setNote({ text: "Pick at least one type.", error: true });
       return;
     }
-    const body = { name: form.name.value.trim(), types, emailsOn: chosen !== "off" };
+    const body = { name: form.name.value.trim(), types, emailsOn: chosen !== "off", university: form.university.value || null };
     if (chosen !== "off") body.frequency = chosen;
     try {
       const updated = await call("PUT", "/api/me/settings", body);
@@ -59,6 +60,11 @@ export default function Settings() {
           <label className="field">
             Your first name
             <input id="set-name" name="name" type="text" maxLength={40} autoComplete="given-name" placeholder="e.g. Sam" defaultValue={me.name ?? ""} />
+          </label>
+          <label className="field">
+            Your university
+            <UniversitySelect id="set-university" name="university" defaultValue={me.university ?? ""} />
+            <span className="hint">Campus events (like &quot;Meet PwC at Durham University&quot;) only show for your university, on the site and in your emails.</span>
           </label>
           <fieldset className="field">
             <legend>Emails</legend>

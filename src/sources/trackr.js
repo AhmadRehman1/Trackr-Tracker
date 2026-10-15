@@ -2,12 +2,13 @@ import { fetchJson } from "../http.js";
 import {
   academicStartYear,
   eligibilityExcludesFirstYears,
+  hasFirstYearSignal,
   isFirstYearTitle,
+  isForWomen,
   isUnwantedTitle,
-  isWomenOnly,
   kindFromTitle,
 } from "../filters.js";
-import { monthRangeIsOver, monthYearIsOver, parseDayMonthYear, toIsoDate } from "../dates.js";
+import { monthRangeIsOver, monthYearIsOver, parseDayMonthYear, singleDate, spellMonthYear, toIsoDate } from "../dates.js";
 import { fromTrackr } from "../application.js";
 import { TRACKR_PAGE, cleanUrl } from "../links.js";
 
@@ -67,12 +68,18 @@ export default {
         const company = p.company?.name ?? p.companyId ?? "Unknown company";
         companies.add(company);
         const name = `${company}|${p.name.trim().toLowerCase()}`;
-        if (!feed.keep(p) || isUnwantedTitle(p.name) || isWomenOnly(p.name, p.eligibility) || isOver(p, today)) continue;
+        // The season is in the query, so a stale year in a name ("2026 STEM into Spring") is just an old name.
+        if (!feed.keep(p) || isUnwantedTitle(p.name, new Date(), { season }) || isOver(p, today)) continue;
         if (entries.has(p.id) || seenNames.has(name)) continue;
         // The Trackr's note says it isn't for first years after all.
         if (NOT_FOR_FIRST_YEARS.test(fromTrackr(p)?.note ?? "")) continue;
+        const kind = feed.kind === "Event" ? "Event" : kindFromTitle(p.name, feed.kind);
+        // Its spring weeks list also has summer internships, some only speculative
+        // ("Investment Banking Summer Intern"): kept only if something says first years can apply.
+        if (kind === "Internship" && !hasFirstYearSignal(p.name, `${p.eligibility ?? ""} ${p.notes ?? ""}`)) continue;
         seenNames.add(name);
-        const eventDate = parseDayMonthYear(p.eventDate);
+        // "20 Oct 26", or "25 Mar" without a year.
+        const eventDate = singleDate(p.eventDate);
         entries.set(p.id, {
           id: p.id,
           company,
@@ -80,11 +87,11 @@ export default {
           // Not open yet: no application link, so the firm's careers page.
           url: cleanUrl(p.url) || cleanUrl(p.company?.careersSite) || TRACKR_PAGE,
           opening: cleanUrl(p.url) ? null : { opens: day(p.openingDate), lastYear: day(p.lastYearOpening) },
-          kind: feed.kind === "Event" ? "Event" : kindFromTitle(p.name, feed.kind),
+          kind,
           deadline: toIsoDate(p.closingDate),
           eventDate,
           // Unparsed event dates are ranges like "Sep - Nov"; still worth showing.
-          details: [p.eligibility, !eventDate && p.eventDate, formatLabel(p.format)].filter(Boolean).join(" · "),
+          details: [eligibilityLabel(p), !eventDate && spellMonthYear(p.eventDate), formatLabel(p.format)].filter(Boolean).join(" · "),
           application: fromTrackr(p),
         });
       }
@@ -97,6 +104,12 @@ export default {
 // "Open to penultimate-year students", "Requires 2027/28 placement year as part of course".
 const NOT_FOR_FIRST_YEARS = /\bopen (?:only )?to penultimate|penultimate[- ]years? (?:students )?only|requires? [^.]{0,40}placement year/i;
 
+/** The eligibility tag ("Black Heritage", "Women"), with "Women" added for a women's programme that has none. */
+function eligibilityLabel(p) {
+  if (p.eligibility) return p.eligibility;
+  return isForWomen(p.name) ? "Women" : null;
+}
+
 function day(value) {
   return typeof value === "string" && /^\d{4}-\d{2}-\d{2}/.test(value) ? value.slice(0, 10) : null;
 }
@@ -104,7 +117,7 @@ function day(value) {
 /** Applications closed, or (for events) the event date has passed. */
 function isOver(p, today) {
   if (p.closingDate && p.closingDate.slice(0, 10) < today) return true;
-  const eventDay = parseDayMonthYear(p.eventDate);
+  const eventDay = singleDate(p.eventDate);
   if (eventDay !== null) return eventDay < today;
   // "Sep - Oct": a series whose last month has passed.
   // "Sep - Oct": a series whose last month has passed; "Oct 26": that month has passed.
