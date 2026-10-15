@@ -1,6 +1,6 @@
 // Steps run on every source's listings together, before anything is reported:
 // dropping closed programmes and marking the same programme listed twice.
-import { companyKey, isSameProgramme } from "./filters.js";
+import { companyKey, isSameProgramme, titleWords } from "./filters.js";
 import { daysUntil, today } from "./dates.js";
 
 /**
@@ -27,6 +27,56 @@ export function dropClosed(results, now = new Date()) {
   }
 }
 
+/**
+ * The same programme under a different title, given away by the other
+ * listing's link: Higherin's "Global Advisory Spring Insight Programme" is
+ * The Trackr's "2027 Spring Insight Programme" at
+ * .../994-2027-UK-Global-Advisory-Spring-Insight-Programme, and The
+ * Trackr's own "Future Leaders Program" (not open yet) is its open "Spring
+ * Insight Programme" at .../2027-EMEA-Future-Leaders-Spring-Insight-Programme.
+ * A listing is a copy of another at the same firm when the other's title
+ * plus link cover all its words, and the link is what makes them match (a
+ * generic "Spring Insight Programme" is never a copy of "Technology Spring
+ * Insight Programme" on titles alone). Also the same job page listed twice.
+ * The copy kept is the earlier source's, or the one with a date.
+ */
+function dropCopiesNamedInLinks(results) {
+  const kept = results.flatMap((r) => (r.error ? [] : r.entries.filter((e) => !e.duplicate)));
+  const yearsOf = (t) => (t.match(/\b20\d\d\b/g) ?? []).join(",");
+  const firmWords = (e) => new Set(companyKey(e.company).split(" "));
+  const words = (e) => new Set([...titleWords(e.title)].filter((w) => !firmWords(e).has(w)));
+  const linkWords = (e) => titleWords(decodeURIComponent(page(e.url).replace(/^https?:\/\/[^/]+/, "")).replace(/[-_/]+/g, " "));
+  // A job's own page (it has an id or a slug of several words), not a careers home page.
+  const jobPage = (e) => /\d{3,}|[a-z]+-[a-z]+-[a-z]+/i.test(page(e.url).replace(/^https?:\/\/[^/]+/, ""));
+  const covers = (y, x) => {
+    if (companyKey(x.company) !== companyKey(y.company) || !jobPage(y)) return false;
+    const yx = yearsOf(x.title);
+    const yy = yearsOf(y.title);
+    if (yx && yy && yx !== yy) return false;
+    const wx = words(x);
+    const byTitle = words(y);
+    if (wx.size === 0 || [...wx].every((w) => byTitle.has(w))) return false;
+    const byLink = linkWords(y);
+    return [...wx].every((w) => byTitle.has(w) || byLink.has(w));
+  };
+  const hasDate = (e) => !!(e.deadline || e.eventDate);
+  for (const x of kept) {
+    if (x.duplicate) continue;
+    const y = kept.find((y) => {
+      if (y === x || y.duplicate || companyKey(y.company) !== companyKey(x.company)) return false;
+      if (page(y.url) === page(x.url) && jobPage(y) && /\d{3,}/.test(page(y.url))) return kept.indexOf(y) < kept.indexOf(x);
+      if (!covers(y, x)) return false;
+      // Both cover each other: keep the dated one, else the earlier source's.
+      if (covers(x, y)) return hasDate(y) !== hasDate(x) ? hasDate(y) : kept.indexOf(y) < kept.indexOf(x);
+      return true;
+    });
+    if (y) {
+      x.duplicateOf = y;
+      x.duplicate = true;
+    }
+  }
+}
+
 /** A link without its query, fragment or trailing slash, for comparing pages. */
 function page(url) {
   return (url ?? "").split(/[?#]/)[0].replace(/\/$/, "").toLowerCase();
@@ -48,6 +98,7 @@ export function dropCrossSourceDuplicates(results) {
     }
     seen.push(...here);
   }
+  dropCopiesNamedInLinks(results);
   // One spelling per firm: other sites' names follow the first source's
   // ("Rothschild & Co" -> "Rothschild & Co.", "BDO" -> "BDO Global").
   const names = new Map();

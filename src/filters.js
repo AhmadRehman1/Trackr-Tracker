@@ -15,7 +15,7 @@ const NOT_FIRST_YEAR =
   /penultimate|final[\s-]*year|\bgraduate\b|apprentice|school[\s-]*leaver|sixth[\s-]*form|\byear\s*1[23]\b|first[\s-]*year\s+(associate|analyst|trainee)|\b(manager|director|head of|senior|vice president)\b/i;
 
 // The aggregators mix in law, teaching etc.; this watcher is finance-focused.
-const OFF_TOPIC = /\blaw\b|\blegal\b(?!\s*(?:&|and)\s*general)|solicitor|training contract|pupillage|teaching|nursing|clinical/i;
+const OFF_TOPIC = /\btrackr academy\b|\blaw\b|\blegal\b(?!\s*(?:&|and)\s*general)|solicitor|training contract|pupillage|teaching|nursing|clinical/i;
 
 /** True for a spring week / insight / first-year style title that isn't ruled out. */
 export function isFirstYearTitle(title, now = new Date()) {
@@ -106,7 +106,7 @@ export function isWomenOnly(title, eligibility = null) {
 
 /** Short type label for the email, from the title when a site has no type field. */
 export function kindFromTitle(title, fallback = "Programme") {
-  if (/work\s*experience|micro[\s-]*intern/i.test(title)) return "Work experience";
+  if (/work\s*experience|micro[\s-]*intern|\baccelerator\b|virtual\s*(experience|internship)/i.test(title)) return "Work experience";
   // A competition ("Central Bank Challenge") is a one-off event, not a spring week.
   if (/\bchallenge\b|\bcompetition\b|case[\s-]*study\s+(challenge|competition)/i.test(title)) return "Event";
   // Summer internships, vacation schemes and the like (some sites file
@@ -183,7 +183,7 @@ export function isSameProgramme(a, b, { strict = false } = {}) {
 // Most programmes are in London, so sites differ on whether they say so.
 const FILLER_WORDS = new Set(["the", "a", "an", "and", "of", "in", "at", "for", "to", "with", "uk", "london", "emea"]);
 
-function titleWords(title) {
+export function titleWords(title) {
   return new Set(
     title
       .toLowerCase()

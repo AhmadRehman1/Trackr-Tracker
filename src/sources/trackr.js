@@ -7,7 +7,7 @@ import {
   isWomenOnly,
   kindFromTitle,
 } from "../filters.js";
-import { monthRangeIsOver, parseDayMonthYear, toIsoDate } from "../dates.js";
+import { monthRangeIsOver, monthYearIsOver, parseDayMonthYear, toIsoDate } from "../dates.js";
 import { fromTrackr } from "../application.js";
 import { TRACKR_PAGE, cleanUrl } from "../links.js";
 
@@ -107,7 +107,9 @@ function isOver(p, today) {
   const eventDay = parseDayMonthYear(p.eventDate);
   if (eventDay !== null) return eventDay < today;
   // "Sep - Oct": a series whose last month has passed.
-  return monthRangeIsOver(p.eventDate, new Date(`${today}T12:00:00Z`));
+  // "Sep - Oct": a series whose last month has passed; "Oct 26": that month has passed.
+  const at = new Date(`${today}T12:00:00Z`);
+  return monthRangeIsOver(p.eventDate, at) || monthYearIsOver(p.eventDate, at);
 }
 
 // Events' format: "In-Person", "Remote", "Various".
