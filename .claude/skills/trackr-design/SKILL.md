@@ -29,7 +29,11 @@ One accent colour. Red only for "closing soon", green only for offers.
 ## Type
 - UI and headings: **Schibsted Grotesk** (self-hosted, `fonts/schibsted-grotesk.woff2`).
 - Body: the device's system font.
-- The wordmark only: Newsreader, with "Trackr" in italic and struck through.
+- The wordmark only: Newsreader 600, "Ahmad's" in ink and "Trackr" in italic
+  accent, struck through with one straight accent line (it isn't The Trackr).
+  The icon is that struck italic T, light on the accent. `node scripts/brand.mjs`
+  redraws the icons, email logo (brand.png) and link preview (og.png) from the
+  site's CSS; run it after screenshots.mjs.
 - Scale (px): 13, 15, 17, 20, 28, 40, 56. Hero 56/1.05, -0.03em. Section titles 32 to 40.
 - Labels: 12px small capitals, +0.06em, in a colour; never filled pills.
 
@@ -68,7 +72,8 @@ loaders and real product screenshots.
 ## Pages
 `/` (front page; your tracker with a personal link), `/opportunities` (the
 live list, the same file as `/`), `/signup` (and `/signin`, the same file),
-`/how-it-works`, `/faq`, `/privacy`,
+`/how-it-works`, `/test-prep` (built from src/firm-tests.js and
+src/practice.js by `node scripts/test-prep-page.mjs`), `/faq`, `/privacy`,
 `/terms`, `404.html`. `/` and `/opportunities` are the React app
 (`site/app`); the rest are static files in `site/public`. Every static page
 uses the same header markup (copy it from faq.html) and loads `/nav.js`; the

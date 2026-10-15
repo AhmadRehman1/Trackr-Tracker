@@ -7,7 +7,7 @@ import { api } from "./api.js";
 // not yet confirmed by the server is also handed to `persist`, so it can be
 // kept on the device and sent again if the app is closed before it's saved
 // (offline on a phone, the page is often killed rather than closed).
-export function createSaver({ getToken, onStatus, onUnauthorized, persist = () => {} }) {
+export function createSaver({ getToken, onStatus, onUnauthorized, persist = () => {}, linkChanging = () => false }) {
   const pending = new Map();
   const sending = new Set();
   const unsaved = new Map();
@@ -47,12 +47,13 @@ export function createSaver({ getToken, onStatus, onUnauthorized, persist = () =
       remember(key, null);
       if (pending.has(key)) remember(key, pending.get(key).change);
     } catch (err) {
-      if (err.status === 401 && getToken() !== token) {
-        // Sent just before you made a new link: send it again with the new one.
+      if (err.status === 401 && (getToken() !== token || linkChanging())) {
+        // Sent just before you made a new link: send it again with the new
+        // one (waiting a moment if the new link hasn't arrived yet).
         const newer = pending.get(key);
         clearTimeout(newer?.timer);
         pending.set(key, { change: { ...entry.change, ...newer?.change }, attempt: entry.attempt, timer: null });
-        retryIn = 0;
+        retryIn = getToken() !== token ? 0 : 500;
       } else if (err.status === 401) {
         onUnauthorized();
       } else if (err.status >= 400 && err.status < 500) {

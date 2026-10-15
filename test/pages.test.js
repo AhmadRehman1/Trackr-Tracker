@@ -51,3 +51,8 @@ test("no page shows a personal email address: contact is info@ the site's domain
   }
   assert.match(read("privacy.html"), /mailto:info@ahmadstrackr\.me/);
 });
+
+test("the test preparation page is up to date with the firms' tests", async () => {
+  const { renderTestPrepPage } = await import("../scripts/test-prep-page.mjs");
+  assert.equal(read("test-prep.html"), renderTestPrepPage(), "run: node scripts/test-prep-page.mjs");
+});

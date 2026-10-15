@@ -4,6 +4,7 @@ import { useApp } from "../App.jsx";
 import { FAMOUS } from "../lib/constants.js";
 import { describeWhen, isOpenNow, nextDateOf } from "../lib/dates.js";
 import { post } from "../lib/api.js";
+import { campusOf } from "../lib/listings.js";
 import { BASE, pop, reveal32, rise, SLOW } from "../lib/motion.js";
 
 const fame = (name) => (FAMOUS.test(name) ? 1 : 0);
@@ -186,7 +187,8 @@ function Firms({ open }) {
   return (
     <section className="firms" aria-label="Firms on the tracker">
       <motion.h3 {...reveal32}>Firms with programmes listed today</motion.h3>
-      <motion.ul id="firm-list" initial="hidden" whileInView="shown" viewport={{ once: true, margin: "-40px" }}>
+      {/* Keyed on loading so the names reveal when they arrive, even if the list was already on screen. */}
+      <motion.ul key={names ? "names" : "loading"} id="firm-list" initial="hidden" whileInView="shown" viewport={{ once: true, margin: "-40px" }}>
         {names
           ? [...names.map((n, i) => (
               <motion.li key={n} variants={pop} custom={i}>
@@ -205,10 +207,11 @@ function Firms({ open }) {
 }
 
 function ComingUp({ open }) {
-  // Closing soonest first (events by date when nothing closes soon).
+  // Closing soonest first (events by date when nothing closes soon). One
+  // university's campus events mean little to everyone else, so they're left out.
   const upcoming = open
     ? open
-        .filter((l) => nextDateOf(l))
+        .filter((l) => nextDateOf(l) && !campusOf(l))
         .sort((a, b) => nextDateOf(a).localeCompare(nextDateOf(b)))
         .slice(0, 5)
     : null;
@@ -221,7 +224,7 @@ function ComingUp({ open }) {
         <p>The next deadlines and events, live. Each one links to the firm's own page.</p>
       </motion.div>
       <div className="closing">
-        <motion.ol id="preview-list" className="preview-list" initial="hidden" whileInView="shown" viewport={{ once: true, margin: "-60px" }}>
+        <motion.ol key={upcoming ? "list" : "loading"} id="preview-list" className="preview-list" initial="hidden" whileInView="shown" viewport={{ once: true, margin: "-60px" }}>
           {upcoming
             ? upcoming.map((l, i) => {
                 const when = describeWhen(l);

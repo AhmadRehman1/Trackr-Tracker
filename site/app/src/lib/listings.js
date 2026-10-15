@@ -71,6 +71,8 @@ export function matchingListings(data, view) {
       if (view.openNow && !isOpenNow(l)) return false;
       if (view.soon && !closesWithin(l, SOON_DAYS)) return false;
       if (view.fresh && !isNew(l, data.firstUpload)) return false;
+      // Your university: other universities' campus events are hidden.
+      if (view.uni && campusOf(l) && campusOf(l) !== view.uni) return false;
       if (!statusMatches(statusOf(l.key), view.status)) return false;
       if (words.length) {
         const hay = normalise([l.company, l.title, l.kind, l.details, l.via, data.progress[l.key]?.note ?? ""].join(" "));
@@ -80,4 +82,24 @@ export function matchingListings(data, view) {
       return true;
     })
     .sort(SORTS[view.sort] ?? SORTS.date);
+}
+
+// "Durham University", "University of Leeds", "Queen Mary University of London", "LSE".
+const CAMPUS = /\b(?:universit(?:y|ies)|college|school of economics|\bLSE\b|\bUCL\b)\b/i;
+
+/**
+ * The university a campus event is at ("Meet PwC at Durham University"), from
+ * its details or the end of its title, or null for everything else.
+ */
+export function campusOf(l) {
+  if (l.kind !== "Event") return null;
+  const part = (l.details ?? "").split(" · ").find((p) => CAMPUS.test(p) && p.length < 60);
+  const atTitle = /\bat (?:the )?(.+)$/i.exec(l.title)?.[1];
+  const name = part ?? (atTitle && CAMPUS.test(atTitle) ? atTitle : null);
+  return name ? name.trim().replace(/^the /i, "") : null;
+}
+
+/** Every university with a campus event in the list, A to Z. */
+export function campuses(listings) {
+  return [...new Set(listings.map(campusOf).filter(Boolean))].sort((a, b) => a.localeCompare(b));
 }

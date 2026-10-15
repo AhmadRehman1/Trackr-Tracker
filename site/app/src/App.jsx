@@ -22,11 +22,11 @@ import Toast from "./components/Toast.jsx";
 const AppContext = createContext(null);
 export const useApp = () => useContext(AppContext);
 
-/** Remembered between visits: the tab, type, list and sort (not the filter chips). */
+/** Remembered between visits: the tab, type, list, sort and university (not the filter chips). */
 function loadPrefs() {
-  const { tab, type, status, sort, v } = storeJson("tracker-view", {});
+  const { tab, type, status, sort, uni, v } = storeJson("tracker-view", {});
   // Saved before "Open first" became the default (v2): keep the rest, not the sort.
-  const prefs = { tab, type, status, ...(v === 2 ? { sort } : {}) };
+  const prefs = { tab, type, status, uni, ...(v === 2 ? { sort } : {}) };
   return Object.fromEntries(Object.entries(prefs).filter(([, val]) => typeof val === "string"));
 }
 
@@ -48,6 +48,8 @@ function withOutbox(data, token) {
 export default function App({ boot }) {
   const [token, setTokenState] = useState(boot.token);
   const tokenRef = useRef(boot.token);
+  // True while a new link is being made, so saves sent with the old one wait for it.
+  const changingLink = useRef(false);
   const setToken = useCallback((t) => {
     tokenRef.current = t;
     setTokenState(t);
@@ -75,6 +77,7 @@ export default function App({ boot }) {
     () =>
       createSaver({
         getToken: () => tokenRef.current,
+        linkChanging: () => changingLink.current,
         persist: (outbox) => store("tracker-outbox", Object.keys(outbox).length ? JSON.stringify({ token: tokenRef.current, outbox }) : null),
         onStatus: setSave,
         onUnauthorized: () =>
@@ -191,8 +194,8 @@ export default function App({ boot }) {
   const updateView = useCallback((changes) => {
     setView((v) => {
       const next = { ...v, ...changes };
-      const { tab, type, status, sort } = next;
-      store("tracker-view", JSON.stringify({ tab, type, status, sort, v: 2 }));
+      const { tab, type, status, sort, uni } = next;
+      store("tracker-view", JSON.stringify({ tab, type, status, sort, uni, v: 2 }));
       return next;
     });
   }, []);
@@ -246,6 +249,7 @@ export default function App({ boot }) {
     token,
     tokenRef,
     setToken,
+    changingLink,
     demo,
     guest,
     home,

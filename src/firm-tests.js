@@ -4,7 +4,8 @@
 // rarely say this themselves, so it's added by firm. Firms change their
 // tests from year to year, so it's shown as "usually" and the invite wins.
 //
-// Each entry: match (tested against the company name), tests (provider names
+// Each entry: match (tested against the company name), name (as shown on
+// the test preparation page), tests (provider names
 // from src/practice.js, or "own" for the firm's own test or game), what (one
 // plain sentence), prep ([{ label, url }] official pages), source (URLs).
 // Every URL is checked weekly by `npm run check:links`.
@@ -15,6 +16,7 @@ export const FIRMS = [
   // Banks and advisory firms (researched October 2026).
   {
     match: /goldman/i,
+    name: "Goldman Sachs",
     tests: ["HireVue", "HackerRank"],
     what: "A HireVue video interview of about 30 minutes after you apply; engineering applicants also take a HackerRank coding test.",
     prep: [
@@ -24,6 +26,7 @@ export const FIRMS = [
   },
   {
     match: /j\.?\s?p\.?\s?morgan|jpmorgan/i,
+    name: "J.P. Morgan",
     tests: ["HireVue", "HackerRank"],
     what: "The first round is a recorded HireVue video interview. Technology applicants also get a HackerRank coding test.",
     prep: [
@@ -34,6 +37,7 @@ export const FIRMS = [
   },
   {
     match: /morgan stanley/i,
+    name: "Morgan Stanley",
     tests: ["HireVue"],
     what: "Usually a recorded HireVue video interview before live interviews. Morgan Stanley doesn't publish its UK test steps, so check your invite.",
     prep: [
@@ -44,6 +48,7 @@ export const FIRMS = [
   },
   {
     match: /^citi(\b|group)/i,
+    name: "Citi",
     tests: [],
     what: "After you apply, an online skills survey (technology roles get a coding test), then a one-to-one interview.",
     prep: [
@@ -53,6 +58,7 @@ export const FIRMS = [
   },
   {
     match: /bank of america|\bbofa\b/i,
+    name: "Bank of America",
     tests: ["HireVue"],
     what: "Your application and a HireVue video interview must both be done by the deadline. Do the practice questions first.",
     prep: [
@@ -62,6 +68,7 @@ export const FIRMS = [
   },
   {
     match: /barclays/i,
+    name: "Barclays",
     tests: [],
     what: "Two short interactive online assessments you can do on your phone, with practice tests on Barclays' own platform.",
     prep: [
@@ -72,6 +79,7 @@ export const FIRMS = [
   },
   {
     match: /deutsche bank/i,
+    name: "Deutsche Bank",
     tests: [],
     what: "An online situational judgement test, then reasoning tests and a recorded video interview: two minutes to prepare, two to answer, one attempt.",
     prep: [
@@ -82,6 +90,7 @@ export const FIRMS = [
   },
   {
     match: /^ubs\b/i,
+    name: "UBS",
     tests: ["Aon"],
     what: "Online reasoning tests and a Culture Match test within seven days (no retakes), then a recorded video interview.",
     prep: [
@@ -92,6 +101,7 @@ export const FIRMS = [
   },
   {
     match: /^hsbc/i,
+    name: "HSBC",
     tests: ["Cappfinity"],
     what: "One online assessment of about 40 minutes with short written and video answers.",
     prep: [
@@ -102,6 +112,7 @@ export const FIRMS = [
   },
   {
     match: /nomura/i,
+    name: "Nomura",
     tests: ["Aon"],
     what: "Aon online assessments within five days of the invite, then a phone interview.",
     prep: [
@@ -112,6 +123,7 @@ export const FIRMS = [
   },
   {
     match: /bnp paribas/i,
+    name: "BNP Paribas",
     tests: ["Aon"],
     what: "Spring insight applicants send a CV and take Aon online tests, then have an interview.",
     prep: [
@@ -121,6 +133,7 @@ export const FIRMS = [
   },
   {
     match: /^lloyds banking|^lloyds bank\b/i,
+    name: "Lloyds Banking Group",
     tests: ["Cappfinity"],
     what: "A 60-minute online assessment, then a job insight assessment with video and written answers.",
     prep: [
@@ -131,6 +144,7 @@ export const FIRMS = [
   },
   {
     match: /santander/i,
+    name: "Santander",
     tests: [],
     what: "Some roles use three short online games and a recorded video interview of 4 to 5 questions, done within 7 days.",
     prep: [
@@ -141,6 +155,7 @@ export const FIRMS = [
   },
   {
     match: /standard chartered/i,
+    name: "Standard Chartered",
     tests: [],
     what: "A Skills Insight Assessment (behaviour and reasoning), then a recorded Workplace Scenarios video interview.",
     prep: [
@@ -151,6 +166,7 @@ export const FIRMS = [
   },
   {
     match: /scotiabank/i,
+    name: "Scotiabank",
     tests: [],
     what: "Apply with a CV, then a recorded video interview, a virtual panel interview and an assessment centre.",
     prep: [],
@@ -158,6 +174,7 @@ export const FIRMS = [
   },
   {
     match: /macquarie/i,
+    name: "Macquarie",
     tests: [],
     what: "An online psychometric test (your recruiter sends a practice link), then a recorded video interview.",
     prep: [
@@ -167,6 +184,7 @@ export const FIRMS = [
   },
   {
     match: /^lazard/i,
+    name: "Lazard",
     tests: ["Criteria"],
     what: "About 35 to 40 minutes of Criteria tests: a 15-minute aptitude test (no calculator), a behavioural questionnaire and a recorded video.",
     prep: [
@@ -176,6 +194,7 @@ export const FIRMS = [
   },
   {
     match: /rothschild/i,
+    name: "Rothschild & Co",
     tests: [],
     what: "An untimed online assessment arrives within 3 working days of applying and must be finished by the deadline. No extensions.",
     prep: [
@@ -185,6 +204,7 @@ export const FIRMS = [
   },
   {
     match: /pjt partners/i,
+    name: "PJT Partners",
     tests: [],
     what: "A Suited online assessment, linked in the job description, as part of your application.",
     prep: [
@@ -194,6 +214,7 @@ export const FIRMS = [
   },
   {
     match: /moelis/i,
+    name: "Moelis",
     tests: [],
     what: "A 30-minute Suited assessment. You take it once and can share the result with other firms that use Suited.",
     prep: [
@@ -203,6 +224,7 @@ export const FIRMS = [
   },
   {
     match: /houlihan lokey/i,
+    name: "Houlihan Lokey",
     tests: [],
     what: "No online test is listed: a phone interview after you apply, then in-person interviews.",
     prep: [
@@ -212,6 +234,7 @@ export const FIRMS = [
   },
   {
     match: /perella weinberg/i,
+    name: "Perella Weinberg",
     tests: [],
     what: "No online test when you apply. The final assessment day includes verbal and numerical tests, interviews and a case study.",
     prep: [
@@ -221,6 +244,7 @@ export const FIRMS = [
   },
   {
     match: /piper sandler/i,
+    name: "Piper Sandler",
     tests: ["HireVue"],
     what: "A recorded HireVue video interview first (with prep time and a re-record), then live interviews.",
     prep: [
@@ -231,6 +255,7 @@ export const FIRMS = [
   // Consulting, accountancy, asset managers, trading firms and others.
   {
     match: /^pwc\b/i,
+    name: "PwC",
     tests: ["SHL"],
     what: "A two-part SHL online test (a behavioural profile, then a timed thinking test), then an on-demand video interview on SHL.",
     prep: [],
@@ -238,6 +263,7 @@ export const FIRMS = [
   },
   {
     match: /deloitte/i,
+    name: "Deloitte",
     tests: ["Cappfinity"],
     what: "An immersive online assessment, then a job simulation with recorded video answers. Spring into Deloitte ends after the job simulation.",
     prep: [
@@ -248,6 +274,7 @@ export const FIRMS = [
   },
   {
     match: /^ey\b|ernst\s*&?\s*young/i,
+    name: "EY",
     tests: ["Cappfinity"],
     what: "Online assessments: a realistic job preview, then a behavioural skills test. Practise first in the prep hub in EY's portal.",
     prep: [
@@ -257,6 +284,7 @@ export const FIRMS = [
   },
   {
     match: /^kpmg/i,
+    name: "KPMG",
     tests: ["Cappfinity", "SHL"],
     what: "Two online assessments (about 60 minutes in total) sent after you apply, then a recorded video interview of six questions.",
     prep: [
@@ -267,6 +295,7 @@ export const FIRMS = [
   },
   {
     match: /mckinsey/i,
+    name: "McKinsey",
     tests: [],
     what: "Solve, McKinsey's own problem-solving game (about 70 minutes, on a PC or Mac), usually sent after you apply.",
     prep: [],
@@ -274,6 +303,7 @@ export const FIRMS = [
   },
   {
     match: /^bcg\b|boston consulting/i,
+    name: "BCG",
     tests: [],
     what: "Usually Casey, BCG's own chatbot case (about 25 to 35 minutes, ending with a short recorded recommendation). Some offices use other tests.",
     prep: [],
@@ -281,6 +311,7 @@ export const FIRMS = [
   },
   {
     match: /^bain\b/i,
+    name: "Bain",
     tests: ["Sova"],
     what: "A digital assessment of about 30 to 40 minutes on Sova or TestGorilla; your invite says which. London candidates usually get Sova.",
     prep: [
@@ -290,6 +321,7 @@ export const FIRMS = [
   },
   {
     match: /forvis mazars|^mazars/i,
+    name: "Forvis Mazars",
     tests: [],
     what: "A five-minute strengths assessment that needs no preparation, then a live video interview with the recruitment team at a time you book.",
     prep: [
@@ -299,6 +331,7 @@ export const FIRMS = [
   },
   {
     match: /^bdo\b/i,
+    name: "BDO",
     tests: ["Arctic Shores"],
     what: "A puzzle-style assessment that needs no revision, then a recorded video interview with scenario questions and a practice question first.",
     prep: [
@@ -309,6 +342,7 @@ export const FIRMS = [
   },
   {
     match: /pkf/i,
+    name: "PKF",
     tests: [],
     what: "A numerical and verbal reasoning online test after you apply, then a phone interview.",
     prep: [],
@@ -316,6 +350,7 @@ export const FIRMS = [
   },
   {
     match: /^zs\b/i,
+    name: "ZS",
     tests: [],
     what: "Some roles have an online reasoning assessment, then case and behavioural interviews. Practise with ZS's own sample cases.",
     prep: [
@@ -326,6 +361,7 @@ export const FIRMS = [
   },
   {
     match: /frontier economics/i,
+    name: "Frontier Economics",
     tests: [],
     what: "No online test or video interview: after shortlisting, one case-study interview, with background material sent beforehand.",
     prep: [
@@ -335,6 +371,7 @@ export const FIRMS = [
   },
   {
     match: /blackrock/i,
+    name: "BlackRock",
     tests: ["HireVue"],
     what: "A recorded pre-interview assessment (HireVue) sent after you apply. Applications aren't considered until it's done.",
     prep: [
@@ -344,6 +381,7 @@ export const FIRMS = [
   },
   {
     match: /fidelity international/i,
+    name: "Fidelity International",
     tests: [],
     what: "Thinking tests and/or a personality questionnaire (20 to 30 minutes, within 5 days), then a first-round video interview.",
     prep: [
@@ -353,6 +391,7 @@ export const FIRMS = [
   },
   {
     match: /schroders/i,
+    name: "Schroders",
     tests: [],
     what: "Three online stages: a thinking test, a motivation questionnaire, then workplace scenarios with a short recorded video answer.",
     prep: [
@@ -362,6 +401,7 @@ export const FIRMS = [
   },
   {
     match: /^m\s*&\s*g\b/i,
+    name: "M&G",
     tests: ["Cappfinity"],
     what: "An untimed Cappfinity online assessment (allow 45 minutes, 5 days to finish), then a Cappfinity video interview.",
     prep: [
@@ -372,6 +412,7 @@ export const FIRMS = [
   },
   {
     match: /pimco/i,
+    name: "PIMCO",
     tests: [],
     what: "After the CV screen, a one-way video interview and assessment, then live video interviews.",
     prep: [],
@@ -379,6 +420,7 @@ export const FIRMS = [
   },
   {
     match: /jane street/i,
+    name: "Jane Street",
     tests: [],
     what: "Phone or video interviews rather than an online test. Use Jane Street's free guides to practise probability and mental maths.",
     prep: [
@@ -389,6 +431,7 @@ export const FIRMS = [
   },
   {
     match: /optiver/i,
+    name: "Optiver",
     tests: [],
     what: "Optiver's own online assessments, starting with a timed mental maths test (no calculator). You can only sit them once every 8 months.",
     prep: [
@@ -398,6 +441,7 @@ export const FIRMS = [
   },
   {
     match: /^imc\b/i,
+    name: "IMC",
     tests: [],
     what: "An assessment after the CV review that varies by role. Ask your recruiter for the format, then prepare.",
     prep: [
@@ -407,6 +451,7 @@ export const FIRMS = [
   },
   {
     match: /g-?research/i,
+    name: "G-Research",
     tests: [],
     what: "Quant research interns take an online quantitative aptitude test; engineering interns take an online skills test. Then interviews.",
     prep: [],
@@ -414,6 +459,7 @@ export const FIRMS = [
   },
   {
     match: /hudson river|^hrt\b/i,
+    name: "Hudson River Trading",
     tests: ["HackerRank", "Codility"],
     what: "A timed coding test, usually on HackerRank or Codility, before phone screens and interviews.",
     prep: [
@@ -423,6 +469,7 @@ export const FIRMS = [
   },
   {
     match: /^drw\b/i,
+    name: "DRW",
     tests: ["Codility"],
     what: "A timed challenge at home: a Codility coding test for software roles, or a probability and logic test for quant and trading.",
     prep: [
@@ -433,6 +480,7 @@ export const FIRMS = [
   },
   {
     match: /da vinci/i,
+    name: "Da Vinci",
     tests: [],
     what: "A one-minute video introduction, then Da Vinci's own trading challenge, then technical and final interviews.",
     prep: [],
@@ -440,6 +488,7 @@ export const FIRMS = [
   },
   {
     match: /capula/i,
+    name: "Capula",
     tests: [],
     what: "No online test mentioned: a video interview with the talent team, then technical and trading-team rounds.",
     prep: [],
@@ -447,6 +496,7 @@ export const FIRMS = [
   },
   {
     match: /^bp\b/i,
+    name: "bp",
     tests: [],
     what: "Short online exercises (numerical, logical or situational), then an on-demand recorded video interview.",
     prep: [
@@ -456,6 +506,7 @@ export const FIRMS = [
   },
   {
     match: /^sky\b/i,
+    name: "Sky",
     tests: ["Cappfinity"],
     what: "Cappfinity online assessments (an immersive assessment and job simulation), a video interview, and sometimes numerical or coding tests.",
     prep: [
@@ -466,6 +517,7 @@ export const FIRMS = [
   },
   {
     match: /^p\s*&\s*g\b|procter/i,
+    name: "P&G",
     tests: [],
     what: "P&G's own online tests: the PEAK Performance Assessment (about 20 minutes) and an Interactive Assessment (about 30 minutes), by role.",
     prep: [
@@ -475,6 +527,7 @@ export const FIRMS = [
   },
   {
     match: /british airways/i,
+    name: "British Airways",
     tests: [],
     what: "Complete the Discover and Prep hub, apply, take an online assessment, then a video interview on motivation and fit.",
     prep: [

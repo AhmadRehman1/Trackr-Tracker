@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useApp } from "../App.jsx";
 import { PREVIEW_COUNT, TOGGLES, TYPES } from "../lib/constants.js";
-import { filtersOn, matchingListings, openRank } from "../lib/listings.js";
+import { campuses, filtersOn, matchingListings, openRank } from "../lib/listings.js";
 import { FAST, GLIDE } from "../lib/motion.js";
 import Card, { SkeletonCard } from "./Card.jsx";
 import StatsBar from "./StatsBar.jsx";
@@ -21,6 +21,7 @@ export default function Browse() {
   const filtered = filtersOn(view);
   const filterCount = [view.type !== "all", view.smaller, view.openNow, view.soon, view.fresh, view.status !== "todo"].filter(Boolean).length;
   const smallerShown = data?.listings.some((l) => l.active && l.notOnTrackr);
+  const unis = useMemo(() => (data ? campuses(data.listings.filter((l) => l.active)) : []), [data]);
   const clear = () => updateView({ q: "", type: "all", smaller: false, openNow: false, soon: false, fresh: false, status: "todo" });
   // On the live list for visitors, a taste first, so the rest of the page is reachable.
   const shown = matches && demo && !showAll ? matches.slice(0, PREVIEW_COUNT) : matches;
@@ -54,6 +55,20 @@ export default function Browse() {
             </Chip>
           ))}
         </div>
+        {unis.length > 0 && (
+          <label className="uni-row">
+            <span className="uni-label">University</span>
+            <select id="uni-filter" value={unis.includes(view.uni) ? view.uni : ""} onChange={(e) => updateView({ uni: e.target.value })}>
+              <option value="">All universities</option>
+              {unis.map((u) => (
+                <option key={u} value={u}>
+                  {u}
+                </option>
+              ))}
+            </select>
+            {unis.includes(view.uni) && <span className="hint">Other universities' campus events are hidden.</span>}
+          </label>
+        )}
         <div className="row">
           <label>
             Show{" "}

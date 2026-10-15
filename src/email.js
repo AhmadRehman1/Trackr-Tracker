@@ -543,9 +543,9 @@ export const BRAND = "Ahmad's Trackr";
 
 function wordmark(brandImage) {
   if (brandImage) {
-    return `<img src="${esc(brandImage)}" width="176" height="30" alt="${esc(BRAND)}" style="display:block;border:0;width:176px;height:30px;">`;
+    return `<img src="${esc(brandImage)}" width="173" height="34" alt="${esc(BRAND)}" style="display:block;border:0;width:173px;height:34px;">`;
   }
-  return `<div style="font-family:${SERIF};font-size:20px;font-weight:bold;color:#14161a;">Ahmad's <s style="color:#5d616b;font-style:italic;text-decoration-color:#1e3a8a;text-decoration-thickness:2px;">Trackr</s></div>`;
+  return `<div style="font-family:${SERIF};font-size:20px;font-weight:bold;color:#14161a;">Ahmad's <s style="color:#1e3a8a;font-style:italic;text-decoration-color:#1e3a8a;text-decoration-thickness:2px;">Trackr</s></div>`;
 }
 
 // "Your next steps": tests and interviews due today or tomorrow, at the top.
