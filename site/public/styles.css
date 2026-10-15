@@ -397,6 +397,7 @@ select {
 .sheet-title { margin: 16px 0 4px; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .sheet-group .panel-list a { padding: 12px 0; }
 .sheet-start { display: block; margin-top: 16px; text-align: center; }
+.sheet-signin { display: block; padding: 14px 0 4px; text-align: center; color: var(--text); font-weight: 600; }
 body.menu-open { overflow: hidden; }
 
 .guest .top .wrap, .guest main.wrap { max-width: 1120px; padding-left: 24px; padding-right: 24px; }
@@ -836,3 +837,8 @@ body.guest .save { display: none; }
 .signup-page > main.wrap, .not-found > main.wrap { min-height: calc(100vh - 72px); min-height: calc(100dvh - 72px); display: flex; flex-direction: column; }
 .signup-page > main.wrap > .foot, .not-found > main.wrap > .foot { margin-top: auto; }
 .signup-page > main.wrap > :nth-last-child(2), .not-found > main.wrap > :nth-last-child(2) { margin-bottom: 40px; }
+
+/* Touch screens: 16px fields, or iPhones zoom in when you tap a dropdown or date and stay zoomed. */
+@media (pointer: coarse) {
+  select, .browse .row select, .uni-row select, .next input { font-size: 16px; }
+}

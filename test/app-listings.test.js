@@ -21,9 +21,9 @@ test("campus events are matched to their university, everything else to none", (
   assert.deepEqual(campuses(LISTINGS), ["Durham University", "Queen Mary University of London", "University of Leeds"]);
 });
 
-test("choosing a university hides only other universities' campus events", () => {
+test("choosing a university shows only the events on its campus", () => {
   const data = { listings: LISTINGS, progress: {}, firstUpload: null };
   const keys = (view) => matchingListings(data, { ...DEFAULT_VIEW, sort: "firm", ...view }).map((l) => l.key).sort();
   assert.deepEqual(keys({}), ["a", "b", "c", "d", "e"]);
-  assert.deepEqual(keys({ uni: "Durham University" }), ["a", "d", "e"]);
+  assert.deepEqual(keys({ uni: "Durham University" }), ["a"]);
 });

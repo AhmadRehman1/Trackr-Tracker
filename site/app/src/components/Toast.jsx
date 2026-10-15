@@ -15,6 +15,7 @@ export default function Toast({ toast, onDone }) {
         {toast && (
           <motion.div key={toast.id} className="toast" id="toast" role="status" aria-live="polite" initial={{ opacity: 0, y: 40, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1, transition: BASE }} exit={{ opacity: 0, y: 24, transition: { duration: 0.2 } }}>
             <span id="toast-text">{toast.text}</span>{" "}
+            {toast.undo && (
             <button
               type="button"
               className="link-button"
@@ -26,6 +27,7 @@ export default function Toast({ toast, onDone }) {
             >
               Undo
             </button>
+            )}
           </motion.div>
         )}
       </AnimatePresence>

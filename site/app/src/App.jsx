@@ -22,11 +22,11 @@ import Toast from "./components/Toast.jsx";
 const AppContext = createContext(null);
 export const useApp = () => useContext(AppContext);
 
-/** Remembered between visits: the tab, type, list, sort and university (not the filter chips). */
+/** Remembered between visits: the tab, type, list and sort (not the filters). */
 function loadPrefs() {
-  const { tab, type, status, sort, uni, v } = storeJson("tracker-view", {});
+  const { tab, type, status, sort, v } = storeJson("tracker-view", {});
   // Saved before "Open first" became the default (v2): keep the rest, not the sort.
-  const prefs = { tab, type, status, uni, ...(v === 2 ? { sort } : {}) };
+  const prefs = { tab, type, status, ...(v === 2 ? { sort } : {}) };
   return Object.fromEntries(Object.entries(prefs).filter(([, val]) => typeof val === "string"));
 }
 
@@ -35,6 +35,28 @@ function loadPrefs() {
  * was closed before they reached the server) laid over it; they're sent
  * again once the app is running (see the effect that drains the outbox).
  */
+/**
+ * What you marked on this device before signing up, sent to your new
+ * tracker (unless the tracker already has its own progress for a listing).
+ * Returns how many were added; the device's guest copy is then cleared.
+ */
+function carryGuestProgress(res, saver) {
+  const guest = storeJson("demo-progress", null);
+  if (!guest) return 0;
+  const listed = new Set(res.listings.map((l) => l.key));
+  let added = 0;
+  for (const [key, p] of Object.entries(guest)) {
+    const marked = p.status !== "not_started" || p.note || p.nextStep;
+    const theirs = res.progress[key];
+    if (!marked || !listed.has(key) || (theirs && (theirs.status !== "not_started" || theirs.note))) continue;
+    saver.queue(key, { status: p.status ?? "not_started", note: p.note ?? "", nextStep: p.nextStep ?? null });
+    added++;
+  }
+  store("demo-progress", null);
+  store("demo-listings", null);
+  return added;
+}
+
 function withOutbox(data, token) {
   const saved = storeJson("tracker-outbox", null);
   if (!saved || saved.token !== token) return data;
@@ -60,7 +82,9 @@ export default function App({ boot }) {
   const [view, setView] = useState(() => {
     // A link straight to a firm's listings: /opportunities?q=Goldman Sachs.
     const q = new URLSearchParams(location.search).get("q")?.slice(0, 80) ?? "";
-    return { ...DEFAULT_VIEW, ...loadPrefs(), ...(boot.tab ? { tab: boot.tab } : {}), ...(q ? { q, tab: "browse" } : {}) };
+    // Visitors always start on the list ("See all", the menu); the tab is remembered only with a tracker.
+    const { tab, ...prefs } = loadPrefs();
+    return { ...DEFAULT_VIEW, ...prefs, ...(boot.token && tab ? { tab } : {}), ...(boot.tab ? { tab: boot.tab } : {}), ...(q ? { q, tab: "browse" } : {}) };
   });
   const [save, setSaveState] = useState({ text: "", error: false });
   const [message, setMessage] = useState(null);
@@ -99,7 +123,11 @@ export default function App({ boot }) {
         return r.json();
       });
       const progress = storeJson("demo-progress", {});
-      setData({ me: { name: null }, statuses: res.statuses, firstUpload: res.firstUpload, listings: res.listings, progress });
+      // Listings you marked that have since closed aren't in the live list:
+      // keep showing them from the copy saved when you marked them.
+      const live = new Set(res.listings.map((l) => l.key));
+      const kept = Object.values(storeJson("demo-listings", {})).filter((l) => progress[l.key] && !live.has(l.key));
+      setData({ me: { name: null }, statuses: res.statuses, firstUpload: res.firstUpload, listings: [...res.listings, ...kept.map((l) => ({ ...l, active: false }))], progress });
       setSave("");
     } catch {
       setSave("");
@@ -123,11 +151,13 @@ export default function App({ boot }) {
       try {
         const res = await api(tok, "GET", "/api/me");
         setDemo(false);
+        const carried = carryGuestProgress(res, saver);
         setData(withOutbox(res, tok));
         resend(tok);
         setMessage(null);
         store("tracker-token-before", null);
         setSave("");
+        if (carried) setToast({ id: Date.now(), text: `Added ${carried} ${carried === 1 ? "application" : "applications"} you marked before signing up` });
         if (stopEmails && res.me.emailsOn) {
           const me = await api(tok, "PUT", "/api/me/settings", { emailsOn: false });
           setData((d) => ({ ...d, me }));
@@ -165,7 +195,7 @@ export default function App({ boot }) {
         }
       }
     },
-    [loadDemo, resend, setSave, setToken],
+    [loadDemo, resend, saver, setSave, setToken],
   );
 
   useEffect(() => {
@@ -176,7 +206,13 @@ export default function App({ boot }) {
   // Progress is kept on this device too: the demo's only copy, or the tracker's offline copy.
   useEffect(() => {
     if (!data) return;
-    if (demo) store("demo-progress", JSON.stringify(data.progress));
+    if (demo) {
+      store("demo-progress", JSON.stringify(data.progress));
+      // A copy of each listing you've marked, in case it closes before you sign up.
+      const byKey = new Map(data.listings.map((l) => [l.key, l]));
+      const copies = Object.fromEntries(Object.keys(data.progress).filter((k) => byKey.has(k)).map((k) => [k, byKey.get(k)]));
+      store("demo-listings", Object.keys(copies).length ? JSON.stringify(copies) : null);
+    }
     else if (tokenRef.current) store("tracker-copy", JSON.stringify({ token: tokenRef.current, data }));
   }, [data, demo]);
 
@@ -194,8 +230,8 @@ export default function App({ boot }) {
   const updateView = useCallback((changes) => {
     setView((v) => {
       const next = { ...v, ...changes };
-      const { tab, type, status, sort, uni } = next;
-      store("tracker-view", JSON.stringify({ tab, type, status, sort, uni, v: 2 }));
+      const { tab, type, status, sort } = next;
+      store("tracker-view", JSON.stringify({ tab, type, status, sort, v: 2 }));
       return next;
     });
   }, []);

@@ -19,10 +19,10 @@ export default function Browse() {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const matches = useMemo(() => (data ? matchingListings(data, view) : null), [data, view]);
   const filtered = filtersOn(view);
-  const filterCount = [view.type !== "all", view.smaller, view.openNow, view.soon, view.fresh, view.status !== "todo"].filter(Boolean).length;
+  const filterCount = [view.type !== "all", !!view.uni, view.smaller, view.openNow, view.soon, view.fresh, view.status !== "todo"].filter(Boolean).length;
   const smallerShown = data?.listings.some((l) => l.active && l.notOnTrackr);
   const unis = useMemo(() => (data ? campuses(data.listings.filter((l) => l.active)) : []), [data]);
-  const clear = () => updateView({ q: "", type: "all", smaller: false, openNow: false, soon: false, fresh: false, status: "todo" });
+  const clear = () => updateView({ q: "", type: "all", uni: "", smaller: false, openNow: false, soon: false, fresh: false, status: "todo" });
   // On the live list for visitors, a taste first, so the rest of the page is reachable.
   const shown = matches && demo && !showAll ? matches.slice(0, PREVIEW_COUNT) : matches;
   const grouped = view.sort === "open" && shown && matches;
@@ -59,14 +59,14 @@ export default function Browse() {
           <label className="uni-row">
             <span className="uni-label">University</span>
             <select id="uni-filter" value={unis.includes(view.uni) ? view.uni : ""} onChange={(e) => updateView({ uni: e.target.value })}>
-              <option value="">All universities</option>
+              <option value="">Any university</option>
               {unis.map((u) => (
                 <option key={u} value={u}>
                   {u}
                 </option>
               ))}
             </select>
-            {unis.includes(view.uni) && <span className="hint">Other universities' campus events are hidden.</span>}
+            {unis.includes(view.uni) && <span className="hint">Showing only events on this campus.</span>}
           </label>
         )}
         <div className="row">

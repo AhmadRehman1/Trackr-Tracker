@@ -159,7 +159,7 @@ function GuestNav({ sheet, setSheet }) {
   );
 }
 
-/** The phone menu: the same links as the dropdowns, and Get started. */
+/** The phone menu: the same links as the dropdowns, Get started and Sign in. */
 function MenuSheet({ open, close }) {
   return (
     <>
@@ -183,6 +183,9 @@ function MenuSheet({ open, close }) {
             ))}
             <a href="/signup" className="button sheet-start" data-start="">
               Get started
+            </a>
+            <a href="/signin" className="sheet-signin" onClick={close}>
+              Sign in
             </a>
           </motion.div>
         )}

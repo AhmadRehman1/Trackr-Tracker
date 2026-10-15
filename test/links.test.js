@@ -65,6 +65,9 @@ test("repairLinks swaps dead links for a working backup or the nearest page abov
     "https://firm.example/job/1": 404,
     "https://boards.greenhouse.io/embed/job_app?for=firm&token=1": 200,
     "https://ok.example/apply": 200,
+    "https://board.example/firm/events/meet-us": 404,
+    "https://board.example/firm/events/": 404,
+    "https://board.example/firm/": 200,
   };
   const seen = [];
   const statusOf = async (url) => {
@@ -75,17 +78,19 @@ test("repairLinks swaps dead links for a working backup or the nearest page abov
     { url: "https://dead.example/careers/students/2027", opening: {} },
     { url: "https://walled.example/careers", opening: {} },
     { url: "https://firm.example/job/1", fallbacks: ["https://boards.greenhouse.io/embed/job_app?for=firm&token=1"] },
-    // Direct application links aren't checked.
     { url: "https://ok.example/apply" },
+    // An event page taken down: the firm's page on the same site instead.
+    { url: "https://board.example/firm/events/meet-us" },
     { url: "https://dead.example/careers/", opening: {}, duplicate: true },
   ];
   const swapped = await repairLinks(entries, { statusOf });
-  assert.equal(swapped, 2);
+  assert.equal(swapped, 3);
   assert.equal(entries[0].url, "https://dead.example/careers/");
   assert.equal(entries[1].url, "https://walled.example/careers");
   assert.equal(entries[2].url, "https://boards.greenhouse.io/embed/job_app?for=firm&token=1");
   assert.ok(!("fallbacks" in entries[2]));
-  assert.ok(!seen.includes("https://ok.example/apply"));
+  assert.equal(entries[3].url, "https://ok.example/apply");
+  assert.equal(entries[4].url, "https://board.example/firm/");
 });
 
 test("repairLinks: a slow site counts as working; an unreachable one with no working backup keeps its link", async () => {

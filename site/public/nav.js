@@ -81,6 +81,12 @@
   start.href = headerStart?.getAttribute("href") ?? "/signup";
   if (headerStart?.hasAttribute("data-start")) start.setAttribute("data-start", "");
   sheet.append(start);
+  // Hidden from the header on phones, so it's here instead (gone once you have a tracker).
+  if ($("sign-in")) {
+    const signIn = el("a", "sheet-signin", "Sign in");
+    signIn.href = "/signin";
+    sheet.append(signIn);
+  }
   const setSheet = (openIt) => {
     menuButton.setAttribute("aria-expanded", String(openIt));
     menuButton.textContent = openIt ? "Close" : "Menu";
