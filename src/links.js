@@ -1,5 +1,6 @@
 import { daysUntil } from "./dates.js";
-import { fetchStatus } from "./http.js";
+import { fetchStatus, fetchText, mapWithConcurrency } from "./http.js";
+import { companyKey, titleWords } from "./filters.js";
 
 // Making every listing link somewhere useful. The Trackr only has an
 // application link once a programme opens; before that, a listing links to
@@ -27,11 +28,13 @@ export function cleanUrl(url) {
 
 /**
  * "Opens 3 Nov" when the opening date is known and ahead, else "Not open
- * yet", with last year's opening date as a guide when there is one.
+ * yet", with last year's opening date as a guide when there is one, or
+ * "Register interest" for a register-your-interest listing.
  * `opening` is { opens, lastYear } (ISO dates or null).
  */
 export function openingNote(opening, now = new Date()) {
   if (!opening) return null;
+  if (opening.register) return "Register interest";
   if (opening.opens && daysUntil(opening.opens, now) > 0) return `Opens ${dayMonth(opening.opens)}`;
   if (!opening.lastYear) return "Not open yet";
   // A year on from last year's opening is already past: it may be open, the listing just doesn't know.
@@ -43,6 +46,66 @@ export function openingNote(opening, now = new Date()) {
 
 function dayMonth(iso) {
   return new Date(`${iso.slice(0, 10)}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+}
+
+/** True once a year has passed since last year's opening date: it's due, so worth looking for. */
+export function isOverdue(opening, now = new Date()) {
+  if (!opening?.lastYear || (opening.opens && daysUntil(opening.opens, now) > 0)) return false;
+  const yearOn = new Date(`${opening.lastYear.slice(0, 10)}T00:00:00Z`);
+  yearOn.setUTCFullYear(yearOn.getUTCFullYear() + 1);
+  return daysUntil(yearOn.toISOString().slice(0, 10), now) <= 0;
+}
+
+/**
+ * Every run, each listing that's past last year's opening date but still
+ * "not open" is looked for on the page it links to (the firm's careers
+ * page): a link there whose words include the programme's name and that
+ * goes to a job's own page means it has opened. The listing then takes that
+ * link. `pageOf(url)` is fetchText or a stand-in. Returns how many opened.
+ */
+export async function recheckOverdue(entries, { pageOf = fetchText, now = new Date() } = {}) {
+  const due = entries.filter((e) => !e.duplicate && e.url && isOverdue(e.opening, now));
+  let found = 0;
+  await mapWithConcurrency(due, 6, async (e) => {
+    let html;
+    try {
+      html = await pageOf(e.url);
+    } catch {
+      return; // the page is down today; tried again next run
+    }
+    const link = programmeLink(html, e);
+    if (!link) return;
+    e.url = link;
+    e.opening = null;
+    found++;
+  });
+  return found;
+}
+
+/** The first link on a page that names this programme and goes to a job's own page, or null. */
+export function programmeLink(html, e) {
+  const firm = new Set(companyKey(e.company).split(" "));
+  const wanted = [...titleWords(e.title)].filter((w) => !firm.has(w) && w !== "programme");
+  if (wanted.length === 0) return null;
+  const years = new Set(e.title.match(/\b20\d\d\b/g) ?? []);
+  for (const m of String(html ?? "").matchAll(/<a\b[^>]*\bhref="([^"#][^"]*)"[^>]*>([\s\S]*?)<\/a>/gi)) {
+    const text = m[2].replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&");
+    let href;
+    try {
+      href = new URL(m[1].replace(/&amp;/g, "&"), e.url).toString();
+    } catch {
+      continue;
+    }
+    const path = href.replace(/^https?:\/\/[^/]+/, "").split(/[?#]/)[0];
+    // A job's own page: an id (in the path or query, "JobDetail?jobId=24250") or a long slug.
+    const jobPage = /\d{4,}|[a-z0-9]+-[a-z0-9]+-[a-z0-9]+/i.test(path) || /[?&][a-z]*id=\d{3,}/i.test(href);
+    if (!jobPage || href.split("#")[0] === e.url.split("#")[0]) continue;
+    const words = new Set([...titleWords(text), ...titleWords(decodeURIComponent(path).replace(/[-_/]+/g, " "))]);
+    const linkYears = `${text} ${path}`.match(/\b20\d\d\b/g) ?? [];
+    if (years.size && linkYears.length && !linkYears.some((y) => years.has(y))) continue;
+    if (wanted.every((w) => words.has(w))) return href;
+  }
+  return null;
 }
 
 /** A link to a careers site's search results rather than one programme. */

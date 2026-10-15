@@ -25,9 +25,12 @@ export function isFirstYearTitle(title, now = new Date()) {
 /**
  * True if the title rules a listing out on its own: not for first years,
  * off-topic, or dated to a month that's already over ("... July 2026").
+ * `season` is the year a site says the programme runs in (The Trackr's
+ * season 2027): then a stale year in the name ("2026 STEM into Spring")
+ * doesn't count against it.
  */
-export function isUnwantedTitle(title, now = new Date()) {
-  return NOT_FIRST_YEAR.test(title) || OFF_TOPIC.test(title) || mentionsPastMonth(title, now) || mentionsPastYear(title, now);
+export function isUnwantedTitle(title, now = new Date(), { season = null } = {}) {
+  return NOT_FIRST_YEAR.test(title) || OFF_TOPIC.test(title) || mentionsPastMonth(title, now) || (!season && mentionsPastYear(title, now));
 }
 
 /**
@@ -94,14 +97,38 @@ export function eligibilityExcludesFirstYears(eligibility, now = new Date()) {
   return years.every((y) => y < firstYearGraduation);
 }
 
-// Women-only programmes and events, which aren't relevant to this watcher's
-// user. Mixed diversity eligibility ("Black/Women", "BAME/LGBT/Women") is open
-// to more than just women, so it's kept.
-const WOMEN_ONLY_TITLE = /\bwom[ae]ns?\b|\bfemales?\b|\bgirls?\b/i;
-const WOMEN_ONLY_ELIGIBILITY = /^\s*(wom[ae]n|females?)\s*$/i;
+// Programmes for women: listed like any other, with "Women" in the details
+// (as The Trackr's "Black Heritage" ones are), so people can find them.
+const FOR_WOMEN = /\bwom[ae]n['’]?s?\b|\bfemales?\b|\bgirls?\b/i;
 
-export function isWomenOnly(title, eligibility = null) {
-  return WOMEN_ONLY_TITLE.test(title) || WOMEN_ONLY_ELIGIBILITY.test(eligibility ?? "");
+/** True for a programme for women ("Women in Trading Spring Week", eligibility "Female"). */
+export function isForWomen(title, eligibility = null) {
+  return FOR_WOMEN.test(title) || FOR_WOMEN.test(eligibility ?? "");
+}
+
+/**
+ * True when a listing says it's open to first years: in its title, its
+ * eligibility or notes ("Open to first-year students", "2029 Grads"), or a
+ * summer two years away (first years apply now for summer 2028).
+ */
+export function hasFirstYearSignal(title, extra = "", now = new Date()) {
+  if (isFirstYearTitle(title, now)) return true;
+  const text = `${title} ${extra}`;
+  if (/first[\s-]*years?|1st[\s-]*years?|all year groups|step into|immersion/i.test(text)) return true;
+  const years = [...text.matchAll(/\b(20\d\d)\b/g)].map((m) => Number(m[1]));
+  const start = academicStartYear(now);
+  if (/grads?\b|class of/i.test(text) && years.some((y) => y >= start + 3)) return true;
+  return years.some((y) => y >= start + 2);
+}
+
+const REGISTER_INTEREST = /^\s*register\s+(?:your\s+)?interest\s*[-–:]\s*/i;
+
+/**
+ * "Register Your Interest - Discover EY Insight Programme 2027": the title
+ * without the prefix, or null if it has none. These aren't open yet.
+ */
+export function registerInterestTitle(title) {
+  return REGISTER_INTEREST.test(title ?? "") ? title.replace(REGISTER_INTEREST, "") : null;
 }
 
 /** Short type label for the email, from the title when a site has no type field. */

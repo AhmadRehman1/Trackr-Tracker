@@ -108,3 +108,30 @@ export function monthRangeIsOver(text, now = new Date()) {
   if (seasonMonth(end) < seasonMonth(SHORT_MONTHS.indexOf(m[1].toLowerCase()))) return false;
   return seasonMonth(end) < seasonMonth(now.getUTCMonth());
 }
+
+const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+/**
+ * One clear date in free text: "20 Oct 26", "3 November 2026", "Thursday
+ * 23rd October 2026", or "25 Mar" (the next 25 March, allowing two months
+ * back for one just passed). Ranges and months alone give null.
+ */
+export function singleDate(text, now = new Date()) {
+  const plain = String(text ?? "").trim().replace(/^(?:mon|tues|wednes|thurs|fri|satur|sun)day,?\s+/i, "");
+  const full = parseDayMonthYear(plain);
+  if (full) return full;
+  const m = /^(\d{1,2})(?:st|nd|rd|th)?\s+([A-Za-z]{3})[A-Za-z]*\.?$/.exec(plain);
+  if (!m) return null;
+  const month = MONTHS.indexOf(m[2].toLowerCase()) / 3;
+  if (!Number.isInteger(month) || month < 0 || Number(m[1]) < 1 || Number(m[1]) > 31) return null;
+  let year = now.getUTCFullYear();
+  if ((year - now.getUTCFullYear()) * 12 + month - now.getUTCMonth() < -2) year += 1;
+  return new Date(Date.UTC(year, month, Number(m[1]))).toISOString().slice(0, 10);
+}
+
+/** "Oct 26" (The Trackr's month and year) -> "October 2026"; anything else as it is. */
+export function spellMonthYear(text) {
+  const m = /^\s*([A-Za-z]{3})[A-Za-z]*\.?\s+(\d{2})\s*$/.exec(text ?? "");
+  const month = m ? MONTHS.indexOf(m[1].toLowerCase()) / 3 : -1;
+  return Number.isInteger(month) && month >= 0 ? `${MONTH_NAMES[month]} 20${m[2]}` : text;
+}

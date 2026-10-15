@@ -57,8 +57,20 @@ export function nextDateOf(l) {
   return [l.deadline, l.eventDate].find((d) => d && daysUntil(d) >= 0) ?? null;
 }
 
-/** Taking applications now: not closed, and not marked "Not open yet" / "Opens 3 Nov". */
+const REGISTER_TITLE = /^\s*register\s+(?:your\s+)?interest\s*[-–:]\s*/i;
+
+/** A register-your-interest listing: marked so by the daily run, or still titled so. */
+export function isRegisterInterest(l) {
+  return /^Register interest\b/.test(l.details ?? "") || REGISTER_TITLE.test(l.title ?? "");
+}
+
+/** The title without a "Register Your Interest -" prefix. */
+export function displayTitle(l) {
+  return (l.title ?? "").replace(REGISTER_TITLE, "");
+}
+
+/** Taking applications now: not closed, not "Not open yet" / "Opens 3 Nov", and not register-interest only. */
 export function isOpenNow(l) {
   if (l.deadline && daysUntil(l.deadline) < 0) return false;
-  return !/^(Not open yet|Opens \d)/.test(l.details ?? "");
+  return !/^(Not open yet|Opens \d)/.test(l.details ?? "") && !isRegisterInterest(l);
 }

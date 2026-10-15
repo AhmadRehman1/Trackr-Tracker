@@ -63,3 +63,12 @@ test("a welcome or a test always sends", () => {
   assert.equal(emailFor(person({ types: ["work"], welcomedAt: null }), { ...base, now: TUESDAY }).send, true);
   assert.equal(emailFor(person({ frequency: "weekly" }), { ...base, now: TUESDAY, test: true }).send, true);
 });
+
+test("campus events only reach people at that university", () => {
+  const campus = L("targetjobs:c", "Event", { title: "Meet PwC at University of Exeter", details: "University of Exeter", eventDate: "2026-12-03" });
+  const withCampus = { ...base, current: [...current, campus], sections: [{ name: "TargetJobs", sourceId: "targetjobs", firstScan: false, entries: [event, campus] }], freshKeys: new Set(["targetjobs:e", "targetjobs:c"]) };
+  const keysFor = (university) => emailFor(person({ university }), { ...withCampus, now: TUESDAY }).sections.flatMap((s) => s.entries.map((e) => e.key));
+  assert.deepEqual(keysFor(null), ["targetjobs:e"]);
+  assert.deepEqual(keysFor("Exeter University"), ["targetjobs:e", "targetjobs:c"]);
+  assert.deepEqual(keysFor("Durham University"), ["targetjobs:e"]);
+});

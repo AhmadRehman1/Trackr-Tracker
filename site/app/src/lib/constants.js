@@ -35,6 +35,7 @@ export const TOGGLES = [
   { id: "openNow", label: "Open now" },
   { id: "soon", label: "Closing within 7 days" },
   { id: "fresh", label: "New this week" },
+  { id: "myCampus", label: "Events at my university" },
 ];
 
 export const NEW_DAYS = 7;
@@ -49,7 +50,7 @@ export const NEXT_STEP_LABELS = {
   interview: ["Interview on", "Interview"],
 };
 
-export const DEFAULT_VIEW = { tab: "browse", q: "", type: "all", smaller: false, openNow: false, soon: false, fresh: false, status: "todo", sort: "open", uni: "" };
+export const DEFAULT_VIEW = { tab: "browse", q: "", type: "all", smaller: false, openNow: false, soon: false, fresh: false, status: "todo", sort: "open", allCampuses: false, myCampus: false };
 
 // Visitors: "/" is the front page, "/opportunities" the live list. With a personal link, "/" is your tracker.
 export const PAGE = location.pathname.replace(/\/+$/, "") === "/opportunities" ? "opportunities" : "home";

@@ -3,9 +3,9 @@ import firmBoards from "./sources/firm-boards.js";
 import higherin from "./sources/higherin.js";
 import targetjobs from "./sources/targetjobs.js";
 import efinancialcareers from "./sources/efinancialcareers.js";
-import { cleanUrl, repairLinks, settleLinks } from "./links.js";
-import { companyKey, isKnownCompany, isWomenOnly } from "./filters.js";
-import { dropClosed, dropCrossSourceDuplicates } from "./pipeline.js";
+import { cleanUrl, recheckOverdue, repairLinks, settleLinks } from "./links.js";
+import { companyKey, isKnownCompany } from "./filters.js";
+import { dropClosed, dropCrossSourceDuplicates, tidyEntry } from "./pipeline.js";
 import { withFirmTests } from "./firm-tests.js";
 import { writeFile } from "node:fs/promises";
 import { loadState, saveState } from "./state.js";
@@ -94,6 +94,9 @@ async function main() {
   dropCrossSourceDuplicates(results);
   // What each firm usually asks you to sit, with its own preparation pages.
   for (const r of results) for (const e of r.error ? [] : r.entries) e.application = withFirmTests(e.application, e.company);
+  // Past last year's opening date but still "not open": looked for on the firm's page every run.
+  const reopened = await recheckOverdue(results.flatMap((r) => r.entries ?? []));
+  if (reopened > 0) console.log(`Found ${reopened} not-open listing${reopened === 1 ? "" : "s"} open on the firm's own page.`);
   const notOpen = settleLinks(results.flatMap((r) => r.entries ?? []));
   for (const e of results.flatMap((r) => r.entries ?? [])) e.url = cleanUrl(e.url) ?? e.url;
   const repaired = await repairLinks(results.flatMap((r) => r.entries ?? []));
@@ -499,9 +502,7 @@ async function runSource(source) {
       warnings,
       // Id prefixes this source couldn't check today (one firm's board down).
       partial: partial.map((p) => `${source.id}:${p}`),
-      entries: entries
-        .filter((e) => !isWomenOnly(e.title))
-        .map((e) => ({ ...e, key: `${source.id}:${e.id}`, notOnTrackr: false })),
+      entries: entries.map((e) => tidyEntry({ ...e, key: `${source.id}:${e.id}`, notOnTrackr: !!e.notOnTrackr })),
     };
   } catch (err) {
     return { source, error: err };
@@ -514,7 +515,8 @@ function flagFirmsNotOnTrackr(results) {
   const known = new Set([...trackrResult.companies].map(companyKey));
   for (const r of results) {
     if (r.error || r.source === trackr) continue;
-    for (const e of r.entries) e.notOnTrackr = !isKnownCompany(e.company, known);
+    // A firm The Trackr doesn't cover, or a programme a source marks as not on it.
+    for (const e of r.entries) e.notOnTrackr = e.notOnTrackr || !isKnownCompany(e.company, known);
   }
 }
 
