@@ -5,6 +5,7 @@ import { PREVIEW_COUNT, TOGGLES, TYPES } from "../lib/constants.js";
 import { filtersOn, matchingListings, openRank } from "../lib/listings.js";
 import { FAST, GLIDE } from "../lib/motion.js";
 import Card, { SkeletonCard } from "./Card.jsx";
+import StatsBar from "./StatsBar.jsx";
 
 /**
  * The Opportunities tab: search, type and filter chips (a sticky sidebar on
@@ -14,22 +15,29 @@ import Card, { SkeletonCard } from "./Card.jsx";
 export default function Browse() {
   const { data, view, updateView, demo } = useApp();
   const [showAll, setShowAll] = useState(false);
+  // On phones the filters fold away behind one button, so listings start near the top.
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const matches = useMemo(() => (data ? matchingListings(data, view) : null), [data, view]);
   const filtered = filtersOn(view);
+  const filterCount = [view.type !== "all", view.smaller, view.openNow, view.soon, view.fresh, view.status !== "todo"].filter(Boolean).length;
   const smallerShown = data?.listings.some((l) => l.active && l.notOnTrackr);
   const clear = () => updateView({ q: "", type: "all", smaller: false, openNow: false, soon: false, fresh: false, status: "todo" });
   // On the live list for visitors, a taste first, so the rest of the page is reachable.
   const shown = matches && demo && !showAll ? matches.slice(0, PREVIEW_COUNT) : matches;
   const grouped = view.sort === "open" && shown && matches;
-  const groupCount = grouped ? [0, 1].map((r) => matches.filter((l) => openRank(l) === r).length) : null;
+  const groupCount = grouped ? [0, 1, 2].map((r) => matches.filter((l) => openRank(l) === r).length) : null;
 
   return (
     <section id="browse" className="browse" role="tabpanel" aria-labelledby="tab-browse">
-      <aside className="controls" aria-label="Filters">
+      <aside className={`controls${filtersOpen ? " open" : ""}`} aria-label="Filters">
         <label className="search">
           <span className="visually-hidden">Search</span>
           <input id="q" type="search" placeholder="Search listings" autoComplete="off" value={view.q} onChange={(e) => updateView({ q: e.target.value })} />
         </label>
+        <button type="button" className="filters-toggle" aria-expanded={filtersOpen} aria-controls="filter-body" onClick={() => setFiltersOpen(!filtersOpen)}>
+          {filtersOpen ? "Hide filters" : filterCount ? `Filters (${filterCount})` : "Filters and sort"}
+        </button>
+        <div className="filter-body" id="filter-body">
         <p className="side-label" aria-hidden="true">Type</p>
         <div className="chips" id="type-chips" role="group" aria-label="Type">
           {TYPES.map((t) => (
@@ -67,8 +75,10 @@ export default function Browse() {
             </select>
           </label>
         </div>
+        </div>
       </aside>
       <div className="browse-main">
+      <StatsBar />
       <div className="summary-row">
         <p className="summary" id="summary">
           {matches ? `${matches.length} ${matches.length === 1 ? "listing" : "listings"}` : "Loading listings"}
@@ -88,12 +98,7 @@ export default function Browse() {
           <AnimatePresence initial={false}>
             {shown.length === 0 ? (
               <motion.li key="empty" className="empty" initial={{ opacity: 0 }} animate={{ opacity: 1, transition: FAST }} exit={{ opacity: 0 }}>
-                {filtered ? "Nothing matches these filters. " : "Nothing here yet."}
-                {filtered && (
-                  <button type="button" className="link-button" onClick={clear}>
-                    Clear filters
-                  </button>
-                )}
+                {filtered ? "Nothing matches these filters." : "Nothing here yet."}
               </motion.li>
             ) : (
               shown.map((l, i) => {
@@ -102,7 +107,7 @@ export default function Browse() {
                 return [
                   heading && (
                     <motion.li key={`group-${rank}`} layout="position" className="group-head" transition={GLIDE} initial={{ opacity: 0 }} animate={{ opacity: 1, transition: FAST }} exit={{ opacity: 0, transition: { duration: 0.1 } }}>
-                      <h2>{rank === 0 ? "Taking applications" : "Opening later"}</h2>
+                      <h2>{["Taking applications", "Opening later", "Closed"][rank]}</h2>
                       <span>{groupCount[rank]}</span>
                     </motion.li>
                   ),

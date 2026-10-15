@@ -18,7 +18,7 @@ const ALIASES = {
 
 /** Lower case, without the dots and apostrophes in names like "J.P. Morgan". */
 export function normalise(text) {
-  return text.toLowerCase().replace(/[.'’]/g, "").replace(/&/g, " and ").replace(/[^a-z0-9]+/g, " ").trim();
+  return text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[.'’]/g, "").replace(/&/g, " and ").replace(/[^a-z0-9]+/g, " ").trim();
 }
 
 export function searchWords(query) {
@@ -36,8 +36,8 @@ export function statusMatches(status, filter) {
   return status === filter;
 }
 
-/** Taking applications now (0), or opening later (1). */
-export const openRank = (l) => (isOpenNow(l) ? 0 : 1);
+/** Taking applications now (0), opening later (1), or closed (2: shown only if you're tracking it). */
+export const openRank = (l) => (!l.active ? 2 : isOpenNow(l) ? 0 : 1);
 
 export const SORTS = {
   // Default: open ones first, each group by its next date (closing soonest first), undated last.

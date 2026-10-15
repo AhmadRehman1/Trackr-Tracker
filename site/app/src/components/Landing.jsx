@@ -14,7 +14,7 @@ export default function Landing() {
   const open = data ? data.listings.filter((l) => l.active) : null;
   return (
     <div className="landing" id="landing">
-      <section className="hero" id="join" aria-labelledby="hero-title">
+      <section className="hero" id="hero" aria-labelledby="hero-title">
         <motion.div className="hero-copy" initial="hidden" animate="shown">
           <motion.p className="kicker" variants={rise} custom={0}>
             For UK first-year students. Free.
@@ -41,7 +41,7 @@ export default function Landing() {
             <source srcSet="/shots/app-phone-dark.png" media="(max-width: 560px) and (prefers-color-scheme: dark)" />
             <source srcSet="/shots/app-phone-light.png" media="(max-width: 560px)" />
             <source srcSet="/shots/app-desktop-dark.png" media="(prefers-color-scheme: dark)" />
-            <img src="/shots/app-desktop-light.png" width="1040" height="768" alt="The tracker on a laptop: listings with deadlines, and applications marked as applied, online test and interview." />
+            <img src="/shots/app-desktop-light.png" width="720" height="530" alt="The tracker on a laptop: listings with deadlines, and applications marked as applied, online test and interview." />
           </picture>
         </motion.figure>
       </section>
@@ -190,7 +190,7 @@ function Firms({ open }) {
         {names
           ? [...names.map((n, i) => (
               <motion.li key={n} variants={pop} custom={i}>
-                {n}
+                <a href={`/opportunities?q=${encodeURIComponent(n)}`}>{n}</a>
               </motion.li>
             )),
             rest > 0 && (

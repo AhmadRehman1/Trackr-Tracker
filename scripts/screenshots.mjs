@@ -99,7 +99,14 @@ try {
           input.value = `${d}/${m}/${y}`;
         }
       });
-      await page.screenshot({ path: join(OUT, `app-${name}-${scheme}.png`) });
+      // Readable at the size the pages show it: the laptop shot is the first
+      // two columns of the board, and the phone shot ends at a card's edge.
+      const clip = await page.evaluate((desktop) => {
+        if (desktop) return { x: 0, y: 0, width: 720, height: 530 };
+        const bottoms = [...document.querySelectorAll("#pipeline .card")].map((c) => c.getBoundingClientRect().bottom).filter((b) => b <= innerHeight - 8);
+        return { x: 0, y: 0, width: innerWidth, height: Math.round(Math.max(...bottoms, innerHeight * 0.6) + 16) };
+      }, name === "desktop");
+      await page.screenshot({ path: join(OUT, `app-${name}-${scheme}.png`), clip });
       await page.close();
       console.log(`shots/app-${name}-${scheme}.png`);
     }

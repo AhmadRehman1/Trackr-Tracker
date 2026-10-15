@@ -8,7 +8,6 @@ import { BASE, reveal32 } from "./lib/motion.js";
 import Header from "./components/Header.jsx";
 import Landing from "./components/Landing.jsx";
 import Tabs from "./components/Tabs.jsx";
-import StatsBar from "./components/StatsBar.jsx";
 import Browse from "./components/Browse.jsx";
 import Pipeline from "./components/Pipeline.jsx";
 import OwnerStats from "./components/OwnerStats.jsx";
@@ -31,6 +30,21 @@ function loadPrefs() {
   return Object.fromEntries(Object.entries(prefs).filter(([, val]) => typeof val === "string"));
 }
 
+/**
+ * `data` with any changes not yet saved (kept on this device in case the app
+ * was closed before they reached the server) laid over it; they're sent
+ * again once the app is running (see the effect that drains the outbox).
+ */
+function withOutbox(data, token) {
+  const saved = storeJson("tracker-outbox", null);
+  if (!saved || saved.token !== token) return data;
+  const progress = { ...data.progress };
+  for (const [key, change] of Object.entries(saved.outbox)) {
+    progress[key] = { status: "not_started", note: "", nextStep: null, ...progress[key], ...change };
+  }
+  return { ...data, progress };
+}
+
 export default function App({ boot }) {
   const [token, setTokenState] = useState(boot.token);
   const tokenRef = useRef(boot.token);
@@ -41,7 +55,11 @@ export default function App({ boot }) {
   }, []);
   const [demo, setDemo] = useState(!boot.token);
   const [data, setData] = useState(null);
-  const [view, setView] = useState(() => ({ ...DEFAULT_VIEW, ...loadPrefs(), ...(boot.tab ? { tab: boot.tab } : {}) }));
+  const [view, setView] = useState(() => {
+    // A link straight to a firm's listings: /opportunities?q=Goldman Sachs.
+    const q = new URLSearchParams(location.search).get("q")?.slice(0, 80) ?? "";
+    return { ...DEFAULT_VIEW, ...loadPrefs(), ...(boot.tab ? { tab: boot.tab } : {}), ...(q ? { q, tab: "browse" } : {}) };
+  });
   const [save, setSaveState] = useState({ text: "", error: false });
   const [message, setMessage] = useState(null);
   const [joinNote, setJoinNote] = useState(boot.deleted ? { text: "Your tracker has been deleted.", tone: "ok" } : null);
@@ -57,6 +75,7 @@ export default function App({ boot }) {
     () =>
       createSaver({
         getToken: () => tokenRef.current,
+        persist: (outbox) => store("tracker-outbox", Object.keys(outbox).length ? JSON.stringify({ token: tokenRef.current, outbox }) : null),
         onStatus: setSave,
         onUnauthorized: () =>
           setMessage({
@@ -85,13 +104,24 @@ export default function App({ boot }) {
     }
   }, [setSave]);
 
+  // Changes kept on this device from before the app was last closed: send them again.
+  const resend = useCallback(
+    (tok) => {
+      const saved = storeJson("tracker-outbox", null);
+      if (saved?.token !== tok) return;
+      for (const [key, change] of Object.entries(saved.outbox)) saver.queue(key, change);
+    },
+    [saver],
+  );
+
   const load = useCallback(
     async (stopEmails = false) => {
       const tok = tokenRef.current;
       try {
         const res = await api(tok, "GET", "/api/me");
         setDemo(false);
-        setData(res);
+        setData(withOutbox(res, tok));
+        resend(tok);
         setMessage(null);
         store("tracker-token-before", null);
         setSave("");
@@ -106,7 +136,8 @@ export default function App({ boot }) {
         if (!err.status && copy?.token === tok) {
           // Offline (no response at all): show the last copy; changes queue up and save later.
           setDemo(false);
-          setData(copy.data);
+          setData(withOutbox(copy.data, tok));
+          resend(tok);
           setSave("Offline: showing your last copy", true);
           return;
         }
@@ -119,7 +150,10 @@ export default function App({ boot }) {
         }
         if (err.status === 401) {
           // An old link (e.g. replaced by a newer one): back to the front page,
-          // with the box to email yourself your current link.
+          // with the box to email yourself your current link. Nothing of
+          // that tracker stays on this device.
+          store("tracker-copy", null);
+          store("tracker-outbox", null);
           setToken(null);
           await loadDemo();
           setJoinNote({ text: "That link doesn't work any more. Enter your email and we'll send you your current one.", tone: "error" });
@@ -128,7 +162,7 @@ export default function App({ boot }) {
         }
       }
     },
-    [loadDemo, setSave, setToken],
+    [loadDemo, resend, setSave, setToken],
   );
 
   useEffect(() => {
@@ -154,10 +188,27 @@ export default function App({ boot }) {
     document.body.classList.toggle("list-page", guest && !home);
   }, [guest, home]);
 
+  const updateView = useCallback((changes) => {
+    setView((v) => {
+      const next = { ...v, ...changes };
+      const { tab, type, status, sort } = next;
+      store("tracker-view", JSON.stringify({ tab, type, status, sort, v: 2 }));
+      return next;
+    });
+  }, []);
+
   useEffect(() => {
     // A personal link opened while the page is already open (same tab): start over with it.
     const onHash = () => {
-      if (new URLSearchParams(location.hash.slice(1)).has("t")) location.reload();
+      const hash = new URLSearchParams(location.hash.slice(1));
+      if (hash.has("t")) return location.reload();
+      // The menu's "Application tracker" (/opportunities#tab=mine) while already here.
+      const tab = hash.get("tab");
+      if (["browse", "mine", "stats"].includes(tab)) {
+        updateView({ tab });
+        history.replaceState(null, "", location.pathname + location.search);
+        scrollTo({ top: 0 });
+      }
     };
     const onLeave = (e) => {
       if (saver.busy()) e.preventDefault();
@@ -168,18 +219,10 @@ export default function App({ boot }) {
       removeEventListener("hashchange", onHash);
       removeEventListener("beforeunload", onLeave);
     };
-  }, [saver]);
+  }, [saver, updateView]);
 
   // ------------------------------------------------------------ actions
 
-  const updateView = useCallback((changes) => {
-    setView((v) => {
-      const next = { ...v, ...changes };
-      const { tab, type, status, sort } = next;
-      store("tracker-view", JSON.stringify({ tab, type, status, sort, v: 2 }));
-      return next;
-    });
-  }, []);
 
   /** Changes one listing's progress (status, note, next step) and saves it. */
   const saveProgress = useCallback(
@@ -230,14 +273,16 @@ export default function App({ boot }) {
 
   return (
     <AppContext.Provider value={ctx}>
-      <a className="skip" id="skip" href={home ? "#join" : guest ? "#tracker" : "#browse"}>
+      <a className="skip" id="skip" href={home ? "#hero" : guest ? "#tracker" : "#panel"}>
         Skip to {home ? "sign-up" : "listings"}
       </a>
       <Header tabs={guest ? null : <Tabs tab={tab} owner={owner} />} />
       <main className="wrap">
-        <h1 className="visually-hidden" id="app-title">
-          Your tracker
-        </h1>
+        {!guest && (
+          <h1 className="visually-hidden" id="app-title">
+            Your tracker
+          </h1>
+        )}
         {home && <Landing />}
 
         <AnimatePresence initial={false}>{settingsOpen && !guest && <Settings key="settings" />}</AnimatePresence>
@@ -253,7 +298,7 @@ export default function App({ boot }) {
               {guest && (
                 <div className="tracker-head" id="tracker">
                   <motion.h1 className="section-title" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0, transition: BASE }}>
-                    {listCount === null ? "Every opportunity, live" : `All ${listCount} opportunities, live`}
+                    {tab === "mine" ? "Your applications, saved on this device" : listCount === null ? "Every opportunity, live" : `All ${listCount} opportunities, live`}
                   </motion.h1>
                   <p>Try it now: mark anything as applied and it's saved on this device. Get your free tracker to keep it everywhere and get the emails.</p>
                   <div className="tracker-tabs">
@@ -261,10 +306,9 @@ export default function App({ boot }) {
                   </div>
                 </div>
               )}
-              {tab !== "stats" && <StatsBar />}
               <LayoutGroup>
                 <AnimatePresence mode="wait" initial={false}>
-                  <motion.div key={tab} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0, transition: BASE }} exit={{ opacity: 0, x: -24, transition: { duration: 0.15 } }}>
+                  <motion.div key={tab} id="panel" initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0, transition: BASE }} exit={{ opacity: 0, x: -24, transition: { duration: 0.15 } }}>
                     {tab === "browse" && <Browse />}
                     {tab === "mine" && <Pipeline />}
                     {tab === "stats" && <OwnerStats />}

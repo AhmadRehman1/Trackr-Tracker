@@ -38,7 +38,17 @@ self.addEventListener("fetch", (event) => {
         // The app's own scripts (/assets/, named by their contents) are kept as they load.
         if (res.ok && (SHELL.includes(url.pathname) || url.pathname.startsWith("/assets/"))) {
           const copy = res.clone();
-          caches.open(CACHE).then((cache) => cache.put(url.pathname, copy));
+          caches.open(CACHE).then(async (cache) => {
+            await cache.put(url.pathname, copy.clone());
+            // A new front page: drop the scripts of earlier builds it no longer loads.
+            if (url.pathname === "/") {
+              const used = new Set((await copy.text()).match(/\/assets\/[\w.-]+/g) ?? []);
+              for (const req of await cache.keys()) {
+                const path = new URL(req.url).pathname;
+                if (path.startsWith("/assets/") && !used.has(path)) await cache.delete(req);
+              }
+            }
+          });
         }
         return res;
       })

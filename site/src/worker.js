@@ -540,6 +540,7 @@ async function emailLink(request, env, url, { email, name, website }) {
     .prepare(
       `INSERT INTO people (email, name, token, source, active, created_at, welcomed_at) VALUES (?1, ?4, ?2, 'signup', 1, ?3, ?3)
        ON CONFLICT (email) DO UPDATE SET active = 1, name = COALESCE(name, excluded.name),
+         confirmed_at = CASE WHEN active = 0 THEN NULL ELSE confirmed_at END,
          source = CASE WHEN active = 0 THEN 'signup' ELSE source END`,
     )
     .bind(address, newToken(), now, firstName)

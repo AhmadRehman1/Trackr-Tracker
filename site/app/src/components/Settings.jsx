@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useApp } from "../App.jsx";
 import { store } from "../lib/storage.js";
@@ -17,8 +17,18 @@ export default function Settings() {
   const { data, setData, call } = useApp();
   const me = data?.me;
   const [note, setNote] = useState(null);
+  // The form starts again from your saved settings when they change
+  // elsewhere (the footer's emails switch), not after you save it here,
+  // so focus stays on Save.
+  const [version, setVersion] = useState(0);
+  const savedHere = useRef(false);
+  const frequency = me?.emailsOn === false ? "off" : me?.frequency;
+  const shape = `${me?.name}|${frequency}|${(me?.types ?? []).join()}`;
+  useEffect(() => {
+    if (savedHere.current) savedHere.current = false;
+    else setVersion((v) => v + 1);
+  }, [shape]);
   if (!me) return null;
-  const frequency = me.emailsOn === false ? "off" : me.frequency;
 
   const onSubmit = async (e) => {
     e.preventDefault();
@@ -33,6 +43,7 @@ export default function Settings() {
     if (chosen !== "off") body.frequency = chosen;
     try {
       const updated = await call("PUT", "/api/me/settings", body);
+      savedHere.current = true;
       setData((d) => ({ ...d, me: updated }));
       setNote({ text: "Saved" });
     } catch (err) {
@@ -44,7 +55,7 @@ export default function Settings() {
     <motion.section className="settings settings-panel" id="settings" aria-label="Settings" {...reveal}>
       <div className="settings-inner">
         <h2>Settings</h2>
-        <form id="settings-form" onSubmit={onSubmit} key={`${me.name}|${frequency}|${(me.types ?? []).join()}`}>
+        <form id="settings-form" onSubmit={onSubmit} key={version}>
           <label className="field">
             Your first name
             <input id="set-name" name="name" type="text" maxLength={40} autoComplete="given-name" placeholder="e.g. Sam" defaultValue={me.name ?? ""} />
