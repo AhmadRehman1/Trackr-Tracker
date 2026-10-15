@@ -206,15 +206,17 @@ function Calendar() {
 }
 
 function NewLink() {
-  const { call, setToken, load } = useApp();
+  const { call, setToken, load, changingLink } = useApp();
   const [done, setDone] = useState(null);
   const [error, setError] = useState(null);
   const [copied, setCopied] = useState(false);
   const make = async () => {
     if (!confirm("Make a new link? Your current link will stop working, including on your other devices.")) return;
+    changingLink.current = true;
     try {
       const { token } = await call("POST", "/api/me/rotate");
       setToken(token);
+      changingLink.current = false;
       store("tracker-token-before", null);
       setDone(`${location.origin}/#t=${token}`);
       setError(null);
@@ -222,6 +224,8 @@ function NewLink() {
       await load();
     } catch (err) {
       setError(err.message || "Couldn't make a new link: check your connection.");
+    } finally {
+      changingLink.current = false;
     }
   };
   return (

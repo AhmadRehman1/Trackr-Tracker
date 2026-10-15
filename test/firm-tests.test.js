@@ -11,6 +11,7 @@ test("every firm entry is well formed: official https pages, known providers, a 
     assert.ok(!/—/.test(f.what), "no em dashes");
     for (const p of f.prep) assert.match(p.url, /^https:\/\//);
     assert.ok(f.source.length > 0, `${f.what}: needs a source`);
+    assert.equal(firmTests(f.name), f, `${f.name} should match its own entry`);
   }
   const names = new Set(PROVIDERS.map((p) => p.name));
   assert.ok(FIRMS.some((f) => f.tests.some((t) => names.has(t))));

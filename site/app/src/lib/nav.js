@@ -6,7 +6,7 @@ export const PRODUCT = [
   ["/how-it-works#email", "Morning email", "New openings and closing dates at 6am, daily or weekly."],
   ["/how-it-works#calendar", "Calendar", "Your test and interview dates in Apple or Google Calendar, with reminders."],
   ["/how-it-works#features", "Opening alerts", "See when last year's programmes opened, and hear when they open again."],
-  ["/how-it-works#features", "Test preparation", "What each application asks for, and where to practise."],
+  ["/test-prep", "Test preparation", "What each application asks for, and where to practise."],
 ];
 
 export const RESOURCES = [
