@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-10-16T04:46:26.724Z",
+  "updatedAt": "2026-10-17T04:46:19.802Z",
   "trackerIssue": null,
   "siteImported": true,
-  "lastDailyRun": "2026-10-16",
+  "lastDailyRun": "2026-10-17",
   "done": [],
   "notOpen": [
     "higherin:43378",
@@ -15,6 +15,7 @@
     "trackr:adh0jjut4h",
     "trackr:ae3m3m8c82",
     "trackr:aqhqwh7l3y",
+    "trackr:aue6m850l6",
     "trackr:b363ms5gmt",
     "trackr:b580ln7q0a",
     "trackr:b6n2tmmxxv",
@@ -60,7 +61,6 @@
     "trackr:ma6o8gsa4g",
     "trackr:maac6syegw",
     "trackr:mcvvxyc2c7",
-    "trackr:mou6225sb0",
     "trackr:mrnzfa2ghs",
     "trackr:o2p52ah9pt",
     "trackr:o5zu39lwpj",
@@ -106,6 +106,10 @@
   ],
   "entries": [
     {
+      "id": "efinancialcareers:6n5uZpxoMFwHFE89",
+      "label": "Rothschild & Co. — 2027 UK Global Advisory Women's Horizon Insight Programme - London"
+    },
+    {
       "id": "efinancialcareers:BHaoBbIhrwAPeUIl",
       "label": "Evercore — Spring Insight (2027) (via Wiser)"
     },
@@ -116,10 +120,6 @@
     {
       "id": "efinancialcareers:FhOeMLTuRFkob6xS",
       "label": "Acturis — Women in STEM Insight Day, Birmingham, November 2026"
-    },
-    {
-      "id": "efinancialcareers:gCQvtEu5MeoA8oLF",
-      "label": "Rothschild & Co. — 2027 UK Global Advisory Women's Horizon Insight Programme - London"
     },
     {
       "id": "efinancialcareers:gDciIPygJcLE4yjv",
@@ -134,12 +134,12 @@
       "label": "Point72 — 2027 Point72 Academy Spring Insight Programme - UK"
     },
     {
-      "id": "efinancialcareers:UYJuoAnLrmPA1KpJ",
-      "label": "Macquarie Group — 2027 Spring Insight Programme"
+      "id": "efinancialcareers:nVlhdIIAFmwduPJI",
+      "label": "Rothschild & Co. — 2027 UK Global Advisory Spring Insight Programme"
     },
     {
-      "id": "efinancialcareers:yzEXOdpBSG44qd5J",
-      "label": "Rothschild & Co. — 2027 UK Global Advisory Spring Insight Programme"
+      "id": "efinancialcareers:UYJuoAnLrmPA1KpJ",
+      "label": "Macquarie Group — 2027 Spring Insight Programme"
     },
     {
       "id": "firm-boards:goldman-get-set",
@@ -236,10 +236,6 @@
     {
       "id": "higherin:45564",
       "label": "UBS — UBS Tomorrow's Talent & Spring Insight Program 2027 - London"
-    },
-    {
-      "id": "targetjobs:event-245863",
-      "label": "PwC — Meet PwC at University of Leeds"
     },
     {
       "id": "targetjobs:event-245865",
@@ -610,16 +606,12 @@
       "label": "First Wealth — Summer Internship 2027"
     },
     {
-      "id": "trackr:mabdgbrr7y",
-      "label": "Blackstone — 2027 Spring Insight Programme"
-    },
-    {
       "id": "trackr:mcvvxyc2c7",
       "label": "Deutsche Bank — Spring Into Banking Programme 2027"
     },
     {
       "id": "trackr:mou6225sb0",
-      "label": "Standard Chartered — Insight Programme 2027"
+      "label": "Standard Chartered — Spring Insight Programme 2027"
     },
     {
       "id": "trackr:mpxqrjyhrp",
