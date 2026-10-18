@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-10-17T04:46:19.802Z",
+  "updatedAt": "2026-10-18T04:47:21.841Z",
   "trackerIssue": null,
   "siteImported": true,
-  "lastDailyRun": "2026-10-17",
+  "lastDailyRun": "2026-10-18",
   "done": [],
   "notOpen": [
     "higherin:43378",
@@ -106,10 +106,6 @@
   ],
   "entries": [
     {
-      "id": "efinancialcareers:6n5uZpxoMFwHFE89",
-      "label": "Rothschild & Co. — 2027 UK Global Advisory Women's Horizon Insight Programme - London"
-    },
-    {
       "id": "efinancialcareers:BHaoBbIhrwAPeUIl",
       "label": "Evercore — Spring Insight (2027) (via Wiser)"
     },
@@ -132,10 +128,6 @@
     {
       "id": "efinancialcareers:N0xuG1rVpzatkIUc",
       "label": "Point72 — 2027 Point72 Academy Spring Insight Programme - UK"
-    },
-    {
-      "id": "efinancialcareers:nVlhdIIAFmwduPJI",
-      "label": "Rothschild & Co. — 2027 UK Global Advisory Spring Insight Programme"
     },
     {
       "id": "efinancialcareers:UYJuoAnLrmPA1KpJ",
@@ -332,10 +324,6 @@
     {
       "id": "trackr:80yd5z8wul",
       "label": "Susquehanna International Group — Discovery Programme: Equity Research"
-    },
-    {
-      "id": "trackr:8s5lmhirlu",
-      "label": "Citi — London Office Open Day"
     },
     {
       "id": "trackr:adh0jjut4h",
