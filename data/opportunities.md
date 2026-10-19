@@ -1,6 +1,6 @@
 # First-year opportunities
 
-Everything the watcher currently sees, regenerated on every run (last run: 2026-10-18 04:47 UTC).
+Everything the watcher currently sees, regenerated on every run (last run: 2026-10-19 04:46 UTC).
 ★ = the firm isn't listed anywhere on The Trackr, so it's likely a smaller firm worth a look.
 Listings that appear on more than one site are only shown under the first source.
 
@@ -8,8 +8,8 @@ Listings that appear on more than one site are only shown under the first source
 
 | | Firm | Opportunity | Type | When | How to apply | Details |
 |---|---|---|---|---|---|---|
-|  | Rothschild & Co. | [2026 London Networking Event](<https://rothschildandco.tal.net/vx/lang-en-GB/mobile-0/appcentre-1/brand-4/candidate/so/pm/1/pl/1/opp/1028-Rothschild-Co-2026-London-Networking-Event/en-GB>) | Event | In 4 days | Apply with: CV \| Assessments: An untimed online assessment arrives within 3 working days of applying and must be finished by the deadline. No extensions. | Class of 2029 · In person |
-|  | S&P Global | [Ratings Forward: Early Careers with Ratings](<https://careers.spglobal.com/Ratingsforwardoctobervirtual/talentcommunity/form?lang=en-US>) | Event | In 4 days | Apply with: CV · Written answers | Online |
+|  | Rothschild & Co. | [2026 London Networking Event](<https://rothschildandco.tal.net/vx/lang-en-GB/mobile-0/appcentre-1/brand-4/candidate/so/pm/1/pl/1/opp/1028-Rothschild-Co-2026-London-Networking-Event/en-GB>) | Event | In 3 days | Apply with: CV \| Assessments: An untimed online assessment arrives within 3 working days of applying and must be finished by the deadline. No extensions. | Class of 2029 · In person |
+|  | S&P Global | [Ratings Forward: Early Careers with Ratings](<https://careers.spglobal.com/Ratingsforwardoctobervirtual/talentcommunity/form?lang=en-US>) | Event | In 3 days | Apply with: CV · Written answers | Online |
 |  | Acturis | [Women in STEM Insight Day, Birmingham, November 2026](<https://careers.acturis.com/o/women-in-stem-insight-day-birmingham-november-2026>) | Event | On 27 Oct | Apply with: CV · Cover letter (optional) | Women · In person |
 |  | Acturis | [Women in STEM Insight Day, London, November 2026](<https://careers.acturis.com/o/women-in-stem-insight-day-london-november-2026>) | Event | On 27 Oct | Apply with: CV · Cover letter (optional) | Women · In person |
 |  | Standard Chartered | [Women in Financial Markets 2026](<https://www.brightnetwork.co.uk/graduate-events/standard-chartered-bank/standard-chartered-women-in-financial-markets-2026>) | Event | Closes 30 Oct | Apply with: CV · Written answers \| Assessments: A Skills Insight Assessment (behaviour and reasoning), then a recorded Workplace Scenarios video interview. | Women · In person |
@@ -179,10 +179,10 @@ Listings that appear on more than one site are only shown under the first source
 
 | | Firm | Opportunity | Type | When | How to apply | Details |
 |---|---|---|---|---|---|---|
-|  | PwC | [Meet PWC at Queen Mary University of London](<https://targetjobs.co.uk/organisations/pwc/events/meet-pwc-queen-mary-university-london>) | Event | Tomorrow | Assessments: A two-part SHL online test (a behavioural profile, then a timed thinking test), then an on-demand video interview on SHL. | Queen Mary University of London |
-|  | PwC | [Meet PwC at University of Birmingham](<https://targetjobs.co.uk/organisations/pwc/events/meet-pwc-university-birmingham>) | Event | In 2 days | Assessments: A two-part SHL online test (a behavioural profile, then a timed thinking test), then an on-demand video interview on SHL. | University of Birmingham |
-|  | PwC | [Meet PwC at Newcastle University](<https://targetjobs.co.uk/organisations/pwc/events/meet-pwc-newcastle-university>) | Event | In 3 days | Assessments: A two-part SHL online test (a behavioural profile, then a timed thinking test), then an on-demand video interview on SHL. | Newcastle University |
-|  | PwC | [Meet PwC at University of Liverpool](<https://targetjobs.co.uk/organisations/pwc/events/meet-pwc-university-liverpool>) | Event | In 4 days | Assessments: A two-part SHL online test (a behavioural profile, then a timed thinking test), then an on-demand video interview on SHL. | University of Liverpool |
+|  | PwC | [Meet PWC at Queen Mary University of London](<https://targetjobs.co.uk/organisations/pwc/events/meet-pwc-queen-mary-university-london>) | Event | Today | Assessments: A two-part SHL online test (a behavioural profile, then a timed thinking test), then an on-demand video interview on SHL. | Queen Mary University of London |
+|  | PwC | [Meet PwC at University of Birmingham](<https://targetjobs.co.uk/organisations/pwc/events/meet-pwc-university-birmingham>) | Event | Tomorrow | Assessments: A two-part SHL online test (a behavioural profile, then a timed thinking test), then an on-demand video interview on SHL. | University of Birmingham |
+|  | PwC | [Meet PwC at Newcastle University](<https://targetjobs.co.uk/organisations/pwc/events/meet-pwc-newcastle-university>) | Event | In 2 days | Assessments: A two-part SHL online test (a behavioural profile, then a timed thinking test), then an on-demand video interview on SHL. | Newcastle University |
+|  | PwC | [Meet PwC at University of Liverpool](<https://targetjobs.co.uk/organisations/pwc/events/meet-pwc-university-liverpool>) | Event | In 3 days | Assessments: A two-part SHL online test (a behavioural profile, then a timed thinking test), then an on-demand video interview on SHL. | University of Liverpool |
 |  | Capgemini UK Plc | [Telford Early Careers Events - 27th October 2026](<https://targetjobs.co.uk/organisations/capgemini-uk-plc/events/telford-early-careers-events-27th-october-2026>) | Event | On 27 Oct |  | Telford |
 |  | PwC | [Women in Business Programme 2027](<https://pwc.to/4AIUuaw>) | Insight programme | Closes 31 Oct | Assessments: A two-part SHL online test (a behavioural profile, then a timed thinking test), then an on-demand video interview on SHL. | Women |
 |  | J.P. Morgan | [Work Experience Program](<https://www.jpmorganchase.com/careers/explore-opportunities/programs/uk-work-experience>) | Work experience | Closes 1 Nov | Assessments: The first round is a recorded HireVue video interview. Technology applicants also get a HackerRank coding test. | United Kingdom |
