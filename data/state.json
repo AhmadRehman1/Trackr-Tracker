@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-10-19T04:46:25.143Z",
+  "updatedAt": "2026-10-20T04:46:28.815Z",
   "trackerIssue": null,
   "siteImported": true,
-  "lastDailyRun": "2026-10-19",
+  "lastDailyRun": "2026-10-20",
   "done": [],
   "notOpen": [
     "higherin:43378",
@@ -23,7 +23,6 @@
     "trackr:bbbqqx2jyl",
     "trackr:bnzr0u08my",
     "trackr:bs46tqc01y",
-    "trackr:c1pbq2vql6",
     "trackr:c9mylicqf5",
     "trackr:cl2mx4ildk",
     "trackr:cvekikg99d",
@@ -78,7 +77,6 @@
     "trackr:qodmk6xrfc",
     "trackr:qvrmyyawcv",
     "trackr:raxklkcbqb",
-    "trackr:rdnqrmhoi3",
     "trackr:s07se1yhgq",
     "trackr:snpf5u5ao0",
     "trackr:t1ldmitdqx",
@@ -174,6 +172,10 @@
       "label": "J.P. Morgan — 2027 Spring Insights: Engineer & Innovate at JPMorganChase – Glasgow"
     },
     {
+      "id": "firm-boards:oracle-lazard-6743",
+      "label": "Lazard — 2027 London Financial Advisory Spring Insight Programme"
+    },
+    {
       "id": "higherin:43378",
       "label": "EY — Discover EY Insight Programme 2027"
     },
@@ -230,8 +232,8 @@
       "label": "UBS — UBS Tomorrow's Talent & Spring Insight Program 2027 - London"
     },
     {
-      "id": "targetjobs:event-245865",
-      "label": "PwC — Meet PWC at Queen Mary University of London"
+      "id": "higherin:46486",
+      "label": "EY — Discover EY – Black Heritage in Business (Assurance) – April 2027 intake"
     },
     {
       "id": "targetjobs:event-245867",
@@ -634,10 +636,6 @@
       "label": "Citadel — Fixed Income and Macro Central Bank Challenge"
     },
     {
-      "id": "trackr:om9uj7jbkl",
-      "label": "Aluna Partners — Spring Internship"
-    },
-    {
       "id": "trackr:onmld5nvdg",
       "label": "Compass Lexecon — 2027 Spring Insight Day"
     },
@@ -715,7 +713,7 @@
     },
     {
       "id": "trackr:rdnqrmhoi3",
-      "label": "Scotiabank — UK Women in Finance Development Programme"
+      "label": "Scotiabank — 2027 UpLIFTED: Women In Finance Development Programme"
     },
     {
       "id": "trackr:rzqmz1a0ui",
