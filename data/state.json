@@ -1,17 +1,14 @@
 {
-  "updatedAt": "2026-10-20T04:46:28.815Z",
+  "updatedAt": "2026-10-21T04:46:21.447Z",
   "trackerIssue": null,
   "siteImported": true,
-  "lastDailyRun": "2026-10-20",
+  "lastDailyRun": "2026-10-21",
   "done": [],
   "notOpen": [
     "higherin:43378",
-    "higherin:43650",
     "higherin:43733",
     "higherin:43734",
     "higherin:43735",
-    "higherin:43737",
-    "higherin:43738",
     "trackr:adh0jjut4h",
     "trackr:ae3m3m8c82",
     "trackr:aqhqwh7l3y",
@@ -188,10 +185,6 @@
       "label": "BlackRock — Client and Product Spring Insight Event - EMEA 2027"
     },
     {
-      "id": "higherin:43650",
-      "label": "British Airways — Discover BA Programme 2027"
-    },
-    {
       "id": "higherin:43733",
       "label": "Deloitte — Inspiring Women - Spring into Deloitte: Audit & Tax Insight 2027"
     },
@@ -202,14 +195,6 @@
     {
       "id": "higherin:43735",
       "label": "Deloitte — Inspiring Black Talent - Spring into Deloitte: Audit & Tax Insight 2027"
-    },
-    {
-      "id": "higherin:43737",
-      "label": "Deloitte — Real Estate Summer Vacation Scheme 2027"
-    },
-    {
-      "id": "higherin:43738",
-      "label": "Deloitte — Business & Financial Advisory Summer Vacation Scheme 2027"
     },
     {
       "id": "higherin:44104",
@@ -236,8 +221,8 @@
       "label": "EY — Discover EY – Black Heritage in Business (Assurance) – April 2027 intake"
     },
     {
-      "id": "targetjobs:event-245867",
-      "label": "PwC — Meet PwC at University of Birmingham"
+      "id": "higherin:46532",
+      "label": "British Airways — Discover BA Programme 2027"
     },
     {
       "id": "targetjobs:event-245869",
@@ -254,6 +239,14 @@
     {
       "id": "targetjobs:event-251091",
       "label": "Capgemini UK Plc — Telford Early Careers Events - 27th October 2026"
+    },
+    {
+      "id": "targetjobs:event-253347",
+      "label": "MHA — Women in Finance: Inspiring the Next Generation"
+    },
+    {
+      "id": "targetjobs:event-253349",
+      "label": "MHA — Accountancy and Finance Open Evening"
     },
     {
       "id": "targetjobs:job-235487",
