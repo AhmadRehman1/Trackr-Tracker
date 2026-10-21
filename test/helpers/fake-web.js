@@ -1,0 +1,61 @@
+// Loaded with `node --import` before src/index.js in test/daily-run.test.js:
+// fakes every website a daily run reads, with undici's MockAgent. FAKE_WEB
+// (JSON) says what The Trackr lists, by type, and which sources fail:
+//   { "trackr": { "spring-weeks": [programme, ...] }, "failing": ["higherin"] }
+// Everything else answers with an empty list, and the listings' own pages
+// load. Local addresses (the test's fake Resend) are left alone.
+import { MockAgent, setGlobalDispatcher } from "undici";
+
+// http.js would send everything through the proxy otherwise.
+delete process.env.HTTPS_PROXY;
+delete process.env.https_proxy;
+
+const { trackr = {}, failing = [] } = JSON.parse(process.env.FAKE_WEB ?? "{}");
+
+const SOURCES = [
+  ["trackr", /api\.the-trackr\.com/],
+  ["higherin", /higherin\.com/],
+  ["targetjobs", /targetjobs\.co\.uk/],
+  ["efinancialcareers", /efinancialcareers\.com/],
+  ["firm-boards", /greenhouse|lever\.co|ashbyhq|smartrecruiters|myworkdayjobs|gs\.com|oraclecloud/],
+];
+
+function answer(origin, path) {
+  const source = SOURCES.find(([, host]) => host.test(origin))?.[0];
+  if (failing.includes(source)) return { statusCode: 404, data: "Not found", responseOptions: {} };
+  const json = (data) => ({ statusCode: 200, data, responseOptions: { headers: { "content-type": "application/json" } } });
+  switch (source) {
+    case "trackr": {
+      const type = new URLSearchParams(path.split("?")[1]).get("type");
+      const industry = new URLSearchParams(path.split("?")[1]).get("industry");
+      return json({ programmes: industry === "Finance" ? trackr[type] ?? [] : [] });
+    }
+    case "higherin":
+      return json({ data: [] });
+    case "targetjobs":
+      return json({ search: { documents: [], result_count: 0 } });
+    case "efinancialcareers":
+      return json({ data: [] });
+    case "firm-boards":
+      if (origin.includes("greenhouse")) return json({ jobs: [] });
+      if (origin.includes("lever")) return json([]);
+      if (origin.includes("ashby")) return json({ jobs: [] });
+      if (origin.includes("smartrecruiters")) return json({ content: [] });
+      if (origin.includes("myworkdayjobs")) return json({ jobPostings: [] });
+      if (origin.includes("gs.com")) return json({ data: { roleSearch: { items: [] } } });
+      return json({ items: [{ requisitionList: [] }] });
+    default:
+      // A listing's own page, checked by the link repair.
+      return { statusCode: 200, data: "<html><body>Apply now</body></html>", responseOptions: {} };
+  }
+}
+
+const agent = new MockAgent();
+agent.disableNetConnect();
+agent.enableNetConnect(/^(127\.0\.0\.1|localhost)(:\d+)?$/);
+agent
+  .get((origin) => !/\/\/(127\.0\.0\.1|localhost)[:/]/.test(origin))
+  .intercept({ path: () => true, method: () => true })
+  .reply((req) => answer(req.origin, req.path))
+  .persist();
+setGlobalDispatcher(agent);
