@@ -1,0 +1,54 @@
+name: Tests
+
+# Runs the test suite on every pull request and push to main, so a broken
+# change shows up before it's merged (the watcher and the website deploy
+# would otherwise be the first to find out).
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm test
+
+  # The website's React app only gets built when it deploys; this catches a
+  # build break on the pull request instead.
+  build-site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: site/app
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: site/app/package-lock.json
+
+      - run: npm ci
+
+      - run: npm run build
