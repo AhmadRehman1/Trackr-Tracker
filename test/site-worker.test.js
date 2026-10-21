@@ -613,6 +613,63 @@ test("/opportunities serves the front page's file, /signin the sign-up page; oth
   assert.deepEqual(seen, ["/", "/signup", "/404.html"]);
 });
 
+const SHELL = `<!doctype html><html><head><title>Ahmad's Trackr</title>
+<meta name="description" content="old">
+</head><body><div id="root"><!--ssr--><div class="boot"></div><!--/ssr--></div></body></html>`;
+
+const PAGE_LISTINGS = [
+  { key: "trackr:a", company: "Blackstone", title: "Spring Insight", kind: "Spring week", deadline: "2099-10-20" },
+  { key: "higherin:b", company: "Dare", title: "Insight Day", kind: "Insight day" },
+  { key: "trackr:old", company: "Gone Ltd", title: "Closed one", kind: "Spring week", deadline: "2020-01-01" },
+];
+
+function pageSite(db = fakeD1()) {
+  const ASSETS = { fetch: async () => new Response(SHELL, { headers: { "Content-Type": "text/html; charset=utf-8", "Content-Security-Policy": "default-src 'self'" } }) };
+  const env = { DB: db, ADMIN_TOKEN: "admin-secret", ASSETS };
+  return { env, get: (path) => worker.fetch(new Request(`https://ahmadstrackr.me${path}`), env) };
+}
+
+test("/ and /opportunities come with their listings in the HTML, for search engines", async () => {
+  const { env, get } = pageSite();
+  await worker.fetch(new Request("https://ahmadstrackr.me/api/admin/listings", { method: "POST", headers: { Authorization: "Bearer admin-secret" }, body: JSON.stringify({ listings: [...PAGE_LISTINGS, { key: "x:c", company: "Evil <Co>", title: "</script><b>", kind: "Event" }], seenAt: "2026-10-13T06:00:00Z" }) }), env);
+
+  const home = await get("/");
+  assert.equal(home.headers.get("Content-Security-Policy"), "default-src 'self'", "keeps the security headers");
+  const html = await home.text();
+  assert.match(html, /<title>Ahmad's Trackr: every first-year spring week, tracked<\/title>/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/ahmadstrackr.me\/">/);
+  assert.match(html, /<h1>Every spring week/);
+  assert.match(html, /<strong>Blackstone<\/strong>/);
+  assert.doesNotMatch(html, /<strong>Gone Ltd/, "closed listings are left out");
+  assert.doesNotMatch(html, /class="boot"/, "the skeleton is replaced");
+  assert.doesNotMatch(html, /<b>|<\/script><b>/, "listing text is escaped");
+  const boot = /<script type="application\/json" id="boot-data">([\s\S]*?)<\/script>/.exec(html);
+  assert.equal(JSON.parse(boot[1]).listings.length, 4, "the app gets all the listings");
+
+  const all = await (await get("/opportunities")).text();
+  assert.match(all, /<h1>All 3 opportunities, live<\/h1>/);
+  assert.match(all, /<meta name="description" content="All 3 UK spring weeks/);
+  assert.match(all, /href="https:\/\/ahmadstrackr.me\/opportunities"/);
+  assert.match(all, /<strong>Dare<\/strong>/);
+});
+
+test("the front page still loads if the listings can't be read", async () => {
+  const { get } = pageSite({ prepare: () => { throw new Error("D1 down"); } });
+  const res = await get("/");
+  assert.equal(res.status, 200);
+  assert.match(await res.text(), /class="boot"/);
+});
+
+test("/sitemap.xml lists the pages, dated by the last listings update", async () => {
+  const { env, get } = pageSite();
+  await worker.fetch(new Request("https://ahmadstrackr.me/api/admin/listings", { method: "POST", headers: { Authorization: "Bearer admin-secret" }, body: JSON.stringify({ listings: LISTINGS, seenAt: "2026-10-13T06:00:00Z" }) }), env);
+  const res = await get("/sitemap.xml");
+  assert.match(res.headers.get("Content-Type"), /xml/);
+  const xml = await res.text();
+  for (const path of ["/", "/opportunities", "/how-it-works", "/faq", "/signup"]) assert.match(xml, new RegExp(`<loc>https://ahmadstrackr.me${path}</loc>`));
+  assert.match(xml, /<lastmod>2026-10-13<\/lastmod>/);
+});
+
 test("website sign-ups are confirmed by opening their link; listed people already are", async () => {
   const resend = await fakeResend();
   try {

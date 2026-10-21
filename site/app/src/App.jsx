@@ -22,6 +22,18 @@ import Toast from "./components/Toast.jsx";
 const AppContext = createContext(null);
 export const useApp = () => useContext(AppContext);
 
+/** The listings the Worker put in the page (src/seo.js), used once: later loads fetch fresh ones. */
+function bootData() {
+  const el = document.getElementById("boot-data");
+  if (!el) return null;
+  el.remove();
+  try {
+    return JSON.parse(el.textContent);
+  } catch {
+    return null;
+  }
+}
+
 /** Remembered between visits: the tab, type, list and sort (not the filters). */
 function loadPrefs() {
   const { tab, type, status, sort, v } = storeJson("tracker-view", {});
@@ -118,10 +130,12 @@ export default function App({ boot }) {
   const loadDemo = useCallback(async () => {
     setDemo(true);
     try {
-      const res = await fetch("/api/demo").then((r) => {
-        if (!r.ok) throw new Error(`HTTP ${r.status}`);
-        return r.json();
-      });
+      const res =
+        bootData() ??
+        (await fetch("/api/demo").then((r) => {
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          return r.json();
+        }));
       const progress = storeJson("demo-progress", {});
       // Listings you marked that have since closed aren't in the live list:
       // keep showing them from the copy saved when you marked them.
