@@ -264,11 +264,11 @@ test("emailing a link is limited, and bots get nothing", async () => {
     assert.equal((await s.call("POST", "/api/login", { body: { email: "bot@x.com", website: "spam" } })).status, 200);
     assert.equal(resend.sent.length, 0);
 
-    // Asking twice within 10 minutes sends one email, and says where to look.
+    // Asking twice within 2 minutes sends one email, and says where to look.
     await s.call("POST", "/api/login", { body: { email: "a@x.com" }, ip: "3.3.3.3" });
     const again = await s.call("POST", "/api/login", { body: { email: "a@x.com" }, ip: "3.3.3.3" });
     assert.equal(resend.sent.length, 1);
-    assert.match(again.data.message, /a few minutes ago.*spam/);
+    assert.match(again.data.message, /a moment ago.*Junk/);
 
     // One network can only ask 30 times an hour.
     for (let i = 0; i < 28; i++) await s.call("POST", "/api/login", { body: { email: `x${i}@x.com` }, ip: "3.3.3.3" });
@@ -651,15 +651,15 @@ test("the owner is told when the 6am run can't start", async () => {
   }
 });
 
-test("asking again within 10 minutes doesn't hold up the next email", async () => {
+test("asking again within 2 minutes doesn't hold up the next email", async () => {
   const resend = await fakeResend();
   try {
     const s = signupSite(resend);
     await s.call("POST", "/api/login", { body: { email: "a@x.com" } });
     await s.call("POST", "/api/login", { body: { email: "a@x.com" } });
     assert.equal(resend.sent.length, 1);
-    // Ten minutes pass after the email that was sent.
-    const old = new Date(Date.now() - 11 * 60_000).toISOString();
+    // Two minutes pass after the email that was sent.
+    const old = new Date(Date.now() - 3 * 60_000).toISOString();
     await s.env.DB.prepare("UPDATE link_requests SET created_at = ?1 WHERE sent = 1").bind(old).run();
     await s.call("POST", "/api/login", { body: { email: "a@x.com" } });
     assert.equal(resend.sent.length, 2, "the skipped request doesn't block this one");

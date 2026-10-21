@@ -27,7 +27,8 @@ const MAX_BODY = 1_000_000;
 // "Email me my link" limits. Resend's free plan allows about 100 emails a
 // day, so stop a little under that (LOGIN_DAILY_LIMIT overrides).
 const LOGIN_DAILY_LIMIT = 90;
-const LOGIN_PER_EMAIL_MINUTES = 10;
+// Long enough to stop repeats flooding an inbox, short enough to "send it again" if one goes missing.
+const LOGIN_PER_EMAIL_MINUTES = 2;
 // Per network, not per person: a hall of residence or campus Wi-Fi shares one address.
 const LOGIN_PER_IP_PER_HOUR = 30;
 
@@ -538,7 +539,7 @@ async function emailLink(request, env, url, { email, name, website }) {
   // request hold up the next one), but say where to look.
   if (perEmail.n > 0) {
     await db.prepare("UPDATE link_requests SET sent = 2 WHERE id = ?1").bind(requestId).run();
-    return { ok: true, repeat: true, message: `We emailed a link to ${address} a few minutes ago. Check your spam or junk folder, or ask again in ${LOGIN_PER_EMAIL_MINUTES} minutes.` };
+    return { ok: true, repeat: true, message: `We emailed a link to ${address} a moment ago. Check Junk or Spam (and Quarantine, for university email), or send it again in ${LOGIN_PER_EMAIL_MINUTES} minutes.` };
   }
   if (today.n >= Number(env.LOGIN_DAILY_LIMIT || LOGIN_DAILY_LIMIT)) {
     throw await refuse(503, "Lots of sign-ups today, so we've hit our daily email limit. Try again tomorrow.");
@@ -583,6 +584,7 @@ function linkEmail(link, name) {
 <p style="margin:0 0 10px;">${esc(hello)}</p>
 <p style="margin:0 0 16px;">${esc(intro)}</p>
 <p style="margin:0 0 16px;"><a href="${esc(link)}" style="display:inline-block;padding:10px 16px;border-radius:4px;background:#1e3a8a;color:#ffffff;font-weight:700;text-decoration:none;">Open your tracker</a></p>
+<p style="margin:0 0 16px;font-size:12px;color:#5d616b;">Or copy this link into your browser:<br><a href="${esc(link)}" style="color:#1e3a8a;word-break:break-all;">${esc(link)}</a></p>
 <p style="margin:0;font-size:12px;color:#5d616b;">${esc(privateNote)}</p>
 </td></tr></table></body></html>`,
   };

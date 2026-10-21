@@ -34,6 +34,38 @@
   };
   const sent = $("signup-sent");
 
+  // Asking again only sends once the last email is two minutes old (see LOGIN_PER_EMAIL_MINUTES in the worker).
+  const RESEND_AFTER = 120;
+  const resend = $("signup-resend");
+  const resendNote = $("signup-resend-note");
+  let lastEmail = "";
+  let timer = null;
+  // From a deadline, not by counting ticks: phones pause timers while you're in your email app.
+  const countdown = () => {
+    clearInterval(timer);
+    const until = Date.now() + RESEND_AFTER * 1000;
+    resend.disabled = true;
+    const tick = () => {
+      const left = Math.ceil((until - Date.now()) / 1000);
+      if (left > 0) {
+        resendNote.textContent = `You can send it again in ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}.`;
+        return;
+      }
+      clearInterval(timer);
+      resendNote.textContent = "";
+      resend.disabled = false;
+    };
+    tick();
+    timer = setInterval(tick, 1000);
+  };
+
+  const request = (email) =>
+    fetch("/api/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, name: (!signIn && $("signup-name").value.trim()) || undefined, website: $("signup-website").value }),
+    }).then(async (res) => ({ ok: res.ok, data: await res.json().catch(() => ({})) }));
+
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const email = $("signup-email").value.trim();
@@ -46,24 +78,23 @@
     button.disabled = true;
     say("Sending…");
     try {
-      const res = await fetch("/api/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, name: (!signIn && $("signup-name").value.trim()) || undefined, website: $("signup-website").value }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
+      const { ok, data } = await request(email);
+      if (!ok) {
         say(data.error ?? "Couldn't send that. Try again in a minute.", "error");
         return;
       }
       // Done: the form gives way to what happens next.
+      lastEmail = email;
       $("signup-sent-text").textContent = data.repeat
         ? data.message
-        : `We've emailed a link to ${email.toLowerCase()}. It can take a minute, so check spam too. Open it to confirm it's you: that starts your morning emails.`;
+        : `We've emailed a link to ${email.toLowerCase()}. It usually arrives within a minute. Open it to confirm it's you: that starts your morning emails.`;
+      // University inboxes are the usual reason it's slow or missing.
+      $("signup-uni-tip").hidden = !/\.(ac\.uk|edu)$/i.test(email);
       form.hidden = true;
       note.hidden = true;
       sent.hidden = false;
       sent.focus();
+      countdown();
     } catch {
       say("Couldn't send that: check your connection and try again.", "error");
     } finally {
@@ -71,7 +102,26 @@
     }
   });
 
+  resend.addEventListener("click", async () => {
+    resend.disabled = true;
+    resendNote.textContent = "Sending…";
+    try {
+      const { ok, data } = await request(lastEmail);
+      resendNote.textContent = ok
+        ? data.repeat
+          ? data.message
+          : "Sent again. If it still isn't there in a few minutes, try a personal email address."
+        : (data.error ?? "Couldn't send that. Try again in a minute.");
+      if (ok && !data.repeat) setTimeout(countdown, 4000);
+      else resend.disabled = false;
+    } catch {
+      resendNote.textContent = "Couldn't send that: check your connection and try again.";
+      resend.disabled = false;
+    }
+  });
+
   $("signup-again").addEventListener("click", () => {
+    clearInterval(timer);
     sent.hidden = true;
     form.hidden = false;
     note.hidden = false;

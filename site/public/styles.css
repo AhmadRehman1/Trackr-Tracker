@@ -846,3 +846,8 @@ body.guest .save { display: none; }
 @media (pointer: coarse) {
   select, .browse .row select, .uni-row select, .next input { font-size: 16px; }
 }
+
+/* After signing up: where to look, and sending it again. */
+.sent-tips { margin: 12px 0 0; padding-left: 18px; color: var(--muted); line-height: 1.6; }
+.sent-tips li + li { margin-top: 6px; }
+.sent-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 16px 0 12px; }
