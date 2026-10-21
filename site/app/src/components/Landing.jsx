@@ -71,7 +71,7 @@ function JoinForm() {
       const { ok, data } = await post("/api/login", { email: address, name: form.name.value.trim() || undefined, website: form.website.value });
       setJoinNote(
         ok
-          ? { text: data.repeat ? data.message : `${data.message ?? "Check your inbox."} It can take a minute; check spam too.`, tone: "ok" }
+          ? { text: data.repeat ? data.message : `${data.message ?? "Check your inbox."} ${sentTip(address)}`, tone: "ok" }
           : { text: data.error ?? "Couldn't send that. Try again in a minute.", tone: "error" },
       );
     } catch {
@@ -204,6 +204,13 @@ function Firms({ open }) {
       </motion.ul>
     </section>
   );
+}
+
+/** Where to look if the link doesn't turn up: university inboxes hold new senders. */
+function sentTip(address) {
+  return /\.(ac\.uk|edu)$/i.test(address)
+    ? "Not there? University email often holds new senders in Junk or Quarantine, so check there, or use a personal Gmail or iCloud address."
+    : "Not there in a minute? Check Junk or Spam (and Promotions in Gmail).";
 }
 
 function ComingUp({ open }) {
