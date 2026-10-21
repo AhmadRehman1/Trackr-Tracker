@@ -48,8 +48,12 @@ const SOURCES = [trackr, firmBoards, higherin, targetjobs, efinancialcareers];
 // --test-email: send the email a run would send now (new listings plus
 // everything still to do), even if it otherwise wouldn't, with "[Test]" in
 // the subject, without touching data/.
+// --refresh-listings: update the website's listings now (new ones in, closed
+// ones out) without emailing anyone or touching data/, so the next daily
+// run still emails what's new.
 const DRY_RUN = process.argv.includes("--dry-run");
 const TEST_EMAIL = process.argv.includes("--test-email");
+const REFRESH_ONLY = process.argv.includes("--refresh-listings");
 // Checking the backup sender is for test emails only, never everyone's.
 if (!TEST_EMAIL) delete process.env.FORCE_SMTP;
 const FRESH = DRY_RUN && process.argv.includes("--fresh");
@@ -65,7 +69,7 @@ async function main() {
   // schedule is a later backup. Any further run that day (the backup, a
   // repeated dispatch, a manual run) doesn't email everyone again; a manual
   // "send a new link" run then only sends that link.
-  if (!DRY_RUN && !TEST_EMAIL && state.lastDailyRun === today()) {
+  if (!DRY_RUN && !TEST_EMAIL && !REFRESH_ONLY && state.lastDailyRun === today()) {
     if (process.env.SEND_LINK_TO?.trim() && siteConfigured()) {
       const site = await siteConfig();
       const warnings = [];
@@ -206,11 +210,11 @@ async function main() {
       console.warn(`Warning: couldn't close the old checklist issue: ${err.message}`);
     }
   }
-  if (!sentViaSite) await emailWithoutSite({ current, sections, freshKeys, warnings, done, tracker });
+  if (!sentViaSite && !REFRESH_ONLY) await emailWithoutSite({ current, sections, freshKeys, warnings, done, tracker });
   if (!siteConfigured() && process.env.SEND_LINK_TO?.trim()) {
     console.warn("Warning: new tracker links need the website set up first (see the README's Morning setup).");
   }
-  if (TEST_EMAIL) return; // leave saved state alone, so real runs are unaffected
+  if (TEST_EMAIL || REFRESH_ONLY) return; // leave saved state alone, so real runs are unaffected
   // Everyone due an email and not one went out (Resend and SMTP both down):
   // don't mark today's listings as seen, so the next run emails them.
   if (delivery.due > 0 && delivery.sent === 0) {
@@ -258,6 +262,7 @@ async function emailFromSite({ current, sections, freshKeys, warnings, done, sta
     const toUpload = uploadOnlyKnown ? current.filter((e) => previous?.has(e.key)) : current;
     const { uploaded, retired } = await uploadListings(site, toUpload, sourceNames, loaded, merges);
     console.log(`Tracker website (${site.url}): ${uploaded} listings uploaded, ${retired} closed since last run.`);
+    if (REFRESH_ONLY) return { due: 0, sent: 0 };
     people = await syncPeople(site, [{ ...owner, owner: true }, ...friends]);
   }
 
