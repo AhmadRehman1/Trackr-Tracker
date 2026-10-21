@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /cal/
+
+Sitemap: https://ahmadstrackr.me/sitemap.xml

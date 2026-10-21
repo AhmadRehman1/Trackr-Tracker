@@ -31,7 +31,9 @@
 </head>
 <body class="app-page">
 <div id="root">
-  <!-- Shown until the app's script arrives; React replaces it. -->
+  <!-- Shown until the app's script arrives; React replaces it. The Worker
+       puts the page's listings between the ssr markers (src/seo.js). -->
+  <!--ssr-->
   <div class="boot" aria-hidden="true">
     <header class="top"><div class="wrap"><div class="brand"><span class="wordmark">Ahmad's <span class="struck">Trackr</span></span></div></div></header>
     <div class="wrap skeleton boot-body">
@@ -42,7 +44,8 @@
       <span class="sk boot-line"></span>
     </div>
   </div>
+  <!--/ssr-->
 </div>
-<noscript><p class="wrap">Ahmad's Trackr needs JavaScript to show the listings and your tracker, so turn it on to see them. <a href="/how-it-works">How it works</a> explains what's here.</p></noscript>
+<noscript><p class="wrap">Your tracker needs JavaScript, so turn it on to save what you apply to. <a href="/how-it-works">How it works</a> explains what's here.</p></noscript>
 </body>
 </html>

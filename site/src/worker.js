@@ -11,6 +11,7 @@
 // Calendar apps fetch /cal/<calendar token>.ics (src/calendar.js).
 
 import { calendarFeed } from "./calendar.js";
+import { renderPage, sitemap } from "./seo.js";
 
 export const STATUSES = ["not_started", "applied", "online_test", "interview", "offer", "rejected", "not_interested"];
 // Email settings: how often, and which types (the page's type filters).
@@ -46,9 +47,12 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === "/app.webmanifest") return personalManifest(url);
-    // The live list for visitors is the same page as the front page (app.js
-    // shows the list instead of the landing sections).
-    if (/^\/opportunities\/?$/.test(url.pathname) && env.ASSETS) return env.ASSETS.fetch(new Request(new URL("/", url), request));
+    // The front page and the live list (the same file; the app shows the
+    // list instead of the landing sections) come with their listings in the
+    // HTML, for search engines (see seo.js).
+    const page = url.pathname === "/" ? "home" : /^\/opportunities\/?$/.test(url.pathname) ? "opportunities" : null;
+    if (page && env.ASSETS) return appPage(env, url, request, page);
+    if (url.pathname === "/sitemap.xml" && env.DB) return sitemapResponse(env.DB, url);
     // Signing in is the sign-up page, saying "send me my link again".
     if (/^\/signin\/?$/.test(url.pathname) && env.ASSETS) return env.ASSETS.fetch(new Request(new URL("/signup", url), request));
     const cal = /^\/cal\/([A-Za-z0-9_-]{20,100})\.ics$/.exec(url.pathname);
@@ -719,6 +723,31 @@ async function trackedListings(db) {
       return [r.key, { company, title, url }];
     }),
   );
+}
+
+/** index.html with this page's listings filled in; as it is if the database can't be read. */
+async function appPage(env, url, request, page) {
+  const asset = await env.ASSETS.fetch(new Request(new URL("/", url), request));
+  if (!asset.ok || !(asset.headers.get("Content-Type") ?? "").includes("text/html")) return asset;
+  const html = await asset.text();
+  const headers = new Headers(asset.headers);
+  headers.delete("Content-Length");
+  headers.delete("ETag");
+  headers.set("Cache-Control", "public, max-age=0, must-revalidate");
+  let body = html;
+  try {
+    body = renderPage(html, page, await demo(env.DB), url.origin);
+  } catch (err) {
+    console.error(err);
+  }
+  return new Response(request.method === "HEAD" ? null : body, { status: 200, headers });
+}
+
+async function sitemapResponse(db, url) {
+  const row = await db.prepare("SELECT MAX(last_seen) AS at FROM listings").first().catch(() => null);
+  return new Response(sitemap(url.origin, row?.at ?? null), {
+    headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=3600" },
+  });
 }
 
 /** Everyone, with their link token and progress, for the watcher's emails. */

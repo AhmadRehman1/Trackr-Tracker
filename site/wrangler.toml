@@ -10,6 +10,10 @@ workers_dev = true
 directory = "./dist"
 # Lets the Worker serve 404.html for pages that don't exist.
 binding = "ASSETS"
+# The front page goes through the Worker, which fills in the listings for
+# search engines (src/seo.js). /opportunities and /sitemap.xml have no file,
+# so they reach it anyway.
+run_worker_first = ["/"]
 
 [[d1_databases]]
 binding = "DB"

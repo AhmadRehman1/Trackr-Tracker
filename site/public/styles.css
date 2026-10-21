@@ -712,6 +712,16 @@ details > :not(summary) { animation: open 180ms var(--ease); }
 .boot-title.short { width: 60%; margin-top: 10px; }
 .boot-line { width: 80%; height: 16px; margin-top: 18px; }
 @media (max-width: 560px) { .boot-body { padding-top: 48px; } }
+/* The page as the Worker sends it (src/seo.js): what search engines and
+   people without JavaScript see, until the app replaces it. */
+.seo-nav { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 15px; }
+@media (max-width: 560px) { .brand:has(> .seo-nav) { flex-wrap: wrap; } .seo-nav { flex-basis: 100%; } }
+.seo-page { padding-top: 64px; }
+.seo-page h1 { margin: 0; font-family: var(--display); font-weight: 600; letter-spacing: -0.03em; font-size: clamp(32px, 5vw, 48px); line-height: 1.05; }
+.seo-page h2 { margin: 48px 0 0; font-family: var(--display); font-size: 20px; }
+.seo-list { margin: 16px 0 0; padding: 0; list-style: none; }
+.seo-list li { padding: 12px 0; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+.seo-list span { color: var(--muted); font-size: 15px; }
 /* On phones the visitor's header has the menu and Get started: no room for
    "Saved on this device" (the toast already says where things went). */
 @media (max-width: 560px) { body.guest .save { display: none; } }
