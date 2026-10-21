@@ -364,11 +364,17 @@ Without the website, if `FRIENDS_EMAILS` is set, a test also sends you a
 ```bash
 npm install
 npm test            # unit tests, including the website's API (on node:sqlite)
+npm run test:e2e    # the website in a real browser (Playwright; first run: npx playwright install chromium)
 npm run check:dry   # fetch everything and print what would be emailed; doesn't email or touch data/
 npm run preview     # like check:dry, but treats everything as new; open email-preview.html to see the full email
 npm run check       # the real thing
 npm run site:dev    # the tracker website, locally
 ```
+
+The browser tests (`e2e/`) start their own copy of the site with sample
+listings and a throwaway database (`e2e/server.sh`), then check every page,
+accessibility (WCAG 2.2 AA, light and dark), keyboard use and saving
+progress, at desktop and phone widths.
 
 The Trackr season (e.g. `2027`) rolls over automatically each August. To
 override it, set `TRACKR_SEASON`.

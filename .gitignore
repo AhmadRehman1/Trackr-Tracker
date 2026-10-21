@@ -4,3 +4,5 @@ site/.wrangler/
 site/.dev.vars
 site/app/node_modules/
 site/dist/
+test-results/
+playwright-report/
