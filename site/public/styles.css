@@ -565,7 +565,7 @@ details > :not(summary) { animation: open 180ms var(--ease); }
 .doc p, .doc li { line-height: 1.65; }
 .doc ul { padding-left: 20px; }
 .doc li { margin: 4px 0; }
-.updated { color: var(--faint); font-size: 13px; margin-top: 6px; }
+.updated { color: var(--muted); font-size: 13px; margin-top: 6px; }
 .doc .kicker { margin: 32px 0 0; }
 .lost-links { margin: 24px 0; }
 .doc p a:not(.button), .doc li a, .content-page main section a:not(.button), .lede a { color: var(--accent); }

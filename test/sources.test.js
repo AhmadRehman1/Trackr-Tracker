@@ -1,0 +1,281 @@
+import { test, beforeEach, after } from "node:test";
+import assert from "node:assert/strict";
+
+// The job sites' APIs, faked with undici's MockAgent. http.js picks its proxy
+// when it's first imported, so the proxy variables are cleared before then
+// (each test file runs in its own process).
+delete process.env.HTTPS_PROXY;
+delete process.env.https_proxy;
+process.env.TRACKR_SEASON = "2027";
+
+const { MockAgent, setGlobalDispatcher, getGlobalDispatcher } = await import("undici");
+const { default: trackr } = await import("../src/sources/trackr.js");
+const { default: higherin } = await import("../src/sources/higherin.js");
+const { default: targetjobs } = await import("../src/sources/targetjobs.js");
+const { default: efc } = await import("../src/sources/efinancialcareers.js");
+
+const original = getGlobalDispatcher();
+let agent;
+beforeEach(() => {
+  agent = new MockAgent();
+  agent.disableNetConnect();
+  setGlobalDispatcher(agent);
+});
+after(() => setGlobalDispatcher(original));
+
+const day = (offset) => new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
+// The Trackr writes event dates as "20 Oct 26".
+const trackrDay = (offset) => {
+  const d = new Date(`${day(offset)}T12:00:00Z`);
+  return `${d.getUTCDate()} ${d.toLocaleString("en-GB", { month: "short", timeZone: "UTC" })} ${String(d.getUTCFullYear()).slice(2)}`;
+};
+
+// ---- The Trackr ----
+
+function fakeTrackr(byType) {
+  const requests = [];
+  agent
+    .get("https://api.the-trackr.com")
+    .intercept({ path: (p) => p.startsWith("/programmes?"), method: "GET" })
+    .reply(200, ({ path }) => {
+      const q = new URLSearchParams(path.split("?")[1]);
+      requests.push(Object.fromEntries(q));
+      const key = q.get("industry") === "Tech" ? `tech:${q.get("type")}` : q.get("type");
+      return { programmes: byType[key] ?? [] };
+    })
+    .persist();
+  return requests;
+}
+
+const programme = (over) => ({
+  id: over.id,
+  name: "Spring Week",
+  company: { name: "Goldman Sachs", careersSite: "https://gs.example/careers" },
+  url: "https://gs.example/apply",
+  closingDate: `${day(30)}T00:00:00Z`,
+  ...over,
+});
+
+test("trackr: asks for this season's UK listings and keeps open spring weeks", async () => {
+  const requests = fakeTrackr({ "spring-weeks": [programme({ id: "a", cv: true })] });
+  const { entries, companies } = await trackr.fetch();
+
+  assert.ok(requests.every((r) => r.region === "UK" && r.season === "2027"));
+  assert.deepEqual(entries.map((e) => [e.id, e.company, e.kind, e.url, e.deadline, e.opening]), [
+    ["a", "Goldman Sachs", "Spring week", "https://gs.example/apply", day(30), null],
+  ]);
+  assert.deepEqual(entries[0].application.materials, [{ name: "CV", optional: false }]);
+  assert.ok(companies.has("Goldman Sachs"));
+});
+
+test("trackr: zero spring weeks is an error, not an empty day", async () => {
+  fakeTrackr({});
+  await assert.rejects(trackr.fetch(), /zero spring weeks for season 2027/);
+});
+
+test("trackr: closed, past, duplicate and penultimate-only listings are dropped", async () => {
+  fakeTrackr({
+    "spring-weeks": [
+      programme({ id: "open" }),
+      programme({ id: "closed", name: "Closed Spring Week", closingDate: `${day(-1)}T00:00:00Z` }),
+      // Same firm and name under another id: listed twice by The Trackr.
+      programme({ id: "dupe", name: " spring week " }),
+      programme({ id: "penult", name: "Markets Spring Week", notes: "Open to penultimate-year students" }),
+    ],
+    events: [programme({ id: "past-event", name: "Insight Evening", closingDate: null, eventDate: trackrDay(-3) })],
+  });
+  const { entries } = await trackr.fetch();
+  assert.deepEqual(entries.map((e) => e.id), ["open"]);
+});
+
+test("trackr: a listing not open yet links to the careers page with its expected opening", async () => {
+  fakeTrackr({
+    "spring-weeks": [
+      programme({ id: "a", url: null, closingDate: null, openingDate: `${day(10)}T00:00:00Z`, lastYearOpening: "2025-10-01T00:00:00Z" }),
+      programme({ id: "b", name: "Asset Management Spring Week", url: null, company: { name: "Tiny Fund" }, closingDate: null }),
+    ],
+  });
+  const { entries } = await trackr.fetch();
+  assert.equal(entries[0].url, "https://gs.example/careers");
+  assert.deepEqual(entries[0].opening, { opens: day(10), lastYear: "2025-10-01" });
+  // No link and no careers site: The Trackr's own page.
+  assert.match(entries[1].url, /the-trackr\.com/);
+});
+
+test("trackr: events are labelled with format and eligibility; internships need a first-year signal", async () => {
+  fakeTrackr({
+    "spring-weeks": [
+      programme({ id: "sw" }),
+      programme({ id: "intern", name: "Investment Banking Summer Intern" }),
+      programme({ id: "intern-fy", name: "Summer Internship", eligibility: "Open to first years" }),
+    ],
+    events: [
+      programme({ id: "ev", name: "Women in Markets Evening", closingDate: null, eventDate: trackrDay(5), format: "Remote" }),
+      programme({ id: "ev-old", name: "Grad Evening", closingDate: null, eventDate: trackrDay(5), eligibility: "Penultimate year" }),
+    ],
+  });
+  const { entries } = await trackr.fetch();
+  const byId = Object.fromEntries(entries.map((e) => [e.id, e]));
+  assert.deepEqual(Object.keys(byId).sort(), ["ev", "intern-fy", "sw"]);
+  assert.equal(byId.ev.kind, "Event");
+  assert.equal(byId.ev.eventDate, day(5));
+  assert.equal(byId.ev.details, "Women · Online");
+  assert.equal(byId["intern-fy"].kind, "Internship");
+});
+
+test("trackr: firms only on its graduate lists still count as covered", async () => {
+  fakeTrackr({
+    "spring-weeks": [programme({ id: "a" })],
+    "graduate-programmes": [programme({ id: "g", name: "Graduate Analyst", company: { name: "Lazard" } })],
+  });
+  const { entries, companies } = await trackr.fetch();
+  assert.deepEqual(entries.map((e) => e.id), ["a"]);
+  assert.ok(companies.has("Lazard"));
+});
+
+// ---- eFinancialCareers ----
+
+function fakeEfc(jobs) {
+  agent
+    .get("https://job-search-api.efinancialcareers.com")
+    .intercept({ path: (p) => p.startsWith("/v1/efc/jobs/search?"), method: "GET" })
+    .reply(200, { data: jobs })
+    .persist();
+}
+
+const efcJob = (over) => ({
+  title: "Spring Week 2027",
+  companyName: "Barclays",
+  detailsPageUrl: `/jobs/${over.id}`,
+  jobLocation: { displayName: "London, UK", city: "London" },
+  ...over,
+});
+
+test("efc: keeps UK first-year roles once, crediting the firm behind a recruiter's post", async () => {
+  fakeEfc([
+    efcJob({ id: "1", postedDate: "2026-10-01T09:00:00Z" }),
+    efcJob({ id: "2", title: "Spring Insight (2027) | Evercore", companyName: "Bright Network" }),
+    efcJob({ id: "3", title: "Java Developer" }),
+    efcJob({ id: "4", jobLocation: { displayName: "New York, US" } }),
+    efcJob({ id: "5", companyName: "Law LLP", sectors: ["COMPLIANCE_LEGAL/OTHER"] }),
+  ]);
+  const { entries } = await efc.fetch();
+  // Every query returns the same jobs: each is kept once.
+  assert.deepEqual(entries.map((e) => [e.id, e.company, e.title]), [
+    ["1", "Barclays", "Spring Week 2027"],
+    ["2", "Evercore", "Spring Insight (2027) (via Bright Network)"],
+  ]);
+  assert.equal(entries[0].url, "https://www.efinancialcareers.co.uk/jobs/1");
+  assert.match(entries[0].details, /^London · Posted /);
+});
+
+test("efc: a bank's compliance posting isn't mistaken for a law firm", async () => {
+  fakeEfc([efcJob({ id: "1", sectors: ["COMPLIANCE_LEGAL/COMPLIANCE"] })]);
+  const { entries } = await efc.fetch();
+  assert.equal(entries.length, 1);
+});
+
+// ---- Higherin ----
+
+function fakeHigherin(pages, jobPages = {}) {
+  const pool = agent.get("https://higherin.com");
+  pool
+    .intercept({ path: (p) => p.startsWith("/search-jobs/insights/"), method: "GET" })
+    .reply(200, ({ path }) => {
+      const [, role, page] = /insights\/([^?]+)\?page=(\d+)/.exec(path);
+      return pages[`${role}:${page}`] ?? { data: [] };
+    })
+    .persist();
+  pool
+    .intercept({ path: (p) => p.startsWith("/job/"), method: "GET" })
+    .reply(({ path }) => (jobPages[path] ? { statusCode: 200, data: jobPages[path] } : { statusCode: 404, data: "" }))
+    .persist();
+}
+
+const hiJob = (over) => ({
+  companyName: "Deloitte",
+  jobTitle: "Spring Insight Programme",
+  url: `https://higherin.com/job/${over.id}`,
+  deadline: "31st January 2099",
+  ...over,
+});
+
+test("higherin: follows pages, trusts the employer's year groups, and reads job pages", async () => {
+  const description = "Apply with your CV and complete an online assessment.";
+  fakeHigherin(
+    {
+      "banking-parent:1": { data: [hiJob({ id: 1 })], meta: { pagination: { hasMorePages: true } } },
+      "banking-parent:2": {
+        data: [
+          hiJob({ id: 2, jobTitle: "Audit Open Day", relevantFor: "1st-year and 2nd-year", jobLocationNamesTrimmed: "Leeds" }),
+          // Says first years in its title, but the employer says 2nd years only.
+          hiJob({ id: 3, jobTitle: "First Year Insight", relevantFor: "2nd-year" }),
+        ],
+      },
+      // Seen again under another role: kept once.
+      "financial:1": { data: [hiJob({ id: 1 }), hiJob({ id: 4, jobTitle: "Spring Week", deadline: "Ongoing" })] },
+    },
+    { "/job/1": `<script type="application/ld+json">${JSON.stringify({ "@type": "JobPosting", description })}</script>` },
+  );
+  const { entries } = await higherin.fetch();
+  const byId = Object.fromEntries(entries.map((e) => [e.id, e]));
+  assert.deepEqual(Object.keys(byId).sort(), ["1", "2", "4"]);
+  assert.equal(byId["1"].deadline, "2099-01-31");
+  assert.equal(byId["2"].details, "For 1st and 2nd years · Leeds");
+  assert.equal(byId["4"].details, "Rolling deadline");
+  assert.ok(byId["1"].application, "description read from the job page");
+  // A job page that won't load just means no application details.
+  assert.equal(byId["2"].application, null);
+});
+
+// ---- TargetJobs ----
+
+function fakeTargetjobs({ opportunities = [], events = [] }) {
+  const bodies = [];
+  agent
+    .get("https://targetjobs.co.uk")
+    .intercept({ path: "/ext/svc/inferno-search-service-1-0/search", method: "POST" })
+    .reply(200, ({ body, headers }) => {
+      const query = JSON.parse(body);
+      bodies.push({ query, headers });
+      const isEvent = JSON.stringify(query.conditionGroup).includes('"event"');
+      const all = isEvent ? events : opportunities;
+      const documents = all.slice(query.offset, query.offset + query.limit);
+      return { search: { documents, result_count: all.length } };
+    })
+    .persist();
+  return bodies;
+}
+
+test("targetjobs: sends its site headers, prefers the firm's own link, and drops past events", async () => {
+  const bodies = fakeTargetjobs({
+    opportunities: [
+      { nid: 1, title: " Spring Insight ", path: "/o/1", applicationUrl: "https://firm.example/apply", organisation: { title: "PwC " }, applicationDeadline: `${day(20)}T00:00:00Z`, location: "London" },
+      { nid: 2, title: "Work Experience Week", path: "/o/2", sourceOrganisationName: "EY", opportunityType: ["Work experience"] },
+    ],
+    events: [
+      { nid: 3, title: "Insight Evening", path: "/e/3", startDate: `${day(4)}T18:00:00Z`, location: "KPMG, 15 Canada Square, London" },
+      { nid: 4, title: "Old Evening", path: "/e/4", startDate: `${day(-4)}T18:00:00Z` },
+    ],
+  });
+  const { entries } = await targetjobs.fetch();
+  assert.equal(bodies[0].headers.origin ?? bodies[0].headers.Origin, "https://targetjobs.co.uk");
+  assert.deepEqual(
+    entries.map((e) => [e.id, e.company, e.title, e.url, e.direct ?? false, e.kind]),
+    [
+      ["job-1", "PwC", "Spring Insight", "https://firm.example/apply", true, "Insight programme"],
+      ["job-2", "EY", "Work Experience Week", "https://targetjobs.co.uk/o/2", false, "Work experience"],
+      ["event-3", "Unknown company", "Insight Evening", "https://targetjobs.co.uk/e/3", false, "Event"],
+    ],
+  );
+  assert.equal(entries[0].deadline, day(20));
+  assert.equal(entries[2].details, "KPMG");
+});
+
+test("targetjobs: pages through results 100 at a time", async () => {
+  const opportunities = Array.from({ length: 150 }, (_, i) => ({ nid: i, title: `Insight ${i}`, path: `/o/${i}`, sourceOrganisationName: "Firm" }));
+  const bodies = fakeTargetjobs({ opportunities });
+  const { entries } = await targetjobs.fetch();
+  assert.equal(entries.length, 150);
+  assert.deepEqual(bodies.filter((b) => !JSON.stringify(b.query.conditionGroup).includes('"event"')).map((b) => b.query.offset), [0, 100]);
+});
