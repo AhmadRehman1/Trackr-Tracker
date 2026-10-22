@@ -239,6 +239,9 @@ test("emailing a link: new people get a tracker, existing ones get their own lin
     const fresh = people.find((p) => p.email === "new@uni.ac.uk");
     assert.equal(fresh.source, "signup");
     assert.ok(fresh.welcomedAt, "already welcomed: the daily run won't send a second welcome");
+    // New trackers start on the weekly roundup, and the email says so.
+    assert.equal(fresh.frequency, "weekly");
+    assert.match(mail.text, /weekly roundup starts on Monday morning \(switch to daily emails in Settings\)/);
     assert.ok(mail.text.includes(`https://ahmadstrackr.me/#t=${fresh.token}`));
     assert.ok(mail.html.includes(`https://ahmadstrackr.me/#t=${fresh.token}`));
 
@@ -246,6 +249,8 @@ test("emailing a link: new people get a tracker, existing ones get their own lin
     await s.call("POST", "/api/login", { body: { email: "me@x.com" }, ip: "2.2.2.2" });
     assert.ok(resend.sent[1].text.includes(`#t=${me.token}`));
     assert.equal((await s.admin("GET", "/api/admin/people")).data.people.length, 2);
+    // ...and keeps the daily emails they had.
+    assert.equal((await s.admin("GET", "/api/admin/people")).data.people.find((p) => p.email === "me@x.com").frequency, "daily");
 
     // The daily sync doesn't switch off people who signed up themselves.
     await s.admin("POST", "/api/admin/people", { people: [{ email: "me@x.com", owner: true }] });

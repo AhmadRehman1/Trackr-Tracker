@@ -8,7 +8,9 @@ import nodemailer from "nodemailer";
  * sender as the website's sign-in emails), when RESEND_API_KEY and
  * TRACKER_DOMAIN are set. Replies go to info@TRACKER_DOMAIN (or REPLY_TO). If Resend refuses
  * (e.g. its daily limit) and SMTP is set up, it falls back to SMTP so the
- * email still goes, and says so in the log.
+ * email still goes, and says so in the log. Once Resend says its daily or
+ * monthly allowance is used up, the rest of the run's emails go straight to
+ * SMTP rather than asking Resend again for each one.
  *
  * Environment variables:
  *   RESEND_API_KEY, TRACKER_DOMAIN               - Resend (preferred)
@@ -22,7 +24,7 @@ import nodemailer from "nodemailer";
 export async function sendEmail(message, { to = env("NOTIFY_EMAIL_TO") } = {}) {
   if (!to) throw new Error("Cannot send notification email, missing environment variables: NOTIFY_EMAIL_TO");
   const domain = mailDomain();
-  if (env("RESEND_API_KEY") && domain && !env("FORCE_SMTP")) {
+  if (env("RESEND_API_KEY") && domain && !env("FORCE_SMTP") && !(resendQuotaUsed && smtpConfigured())) {
     try {
       return await sendWithResend(message, to, domain);
     } catch (err) {
@@ -33,10 +35,13 @@ export async function sendEmail(message, { to = env("NOTIFY_EMAIL_TO") } = {}) {
   return sendWithSmtp(message, to);
 }
 
+// Set when Resend answers that its daily or monthly allowance is used up.
+let resendQuotaUsed = false;
+
 /**
  * Resend allows a few requests a second: a 429 is retried after a short
- * wait (`waits`, in ms) before giving up (a 429 that persists is its daily
- * limit).
+ * wait (`waits`, in ms) before giving up. A 429 for its daily or monthly
+ * allowance ("daily_quota_exceeded") isn't: waiting won't help.
  */
 export async function sendWithResend({ subject, text, html }, to, domain, waits = [1_000, 2_000, 4_000]) {
   const replyTo = replyAddress();
@@ -48,7 +53,12 @@ export async function sendWithResend({ subject, text, html }, to, domain, waits 
       signal: AbortSignal.timeout(30_000),
     });
     if (res.ok) return;
-    const detail = `Resend ${res.status}: ${(await res.text()).slice(0, 200)}`;
+    const body = await res.text();
+    const detail = `Resend ${res.status}: ${body.slice(0, 200)}`;
+    if (res.status === 429 && /quota/i.test(body)) {
+      resendQuotaUsed = true;
+      throw new Error(detail);
+    }
     if (res.status !== 429 || attempt >= waits.length) throw new Error(detail);
     await new Promise((resolve) => setTimeout(resolve, waits[attempt]));
   }

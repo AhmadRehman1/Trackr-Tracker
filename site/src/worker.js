@@ -551,9 +551,11 @@ async function emailLink(request, env, url, { email, name, website }) {
 
   // Find or create their tracker. Someone switched off (e.g. removed from
   // the friends list) is switched back on, since they've asked to be in.
+  // New trackers start on the weekly roundup, which keeps the daily email
+  // count within the sending limits; anyone can switch to daily in Settings.
   await db
     .prepare(
-      `INSERT INTO people (email, name, token, source, active, created_at, welcomed_at) VALUES (?1, ?4, ?2, 'signup', 1, ?3, ?3)
+      `INSERT INTO people (email, name, token, source, active, created_at, welcomed_at, email_frequency) VALUES (?1, ?4, ?2, 'signup', 1, ?3, ?3, 'weekly')
        ON CONFLICT (email) DO UPDATE SET active = 1, name = COALESCE(name, excluded.name),
          confirmed_at = CASE WHEN active = 0 THEN NULL ELSE confirmed_at END,
          source = CASE WHEN active = 0 THEN 'signup' ELSE source END`,
@@ -575,7 +577,7 @@ async function emailLink(request, env, url, { email, name, website }) {
 
 function linkEmail(link, name) {
   const hello = name ? `Hi ${name},` : "Hi,";
-  const intro = "Here's your link to Ahmad's Trackr: spring weeks, insight days and events for first years, with your own statuses, next steps and notes. Open it once to confirm it's you, and your morning emails start the next day.";
+  const intro = "Here's your link to Ahmad's Trackr: spring weeks, insight days and events for first years, with your own statuses, next steps and notes. Open it once to confirm it's you, and your weekly roundup starts on Monday morning (switch to daily emails in Settings).";
   const privateNote = "This link is just for you: anyone with it can see and change your tracker, so don't share it. If you didn't ask for this, you can ignore this email. Questions? Reply to this email.";
   const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   return {

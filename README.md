@@ -81,7 +81,10 @@ in `NOTIFY_EMAIL_TO`/`FRIENDS_EMAILS` are removed by taking them out of
 those secrets instead). The sign-up box (and
 **Sign in** in the header) lets anyone **email themselves their own link**:
 
-- New addresses get their own tracker (and the daily emails), straight away.
+- New addresses get their own tracker straight away, on the weekly email
+  (Mondays at 6am) to keep within the sending limits; they can switch to
+  daily in Settings. People in `NOTIFY_EMAIL_TO`/`FRIENDS_EMAILS` get the
+  daily email.
 - An address that already has one gets the same link again, so it doubles as
   "log in" on a new device or after losing the link.
 - The answer never reveals whether an address was already signed up.
@@ -286,7 +289,9 @@ re-emailed. The run then exits non-zero, so GitHub shows it as failed.
    emails too) go to `info@your-domain` (`REPLY_TO` overrides), so that needs
    to be a real inbox; here both are iCloud+ custom-domain addresses.
    SMTP is then only a fallback for when Resend refuses (for example its free
-   plan's daily limit). With iCloud+: `smtp.mail.me.com`, port `587`, your
+   plan's daily limit). Once Resend says its daily or monthly allowance is
+   used up, the rest of that run's emails go straight to SMTP. The website's
+   own sign-up emails only go through Resend. With iCloud+: `smtp.mail.me.com`, port `587`, your
    Apple ID as `SMTP_USER`, an app-specific password as `SMTP_PASS`, and
    `NOTIFY_EMAIL_FROM` = `Ahmad's Trackr <noreply@your-domain>`, so the
    fallback sends from the same address. Delete the SMTP secrets to switch
