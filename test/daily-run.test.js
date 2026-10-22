@@ -1,0 +1,219 @@
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { createServer } from "node:http";
+import { cp, mkdtemp, mkdir, readFile, rm, symlink, writeFile, copyFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+// The daily run (src/index.js) end to end: run as `npm run check` would,
+// from a copy of the project in a temporary folder (it saves state in
+// data/), with every website faked (test/helpers/fake-web.js) and Resend
+// faked here, so what it emails and saves can be checked.
+
+const { programmePages } = await import("../src/sources/firm-boards.js");
+
+const ROOT = new URL("..", import.meta.url).pathname;
+const FAKE_WEB = new URL("./helpers/fake-web.js", import.meta.url).pathname;
+
+const day = (offset) => new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
+
+let resend;
+before(async () => {
+  const emails = [];
+  let status = 200;
+  const server = createServer((req, res) => {
+    let raw = "";
+    req.on("data", (c) => (raw += c));
+    req.on("end", () => {
+      if (status === 200) emails.push(JSON.parse(raw));
+      res.writeHead(status, { "Content-Type": "application/json" }).end(status === 200 ? '{"id":"x"}' : '{"message":"down"}');
+    });
+  });
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  resend = {
+    url: `http://127.0.0.1:${server.address().port}`,
+    emails,
+    failWith: (s) => (status = s),
+    reset: () => ((emails.length = 0), (status = 200)),
+    close: () => new Promise((r) => server.close(r)),
+  };
+});
+after(() => resend.close());
+
+// The hand-checked programme pages are listed every run while in season;
+// saved runs have already seen them.
+const SEEN_PAGES = programmePages().map((p) => ({ id: `firm-boards:${p.id}`, label: `${p.company} — ${p.title}` }));
+
+/** A copy of the project with its own data/, optionally with saved state. */
+async function project(state) {
+  const dir = await mkdtemp(join(tmpdir(), "daily-run-"));
+  await cp(join(ROOT, "src"), join(dir, "src"), { recursive: true });
+  // src/personal.js shares the website's university list.
+  await cp(join(ROOT, "site/app/src/lib"), join(dir, "site/app/src/lib"), { recursive: true });
+  await copyFile(join(ROOT, "package.json"), join(dir, "package.json"));
+  await symlink(join(ROOT, "node_modules"), join(dir, "node_modules"), "dir");
+  await mkdir(join(dir, "data"));
+  if (state) {
+    const saved = { trackerIssue: null, done: [], ...state, entries: [...SEEN_PAGES, ...(state.entries ?? [])] };
+    await writeFile(join(dir, "data/state.json"), JSON.stringify(saved));
+  }
+  return dir;
+}
+
+/** Runs the daily check in `dir`; resolves with its exit code, output, emails and saved files. */
+async function run(dir, { args = [], web = {} } = {}) {
+  resend.emails.length = 0;
+  // Only what the run needs: none of this machine's secrets or proxy.
+  const env = {
+    PATH: process.env.PATH,
+    HOME: process.env.HOME,
+    TZ: "UTC",
+    FAKE_WEB: JSON.stringify(web),
+    TRACKR_SEASON: "2027",
+    RESEND_API_KEY: "re_test",
+    RESEND_API_URL: resend.url,
+    TRACKER_DOMAIN: "ahmadstrackr.me",
+    NOTIFY_EMAIL_TO: "me@example.com",
+  };
+  const child = spawn(process.execPath, ["--import", FAKE_WEB, join(dir, "src/index.js"), ...args], { cwd: dir, env });
+  let out = "";
+  child.stdout.on("data", (c) => (out += c));
+  child.stderr.on("data", (c) => (out += c));
+  const code = await new Promise((r) => child.on("close", r));
+  const read = async (path) => (existsSync(join(dir, path)) ? readFile(join(dir, path), "utf8") : null);
+  const stateText = await read("data/state.json");
+  return { code, out, emails: [...resend.emails], state: stateText && JSON.parse(stateText), stateText, report: await read("data/opportunities.md"), preview: await read("email-preview.html") };
+}
+
+const programme = (id, company, name, deadlineDays) => ({
+  id,
+  name,
+  company: { name: company },
+  url: `https://example.com/${id}`,
+  closingDate: `${day(deadlineDays)}T00:00:00Z`,
+});
+const GS = programme("gs", "Goldman Sachs", "Spring Week", 30);
+const JPM = programme("jpm", "J.P. Morgan", "Markets Spring Insight", 40);
+const withTrackr = (...programmes) => ({ trackr: { "spring-weeks": programmes } });
+/** The saved listings, apart from the hand-checked pages. */
+const ids = (state) => state.entries.map((e) => e.id).filter((id) => !SEEN_PAGES.some((p) => p.id === id)).sort();
+
+test("the first run emails everything listed, then saves what it saw and the report", async (t) => {
+  const dir = await project();
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const { code, out, emails, state, report } = await run(dir, { web: withTrackr(GS, JPM) });
+
+  assert.equal(code, 0, out);
+  assert.equal(emails.length, 1);
+  assert.deepEqual(emails[0].to, ["me@example.com"]);
+  const count = 2 + SEEN_PAGES.length;
+  assert.match(emails[0].subject, new RegExp(`^${count} new first-year opportunities`));
+  assert.match(emails[0].text, /Goldman Sachs/);
+  assert.match(emails[0].text, /J\.P\. Morgan/);
+  assert.deepEqual(ids(state), ["trackr:gs", "trackr:jpm"]);
+  assert.equal(state.lastDailyRun, day(0));
+  assert.match(report, /Goldman Sachs/);
+});
+
+test("a second run the same day emails nobody", async (t) => {
+  const dir = await project({ lastDailyRun: day(0), entries: [{ id: "trackr:gs", label: "Goldman Sachs — Spring Week" }] });
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const before = await readFile(join(dir, "data/state.json"), "utf8");
+  const { code, out, emails, stateText } = await run(dir, { web: withTrackr(GS, JPM) });
+
+  assert.equal(code, 0, out);
+  assert.match(out, /already happened/);
+  assert.equal(emails.length, 0);
+  assert.equal(stateText, before);
+});
+
+test("the next day, only what's new is emailed as new", async (t) => {
+  const dir = await project({ lastDailyRun: day(-1), entries: [{ id: "trackr:gs", label: "Goldman Sachs — Spring Week" }] });
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const { code, out, emails, state } = await run(dir, { web: withTrackr(GS, JPM) });
+
+  assert.equal(code, 0, out);
+  assert.equal(emails.length, 1);
+  assert.match(emails[0].subject, /^1 new first-year opportunity\b/);
+  assert.deepEqual(ids(state), ["trackr:gs", "trackr:jpm"]);
+});
+
+test("nothing new and nothing closing soon: no email, but the day is still recorded", async (t) => {
+  const dir = await project({ lastDailyRun: day(-1), entries: [{ id: "trackr:gs", label: "Goldman Sachs — Spring Week" }] });
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const { code, out, emails, state } = await run(dir, { web: withTrackr(GS) });
+
+  assert.equal(code, 0, out);
+  assert.equal(emails.length, 0);
+  assert.match(out, /Nothing new/);
+  assert.equal(state.lastDailyRun, day(0));
+});
+
+test("something closing within 3 days is a reminder, even with nothing new", async (t) => {
+  const soon = programme("soon", "Barclays", "Spring Insight", 2);
+  const dir = await project({ lastDailyRun: day(-1), entries: [{ id: "trackr:soon", label: "Barclays — Spring Insight" }] });
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const { code, out, emails } = await run(dir, { web: withTrackr(soon) });
+
+  assert.equal(code, 0, out);
+  assert.equal(emails.length, 1);
+  assert.doesNotMatch(emails[0].subject, /new first-year/);
+  assert.match(emails[0].text, /Barclays/);
+});
+
+test("a source that fails: the run fails and says so, the rest are emailed, and its listings aren't forgotten", async (t) => {
+  const dir = await project({ lastDailyRun: day(-1), entries: [{ id: "higherin:7", label: "Deloitte — Audit Open Day" }] });
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const { code, out, emails, state } = await run(dir, { web: { ...withTrackr(GS), failing: ["higherin"] } });
+
+  assert.equal(code, 1, out);
+  assert.match(out, /Higherin.*check failed - GET \S+ failed: 404/);
+  assert.equal(emails.length, 1);
+  assert.match(emails[0].text, /Higherin/, "the email warns about it");
+  // Kept, so it isn't emailed as new when Higherin is back.
+  assert.deepEqual(ids(state), ["higherin:7", "trackr:gs"]);
+});
+
+test("every source failing changes nothing and emails nobody", async (t) => {
+  const dir = await project({ lastDailyRun: day(-1), entries: [{ id: "trackr:gs", label: "Goldman Sachs — Spring Week" }] });
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const before = await readFile(join(dir, "data/state.json"), "utf8");
+  const { code, out, emails, stateText } = await run(dir, {
+    web: { failing: ["trackr", "higherin", "targetjobs", "efinancialcareers", "firm-boards"] },
+  });
+
+  assert.equal(code, 1, out);
+  assert.match(out, /Every source failed/);
+  assert.equal(emails.length, 0);
+  assert.equal(stateText, before);
+});
+
+test("if the email can't be sent, nothing is marked as seen, so tomorrow sends it", async (t) => {
+  const dir = await project({ lastDailyRun: day(-1), entries: [] });
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const before = await readFile(join(dir, "data/state.json"), "utf8");
+  resend.failWith(500);
+  t.after(() => resend.reset());
+  const { code, out, emails, stateText } = await run(dir, { web: withTrackr(GS) });
+
+  assert.equal(code, 1, out);
+  assert.match(out, /Resend 500/);
+  assert.equal(emails.length, 0);
+  assert.equal(stateText, before);
+});
+
+test("a dry run emails nobody and leaves data/ alone, but writes the preview", async (t) => {
+  const dir = await project({ lastDailyRun: day(-1), entries: [] });
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const before = await readFile(join(dir, "data/state.json"), "utf8");
+  const { code, out, emails, stateText, report, preview } = await run(dir, { args: ["--dry-run"], web: withTrackr(GS) });
+
+  assert.equal(code, 0, out);
+  assert.match(out, /\[dry run\] Would email "1 new first-year opportunity/);
+  assert.equal(emails.length, 0);
+  assert.equal(stateText, before);
+  assert.equal(report, null);
+  assert.match(preview, /Goldman Sachs/);
+});
