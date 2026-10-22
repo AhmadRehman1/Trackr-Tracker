@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-10-21T04:46:21.447Z",
+  "updatedAt": "2026-10-22T04:46:19.115Z",
   "trackerIssue": null,
   "siteImported": true,
-  "lastDailyRun": "2026-10-21",
+  "lastDailyRun": "2026-10-22",
   "done": [],
   "notOpen": [
     "higherin:43378",
@@ -223,10 +223,6 @@
     {
       "id": "higherin:46532",
       "label": "British Airways — Discover BA Programme 2027"
-    },
-    {
-      "id": "targetjobs:event-245869",
-      "label": "PwC — Meet PwC at Newcastle University"
     },
     {
       "id": "targetjobs:event-245871",
@@ -839,10 +835,6 @@
     {
       "id": "trackr:xukijqf6hl",
       "label": "Millennium Management — Meet Millennium"
-    },
-    {
-      "id": "trackr:xv0m93bflq",
-      "label": "EY — Discover EY (Technology) - 2027"
     },
     {
       "id": "trackr:xz8xvujvhm",
