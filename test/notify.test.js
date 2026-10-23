@@ -1,4 +1,4 @@
-import { test } from "node:test";
+import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { friendAddresses, maskAddress, parseRecipients } from "../src/notify.js";
 
@@ -34,7 +34,9 @@ test("parseRecipients reads names and keeps bare addresses working", () => {
 
 // Sending: Resend (from noreply@<domain>) first, SMTP only as the fallback.
 import { createServer } from "node:http";
-import { sendEmail } from "../src/notify.js";
+import { sendEmail, closeSmtp } from "../src/notify.js";
+
+after(closeSmtp);
 
 async function fakeResend(statuses = []) {
   const sent = [];
