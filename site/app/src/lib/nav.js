@@ -13,6 +13,6 @@ export const RESOURCES = [
   ["/how-it-works", "How it works", "Three steps, about a minute."],
   ["/faq", "Questions", "Cost, privacy, where listings come from."],
   ["/privacy", "Privacy policy", "What's kept and how to delete it."],
-  ["/terms", "Terms of use", "The short version of the rules."],
+  ["/terms", "Terms of use", "The rules for using the site."],
   ["/#feedback", "Send feedback", "Suggest something or report a problem."],
 ];
