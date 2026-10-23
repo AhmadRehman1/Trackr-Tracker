@@ -56,10 +56,17 @@ function providerRow(p) {
 
 export function renderTestPrepPage() {
   const faq = readFileSync(new URL("faq.html", PUBLIC), "utf8");
+  const title = "Test preparation: Ahmad's Trackr";
+  const description = "What each firm's spring week and insight programme usually asks you to sit, and free official practice for every test.";
+  const url = "https://ahmadstrackr.me/test-prep";
   const head = faq
     .slice(0, faq.indexOf('<main class="wrap" id="content">'))
-    .replace(/<title>[^<]*<\/title>/, "<title>Test preparation: Ahmad's Trackr</title>")
-    .replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="What each firm's spring week and insight programme usually asks you to sit, and free official practice for every test.">`);
+    .replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`)
+    .replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${description}">`)
+    .replace(/<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${url}">`)
+    .replace(/<meta property="og:url" content="[^"]*">/, `<meta property="og:url" content="${url}">`)
+    .replace(/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${title}">`)
+    .replace(/<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${description}">`);
   const foot = faq.slice(faq.indexOf('<section class="cta"'));
   const groups = GROUPS.map((g) => [g, firmsIn(g)]);
   return `${head}<main class="wrap" id="content">

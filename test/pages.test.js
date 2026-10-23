@@ -24,6 +24,22 @@ test("every static page has the same site menu and loads nav.js", () => {
   }
 });
 
+test("every page search engines should list has its own address, title and a short description", () => {
+  for (const page of PAGES.filter((p) => p !== "404.html")) {
+    const html = read(page);
+    const url = `https://ahmadstrackr.me/${page.replace(/\.html$/, "")}`;
+    assert.match(html, new RegExp(`<link rel="canonical" href="${url}">`), page);
+    assert.match(html, new RegExp(`<meta property="og:url" content="${url}">`), page);
+    const title = /<title>([^<]*)<\/title>/.exec(html)[1];
+    assert.match(title, /Ahmad's Trackr$/, page);
+    assert.ok(title.length <= 60, `${page}: title is ${title.length} characters`);
+    const description = /<meta name="description" content="([^"]*)">/.exec(html)?.[1] ?? "";
+    assert.ok(description.length >= 70 && description.length <= 160, `${page}: description is ${description.length} characters`);
+    assert.equal(/<meta property="og:description" content="([^"]*)">/.exec(html)?.[1], description, page);
+  }
+  assert.match(read("404.html"), /<meta name="robots" content="noindex">/);
+});
+
 test("the app's menu has the same links as the static pages'", () => {
   const panel = (id) => [...navOf(read(PAGES[0])).split(`id="menu-${id}"`)[1].split("</ul>")[0].matchAll(/<a href="([^"]+)"[^>]*><strong>([^<]+)<\/strong><span>([^<]+)<\/span>/g)].map((m) => m.slice(1));
   assert.deepEqual(PRODUCT, panel("product"));

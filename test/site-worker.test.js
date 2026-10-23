@@ -636,8 +636,15 @@ test("/ and /opportunities come with their listings in the HTML, for search engi
   const home = await get("/");
   assert.equal(home.headers.get("Content-Security-Policy"), "default-src 'self'", "keeps the security headers");
   const html = await home.text();
-  assert.match(html, /<title>Ahmad's Trackr: every first-year spring week, tracked<\/title>/);
+  assert.match(html, /<title>Ahmad's Trackr: free UK spring week and insight day tracker<\/title>/);
   assert.match(html, /<link rel="canonical" href="https:\/\/ahmadstrackr.me\/">/);
+  const description = /<meta name="description" content="([^"]*)">/.exec(html)[1];
+  assert.ok(description.length <= 160, "search results show the whole description");
+  const ld = JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)[1]);
+  const site = ld["@graph"].find((t) => t["@type"] === "WebSite");
+  assert.equal(site.name, "Ahmad's Trackr");
+  assert.ok(site.alternateName.includes("Ahmads Trackr"));
+  assert.equal(site.url, "https://ahmadstrackr.me/");
   assert.match(html, /<h1>Every spring week/);
   assert.match(html, /<strong>Blackstone<\/strong>/);
   assert.doesNotMatch(html, /<strong>Gone Ltd/, "closed listings are left out");
@@ -648,9 +655,27 @@ test("/ and /opportunities come with their listings in the HTML, for search engi
 
   const all = await (await get("/opportunities")).text();
   assert.match(all, /<h1>All 3 opportunities, live<\/h1>/);
-  assert.match(all, /<meta name="description" content="All 3 UK spring weeks/);
+  assert.match(all, /<meta name="description" content="All 3 UK first-year spring weeks/);
+  assert.doesNotMatch(all, /application\/ld\+json/, "the site's description is on the front page only");
   assert.match(all, /href="https:\/\/ahmadstrackr.me\/opportunities"/);
   assert.match(all, /<strong>Dare<\/strong>/);
+});
+
+test("www. and http:// pages redirect to https://ahmadstrackr.me; the API doesn't", async () => {
+  const { env } = pageSite();
+  const go = (url, init) => worker.fetch(new Request(url, init), env);
+  for (const [from, to] of [
+    ["https://www.ahmadstrackr.me/", "https://ahmadstrackr.me/"],
+    ["http://ahmadstrackr.me/opportunities?type=spring", "https://ahmadstrackr.me/opportunities?type=spring"],
+    ["http://www.ahmadstrackr.me/sitemap.xml", "https://ahmadstrackr.me/sitemap.xml"],
+  ]) {
+    const res = await go(from);
+    assert.equal(res.status, 301, from);
+    assert.equal(res.headers.get("Location"), to);
+  }
+  assert.equal((await go("https://www.ahmadstrackr.me/api/demo")).status, 200);
+  assert.notEqual((await go("http://www.ahmadstrackr.me/api/login", { method: "POST", body: "{}" })).status, 301);
+  assert.equal((await go("http://127.0.0.1:8788/")).status, 200, "local testing stays on http");
 });
 
 test("the front page still loads if the listings can't be read", async () => {
