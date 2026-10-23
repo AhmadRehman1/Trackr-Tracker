@@ -5,6 +5,7 @@ import { createServer } from "node:http";
 import { cp, mkdtemp, mkdir, readFile, rm, symlink, writeFile, copyFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { tmpdir } from "node:os";
+import { fakeSmtp } from "./helpers/fake-mail.js";
 import { join } from "node:path";
 
 // The daily run (src/index.js) end to end: run as `npm run check` would,
@@ -63,7 +64,7 @@ async function project(state) {
 }
 
 /** Runs the daily check in `dir`; resolves with its exit code, output, emails and saved files. */
-async function run(dir, { args = [], web = {} } = {}) {
+async function run(dir, { args = [], web = {}, env: extra = {} } = {}) {
   resend.emails.length = 0;
   // Only what the run needs: none of this machine's secrets or proxy.
   const env = {
@@ -76,6 +77,7 @@ async function run(dir, { args = [], web = {} } = {}) {
     RESEND_API_URL: resend.url,
     TRACKER_DOMAIN: "ahmadstrackr.me",
     NOTIFY_EMAIL_TO: "me@example.com",
+    ...extra,
   };
   const child = spawn(process.execPath, ["--import", FAKE_WEB, join(dir, "src/index.js"), ...args], { cwd: dir, env });
   let out = "";
@@ -216,4 +218,23 @@ test("a dry run emails nobody and leaves data/ alone, but writes the preview", a
   assert.equal(stateText, before);
   assert.equal(report, null);
   assert.match(preview, /Goldman Sachs/);
+});
+
+test("with MORNING_EMAIL_VIA=smtp, the email goes by SMTP and the run still finishes", async (t) => {
+  const smtp = await fakeSmtp();
+  const dir = await project({ lastDailyRun: day(-1), entries: [] });
+  t.after(async () => {
+    await smtp.close();
+    await rm(dir, { recursive: true, force: true });
+  });
+  const smtpEnv = { MORNING_EMAIL_VIA: "smtp", SMTP_HOST: "127.0.0.1", SMTP_PORT: String(smtp.port), SMTP_USER: "me@icloud.com", SMTP_PASS: "p" };
+  // A run that left its SMTP connection open would never exit.
+  const { code, out, emails } = await Promise.race([
+    run(dir, { web: withTrackr(GS), env: smtpEnv }),
+    new Promise((_, reject) => setTimeout(() => reject(new Error("the run didn't finish")), 20_000)),
+  ]);
+
+  assert.equal(code, 0, out);
+  assert.deepEqual(smtp.delivered, [["me@example.com"]]);
+  assert.equal(emails.length, 0, "Resend not used");
 });

@@ -12,19 +12,34 @@ import nodemailer from "nodemailer";
  * monthly allowance is used up, the rest of the run's emails go straight to
  * SMTP rather than asking Resend again for each one.
  *
+ * With MORNING_EMAIL_VIA=smtp it's the other way round: SMTP (iCloud+)
+ * first, and Resend only if SMTP refuses. That leaves Resend's monthly
+ * allowance for the website's sign-up emails, which can only use Resend.
+ *
  * Environment variables:
  *   RESEND_API_KEY, TRACKER_DOMAIN               - Resend (preferred)
  *   SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS  - SMTP (fallback, or without Resend)
  *   NOTIFY_EMAIL_FROM                            - SMTP "From" (defaults to SMTP_USER)
  *   REPLY_TO                                     - optional, where replies go (default info@TRACKER_DOMAIN)
- *   FORCE_SMTP                                   - test runs only: skip Resend, to check the SMTP backup
+ *   MORNING_EMAIL_VIA                            - "smtp": SMTP first, Resend as the backup
+ *   FORCE_SMTP                                   - test runs only: SMTP only, to check it works
  *   NOTIFY_EMAIL_TO                              - your address
  *   FRIENDS_EMAILS                               - optional, see parseRecipients()
  */
 export async function sendEmail(message, { to = env("NOTIFY_EMAIL_TO") } = {}) {
   if (!to) throw new Error("Cannot send notification email, missing environment variables: NOTIFY_EMAIL_TO");
   const domain = mailDomain();
-  if (env("RESEND_API_KEY") && domain && !env("FORCE_SMTP") && !(resendQuotaUsed && smtpConfigured())) {
+  const resendReady = env("RESEND_API_KEY") && domain && !env("FORCE_SMTP");
+  if (env("MORNING_EMAIL_VIA")?.toLowerCase() === "smtp" && smtpConfigured()) {
+    try {
+      return await sendWithSmtp(message, to);
+    } catch (err) {
+      if (!resendReady) throw err;
+      console.warn(`SMTP couldn't send to ${maskAddress(to)} (${err.message}), so sending it by Resend instead.`);
+      return sendWithResend(message, to, domain);
+    }
+  }
+  if (resendReady && !(resendQuotaUsed && smtpConfigured())) {
     try {
       return await sendWithResend(message, to, domain);
     } catch (err) {
@@ -72,21 +87,7 @@ async function sendWithSmtp({ subject, text, html }, to) {
     );
   }
 
-  const proxy = process.env.HTTPS_PROXY || process.env.https_proxy;
-  const port = Number(env("SMTP_PORT"));
-
-  const transporter = nodemailer.createTransport({
-    host: env("SMTP_HOST"),
-    port,
-    secure: port === 465,
-    auth: { user: env("SMTP_USER"), pass: env("SMTP_PASS") },
-    // The Claude Code sandbox's outbound network only goes through a local
-    // proxy (see /root/.ccr/README.md); nodemailer tunnels SMTP through an
-    // http(s):// proxy via CONNECT when this is set.
-    ...(proxy ? { proxy } : {}),
-  });
-
-  await transporter.sendMail({
+  await smtpTransport().sendMail({
     // A custom From is used as given (it may already be "Name <address>").
     from: env("NOTIFY_EMAIL_FROM") || { name: "Ahmad's Trackr", address: env("SMTP_USER") },
     ...(replyAddress() ? { replyTo: replyAddress() } : {}),
@@ -95,6 +96,39 @@ async function sendWithSmtp({ subject, text, html }, to) {
     text,
     html,
   });
+}
+
+// One SMTP connection for the whole run, rather than logging in again for
+// every email (a morning run sends one per person).
+let smtp = null;
+
+function smtpTransport() {
+  const proxy = process.env.HTTPS_PROXY || process.env.https_proxy;
+  const port = Number(env("SMTP_PORT"));
+  const key = [env("SMTP_HOST"), port, env("SMTP_USER"), env("SMTP_PASS"), proxy].join("\n");
+  if (smtp?.key !== key) {
+    smtp?.transporter.close();
+    const transporter = nodemailer.createTransport({
+      host: env("SMTP_HOST"),
+      port,
+      secure: port === 465,
+      auth: { user: env("SMTP_USER"), pass: env("SMTP_PASS") },
+      pool: true,
+      maxConnections: 1,
+      // The Claude Code sandbox's outbound network only goes through a local
+      // proxy (see /root/.ccr/README.md); nodemailer tunnels SMTP through an
+      // http(s):// proxy via CONNECT when this is set.
+      ...(proxy ? { proxy } : {}),
+    });
+    smtp = { key, transporter };
+  }
+  return smtp.transporter;
+}
+
+/** Closes the SMTP connection kept open between emails, so the run can finish. */
+export function closeSmtp() {
+  smtp?.transporter.close();
+  smtp = null;
 }
 
 const smtpConfigured = () => ["SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASS"].every((key) => env(key));

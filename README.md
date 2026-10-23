@@ -281,18 +281,24 @@ re-emailed. The run then exits non-zero, so GitHub shows it as failed.
 ### Setup
 
 1. **Sending**: with the website's `RESEND_API_KEY` secret and `TRACKER_DOMAIN`
-   variable set (see the website setup), every email goes through Resend from
+   variable set (see the website setup), emails come from
    `Ahmad's Trackr <noreply@your-domain>`, and replies (from the website's
    emails too) go to `info@your-domain` (`REPLY_TO` overrides), so that needs
    to be a real inbox; here both are iCloud+ custom-domain addresses.
-   SMTP is then only a fallback for when Resend refuses (for example its free
-   plan's daily limit). Once Resend says its daily or monthly allowance is
-   used up, the rest of that run's emails go straight to SMTP. The website's
-   own sign-up emails only go through Resend. With iCloud+: `smtp.mail.me.com`, port `587`, your
+   The morning emails go through SMTP first and use Resend as the backup
+   (`MORNING_EMAIL_VIA`, `smtp` unless the repository variable says
+   otherwise), so Resend's free allowance (100 a day, 3,000 a month) is left
+   for the website's sign-up emails, which only go through Resend. iCloud
+   allows about 1,000 emails a day, but is meant for personal use: on a paid
+   Resend plan, set the `MORNING_EMAIL_VIA` repository variable to `resend`
+   (Settings → Secrets and variables → Actions → Variables) to put Resend
+   first, with SMTP as the fallback. With Resend first, once it says its
+   daily or monthly allowance is used up, the rest of that run's emails go
+   straight to SMTP. With iCloud+: `smtp.mail.me.com`, port `587`, your
    Apple ID as `SMTP_USER`, an app-specific password as `SMTP_PASS`, and
-   `NOTIFY_EMAIL_FROM` = `Ahmad's Trackr <noreply@your-domain>`, so the
-   fallback sends from the same address. Delete the SMTP secrets to switch
-   the fallback off.
+   `NOTIFY_EMAIL_FROM` = `Ahmad's Trackr <noreply@your-domain>`, so both
+   send from the same address. Without the SMTP secrets, everything
+   goes through Resend.
    Repository secrets (Settings → Secrets and variables → Actions):
    - `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` (needed only without Resend, or as the fallback)
    - `NOTIFY_EMAIL_TO`: where to send alerts
