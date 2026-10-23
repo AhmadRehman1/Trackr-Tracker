@@ -567,6 +567,18 @@ details > :not(summary) { animation: open 180ms var(--ease); }
 .doc li { margin: 4px 0; }
 .updated { color: var(--muted); font-size: 13px; margin-top: 6px; }
 .doc .kicker { margin: 32px 0 0; }
+/* The privacy policy and terms: summary, contents and tables. */
+.doc-summary { margin: 32px 0; padding: 4px 24px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); }
+.doc-summary h2 { margin-top: 20px; }
+.doc-contents ol { padding-left: 24px; columns: 2; column-gap: 32px; }
+.doc-contents li { margin: 0; padding: 2px 0; break-inside: avoid; }
+.doc h2[id] { scroll-margin-top: 90px; }
+.table-scroll { overflow-x: auto; margin: 16px 0; }
+.doc table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.5; }
+.doc th, .doc td { text-align: left; vertical-align: top; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--border); }
+.doc th { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.doc td:first-child { min-width: 9em; }
+@media (max-width: 560px) { .doc-contents ol { columns: 1; } .doc-summary { padding: 4px 16px 8px; } }
 .lost-links { margin: 24px 0; }
 .doc p a:not(.button), .doc li a, .content-page main section a:not(.button), .lede a { color: var(--accent); }
 

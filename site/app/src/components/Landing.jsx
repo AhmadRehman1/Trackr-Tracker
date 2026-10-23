@@ -101,6 +101,9 @@ function JoinForm() {
       <motion.p key={note.text} id="join-note" className={`join-note ${note.tone}`.trim()} role="status" aria-live="polite" initial={{ opacity: 0.4 }} animate={{ opacity: 1, transition: BASE }}>
         {note.text}
       </motion.p>
+      <p className="hint signup-legal">
+        By signing up you agree to the <a href="/terms">terms</a>. The <a href="/privacy">privacy policy</a> explains what's kept and how to delete it.
+      </p>
     </>
   );
 }
