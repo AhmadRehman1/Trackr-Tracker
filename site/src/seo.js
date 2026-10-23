@@ -7,14 +7,15 @@
 
 const PAGES = {
   home: {
-    title: "Ahmad's Trackr: every first-year spring week, tracked",
+    title: "Ahmad's Trackr: free UK spring week and insight day tracker",
+    // Under 160 characters, so search results show all of it.
     description:
-      "Every UK first-year spring week, insight day and event in one free tracker, from The Trackr, TargetJobs, Higherin and 100 firms' own careers sites. Track applications and get an email before deadlines.",
+      "Ahmad's Trackr is a free tracker for every UK first-year spring week, insight day and event. Track your applications and get an email before deadlines.",
   },
   opportunities: {
-    title: "Opportunities: Ahmad's Trackr",
+    title: "Spring weeks and insight days open now: Ahmad's Trackr",
     description: (n) =>
-      `All ${n} UK spring weeks, insight days and events for first-year students, live: closing dates, how to apply and links to each firm's own page. Updated every morning.`,
+      `All ${n} UK first-year spring weeks, insight days and events, live: closing dates, how to apply and each firm's own page. Updated every morning.`,
   },
 };
 
@@ -66,7 +67,7 @@ export function pageBody(page, listings) {
     page === "home"
       ? `<p class="kicker">For UK first-year students. Free.</p>
 <h1>Every spring week, insight day and event, in one place.</h1>
-<p class="lede">Listings from The Trackr, TargetJobs, Higherin and over 100 firms' own careers sites, checked every morning. Keep track of what you've applied to, and get an email before anything closes.</p>
+<p class="lede">Ahmad's Trackr gathers listings from The Trackr, TargetJobs, Higherin and over 100 firms' own careers sites, checked every morning. Keep track of what you've applied to, and get an email before anything closes.</p>
 <h2>Taking applications now</h2>
 ${list(open.slice(0, 25))}
 <p><a href="/opportunities">See all ${current.length} opportunities</a> · <a href="/signup">Get your free tracker</a></p>`
@@ -81,6 +82,47 @@ ${list(later)}
 }
 
 /**
+ * What the site is, for search engines (schema.org, as JSON-LD): its name and
+ * the other ways people type it, so a search for "ahmads trackr" finds it,
+ * and that it's a free web app. Only on the front page.
+ */
+export function structuredData(origin) {
+  const home = `${origin}/`;
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": `${home}#website`,
+        name: "Ahmad's Trackr",
+        alternateName: ["Ahmads Trackr", "Ahmad's Tracker", "Ahmads Tracker"],
+        url: home,
+        description: PAGES.home.description,
+        inLanguage: "en-GB",
+        publisher: { "@id": `${home}#organization` },
+      },
+      {
+        "@type": "Organization",
+        "@id": `${home}#organization`,
+        name: "Ahmad's Trackr",
+        url: home,
+        logo: `${origin}/icon-512.png`,
+        email: "info@ahmadstrackr.me",
+      },
+      {
+        "@type": "WebApplication",
+        name: "Ahmad's Trackr",
+        url: home,
+        applicationCategory: "EducationalApplication",
+        operatingSystem: "Any",
+        description: PAGES.home.description,
+        offers: { "@type": "Offer", price: "0", priceCurrency: "GBP" },
+      },
+    ],
+  };
+}
+
+/**
  * index.html with this page's title, description and canonical link, its
  * content in place of the loading skeleton, and the listings as JSON for
  * the app. `data` is what /api/demo returns.
@@ -92,10 +134,11 @@ export function renderPage(html, page, data, origin) {
   const url = `${origin}${page === "home" ? "/" : "/opportunities"}`;
   // In a <script type="application/json"> block, "</script>" must never appear.
   const json = JSON.stringify(data).replace(/</g, "\\u003c");
+  const ld = page === "home" ? `<script type="application/ld+json">${JSON.stringify(structuredData(origin)).replace(/</g, "\\u003c")}</script>\n` : "";
   return html
     .replace(/<title>[^<]*<\/title>/, `<title>${esc(info.title)}</title>`)
     .replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${esc(description)}">`)
-    .replace("</head>", `<link rel="canonical" href="${esc(url)}">\n<meta property="og:url" content="${esc(url)}">\n</head>`)
+    .replace("</head>", `<link rel="canonical" href="${esc(url)}">\n<meta property="og:url" content="${esc(url)}">\n${ld}</head>`)
     .replace(/<!--ssr-->[\s\S]*<!--\/ssr-->/, `<!--ssr-->\n${pageBody(page, listings)}\n<!--/ssr-->`)
     .replace("</body>", `<script type="application/json" id="boot-data">${json}</script>\n</body>`);
 }

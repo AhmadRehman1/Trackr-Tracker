@@ -61,6 +61,33 @@ If the domain isn't ready, the deploy stops before changing anything and says
 what's missing (not added yet, nameservers not switched, or token permissions).
 The `workers.dev` address keeps working alongside the domain.
 
+### Getting found on Google ("ahmads trackr")
+
+The site already tells search engines its name (including "Ahmads Trackr"
+without the apostrophe), each page's address, title and description, and
+sends `www.` and `http://` to `https://ahmadstrackr.me` for the front page
+and live list. A few things only you can do:
+
+1. **Google Search Console** ([search.google.com/search-console](https://search.google.com/search-console)):
+   add a **Domain** property for `ahmadstrackr.me` (Cloudflare can add the
+   TXT record for you). Then **Sitemaps** → submit `sitemap.xml`, and **URL
+   inspection** → `https://ahmadstrackr.me/` → **Request indexing**. A new
+   domain usually shows up for its own name within a few days to a few weeks.
+2. **Bing Webmaster Tools** ([bing.com/webmasters](https://www.bing.com/webmasters)):
+   **Import from Google Search Console**, which also covers DuckDuckGo and
+   Yahoo.
+3. **Cloudflare** (the domain → **SSL/TLS → Edge Certificates**): turn on
+   **Always Use HTTPS**. Then **Rules → Redirect Rules → Create rule →
+   Redirect from WWW to root** (the template), so the other pages on `www.`
+   redirect too.
+4. **Links to the site.** Google ranks a new site mostly on who links to
+   it. Put `https://ahmadstrackr.me` on your LinkedIn, GitHub profile,
+   university society pages and any student groups you post it in. If you
+   make social accounts for it, link them from the site's footer.
+
+Plain "trackr" is mostly searches for The Trackr (the-trackr.com), a much
+older site, so expect to rank for "ahmads trackr" and "ahmad's trackr" first.
+
 ### Showing it to people, and sign-ups
 
 Opening the site **without a personal link** (e.g. just `https://ahmadstrackr.me`)

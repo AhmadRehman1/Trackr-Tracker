@@ -24,7 +24,7 @@ export default function Landing() {
             Every spring week, insight day and event, in one place.
           </motion.h1>
           <motion.p className="lede" variants={rise} custom={3}>
-            Listings from The Trackr, TargetJobs, Higherin and over 100 firms' own careers sites, checked every morning. Keep track of what you've applied to, and get an email before anything closes.
+            Ahmad's Trackr gathers listings from The Trackr, TargetJobs, Higherin and over 100 firms' own careers sites, checked every morning. Keep track of what you've applied to, and get an email before anything closes.
           </motion.p>
           <motion.div variants={rise} custom={4.5}>
             <JoinForm />

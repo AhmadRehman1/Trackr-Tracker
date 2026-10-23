@@ -46,6 +46,10 @@ export default {
 
   async fetch(request, env) {
     const url = new URL(request.url);
+    // One address per page for search engines: www. and http:// go to
+    // https://<domain>. Pages only; API calls and calendar feeds answer anywhere.
+    const preferred = preferredUrl(url);
+    if (preferred && (request.method === "GET" || request.method === "HEAD") && !/^\/(api|cal)\//.test(url.pathname)) return Response.redirect(preferred, 301);
     if (url.pathname === "/app.webmanifest") return personalManifest(url);
     // The front page and the live list (the same file; the app shows the
     // list instead of the landing sections) come with their listings in the
@@ -70,6 +74,18 @@ export default {
     }
   },
 };
+
+/** The https://, no-www address for this page, or null if it's already there (or on this computer). */
+export function preferredUrl(url) {
+  const local = url.hostname === "localhost" || /^[\d.]+$|^\[/.test(url.hostname);
+  const host = url.hostname.replace(/^www\./, "");
+  const protocol = local ? url.protocol : "https:";
+  if (host === url.hostname && protocol === url.protocol) return null;
+  const next = new URL(url);
+  next.protocol = protocol;
+  next.hostname = host;
+  return next.toString();
+}
 
 async function route(request, env, url) {
   const { method } = request;
