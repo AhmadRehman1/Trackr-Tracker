@@ -81,10 +81,7 @@ in `NOTIFY_EMAIL_TO`/`FRIENDS_EMAILS` are removed by taking them out of
 those secrets instead). The sign-up box (and
 **Sign in** in the header) lets anyone **email themselves their own link**:
 
-- New addresses get their own tracker straight away, on the weekly email
-  (Mondays at 6am) to keep within the sending limits; they can switch to
-  daily in Settings. People in `NOTIFY_EMAIL_TO`/`FRIENDS_EMAILS` get the
-  daily email.
+- New addresses get their own tracker (and the daily emails), straight away.
 - An address that already has one gets the same link again, so it doubles as
   "log in" on a new device or after losing the link.
 - The answer never reveals whether an address was already signed up.
