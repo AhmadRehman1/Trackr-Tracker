@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-10-22T04:46:19.115Z",
+  "updatedAt": "2026-10-23T04:46:47.614Z",
   "trackerIssue": null,
   "siteImported": true,
-  "lastDailyRun": "2026-10-22",
+  "lastDailyRun": "2026-10-23",
   "done": [],
   "notOpen": [
     "higherin:43378",
@@ -60,7 +60,6 @@
     "trackr:mrnzfa2ghs",
     "trackr:o2p52ah9pt",
     "trackr:o5zu39lwpj",
-    "trackr:octn4iol9t",
     "trackr:ofsc5sf9sj",
     "trackr:onmld5nvdg",
     "trackr:oyfo0g3zug",
@@ -225,10 +224,6 @@
       "label": "British Airways — Discover BA Programme 2027"
     },
     {
-      "id": "targetjobs:event-245871",
-      "label": "PwC — Meet PwC at University of Liverpool"
-    },
-    {
       "id": "targetjobs:event-248641",
       "label": "BDO Global — Find your career match-a and taste beyond the ordinary"
     },
@@ -285,8 +280,16 @@
       "label": "Acturis — Women in STEM Insight Day, London, November 2026"
     },
     {
+      "id": "targetjobs:job-254699",
+      "label": "Acturis — Women in STEM Insight Day, Birmingham, November 2026"
+    },
+    {
       "id": "trackr:05wiet4wck",
       "label": "Optiver — Discover tech-driven trading"
+    },
+    {
+      "id": "trackr:10aippe44p",
+      "label": "Crédit Agricole — 2027 Summer Internship - Corporate and Leveraged Finance"
     },
     {
       "id": "trackr:36nfmnd22n",
@@ -307,6 +310,10 @@
     {
       "id": "trackr:4epxbmm2el",
       "label": "Canaccord Genuity — CG Asset Management: Investment Insight programme"
+    },
+    {
+      "id": "trackr:5nft0bdspe",
+      "label": "Crédit Agricole — 2027 Summer Internship - Distribution & Asset Rotation"
     },
     {
       "id": "trackr:7z6i8c4clr",
@@ -343,6 +350,10 @@
     {
       "id": "trackr:aue6m850l6",
       "label": "Blackstone — 2027 Future Leaders Program"
+    },
+    {
+      "id": "trackr:azmrl6mx3s",
+      "label": "Crédit Agricole — 2027 Summer Internship - Global Investment Banking"
     },
     {
       "id": "trackr:b148lz6kau",
@@ -393,16 +404,16 @@
       "label": "Lazard — 2027 Spring Insight Programme"
     },
     {
+      "id": "trackr:c5e1w9fsai",
+      "label": "Morgan Stanley — 2027 Spring Insight: Operations (Glasgow)"
+    },
+    {
       "id": "trackr:c9mylicqf5",
       "label": "Dare — Spring Insight Week 2027"
     },
     {
       "id": "trackr:cl2mx4ildk",
       "label": "BCG — London Insight Programe 2027"
-    },
-    {
-      "id": "trackr:cmnh5yco0f",
-      "label": "Rothschild & Co. — 2026 London Networking Event"
     },
     {
       "id": "trackr:cvekikg99d",
@@ -425,6 +436,10 @@
       "label": "Sky — Black Heritage Insight Week"
     },
     {
+      "id": "trackr:dccz9u37e0",
+      "label": "Crédit Agricole — 2027 Summer Internship - Risk Department"
+    },
+    {
       "id": "trackr:dfcxxoskv1",
       "label": "IMC Trading — Launchpad Programme - Trading"
     },
@@ -441,12 +456,20 @@
       "label": "Fidelity International — 2027 Women in Investment Management Spring Insight Programme"
     },
     {
+      "id": "trackr:elwcpv8g95",
+      "label": "Crédit Agricole — 2027 Summer Internship - Global Markets Division"
+    },
+    {
       "id": "trackr:eoyijydkp9",
       "label": "BDO Global — Black Heritage Insight Programme"
     },
     {
       "id": "trackr:evxovycg6h",
       "label": "Ardea Partners — Women's Insight Day 2027"
+    },
+    {
+      "id": "trackr:f2tev80q0c",
+      "label": "Morgan Stanley — 2027 Meet our Analysts – Company Divisions"
     },
     {
       "id": "trackr:fkzf25st95",
@@ -503,6 +526,10 @@
     {
       "id": "trackr:hko6kbpovv",
       "label": "J.P. Morgan — 2027 Spring Insights: Engineer & Innovate"
+    },
+    {
+      "id": "trackr:hkoedbx470",
+      "label": "Crédit Agricole — 2027 Summer Internship - International Trade and Transaction Banking"
     },
     {
       "id": "trackr:htqm2hw3ug",
@@ -618,7 +645,7 @@
     },
     {
       "id": "trackr:octn4iol9t",
-      "label": "Crédit Agricole — Summer Internship Programme 2027"
+      "label": "Crédit Agricole — 2027 Summer Internship - Coverage"
     },
     {
       "id": "trackr:ofsc5sf9sj",
@@ -783,10 +810,6 @@
     {
       "id": "trackr:v0zgczsfnl",
       "label": "RBC Capital Markets — 2027 Spring Insight Programme"
-    },
-    {
-      "id": "trackr:v8ava6b7yg",
-      "label": "S&P Global — Ratings Forward: Early Careers with Ratings"
     },
     {
       "id": "trackr:vb8uxv8pxz",
