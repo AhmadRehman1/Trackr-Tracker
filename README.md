@@ -286,7 +286,9 @@ re-emailed. The run then exits non-zero, so GitHub shows it as failed.
    emails too) go to `info@your-domain` (`REPLY_TO` overrides), so that needs
    to be a real inbox; here both are iCloud+ custom-domain addresses.
    SMTP is then only a fallback for when Resend refuses (for example its free
-   plan's daily limit). With iCloud+: `smtp.mail.me.com`, port `587`, your
+   plan's daily limit). Once Resend says its daily or monthly allowance is
+   used up, the rest of that run's emails go straight to SMTP. The website's
+   own sign-up emails only go through Resend. With iCloud+: `smtp.mail.me.com`, port `587`, your
    Apple ID as `SMTP_USER`, an app-specific password as `SMTP_PASS`, and
    `NOTIFY_EMAIL_FROM` = `Ahmad's Trackr <noreply@your-domain>`, so the
    fallback sends from the same address. Delete the SMTP secrets to switch
