@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-10-23T04:46:47.614Z",
+  "updatedAt": "2026-10-24T04:47:02.474Z",
   "trackerIssue": null,
   "siteImported": true,
-  "lastDailyRun": "2026-10-23",
+  "lastDailyRun": "2026-10-24",
   "done": [],
   "notOpen": [
     "higherin:43378",
@@ -91,7 +91,6 @@
     "trackr:wf9i2elf5e",
     "trackr:wqgjka7t5w",
     "trackr:wr1o2al27d",
-    "trackr:xsreg3ki3s",
     "trackr:xukijqf6hl",
     "trackr:yfy1p5nt06",
     "trackr:ymu5cwti74",
@@ -102,6 +101,10 @@
     {
       "id": "efinancialcareers:BHaoBbIhrwAPeUIl",
       "label": "Evercore — Spring Insight (2027) (via Wiser)"
+    },
+    {
+      "id": "efinancialcareers:DmAS74ojMn6FX74i",
+      "label": "Rothschild & Co. — 2027 UK Global Advisory Spring Insight Programme"
     },
     {
       "id": "efinancialcareers:e0F7klOOm7dkXSf5",
@@ -282,6 +285,10 @@
     {
       "id": "targetjobs:job-254699",
       "label": "Acturis — Women in STEM Insight Day, Birmingham, November 2026"
+    },
+    {
+      "id": "targetjobs:job-254797",
+      "label": "Standard Chartered — Spring Insight Programme 2027 - UK"
     },
     {
       "id": "trackr:05wiet4wck",
