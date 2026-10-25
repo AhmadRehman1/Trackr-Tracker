@@ -219,13 +219,17 @@ function sentTip(address) {
 }
 
 function ComingUp({ open }) {
-  // Closing soonest first (events by date when nothing closes soon). One
-  // university's campus events mean little to everyone else, so they're left out.
-  const upcoming = open
-    ? open
-        .filter((l) => nextDateOf(l) && !campusOf(l))
-        .sort((a, b) => nextDateOf(a).localeCompare(nextDateOf(b)))
-        .slice(0, 5)
+  // The next application deadlines, soonest first, so the front page leads
+  // with programmes to apply to rather than event days; events only fill in
+  // when fewer than five deadlines are coming. One university's campus events
+  // mean little to everyone else, so they're left out (and from the count).
+  const listed = open?.filter((l) => !campusOf(l));
+  const soonest = (a, b) => nextDateOf(a).localeCompare(nextDateOf(b));
+  const upcoming = listed
+    ? [
+        ...listed.filter((l) => l.deadline && nextDateOf(l) === l.deadline).sort(soonest),
+        ...listed.filter((l) => nextDateOf(l) && nextDateOf(l) !== l.deadline).sort(soonest),
+      ].slice(0, 5)
     : null;
   return (
     <section className="upcoming" aria-labelledby="closing-title">
@@ -233,7 +237,7 @@ function ComingUp({ open }) {
         <h2 className="section-title" id="closing-title">
           What's coming up
         </h2>
-        <p>The next deadlines and events, live. Each one links to the firm's own page.</p>
+        <p>The next closing dates, live. Each one links to the firm's own page.</p>
       </motion.div>
       <div className="closing">
         <motion.ol key={upcoming ? "list" : "loading"} id="preview-list" className="preview-list" initial="hidden" whileInView="shown" viewport={{ once: true, margin: "-60px" }}>
@@ -261,7 +265,7 @@ function ComingUp({ open }) {
               ))}
         </motion.ol>
         <a href="/opportunities" id="preview-more" className="preview-more">
-          {open ? `See all ${open.length}` : "See all"}
+          {listed ? `See all ${listed.length}` : "See all"}
         </a>
       </div>
     </section>
