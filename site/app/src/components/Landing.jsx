@@ -135,7 +135,9 @@ function PasteForm() {
   );
 }
 
-function HeroStats({ open }) {
+function HeroStats({ open: all }) {
+  // Campus events are left out, as in the list (until you pick that university).
+  const open = all?.filter((l) => !campusOf(l));
   const firms = open ? new Set(open.map((l) => l.company)).size : null;
   const stats = [
     [open?.length, "listed"],

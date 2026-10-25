@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
 import { DEFAULT_VIEW, PAGE } from "./lib/constants.js";
 import { api } from "./lib/api.js";
+import { campusAllowed } from "./lib/universities.js";
 import { store, storeJson } from "./lib/storage.js";
 import { createSaver } from "./lib/saver.js";
 import { BASE, reveal32 } from "./lib/motion.js";
@@ -349,7 +350,9 @@ export default function App({ boot }) {
 
   const owner = !demo && data?.me?.owner === true;
   const tab = view.tab === "stats" && !owner ? "browse" : view.tab;
-  const listCount = data?.listings.filter((l) => l.active).length ?? null;
+  // The same listings the list shows before any filter: campus events at other
+  // universities are hidden, so they're not counted either.
+  const listCount = data?.listings.filter((l) => l.active && (view.allCampuses || campusAllowed(l, data.me?.university))).length ?? null;
 
   return (
     <AppContext.Provider value={ctx}>

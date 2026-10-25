@@ -106,7 +106,7 @@ function FeedbackForm({ token }) {
       <label className="visually-hidden" htmlFor="feedback-email">
         Your email (optional)
       </label>
-      <input id="feedback-email" name="email" type="email" placeholder="Your email, if you'd like a reply (optional)" />
+      <input id="feedback-email" name="email" type="email" autoComplete="email" placeholder="Your email, if you'd like a reply (optional)" />
       <input className="trap" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
       <motion.button type="submit" className="primary" disabled={sending} whileHover={{ y: -2 }} whileTap={{ scale: 0.96 }}>
         Send
