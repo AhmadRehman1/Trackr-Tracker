@@ -191,7 +191,8 @@ sends the emails, just later.
 All sources call each site's own JSON API (the same one its frontend uses), not
 rendered pages. Shared filtering lives in `src/filters.js`:
 - First-year relevance from titles: spring week, insight day/programme, discovery, open day, work experience, "first year".
-- Exclusions: penultimate/final year, graduate, senior roles, law, women-only programmes, and listings dated to a month that's already over.
+- Exclusions: penultimate/final year, graduate, senior roles, law, and listings dated to a month that's already over.
+- Programmes for particular groups (women, Black Heritage) are kept and labelled in their details, so people can find them.
 - Graduation-year eligibility, worked out from today's date.
 
 #### Links

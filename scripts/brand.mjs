@@ -27,7 +27,7 @@ const icon = (size, pad) => page(
    .icon .struck{font-family:var(--serif);font-weight:600;font-size:${size * (pad ? 0.52 : 0.72)}px;line-height:1;color:#fafaf8;padding-right:0.04em}`,
 );
 
-const browser = await playwright.chromium.launch();
+const browser = await playwright.chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
 // Pages load from a file, so they can use the site's stylesheet and fonts.
 const dir = await mkdtemp(join(tmpdir(), "brand-"));
 try {
