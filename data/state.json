@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-10-26T05:47:32.131Z",
+  "updatedAt": "2026-10-27T05:47:33.834Z",
   "trackerIssue": null,
   "siteImported": true,
-  "lastDailyRun": "2026-10-26",
+  "lastDailyRun": "2026-10-27",
   "done": [],
   "notOpen": [
     "higherin:43378",
@@ -36,7 +36,6 @@
     "trackr:fmzz6gktpw",
     "trackr:g2v92hie2w",
     "trackr:gc3t7cws1y",
-    "trackr:gsis0vcbcc",
     "trackr:h3y84fxei5",
     "trackr:h9lx21t7fd",
     "trackr:hevibqy8on",
@@ -51,7 +50,6 @@
     "trackr:k13jvij0u7",
     "trackr:k1yaksb13z",
     "trackr:k6bm5iyysx",
-    "trackr:kmqy9l04m7",
     "trackr:kn50p7xii1",
     "trackr:lt3phnupv0",
     "trackr:ma6o8gsa4g",
@@ -177,6 +175,10 @@
     {
       "id": "firm-boards:oracle-lazard-6743",
       "label": "Lazard — 2027 London Financial Advisory Spring Insight Programme"
+    },
+    {
+      "id": "firm-boards:workday-hl-R3694",
+      "label": "Houlihan Lokey — 2027 Spring Insight Week - Corporate Finance"
     },
     {
       "id": "higherin:43378",
@@ -479,10 +481,6 @@
       "label": "Ardea Partners — Women's Insight Day 2027"
     },
     {
-      "id": "trackr:f2tev80q0c",
-      "label": "Morgan Stanley — 2027 Meet our Analysts – Company Divisions"
-    },
-    {
       "id": "trackr:fkzf25st95",
       "label": "DRW — Discover DRW"
     },
@@ -596,7 +594,7 @@
     },
     {
       "id": "trackr:kmqy9l04m7",
-      "label": "BNP Paribas — 2027 Spring Insight Programme"
+      "label": "BNP Paribas — 2027 Spring Insight - Global Banking"
     },
     {
       "id": "trackr:kn50p7xii1",
@@ -665,6 +663,10 @@
     {
       "id": "trackr:onmld5nvdg",
       "label": "Compass Lexecon — 2027 Spring Insight Day"
+    },
+    {
+      "id": "trackr:owofr2iqg3",
+      "label": "BNP Paribas — 2027 Spring Insight - Global Markets"
     },
     {
       "id": "trackr:oyfo0g3zug",
