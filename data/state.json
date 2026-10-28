@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-10-27T05:47:33.834Z",
+  "updatedAt": "2026-10-28T05:47:41.546Z",
   "trackerIssue": null,
   "siteImported": true,
-  "lastDailyRun": "2026-10-27",
+  "lastDailyRun": "2026-10-28",
   "done": [],
   "notOpen": [
     "higherin:43378",
@@ -237,10 +237,6 @@
       "label": "BDO Global — Find your career match-a and taste beyond the ordinary"
     },
     {
-      "id": "targetjobs:event-251091",
-      "label": "Capgemini UK Plc — Telford Early Careers Events - 27th October 2026"
-    },
-    {
       "id": "targetjobs:event-253347",
       "label": "MHA — Women in Finance: Inspiring the Next Generation"
     },
@@ -409,10 +405,6 @@
       "label": "Nomura — 2027 - Discover Nomura Programme - Insight Programme"
     },
     {
-      "id": "trackr:c05pqp5hro",
-      "label": "Acturis — Women in STEM Insight Day, Birmingham, November 2026"
-    },
-    {
       "id": "trackr:c1pbq2vql6",
       "label": "Lazard — 2027 Spring Insight Programme"
     },
@@ -487,10 +479,6 @@
     {
       "id": "trackr:fmzz6gktpw",
       "label": "Marshall Wace — Women in Quant Investing - Spring Insights Day 2027"
-    },
-    {
-      "id": "trackr:ft8e2j9o7q",
-      "label": "Evercore — Spring Insight (2027)"
     },
     {
       "id": "trackr:g2v92hie2w",
@@ -763,10 +751,6 @@
     {
       "id": "trackr:snpf5u5ao0",
       "label": "Citi — 2027 Citi Summer Insight Programme"
-    },
-    {
-      "id": "trackr:sqrs2l9dun",
-      "label": "Acturis — Women in STEM Insight Day, London, November 2026"
     },
     {
       "id": "trackr:swfk289roc",
