@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-10-28T05:47:41.546Z",
+  "updatedAt": "2026-10-29T05:48:01.906Z",
   "trackerIssue": null,
   "siteImported": true,
-  "lastDailyRun": "2026-10-28",
+  "lastDailyRun": "2026-10-29",
   "done": [],
   "notOpen": [
     "higherin:43378",
@@ -96,10 +96,6 @@
     "trackr:z2d9go1ly9"
   ],
   "entries": [
-    {
-      "id": "efinancialcareers:BHaoBbIhrwAPeUIl",
-      "label": "Evercore — Spring Insight (2027) (via Wiser)"
-    },
     {
       "id": "efinancialcareers:DmAS74ojMn6FX74i",
       "label": "Rothschild & Co. — 2027 UK Global Advisory Spring Insight Programme"
@@ -479,6 +475,10 @@
     {
       "id": "trackr:fmzz6gktpw",
       "label": "Marshall Wace — Women in Quant Investing - Spring Insights Day 2027"
+    },
+    {
+      "id": "trackr:ft8e2j9o7q",
+      "label": "Evercore — Spring Insight (2027)"
     },
     {
       "id": "trackr:g2v92hie2w",
