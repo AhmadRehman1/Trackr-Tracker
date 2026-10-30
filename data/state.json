@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-10-29T05:48:01.906Z",
+  "updatedAt": "2026-10-30T05:47:59.727Z",
   "trackerIssue": null,
   "siteImported": true,
-  "lastDailyRun": "2026-10-29",
+  "lastDailyRun": "2026-10-30",
   "done": [],
   "notOpen": [
     "higherin:43378",
@@ -97,10 +97,6 @@
   ],
   "entries": [
     {
-      "id": "efinancialcareers:DmAS74ojMn6FX74i",
-      "label": "Rothschild & Co. — 2027 UK Global Advisory Spring Insight Programme"
-    },
-    {
       "id": "efinancialcareers:e0F7klOOm7dkXSf5",
       "label": "Acturis — Women in STEM Insight Day, London, November 2026"
     },
@@ -111,10 +107,6 @@
     {
       "id": "efinancialcareers:gDciIPygJcLE4yjv",
       "label": "JPMorgan Chase & Co. — 2027 Spring Insights: Analyse & Trade at JPMorganChase - London"
-    },
-    {
-      "id": "efinancialcareers:gN8hC41znuSiBwRA",
-      "label": "Rothschild & Co. — 2027 UK Global Advisory Women's Horizon Insight Programme - London"
     },
     {
       "id": "efinancialcareers:K4mkf2qZQceNa5dp",
