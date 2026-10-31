@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-10-30T05:47:59.727Z",
+  "updatedAt": "2026-10-31T05:48:09.238Z",
   "trackerIssue": null,
   "siteImported": true,
-  "lastDailyRun": "2026-10-30",
+  "lastDailyRun": "2026-10-31",
   "done": [],
   "notOpen": [
     "higherin:43378",
@@ -107,10 +107,6 @@
     {
       "id": "efinancialcareers:gDciIPygJcLE4yjv",
       "label": "JPMorgan Chase & Co. — 2027 Spring Insights: Analyse & Trade at JPMorganChase - London"
-    },
-    {
-      "id": "efinancialcareers:K4mkf2qZQceNa5dp",
-      "label": "Marsh McLennan — Marsh Insight Day - Bristol"
     },
     {
       "id": "efinancialcareers:N0xuG1rVpzatkIUc",
@@ -279,6 +275,10 @@
     {
       "id": "targetjobs:job-254797",
       "label": "Standard Chartered — Spring Insight Programme 2027 - UK"
+    },
+    {
+      "id": "targetjobs:job-255915",
+      "label": "EY — Discover EY"
     },
     {
       "id": "trackr:05wiet4wck",
@@ -615,10 +615,6 @@
     {
       "id": "trackr:mrnzfa2ghs",
       "label": "GIC — GIC INSPIRES – Women Mentorship Programme"
-    },
-    {
-      "id": "trackr:nl33zq6y9r",
-      "label": "Standard Chartered — Women in Financial Markets 2026"
     },
     {
       "id": "trackr:nwmh8kq61c",
