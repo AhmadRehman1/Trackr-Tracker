@@ -1,14 +1,10 @@
 {
-  "updatedAt": "2026-10-31T05:48:09.238Z",
+  "updatedAt": "2026-11-01T05:48:05.075Z",
   "trackerIssue": null,
   "siteImported": true,
-  "lastDailyRun": "2026-10-31",
+  "lastDailyRun": "2026-11-01",
   "done": [],
   "notOpen": [
-    "higherin:43378",
-    "higherin:43733",
-    "higherin:43734",
-    "higherin:43735",
     "trackr:adh0jjut4h",
     "trackr:ae3m3m8c82",
     "trackr:aqhqwh7l3y",
@@ -113,10 +109,6 @@
       "label": "Point72 — 2027 Point72 Academy Spring Insight Programme - UK"
     },
     {
-      "id": "efinancialcareers:UYJuoAnLrmPA1KpJ",
-      "label": "Macquarie Group — 2027 Spring Insight Programme"
-    },
-    {
       "id": "firm-boards:goldman-get-set",
       "label": "Goldman Sachs — Get Set for GS Spring Insight Programme"
     },
@@ -165,28 +157,12 @@
       "label": "Houlihan Lokey — 2027 Spring Insight Week - Corporate Finance"
     },
     {
-      "id": "higherin:43378",
-      "label": "EY — Discover EY Insight Programme 2027"
-    },
-    {
       "id": "higherin:43543",
       "label": "BlackRock — Spring Insight Event - EMEA 2027"
     },
     {
       "id": "higherin:43546",
       "label": "BlackRock — Client and Product Spring Insight Event - EMEA 2027"
-    },
-    {
-      "id": "higherin:43733",
-      "label": "Deloitte — Inspiring Women - Spring into Deloitte: Audit & Tax Insight 2027"
-    },
-    {
-      "id": "higherin:43734",
-      "label": "Deloitte — Inspiring Black Talent - Spring into Deloitte: Advisory Insight 2027"
-    },
-    {
-      "id": "higherin:43735",
-      "label": "Deloitte — Inspiring Black Talent - Spring into Deloitte: Audit & Tax Insight 2027"
     },
     {
       "id": "higherin:44104",
@@ -203,10 +179,6 @@
     {
       "id": "higherin:45221",
       "label": "G-Research — Spring into Quant Finance Insight 2027"
-    },
-    {
-      "id": "higherin:45564",
-      "label": "UBS — UBS Tomorrow's Talent & Spring Insight Program 2027 - London"
     },
     {
       "id": "higherin:46486",
@@ -333,10 +305,6 @@
       "label": "Point72 — 2027 Point72 Academy Spring Insight Programme"
     },
     {
-      "id": "trackr:afxg694y92",
-      "label": "M&G — Shape Your Future: An Insight Into M&G"
-    },
-    {
       "id": "trackr:anm1gf9e8c",
       "label": "Moelis & Co — Moelis Virtual Discovery Series"
     },
@@ -375,10 +343,6 @@
     {
       "id": "trackr:bbbqqx2jyl",
       "label": "Allstate — Northern Ireland Insights Programme 2027"
-    },
-    {
-      "id": "trackr:bjy2qk2ub7",
-      "label": "McKinsey & Company — Meet McKinsey Series"
     },
     {
       "id": "trackr:bnzr0u08my",
