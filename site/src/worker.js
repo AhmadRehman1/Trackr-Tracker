@@ -64,6 +64,11 @@ export default {
       console.error(err);
       return new Response("Something went wrong", { status: 500 });
     });
+    const unsub = /^\/api\/unsubscribe\/([0-9a-f]{48})$/.exec(url.pathname);
+    if (unsub) return unsubscribe(request, env.DB, unsub[1]).catch((err) => {
+      console.error(err);
+      return new Response("Something went wrong", { status: 500 });
+    });
     if (!url.pathname.startsWith("/api/")) return notFoundPage(env, url);
     try {
       return await route(request, env, url);
@@ -759,6 +764,30 @@ async function appPage(env, url, request, page) {
   return new Response(request.method === "HEAD" ? null : body, { status: 200, headers });
 }
 
+/**
+ * The one-click "Unsubscribe" button in Gmail and other mail apps (RFC 8058):
+ * they POST to /api/unsubscribe/<key> and the daily or weekly emails stop.
+ * Opening the address in a browser (GET) shows a page with a button rather
+ * than unsubscribing straight away, because link checkers and virus
+ * scanners open links in emails by themselves.
+ */
+async function unsubscribe(request, db, key) {
+  const page = (title, text, button = false) =>
+    new Response(
+      `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${title}</title><link rel="stylesheet" href="/styles.css"></head><body><main class="wrap doc"><h1>${title}</h1><p>${text}</p>${button ? '<form method="post"><button type="submit">Stop the emails</button></form>' : ""}<p><a href="/">Back to Ahmad's Trackr</a></p></main></body></html>`,
+      { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } },
+    );
+  const person = await db.prepare("SELECT id, emails_off FROM people WHERE unsubscribe_key = ?1 AND active = 1").bind(key).first();
+  if (request.method === "POST") {
+    if (person) await db.prepare("UPDATE people SET emails_off = 1 WHERE id = ?1").bind(person.id).run();
+    // Same answer whether or not the key exists, so keys can't be guessed by trying them.
+    return page("Emails stopped", "You won't get the daily or weekly emails any more. You can switch them back on in Settings on your tracker.");
+  }
+  if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method not allowed", { status: 405, headers: { Allow: "GET, POST" } });
+  if (person?.emails_off === 1) return page("Emails already off", "You're not getting the daily or weekly emails. You can switch them back on in Settings on your tracker.");
+  return page("Stop the emails?", "This stops the daily or weekly emails from Ahmad's Trackr. Your tracker stays as it is.", true);
+}
+
 async function sitemapResponse(db, url) {
   const row = await db.prepare("SELECT MAX(last_seen) AS at FROM listings").first().catch(() => null);
   return new Response(sitemap(url.origin, row?.at ?? null), {
@@ -768,10 +797,12 @@ async function sitemapResponse(db, url) {
 
 /** Everyone, with their link token and progress, for the watcher's emails. */
 async function allPeople(db) {
+  // Anyone added since the last run gets their unsubscribe key here.
+  await db.prepare("UPDATE people SET unsubscribe_key = lower(hex(randomblob(24))) WHERE unsubscribe_key IS NULL").run();
   const [people, progress] = await Promise.all([
     db
       .prepare(
-        "SELECT id, email, name, token, is_owner, active, welcomed_at, source, emails_off, email_frequency, email_types, confirmed_at, university FROM people ORDER BY id",
+        "SELECT id, email, name, token, unsubscribe_key, is_owner, active, welcomed_at, source, emails_off, email_frequency, email_types, confirmed_at, university FROM people ORDER BY id",
       )
       .all(),
     db.prepare("SELECT person_id, key, status, note, next_step FROM progress").all(),
@@ -782,6 +813,7 @@ async function allPeople(db) {
       email: p.email,
       name: p.name,
       token: p.token,
+      unsubscribeKey: p.unsubscribe_key,
       owner: p.is_owner === 1,
       active: p.active === 1,
       welcomedAt: p.welcomed_at,

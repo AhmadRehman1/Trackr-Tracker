@@ -18,7 +18,7 @@ function site() {
     return { status: res.status, data: await res.json() };
   };
   const admin = (method, path, body) => call(method, path, { token: "admin-secret", body });
-  return { call, admin };
+  return { call, admin, env };
 }
 
 const LISTINGS = [
@@ -298,6 +298,34 @@ test("emailing a link says so clearly when it isn't set up or Resend fails", asy
   } finally {
     await resend.close();
   }
+});
+
+test("the one-click unsubscribe key stops the emails, and only that", async () => {
+  const s = await setUp();
+  const env = { DB: s.env.DB, ADMIN_TOKEN: "admin-secret" };
+  const people = (await s.admin("GET", "/api/admin/people")).data.people;
+  const key = people[1].unsubscribeKey;
+  assert.match(key, /^[0-9a-f]{48}$/);
+  assert.notEqual(key, people[0].unsubscribeKey);
+  const hit = (method, k = key) => worker.fetch(new Request(`https://tracker.test/api/unsubscribe/${k}`, { method, body: method === "POST" ? "List-Unsubscribe=One-Click" : undefined }), env);
+
+  // Opening it in a browser (or a link checker) only asks.
+  const asked = await hit("GET");
+  assert.equal(asked.status, 200);
+  assert.match(await asked.text(), /<form method="post">/);
+  assert.equal((await s.call("GET", "/api/me", { token: s.sam.token })).data.me.emailsOn, true);
+
+  // Gmail's one-click POST switches them off.
+  const done = await hit("POST");
+  assert.equal(done.status, 200);
+  assert.match(await done.text(), /Emails stopped/);
+  assert.equal((await s.call("GET", "/api/me", { token: s.sam.token })).data.me.emailsOn, false);
+  assert.equal((await s.call("GET", "/api/me", { token: s.me.token })).data.me.emailsOn, true, "nobody else's");
+
+  // The key isn't a sign-in link.
+  assert.equal((await s.call("GET", "/api/me", { token: key })).status, 401);
+  // A wrong key gets the same answer and changes nothing.
+  assert.equal((await hit("POST", "0".repeat(48))).status, 200);
 });
 
 test("daily emails can be switched off and on from the page", async () => {

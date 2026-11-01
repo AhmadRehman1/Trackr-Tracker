@@ -19,7 +19,7 @@ import {
   writeTrackerIssue,
 } from "./tracker.js";
 import { renderEmail, renderLinkEmail } from "./email.js";
-import { closeSmtp, friendAddresses, maskAddress, parseRecipients, sendEmail } from "./notify.js";
+import { closeSmtp, friendAddresses, maskAddress, parseRecipients, sendEmail, unsubscribeHeaders } from "./notify.js";
 import { emailFor } from "./personal.js";
 import {
   fetchFirstSeen,
@@ -358,6 +358,7 @@ async function emailFromSite({ current, sections, freshKeys, warnings, done, sta
       applications,
     });
     if (TEST_EMAIL) email.subject = `[Test] ${email.subject}`;
+    if (person.unsubscribeKey) email.headers = unsubscribeHeaders(`${site.url}/api/unsubscribe/${person.unsubscribeKey}`);
     delivery.due++;
     try {
       await sendWithRetry(email, person.email);
