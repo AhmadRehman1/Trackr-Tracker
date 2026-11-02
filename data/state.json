@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-11-01T05:48:05.075Z",
+  "updatedAt": "2026-11-02T05:48:01.873Z",
   "trackerIssue": null,
   "siteImported": true,
-  "lastDailyRun": "2026-11-01",
+  "lastDailyRun": "2026-11-02",
   "done": [],
   "notOpen": [
     "trackr:adh0jjut4h",
@@ -125,30 +125,6 @@
       "label": "Point72 — 2027 Point72 Academy Spring Insight Programme – UK"
     },
     {
-      "id": "firm-boards:oracle-jpmc-210795361",
-      "label": "J.P. Morgan — 2027 Spring Insights: Analyse & Trade at JPMorganChase – London"
-    },
-    {
-      "id": "firm-boards:oracle-jpmc-210795382",
-      "label": "J.P. Morgan — 2027 Spring Insights: Shape & Advance at JPMorganChase – Bournemouth"
-    },
-    {
-      "id": "firm-boards:oracle-jpmc-210795419",
-      "label": "J.P. Morgan — 2027 Spring Insights: Advise & Invest at JPMorganChase – London"
-    },
-    {
-      "id": "firm-boards:oracle-jpmc-210795468",
-      "label": "J.P. Morgan — 2027 Spring Insights: Influence & Execute at JPMorganChase – London"
-    },
-    {
-      "id": "firm-boards:oracle-jpmc-210795482",
-      "label": "J.P. Morgan — 2027 Spring Insights: Engineer & Innovate at JPMorganChase – London"
-    },
-    {
-      "id": "firm-boards:oracle-jpmc-210795507",
-      "label": "J.P. Morgan — 2027 Spring Insights: Engineer & Innovate at JPMorganChase – Glasgow"
-    },
-    {
       "id": "firm-boards:oracle-lazard-6743",
       "label": "Lazard — 2027 London Financial Advisory Spring Insight Programme"
     },
@@ -209,14 +185,6 @@
       "label": "BlackRock — 2027 Client and Product Spring Insight Event - EMEA"
     },
     {
-      "id": "targetjobs:job-247543",
-      "label": "J.P. Morgan — Work Experience Program"
-    },
-    {
-      "id": "targetjobs:job-247545",
-      "label": "J.P. Morgan — Aspiring Professionals Work Experience Program"
-    },
-    {
       "id": "targetjobs:job-247833",
       "label": "Rothschild & Co. — UK Horizon Women's Work Experience Programme - Summer 2027"
     },
@@ -259,14 +227,6 @@
     {
       "id": "trackr:10aippe44p",
       "label": "Crédit Agricole — 2027 Summer Internship - Corporate and Leveraged Finance"
-    },
-    {
-      "id": "trackr:36nfmnd22n",
-      "label": "EY — Discover EY – Women in Business – 2027"
-    },
-    {
-      "id": "trackr:3iaj1f7jjo",
-      "label": "EY — Discover EY – Social Mobility in Business – 2027"
     },
     {
       "id": "trackr:3pfyjpdyvq",
@@ -433,10 +393,6 @@
       "label": "Marshall Wace — Women in Quant Investing - Spring Insights Day 2027"
     },
     {
-      "id": "trackr:ft8e2j9o7q",
-      "label": "Evercore — Spring Insight (2027)"
-    },
-    {
       "id": "trackr:g2v92hie2w",
       "label": "Canary Wharf Group — Internship Programme 2027"
     },
@@ -477,20 +433,12 @@
       "label": "PA Consulting — 2027 PA Futures - Women in Consulting"
     },
     {
-      "id": "trackr:hko6kbpovv",
-      "label": "J.P. Morgan — 2027 Spring Insights: Engineer & Innovate"
-    },
-    {
       "id": "trackr:hkoedbx470",
       "label": "Crédit Agricole — 2027 Summer Internship - International Trade and Transaction Banking"
     },
     {
       "id": "trackr:htqm2hw3ug",
       "label": "GSA Capital — General Trading & Technology Insight Programme - 2027"
-    },
-    {
-      "id": "trackr:i3unmj92p8",
-      "label": "J.P. Morgan — 2027 Spring Insights: Influence & Execute"
     },
     {
       "id": "trackr:i6v8424lbf",
@@ -629,10 +577,6 @@
       "label": "EY — Discover EY – Black Heritage in Business – 2027"
     },
     {
-      "id": "trackr:q3jfe1w65q",
-      "label": "J.P. Morgan — 2027 Spring Insights: Analyse & Trade"
-    },
-    {
       "id": "trackr:q3lq3zx2ar",
       "label": "Barclays — Technology Discovery Programme 2027"
     },
@@ -651,10 +595,6 @@
     {
       "id": "trackr:qj0rpyhrho",
       "label": "Macquarie Group — 2027 Technology Spring Insight Programme"
-    },
-    {
-      "id": "trackr:qmlcaz01ox",
-      "label": "Rothschild & Co. — 2027 Women's Horizon Insight Programme"
     },
     {
       "id": "trackr:qodmk6xrfc",
@@ -809,10 +749,6 @@
       "label": "Millennium Management — Meet Millennium"
     },
     {
-      "id": "trackr:xz8xvujvhm",
-      "label": "J.P. Morgan — 2027 Spring Insights: Shape & Advance"
-    },
-    {
       "id": "trackr:yfy1p5nt06",
       "label": "PJT Partners — 2027 Spring Insight Programme"
     },
@@ -839,10 +775,6 @@
     {
       "id": "trackr:zm5uycs3gt",
       "label": "PwC — Advancing Social Mobility"
-    },
-    {
-      "id": "trackr:zq8mmes86e",
-      "label": "J.P. Morgan — 2027 Spring Insights: Advise & Invest"
     }
   ]
 }
