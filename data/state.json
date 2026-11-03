@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-11-02T05:48:01.873Z",
+  "updatedAt": "2026-11-03T05:47:53.856Z",
   "trackerIssue": null,
   "siteImported": true,
-  "lastDailyRun": "2026-11-02",
+  "lastDailyRun": "2026-11-03",
   "done": [],
   "notOpen": [
     "trackr:adh0jjut4h",
@@ -93,6 +93,10 @@
   ],
   "entries": [
     {
+      "id": "efinancialcareers:0vmkV4RPqPGOVy9W",
+      "label": "Rothschild & Co. — 2027 UK Global Advisory Spring Insight Programme"
+    },
+    {
       "id": "efinancialcareers:e0F7klOOm7dkXSf5",
       "label": "Acturis — Women in STEM Insight Day, London, November 2026"
     },
@@ -107,6 +111,10 @@
     {
       "id": "efinancialcareers:N0xuG1rVpzatkIUc",
       "label": "Point72 — 2027 Point72 Academy Spring Insight Programme - UK"
+    },
+    {
+      "id": "efinancialcareers:RsK8D5hNqjVIsVDy",
+      "label": "Rothschild & Co. — 2027 UK Global Advisory Women's Horizon Insight Programme - London"
     },
     {
       "id": "firm-boards:goldman-get-set",
@@ -163,10 +171,6 @@
     {
       "id": "higherin:46532",
       "label": "British Airways — Discover BA Programme 2027"
-    },
-    {
-      "id": "targetjobs:event-248641",
-      "label": "BDO Global — Find your career match-a and taste beyond the ordinary"
     },
     {
       "id": "targetjobs:event-253347",
@@ -661,10 +665,6 @@
       "label": "ZS — Spring Insight Day"
     },
     {
-      "id": "trackr:tk2zld3ulx",
-      "label": "Future Planet Capital — Venture Capital Micro-Internship - December 2026"
-    },
-    {
       "id": "trackr:txro22shvd",
       "label": "Barclays — Discovery Programme 2027"
     },
@@ -767,10 +767,6 @@
     {
       "id": "trackr:z2d9go1ly9",
       "label": "Morgan Stanley — 2027 Technology Spring Insight (London)"
-    },
-    {
-      "id": "trackr:zafg8dr4ti",
-      "label": "Deloitte — A Day with Deloitte: Planning your Future Impact"
     },
     {
       "id": "trackr:zm5uycs3gt",
