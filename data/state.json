@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-11-03T05:47:53.856Z",
+  "updatedAt": "2026-11-04T05:47:55.714Z",
   "trackerIssue": null,
   "siteImported": true,
-  "lastDailyRun": "2026-11-03",
+  "lastDailyRun": "2026-11-04",
   "done": [],
   "notOpen": [
     "trackr:adh0jjut4h",
@@ -97,6 +97,10 @@
       "label": "Rothschild & Co. — 2027 UK Global Advisory Spring Insight Programme"
     },
     {
+      "id": "efinancialcareers:aSQaLq0ZfzO7rSkr",
+      "label": "Deutsche Bank — Deutsche Bank Spring into Banking Programme - Technology, Data & Innovation - London - 2027"
+    },
+    {
       "id": "efinancialcareers:e0F7klOOm7dkXSf5",
       "label": "Acturis — Women in STEM Insight Day, London, November 2026"
     },
@@ -105,16 +109,20 @@
       "label": "Acturis — Women in STEM Insight Day, Birmingham, November 2026"
     },
     {
-      "id": "efinancialcareers:gDciIPygJcLE4yjv",
-      "label": "JPMorgan Chase & Co. — 2027 Spring Insights: Analyse & Trade at JPMorganChase - London"
-    },
-    {
       "id": "efinancialcareers:N0xuG1rVpzatkIUc",
       "label": "Point72 — 2027 Point72 Academy Spring Insight Programme - UK"
     },
     {
+      "id": "efinancialcareers:oLYORAwb58xfpe2x",
+      "label": "Deutsche Bank — Deutsche Bank Spring into Banking Programme - Fixed Income & Currencies - London - 2027"
+    },
+    {
       "id": "efinancialcareers:RsK8D5hNqjVIsVDy",
       "label": "Rothschild & Co. — 2027 UK Global Advisory Women's Horizon Insight Programme - London"
+    },
+    {
+      "id": "efinancialcareers:uXY4yA1h1txy97nN",
+      "label": "Deutsche Bank — Deutsche Bank Spring into Banking Programme - Investment Banking & Capital Markets - London - 2027"
     },
     {
       "id": "firm-boards:goldman-get-set",
