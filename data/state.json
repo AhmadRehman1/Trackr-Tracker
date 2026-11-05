@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-11-04T05:47:55.714Z",
+  "updatedAt": "2026-11-05T05:47:55.972Z",
   "trackerIssue": null,
   "siteImported": true,
-  "lastDailyRun": "2026-11-04",
+  "lastDailyRun": "2026-11-05",
   "done": [],
   "notOpen": [
     "trackr:adh0jjut4h",
@@ -93,20 +93,12 @@
   ],
   "entries": [
     {
-      "id": "efinancialcareers:0vmkV4RPqPGOVy9W",
-      "label": "Rothschild & Co. — 2027 UK Global Advisory Spring Insight Programme"
-    },
-    {
       "id": "efinancialcareers:aSQaLq0ZfzO7rSkr",
       "label": "Deutsche Bank — Deutsche Bank Spring into Banking Programme - Technology, Data & Innovation - London - 2027"
     },
     {
       "id": "efinancialcareers:e0F7klOOm7dkXSf5",
       "label": "Acturis — Women in STEM Insight Day, London, November 2026"
-    },
-    {
-      "id": "efinancialcareers:FhOeMLTuRFkob6xS",
-      "label": "Acturis — Women in STEM Insight Day, Birmingham, November 2026"
     },
     {
       "id": "efinancialcareers:N0xuG1rVpzatkIUc",
@@ -117,8 +109,8 @@
       "label": "Deutsche Bank — Deutsche Bank Spring into Banking Programme - Fixed Income & Currencies - London - 2027"
     },
     {
-      "id": "efinancialcareers:RsK8D5hNqjVIsVDy",
-      "label": "Rothschild & Co. — 2027 UK Global Advisory Women's Horizon Insight Programme - London"
+      "id": "efinancialcareers:TwPsmURFILbcLe45",
+      "label": "Acturis — Women in STEM Insight Day, Birmingham, February 2027"
     },
     {
       "id": "efinancialcareers:uXY4yA1h1txy97nN",
@@ -255,10 +247,6 @@
     {
       "id": "trackr:5nft0bdspe",
       "label": "Crédit Agricole — 2027 Summer Internship - Distribution & Asset Rotation"
-    },
-    {
-      "id": "trackr:7z6i8c4clr",
-      "label": "G-Research — London quant challenge 2026"
     },
     {
       "id": "trackr:80yd5z8wul",
