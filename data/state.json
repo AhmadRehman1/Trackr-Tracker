@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-11-05T05:47:55.972Z",
+  "updatedAt": "2026-11-06T05:47:50.519Z",
   "trackerIssue": null,
   "siteImported": true,
-  "lastDailyRun": "2026-11-05",
+  "lastDailyRun": "2026-11-06",
   "done": [],
   "notOpen": [
     "trackr:adh0jjut4h",
@@ -73,7 +73,6 @@
     "trackr:tjb7cu6wap",
     "trackr:txro22shvd",
     "trackr:u5edwmxv8n",
-    "trackr:ugpzsdj1ey",
     "trackr:ujjbrogc7q",
     "trackr:ujk4tl44wr",
     "trackr:ujmcyny95w",
@@ -703,10 +702,6 @@
     {
       "id": "trackr:w9q1exa2zf",
       "label": "Legal & General — Spring Start 2027"
-    },
-    {
-      "id": "trackr:wa26gblfe1",
-      "label": "Jane Street — FOCUS / FTTP"
     },
     {
       "id": "trackr:wbxnmhtv1b",
