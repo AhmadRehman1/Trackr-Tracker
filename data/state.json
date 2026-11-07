@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-11-06T05:47:50.519Z",
+  "updatedAt": "2026-11-07T05:47:53.717Z",
   "trackerIssue": null,
   "siteImported": true,
-  "lastDailyRun": "2026-11-06",
+  "lastDailyRun": "2026-11-07",
   "done": [],
   "notOpen": [
     "trackr:adh0jjut4h",
@@ -34,7 +34,6 @@
     "trackr:gc3t7cws1y",
     "trackr:h3y84fxei5",
     "trackr:h9lx21t7fd",
-    "trackr:hevibqy8on",
     "trackr:hgo40802no",
     "trackr:hkmxv6n33r",
     "trackr:i6v8424lbf",
@@ -50,7 +49,6 @@
     "trackr:lt3phnupv0",
     "trackr:ma6o8gsa4g",
     "trackr:maac6syegw",
-    "trackr:mcvvxyc2c7",
     "trackr:mrnzfa2ghs",
     "trackr:o2p52ah9pt",
     "trackr:o5zu39lwpj",
@@ -74,7 +72,6 @@
     "trackr:txro22shvd",
     "trackr:u5edwmxv8n",
     "trackr:ujjbrogc7q",
-    "trackr:ujk4tl44wr",
     "trackr:ujmcyny95w",
     "trackr:v0zgczsfnl",
     "trackr:vb8uxv8pxz",
@@ -86,7 +83,6 @@
     "trackr:wr1o2al27d",
     "trackr:xukijqf6hl",
     "trackr:yfy1p5nt06",
-    "trackr:ymu5cwti74",
     "trackr:yty0uco78q",
     "trackr:z2d9go1ly9"
   ],
@@ -244,6 +240,10 @@
       "label": "Canaccord Genuity — CG Asset Management: Investment Insight programme"
     },
     {
+      "id": "trackr:4vf3kxd8tk",
+      "label": "Morgan Stanley — 2027 Spring Insight: Finance, Risk & Business Services (Glasgow)"
+    },
+    {
       "id": "trackr:5nft0bdspe",
       "label": "Crédit Agricole — 2027 Summer Internship - Distribution & Asset Rotation"
     },
@@ -316,6 +316,10 @@
       "label": "Nomura — 2027 - Discover Nomura Programme - Insight Programme"
     },
     {
+      "id": "trackr:c05pqp5hro",
+      "label": "Acturis — Women in STEM Insight Day, Birmingham, November 2026"
+    },
+    {
       "id": "trackr:c1pbq2vql6",
       "label": "Lazard — 2027 Spring Insight Programme"
     },
@@ -326,6 +330,10 @@
     {
       "id": "trackr:c9mylicqf5",
       "label": "Dare — Spring Insight Week 2027"
+    },
+    {
+      "id": "trackr:ckzmr3u3hx",
+      "label": "G-Research — Women in Quant Finance 2026"
     },
     {
       "id": "trackr:cl2mx4ildk",
@@ -420,10 +428,6 @@
       "label": "Susquehanna International Group — Discovery Programme: Quantitative Strategy Development"
     },
     {
-      "id": "trackr:hevibqy8on",
-      "label": "P&G — P&G Insight Week - North"
-    },
-    {
       "id": "trackr:hgo40802no",
       "label": "Aquatic Capital Management — Quantitative Researcher, Intern (Summer 2028)"
     },
@@ -434,6 +438,10 @@
     {
       "id": "trackr:hkoedbx470",
       "label": "Crédit Agricole — 2027 Summer Internship - International Trade and Transaction Banking"
+    },
+    {
+      "id": "trackr:hnck3ezgua",
+      "label": "Deutsche Bank — Spring into Fixed Income & Currencies"
     },
     {
       "id": "trackr:htqm2hw3ug",
@@ -681,7 +689,7 @@
     },
     {
       "id": "trackr:ujk4tl44wr",
-      "label": "Deutsche Bank — Spring into Technology, Data & Innovation"
+      "label": "Deutsche Bank — Spring into Technology, Data & Innovation 2027"
     },
     {
       "id": "trackr:ujmcyny95w",
@@ -728,10 +736,6 @@
       "label": "Piper Sandler — 2027 Spring Week Programme"
     },
     {
-      "id": "trackr:wtjqkwxtza",
-      "label": "UBS — 2027 Tomorrow's Talent & Spring Insight Program"
-    },
-    {
       "id": "trackr:xsreg3ki3s",
       "label": "APR Actuarial Solutions — APR Actuarial Insight Programme"
     },
@@ -745,7 +749,7 @@
     },
     {
       "id": "trackr:ymu5cwti74",
-      "label": "AlphaSights — Insight Days, Client Service"
+      "label": "AlphaSights — Insight Days, Client Service, 2027"
     },
     {
       "id": "trackr:ysqksn5e2b",
