@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-11-07T05:47:53.717Z",
+  "updatedAt": "2026-11-08T05:47:52.036Z",
   "trackerIssue": null,
   "siteImported": true,
-  "lastDailyRun": "2026-11-07",
+  "lastDailyRun": "2026-11-08",
   "done": [],
   "notOpen": [
     "trackr:adh0jjut4h",
@@ -149,11 +149,11 @@
     },
     {
       "id": "higherin:45139",
-      "label": "Rothschild & Co. — Global Advisory Women’s Horizon Insight Programme - London"
+      "label": "Rothschild & Co — Global Advisory Women’s Horizon Insight Programme - London"
     },
     {
       "id": "higherin:45140",
-      "label": "Rothschild & Co. — Global Advisory Spring Insight Programme"
+      "label": "Rothschild & Co — Global Advisory Spring Insight Programme"
     },
     {
       "id": "higherin:45221",
@@ -185,7 +185,7 @@
     },
     {
       "id": "targetjobs:job-247833",
-      "label": "Rothschild & Co. — UK Horizon Women's Work Experience Programme - Summer 2027"
+      "label": "Rothschild & Co — UK Horizon Women's Work Experience Programme - Summer 2027"
     },
     {
       "id": "targetjobs:job-248015",
@@ -462,10 +462,6 @@
     {
       "id": "trackr:ja3ruuss1k",
       "label": "7IM — Work Experience 2027"
-    },
-    {
-      "id": "trackr:jo4ayb4gi7",
-      "label": "Rothschild & Co. — 2027 Spring Insight Programme"
     },
     {
       "id": "trackr:ju0bhnmo75",
