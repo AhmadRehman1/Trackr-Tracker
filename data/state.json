@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-11-09T05:47:54.731Z",
+  "updatedAt": "2026-11-10T05:48:11.529Z",
   "trackerIssue": null,
   "siteImported": true,
-  "lastDailyRun": "2026-11-09",
+  "lastDailyRun": "2026-11-10",
   "done": [],
   "notOpen": [
     "trackr:adh0jjut4h",
@@ -218,6 +218,10 @@
     {
       "id": "targetjobs:job-255915",
       "label": "EY — Discover EY"
+    },
+    {
+      "id": "targetjobs:job-257177",
+      "label": "AlphaSights — Insight Days, Client Service, 2027"
     },
     {
       "id": "trackr:05wiet4wck",
