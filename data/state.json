@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-11-10T05:48:11.529Z",
+  "updatedAt": "2026-11-11T05:47:54.976Z",
   "trackerIssue": null,
   "siteImported": true,
-  "lastDailyRun": "2026-11-10",
+  "lastDailyRun": "2026-11-11",
   "done": [],
   "notOpen": [
     "trackr:adh0jjut4h",
@@ -88,10 +88,6 @@
   ],
   "entries": [
     {
-      "id": "efinancialcareers:aSQaLq0ZfzO7rSkr",
-      "label": "Deutsche Bank — Deutsche Bank Spring into Banking Programme - Technology, Data & Innovation - London - 2027"
-    },
-    {
       "id": "efinancialcareers:e0F7klOOm7dkXSf5",
       "label": "Acturis — Women in STEM Insight Day, London, November 2026"
     },
@@ -100,16 +96,8 @@
       "label": "Point72 — 2027 Point72 Academy Spring Insight Programme - UK"
     },
     {
-      "id": "efinancialcareers:oLYORAwb58xfpe2x",
-      "label": "Deutsche Bank — Deutsche Bank Spring into Banking Programme - Fixed Income & Currencies - London - 2027"
-    },
-    {
       "id": "efinancialcareers:TwPsmURFILbcLe45",
       "label": "Acturis — Women in STEM Insight Day, Birmingham, February 2027"
-    },
-    {
-      "id": "efinancialcareers:uXY4yA1h1txy97nN",
-      "label": "Deutsche Bank — Deutsche Bank Spring into Banking Programme - Investment Banking & Capital Markets - London - 2027"
     },
     {
       "id": "firm-boards:goldman-get-set",
