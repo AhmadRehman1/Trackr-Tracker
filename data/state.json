@@ -1,18 +1,16 @@
 {
-  "updatedAt": "2026-11-11T05:47:54.976Z",
+  "updatedAt": "2026-11-12T05:48:00.834Z",
   "trackerIssue": null,
   "siteImported": true,
-  "lastDailyRun": "2026-11-11",
+  "lastDailyRun": "2026-11-12",
   "done": [],
   "notOpen": [
-    "trackr:adh0jjut4h",
     "trackr:ae3m3m8c82",
     "trackr:aqhqwh7l3y",
     "trackr:aue6m850l6",
     "trackr:b363ms5gmt",
     "trackr:b580ln7q0a",
     "trackr:b6n2tmmxxv",
-    "trackr:b9hmme5fhi",
     "trackr:bbbqqx2jyl",
     "trackr:bnzr0u08my",
     "trackr:bs46tqc01y",
@@ -33,7 +31,6 @@
     "trackr:g2v92hie2w",
     "trackr:gc3t7cws1y",
     "trackr:h3y84fxei5",
-    "trackr:h9lx21t7fd",
     "trackr:hgo40802no",
     "trackr:hkmxv6n33r",
     "trackr:i6v8424lbf",
@@ -79,12 +76,10 @@
     "trackr:wbxnmhtv1b",
     "trackr:werawlun6s",
     "trackr:wf9i2elf5e",
-    "trackr:wqgjka7t5w",
     "trackr:wr1o2al27d",
     "trackr:xukijqf6hl",
     "trackr:yfy1p5nt06",
-    "trackr:yty0uco78q",
-    "trackr:z2d9go1ly9"
+    "trackr:yty0uco78q"
   ],
   "entries": [
     {
@@ -137,11 +132,11 @@
     },
     {
       "id": "higherin:45139",
-      "label": "Rothschild & Co — Global Advisory Women’s Horizon Insight Programme - London"
+      "label": "Rothschild & Co. — Global Advisory Women’s Horizon Insight Programme - London"
     },
     {
       "id": "higherin:45140",
-      "label": "Rothschild & Co — Global Advisory Spring Insight Programme"
+      "label": "Rothschild & Co. — Global Advisory Spring Insight Programme"
     },
     {
       "id": "higherin:45221",
@@ -160,10 +155,6 @@
       "label": "MHA — Women in Finance: Inspiring the Next Generation"
     },
     {
-      "id": "targetjobs:event-253349",
-      "label": "MHA — Accountancy and Finance Open Evening"
-    },
-    {
       "id": "targetjobs:job-235487",
       "label": "BlackRock — 2027 Spring Insight Event - EMEA"
     },
@@ -173,7 +164,7 @@
     },
     {
       "id": "targetjobs:job-247833",
-      "label": "Rothschild & Co — UK Horizon Women's Work Experience Programme - Summer 2027"
+      "label": "Rothschild & Co. — UK Horizon Women's Work Experience Programme - Summer 2027"
     },
     {
       "id": "targetjobs:job-248015",
@@ -220,6 +211,10 @@
       "label": "Crédit Agricole — 2027 Summer Internship - Corporate and Leveraged Finance"
     },
     {
+      "id": "trackr:3c32n2t5m6",
+      "label": "Scotiabank — 2027 UK Finance Summer Internship"
+    },
+    {
       "id": "trackr:3pfyjpdyvq",
       "label": "Bending Spoons — Spring Week 2027"
     },
@@ -245,7 +240,7 @@
     },
     {
       "id": "trackr:adh0jjut4h",
-      "label": "Morgan Stanley — 2027 Technology Spring Insight (Glasgow)"
+      "label": "Morgan Stanley — 2027 Technology Spring Insight"
     },
     {
       "id": "trackr:ae3m3m8c82",
@@ -272,12 +267,12 @@
       "label": "Crédit Agricole — 2027 Summer Internship - Global Investment Banking"
     },
     {
-      "id": "trackr:b148lz6kau",
-      "label": "Macquarie Group — 2027 Spring Insight Programme"
-    },
-    {
       "id": "trackr:b363ms5gmt",
       "label": "Millennium Management — Millennium Investment Internship 2028"
+    },
+    {
+      "id": "trackr:b448vixj1a",
+      "label": "Scotiabank — 2027 UK Global Transaction Banking Summer Internship"
     },
     {
       "id": "trackr:b580ln7q0a",
@@ -289,7 +284,7 @@
     },
     {
       "id": "trackr:b9hmme5fhi",
-      "label": "HSBC — Women in Technology - Insight Programme"
+      "label": "HSBC — Sheffield Tech Insight Programme"
     },
     {
       "id": "trackr:bbbqqx2jyl",
@@ -364,6 +359,10 @@
       "label": "Hudson River Trading — Explore HRT"
     },
     {
+      "id": "trackr:duhqbdk1pp",
+      "label": "Deloitte — Spring into Deloitte: Finance (Inspiring Women)"
+    },
+    {
       "id": "trackr:e2womylbvl",
       "label": "Expedia — Career Discovery Program - 2027"
     },
@@ -413,7 +412,7 @@
     },
     {
       "id": "trackr:h9lx21t7fd",
-      "label": "Scotiabank — 2027 Summer Internship"
+      "label": "Scotiabank — 2027 UK Audit Summer Internship"
     },
     {
       "id": "trackr:h9x0auvtwb",
@@ -486,6 +485,10 @@
     {
       "id": "trackr:kn50p7xii1",
       "label": "Forvis Mazars — Spring Insight Programme"
+    },
+    {
+      "id": "trackr:lrjggu6dp1",
+      "label": "Rothschild & Co. — 2026 Discover Rothschild & Co Insight Day"
     },
     {
       "id": "trackr:lt3phnupv0",
@@ -616,8 +619,8 @@
       "label": "Frontier Economics — Work Experience Programme 2027"
     },
     {
-      "id": "trackr:rdnqrmhoi3",
-      "label": "Scotiabank — 2027 UpLIFTED: Women In Finance Development Programme"
+      "id": "trackr:rptns9082c",
+      "label": "HSBC — Women in Banking - Insight Programme"
     },
     {
       "id": "trackr:rzqmz1a0ui",
@@ -626,10 +629,6 @@
     {
       "id": "trackr:s07se1yhgq",
       "label": "GP Bullhound — Future Stars - Work Experience & Insight Programme"
-    },
-    {
-      "id": "trackr:s9c3k1k9w9",
-      "label": "Wells Fargo — Spring Week 2027"
     },
     {
       "id": "trackr:smugjc9mec",
@@ -658,6 +657,10 @@
     {
       "id": "trackr:txro22shvd",
       "label": "Barclays — Discovery Programme 2027"
+    },
+    {
+      "id": "trackr:u4fjarbbww",
+      "label": "Scotiabank — 2027 UK Treasury Summer Internship"
     },
     {
       "id": "trackr:u5edwmxv8n",
@@ -717,11 +720,19 @@
     },
     {
       "id": "trackr:wqgjka7t5w",
-      "label": "Deloitte — Spring Into Deloitte"
+      "label": "Deloitte — Spring Into Deloitte: Advisory"
     },
     {
       "id": "trackr:wr1o2al27d",
       "label": "Piper Sandler — 2027 Spring Week Programme"
+    },
+    {
+      "id": "trackr:x4lauhf8pn",
+      "label": "Scotiabank — 2027 UK Business Risk Management Summer Internship"
+    },
+    {
+      "id": "trackr:xn49w4d0so",
+      "label": "HSBC — Women in Technology - Insight Programme"
     },
     {
       "id": "trackr:xsreg3ki3s",
@@ -734,10 +745,6 @@
     {
       "id": "trackr:yfy1p5nt06",
       "label": "PJT Partners — 2027 Spring Insight Programme"
-    },
-    {
-      "id": "trackr:ymu5cwti74",
-      "label": "AlphaSights — Insight Days, Client Service, 2027"
     },
     {
       "id": "trackr:ysqksn5e2b",
