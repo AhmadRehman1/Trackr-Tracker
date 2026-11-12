@@ -36,6 +36,22 @@ function withWomenTag(e) {
 
 
 /**
+ * Listings taken down because the firm asked: they never come back, whichever
+ * site lists them. Each names the firm (any of the spellings sites use) and
+ * the programme, so another programme at the same firm still shows.
+ */
+export const REMOVED_ON_REQUEST = [
+  // CG Asset Management (Nov 2026): The Trackr files it under Canaccord Genuity, and applications have closed.
+  { company: /canaccord|\bcg\s*asset|\bcgam\b/i, title: /investment\s*insights?/i },
+];
+
+/** Drops every listing on REMOVED_ON_REQUEST. */
+export function dropRemovedOnRequest(results, removed = REMOVED_ON_REQUEST) {
+  const isRemoved = (e) => removed.some((r) => r.company.test(`${e.company} ${e.title}`) && r.title.test(e.title));
+  for (const r of results) if (!r.error) r.entries = r.entries.filter((e) => !isRemoved(e));
+}
+
+/**
  * Drops listings whose closing date has passed (some sites keep closed
  * postings up), and the same programme on any other site, which may not
  * say it's closed.

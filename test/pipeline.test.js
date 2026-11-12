@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { dropClosed, dropCrossSourceDuplicates } from "../src/pipeline.js";
+import { dropClosed, dropCrossSourceDuplicates, dropRemovedOnRequest } from "../src/pipeline.js";
 
 const NOW = new Date("2026-10-14T05:00:00Z");
 const L = (key, company, title, extra = {}) => ({ key, company, title, url: `https://x.example/${key}`, deadline: null, eventDate: null, ...extra });
@@ -129,4 +129,14 @@ test("tidyEntry: women's programmes tagged, register-interest not open, an event
   for (const details of ["October 2026 · In person", "Sep - Nov · Online", "23-24 Oct"]) {
     assert.equal(tidyEntry({ kind: "Event", title: "x", details }).eventDate, undefined, details);
   }
+});
+
+test("dropRemovedOnRequest: a firm's takedown goes on every site, other programmes stay", () => {
+  const results = [
+    { source: { id: "trackr" }, entries: [L("trackr:1", "Canaccord Genuity", "CG Asset Management: Investment Insight programme"), L("trackr:2", "Canaccord Genuity", "Spring Insight Week")] },
+    { source: { id: "higherin" }, entries: [L("higherin:1", "CG Asset Management", "Investment Insights Programme"), L("higherin:2", "Schroders", "Investment Insight Day")] },
+    { source: { id: "targetjobs" }, error: new Error("down") },
+  ];
+  dropRemovedOnRequest(results);
+  assert.deepEqual(results.flatMap((r) => (r.entries ?? []).map((e) => e.key)), ["trackr:2", "higherin:2"]);
 });
