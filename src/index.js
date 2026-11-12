@@ -5,7 +5,7 @@ import targetjobs from "./sources/targetjobs.js";
 import efinancialcareers from "./sources/efinancialcareers.js";
 import { cleanUrl, recheckOverdue, repairLinks, settleLinks } from "./links.js";
 import { companyKey, isKnownCompany } from "./filters.js";
-import { dropClosed, dropCrossSourceDuplicates, tidyEntry } from "./pipeline.js";
+import { dropClosed, dropCrossSourceDuplicates, dropRemovedOnRequest, tidyEntry } from "./pipeline.js";
 import { withFirmTests } from "./firm-tests.js";
 import { writeFile } from "node:fs/promises";
 import { loadState, saveState } from "./state.js";
@@ -93,6 +93,7 @@ async function main() {
     return;
   }
 
+  dropRemovedOnRequest(results);
   dropClosed(results);
   flagFirmsNotOnTrackr(results);
   dropCrossSourceDuplicates(results);
