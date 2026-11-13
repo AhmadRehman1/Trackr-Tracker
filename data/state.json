@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-11-12T05:48:00.834Z",
+  "updatedAt": "2026-11-13T05:48:04.270Z",
   "trackerIssue": null,
   "siteImported": true,
-  "lastDailyRun": "2026-11-12",
+  "lastDailyRun": "2026-11-13",
   "done": [],
   "notOpen": [
     "trackr:ae3m3m8c82",
@@ -189,10 +189,6 @@
     {
       "id": "targetjobs:job-254699",
       "label": "Acturis — Women in STEM Insight Day, Birmingham, November 2026"
-    },
-    {
-      "id": "targetjobs:job-254797",
-      "label": "Standard Chartered — Spring Insight Programme 2027 - UK"
     },
     {
       "id": "targetjobs:job-255915",
