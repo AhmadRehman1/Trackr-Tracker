@@ -923,3 +923,18 @@ body.guest .save { display: none; }
 }
 /* A card that has just left the list fades out where it was. */
 .card.is-leaving { animation: none; opacity: 0; scale: 0.96; pointer-events: none; transition: opacity 200ms var(--ease-out), scale 200ms var(--ease-out); }
+
+/* ---- Small layout fixes ---- */
+/* Summary figures wrap onto a second line on narrow screens, not off the edge. */
+.stats { flex-wrap: wrap; gap: 4px 18px; overflow-x: visible; }
+/* A long "How to apply" line wraps under its own text, the arrow staying on the first line. */
+.apply-toggle, .feedback-toggle { align-items: baseline; }
+/* In the board's narrow columns the date field goes under its label. */
+.next { flex-wrap: wrap; }
+.next-label { white-space: nowrap; }
+@media (min-width: 960px) {
+  /* The product shot is the hero's picture: level with the headline, and
+     large enough to run off the right edge of the screen. */
+  .hero { align-items: start; }
+  .hero-shot { margin-top: 44px; width: calc(100% + max(24px, (100vw - 1120px) / 2 + 24px) + 56px); max-width: 880px; }
+}
