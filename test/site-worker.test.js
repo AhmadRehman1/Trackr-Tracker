@@ -352,6 +352,13 @@ test("stats are for the owner only", async () => {
   assert.deepEqual(data.statuses, { applied: 1, interview: 1, not_interested: 1 });
   assert.deepEqual(data.topTracked, [{ key: "trackr:a", company: "Blackstone", title: "Spring Insight", count: 2 }]);
   assert.deepEqual(data.feedback.map((f) => [f.email, f.message]), [["kim@x.com", "Add law firms?"]]);
+  // Both changed something just now; the not-interested mark counts as activity too.
+  assert.equal(data.people.activeThisWeek, 2);
+  // Eight weeks, oldest first, each starting on a Monday; both people are new this week.
+  assert.equal(data.newByWeek.length, 8);
+  assert.deepEqual(data.newByWeek.map((w) => w.count), [0, 0, 0, 0, 0, 0, 0, 2]);
+  for (const w of data.newByWeek) assert.equal(new Date(`${w.weekStart}T00:00:00Z`).getUTCDay(), 1);
+  assert.ok(data.newByWeek[7].weekStart <= new Date().toISOString().slice(0, 10));
 });
 
 test("feedback: saved, emailed to the owner, limited, and bots ignored", async () => {
