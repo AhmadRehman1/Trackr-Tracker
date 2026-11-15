@@ -152,8 +152,10 @@ Until then, the box answers "Email sign-up isn't switched on yet".
   copy when there's no signal. Someone who installed from the demo can paste
   the link from their email into the app.
 - **Stats** (you only, a tab on your tracker): sign-ups, people tracking,
-  weekly/off counts, applications by stage, the most-tracked programmes and
-  every feedback message.
+  how many changed something on their tracker in the last 7 days ("active
+  this week"), new people in each of the last eight weeks, weekly/off counts,
+  applications by stage, the most-tracked programmes and every feedback
+  message.
 - **Feedback**: "Suggest something or report a problem" at the bottom of every
   page. Messages are saved for your stats tab and emailed to you through
   Resend (when set up), with the sender's address as reply-to if they gave one.

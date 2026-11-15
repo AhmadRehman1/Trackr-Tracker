@@ -335,7 +335,11 @@ async function deleteMe(db, me) {
 async function stats(db, me) {
   if (me.is_owner !== 1) throw new HttpError(403, "Only the owner can see stats");
   const weekAgo = new Date(Date.now() - 7 * 86_400_000).toISOString();
-  const [people, signupsThisWeek, tracking, statuses, top, feedback] = await Promise.all([
+  // The last eight weeks (Monday to Sunday, UTC), this week last.
+  const now = new Date();
+  const monday = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - ((now.getUTCDay() + 6) % 7));
+  const weekStarts = Array.from({ length: 8 }, (_, i) => new Date(monday - (7 - i) * 7 * 86_400_000).toISOString());
+  const [people, signupsThisWeek, tracking, statuses, top, feedback, activeThisWeek, recent] = await Promise.all([
     db
       .prepare(
         `SELECT COUNT(*) AS total, SUM(active) AS active, SUM(source = 'signup') AS signups,
@@ -353,7 +357,15 @@ async function stats(db, me) {
       )
       .all(),
     db.prepare("SELECT email, message, created_at FROM feedback ORDER BY id DESC LIMIT 50").all(),
+    // Anyone who changed a status, note or date in the last 7 days. Only each
+    // listing's latest change is kept, so earlier weeks can't be counted.
+    db.prepare("SELECT COUNT(DISTINCT person_id) AS n FROM progress WHERE updated_at > ?1").bind(weekAgo).first(),
+    db.prepare("SELECT created_at FROM people WHERE created_at >= ?1").bind(weekStarts[0]).all(),
   ]);
+  const newByWeek = weekStarts.map((start, i) => ({
+    weekStart: start.slice(0, 10),
+    count: recent.results.filter((p) => p.created_at >= start && (i === 7 || p.created_at < weekStarts[i + 1])).length,
+  }));
   return {
     people: {
       total: people.total ?? 0,
@@ -363,7 +375,9 @@ async function stats(db, me) {
       emailsOff: people.emails_off ?? 0,
       weekly: people.weekly ?? 0,
       tracking: tracking.n,
+      activeThisWeek: activeThisWeek.n,
     },
+    newByWeek,
     statuses: Object.fromEntries(statuses.results.map((r) => [r.status, r.n])),
     topTracked: top.results.map((r) => {
       const l = JSON.parse(r.data);

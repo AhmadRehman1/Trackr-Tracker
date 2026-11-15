@@ -27,6 +27,7 @@ export default function OwnerStats() {
                 [s.people.signups, "signed up from the site"],
                 [s.people.signupsThisWeek, "signed up this week"],
                 [s.people.tracking, "tracking applications"],
+                [s.people.activeThisWeek, "active this week"],
                 [s.people.weekly, "on weekly emails"],
                 [s.people.emailsOff, "turned emails off"],
               ].map(([n, label], i) => (
@@ -36,6 +37,15 @@ export default function OwnerStats() {
                 </motion.div>
               ))}
             </motion.div>
+            <h2>New people each week</h2>
+            <ol className="owner-list owner-weeks">
+              {[...s.newByWeek].reverse().map((w, i) => (
+                <li key={w.weekStart}>
+                  <span>{i === 0 ? "This week" : `Week of ${new Date(`${w.weekStart}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" })}`}</span>
+                  <strong>{w.count}</strong>
+                </li>
+              ))}
+            </ol>
             <h2>Applications by stage</h2>
             <p>
               {Object.entries(s.statuses)
