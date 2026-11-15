@@ -369,6 +369,50 @@ Locally, `npm run site:dev` runs the site at http://localhost:8787 with a
 local database. Put `ADMIN_TOKEN=anything` in `site/.dev.vars`, then run the
 watcher with `TRACKER_URL=http://localhost:8787 TRACKER_ADMIN_TOKEN=anything`.
 
+### If the database goes wrong: restoring it
+
+Everyone's progress and notes live in the website's Cloudflare database (D1).
+Cloudflare keeps its history automatically ("Time Travel", always on, no
+cost), and on the free plan it can be put back to any minute in the **last
+7 days** (30 days on the paid Workers plan). Nothing is copied anywhere else,
+so there's no second place holding people's email addresses. Past 7 days
+there is nothing to restore from, so act as soon as you notice a problem.
+
+A restore replaces the whole database with how it was at the time you pick:
+everything anyone saved after that time is lost, and sign-ups after it will
+need to sign up again. Only do it for real damage (a bad deploy that wiped
+or corrupted data), not to undo one person's change.
+
+On a computer with Node installed, in the `site/` folder of this repo, with
+`CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` set to the same values as
+the repository secrets:
+
+1. See where the database is now, and note the **bookmark** it prints. This
+   is your way back if the restore turns out to be a mistake.
+
+   ```bash
+   npx wrangler@4.140.0 d1 time-travel info first-year-tracker
+   ```
+
+2. Restore to a time just before the problem. The time is in UTC (London
+   time in winter; one hour behind London in summer).
+
+   ```bash
+   npx wrangler@4.140.0 d1 time-travel restore first-year-tracker --timestamp=2026-11-15T05:30:00Z
+   ```
+
+   It asks you to confirm, then prints the bookmark it replaced.
+
+3. Open your tracker and check it looks right. To undo the restore, run the
+   restore again with the bookmark from step 1:
+
+   ```bash
+   npx wrangler@4.140.0 d1 time-travel restore first-year-tracker --bookmark=<bookmark from step 1>
+   ```
+
+If the problem came from a change to the site, fix or revert that change
+before restoring, or the next deploy will break it again.
+
 ### Adding friends
 
 Put their addresses in a repository secret called `FRIENDS_EMAILS`
