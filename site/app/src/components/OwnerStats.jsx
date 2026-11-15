@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
 import { useApp } from "../App.jsx";
 import { STATUS_LABELS } from "../lib/constants.js";
-import { rise } from "../lib/motion.js";
+import { stagger } from "../lib/motion.jsx";
 
 /** The owner's Stats tab: sign-ups, tracking, the most-tracked programmes and feedback. */
 export default function OwnerStats() {
@@ -21,7 +20,7 @@ export default function OwnerStats() {
           <p className="empty">Loading…</p>
         ) : (
           <>
-            <motion.div className="owner-grid" initial="hidden" animate="shown">
+            <div className="owner-grid">
               {[
                 [s.people.active, "people with a tracker"],
                 [s.people.signups, "signed up from the site"],
@@ -31,12 +30,12 @@ export default function OwnerStats() {
                 [s.people.weekly, "on weekly emails"],
                 [s.people.emailsOff, "turned emails off"],
               ].map(([n, label], i) => (
-                <motion.div className="tile" key={label} variants={rise} custom={i}>
+                <div className="tile a-rise" key={label} style={stagger(i)}>
                   <strong>{n}</strong>
                   <span>{label}</span>
-                </motion.div>
+                </div>
               ))}
-            </motion.div>
+            </div>
             <h2>New people each week</h2>
             <ol className="owner-list owner-weeks">
               {[...s.newByWeek].reverse().map((w, i) => (

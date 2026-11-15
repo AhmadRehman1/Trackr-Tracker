@@ -1,6 +1,5 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { MotionConfig } from "framer-motion";
 import App from "./App.jsx";
 import { PAGE } from "./lib/constants.js";
 import { store } from "./lib/storage.js";
@@ -48,9 +47,7 @@ const state = boot();
 if (state) {
   createRoot(document.getElementById("root")).render(
     <StrictMode>
-      <MotionConfig reducedMotion="user">
-        <App boot={state} />
-      </MotionConfig>
+      <App boot={state} />
     </StrictMode>,
   );
 }

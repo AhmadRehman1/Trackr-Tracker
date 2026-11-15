@@ -1,11 +1,13 @@
 import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react";
+import preact from "@preact/preset-vite";
 
-// Builds the React pages (index.html: the front page, /opportunities and the
+// Builds the app's pages (index.html: the front page, /opportunities and the
 // personal tracker) into ../dist, alongside a copy of ../public: the static
 // pages, styles, fonts and images. Cloudflare serves ../dist (wrangler.toml).
 export default defineConfig({
-  plugins: [react()],
+  // Preact, a small library with React's API: the preset points "react" and
+  // "react-dom" at it, so the components are written as ordinary React.
+  plugins: [preact()],
   publicDir: "../public",
   build: {
     outDir: "../dist",

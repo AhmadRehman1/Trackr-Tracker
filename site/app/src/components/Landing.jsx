@@ -1,11 +1,10 @@
-import { useLayoutEffect, useRef, useState } from "react";
-import { animate, motion, useInView, useReducedMotion } from "framer-motion";
+import { useRef, useState } from "react";
 import { useApp } from "../App.jsx";
 import { FAMOUS } from "../lib/constants.js";
 import { describeWhen, displayTitle, isOpenNow, nextDateOf } from "../lib/dates.js";
 import { post } from "../lib/api.js";
 import { campusOf } from "../lib/listings.js";
-import { BASE, pop, reveal32, rise, SLOW } from "../lib/motion.js";
+import { CountUp, InView, stagger } from "../lib/motion.jsx";
 
 const fame = (name) => (FAMOUS.test(name) ? 1 : 0);
 
@@ -16,35 +15,30 @@ export default function Landing() {
   return (
     <div className="landing" id="landing">
       <section className="hero" id="hero" aria-labelledby="hero-title">
-        <motion.div className="hero-copy" initial="hidden" animate="shown">
-          <motion.p className="kicker" variants={rise} custom={0}>
+        <div className="hero-copy">
+          <p className="kicker a-rise" style={stagger(0)}>
             For UK first-year students. Free.
-          </motion.p>
-          <motion.h1 id="hero-title" variants={rise} custom={1.5}>
+          </p>
+          <h1 id="hero-title" className="a-rise" style={stagger(1.5)}>
             Every spring week, insight day and event, in one place.
-          </motion.h1>
-          <motion.p className="lede" variants={rise} custom={3}>
+          </h1>
+          <p className="lede a-rise" style={stagger(3)}>
             Ahmad's Trackr gathers listings from The Trackr, TargetJobs, Higherin and over 100 firms' own careers sites, checked every morning. Keep track of what you've applied to, and get an email before anything closes.
-          </motion.p>
-          <motion.div variants={rise} custom={4.5}>
+          </p>
+          <div className="a-rise" style={stagger(4.5)}>
             <JoinForm />
             <PasteForm />
-          </motion.div>
+          </div>
           <HeroStats open={open} />
-        </motion.div>
-        <motion.figure
-          className="shot hero-shot"
-          initial={{ opacity: 0, x: 40 }}
-          animate={{ opacity: 1, x: 0, y: [0, -6, 0] }}
-          transition={{ opacity: { ...SLOW, delay: 0.25 }, x: { ...SLOW, delay: 0.25 }, y: { duration: 6, ease: "easeInOut", repeat: Infinity, delay: 1.2 } }}
-        >
+        </div>
+        <figure className="shot hero-shot a-hero-shot">
           <picture>
             <source srcSet="/shots/app-phone-dark.png" media="(max-width: 560px) and (prefers-color-scheme: dark)" />
             <source srcSet="/shots/app-phone-light.png" media="(max-width: 560px)" />
             <source srcSet="/shots/app-desktop-dark.png" media="(prefers-color-scheme: dark)" />
             <img src="/shots/app-desktop-light.png" width="720" height="530" alt="The tracker on a laptop: listings with deadlines, and applications marked as applied, online test and interview." />
           </picture>
-        </motion.figure>
+        </figure>
       </section>
       <Firms open={open} />
       <ComingUp open={open} />
@@ -94,13 +88,13 @@ function JoinForm() {
         <input id="join-email" name="email" ref={email} type="email" inputMode="email" autoComplete="email" placeholder="you@uni.ac.uk" required />
         {/* Hidden from people; bots fill it in. */}
         <input className="trap" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
-        <motion.button type="submit" id="join-button" disabled={busy} whileHover={{ y: -2 }} whileTap={{ scale: 0.96 }}>
+        <button type="submit" id="join-button" className="lift" disabled={busy}>
           Get my tracker
-        </motion.button>
+        </button>
       </form>
-      <motion.p key={note.text} id="join-note" className={`join-note ${note.tone}`.trim()} role="status" aria-live="polite" initial={{ opacity: 0.4 }} animate={{ opacity: 1, transition: BASE }}>
+      <p key={note.text} id="join-note" className={`join-note a-fade ${note.tone}`.trim()} role="status" aria-live="polite">
         {note.text}
-      </motion.p>
+      </p>
       <p className="hint signup-legal">
         By signing up you agree to the <a href="/terms">terms</a>. The <a href="/privacy">privacy policy</a> explains what's kept and how to delete it.
       </p>
@@ -145,43 +139,15 @@ function HeroStats({ open: all }) {
     [firms, "firms"],
   ];
   return (
-    <motion.dl id="hero-stats" className="hero-stats" variants={rise} custom={6}>
+    <dl id="hero-stats" className="hero-stats a-rise" style={stagger(6)}>
       {stats.map(([n, label]) => (
         <div className="hero-stat" key={label}>
           <dt>{label}</dt>
           <dd>{n === undefined || n === null ? <span className="sk sk-word" aria-hidden="true" /> : <CountUp to={n} />}</dd>
         </div>
       ))}
-    </motion.dl>
+    </dl>
   );
-}
-
-/** A number that counts up from zero the first time it's on screen. */
-function CountUp({ to }) {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true });
-  const reduce = useReducedMotion();
-  const done = useRef(false);
-  useLayoutEffect(() => {
-    if (!ref.current || reduce || done.current) return;
-    if (!inView) {
-      ref.current.textContent = "0";
-      return;
-    }
-    done.current = true;
-    const controls = animate(0, to, {
-      duration: 1.6,
-      ease: [0.16, 1, 0.3, 1],
-      onUpdate: (v) => {
-        if (ref.current) ref.current.textContent = String(Math.round(v));
-      },
-    });
-    return () => {
-      controls.stop();
-      done.current = false;
-    };
-  }, [to, inView, reduce]);
-  return <span ref={ref}>{to}</span>;
 }
 
 function Firms({ open }) {
@@ -191,22 +157,24 @@ function Firms({ open }) {
   const rest = all ? all.length - names.length : 0;
   return (
     <section className="firms" aria-label="Firms on the tracker">
-      <motion.h3 {...reveal32}>Firms with programmes listed today</motion.h3>
+      <InView as="h3" className="a-view">
+        Firms with programmes listed today
+      </InView>
       {/* Keyed on loading so the names reveal when they arrive, even if the list was already on screen. */}
-      <motion.ul key={names ? "names" : "loading"} id="firm-list" initial="hidden" whileInView="shown" viewport={{ once: true, margin: "-40px" }}>
+      <InView as="ul" key={names ? "names" : "loading"} id="firm-list" className="a-view-list pop" margin="-40px">
         {names
           ? [...names.map((n, i) => (
-              <motion.li key={n} variants={pop} custom={i}>
+              <li key={n} style={stagger(i, 14)}>
                 <a href={`/opportunities?q=${encodeURIComponent(n)}`}>{n}</a>
-              </motion.li>
+              </li>
             )),
             rest > 0 && (
-              <motion.li key="more" className="more" variants={pop} custom={names.length}>
+              <li key="more" className="more" style={stagger(names.length, 14)}>
                 and {rest} more
-              </motion.li>
+              </li>
             )]
           : Array.from({ length: 8 }, (_, i) => <li key={i} className="sk sk-word" />)}
-      </motion.ul>
+      </InView>
     </section>
   );
 }
@@ -233,28 +201,28 @@ function ComingUp({ open }) {
     : null;
   return (
     <section className="upcoming" aria-labelledby="closing-title">
-      <motion.div className="upcoming-copy" {...reveal32}>
+      <InView className="upcoming-copy a-view">
         <h2 className="section-title" id="closing-title">
           What's coming up
         </h2>
         <p>The next closing dates, live. Each one links to the firm's own page.</p>
-      </motion.div>
+      </InView>
       <div className="closing">
-        <motion.ol key={upcoming ? "list" : "loading"} id="preview-list" className="preview-list" initial="hidden" whileInView="shown" viewport={{ once: true, margin: "-60px" }}>
+        <InView as="ol" key={upcoming ? "list" : "loading"} id="preview-list" className="preview-list a-view-list">
           {upcoming
             ? upcoming.map((l, i) => {
                 const when = describeWhen(l);
                 const link = /^https?:\/\//i.test(l.url ?? "") ? { href: l.url, target: "_blank", rel: "noopener noreferrer" } : {};
                 return (
-                  <motion.li key={l.key} variants={rise} custom={i}>
-                    <motion.a {...link} whileHover={{ x: 6 }} transition={{ duration: 0.2 }}>
+                  <li key={l.key} style={stagger(i)}>
+                    <a {...link}>
                       <span className="preview-text">
                         <strong>{l.company}</strong>
                         <span>{displayTitle(l)}</span>
                       </span>
                       <span className={`preview-when${when?.urgent ? " urgent" : when?.soon ? " soon" : ""}`}>{when?.label ?? ""}</span>
-                    </motion.a>
-                  </motion.li>
+                    </a>
+                  </li>
                 );
               })
             : Array.from({ length: 5 }, (_, i) => (
@@ -263,7 +231,7 @@ function ComingUp({ open }) {
                   <span className="sk" style={{ width: "80%" }} />
                 </li>
               ))}
-        </motion.ol>
+        </InView>
         <a href="/opportunities" id="preview-more" className="preview-more">
           {listed ? `See all ${listed.length}` : "See all"}
         </a>

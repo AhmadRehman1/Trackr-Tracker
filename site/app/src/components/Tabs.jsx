@@ -1,6 +1,6 @@
-import { motion } from "framer-motion";
+import { useLayoutEffect, useRef } from "react";
 import { useApp } from "../App.jsx";
-import { GLIDE } from "../lib/motion.js";
+import { EASE, reducedMotion } from "../lib/motion.jsx";
 
 /** Opportunities / My applications / Stats (owner only), with an underline that slides between them. */
 export default function Tabs({ tab, owner }) {
@@ -12,6 +12,20 @@ export default function Tabs({ tab, owner }) {
     ["mine", "My applications", tracked || null],
     ...(owner ? [["stats", "Stats", null]] : []),
   ];
+  // The underline slides from the tab it was under.
+  const line = useRef(null);
+  const lineWas = useRef(null);
+  useLayoutEffect(() => {
+    const el = line.current;
+    if (!el) return;
+    const now = el.getBoundingClientRect();
+    const was = lineWas.current;
+    lineWas.current = { left: now.left + scrollX, width: now.width };
+    if (!was || !el.animate || reducedMotion() || !now.width) return;
+    const dx = was.left - (now.left + scrollX);
+    if (Math.abs(dx) < 1) return;
+    el.animate([{ transformOrigin: "left", transform: `translateX(${dx}px) scaleX(${was.width / now.width})` }, { transformOrigin: "left", transform: "none" }], { duration: 450, easing: EASE });
+  }, [tab]);
   const onKey = (e) => {
     if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
     const at = tabs.findIndex(([id]) => id === tab);
@@ -34,12 +48,12 @@ export default function Tabs({ tab, owner }) {
         >
           {label}
           {count !== null && (
-            <motion.span key={count} className="count" initial={{ opacity: 0, y: -8, scale: 0.8 }} animate={{ opacity: 1, y: 0, scale: 1 }}>
+            <span key={count} className="count a-tick">
               {" "}
               {count}
-            </motion.span>
+            </span>
           )}
-          {tab === id && <motion.span className="tab-line" layoutId="tab-line" transition={GLIDE} />}
+          {tab === id && <span className="tab-line" ref={line} />}
         </button>
       ))}
     </nav>

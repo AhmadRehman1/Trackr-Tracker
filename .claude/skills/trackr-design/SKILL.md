@@ -49,16 +49,23 @@ One accent colour. Red only for "closing soon", green only for offers.
   "Opening later", each by closing date.
 
 ## Motion
-The front page, live list and tracker are a React app (`site/app`) using
-Framer Motion; use the tokens in `site/app/src/lib/motion.js`, not new values.
+The front page, live list and tracker are a small app (`site/app`): React
+components built with Preact (the build points `react` at it), with no
+animation library. Entrances are CSS animations, the `a-*` classes at the end
+of `site/public/styles.css` (`--i` staggers a list; `stagger(i)` in
+`site/app/src/lib/motion.jsx` sets it). That file also has the few helpers CSS
+can't do alone: `Reveal` (a panel opening from its own height), `InView`
+(reveal on scroll), `useGlide` (anything marked `data-flip` glides to its new
+place), `useLinger` (a card fades out where it was) and `CountUp`. Use these,
+not new values or a library.
 Motion should be noticeable (people should see the page come alive) but calm:
 no bounce, no overshoot, nothing that loops except the hero screenshot's slow float.
-- Durations: 200ms (presses, small fades), 550ms (most things), 700ms (the hero screenshot, scroll reveals). Ease-out (`EASE`).
+- Durations: 200ms (presses, small fades), 550ms (most things), 700ms (the hero screenshot, scroll reveals). Ease-out (`--ease-out`, `EASE`).
 - Rises: 24px for the hero (staggered about 0.1s apart), 32px for sections scrolling into view, 16px for cards (staggered 50ms). Firm names pop in (scale 0.9 to 1).
-- Cards glide to their new place with the `GLIDE` spring; switching tabs slides the content 24px sideways; the toast rises 40px.
-- Hover: cards lift 3px with an accent edge, done with the CSS `translate` property (never `whileHover` on anything inside `AnimatePresence`: it can stop exits from finishing). Main buttons lift 2px; presses scale to 0.96.
-- No `mode="popLayout"` or anything else that injects a `<style>` tag: the site's CSP (`style-src 'self'`) blocks it.
-- Reduced motion (`MotionConfig reducedMotion="user"` in `main.jsx`, and the CSS media queries): no movement, fades only.
+- Cards glide to their new place over 450ms; switching tabs slides the content in 24px from the side; the toast rises 40px.
+- Hover: cards lift 3px with an accent edge; main buttons lift 2px (`.lift`); presses scale to 0.96 (`.lift`, `.press`). Use the CSS `translate` and `scale` properties for these, so they don't fight an entrance's `transform`.
+- No inline `<style>` tags or `style="..."` attributes in markup: the site's CSP (`style-src 'self'`) blocks them. The `style` prop on a component and `element.animate()` are fine.
+- Reduced motion (the CSS media queries, and `reducedMotion()` in `motion.jsx`): nothing moves or fades.
 
 ## Never (the "looks vibecoded" list)
 Gradients, radial orbs, dot grids, glass or blur, neon or pastel colours,
@@ -74,7 +81,7 @@ loaders and real product screenshots.
 live list, the same file as `/`), `/signup` (and `/signin`, the same file),
 `/how-it-works`, `/test-prep` (built from src/firm-tests.js and
 src/practice.js by `node scripts/test-prep-page.mjs`), `/faq`, `/privacy`,
-`/terms`, `404.html`. `/` and `/opportunities` are the React app
+`/terms`, `404.html`. `/` and `/opportunities` are the app
 (`site/app`); the rest are static files in `site/public`. Every static page
 uses the same header markup (copy it from faq.html) and loads `/nav.js`; the
 app's menu links live in `site/app/src/lib/nav.js`. `test/pages.test.js`

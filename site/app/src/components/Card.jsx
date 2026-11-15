@@ -1,17 +1,16 @@
 import { useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
 import { useApp } from "../App.jsx";
 import { NEXT_STEP_LABELS, STATUS_LABELS } from "../lib/constants.js";
 import { daysUntil, describeWhen, displayTitle, isRegisterInterest, relativeDay } from "../lib/dates.js";
 import { isNew, statusMatches } from "../lib/listings.js";
-import { BASE, GLIDE, reveal } from "../lib/motion.js";
+import { flash, Reveal, stagger } from "../lib/motion.jsx";
 
 /**
  * One listing: firm, title (linking to the firm's page), what it is, how to
  * apply, and your status, next-step date and note. In a list it glides to
  * its new place when the list changes, and between stages in My applications.
  */
-export default function Card({ listing, index = 0 }) {
+export default function Card({ listing, index = 0, leaving = false }) {
   const { data, view, saveProgress, showToast } = useApp();
   const progress = data.progress[listing.key];
   const status = progress?.status ?? "not_started";
@@ -25,8 +24,7 @@ export default function Card({ listing, index = 0 }) {
     const before = status;
     saveProgress(listing.key, { status: next });
     // A brief accent outline, so you see which card changed.
-    const accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
-    card.current?.animate?.([{ borderColor: accent, boxShadow: `0 0 0 2px ${accent}` }, { borderColor: accent, boxShadow: "0 0 0 0 transparent" }], { duration: 900, easing: "ease-out" });
+    flash(card.current);
     // If the card is about to leave this list, say where it went, with an undo.
     if (view.tab === "browse" && !statusMatches(next, view.status)) {
       showToast(`${listing.company} moved to ${STATUS_LABELS[next]}.`, () => saveProgress(listing.key, { status: before }));
@@ -34,19 +32,10 @@ export default function Card({ listing, index = 0 }) {
   };
 
   const link = /^https?:\/\//i.test(listing.url ?? "") ? { href: listing.url } : {};
-  const classes = ["card", listing.notOnTrackr && "star-card", (status === "not_interested" || status === "rejected") && "is-done"].filter(Boolean).join(" ");
+  const classes = ["card", "a-card", listing.notOnTrackr && "star-card", (status === "not_interested" || status === "rejected") && "is-done", leaving && "is-leaving"].filter(Boolean).join(" ");
 
   return (
-    <motion.li
-      ref={card}
-      layout="position"
-      layoutId={`card-${listing.key}`}
-      className={classes}
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0, transition: { ...BASE, delay: Math.min(index, 10) * 0.05 } }}
-      exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.2 } }}
-      transition={GLIDE}
-    >
+    <li ref={card} data-flip={leaving ? undefined : listing.key} className={classes} style={stagger(index, 10)}>
       <div className="card-head">
         <div className="firm-line">
           <span className="firm">{listing.company}</span>
@@ -92,18 +81,16 @@ export default function Card({ listing, index = 0 }) {
           </button>
         )}
       </div>
-      <AnimatePresence initial={false}>
-        {NEXT_STEP_LABELS[status] && <NextStep key="next" listing={listing} status={status} nextStep={progress?.nextStep ?? null} />}
-        {["online_test", "interview"].includes(status) && listing.apply?.practice?.length > 0 && (
-          <motion.div key="practice" className="practice-quick" {...reveal}>
-            <span className="label">Practice </span>
-            {listing.apply.practice.map((p) => (
-              <PracticeItem key={p.label} p={p} />
-            ))}
-          </motion.div>
-        )}
-        {noteOpen && (
-          <motion.label key="note" className="note" {...reveal}>
+      <Reveal show={!!NEXT_STEP_LABELS[status]} className="next-row">
+        {NEXT_STEP_LABELS[status] && <NextStep listing={listing} status={status} nextStep={progress?.nextStep ?? null} />}
+      </Reveal>
+      <Reveal show={["online_test", "interview"].includes(status) && listing.apply?.practice?.length > 0} className="practice-quick">
+        <span className="label">Practice </span>
+        {listing.apply?.practice?.map((p) => (
+          <PracticeItem key={p.label} p={p} />
+        ))}
+      </Reveal>
+      <Reveal show={noteOpen} as="label" className="note">
             <span className="visually-hidden">Notes</span>
             <textarea
               id={`note-${listing.key}`}
@@ -113,10 +100,8 @@ export default function Card({ listing, index = 0 }) {
               defaultValue={progress?.note ?? ""}
               onChange={(e) => saveProgress(listing.key, { note: e.target.value }, 700)}
             />
-          </motion.label>
-        )}
-      </AnimatePresence>
-    </motion.li>
+      </Reveal>
+    </li>
   );
 }
 
@@ -126,19 +111,17 @@ function NextStep({ listing, status, nextStep }) {
   const [label] = NEXT_STEP_LABELS[status];
   const days = nextStep ? daysUntil(nextStep) : null;
   return (
-    <motion.div className="next-row" {...reveal}>
+    <>
       <label className="next">
         <span className="next-label">{label}</span>
         <input type="date" defaultValue={nextStep ?? ""} onChange={(e) => saveProgress(listing.key, { nextStep: e.target.value || null })} />
       </label>
-      <AnimatePresence>
-        {nextStep && (
-          <motion.span key={nextStep} className={`next-badge${days <= 1 && days >= 0 ? " urgent" : ""}`} initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }}>
-            {relativeDay(nextStep)}
-          </motion.span>
-        )}
-      </AnimatePresence>
-    </motion.div>
+      {nextStep && (
+        <span key={nextStep} className={`next-badge a-fade${days <= 1 && days >= 0 ? " urgent" : ""}`}>
+          {relativeDay(nextStep)}
+        </span>
+      )}
+    </>
   );
 }
 
@@ -149,14 +132,12 @@ function Apply({ app }) {
   return (
     <div className="apply">
       <button type="button" className="apply-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
-        <motion.span className="apply-caret" aria-hidden="true" animate={{ rotate: open ? 90 : 0 }} transition={{ duration: 0.25 }}>
+        <span className="apply-caret" aria-hidden="true">
           ▸
-        </motion.span>
+        </span>
         {summary}
       </button>
-      <AnimatePresence initial={false}>
-        {open && (
-          <motion.div className="apply-wrap" {...reveal}>
+      <Reveal show={open} className="apply-wrap">
             <div className="apply-body">
               {!app ? (
                 <span className="hint">Requirements not listed, so check the listing.</span>
@@ -193,9 +174,7 @@ function Apply({ app }) {
                 </>
               )}
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      </Reveal>
     </div>
   );
 }

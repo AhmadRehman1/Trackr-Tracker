@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
 import { useApp } from "../App.jsx";
 import { PRODUCT, RESOURCES } from "../lib/nav.js";
-import { drop, FAST } from "../lib/motion.js";
 
 /** The header: wordmark, greeting, save status, settings, and (for visitors) the site menus. */
 export default function Header({ tabs }) {
@@ -20,37 +18,34 @@ export default function Header({ tabs }) {
                 Ahmad's <span className="struck">Trackr</span>
               </a>
             </p>
-            <AnimatePresence mode="wait" initial={false}>
-              {hello && <motion.p key={hello} id="hello" className="hello" initial={{ opacity: 0 }} animate={{ opacity: 1, transition: FAST }} exit={{ opacity: 0, transition: { duration: 0.08 } }}>
+            {hello && (
+              <p key={hello} id="hello" className="hello a-fade">
                 {hello}
-              </motion.p>}
-            </AnimatePresence>
+              </p>
+            )}
           </div>
           <span id="save" className={`save${save.error ? " error" : ""}`} role="status" aria-live="polite">
-            <AnimatePresence mode="wait" initial={false}>
-              {save.text && (
-                <motion.span key={save.text} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0, transition: FAST }} exit={{ opacity: 0, transition: { duration: 0.1 } }}>
-                  {save.text}
-                </motion.span>
-              )}
-            </AnimatePresence>
+            {save.text && (
+              <span key={save.text} className="a-nudge">
+                {save.text}
+              </span>
+            )}
           </span>
           {!guest && !demo && data && (
-            <motion.button
+            <button
               type="button"
               id="gear"
-              className="gear"
+              className="gear press"
               aria-label="Settings"
               aria-expanded={settingsOpen}
               aria-controls="settings"
-              whileTap={{ scale: 0.96 }}
               onClick={() => {
                 setSettingsOpen(!settingsOpen);
                 if (!settingsOpen) requestAnimationFrame(() => document.getElementById("settings")?.scrollIntoView({ behavior: "smooth", block: "start" }));
               }}
             >
               Settings
-            </motion.button>
+            </button>
           )}
           <GuestNav sheet={sheet} setSheet={setSheet} />
         </div>
@@ -130,13 +125,11 @@ function GuestNav({ sheet, setSheet }) {
         {label}
         <span className="caret" aria-hidden="true" />
       </button>
-      <AnimatePresence>
-        {open === id && (
-          <motion.div className="nav-panel" id={`menu-${id}`} {...drop}>
-            <LinkList links={links} two={two} onPick={() => setOpen(null)} />
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {open === id && (
+        <div className="nav-panel a-drop" id={`menu-${id}`}>
+          <LinkList links={links} two={two} onPick={() => setOpen(null)} />
+        </div>
+      )}
     </div>
   );
 
@@ -148,9 +141,9 @@ function GuestNav({ sheet, setSheet }) {
         <a href="/signin" className="nav-link" id="sign-in">
           Sign in
         </a>
-        <motion.a href="/signup" className="button small" data-start="" whileHover={{ y: -2 }} whileTap={{ scale: 0.96 }}>
+        <a href="/signup" className="button small lift" data-start="">
           Get started
-        </motion.a>
+        </a>
         <button type="button" className="nav-link menu-button" id="menu-button" aria-expanded={sheet} aria-controls="mobile-menu" onClick={() => setSheet(!sheet)}>
           {sheet ? "Close" : "Menu"}
         </button>
@@ -163,15 +156,8 @@ function GuestNav({ sheet, setSheet }) {
 function MenuSheet({ open, close }) {
   return (
     <>
-      <AnimatePresence>
         {open && (
-          <motion.div
-            className="mobile-menu"
-            id="mobile-menu"
-            initial={{ opacity: 0, y: -6 }}
-            animate={{ opacity: 1, y: 0, transition: FAST }}
-            exit={{ opacity: 0, y: -6, transition: { duration: 0.12 } }}
-          >
+          <div className="mobile-menu a-drop" id="mobile-menu">
             {[
               ["Product", PRODUCT],
               ["Resources", RESOURCES],
@@ -187,9 +173,8 @@ function MenuSheet({ open, close }) {
             <a href="/signin" className="sheet-signin" onClick={close}>
               Sign in
             </a>
-          </motion.div>
+          </div>
         )}
-      </AnimatePresence>
     </>
   );
 }
@@ -198,12 +183,12 @@ function LinkList({ links, two, onPick, stagger = 0 }) {
   return (
     <ul className={`panel-list${two ? " two" : ""}`}>
       {links.map(([href, title, text], i) => (
-        <motion.li key={title} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0, transition: { ...FAST, delay: (stagger + i) * 0.035 } }}>
+        <li key={title} className="a-item" style={{ "--i": stagger + i }}>
           <a href={href} onClick={onPick}>
             <strong>{title}</strong>
             <span>{text}</span>
           </a>
-        </motion.li>
+        </li>
       ))}
     </ul>
   );

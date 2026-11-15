@@ -1,11 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
 import { DEFAULT_VIEW, PAGE } from "./lib/constants.js";
 import { api } from "./lib/api.js";
 import { campusAllowed } from "./lib/universities.js";
 import { store, storeJson } from "./lib/storage.js";
 import { createSaver } from "./lib/saver.js";
-import { BASE, reveal32 } from "./lib/motion.js";
+import { InView, Reveal } from "./lib/motion.jsx";
 import Header from "./components/Header.jsx";
 import Landing from "./components/Landing.jsx";
 import Tabs from "./components/Tabs.jsx";
@@ -350,6 +349,10 @@ export default function App({ boot }) {
 
   const owner = !demo && data?.me?.owner === true;
   const tab = view.tab === "stats" && !owner ? "browse" : view.tab;
+  // The panel slides in when you switch tabs, not when the page first loads.
+  const firstTab = useRef(tab);
+  if (firstTab.current !== tab) firstTab.current = null;
+  const switched = firstTab.current === null;
   // The same listings the list shows before any filter: campus events at other
   // universities are hidden, so they're not counted either.
   const listCount = data?.listings.filter((l) => l.active && (view.allCampuses || campusAllowed(l, data.me?.university))).length ?? null;
@@ -368,55 +371,49 @@ export default function App({ boot }) {
         )}
         {home && <Landing />}
 
-        <AnimatePresence initial={false}>{settingsOpen && !guest && <Settings key="settings" />}</AnimatePresence>
+        <Reveal show={settingsOpen && !guest}>
+          <Settings />
+        </Reveal>
 
         {message ? (
-          <motion.div className="message" id="message" initial={{ opacity: 0 }} animate={{ opacity: 1, transition: BASE }}>
+          <div className="message a-fade" id="message">
             <h2>{message.title}</h2>
             <p>{message.text}</p>
-          </motion.div>
+          </div>
         ) : (
           !home && (
             <>
               {guest && (
                 <div className="tracker-head" id="tracker">
-                  <motion.h1 className="section-title" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0, transition: BASE }}>
+                  <h1 className="section-title a-rise">
                     {tab === "mine" ? "Your applications, saved on this device" : listCount === null ? "Every opportunity, live" : `All ${listCount} opportunities, live`}
-                  </motion.h1>
+                  </h1>
                   <p>Try it now: mark anything as applied and it's saved on this device. Get your free tracker to keep it everywhere and get the emails.</p>
                   <div className="tracker-tabs">
                     <Tabs tab={tab} owner={false} />
                   </div>
                 </div>
               )}
-              <LayoutGroup>
-                <AnimatePresence mode="wait" initial={false}>
-                  <motion.div key={tab} id="panel" initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0, transition: BASE }} exit={{ opacity: 0, x: -24, transition: { duration: 0.15 } }}>
-                    {tab === "browse" && <Browse />}
-                    {tab === "mine" && <Pipeline />}
-                    {tab === "stats" && <OwnerStats />}
-                  </motion.div>
-                </AnimatePresence>
-              </LayoutGroup>
+              <div key={tab} id="panel" className={switched ? "a-slide" : undefined}>
+                {tab === "browse" && <Browse />}
+                {tab === "mine" && <Pipeline />}
+                {tab === "stats" && <OwnerStats />}
+              </div>
             </>
           )
         )}
 
         {guest && (
           <div className="landing-end">
-            <motion.section
-              className="cta"
-              aria-labelledby="cta-title"
-              {...reveal32}
-            >
+            <InView as="section" className="cta a-view" aria-labelledby="cta-title">
               <h2 id="cta-title">New programmes open most weeks between September and March.</h2>
-              <motion.a href="/signup" className="button" data-start="" whileHover={{ y: -2 }} whileTap={{ scale: 0.96 }}>
+              <a href="/signup" className="button lift" data-start="">
                 Get my tracker
-              </motion.a>
+              </a>
               <p className="cta-more">
                 <a href="/how-it-works">How it works</a> <a href="/faq">Questions</a>
               </p>
-            </motion.section>
+            </InView>
           </div>
         )}
         <Footer />

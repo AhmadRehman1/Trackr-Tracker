@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
 import { useApp } from "../App.jsx";
 import { post } from "../lib/api.js";
-import { FAST, reveal } from "../lib/motion.js";
+import { Reveal } from "../lib/motion.jsx";
 
 /** Your email setting, feedback, the disclaimer and links to the other pages. */
 export default function Footer() {
@@ -53,12 +52,12 @@ export default function Footer() {
       )}
       <div className="feedback" id="feedback" ref={box}>
         <button type="button" className="feedback-toggle" aria-expanded={feedbackOpen} onClick={() => setFeedbackOpen(!feedbackOpen)}>
-          <motion.span className="apply-caret" aria-hidden="true" animate={{ rotate: feedbackOpen ? 90 : 0 }} transition={{ duration: 0.25 }}>
+          <span className="apply-caret" aria-hidden="true">
             ▸
-          </motion.span>
+          </span>
           Suggest something or report a problem
         </button>
-        <AnimatePresence initial={false}>{feedbackOpen && <FeedbackForm key="form" token={tokenRef.current} />}</AnimatePresence>
+        <FeedbackForm open={feedbackOpen} token={tokenRef.current} />
       </div>
       <p className="disclaimer">Not affiliated with The Trackr or any employer. Listings come from public job sites and can change, so check the firm's own page before you apply.</p>
       <nav className="legal" aria-label="Site">
@@ -68,15 +67,16 @@ export default function Footer() {
   );
 }
 
-function FeedbackForm({ token }) {
+function FeedbackForm({ open, token }) {
   const [note, setNote] = useState("");
   // One send at a time, so a double tap doesn't send it twice.
   const [sending, setSending] = useState(false);
   return (
-    <motion.form
+    <Reveal
+      show={open}
+      as="form"
       id="feedback-form"
       noValidate
-      {...reveal}
       onSubmit={async (e) => {
         e.preventDefault();
         if (sending) return;
@@ -108,16 +108,14 @@ function FeedbackForm({ token }) {
       </label>
       <input id="feedback-email" name="email" type="email" autoComplete="email" placeholder="Your email, if you'd like a reply (optional)" />
       <input className="trap" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
-      <motion.button type="submit" className="primary" disabled={sending} whileHover={{ y: -2 }} whileTap={{ scale: 0.96 }}>
+      <button type="submit" className="primary lift" disabled={sending}>
         Send
-      </motion.button>
-      <AnimatePresence mode="wait">
-        {note && (
-          <motion.span key={note} id="feedback-note" role="status" aria-live="polite" initial={{ opacity: 0 }} animate={{ opacity: 1, transition: FAST }}>
-            {note}
-          </motion.span>
-        )}
-      </AnimatePresence>
-    </motion.form>
+      </button>
+      {note && (
+        <span key={note} id="feedback-note" className="a-fade" role="status" aria-live="polite">
+          {note}
+        </span>
+      )}
+    </Reveal>
   );
 }

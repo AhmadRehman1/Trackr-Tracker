@@ -1,9 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
 import { useApp } from "../App.jsx";
 import { store } from "../lib/storage.js";
 import { daysUntil } from "../lib/dates.js";
-import { FAST, reveal } from "../lib/motion.js";
 import UniversitySelect from "./UniversitySelect.jsx";
 
 const TYPE_OPTIONS = [
@@ -53,7 +51,7 @@ export default function Settings() {
   };
 
   return (
-    <motion.section className="settings settings-panel" id="settings" aria-label="Settings" {...reveal}>
+    <section className="settings settings-panel" id="settings" aria-label="Settings">
       <div className="settings-inner">
         <h2>Settings</h2>
         <form id="settings-form" onSubmit={onSubmit} key={version}>
@@ -88,16 +86,14 @@ export default function Settings() {
             ))}
           </fieldset>
           <div className="settings-actions">
-            <motion.button type="submit" className="primary" whileHover={{ y: -2 }} whileTap={{ scale: 0.96 }}>
+            <button type="submit" className="primary lift">
               Save
-            </motion.button>
-            <AnimatePresence mode="wait">
-              {note && (
-                <motion.span key={note.text} id="settings-note" role="status" style={note.error ? { color: "var(--alert)" } : undefined} initial={{ opacity: 0, x: -4 }} animate={{ opacity: 1, x: 0, transition: FAST }} exit={{ opacity: 0 }}>
-                  {note.text}
-                </motion.span>
-              )}
-            </AnimatePresence>
+            </button>
+            {note && (
+              <span key={note.text} id="settings-note" className="a-fade" role="status" style={note.error ? { color: "var(--alert)" } : undefined}>
+                {note.text}
+              </span>
+            )}
           </div>
         </form>
         <Install />
@@ -105,7 +101,7 @@ export default function Settings() {
         <NewLink />
         <Delete />
       </div>
-    </motion.section>
+    </section>
   );
 }
 
@@ -241,9 +237,8 @@ function NewLink() {
       <button type="button" className="secondary-plain" id="rotate-button" onClick={make}>
         Make a new link
       </button>
-      <AnimatePresence>
         {(done || error) && (
-          <motion.span id="rotate-note" role="status" aria-live="polite" initial={{ opacity: 0 }} animate={{ opacity: 1, transition: FAST }}>
+          <span id="rotate-note" className="a-fade" role="status" aria-live="polite">
             {error ?? (
               <>
                 Done. Bookmark <a href={done}>your new link</a> (or{" "}
@@ -264,9 +259,8 @@ function NewLink() {
                 ); your emails will use it too. Calendar subscriptions need adding again.
               </>
             )}
-          </motion.span>
+          </span>
         )}
-      </AnimatePresence>
     </div>
   );
 }

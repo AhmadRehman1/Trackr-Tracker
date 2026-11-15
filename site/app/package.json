@@ -2,18 +2,16 @@
   "name": "trackr-site-app",
   "private": true,
   "type": "module",
-  "description": "The tracker website's front page, live list and personal tracker, in React with Framer Motion. Builds into ../dist with the static pages in ../public.",
+  "description": "The tracker website's front page, live list and personal tracker, in Preact (written as React components; the build points \"react\" at Preact). Builds into ../dist with the static pages in ../public.",
   "scripts": {
     "build": "vite build",
     "dev": "vite"
   },
-  "dependencies": {
-    "framer-motion": "14.2.0",
-    "react": "19.3.0",
-    "react-dom": "19.3.0"
-  },
   "devDependencies": {
-    "@vitejs/plugin-react": "6.1.2",
+    "@preact/preset-vite": "2.10.6",
     "vite": "8.3.4"
+  },
+  "dependencies": {
+    "preact": "11.2.0"
   }
 }

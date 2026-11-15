@@ -229,8 +229,10 @@ database, no subscription). Its pages:
 Every page shares one header (`site/public/nav.js` runs its menus; a test
 checks the menus match and that links between pages all exist).
 
-The front page, the live list and the tracker are a small React app with
-Framer Motion animations (`site/app`); the other pages are plain files in
+The front page, the live list and the tracker are a small app (`site/app`)
+written as React components but built with Preact, a much smaller library
+with the same API, and animated with plain CSS, so the whole script is about
+27 KB compressed (it was 135 KB with React and Framer Motion). The other pages are plain files in
 `site/public`. The deploy builds the app (`cd site/app && npm ci && npm run
 build`) into `site/dist`, together with everything in `site/public`, and
 Cloudflare serves that folder.
