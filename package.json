@@ -14,8 +14,8 @@
     "check:links": "node scripts/check-links.js"
   },
   "dependencies": {
-    "nodemailer": "^10.0.10",
-    "undici": "^8.11.2"
+    "nodemailer": "^10.5.0",
+    "undici": "^8.12.4"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.13.0",
