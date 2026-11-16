@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-11-15T05:47:59.223Z",
+  "updatedAt": "2026-11-16T05:48:01.400Z",
   "trackerIssue": null,
   "siteImported": true,
-  "lastDailyRun": "2026-11-15",
+  "lastDailyRun": "2026-11-16",
   "done": [],
   "notOpen": [
     "trackr:ae3m3m8c82",
@@ -83,6 +83,10 @@
   ],
   "entries": [
     {
+      "id": "efinancialcareers:0O7CzZjchN7RdXue",
+      "label": "MUFG Bank, Ltd. — 2027 MUFG Insight Event - Breaking Barriers: Social Mobility Insight Day (in person)"
+    },
+    {
       "id": "efinancialcareers:e0F7klOOm7dkXSf5",
       "label": "Acturis — Women in STEM Insight Day, London, November 2026"
     },
@@ -105,14 +109,6 @@
     {
       "id": "firm-boards:greenhouse-gsacapital-8870173002",
       "label": "GSA Capital — General Trading & Technology Insight Programme - 2027"
-    },
-    {
-      "id": "firm-boards:greenhouse-point72-8845395002",
-      "label": "Point72 — 2027 Point72 Academy Spring Insight Programme – UK"
-    },
-    {
-      "id": "firm-boards:oracle-lazard-6743",
-      "label": "Lazard — 2027 London Financial Advisory Spring Insight Programme"
     },
     {
       "id": "firm-boards:workday-hl-R3694",
@@ -237,10 +233,6 @@
     {
       "id": "trackr:ae3m3m8c82",
       "label": "CD&R — Private Equity Spring Insight 2027"
-    },
-    {
-      "id": "trackr:aem9hjuzib",
-      "label": "Point72 — 2027 Point72 Academy Spring Insight Programme"
     },
     {
       "id": "trackr:anm1gf9e8c",
@@ -505,10 +497,6 @@
     {
       "id": "trackr:mcvvxyc2c7",
       "label": "Deutsche Bank — Spring Into Banking Programme 2027"
-    },
-    {
-      "id": "trackr:mou6225sb0",
-      "label": "Standard Chartered — Spring Insight Programme 2027"
     },
     {
       "id": "trackr:mpxqrjyhrp",
