@@ -15,13 +15,15 @@ export default function Landing() {
   return (
     <div className="landing" id="landing">
       <section className="hero" id="hero" aria-labelledby="hero-title">
-        <div className="hero-copy">
+        <div className="hero-head">
           <p className="kicker a-rise" style={stagger(0)}>
             For UK first-year students. Free.
           </p>
           <h1 id="hero-title" className="a-rise" style={stagger(1.5)}>
             Every spring week, insight day and event, in one place.
           </h1>
+        </div>
+        <div className="hero-copy">
           <p className="lede a-rise" style={stagger(3)}>
             Ahmad's Trackr gathers listings from The Trackr, TargetJobs, Higherin and over 100 firms' own careers sites, checked every morning. Keep track of what you've applied to, and get an email before anything closes.
           </p>
@@ -29,7 +31,6 @@ export default function Landing() {
             <JoinForm />
             <PasteForm />
           </div>
-          <HeroStats open={open} />
         </div>
         <figure className="shot hero-shot a-hero-shot">
           <picture>
@@ -39,6 +40,7 @@ export default function Landing() {
             <img src="/shots/app-desktop-light.png" width="720" height="530" alt="The tracker on a laptop: listings with deadlines, and applications marked as applied, online test and interview." />
           </picture>
         </figure>
+        <HeroStats open={open} />
       </section>
       <Firms open={open} />
       <ComingUp open={open} />

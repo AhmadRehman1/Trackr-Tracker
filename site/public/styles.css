@@ -938,3 +938,74 @@ body.guest .save { display: none; }
   .hero { align-items: start; }
   .hero-shot { margin-top: 44px; width: calc(100% + max(24px, (100vw - 1120px) / 2 + 24px) + 56px); max-width: 880px; }
 }
+
+/* ---- Bolder: big type, heavy ink rules, large figures, one inverted band ----
+   Still one accent colour and no gradients or shadows (see
+   .claude/skills/trackr-design). */
+html { overflow-x: clip; }
+
+/* Hero: the headline runs the full width; the pitch and the product sit under it. */
+.hero { align-items: start; gap: 40px; }
+.hero h1 {
+  font-weight: 700; letter-spacing: -0.045em; line-height: 0.98; text-wrap: balance;
+  font-size: clamp(44px, 8.4vw, 92px); max-width: 12em;
+}
+.lede { color: var(--text); }
+.page-head .lede { margin-top: 24px; }
+.tracker-head .section-title { margin-bottom: 16px; }
+@media (min-width: 960px) {
+  .hero { grid-template-columns: 1fr 1fr; gap: 48px 64px; }
+  .hero-head, .hero-stats { grid-column: 1 / -1; }
+  .hero .lede { margin-top: 0; font-size: 21px; }
+  .hero-shot { margin-top: 4px; }
+}
+
+/* The live numbers, as a band of large figures under a heavy rule. */
+.hero-stats {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; max-width: none;
+  margin: 16px 0 0; padding: 0; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--border);
+}
+.hero-stat { padding: 20px 16px 22px 0; }
+.hero-stat + .hero-stat { padding-left: 24px; border-left: 1px solid var(--border); }
+.hero-stat dd { font-weight: 700; letter-spacing: -0.045em; line-height: 1; font-size: clamp(40px, 7vw, 84px); }
+.hero-stat dt { margin-top: 8px; font-size: 14px; }
+@media (max-width: 560px) {
+  .hero-stat { padding-right: 8px; }
+  .hero-stat + .hero-stat { padding-left: 12px; }
+  .hero-stat dd { font-size: 40px; }
+  .hero-stat dt { font-size: 13px; line-height: 1.3; }
+}
+
+/* Firm names in ink, at headline weight. */
+.firms { border-top: 0; padding-top: 0; }
+.firms ul { margin-top: 16px; gap: 4px 0; }
+.firms li { font-size: clamp(22px, 2.7vw, 34px); font-weight: 600; letter-spacing: -0.03em; line-height: 1.2; color: var(--text); }
+.firms li.more { color: var(--muted); }
+
+/* Section and page titles. */
+.section-title { font-weight: 700; letter-spacing: -0.04em; line-height: 1; font-size: clamp(32px, 5vw, 60px); margin-bottom: 20px; text-wrap: balance; }
+.page-head h1 { font-weight: 700; letter-spacing: -0.045em; line-height: 1; font-size: clamp(38px, 6vw, 72px); text-wrap: balance; }
+.preview-list { border-top: 2px solid var(--ink); }
+.preview-list a { padding: 18px 0; }
+.preview-text strong { font-size: 20px; letter-spacing: -0.015em; }
+.preview-when { font-size: 14px; }
+
+/* The closing call to action: a full-width band in ink, type reversed out. */
+.cta {
+  margin: 96px calc(50% - 50vw) 0; padding: 96px 24px; border-top: 0;
+  background: var(--ink); color: var(--bg);
+}
+.cta h2 { font-weight: 700; letter-spacing: -0.045em; line-height: 1; font-size: clamp(32px, 5.4vw, 68px); max-width: 16em; margin-bottom: 32px; text-wrap: balance; }
+.cta .button { background: var(--bg); border-color: var(--bg); color: var(--ink); padding: 14px 22px; font-size: 17px; }
+.cta .button:hover { background: var(--surface); border-color: var(--surface); color: var(--ink); }
+.cta a:not(.button), .cta .cta-more a:not(.button) { color: var(--bg); }
+.cta :focus-visible { outline-color: var(--bg); }
+.cta + .foot, .landing-end + .foot { border-top: 0; }
+@media (max-width: 560px) { .cta { padding: 64px 16px; } }
+
+/* The tracker: section heads under a heavy rule, firm names a step heavier. */
+.group-head { margin: 28px 0 8px; padding-bottom: 8px; border-bottom: 2px solid var(--ink); }
+.group-head:first-child { margin-top: 8px; }
+.group-head h2 { font-size: 26px; font-weight: 700; letter-spacing: -0.03em; }
+.firm { font-weight: 700; font-size: 18px; letter-spacing: -0.02em; }
+.stage h2 { font-weight: 700; letter-spacing: -0.02em; }
