@@ -1,9 +1,9 @@
-// What search engines (and anyone without JavaScript) get for the two React
+// What search engines (and anyone without JavaScript) get for the two app
 // pages, / and /opportunities: the page's own title, description and
 // canonical link, and the listings themselves as plain HTML, filled into
 // index.html between <!--ssr--> and <!--/ssr-->. The same listings go in as
 // JSON (#boot-data), so the app starts with them instead of fetching them
-// again. React replaces the plain HTML when it starts. Plus /sitemap.xml.
+// again. The app replaces the plain HTML when it starts. Plus /sitemap.xml.
 
 const PAGES = {
   home: {

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Starts the website for the browser tests (see playwright.config.js): builds
-# the React app, then runs the Worker locally against a fresh, throwaway
+# the app, then runs the Worker locally against a fresh, throwaway
 # database in site/.wrangler/e2e, so every run starts from the same state.
 set -euo pipefail
 cd "$(dirname "$0")/../site"

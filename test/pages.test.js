@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { PRODUCT, RESOURCES } from "../site/app/src/lib/nav.js";
 
-// The website's pages: the static ones (site/public) and the React app's
+// The website's pages: the static ones (site/public) and the app's
 // page (site/app/index.html, the front page, live list and tracker). One
 // site menu on all of them, and no links to pages that don't exist.
 const DIR = new URL("../site/public/", import.meta.url);

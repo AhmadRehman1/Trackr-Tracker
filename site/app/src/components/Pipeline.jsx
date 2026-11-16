@@ -1,14 +1,16 @@
-import { AnimatePresence, motion } from "framer-motion";
+import { useRef } from "react";
 import { useApp } from "../App.jsx";
 import { PIPELINE, STATUS_LABELS } from "../lib/constants.js";
 import { SORTS } from "../lib/listings.js";
-import { BASE, GLIDE } from "../lib/motion.js";
+import { useGlide } from "../lib/motion.jsx";
 import Card, { SkeletonCard } from "./Card.jsx";
 import StatsBar from "./StatsBar.jsx";
 
 /** My applications: everything you're tracking, grouped by stage, furthest along first. Cards glide between stages. */
 export default function Pipeline() {
   const { data, updateView } = useApp();
+  const board = useRef(null);
+  useGlide(board);
   if (!data) {
     return (
       <section id="mine" role="tabpanel" aria-labelledby="tab-mine">
@@ -24,35 +26,31 @@ export default function Pipeline() {
   return (
     <section id="mine" role="tabpanel" aria-labelledby="tab-mine">
       <StatsBar />
-      <div id="pipeline">
+      <div id="pipeline" ref={board}>
         {tracked.length === 0 ? (
-          <motion.div className="empty empty-start" initial={{ opacity: 0 }} animate={{ opacity: 1, transition: BASE }}>
+          <div className="empty empty-start a-fade">
             <p>Nothing here yet. Set a listing's status to Applied (or anything else) and it shows up here, grouped by stage.</p>
             <button type="button" className="button" onClick={() => updateView({ tab: "browse" })}>
               Browse opportunities
             </button>
-          </motion.div>
+          </div>
         ) : (
-          <AnimatePresence initial={false}>
-            {sections.map(([status, items]) => (
-              <motion.section key={status} className={`stage stage-${status}`} layout="position" transition={GLIDE} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.12 } }}>
-                <h2>
-                  {STATUS_LABELS[status]}
-                  <motion.span key={items.length} className="count" initial={{ opacity: 0, y: -8, scale: 0.8 }} animate={{ opacity: 1, y: 0, scale: 1 }}>
-                    {" "}
-                    {items.length}
-                  </motion.span>
-                </h2>
-                <ol className="cards">
-                  <AnimatePresence initial={false}>
-                    {items.map((l, i) => (
-                      <Card key={l.key} listing={l} index={i} />
-                    ))}
-                  </AnimatePresence>
-                </ol>
-              </motion.section>
-            ))}
-          </AnimatePresence>
+          sections.map(([status, items]) => (
+            <section key={status} data-flip={`stage-${status}`} className={`stage stage-${status} a-fade`}>
+              <h2>
+                {STATUS_LABELS[status]}
+                <span key={items.length} className="count a-tick">
+                  {" "}
+                  {items.length}
+                </span>
+              </h2>
+              <ol className="cards">
+                {items.map((l, i) => (
+                  <Card key={l.key} listing={l} index={i} />
+                ))}
+              </ol>
+            </section>
+          ))
         )}
       </div>
     </section>

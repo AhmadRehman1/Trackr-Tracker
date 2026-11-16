@@ -6,7 +6,7 @@ compatibility_date = "2025-09-01"
 workers_dev = true
 
 [assets]
-# Built by site/app (npm run build): the React app plus everything in public/.
+# Built by site/app (npm run build): the app plus everything in public/.
 directory = "./dist"
 # Lets the Worker serve 404.html for pages that don't exist.
 binding = "ASSETS"

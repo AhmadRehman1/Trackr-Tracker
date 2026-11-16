@@ -1,10 +1,9 @@
-import { useMemo, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { useMemo, useRef, useState } from "react";
 import { useApp } from "../App.jsx";
 import { PREVIEW_COUNT, TOGGLES, TYPES } from "../lib/constants.js";
 import { campusOf, filtersOn, matchingListings, openRank } from "../lib/listings.js";
 import UniversitySelect from "./UniversitySelect.jsx";
-import { FAST, GLIDE } from "../lib/motion.js";
+import { useGlide, useLinger } from "../lib/motion.jsx";
 import Card, { SkeletonCard } from "./Card.jsx";
 import StatsBar from "./StatsBar.jsx";
 
@@ -32,6 +31,10 @@ export default function Browse() {
   const shown = matches && demo && !showAll ? matches.slice(0, PREVIEW_COUNT) : matches;
   const grouped = view.sort === "open" && shown && matches;
   const groupCount = grouped ? [0, 1, 2].map((r) => matches.filter((l) => openRank(l) === r).length) : null;
+  // A card that has just left (marked applied, say) fades out where it was.
+  const rows = useLinger(shown, (l) => l.key)?.map((r) => (r.item ? r : { item: r, leaving: false }));
+  const list = useRef(null);
+  useGlide(list);
 
   return (
     <section id="browse" className="browse" role="tabpanel" aria-labelledby="tab-browse">
@@ -103,46 +106,44 @@ export default function Browse() {
         <p className="summary" id="summary">
           {matches ? `${matches.length} ${matches.length === 1 ? "listing" : "listings"}` : "Loading listings"}
         </p>
-        <AnimatePresence>
-          {filtered && (
-            <motion.button type="button" className="link-button" id="clear-filters" onClick={clear} initial={{ opacity: 0 }} animate={{ opacity: 1, transition: FAST }} exit={{ opacity: 0, transition: { duration: 0.1 } }}>
-              Clear filters
-            </motion.button>
-          )}
-        </AnimatePresence>
+        {filtered && (
+          <button type="button" className="link-button a-fade" id="clear-filters" onClick={clear}>
+            Clear filters
+          </button>
+        )}
       </div>
-      <ol className="cards" id="cards">
+      <ol className="cards" id="cards" ref={list}>
         {!shown ? (
           Array.from({ length: 5 }, (_, i) => <SkeletonCard key={i} />)
         ) : (
-          <AnimatePresence initial={false}>
-            {shown.length === 0 ? (
-              <motion.li key="empty" className="empty" initial={{ opacity: 0 }} animate={{ opacity: 1, transition: FAST }} exit={{ opacity: 0 }}>
+          <>
+            {rows.length === 0 ? (
+              <li key="empty" className="empty a-fade">
                 {emptyText}
-              </motion.li>
+              </li>
             ) : (
-              shown.map((l, i) => {
-                const heading = grouped && (i === 0 || openRank(shown[i - 1]) !== openRank(l));
+              rows.map(({ item: l, leaving }, i) => {
+                const heading = grouped && !leaving && (i === 0 || openRank(rows[i - 1].item) !== openRank(l) || (rows[i - 1].leaving && !rows.slice(0, i).some((r) => !r.leaving && openRank(r.item) === openRank(l))));
                 const rank = openRank(l);
                 return [
                   heading && (
-                    <motion.li key={`group-${rank}`} layout="position" className="group-head" transition={GLIDE} initial={{ opacity: 0 }} animate={{ opacity: 1, transition: FAST }} exit={{ opacity: 0, transition: { duration: 0.1 } }}>
+                    <li key={`group-${rank}`} data-flip={`group-${rank}`} className="group-head a-fade">
                       <h2>{["Taking applications", "Opening later", "Closed"][rank]}</h2>
                       <span>{groupCount[rank]}</span>
-                    </motion.li>
+                    </li>
                   ),
-                  <Card key={l.key} listing={l} index={i} />,
+                  <Card key={l.key} listing={l} index={i} leaving={leaving} />,
                 ];
               })
             )}
             {shown.length < matches.length && (
-              <motion.li key="show-all" layout="position" className="show-all" transition={GLIDE}>
-                <motion.button type="button" className="button" whileTap={{ scale: 0.96 }} onClick={() => setShowAll(true)}>
+              <li key="show-all" data-flip="show-all" className="show-all">
+                <button type="button" className="button press" onClick={() => setShowAll(true)}>
                   Show all {matches.length}
-                </motion.button>
-              </motion.li>
+                </button>
+              </li>
             )}
-          </AnimatePresence>
+          </>
         )}
       </ol>
       </div>
@@ -153,8 +154,8 @@ export default function Browse() {
 /** A filter chip whose pressed state fades in. */
 function Chip({ pressed, onClick, children, ...rest }) {
   return (
-    <motion.button type="button" className="chip" aria-pressed={pressed} onClick={onClick} whileHover={{ y: -1 }} whileTap={{ scale: 0.92 }} transition={{ duration: 0.15 }} {...rest}>
+    <button type="button" className="chip" aria-pressed={pressed} onClick={onClick} {...rest}>
       {children}
-    </motion.button>
+    </button>
   );
 }

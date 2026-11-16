@@ -876,3 +876,65 @@ body.guest .save { display: none; }
 .sent-tips { margin: 12px 0 0; padding-left: 18px; color: var(--muted); line-height: 1.6; }
 .sent-tips li + li { margin-top: 6px; }
 .sent-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 16px 0 12px; }
+
+/* ---- Motion in the app (site/app/src/lib/motion.jsx) ----
+   Entrances are plain CSS animations: `--i` staggers a list. The
+   reduced-motion rule above switches all of them off. */
+:root { --ease-out: cubic-bezier(0.25, 1, 0.5, 1); }
+@keyframes a-fade { from { opacity: 0; } }
+@keyframes a-rise { from { opacity: 0; transform: translateY(24px); } }
+@keyframes a-card { from { opacity: 0; transform: translateY(16px); } }
+@keyframes a-pop { from { opacity: 0; transform: translateY(8px) scale(0.9); } }
+@keyframes a-nudge { from { opacity: 0; transform: translateY(6px); } }
+@keyframes a-drop { from { opacity: 0; transform: translateY(-8px); } }
+@keyframes a-item { from { opacity: 0; transform: translateY(10px); } }
+@keyframes a-tick { from { opacity: 0; transform: translateY(-8px) scale(0.8); } }
+@keyframes a-slide { from { opacity: 0; transform: translateX(24px); } }
+@keyframes a-toast { from { opacity: 0; transform: translateY(40px) scale(0.96); } }
+@keyframes a-shot { from { opacity: 0; transform: translateX(40px); } }
+@keyframes a-float { 50% { translate: 0 -6px; } }
+.a-fade { animation: a-fade 200ms var(--ease-out) both; }
+.a-rise { animation: a-rise 550ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 70ms); }
+.a-card { animation: a-card 550ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 50ms); }
+.a-nudge { display: inline-block; animation: a-nudge 200ms var(--ease-out) both; }
+.nav-panel.a-drop, .mobile-menu.a-drop { animation: a-drop 200ms var(--ease-out) both; }
+.a-item { animation: a-item 200ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 35ms); }
+.a-tick { display: inline-block; white-space: pre; animation: a-tick 550ms var(--ease-out) both; }
+.a-slide { animation: a-slide 550ms var(--ease-out) both; }
+.toast-wrap .a-toast { animation: a-toast 550ms var(--ease-out) both; }
+.a-hero-shot { animation: a-shot 700ms var(--ease-out) 250ms both, a-float 6s ease-in-out 1.2s infinite; }
+/* Sections further down rise as they scroll into view (InView adds `in`). */
+.a-view { opacity: 0; translate: 0 32px; transition: opacity 700ms var(--ease-out), translate 700ms var(--ease-out); }
+.a-view.in { opacity: 1; translate: 0 0; }
+.a-view-list:not(.in) > li { opacity: 0; }
+.a-view-list.in > li { animation: a-rise 550ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 70ms); }
+.a-view-list.pop.in > li { animation-name: a-pop; animation-delay: calc(var(--i, 0) * 50ms); }
+.apply-caret { transition: rotate 250ms var(--ease-out); }
+[aria-expanded="true"] > .apply-caret { rotate: 90deg; }
+@media (prefers-reduced-motion: no-preference) {
+  .lift, .press, .chip, .preview-list a { transition: translate 200ms var(--ease-out), scale 150ms var(--ease-out), background-color 120ms var(--ease), color 120ms var(--ease), border-color 120ms var(--ease); }
+  .lift:active, .press:active { scale: 0.96; }
+  .chip:active { scale: 0.92; }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .lift:hover { translate: 0 -2px; }
+  .chip:hover { translate: 0 -1px; }
+  .preview-list a:hover { translate: 6px 0; }
+}
+/* A card that has just left the list fades out where it was. */
+.card.is-leaving { animation: none; opacity: 0; scale: 0.96; pointer-events: none; transition: opacity 200ms var(--ease-out), scale 200ms var(--ease-out); }
+
+/* ---- Small layout fixes ---- */
+/* Summary figures wrap onto a second line on narrow screens, not off the edge. */
+.stats { flex-wrap: wrap; gap: 4px 18px; overflow-x: visible; }
+/* A long "How to apply" line wraps under its own text, the arrow staying on the first line. */
+.apply-toggle, .feedback-toggle { align-items: baseline; }
+/* In the board's narrow columns the date field goes under its label. */
+.next { flex-wrap: wrap; }
+.next-label { white-space: nowrap; }
+@media (min-width: 960px) {
+  /* The product shot is the hero's picture: level with the headline, and
+     large enough to run off the right edge of the screen. */
+  .hero { align-items: start; }
+  .hero-shot { margin-top: 44px; width: calc(100% + max(24px, (100vw - 1120px) / 2 + 24px) + 56px); max-width: 880px; }
+}
