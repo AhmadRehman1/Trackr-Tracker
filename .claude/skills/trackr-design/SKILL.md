@@ -5,8 +5,10 @@ description: Design rules for the Ahmad's Trackr website (site/public) and its e
 
 # Ahmad's Trackr design rules
 
-The site should feel like Mercury: calm, precise, airy, confident. A real
-product, not a template. When in doubt, remove something.
+The site should feel like Mercury turned up a notch: precise, airy and
+confident, with boldness that comes from scale and weight (very large
+headlines, heavy ink rules, big figures, one reversed-out band), never from
+decoration. A real product, not a template. When in doubt, remove something.
 
 ## References
 - **Mercury** (mercury.com): restraint, whitespace, crisp type, real product shots.
@@ -34,13 +36,19 @@ One accent colour. Red only for "closing soon", green only for offers.
   The icon is that struck italic T, light on the accent. `node scripts/brand.mjs`
   redraws the icons, email logo (brand.png) and link preview (og.png) from the
   site's CSS; run it after screenshots.mjs.
-- Scale (px): 13, 15, 17, 20, 28, 40, 56. Hero 56/1.05, -0.03em. Section titles 32 to 40.
+- Scale (px): 13, 15, 17, 20, 28, 40, 56, 72, 92. Headlines are weight 700, tracking -0.04em or tighter, line-height about 1, with `text-wrap: balance`.
+- The front page headline runs the full width (up to 92px); the pitch and the product shot sit under it. Section titles up to 60px, page titles up to 72px.
+- Live numbers are large figures (up to 84px) in a band under a 2px ink rule. Firm names are in ink at up to 34px.
 - Labels: 12px small capitals, +0.06em, in a colour; never filled pills.
 
 ## Space and shape
 - Spacing scale (px): 4, 8, 12, 16, 24, 32, 48, 64, 96.
 - Sections 96px apart on desktop, 64px on phones. Hero top padding 96 to 128px.
-- Corners 6px. 1px hairline borders. No shadows.
+- Corners 6px. 1px hairline borders, and a 2px ink rule above the things that
+  matter most (the numbers band, a list's first row, the list's section heads). No shadows.
+- One reversed-out band per page: the closing call to action, full width, in
+  `--ink` with `--bg` type (so it flips in dark mode). Links and focus rings
+  inside it use `--bg`, never the accent.
 - Use the width on computers (1024px and up): the list has a sticky filter
   sidebar and cards in a grid (equal heights per row, status controls along
   the bottom); My applications shows the stages side by side; Settings is two
