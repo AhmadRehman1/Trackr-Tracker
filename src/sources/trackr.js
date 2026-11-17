@@ -5,6 +5,7 @@ import {
   hasFirstYearSignal,
   isFirstYearTitle,
   isForWomen,
+  isUnwantedForAnyYear,
   isUnwantedTitle,
   kindFromTitle,
 } from "../filters.js";
@@ -18,6 +19,12 @@ const API_URL = "https://api.the-trackr.com/programmes";
 // Besides the spring weeks list, it files some smaller firms' spring weeks
 // under internships (e.g. "Maven Securities — Trading Spring Week"), and its
 // events feed has first-year insight days, so those are checked too.
+//
+// `keep` picks out what's for first years (spring weeks and the like), which
+// gets `kind`. A feed with `wide` also lists everything else in it under
+// that kind: summer and off-cycle internships and placement years, which are
+// mostly for penultimate-year students. An `optional` feed that can't be
+// read is a warning, not a failed check.
 const FEEDS = [
   { type: "spring-weeks", kind: "Spring week", keep: () => true },
   {
@@ -25,15 +32,19 @@ const FEEDS = [
     kind: "Event",
     keep: (p) => !eligibilityExcludesFirstYears(p.eligibility) && !isUnwantedTitle(p.name),
   },
-  { type: "summer-internships", kind: "Spring week", keep: (p) => isFirstYearTitle(p.name) },
-  { type: "off-cycle-internships", kind: "Spring week", keep: (p) => isFirstYearTitle(p.name) },
+  { type: "summer-internships", kind: "Spring week", keep: (p) => isFirstYearTitle(p.name), wide: "Summer internship" },
+  { type: "off-cycle-internships", kind: "Spring week", keep: (p) => isFirstYearTitle(p.name), wide: "Off-cycle internship" },
+  { type: "industrial-placements", keep: () => false, wide: "Placement" },
   // Its tech list has the banks' and trading firms' technology spring weeks.
   { industry: "Tech", type: "spring-weeks", kind: "Spring week", keep: (p) => isFirstYearTitle(p.name) },
   { industry: "Tech", type: "events", kind: "Event", keep: (p) => isFirstYearTitle(p.name) && !eligibilityExcludesFirstYears(p.eligibility) },
   // Fetched only to learn which firms The Trackr covers at all, for the
   // "not on The Trackr" flag on other sources' listings.
   { type: "graduate-programmes", keep: () => false },
-  { type: "industrial-placements", keep: () => false },
+  // The tech list's internships and placements (banks' technology divisions, trading firms, tech firms).
+  { industry: "Tech", type: "summer-internships", keep: () => false, wide: "Summer internship", optional: true },
+  { industry: "Tech", type: "off-cycle-internships", keep: () => false, wide: "Off-cycle internship", optional: true },
+  { industry: "Tech", type: "industrial-placements", keep: () => false, wide: "Placement", optional: true },
 ];
 
 /** Trackr's season is the year the programmes run in, which rolls over in August. */
@@ -52,10 +63,18 @@ export default {
     const companies = new Set();
     // Some programmes are listed under two types with different ids.
     const seenNames = new Set();
+    const warnings = [];
 
     for (const feed of FEEDS) {
       const params = new URLSearchParams({ region: "UK", industry: feed.industry ?? "Finance", season, type: feed.type });
-      const data = await fetchJson(`${API_URL}?${params}`);
+      let data;
+      try {
+        data = await fetchJson(`${API_URL}?${params}`);
+      } catch (err) {
+        if (!feed.optional) throw err;
+        warnings.push(`couldn't read its ${feed.industry ?? "Finance"} ${feed.type} list (${err.message})`);
+        continue;
+      }
       const programmes = data.programmes ?? [];
 
       if (feed.type === "spring-weeks" && !feed.industry && programmes.length === 0) {
@@ -68,15 +87,16 @@ export default {
         const company = p.company?.name ?? p.companyId ?? "Unknown company";
         companies.add(company);
         const name = `${company}|${p.name.trim().toLowerCase()}`;
-        // The season is in the query, so a stale year in a name ("2026 STEM into Spring") is just an old name.
-        if (!feed.keep(p) || isUnwantedTitle(p.name, new Date(), { season }) || isOver(p, today)) continue;
-        if (entries.has(p.id) || seenNames.has(name)) continue;
-        // The Trackr's note says it isn't for first years after all.
-        if (NOT_FOR_FIRST_YEARS.test(fromTrackr(p)?.note ?? "")) continue;
-        const kind = feed.kind === "Event" ? "Event" : kindFromTitle(p.name, feed.kind);
-        // Its spring weeks list also has summer internships, some only speculative
-        // ("Investment Banking Summer Intern"): kept only if something says first years can apply.
-        if (kind === "Internship" && !hasFirstYearSignal(p.name, `${p.eligibility ?? ""} ${p.notes ?? ""}`)) continue;
+        if (isOver(p, today) || entries.has(p.id) || seenNames.has(name)) continue;
+        // For first years (a spring week, an insight day...), or else, on a
+        // wide feed, an internship or placement for other years.
+        let kind = firstYearKind(feed, p, season);
+        const wide = !kind && !!feed.wide;
+        if (wide) {
+          if (isUnwantedForAnyYear(p.name, new Date(), { season })) continue;
+          kind = feed.wide;
+        }
+        if (!kind) continue;
         seenNames.add(name);
         // "20 Oct 26", or "25 Mar" without a year.
         const eventDate = singleDate(p.eventDate);
@@ -88,6 +108,8 @@ export default {
           url: cleanUrl(p.url) || cleanUrl(p.company?.careersSite) || TRACKR_PAGE,
           opening: cleanUrl(p.url) ? null : { opens: day(p.openingDate), lastYear: day(p.lastYearOpening) },
           kind,
+          // An internship or placement from a wide feed (see FEEDS).
+          ...(wide && { wide: true }),
           deadline: toIsoDate(p.closingDate),
           eventDate,
           // Unparsed event dates are ranges like "Sep - Nov"; still worth showing.
@@ -97,9 +119,22 @@ export default {
       }
     }
 
-    return { entries: [...entries.values()], companies };
+    return { entries: [...entries.values()], companies, warnings };
   },
 };
+
+/** The kind of a programme that's for first years, or null if it isn't one. */
+function firstYearKind(feed, p, season) {
+  // The season is in the query, so a stale year in a name ("2026 STEM into Spring") is just an old name.
+  if (!feed.keep(p) || isUnwantedTitle(p.name, new Date(), { season })) return null;
+  // The Trackr's note says it isn't for first years after all.
+  if (NOT_FOR_FIRST_YEARS.test(fromTrackr(p)?.note ?? "")) return null;
+  const kind = feed.kind === "Event" ? "Event" : kindFromTitle(p.name, feed.kind);
+  // Its spring weeks list also has summer internships, some only speculative
+  // ("Investment Banking Summer Intern"): kept only if something says first years can apply.
+  if (kind === "Internship" && !hasFirstYearSignal(p.name, `${p.eligibility ?? ""} ${p.notes ?? ""}`)) return null;
+  return kind;
+}
 
 // "Open to penultimate-year students", "Requires 2027/28 placement year as part of course".
 const NOT_FOR_FIRST_YEARS = /\bopen (?:only )?to penultimate|penultimate[- ]years? (?:students )?only|requires? [^.]{0,40}placement year/i;

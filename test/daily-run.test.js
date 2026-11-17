@@ -111,7 +111,7 @@ test("the first run emails everything listed, then saves what it saw and the rep
   assert.equal(emails.length, 1);
   assert.deepEqual(emails[0].to, ["me@example.com"]);
   const count = 2 + SEEN_PAGES.length;
-  assert.match(emails[0].subject, new RegExp(`^${count} new first-year opportunities`));
+  assert.match(emails[0].subject, new RegExp(`^${count} new opportunities`));
   assert.match(emails[0].text, /Goldman Sachs/);
   assert.match(emails[0].text, /J\.P\. Morgan/);
   assert.deepEqual(ids(state), ["trackr:gs", "trackr:jpm"]);
@@ -138,8 +138,35 @@ test("the next day, only what's new is emailed as new", async (t) => {
 
   assert.equal(code, 0, out);
   assert.equal(emails.length, 1);
-  assert.match(emails[0].subject, /^1 new first-year opportunity\b/);
+  assert.match(emails[0].subject, /^1 new opportunity\b/);
   assert.deepEqual(ids(state), ["trackr:gs", "trackr:jpm"]);
+});
+
+test("internships and placements are added quietly the first time, and announced after that", async (t) => {
+  const seen = [{ id: "trackr:gs", label: "Goldman Sachs — Spring Week" }];
+  const SUMMER = programme("si", "Morgan Stanley", "2027 Summer Analyst Internship", 40);
+  const PLACEMENT = programme("pl", "Barclays", "Industrial Placement 2027/28", 50);
+  const web = (...internships) => ({ trackr: { "spring-weeks": [GS], "summer-internships": internships, "industrial-placements": [PLACEMENT] } });
+
+  // Saved before internships were listed: they appear without an email.
+  const dir = await project({ lastDailyRun: day(-1), entries: seen });
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const first = await run(dir, { web: web(SUMMER) });
+  assert.equal(first.code, 0, first.out);
+  assert.equal(first.emails.length, 0);
+  assert.deepEqual(ids(first.state), ["trackr:gs", "trackr:pl", "trackr:si"]);
+  assert.equal(first.state.widened, true);
+  assert.match(first.report, /Morgan Stanley/);
+
+  // From then on a new internship is news like anything else.
+  const later = await project({ lastDailyRun: day(-1), widened: true, entries: [...seen, { id: "trackr:si", label: "x" }, { id: "trackr:pl", label: "x" }] });
+  t.after(() => rm(later, { recursive: true, force: true }));
+  const next = await run(later, { web: web(SUMMER, programme("si2", "Lazard", "2027 Summer Internship", 45)) });
+  assert.equal(next.code, 0, next.out);
+  assert.equal(next.emails.length, 1);
+  assert.match(next.emails[0].subject, /^1 new opportunity\b/);
+  assert.match(next.emails[0].text, /Lazard/);
+  assert.match(next.emails[0].text, /Summer & off-cycle internships/i);
 });
 
 test("nothing new and nothing closing soon: no email, but the day is still recorded", async (t) => {
@@ -161,7 +188,7 @@ test("something closing within 3 days is a reminder, even with nothing new", asy
 
   assert.equal(code, 0, out);
   assert.equal(emails.length, 1);
-  assert.doesNotMatch(emails[0].subject, /new first-year/);
+  assert.doesNotMatch(emails[0].subject, /^\d+ new opportunit/);
   assert.match(emails[0].text, /Barclays/);
 });
 
@@ -213,7 +240,7 @@ test("a dry run emails nobody and leaves data/ alone, but writes the preview", a
   const { code, out, emails, stateText, report, preview } = await run(dir, { args: ["--dry-run"], web: withTrackr(GS) });
 
   assert.equal(code, 0, out);
-  assert.match(out, /\[dry run\] Would email "1 new first-year opportunity/);
+  assert.match(out, /\[dry run\] Would email "1 new opportunity/);
   assert.equal(emails.length, 0);
   assert.equal(stateText, before);
   assert.equal(report, null);

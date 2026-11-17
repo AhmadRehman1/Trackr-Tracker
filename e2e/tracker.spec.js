@@ -14,7 +14,9 @@ test("a status change is saved to the server and still there after a reload", as
 test("a note is saved to the server", async ({ page, request, tokens }, testInfo) => {
   const token = await freshTracker(request, tokens[`note-${testInfo.project.name}`]);
   await page.goto(`/opportunities#t=${token}`);
+  await page.locator("#type-chips").getByRole("button", { name: /^Events/ }).click();
   const kpmg = card(page, "KPMG");
+  await kpmg.getByRole("button", { name: /^Details/ }).click();
   await kpmg.getByRole("button", { name: "Add note" }).click();
   await expect(kpmg.getByLabel("Notes")).toBeFocused();
   await kpmg.getByLabel("Notes").fill("Bring a printed CV");

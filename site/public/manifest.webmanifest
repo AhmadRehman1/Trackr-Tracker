@@ -1,7 +1,7 @@
 {
   "name": "Ahmad's Trackr",
   "short_name": "Trackr",
-  "description": "Every first-year spring week, insight day and event, with your applications tracked.",
+  "description": "Spring weeks, internships and placements, with your applications tracked.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

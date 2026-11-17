@@ -1,4 +1,4 @@
-import { FINISHED, IN_PROGRESS, NEW_DAYS, SOON_DAYS, TYPES } from "./constants.js";
+import { DEFAULT_TYPES, FINISHED, IN_PROGRESS, NEW_DAYS, SOON_DAYS, TYPES } from "./constants.js";
 import { closesWithin, dateOf, isOpenNow, nextDateOf } from "./dates.js";
 import { campusAllowed, campusOf, sameUniversity } from "./universities.js";
 
@@ -56,15 +56,49 @@ export function isNew(l, firstUpload) {
   return Date.now() - Date.parse(l.firstSeen) < NEW_DAYS * 86_400_000;
 }
 
-/** True when anything narrows the list beyond the defaults (all types, to do). */
+/**
+ * The tab the list is on. Until you pick one it's the first of what you're
+ * applying for (spring weeks, unless you said otherwise); a search with no
+ * tab picked looks through everything.
+ */
+export function resolveType(view, me) {
+  if (view.type !== "auto" && TYPES.some((t) => t.id === view.type)) return view.type;
+  if (view.q.trim()) return "all";
+  const mine = me?.types ?? DEFAULT_TYPES;
+  return TYPES.find((t) => mine.includes(t.id))?.id ?? "spring";
+}
+
+/** The kinds of listing someone is applying for (from their types), as the tabs group them. */
+export function kindsFor(types = DEFAULT_TYPES) {
+  return new Set(TYPES.filter((t) => t.kinds && types.includes(t.id)).flatMap((t) => t.kinds));
+}
+
+/** True when anything narrows the list beyond the defaults (your own tab, to do). */
 export function filtersOn(v) {
-  return !!(v.q.trim() || v.type !== "all" || v.allCampuses || v.myCampus || v.smaller || v.openNow || v.soon || v.fresh || v.status !== "todo");
+  return !!(v.q.trim() || v.allCampuses || v.myCampus || v.smaller || v.openNow || v.soon || v.fresh || v.status !== "todo");
+}
+
+/** How many listings each tab would show with the other filters as they are. */
+export function typeCounts(data, view) {
+  const all = matchingListings(data, { ...view, type: "all" });
+  return Object.fromEntries(TYPES.map((t) => [t.id, t.kinds ? all.filter((l) => t.kinds.includes(l.kind)).length : all.length]));
+}
+
+/** Listings in their sorted order, gathered by firm: a firm sits where its first listing was. */
+export function byFirm(rows) {
+  const firms = new Map();
+  for (const row of rows) {
+    const name = row.item.company;
+    if (!firms.has(name)) firms.set(name, { company: name, rows: [] });
+    firms.get(name).rows.push(row);
+  }
+  return [...firms.values()];
 }
 
 /** The listings the Opportunities tab shows for these filters, sorted. */
 export function matchingListings(data, view) {
   const statusOf = (key) => data.progress[key]?.status ?? "not_started";
-  const type = TYPES.find((t) => t.id === view.type) ?? TYPES[0];
+  const type = TYPES.find((t) => t.id === view.type) ?? TYPES.at(-1);
   const words = searchWords(view.q);
   return data.listings
     .filter((l) => {

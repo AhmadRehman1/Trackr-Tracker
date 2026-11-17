@@ -7,15 +7,15 @@
 
 const PAGES = {
   home: {
-    title: "Ahmad's Trackr: free UK spring week and insight day tracker",
+    title: "Ahmad's Trackr: free UK spring week, internship and placement tracker",
     // Under 160 characters, so search results show all of it.
     description:
-      "Ahmad's Trackr is a free tracker for every UK first-year spring week, insight day and event. Track your applications and get an email before deadlines.",
+      "Ahmad's Trackr is a free tracker for UK spring weeks, internships, placements and insight days. Track your applications and get an email before deadlines.",
   },
   opportunities: {
     title: "Spring weeks and insight days open now: Ahmad's Trackr",
     description: (n) =>
-      `All ${n} UK first-year spring weeks, insight days and events, live: closing dates, how to apply and each firm's own page. Updated every morning.`,
+      `All ${n} UK spring weeks, internships, placements and insight days, live: closing dates, how to apply and each firm's own page. Updated every morning.`,
   },
 };
 
@@ -65,14 +65,14 @@ export function pageBody(page, listings) {
 <nav class="seo-nav" aria-label="Site"><a href="/opportunities">Opportunities</a> <a href="/how-it-works">How it works</a> <a href="/test-prep">Test preparation</a> <a href="/faq">Questions</a> <a href="/signup">Get started</a></nav></div></div></header>`;
   const main =
     page === "home"
-      ? `<p class="kicker">For UK first-year students. Free.</p>
-<h1>Every spring week, insight day and event, in one place.</h1>
+      ? `<p class="kicker">For UK university students. Free.</p>
+<h1>Spring weeks, internships and placements, in one place.</h1>
 <p class="lede">Ahmad's Trackr gathers listings from The Trackr, TargetJobs, Higherin and over 100 firms' own careers sites, checked every morning. Keep track of what you've applied to, and get an email before anything closes.</p>
 <h2>Taking applications now</h2>
 ${list(open.slice(0, 25))}
 <p><a href="/opportunities">See all ${current.length} opportunities</a> · <a href="/signup">Get your free tracker</a></p>`
       : `<h1>All ${current.length} opportunities, live</h1>
-<p class="lede">Every UK first-year spring week, insight day and event we can find, checked every morning, with closing dates and links to each firm's own page.</p>
+<p class="lede">Every UK spring week, internship, placement and insight day we can find, checked every morning, with closing dates and links to each firm's own page.</p>
 <h2>Taking applications (${open.length})</h2>
 ${list(open)}
 <h2>Opening later (${later.length})</h2>

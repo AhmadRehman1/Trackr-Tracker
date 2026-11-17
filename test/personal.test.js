@@ -72,3 +72,13 @@ test("campus events only reach people at that university", () => {
   assert.deepEqual(keysFor("Exeter University"), ["targetjobs:e", "targetjobs:c"]);
   assert.deepEqual(keysFor("Durham University"), ["targetjobs:e"]);
 });
+
+test("until someone says what they're applying for, internships and placements stay out of their email", () => {
+  const internship = { key: "trackr:intern", company: "Lazard", title: "2027 Summer Internship", kind: "Summer internship", deadline: "2026-12-20", url: "https://example.com/i" };
+  const spring = { key: "trackr:spring", company: "Citi", title: "Spring Week", kind: "Spring week", deadline: "2026-12-20", url: "https://example.com/s" };
+  const args = { sections: [{ name: "The Trackr", sourceId: "trackr", firstScan: false, entries: [internship, spring] }], current: [internship, spring], freshKeys: new Set(["trackr:intern", "trackr:spring"]), listings: [], sourceNames: {}, remindDays: 3, now: new Date("2026-11-03T06:00:00Z") };
+  const keys = (p) => emailFor(p, args).sections.flatMap((s) => s.entries.map((e) => e.key));
+  const someone = { welcomedAt: "2026-10-01", frequency: "daily", progress: {} };
+  assert.deepEqual(keys({ ...someone, types: null }), ["trackr:spring"]);
+  assert.deepEqual(keys({ ...someone, types: ["internships"] }), ["trackr:intern"]);
+});

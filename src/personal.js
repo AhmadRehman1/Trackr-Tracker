@@ -7,16 +7,20 @@ import { campusAllowed } from "../site/app/src/lib/universities.js";
 // types they want, daily or weekly (Mondays), and what they've already done.
 
 const WEEK_MS = 7 * 86_400_000;
+// Until someone says what they're applying for, they get the first-year
+// types the site started with, not internships and placements as well.
+const DEFAULT_TYPES = ["spring", "insight", "work", "events"];
 
 /**
- * person: { types (ids or null = all), frequency, progress, welcomedAt, university }.
+ * person: { types (ids, or null = not chosen yet: the first-year types), frequency, progress, welcomedAt, university }.
  * Campus events only come at the person's own university, as on the site.
  * sections: today's new listings [{ name, sourceId, firstScan, entries }].
  * firstSeen: { firstUpload, firstSeen: { key: ISO } } for weekly roundups.
  * Returns { send, weekly, sections, outstanding, applications }.
  */
 export function emailFor(person, { sections, current, freshKeys, listings, firstSeen, sourceNames, remindDays, now = new Date(), test = false }) {
-  const ofType = person.types ? (e) => person.types.includes(typeGroupOf(e).id) : () => true;
+  const types = person.types ?? DEFAULT_TYPES;
+  const ofType = (e) => types.includes(typeGroupOf(e).id);
   const wanted = (e) => ofType(e) && campusAllowed(e, person.university);
   const done = doneKeys(person);
   const keep = (e) => wanted(e) && !done.has(e.key);

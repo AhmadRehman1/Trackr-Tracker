@@ -8,6 +8,7 @@ import {
   isKnownCompany,
   isSameProgramme,
   isUkLocation,
+  isUnwantedForAnyYear,
   isUnwantedTitle,
   isForWomen,
   hasFirstYearSignal,
@@ -276,4 +277,13 @@ test("Goldman's Get Set for GS is listed from its own page until the season ends
   assert.equal(gs.notOnTrackr, true);
   assert.match(gs.details, /3-year degree · London, Birmingham · Rolling deadline/);
   assert.equal(programmePages(new Date("2027-04-01T06:00:00Z")).length, 0);
+});
+
+test("isUnwantedForAnyYear keeps penultimate-year and graduate titles, but not apprenticeships, senior roles or law", () => {
+  for (const title of ["2027 Summer Internship (Penultimate Year)", "Investment Banking Summer Analyst", "Industrial Placement 2027/28", "Off-Cycle Internship for Graduates"]) {
+    assert.equal(isUnwantedForAnyYear(title, new Date("2026-11-01T00:00:00Z"), { season: "2027" }), false, title);
+  }
+  for (const title of ["Degree Apprenticeship", "Senior Associate Internship Manager", "Legal Summer Vacation Scheme", "Summer Internship July 2026"]) {
+    assert.equal(isUnwantedForAnyYear(title, new Date("2026-11-01T00:00:00Z"), { season: "2027" }), true, title);
+  }
 });

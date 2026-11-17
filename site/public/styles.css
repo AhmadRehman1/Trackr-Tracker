@@ -1009,3 +1009,59 @@ html { overflow-x: clip; }
 .group-head h2 { font-size: 26px; font-weight: 700; letter-spacing: -0.03em; }
 .firm { font-weight: 700; font-size: 18px; letter-spacing: -0.02em; }
 .stage h2 { font-weight: 700; letter-spacing: -0.02em; }
+
+/* ---- The list: tabs by type, then firms, each opening to compact rows ---- */
+.type-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 4px; }
+.type-tab {
+  appearance: none; cursor: pointer; font: inherit; font-family: var(--display); font-weight: 600; font-size: 15px;
+  padding: 8px 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text);
+}
+.type-tab .count { color: var(--muted); margin-left: 2px; font-weight: 600; }
+.type-tab[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.type-tab[aria-pressed="true"] .count { color: inherit; opacity: 0.75; }
+.type-tab:hover:not([aria-pressed="true"]) { border-color: var(--ink); }
+
+/* One firm per row; its programmes underneath when open. The browse-main grid is one column here. */
+.browse-main .cards.firms-list { grid-template-columns: 1fr; gap: 0; border-top: 1px solid var(--border); }
+.firm-group { list-style: none; border-bottom: 1px solid var(--border); }
+.firm-head { margin: 0; font: inherit; }
+.firm-head button {
+  appearance: none; border: 0; background: none; width: 100%; cursor: pointer; text-align: left; color: inherit; font: inherit;
+  display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; padding: 14px 4px;
+}
+.firm-head button:hover .firm { color: var(--accent); }
+.firm-head .firm { font-size: 18px; }
+.firm-head .firm-count { color: var(--muted); font-size: 13px; }
+.firm-head .when { margin-left: auto; }
+.firm-head .apply-caret { color: var(--muted); }
+.firm-group.open > .firm-head .apply-caret { rotate: 90deg; }
+
+.rows { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 0; }
+.card.compact { border: 0; border-radius: 0; border-top: 1px solid var(--border); background: none; padding: 10px 4px 10px 22px; }
+.card.compact:first-child { border-top: 0; }
+.row-main { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; }
+.row-title { flex: 1 1 260px; min-width: 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 10px; }
+.row-title .title { display: inline; margin: 0; }
+.row-main .status select { padding: 4px 6px; font-size: 13px; }
+.row-more { appearance: none; border: 0; background: none; padding: 4px 0; cursor: pointer; font: inherit; font-size: 13px; font-weight: 600; color: var(--muted); }
+.row-more:hover { color: var(--text); }
+.row-details { padding: 4px 0 2px; }
+.row-details .meta { margin-top: 2px; }
+.card.compact > .note, .card.compact > .next-row, .card.compact > .practice-quick { margin-left: 0; }
+@media (hover: hover) { .card.compact:hover { translate: none; border-color: var(--border); } }
+
+/* What are you applying for? (asked once) */
+.applying { margin: 0 0 20px; padding: 20px; border: 2px solid var(--ink); border-radius: var(--radius); background: var(--surface); }
+.applying h2 { margin: 0 0 4px; font-family: var(--display); font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+.applying .hint { margin: 0 0 12px; }
+.applying-options { display: grid; gap: 8px; margin-bottom: 16px; }
+.applying .muted { color: var(--muted); }
+.empty-more { display: block; margin-top: 8px; }
+
+@media (max-width: 560px) {
+  .type-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 4px -16px; padding: 0 16px; }
+  .type-tab { flex: none; padding: 8px 12px; font-size: 14px; }
+  .card.compact { padding-left: 4px; }
+  .row-title { flex-basis: 100%; }
+  .firm-head .when { margin-left: 0; }
+}

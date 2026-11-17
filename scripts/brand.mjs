@@ -58,8 +58,8 @@ try {
   // Link preview: the wordmark, the promise, and the laptop screenshot.
   await shoot(page(`<div class="og">
       <div class="copy"><p class="wordmark">Ahmad's <span class="struck">Trackr</span></p>
-      <p class="kicker">For UK first-year students. Free.</p>
-      <p class="big">Every spring week, insight day and event, in one place.</p></div>
+      <p class="kicker">For UK university students. Free.</p>
+      <p class="big">Spring weeks, internships and placements, in one place.</p></div>
       <img src="shots/app-desktop-light.png" alt=""></div>`,
     `.og{width:1200px;height:630px;background:var(--bg);display:flex;align-items:center;gap:56px;padding-left:80px;box-sizing:border-box;overflow:hidden;font-family:var(--display)}
      .copy{width:480px;flex:none}.og .wordmark{font-size:40px}

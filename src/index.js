@@ -111,7 +111,10 @@ async function main() {
   for (const r of results) {
     if (r.error) continue;
     const firstScan = previous === null || ![...previous.keys()].some((k) => k.startsWith(`${r.source.id}:`));
-    const fresh = r.entries.filter((e) => !e.duplicate && !previous?.has(e.key));
+    // The first run that lists internships and placements adds them without
+    // announcing them: hundreds at once isn't news, and nobody asked for it.
+    const quiet = (e) => e.wide && !state.widened;
+    const fresh = r.entries.filter((e) => !e.duplicate && !previous?.has(e.key) && !quiet(e));
     const duplicates = r.entries.filter((e) => e.duplicate).length;
     console.log(
       `${r.source.name}: ${r.entries.length - duplicates} listed, ${fresh.length} new` +
@@ -235,6 +238,7 @@ async function main() {
     trackerIssue: siteImported ? null : trackerIssue,
     siteImported,
     lastDailyRun: today(),
+    widened: true,
     // Not open yet, kept for a source that failed this run.
     notOpen: [...notOpen, ...[...state.notOpen].filter((key) => failedIds.has(key.split(":")[0]) || partial.some((p) => key.startsWith(p)))],
   });
@@ -420,7 +424,7 @@ function welcomeText(person, owner, imported) {
       (imported > 0 ? ` Your ${imported} checklist tick${imported === 1 ? " was" : "s were"} copied across as "Applied".` : "")
     );
   }
-  return `${owner.name ?? "A friend"} added you to Ahmad's Trackr, their first-year opportunity tracker, and you've got your own: mark what you've applied to, track each stage and keep notes. These emails then only remind you about what you haven't done.`;
+  return `${owner.name ?? "A friend"} added you to Ahmad's Trackr, their opportunity tracker, and you've got your own: mark what you've applied to, track each stage and keep notes. These emails then only remind you about what you haven't done.`;
 }
 
 /** The emails without the website: yours (with the GitHub checklist), then the friends' version. */

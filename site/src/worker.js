@@ -16,7 +16,11 @@ import { renderPage, sitemap } from "./seo.js";
 export const STATUSES = ["not_started", "applied", "online_test", "interview", "offer", "rejected", "not_interested"];
 // Email settings: how often, and which types (the page's type filters).
 export const FREQUENCIES = ["daily", "weekly"];
-export const TYPE_IDS = ["spring", "insight", "work", "events"];
+export const TYPE_IDS = ["spring", "insight", "work", "events", "internships", "placements"];
+// What someone gets until they say what they're applying for: the
+// first-year programmes the site started with. Internships and placements
+// are for people who ask for them.
+export const DEFAULT_TYPE_IDS = ["spring", "insight", "work", "events"];
 const MAX_NAME = 40;
 const MAX_UNIVERSITY = 80;
 const MAX_FEEDBACK = 2000;
@@ -263,7 +267,9 @@ function settingsOf(p) {
     name: p.name,
     emailsOn: p.emails_off !== 1,
     frequency: p.email_frequency ?? "daily",
-    types: p.email_types ? JSON.parse(p.email_types) : TYPE_IDS,
+    types: p.email_types ? JSON.parse(p.email_types) : DEFAULT_TYPE_IDS,
+    // Whether they've said what they're applying for (the page asks once).
+    chosen: !!p.email_types,
     university: p.university ?? null,
     owner: p.is_owner === 1,
   };
@@ -271,8 +277,8 @@ function settingsOf(p) {
 
 /**
  * { name?, emailsOn?, frequency?, types?, university? } - any of them.
- * `types` is the list of type ids to hear about; all four (or none given)
- * means everything. `university` is a name, or null/"" to clear it.
+ * `types` is the list of type ids to hear about (and what the list opens
+ * on); never given means the first-year types. `university` is a name, or null/"" to clear it.
  */
 async function saveSettings(db, me, input) {
   const { name, emailsOn, frequency, types, university } = input;
@@ -287,7 +293,6 @@ async function saveSettings(db, me, input) {
   if (types !== undefined && (!Array.isArray(types) || types.length === 0 || !types.every((t) => TYPE_IDS.includes(t)))) {
     throw new HttpError(400, "Pick at least one type");
   }
-  const allTypes = types && TYPE_IDS.every((t) => types.includes(t));
   await db
     .prepare(
       `UPDATE people SET
@@ -305,7 +310,7 @@ async function saveSettings(db, me, input) {
       emailsOn === undefined ? null : emailsOn ? 0 : 1,
       frequency ?? null,
       types === undefined ? 0 : 1,
-      types === undefined || allTypes ? null : JSON.stringify(TYPE_IDS.filter((t) => types.includes(t))),
+      types === undefined ? null : JSON.stringify(TYPE_IDS.filter((t) => types.includes(t))),
       university === undefined ? 0 : 1,
       university?.trim() || null,
     )
@@ -610,7 +615,7 @@ async function emailLink(request, env, url, { email, name, website }) {
 
 function linkEmail(link, name) {
   const hello = name ? `Hi ${name},` : "Hi,";
-  const intro = "Here's your link to Ahmad's Trackr: spring weeks, insight days and events for first years, with your own statuses, next steps and notes. Open it once to confirm it's you, and your morning emails start the next day.";
+  const intro = "Here's your link to Ahmad's Trackr: spring weeks, internships, placements and insight days, with your own statuses, next steps and notes. Open it once to confirm it's you, and your morning emails start the next day.";
   const privateNote = "This link is just for you: anyone with it can see and change your tracker, so don't share it. If you didn't ask for this, you can ignore this email. Questions? Reply to this email.";
   const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   return {
@@ -891,7 +896,7 @@ function personalManifest(url) {
   const manifest = {
     name: "Ahmad's Trackr",
     short_name: "Trackr",
-    description: "Every first-year spring week, insight day and event, with your applications tracked.",
+    description: "Spring weeks, internships and placements, with your applications tracked.",
     start_url: start,
     scope: "/",
     display: "standalone",

@@ -1,5 +1,4 @@
-import { useRef, useState } from "react";
-import { useApp } from "../App.jsx";
+import { memo, useRef, useState } from "react";
 import { NEXT_STEP_LABELS, STATUS_LABELS } from "../lib/constants.js";
 import { daysUntil, describeWhen, displayTitle, isRegisterInterest, relativeDay } from "../lib/dates.js";
 import { isNew, statusMatches } from "../lib/listings.js";
@@ -10,13 +9,13 @@ import { flash, Reveal, stagger } from "../lib/motion.jsx";
  * apply, and your status, next-step date and note. In a list it glides to
  * its new place when the list changes, and between stages in My applications.
  */
-export default function Card({ listing, index = 0, leaving = false }) {
-  const { data, view, saveProgress, showToast } = useApp();
-  const progress = data.progress[listing.key];
+function Card({ listing, progress, firstUpload, listStatus, saveProgress, showToast, index = 0, leaving = false, compact = false, showKind = true }) {
   const status = progress?.status ?? "not_started";
   const when = describeWhen(listing);
   const [noteOpen, setNoteOpen] = useState(!!progress?.note);
   const card = useRef(null);
+  // In a firm's list a listing is one row; "Details" opens the rest.
+  const [more, setMore] = useState(false);
 
   const onStatus = (e) => {
     const next = e.target.value;
@@ -26,7 +25,7 @@ export default function Card({ listing, index = 0, leaving = false }) {
     // A brief accent outline, so you see which card changed.
     flash(card.current);
     // If the card is about to leave this list, say where it went, with an undo.
-    if (view.tab === "browse" && !statusMatches(next, view.status)) {
+    if (listStatus && !statusMatches(next, listStatus)) {
       showToast(`${listing.company} moved to ${STATUS_LABELS[next]}.`, () => saveProgress(listing.key, { status: before }));
     }
   };
@@ -34,55 +33,97 @@ export default function Card({ listing, index = 0, leaving = false }) {
   const link = /^https?:\/\//i.test(listing.url ?? "") ? { href: listing.url } : {};
   const classes = ["card", "a-card", listing.notOnTrackr && "star-card", (status === "not_interested" || status === "rejected") && "is-done", leaving && "is-leaving"].filter(Boolean).join(" ");
 
-  return (
-    <li ref={card} data-flip={leaving ? undefined : listing.key} className={classes} style={stagger(index, 10)}>
-      <div className="card-head">
-        <div className="firm-line">
-          <span className="firm">{listing.company}</span>
-          {listing.notOnTrackr && <span className="badge star">Not on The Trackr</span>}
-          {isRegisterInterest(listing) && <span className="badge register">Register interest</span>}
-          {listing.active && isNew(listing, data.firstUpload) && <span className="badge new">New</span>}
-          {!listing.active && <span className="badge closed">Closed</span>}
-        </div>
-        {when && <span className={`when${when.urgent ? " urgent" : when.soon ? " soon" : ""}`}>{when.label}</span>}
-      </div>
-      <a className="title" target="_blank" rel="noopener noreferrer" {...link}>
-        {displayTitle(listing)}
-        <span className="visually-hidden"> (opens in a new tab)</span>
-      </a>
-      <div className="meta">
-        {listing.kind && <span className="kind">{listing.kind}</span>}
-        {[(listing.details ?? "").replace(/^Register interest( · )?/, ""), listing.via && `via ${listing.via}`].filter(Boolean).map((part) => (
-          <span key={part}>{part}</span>
+  const badges = (
+    <>
+      {listing.notOnTrackr && <span className="badge star">Not on The Trackr</span>}
+      {isRegisterInterest(listing) && <span className="badge register">Register interest</span>}
+      {listing.active && isNew(listing, firstUpload) && <span className="badge new">New</span>}
+      {!listing.active && <span className="badge closed">Closed</span>}
+    </>
+  );
+  const whenLabel = when && <span className={`when${when.urgent ? " urgent" : when.soon ? " soon" : ""}`}>{when.label}</span>;
+  const title = (
+    <a className="title" target="_blank" rel="noopener noreferrer" {...link}>
+      {displayTitle(listing)}
+      <span className="visually-hidden"> (opens in a new tab)</span>
+    </a>
+  );
+  const meta = (
+    <div className="meta">
+      {listing.kind && !(compact && showKind) && <span className="kind">{listing.kind}</span>}
+      {[(listing.details ?? "").replace(/^Register interest( · )?/, ""), listing.via && `via ${listing.via}`].filter(Boolean).map((part) => (
+        <span key={part}>{part}</span>
+      ))}
+    </div>
+  );
+  const statusSelect = (
+    <label className="status">
+      <span className="visually-hidden">Status</span>
+      <select value={status} data-status={status} onChange={onStatus}>
+        {Object.entries(STATUS_LABELS).map(([value, label]) => (
+          <option key={value} value={value}>
+            {label}
+          </option>
         ))}
-      </div>
-      <Apply app={listing.apply} />
-      <div className="actions">
-        <label className="status">
-          <span className="visually-hidden">Status</span>
-          <select value={status} data-status={status} onChange={onStatus}>
-            {Object.entries(STATUS_LABELS).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </label>
-        {!noteOpen && (
-          <button
-            className="note-toggle"
-            type="button"
-            onClick={() => {
-              setNoteOpen(true);
-              requestAnimationFrame(() => document.getElementById(`note-${listing.key}`)?.focus());
-            }}
-          >
-            Add note
-          </button>
-        )}
-      </div>
+      </select>
+    </label>
+  );
+  const addNote = !noteOpen && (
+    <button
+      className="note-toggle"
+      type="button"
+      onClick={() => {
+        setNoteOpen(true);
+        requestAnimationFrame(() => document.getElementById(`note-${listing.key}`)?.focus());
+      }}
+    >
+      Add note
+    </button>
+  );
+
+  return (
+    <li ref={card} data-flip={leaving ? undefined : listing.key} className={compact ? `${classes} compact` : classes} style={stagger(index, 10)}>
+      {compact ? (
+        <>
+          <div className="row-main">
+            <div className="row-title">
+              {title}
+              {showKind && listing.kind && <span className="kind">{listing.kind}</span>}
+              {badges}
+            </div>
+            {whenLabel}
+            {statusSelect}
+            <button type="button" className="row-more" aria-expanded={more} onClick={() => setMore(!more)}>
+              {more ? "Less" : "Details"}
+              <span className="visually-hidden"> about {displayTitle(listing)}</span>
+            </button>
+          </div>
+          <Reveal show={more} className="row-details">
+            {meta}
+            <Apply app={listing.apply} />
+            {addNote && <div className="actions">{addNote}</div>}
+          </Reveal>
+        </>
+      ) : (
+        <>
+          <div className="card-head">
+            <div className="firm-line">
+              <span className="firm">{listing.company}</span>
+              {badges}
+            </div>
+            {whenLabel}
+          </div>
+          {title}
+          {meta}
+          <Apply app={listing.apply} />
+          <div className="actions">
+            {statusSelect}
+            {addNote}
+          </div>
+        </>
+      )}
       <Reveal show={!!NEXT_STEP_LABELS[status]} className="next-row">
-        {NEXT_STEP_LABELS[status] && <NextStep listing={listing} status={status} nextStep={progress?.nextStep ?? null} />}
+        {NEXT_STEP_LABELS[status] && <NextStep listing={listing} status={status} nextStep={progress?.nextStep ?? null} saveProgress={saveProgress} />}
       </Reveal>
       <Reveal show={["online_test", "interview"].includes(status) && listing.apply?.practice?.length > 0} className="practice-quick">
         <span className="label">Practice </span>
@@ -105,9 +146,16 @@ export default function Card({ listing, index = 0, leaving = false }) {
   );
 }
 
+// Only the card that changed is drawn again: with hundreds of listings,
+// redrawing them all on every tick is what makes a list feel slow. `index`
+// only staggers a card's entrance, so a change to it alone is ignored.
+export default memo(
+  Card,
+  (a, b) => a.listing === b.listing && a.progress === b.progress && a.firstUpload === b.firstUpload && a.listStatus === b.listStatus && a.leaving === b.leaving && a.compact === b.compact && a.showKind === b.showKind && a.saveProgress === b.saveProgress && a.showToast === b.showToast,
+);
+
 /** "Next step" date for listings in progress: when the test is due or the interview is. */
-function NextStep({ listing, status, nextStep }) {
-  const { saveProgress } = useApp();
+function NextStep({ listing, status, nextStep, saveProgress }) {
   const [label] = NEXT_STEP_LABELS[status];
   const days = nextStep ? daysUntil(nextStep) : null;
   return (
