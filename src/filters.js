@@ -45,6 +45,28 @@ export function isUnwantedForAnyYear(title, now = new Date(), { season = null } 
   return NOT_A_STUDENT_ROLE.test(title) || OFF_TOPIC.test(title) || mentionsPastMonth(title, now) || (!season && mentionsPastYear(title, now));
 }
 
+// Internships and placements meant for students, by the words in the title.
+const OFF_CYCLE = /off[\s-]*cycle/i;
+const PLACEMENT = /placement|year\s*in\s*industry|sandwich\s*year|industrial\s*(?:training|year)/i;
+const SUMMER = /\bintern(?:ship)?s?\b|summer\s*(?:analyst|programme|program|scheme|vacation)|vacation\s*scheme/i;
+// Not a student role, whatever else the title says: graduate schemes (left
+// out on purpose), MBA and PhD programmes, and jobs for people with experience.
+const NOT_A_STUDENT = /\bgraduates?\b|\bgrad\b|\bmba\b|\bph\.?\s?d\b|post[\s-]*doc|summer\s*associate|experienced|full[\s-]*time|permanent|\b(?:lead|principal|associate director)\b/i;
+
+/**
+ * "Summer internship", "Off-cycle internship" or "Placement" for a title
+ * that's a student internship or placement year, else null. These are
+ * mostly for penultimate-year students; first-year schemes (a "Spring
+ * Internship") are caught before this by isFirstYearTitle.
+ */
+export function studentRoleKind(title, now = new Date(), opts = {}) {
+  if (!title || NOT_A_STUDENT.test(title) || isUnwantedForAnyYear(title, now, opts)) return null;
+  if (OFF_CYCLE.test(title)) return "Off-cycle internship";
+  if (PLACEMENT.test(title)) return "Placement";
+  if (SUMMER.test(title)) return "Summer internship";
+  return null;
+}
+
 /**
  * Dated to a year that's over ("London Open House 2025"), or to this year's
  * spring once spring is over ("2026 STEM into Spring" in October 2026).

@@ -1,5 +1,5 @@
 import { fetchJson, mapWithConcurrency } from "../http.js";
-import { isFirstYearTitle, isUkLocation, kindFromTitle } from "../filters.js";
+import { isFirstYearTitle, isUkLocation, kindFromTitle, studentRoleKind } from "../filters.js";
 import { fromText } from "../application.js";
 import { deadlineFromText } from "../dates.js";
 
@@ -148,8 +148,13 @@ function workday(rows) {
 }
 
 // Big employers' boards hold thousands of jobs, so they're searched with
-// these words, and only first-year-sounding titles are looked at closely.
-const SEARCHES = ["insight", "spring", "discovery", "open day"];
+// these words, and only titles for students are looked at closely.
+const SEARCHES = ["insight", "spring", "discovery", "open day", "internship", "summer analyst", "off-cycle", "placement"];
+
+/** True for a first-year programme, or a student internship or placement. */
+function forStudents(title) {
+  return isFirstYearTitle(title) || !!studentRoleKind(title);
+}
 
 /**
  * A closing date that looks real. Sites put far-future placeholders in, so
@@ -236,7 +241,7 @@ const ADAPTERS = {
     // The list only says "2 Locations" for some jobs; each job's own page
     // has its places and country, and the description.
     const jobs = [];
-    for (const j of found.filter((j) => isFirstYearTitle(j.title))) {
+    for (const j of found.filter((j) => forStudents(j.title))) {
       const info = (await fetchJson(`${api}${j.externalPath}`)).jobPostingInfo ?? {};
       jobs.push({
         id: info.jobReqId ?? j.bulletFields?.[0] ?? j.externalPath,
@@ -306,7 +311,7 @@ export default {
     const perBoard = await mapWithConcurrency(BOARDS, 6, async (board) => {
       try {
         const jobs = await ADAPTERS[board.ats](board);
-        const matching = jobs.filter((j) => isFirstYearTitle(j.title) && isUkLocation(j.location));
+        const matching = jobs.filter((j) => forStudents(j.title) && isUkLocation(j.location));
         return Promise.all(
           matching.map(async (j) => {
             // Oracle has the description and closing date on the job's own record.
@@ -319,7 +324,8 @@ export default {
               url: j.url,
               direct: true,
               fallbacks: j.fallbacks,
-              kind: kindFromTitle(j.title),
+              // A first-year programme, or else an internship or placement (`wide`, see src/index.js).
+              ...(isFirstYearTitle(j.title) ? { kind: kindFromTitle(j.title) } : { kind: studentRoleKind(j.title), wide: true }),
               // The posting's own closing date, else one written in its description.
               deadline: j.deadline ?? plausibleDeadline(more?.ExternalPostedEndDate) ?? deadlineFromText(description),
               details: j.location ?? "",

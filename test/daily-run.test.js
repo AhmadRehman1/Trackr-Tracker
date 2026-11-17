@@ -155,11 +155,11 @@ test("internships and placements are added quietly the first time, and announced
   assert.equal(first.code, 0, first.out);
   assert.equal(first.emails.length, 0);
   assert.deepEqual(ids(first.state), ["trackr:gs", "trackr:pl", "trackr:si"]);
-  assert.equal(first.state.widened, true);
+  assert.ok(first.state.widened.includes("trackr"));
   assert.match(first.report, /Morgan Stanley/);
 
   // From then on a new internship is news like anything else.
-  const later = await project({ lastDailyRun: day(-1), widened: true, entries: [...seen, { id: "trackr:si", label: "x" }, { id: "trackr:pl", label: "x" }] });
+  const later = await project({ lastDailyRun: day(-1), widened: ["trackr"], entries: [...seen, { id: "trackr:si", label: "x" }, { id: "trackr:pl", label: "x" }] });
   t.after(() => rm(later, { recursive: true, force: true }));
   const next = await run(later, { web: web(SUMMER, programme("si2", "Lazard", "2027 Summer Internship", 45)) });
   assert.equal(next.code, 0, next.out);

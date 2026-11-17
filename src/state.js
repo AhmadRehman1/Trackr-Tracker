@@ -15,17 +15,18 @@ const LEGACY_SOURCE_ID = "trackr";
  *   siteImported: whether those ticks have been moved to the tracker website
  *   lastDailyRun: the date (YYYY-MM-DD, UTC) of the last full run
  *   notOpen: Set<key> of listings that weren't open for applications yet
- *   widened: whether internships and placements have been through one run
+ *   widened: Set of source ids whose internships and placements have been
+ *            through one run (until then they're added without announcing them)
  */
 export async function loadState() {
   let raw;
   try {
     raw = await readFile(STATE_PATH, "utf8");
   } catch (err) {
-    if (err.code === "ENOENT") return { entries: null, done: new Set(), trackerIssue: null, siteImported: false, lastDailyRun: null, notOpen: new Set(), widened: true }; // first run
+    if (err.code === "ENOENT") return { entries: null, done: new Set(), trackerIssue: null, siteImported: false, lastDailyRun: null, notOpen: new Set(), widened: null }; // first run: nothing to hold back
     throw err;
   }
-  const { entries, done = [], trackerIssue = null, siteImported = false, lastDailyRun = null, notOpen = [], widened = false } = JSON.parse(raw);
+  const { entries, done = [], trackerIssue = null, siteImported = false, lastDailyRun = null, notOpen = [], widened = [] } = JSON.parse(raw);
   return {
     entries: new Map(entries.map((e) => [e.id.includes(":") ? e.id : `${LEGACY_SOURCE_ID}:${e.id}`, e.label])),
     done: new Set(done),
@@ -33,19 +34,20 @@ export async function loadState() {
     siteImported,
     lastDailyRun,
     notOpen: new Set(notOpen),
-    widened,
+    // Saved as `true` when only The Trackr's were listed.
+    widened: new Set(widened === true ? ["trackr"] : Array.isArray(widened) ? widened : []),
   };
 }
 
 /** Saves state, sorted so the committed file diffs cleanly. */
-export async function saveState({ entries, done, trackerIssue, siteImported, lastDailyRun, notOpen = [], widened = false }) {
+export async function saveState({ entries, done, trackerIssue, siteImported, lastDailyRun, notOpen = [], widened = [] }) {
   await mkdir(dirname(STATE_PATH), { recursive: true });
   const payload = {
     updatedAt: new Date().toISOString(),
     trackerIssue: trackerIssue ?? null,
     ...(siteImported ? { siteImported: true } : {}),
     ...(lastDailyRun ? { lastDailyRun } : {}),
-    ...(widened ? { widened: true } : {}),
+    ...(widened.length > 0 ? { widened: [...widened].sort() } : {}),
     done: [...done].sort(),
     ...(notOpen.length > 0 ? { notOpen: [...notOpen].sort() } : {}),
     entries: [...entries].sort((a, b) => a.id.localeCompare(b.id)),

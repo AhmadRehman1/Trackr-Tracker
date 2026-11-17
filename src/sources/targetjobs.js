@@ -1,6 +1,6 @@
 import { fetchJson } from "../http.js";
 import { cleanUrl } from "../links.js";
-import { isUnwantedTitle } from "../filters.js";
+import { isUnwantedTitle, studentRoleKind } from "../filters.js";
 import { today, toIsoDate } from "../dates.js";
 import { fromText } from "../application.js";
 
@@ -77,6 +77,39 @@ export default {
       });
     }
 
+    // Internships and placements, mostly for penultimate years. Best effort: if
+    // the search fails, today's other listings still count.
+    const warnings = [];
+    try {
+      const roles = await search(
+        [
+          anyOf("type", ["opportunity"]),
+          anyOf("opportunity_type", ["Internship", "Placement", "Summer internship", "Industrial placement"]),
+          { conjunction: "OR", conditions: [{ name: "application_deadline_date", value: ["0", "NOW"], operator: "NOT BETWEEN" }] },
+        ],
+        ["nid", "title", "url", "application_url", "location", "opportunity_type", "application_deadline_date", "body", "source_organisation_name", "parent_organisation_title"],
+      );
+      for (const doc of roles) {
+        const type = doc.opportunityType?.[0] ?? "";
+        // By its title, else by TargetJobs' own type (still ruling out graduate and experienced roles).
+        const kind = studentRoleKind(doc.title) ?? studentRoleKind(`${doc.title} ${/placement/i.test(type) ? "placement" : "internship"}`);
+        if (!kind) continue;
+        entries.push({
+          id: `job-${doc.nid}`,
+          company: companyOf(doc),
+          title: doc.title.trim(),
+          ...linkOf(doc),
+          kind,
+          wide: true,
+          application: fromText(doc.body),
+          deadline: toIsoDate(doc.applicationDeadline),
+          details: doc.location ?? "",
+        });
+      }
+    } catch (err) {
+      warnings.push(`couldn't read its internships and placements (${err.message})`);
+    }
+
     // Employer events (insight evenings, webinars, networking) that haven't happened yet.
     const events = await search(
       [anyOf("type", ["event"]), anyOf("exclude_from_search", ["0"])],
@@ -99,7 +132,7 @@ export default {
       });
     }
 
-    return { entries };
+    return { entries, warnings };
   },
 };
 

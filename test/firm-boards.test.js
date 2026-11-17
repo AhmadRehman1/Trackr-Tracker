@@ -121,7 +121,7 @@ test("workday: searches each word once per job, ignores placeholder closing date
   assert.equal(job.deadline, "2027-01-10");
   assert.deepEqual(
     requests.filter((r) => r.url.startsWith(api) && r.method === "POST").map((r) => r.body.searchText),
-    ["insight", "spring", "discovery", "open day"],
+    ["insight", "spring", "discovery", "open day", "internship", "summer analyst", "off-cycle", "placement"],
   );
   assert.deepEqual(requests.filter((r) => r.url.startsWith(`${api}/job/`)).map((r) => r.url), [`${api}/job/London/Spring-Insight_R1`]);
 });
@@ -203,4 +203,28 @@ test("when every board fails, the source fails rather than reporting nothing", a
 test("the hand-checked programme pages are always included", async () => {
   const { entries } = await firmBoards.fetch();
   for (const page of programmePages()) assert.deepEqual(byId(entries)[page.id], page);
+});
+
+test("greenhouse: student internships and placements are kept as their own kinds, graduate and senior roles aren't", async () => {
+  const jobs = [
+    [1, "Summer Internship 2027 - Trading", "London"],
+    [2, "Off-Cycle Quant Research Intern", "London, UK"],
+    [3, "Industrial Placement (12 months)", "London"],
+    [4, "Graduate Trader", "London"],
+    [5, "Senior Software Engineer", "London"],
+    [6, "Summer Internship 2027", "New York"],
+    [7, "Spring Insight Week", "London"],
+  ].map(([id, title, location]) => ({ id, title, location: { name: location }, absolute_url: `https://janestreet.example/${id}` }));
+  fakeBoards([
+    ["https://boards-api.greenhouse.io/v1/boards/janestreet/jobs", { jobs }],
+    ...jobs.map((j) => [`https://boards-api.greenhouse.io/v1/boards/janestreet/jobs/${j.id}`, { content: "" }]),
+  ]);
+  const { entries } = await firmBoards.fetch();
+  const mine = Object.fromEntries(entries.filter((e) => e.id.startsWith("greenhouse-janestreet-")).map((e) => [e.id.split("-").pop(), [e.kind, e.wide ?? false]]));
+  assert.deepEqual(mine, {
+    1: ["Summer internship", true],
+    2: ["Off-cycle internship", true],
+    3: ["Placement", true],
+    7: ["Spring week", false],
+  });
 });
