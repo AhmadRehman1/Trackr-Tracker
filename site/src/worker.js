@@ -605,7 +605,7 @@ async function emailLink(request, env, url, { email, name, website }) {
 
 function linkEmail(link, name) {
   const hello = name ? `Hi ${name},` : "Hi,";
-  const intro = "Here's your link to Ahmad's Trackr: spring weeks, insight days and events for first years, with your own statuses, next steps and notes. Open it once to confirm it's you, and your morning emails start the next day.";
+  const intro = "Here's your link to Ahmad's Trackr: spring weeks, insight days and events, with your own statuses, next steps and notes. Open it once to confirm it's you, and your morning emails start the next day.";
   const privateNote = "This link is just for you: anyone with it can see and change your tracker, so don't share it. If you didn't ask for this, you can ignore this email. Questions? Reply to this email.";
   const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   return {
@@ -859,7 +859,7 @@ function personalManifest(url) {
   const manifest = {
     name: "Ahmad's Trackr",
     short_name: "Trackr",
-    description: "Every first-year spring week, insight day and event, with your applications tracked.",
+    description: "Every spring week, insight day and event, with your applications tracked.",
     start_url: start,
     scope: "/",
     display: "standalone",

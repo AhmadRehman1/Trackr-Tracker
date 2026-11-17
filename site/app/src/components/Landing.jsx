@@ -17,7 +17,7 @@ export default function Landing() {
       <section className="hero" id="hero" aria-labelledby="hero-title">
         <div className="hero-head">
           <p className="kicker a-rise" style={stagger(0)}>
-            For UK first-year students. Free.
+            For UK university students. Free.
           </p>
           <h1 id="hero-title" className="a-rise" style={stagger(1.5)}>
             Every spring week, insight day and event, in one place.

@@ -419,7 +419,7 @@ function welcomeText(person, owner, imported) {
       (imported > 0 ? ` Your ${imported} checklist tick${imported === 1 ? " was" : "s were"} copied across as "Applied".` : "")
     );
   }
-  return `${owner.name ?? "A friend"} added you to Ahmad's Trackr, their first-year opportunity tracker, and you've got your own: mark what you've applied to, track each stage and keep notes. These emails then only remind you about what you haven't done.`;
+  return `${owner.name ?? "A friend"} added you to Ahmad's Trackr, their opportunity tracker, and you've got your own: mark what you've applied to, track each stage and keep notes. These emails then only remind you about what you haven't done.`;
 }
 
 /** The emails without the website: yours (with the GitHub checklist), then the friends' version. */

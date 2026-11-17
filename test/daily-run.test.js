@@ -111,7 +111,7 @@ test("the first run emails everything listed, then saves what it saw and the rep
   assert.equal(emails.length, 1);
   assert.deepEqual(emails[0].to, ["me@example.com"]);
   const count = 2 + SEEN_PAGES.length;
-  assert.match(emails[0].subject, new RegExp(`^${count} new first-year opportunities`));
+  assert.match(emails[0].subject, new RegExp(`^${count} new opportunities`));
   assert.match(emails[0].text, /Goldman Sachs/);
   assert.match(emails[0].text, /J\.P\. Morgan/);
   assert.deepEqual(ids(state), ["trackr:gs", "trackr:jpm"]);
@@ -138,7 +138,7 @@ test("the next day, only what's new is emailed as new", async (t) => {
 
   assert.equal(code, 0, out);
   assert.equal(emails.length, 1);
-  assert.match(emails[0].subject, /^1 new first-year opportunity\b/);
+  assert.match(emails[0].subject, /^1 new opportunity\b/);
   assert.deepEqual(ids(state), ["trackr:gs", "trackr:jpm"]);
 });
 
@@ -161,7 +161,7 @@ test("something closing within 3 days is a reminder, even with nothing new", asy
 
   assert.equal(code, 0, out);
   assert.equal(emails.length, 1);
-  assert.doesNotMatch(emails[0].subject, /new first-year/);
+  assert.doesNotMatch(emails[0].subject, /^\d+ new opportunit/);
   assert.match(emails[0].text, /Barclays/);
 });
 
@@ -213,7 +213,7 @@ test("a dry run emails nobody and leaves data/ alone, but writes the preview", a
   const { code, out, emails, stateText, report, preview } = await run(dir, { args: ["--dry-run"], web: withTrackr(GS) });
 
   assert.equal(code, 0, out);
-  assert.match(out, /\[dry run\] Would email "1 new first-year opportunity/);
+  assert.match(out, /\[dry run\] Would email "1 new opportunity/);
   assert.equal(emails.length, 0);
   assert.equal(stateText, before);
   assert.equal(report, null);

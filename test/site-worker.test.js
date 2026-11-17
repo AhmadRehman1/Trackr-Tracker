@@ -662,7 +662,7 @@ test("/ and /opportunities come with their listings in the HTML, for search engi
 
   const all = await (await get("/opportunities")).text();
   assert.match(all, /<h1>All 3 opportunities, live<\/h1>/);
-  assert.match(all, /<meta name="description" content="All 3 UK first-year spring weeks/);
+  assert.match(all, /<meta name="description" content="All 3 UK spring weeks/);
   assert.doesNotMatch(all, /application\/ld\+json/, "the site's description is on the front page only");
   assert.match(all, /href="https:\/\/ahmadstrackr.me\/opportunities"/);
   assert.match(all, /<strong>Dare<\/strong>/);

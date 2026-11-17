@@ -79,7 +79,7 @@ const SECTIONS = [
 
 test("renderEmail summarises counts in the subject", () => {
   const { subject } = renderEmail({ sections: SECTIONS, now: NOW });
-  assert.equal(subject, "4 new first-year opportunities · 1 not on The Trackr · 1 closing within 7 days");
+  assert.equal(subject, "4 new opportunities · 1 not on The Trackr · 1 closing within 7 days");
 });
 
 test("renderEmail groups new listings by type, firms not on The Trackr first", () => {
@@ -134,7 +134,7 @@ test("renderEmail lists only what's coming up, and counts the rest", () => {
     trackerUrl: "https://github.test/issues/7",
     now: NOW,
   });
-  assert.equal(subject, "4 new first-year opportunities · 3 coming up · 1 not on The Trackr · 2 closing within 7 days");
+  assert.equal(subject, "4 new opportunities · 3 coming up · 1 not on The Trackr · 2 closing within 7 days");
   const comingUpAt = text.indexOf("COMING UP (3)");
   assert.ok(comingUpAt > text.indexOf("NEW EVENTS (1)"), "after the new listings");
   // Soonest first, with the short "apply with" summary.

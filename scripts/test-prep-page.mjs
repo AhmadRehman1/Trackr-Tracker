@@ -73,7 +73,7 @@ export function renderTestPrepPage() {
 <section class="page-head" aria-labelledby="page-title">
   <p class="kicker">Test preparation</p>
   <h1 id="page-title">Know the test before the invite arrives.</h1>
-  <p class="lede">What ${FIRMS.length} firms usually ask first-years to sit, with their own advice and free official practice. Firms change their tests from year to year, so the invite always wins. Your tracker shows the same thing on each application.</p>
+  <p class="lede">What ${FIRMS.length} firms usually ask spring week and insight applicants to sit, with their own advice and free official practice. Firms change their tests from year to year, so the invite always wins. Your tracker shows the same thing on each application.</p>
   <nav class="jump" aria-label="On this page">${groups.map(([[id, title]]) => `<a href="#${id}">${esc(title)}</a>`).join(" ")} <a href="#providers">Practice by test</a></nav>
 </section>
 ${groups

@@ -80,7 +80,7 @@ export function renderEmail({
   const reminders = applications?.reminders ?? [];
   const headline =
     fresh.length > 0
-      ? `${plural(fresh.length, "new first-year opportunity", "new first-year opportunities")}`
+      ? `${plural(fresh.length, "new opportunity", "new opportunities")}`
       : reminders.length === 1
         ? `${reminderLabel(reminders[0])}: ${reminders[0].company}`
         : reminders.length > 1
@@ -369,7 +369,7 @@ function capitalise(text) {
 }
 
 const FRIEND_NOTE =
-  "You're getting this because a friend added you to their first-year opportunity tracker. Ask them if you'd rather not get it.";
+  "You're getting this because a friend added you to their opportunity tracker. Ask them if you'd rather not get it.";
 const LINK_IS_PRIVATE = "This link is just for you: anyone with it can see and change your tracker, so don't share it.";
 
 function applicationLines(app) {
@@ -607,7 +607,7 @@ export function renderLinkEmail({ link, name }) {
   const lines = [
     hello,
     "",
-    "Here's your new link to your first-year tracker. Your old link has stopped working; your statuses and notes are all still there.",
+    "Here's your new link to your tracker. Your old link has stopped working; your statuses and notes are all still there.",
     "",
     link,
     "",
@@ -621,7 +621,7 @@ export function renderLinkEmail({ link, name }) {
 <tr><td style="padding:20px;font-size:14px;line-height:1.5;color:#14161a;">
 ${wordmark(null)}
 <p style="margin:12px 0 10px;">${esc(hello)}</p>
-<p style="margin:0 0 16px;">Here's your new link to your first-year tracker. Your old link has stopped working; your statuses and notes are all still there.</p>
+<p style="margin:0 0 16px;">Here's your new link to your tracker. Your old link has stopped working; your statuses and notes are all still there.</p>
 <p style="margin:0 0 16px;"><a href="${esc(link)}" style="display:inline-block;padding:10px 16px;border-radius:4px;background:#1e3a8a;color:#ffffff;font-weight:700;text-decoration:none;">Open your tracker</a></p>
 <p style="margin:0;font-size:12px;color:#5d616b;">${esc(LINK_IS_PRIVATE)}</p>
 </td></tr></table>
