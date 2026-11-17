@@ -314,7 +314,7 @@ test("daily emails can be switched off and on from the page", async () => {
 test("settings: name, how often, which types and university, saved per person", async () => {
   const { call, admin, sam } = await setUp();
   const me = (await call("GET", "/api/me", { token: sam.token })).data.me;
-  assert.deepEqual(me, { name: "Sam", emailsOn: true, frequency: "daily", types: ["spring", "insight", "work", "events", "internships", "placements"], university: null, owner: false });
+  assert.deepEqual(me, { name: "Sam", emailsOn: true, frequency: "daily", types: ["spring", "insight", "work", "events"], chosen: false, university: null, owner: false });
 
   const put = (body) => call("PUT", "/api/me/settings", { token: sam.token, body });
   assert.equal((await put({ frequency: "hourly" })).status, 400);
@@ -324,14 +324,15 @@ test("settings: name, how often, which types and university, saved per person", 
   assert.equal((await put({ university: "x".repeat(81) })).status, 400);
 
   const saved = await put({ name: "  Samira ", frequency: "weekly", types: ["events", "spring"], university: "University of Exeter" });
-  assert.deepEqual(saved.data, { name: "Samira", emailsOn: true, frequency: "weekly", types: ["spring", "events"], university: "University of Exeter", owner: false });
+  assert.deepEqual(saved.data, { name: "Samira", emailsOn: true, frequency: "weekly", types: ["spring", "events"], chosen: true, university: "University of Exeter", owner: false });
   const row = (await admin("GET", "/api/admin/people")).data.people[1];
   assert.deepEqual([row.name, row.frequency, row.types, row.university], ["Samira", "weekly", ["spring", "events"], "University of Exeter"]);
   // Cleared with an empty value.
   assert.equal((await put({ university: "" })).data.university, null);
-  // Picking every type is stored as "everything", so new types are included later.
+  // Until someone chooses, nothing is stored (they get the first-year types); a choice is kept as given.
+  assert.equal((await admin("GET", "/api/admin/people")).data.people[0].types, null);
   await put({ types: ["spring", "insight", "work", "events", "internships", "placements"] });
-  assert.equal((await admin("GET", "/api/admin/people")).data.people[1].types, null);
+  assert.deepEqual((await admin("GET", "/api/admin/people")).data.people[1].types, ["spring", "insight", "work", "events", "internships", "placements"]);
   // Only what's sent changes.
   assert.equal((await put({ emailsOn: false })).data.name, "Samira");
 });
@@ -787,7 +788,6 @@ test("settings: internships and placements are email types of their own", async 
   const { call, sam } = await setUp();
   const put = (body) => call("PUT", "/api/me/settings", { token: sam.token, body });
   assert.deepEqual((await put({ types: ["spring", "internships", "placements"] })).data.types, ["spring", "internships", "placements"]);
-  // All six ticked is "everything", so a type added later is included too.
   assert.deepEqual((await put({ types: ["spring", "insight", "work", "events", "internships", "placements"] })).data.types, ["spring", "insight", "work", "events", "internships", "placements"]);
   assert.equal((await put({ types: ["graduate"] })).status, 400);
 });

@@ -38,7 +38,8 @@ function bootData() {
 function loadPrefs() {
   const { tab, type, status, sort, v } = storeJson("tracker-view", {});
   // Saved before "Open first" became the default (v2): keep the rest, not the sort.
-  const prefs = { tab, type, status, ...(v === 2 ? { sort } : {}) };
+  // Saved before the list had tabs by type (v3): not the type either.
+  const prefs = { tab, status, ...(v >= 2 ? { sort } : {}), ...(v === 3 ? { type } : {}) };
   return Object.fromEntries(Object.entries(prefs).filter(([, val]) => typeof val === "string"));
 }
 
@@ -251,7 +252,7 @@ export default function App({ boot }) {
     setView((v) => {
       const next = { ...v, ...changes };
       const { tab, type, status, sort } = next;
-      store("tracker-view", JSON.stringify({ tab, type, status, sort, v: 2 }));
+      store("tracker-view", JSON.stringify({ tab, type, status, sort, v: 3 }));
       return next;
     });
   }, []);

@@ -287,3 +287,29 @@ test("collapseSeries keeps each one-off listing even when two share a link", () 
   const b = { company: "EY", title: "Meet EY at Leeds", url: shared, kind: "Event", eventDate: "2026-10-16" };
   assert.deepEqual(collapseSeries([a, b], NOW), [a, b]);
 });
+
+test("a long section is cut short with a count of the rest, so nobody gets hundreds of rows", () => {
+  const listing = (i, extra) => ({ key: `trackr:x${i}`, company: `Firm ${String(i).padStart(2, "0")}`, title: `Programme ${i}`, url: `https://example.com/${i}`, kind: "Summer internship", deadline: "2026-12-20", ...extra });
+  const internships = Array.from({ length: 14 }, (_, i) => listing(i));
+  const springWeeks = Array.from({ length: 12 }, (_, i) => listing(100 + i, { kind: "Spring week" }));
+  const closing = Array.from({ length: 18 }, (_, i) => listing(200 + i, { deadline: "2026-11-10" }));
+  const { text, html, subject } = renderEmail({
+    sections: [{ name: "The Trackr", sourceId: "trackr", firstScan: false, entries: [...internships, ...springWeeks] }],
+    outstanding: closing,
+    trackerUrl: "https://t.example/#t=abc",
+    now: new Date("2026-11-03T06:00:00Z"),
+  });
+  // The subject and headings still count everything.
+  assert.match(subject, /^26 new opportunities/);
+  assert.match(text, /NEW SUMMER & OFF-CYCLE INTERNSHIPS \(14\)/);
+  // Internships: the first 10, then the rest as a count. Spring weeks are all shown, as before.
+  assert.match(text, /Firm 09: Programme 9\n/);
+  assert.doesNotMatch(text, /Firm 10: Programme 10\n/);
+  assert.match(text, /and 4 more on your tracker: https:\/\/t\.example/);
+  assert.match(text, /Firm 111: Programme 111\n/);
+  // Coming up: 15 of the 18.
+  assert.match(text, /Firm 214: Programme 214\n/);
+  assert.doesNotMatch(text, /Firm 215: Programme 215\n/);
+  assert.match(text, /and 3 more on your tracker/);
+  assert.equal(html.match(/and \d+ more <a /g).length, 2);
+});

@@ -1,42 +1,56 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useApp } from "../App.jsx";
-import { PREVIEW_COUNT, TOGGLES, TYPES } from "../lib/constants.js";
-import { campusOf, filtersOn, matchingListings, openRank } from "../lib/listings.js";
+import { APPLYING, DEFAULT_TYPES, FIRM_BATCH, PREVIEW_COUNT, TOGGLES, TYPES } from "../lib/constants.js";
+import { describeWhen } from "../lib/dates.js";
+import { byFirm, campusOf, filtersOn, isNew, matchingListings, openRank, resolveType, typeCounts } from "../lib/listings.js";
 import UniversitySelect from "./UniversitySelect.jsx";
 import { useGlide, useLinger } from "../lib/motion.jsx";
 import Card, { SkeletonCard } from "./Card.jsx";
 import StatsBar from "./StatsBar.jsx";
 
 /**
- * The Opportunities tab: search, type and filter chips (a sticky sidebar on
- * wide screens), and the list. Sorted "Open first", the list is split into
- * what's taking applications now and what opens later.
+ * The Opportunities tab. Tabs by type across the top (spring weeks,
+ * internships, placements...), each with its count; under them the firms,
+ * soonest closing first, each opening to its programmes as compact rows.
+ * Search and the other filters are in a sticky sidebar on wide screens.
  */
 export default function Browse() {
   const { data, view, updateView, demo, setUniversity, saveProgress, showToast } = useApp();
   const [showAll, setShowAll] = useState(false);
-  // A long list is drawn a batch at a time, the next as you scroll towards its end.
-  const [limit, setLimit] = useState(BATCH);
-  const narrowing = [view.q, view.type, view.status, view.sort, view.smaller, view.openNow, view.soon, view.fresh, view.allCampuses, view.myCampus].join("|");
-  useEffect(() => setLimit(BATCH), [narrowing]);
+  const type = resolveType(view, data?.me);
+  const shownView = useMemo(() => ({ ...view, type }), [view, type]);
+  // A long list is drawn a batch of firms at a time, the next as you scroll towards its end.
+  const [limit, setLimit] = useState(FIRM_BATCH);
+  const narrowing = [view.q, type, view.status, view.sort, view.smaller, view.openNow, view.soon, view.fresh, view.allCampuses, view.myCampus].join("|");
+  useEffect(() => setLimit(FIRM_BATCH), [narrowing]);
   // On phones the filters fold away behind one button, so listings start near the top.
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const matches = useMemo(() => (data ? matchingListings(data, view) : null), [data, view]);
+  const matches = useMemo(() => (data ? matchingListings(data, shownView) : null), [data, shownView]);
+  const counts = useMemo(() => (data ? typeCounts(data, view) : null), [data, view]);
   const filtered = filtersOn(view);
   // Blame the search when it's the reason nothing shows (the filters alone would show something).
   const q = view.q.trim();
-  const searchIsWhy = useMemo(() => !!(q && data && matches?.length === 0 && matchingListings(data, { ...view, q: "" }).length > 0), [q, data, view, matches]);
+  const searchIsWhy = useMemo(() => !!(q && data && matches?.length === 0 && matchingListings(data, { ...shownView, q: "" }).length > 0), [q, data, shownView, matches]);
+  const elsewhere = counts && matches?.length === 0 ? TYPES.filter((t) => t.kinds && counts[t.id] > 0) : [];
   const emptyText = searchIsWhy ? `Nothing matches "${q}".` : filtered ? "Nothing matches these filters." : "Nothing here yet.";
-  const filterCount = [view.type !== "all", !!view.allCampuses, !!view.myCampus, view.smaller, view.openNow, view.soon, view.fresh, view.status !== "todo"].filter(Boolean).length;
+  const filterCount = [!!view.allCampuses, !!view.myCampus, view.smaller, view.openNow, view.soon, view.fresh, view.status !== "todo"].filter(Boolean).length;
   const smallerShown = data?.listings.some((l) => l.active && l.notOnTrackr);
   const campusCount = useMemo(() => (data ? data.listings.filter((l) => l.active && campusOf(l)).length : 0), [data]);
-  const clear = () => updateView({ q: "", type: "all", allCampuses: false, myCampus: false, smaller: false, openNow: false, soon: false, fresh: false, status: "todo" });
+  const clear = () => updateView({ q: "", allCampuses: false, myCampus: false, smaller: false, openNow: false, soon: false, fresh: false, status: "todo" });
+  // A listing that has just left (marked applied, say) fades out where it was.
+  const rows = useLinger(matches, (l) => l.key)?.map((r) => (r.item ? r : { item: r, leaving: false })) ?? null;
+  const firms = useMemo(() => (rows ? byFirm(rows) : null), [rows]);
   // On the live list for visitors, a taste first, so the rest of the page is reachable.
-  const shown = matches?.slice(0, demo && !showAll ? PREVIEW_COUNT : limit) ?? null;
-  const grouped = view.sort === "open" && shown && matches;
-  const groupCount = grouped ? [0, 1, 2].map((r) => matches.filter((l) => openRank(l) === r).length) : null;
-  // A card that has just left (marked applied, say) fades out where it was.
-  const rows = useLinger(shown, (l) => l.key)?.map((r) => (r.item ? r : { item: r, leaving: false }));
+  const shown = firms?.slice(0, demo && !showAll ? PREVIEW_COUNT : limit) ?? null;
+  // Sorted "Open first", firms taking applications come before ones that open later.
+  const sectioned = view.sort === "open";
+  const rankOf = (firm) => Math.min(...firm.rows.map((r) => openRank(r.item)));
+  const sectionCount = sectioned && firms ? [0, 1, 2].map((rank) => firms.filter((f) => rankOf(f) === rank).reduce((n, f) => n + f.rows.length, 0)) : null;
+  // A short list, or a search, opens every firm; otherwise you open the ones you want.
+  const openAll = !!q || (firms?.length ?? 0) <= OPEN_ALL_UP_TO;
+  const [toggled, setToggled] = useState({});
+  useEffect(() => setToggled({}), [type, openAll]);
+  const isOpen = (company) => toggled[company] ?? openAll;
   const list = useRef(null);
   useGlide(list);
 
@@ -51,14 +65,6 @@ export default function Browse() {
           {filtersOpen ? "Hide filters" : filterCount ? `Filters (${filterCount})` : "Filters and sort"}
         </button>
         <div className="filter-body" id="filter-body">
-        <p className="side-label" aria-hidden="true">Type</p>
-        <div className="chips" id="type-chips" role="group" aria-label="Type">
-          {TYPES.map((t) => (
-            <Chip key={t.id} pressed={view.type === t.id} onClick={() => updateView({ type: t.id })} group="type" data-type={t.id}>
-              {t.label}
-            </Chip>
-          ))}
-        </div>
         <p className="side-label" aria-hidden="true">Show only</p>
         <div className="chips" role="group" aria-label="Show only">
           {TOGGLES.filter((t) => (t.id !== "smaller" || smallerShown) && (t.id !== "myCampus" || data?.me?.university)).map((t) => (
@@ -105,50 +111,90 @@ export default function Browse() {
         </div>
       </aside>
       <div className="browse-main">
+      <Applying />
+      <div className="type-tabs" id="type-chips" role="group" aria-label="Type">
+        {TYPES.filter((t) => t.id === type || t.id === "all" || !counts || counts[t.id] > 0).map((t) => (
+          <button key={t.id} type="button" className="type-tab press" aria-pressed={type === t.id} data-type={t.id} onClick={() => updateView({ type: t.id })}>
+            {t.label}
+            {counts && <span className="count"> {counts[t.id]}</span>}
+          </button>
+        ))}
+      </div>
       <StatsBar />
       <div className="summary-row">
         <p className="summary" id="summary">
-          {matches ? `${matches.length} ${matches.length === 1 ? "listing" : "listings"}` : "Loading listings"}
+          {matches ? `${matches.length} ${matches.length === 1 ? "listing" : "listings"}${firms.length > 1 ? ` at ${firms.length} firms` : ""}` : "Loading listings"}
         </p>
+        {firms?.length > OPEN_ALL_UP_TO && !q && (
+          <button type="button" className="link-button" id="open-all" onClick={() => setToggled(Object.fromEntries(firms.map((f) => [f.company, !firms.every((x) => isOpen(x.company))])))}>
+            {firms.every((f) => isOpen(f.company)) ? "Close all" : "Open all"}
+          </button>
+        )}
         {filtered && (
           <button type="button" className="link-button a-fade" id="clear-filters" onClick={clear}>
             Clear filters
           </button>
         )}
       </div>
-      <ol className="cards" id="cards" ref={list}>
+      <ol className="cards firms-list" id="cards" ref={list}>
         {!shown ? (
           Array.from({ length: 5 }, (_, i) => <SkeletonCard key={i} />)
         ) : (
           <>
-            {rows.length === 0 ? (
+            {shown.length === 0 ? (
               <li key="empty" className="empty a-fade">
                 {emptyText}
+                {elsewhere.length > 0 && !searchIsWhy && (
+                  <span className="empty-more">
+                    {" "}
+                    There {elsewhere.reduce((n, t) => n + counts[t.id], 0) === 1 ? "is" : "are"}{" "}
+                    {elsewhere.map((t, i) => (
+                      <span key={t.id}>
+                        {i > 0 && ", "}
+                        <button type="button" className="link-button" onClick={() => updateView({ type: t.id })}>
+                          {counts[t.id]} under {t.label}
+                        </button>
+                      </span>
+                    ))}
+                    .
+                  </span>
+                )}
               </li>
             ) : (
-              rows.map(({ item: l, leaving }, i) => {
-                const heading = grouped && !leaving && (i === 0 || openRank(rows[i - 1].item) !== openRank(l) || (rows[i - 1].leaving && !rows.slice(0, i).some((r) => !r.leaving && openRank(r.item) === openRank(l))));
-                const rank = openRank(l);
+              shown.map((firm, i) => {
+                const rank = rankOf(firm);
+                const heading = sectioned && (i === 0 || rankOf(shown[i - 1]) !== rank);
                 return [
                   heading && (
                     <li key={`group-${rank}`} data-flip={`group-${rank}`} className="group-head a-fade">
                       <h2>{["Taking applications", "Opening later", "Closed"][rank]}</h2>
-                      <span>{groupCount[rank]}</span>
+                      <span>{sectionCount[rank]}</span>
                     </li>
                   ),
-                  <Card key={l.key} listing={l} progress={data.progress[l.key]} firstUpload={data.firstUpload} listStatus={view.status} saveProgress={saveProgress} showToast={showToast} index={i % BATCH} leaving={leaving} />,
+                  <Firm
+                    key={firm.company}
+                    firm={firm}
+                    open={isOpen(firm.company)}
+                    onToggle={() => setToggled((t) => ({ ...t, [firm.company]: !isOpen(firm.company) }))}
+                    showKind={type === "all" || TYPES.find((t) => t.id === type)?.kinds?.length > 1}
+                    data={data}
+                    listStatus={view.status}
+                    saveProgress={saveProgress}
+                    showToast={showToast}
+                    index={i % FIRM_BATCH}
+                  />,
                 ];
               })
             )}
-            {shown.length < matches.length &&
+            {shown.length < firms.length &&
               (demo && !showAll ? (
                 <li key="show-all" data-flip="show-all" className="show-all">
                   <button type="button" className="button press" onClick={() => setShowAll(true)}>
-                    Show all {matches.length}
+                    Show all {firms.length} firms
                   </button>
                 </li>
               ) : (
-                <More key="more" left={matches.length - shown.length} onMore={() => setLimit((n) => n + BATCH)} />
+                <More key="more" left={firms.length - shown.length} onMore={() => setLimit((n) => n + FIRM_BATCH)} />
               ))}
           </>
         )}
@@ -158,8 +204,96 @@ export default function Browse() {
   );
 }
 
-// How many listings are drawn at a time.
-const BATCH = 60;
+// Up to this many firms, each one's programmes are shown without a click.
+const OPEN_ALL_UP_TO = 8;
+
+/**
+ * One firm: its name, how many programmes and the soonest date, opening to
+ * the programmes themselves as compact rows.
+ */
+function Firm({ firm, open, onToggle, showKind, data, listStatus, saveProgress, showToast, index }) {
+  const live = firm.rows.filter((r) => !r.leaving);
+  const n = live.length;
+  // The soonest date among them (they're already in the list's order).
+  const when = live.map((r) => describeWhen(r.item)).find(Boolean);
+  const fresh = live.some((r) => r.item.active && isNew(r.item, data.firstUpload));
+  const id = `firm-${firm.rows[0].item.key.replace(/[^A-Za-z0-9]/g, "_")}`;
+  return (
+    <li className={`firm-group a-card${open ? " open" : ""}`} data-flip={`firm:${firm.company}`} style={{ "--i": Math.min(index, 10) }}>
+      <h3 className="firm-head">
+        <button type="button" aria-expanded={open} aria-controls={id} onClick={onToggle}>
+          <span className="apply-caret" aria-hidden="true">
+            ▸
+          </span>
+          <span className="firm">{firm.company}</span>
+          {live.some((r) => r.item.notOnTrackr) && <span className="badge star">Not on The Trackr</span>}
+          {fresh && <span className="badge new">New</span>}
+          <span className="firm-count">
+            {n} {n === 1 ? "programme" : "programmes"}
+          </span>
+          {/* Folded, the firm shows its soonest date; open, each programme shows its own. */}
+          {when && !open && (
+            <span className={`when${when.urgent ? " urgent" : when.soon ? " soon" : ""}`}>
+              {n > 1 && <span className="visually-hidden">soonest: </span>}
+              {when.label}
+            </span>
+          )}
+        </button>
+      </h3>
+      {open && (
+        <ol className="rows" id={id}>
+          {firm.rows.map(({ item: l, leaving }, i) => (
+            <Card key={l.key} compact showKind={showKind} listing={l} progress={data.progress[l.key]} firstUpload={data.firstUpload} listStatus={listStatus} saveProgress={saveProgress} showToast={showToast} index={i} leaving={leaving} />
+          ))}
+        </ol>
+      )}
+    </li>
+  );
+}
+
+/**
+ * Asked once, above the list: what you're applying for. It sets the tab the
+ * list opens on and what your emails cover (Settings has the finer choices).
+ */
+function Applying() {
+  const { data, setData, call, demo, updateView, setSave } = useApp();
+  const [picked, setPicked] = useState(["early"]);
+  const [busy, setBusy] = useState(false);
+  if (demo || !data?.me || data.me.chosen !== false) return null;
+  const save = async () => {
+    const types = APPLYING.filter((a) => picked.includes(a.id)).flatMap((a) => a.types);
+    setBusy(true);
+    try {
+      const me = await call("PUT", "/api/me/settings", { types: types.length ? types : DEFAULT_TYPES });
+      setData((d) => ({ ...d, me }));
+      updateView({ type: "auto" });
+      setSave("Saved");
+    } catch {
+      setSave("Couldn't save that", true);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <section className="applying a-fade" id="applying" aria-labelledby="applying-title">
+      <h2 id="applying-title">What are you applying for?</h2>
+      <p className="hint">Your list opens on this, and your emails only cover it. Change it any time in Settings.</p>
+      <div className="applying-options">
+        {APPLYING.map((a) => (
+          <label key={a.id} className="check">
+            <input type="checkbox" checked={picked.includes(a.id)} onChange={(e) => setPicked((p) => (e.target.checked ? [...p, a.id] : p.filter((x) => x !== a.id)))} />{" "}
+            <span>
+              {a.label} <span className="muted">({a.note.toLowerCase()})</span>
+            </span>
+          </label>
+        ))}
+      </div>
+      <button type="button" className="primary lift" disabled={busy || picked.length === 0} onClick={save}>
+        Save
+      </button>
+    </section>
+  );
+}
 
 /** The end of a batch: draws the next one as it comes near the screen, or when pressed. */
 function More({ left, onMore }) {
@@ -173,7 +307,7 @@ function More({ left, onMore }) {
   return (
     <li ref={ref} className="show-all">
       <button type="button" className="button press" onClick={onMore}>
-        Show {Math.min(left, BATCH)} more
+        Show {Math.min(left, FIRM_BATCH)} more firms
       </button>
     </li>
   );

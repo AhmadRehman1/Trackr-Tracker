@@ -28,6 +28,13 @@ export function typeGroupOf(entry) {
 }
 
 // "Coming up": applications closing within two weeks, or events this week.
+// How many rows an email shows before "and N more on your tracker": there
+// are hundreds of internships and placements, and an email isn't the place
+// to read them all.
+const MAX_WIDE_GROUP = 10;
+const MAX_COMING_UP = 15;
+const WIDE_TYPES = ["internships", "placements"];
+
 const COMING_UP_DEADLINE_DAYS = 14;
 const COMING_UP_EVENT_DAYS = 7;
 
@@ -179,7 +186,7 @@ function groupNew(fresh) {
   }
   for (const type of TYPE_GROUPS) {
     const entries = fresh.filter((e) => !e.notOnTrackr && typeGroupOf(e) === type).sort(byDate);
-    if (entries.length > 0) groups.push({ title: `New ${type.title.toLowerCase()}`, entries });
+    if (entries.length > 0) groups.push({ title: `New ${type.title.toLowerCase()}`, entries, ...(WIDE_TYPES.includes(type.id) && { limit: MAX_WIDE_GROUP }) });
   }
   return groups;
 }
@@ -253,7 +260,7 @@ function renderText({ groups, comingUp, later, trackerUrl, words, headline, high
   for (const g of groups) {
     out.push("", "", `${g.title.toUpperCase()} (${g.entries.length})`);
     if (g.note) out.push(g.note);
-    for (const e of g.entries) {
+    for (const e of g.entries.slice(0, g.limit ?? g.entries.length)) {
       const when = describeWhen(e, now);
       const app = describeApplication(e.application);
       out.push(
@@ -264,11 +271,14 @@ function renderText({ groups, comingUp, later, trackerUrl, words, headline, high
         `  ${e.url}`,
       );
     }
+    const more = moreLine(g.entries.length - (g.limit ?? g.entries.length), trackerUrl);
+    if (more) out.push("", more);
   }
 
   if (comingUp.length > 0) {
     out.push("", "", `COMING UP (${comingUp.length})`, comingUpNote(words));
-    for (const e of collapseSeries(comingUp, now)) {
+    const rows = collapseSeries(comingUp, now);
+    for (const e of rows.slice(0, MAX_COMING_UP)) {
       if (e.places) {
         out.push("", `${e.company}: ${e.title}`, `  Event · ${seriesSummary(e)}`, `  ${e.url}`);
         continue;
@@ -282,6 +292,8 @@ function renderText({ groups, comingUp, later, trackerUrl, words, headline, high
         `  ${e.url}`,
       );
     }
+    const more = moreLine(rows.length - MAX_COMING_UP, trackerUrl);
+    if (more) out.push("", more);
   }
 
   if (later.length > 0) {
@@ -304,6 +316,20 @@ function renderText({ groups, comingUp, later, trackerUrl, words, headline, high
  * Wording for the tracker: the GitHub checklist ("ticked off") or the
  * website ("marked on your tracker"). Without one, nothing about ticking.
  */
+/** "and 14 more on your tracker", when a section was cut short. */
+function moreLine(hidden, trackerUrl) {
+  if (hidden <= 0) return null;
+  return trackerUrl ? `and ${hidden} more on your tracker: ${trackerUrl}` : `and ${hidden} more`;
+}
+
+function moreRow(hidden, trackerUrl) {
+  if (hidden <= 0) return "";
+  const text = `and ${hidden} more`;
+  return `<tr><td style="padding:12px 16px;border-top:1px solid #efefeb;font-family:${FONT};font-size:13px;color:#5d616b;">${
+    trackerUrl ? `${text} <a href="${esc(trackerUrl)}" style="color:#1e3a8a;font-weight:600;text-decoration:none;">on your tracker</a>` : text
+  }</td></tr>`;
+}
+
 function trackerWords(kind, tracking) {
   if (!tracking) return null;
   return kind === "site"
@@ -409,7 +435,7 @@ function renderHtml({ groups, comingUp, later, trackerUrl, words, headline, high
 
   const body =
     renderReminders(applications?.reminders ?? [], trackerUrl) +
-    groups.map((g) => renderGroup(g, now)).join("") +
+    groups.map((g) => renderGroup(g, now, trackerUrl)).join("") +
     renderComingUp(comingUp, trackerUrl, words, now) +
     renderLater(later, trackerUrl, words) +
     renderApplicationsSummary(applications, trackerUrl);
@@ -462,9 +488,10 @@ ${body}
 `;
 }
 
-function renderGroup(group, now) {
+function renderGroup(group, now, trackerUrl) {
   const [bg, border] = ["#fffffe", "#e6e6e1"];
-  const rows = group.entries.map((e, i) => renderEntry(e, i, now, group.highlight)).join("");
+  const shown = group.entries.slice(0, group.limit ?? group.entries.length);
+  const rows = shown.map((e, i) => renderEntry(e, i, now, group.highlight)).join("") + moreRow(group.entries.length - shown.length, trackerUrl);
   return `<tr><td style="padding:20px 4px 8px;">
 <div style="font-family:${FONT};font-size:18px;font-weight:700;letter-spacing:-0.01em;color:#14161a;">${esc(group.title)} <span style="font-weight:400;color:#5d616b;">&middot; ${group.entries.length}</span></div>
 ${group.note ? `<div style="margin-top:2px;font-size:13px;color:#5d616b;">${esc(group.note)}</div>` : ""}
@@ -501,7 +528,9 @@ ${renderApplication(entry.application, highlight, when ? 2 : 1)}
 // "Coming up": compact rows, since these were shown in full when new.
 function renderComingUp(entries, trackerUrl, words, now) {
   if (entries.length === 0) return "";
-  const rows = collapseSeries(entries, now)
+  const all = collapseSeries(entries, now);
+  const rows = all
+    .slice(0, MAX_COMING_UP)
     .map((e, i) => {
       const when = e.places ? null : describeWhen(e, now);
       const applyWith = describeApplication(e.application)?.applyWith;
@@ -518,7 +547,7 @@ ${when ? `<td valign="top" align="right" style="padding-left:12px;white-space:no
 </tr></table>
 </td></tr>`;
     })
-    .join("\n");
+    .join("\n") + moreRow(all.length - MAX_COMING_UP, trackerUrl);
   return `${sectionHeading("Coming up", entries.length, comingUpNote(words), trackerUrl && words && checklistLink(trackerUrl, words.update))}
 <tr><td>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#fffffe;border:1px solid #e6e6e1;border-radius:4px;border-collapse:separate;">

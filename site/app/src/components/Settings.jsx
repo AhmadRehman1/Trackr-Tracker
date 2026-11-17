@@ -80,7 +80,8 @@ export default function Settings() {
             <p className="hint">Reminders for your own test and interview dates come whichever you pick (unless off).</p>
           </fieldset>
           <fieldset className="field">
-            <legend>Email me about</legend>
+            <legend>What you're applying for</legend>
+            <p className="hint">Your list opens on these, and your emails only cover them.</p>
             {TYPE_OPTIONS.map(([value, label]) => (
               <label key={value}>
                 <input type="checkbox" name="types" value={value} defaultChecked={(me.types ?? []).includes(value)} /> {label}
