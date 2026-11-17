@@ -16,7 +16,7 @@ import { renderPage, sitemap } from "./seo.js";
 export const STATUSES = ["not_started", "applied", "online_test", "interview", "offer", "rejected", "not_interested"];
 // Email settings: how often, and which types (the page's type filters).
 export const FREQUENCIES = ["daily", "weekly"];
-export const TYPE_IDS = ["spring", "insight", "work", "events"];
+export const TYPE_IDS = ["spring", "insight", "work", "events", "internships", "placements"];
 const MAX_NAME = 40;
 const MAX_UNIVERSITY = 80;
 const MAX_FEEDBACK = 2000;
@@ -605,7 +605,7 @@ async function emailLink(request, env, url, { email, name, website }) {
 
 function linkEmail(link, name) {
   const hello = name ? `Hi ${name},` : "Hi,";
-  const intro = "Here's your link to Ahmad's Trackr: spring weeks, insight days and events, with your own statuses, next steps and notes. Open it once to confirm it's you, and your morning emails start the next day.";
+  const intro = "Here's your link to Ahmad's Trackr: spring weeks, internships, placements and insight days, with your own statuses, next steps and notes. Open it once to confirm it's you, and your morning emails start the next day.";
   const privateNote = "This link is just for you: anyone with it can see and change your tracker, so don't share it. If you didn't ask for this, you can ignore this email. Questions? Reply to this email.";
   const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   return {
@@ -859,7 +859,7 @@ function personalManifest(url) {
   const manifest = {
     name: "Ahmad's Trackr",
     short_name: "Trackr",
-    description: "Every spring week, insight day and event, with your applications tracked.",
+    description: "Spring weeks, internships and placements, with your applications tracked.",
     start_url: start,
     scope: "/",
     display: "standalone",

@@ -123,6 +123,36 @@ test("trackr: events are labelled with format and eligibility; internships need 
   assert.equal(byId["intern-fy"].kind, "Internship");
 });
 
+test("trackr: summer and off-cycle internships and placements are listed, apart from the spring weeks filed with them", async () => {
+  fakeTrackr({
+    "spring-weeks": [programme({ id: "sw" })],
+    "summer-internships": [
+      programme({ id: "si", name: "2027 Investment Banking Summer Internship (Penultimate Year)", cv: true }),
+      programme({ id: "si-spring", name: "Trading Spring Week", company: { name: "Maven Securities" } }),
+      programme({ id: "si-closed", name: "Markets Summer Internship", closingDate: `${day(-2)}T00:00:00Z` }),
+      programme({ id: "si-law", name: "Legal Summer Internship" }),
+    ],
+    "off-cycle-internships": [programme({ id: "oc", name: "Off-Cycle Internship", company: { name: "Lazard" } })],
+    "industrial-placements": [programme({ id: "pl", name: "Industrial Placement 2027/28", company: { name: "Barclays" } })],
+    "tech:summer-internships": [
+      programme({ id: "tsi", name: "Software Engineering Summer Internship", company: { name: "Jane Street" } }),
+      // The same programme on both lists is shown once.
+      programme({ id: "si-again", name: "2027 Investment Banking Summer Internship (Penultimate Year)" }),
+    ],
+  });
+  const { entries, warnings } = await trackr.fetch();
+  const byId = Object.fromEntries(entries.map((e) => [e.id, e]));
+  assert.deepEqual(Object.keys(byId).sort(), ["oc", "pl", "si", "si-spring", "sw", "tsi"]);
+  assert.deepEqual([byId.si.kind, byId.oc.kind, byId.pl.kind, byId.tsi.kind], ["Summer internship", "Off-cycle internship", "Placement", "Summer internship"]);
+  assert.deepEqual([byId.si.wide, byId.pl.wide, byId.tsi.wide], [true, true, true]);
+  // A spring week filed under internships is still a spring week, announced as before.
+  assert.equal(byId["si-spring"].kind, "Spring week");
+  assert.equal(byId["si-spring"].wide, undefined);
+  assert.equal(byId.sw.wide, undefined);
+  assert.deepEqual(byId.si.application.materials, [{ name: "CV", optional: false }]);
+  assert.deepEqual(warnings, []);
+});
+
 test("trackr: firms only on its graduate lists still count as covered", async () => {
   fakeTrackr({
     "spring-weeks": [programme({ id: "a" })],

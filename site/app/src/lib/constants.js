@@ -26,7 +26,9 @@ export const TYPES = [
   { id: "all", label: "All" },
   { id: "spring", label: "Spring weeks", kinds: ["Spring week"] },
   { id: "insight", label: "Insight", kinds: ["Insight day", "Insight programme", "Programme"] },
-  { id: "work", label: "Work & internships", kinds: ["Work experience", "Internship"] },
+  { id: "internships", label: "Internships", kinds: ["Summer internship", "Off-cycle internship", "Internship"] },
+  { id: "placements", label: "Placements", kinds: ["Placement"] },
+  { id: "work", label: "Work experience", kinds: ["Work experience"] },
   { id: "events", label: "Events", kinds: ["Event"] },
 ];
 

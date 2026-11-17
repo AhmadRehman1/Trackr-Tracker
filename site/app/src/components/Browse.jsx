@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useApp } from "../App.jsx";
 import { PREVIEW_COUNT, TOGGLES, TYPES } from "../lib/constants.js";
 import { campusOf, filtersOn, matchingListings, openRank } from "../lib/listings.js";
@@ -13,8 +13,12 @@ import StatsBar from "./StatsBar.jsx";
  * what's taking applications now and what opens later.
  */
 export default function Browse() {
-  const { data, view, updateView, demo, setUniversity } = useApp();
+  const { data, view, updateView, demo, setUniversity, saveProgress, showToast } = useApp();
   const [showAll, setShowAll] = useState(false);
+  // A long list is drawn a batch at a time, the next as you scroll towards its end.
+  const [limit, setLimit] = useState(BATCH);
+  const narrowing = [view.q, view.type, view.status, view.sort, view.smaller, view.openNow, view.soon, view.fresh, view.allCampuses, view.myCampus].join("|");
+  useEffect(() => setLimit(BATCH), [narrowing]);
   // On phones the filters fold away behind one button, so listings start near the top.
   const [filtersOpen, setFiltersOpen] = useState(false);
   const matches = useMemo(() => (data ? matchingListings(data, view) : null), [data, view]);
@@ -28,7 +32,7 @@ export default function Browse() {
   const campusCount = useMemo(() => (data ? data.listings.filter((l) => l.active && campusOf(l)).length : 0), [data]);
   const clear = () => updateView({ q: "", type: "all", allCampuses: false, myCampus: false, smaller: false, openNow: false, soon: false, fresh: false, status: "todo" });
   // On the live list for visitors, a taste first, so the rest of the page is reachable.
-  const shown = matches && demo && !showAll ? matches.slice(0, PREVIEW_COUNT) : matches;
+  const shown = matches?.slice(0, demo && !showAll ? PREVIEW_COUNT : limit) ?? null;
   const grouped = view.sort === "open" && shown && matches;
   const groupCount = grouped ? [0, 1, 2].map((r) => matches.filter((l) => openRank(l) === r).length) : null;
   // A card that has just left (marked applied, say) fades out where it was.
@@ -132,22 +136,46 @@ export default function Browse() {
                       <span>{groupCount[rank]}</span>
                     </li>
                   ),
-                  <Card key={l.key} listing={l} index={i} leaving={leaving} />,
+                  <Card key={l.key} listing={l} progress={data.progress[l.key]} firstUpload={data.firstUpload} listStatus={view.status} saveProgress={saveProgress} showToast={showToast} index={i % BATCH} leaving={leaving} />,
                 ];
               })
             )}
-            {shown.length < matches.length && (
-              <li key="show-all" data-flip="show-all" className="show-all">
-                <button type="button" className="button press" onClick={() => setShowAll(true)}>
-                  Show all {matches.length}
-                </button>
-              </li>
-            )}
+            {shown.length < matches.length &&
+              (demo && !showAll ? (
+                <li key="show-all" data-flip="show-all" className="show-all">
+                  <button type="button" className="button press" onClick={() => setShowAll(true)}>
+                    Show all {matches.length}
+                  </button>
+                </li>
+              ) : (
+                <More key="more" left={matches.length - shown.length} onMore={() => setLimit((n) => n + BATCH)} />
+              ))}
           </>
         )}
       </ol>
       </div>
     </section>
+  );
+}
+
+// How many listings are drawn at a time.
+const BATCH = 60;
+
+/** The end of a batch: draws the next one as it comes near the screen, or when pressed. */
+function More({ left, onMore }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    if (typeof IntersectionObserver !== "function") return;
+    const io = new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && onMore(), { rootMargin: "800px" });
+    io.observe(ref.current);
+    return () => io.disconnect();
+  });
+  return (
+    <li ref={ref} className="show-all">
+      <button type="button" className="button press" onClick={onMore}>
+        Show {Math.min(left, BATCH)} more
+      </button>
+    </li>
   );
 }
 

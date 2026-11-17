@@ -1,7 +1,7 @@
 // The site menu's links, the same as the header on the static pages
 // (site/public/*.html; test/pages.test.js checks they match).
 export const PRODUCT = [
-  ["/opportunities", "Opportunities", "Every spring week, insight day and event, updated each morning."],
+  ["/opportunities", "Opportunities", "Spring weeks, internships, placements and insight days, updated each morning."],
   ["/opportunities#tab=mine", "Application tracker", "Applied, online test, interview, offer, with dates and notes."],
   ["/how-it-works#email", "Morning email", "New openings and closing dates at 6am, daily or weekly."],
   ["/how-it-works#calendar", "Calendar", "Your test and interview dates in Apple or Google Calendar, with reminders."],

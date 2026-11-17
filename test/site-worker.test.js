@@ -314,7 +314,7 @@ test("daily emails can be switched off and on from the page", async () => {
 test("settings: name, how often, which types and university, saved per person", async () => {
   const { call, admin, sam } = await setUp();
   const me = (await call("GET", "/api/me", { token: sam.token })).data.me;
-  assert.deepEqual(me, { name: "Sam", emailsOn: true, frequency: "daily", types: ["spring", "insight", "work", "events"], university: null, owner: false });
+  assert.deepEqual(me, { name: "Sam", emailsOn: true, frequency: "daily", types: ["spring", "insight", "work", "events", "internships", "placements"], university: null, owner: false });
 
   const put = (body) => call("PUT", "/api/me/settings", { token: sam.token, body });
   assert.equal((await put({ frequency: "hourly" })).status, 400);
@@ -329,8 +329,8 @@ test("settings: name, how often, which types and university, saved per person", 
   assert.deepEqual([row.name, row.frequency, row.types, row.university], ["Samira", "weekly", ["spring", "events"], "University of Exeter"]);
   // Cleared with an empty value.
   assert.equal((await put({ university: "" })).data.university, null);
-  // Picking all four is stored as "everything", so new types are included later.
-  await put({ types: ["spring", "insight", "work", "events"] });
+  // Picking every type is stored as "everything", so new types are included later.
+  await put({ types: ["spring", "insight", "work", "events", "internships", "placements"] });
   assert.equal((await admin("GET", "/api/admin/people")).data.people[1].types, null);
   // Only what's sent changes.
   assert.equal((await put({ emailsOn: false })).data.name, "Samira");
@@ -643,7 +643,7 @@ test("/ and /opportunities come with their listings in the HTML, for search engi
   const home = await get("/");
   assert.equal(home.headers.get("Content-Security-Policy"), "default-src 'self'", "keeps the security headers");
   const html = await home.text();
-  assert.match(html, /<title>Ahmad's Trackr: free UK spring week and insight day tracker<\/title>/);
+  assert.match(html, /<title>Ahmad's Trackr: free UK spring week, internship and placement tracker<\/title>/);
   assert.match(html, /<link rel="canonical" href="https:\/\/ahmadstrackr.me\/">/);
   const description = /<meta name="description" content="([^"]*)">/.exec(html)[1];
   assert.ok(description.length <= 160, "search results show the whole description");
@@ -652,7 +652,7 @@ test("/ and /opportunities come with their listings in the HTML, for search engi
   assert.equal(site.name, "Ahmad's Trackr");
   assert.ok(site.alternateName.includes("Ahmads Trackr"));
   assert.equal(site.url, "https://ahmadstrackr.me/");
-  assert.match(html, /<h1>Every spring week/);
+  assert.match(html, /<h1>Spring weeks, internships and placements/);
   assert.match(html, /<strong>Blackstone<\/strong>/);
   assert.doesNotMatch(html, /<strong>Gone Ltd/, "closed listings are left out");
   assert.doesNotMatch(html, /class="boot"/, "the skeleton is replaced");
@@ -662,7 +662,7 @@ test("/ and /opportunities come with their listings in the HTML, for search engi
 
   const all = await (await get("/opportunities")).text();
   assert.match(all, /<h1>All 3 opportunities, live<\/h1>/);
-  assert.match(all, /<meta name="description" content="All 3 UK spring weeks/);
+  assert.match(all, /<meta name="description" content="All 3 UK spring weeks, internships/);
   assert.doesNotMatch(all, /application\/ld\+json/, "the site's description is on the front page only");
   assert.match(all, /href="https:\/\/ahmadstrackr.me\/opportunities"/);
   assert.match(all, /<strong>Dare<\/strong>/);
@@ -781,4 +781,13 @@ test("someone removed from the list and signed up again by anyone has to confirm
   } finally {
     await resend.close();
   }
+});
+
+test("settings: internships and placements are email types of their own", async () => {
+  const { call, sam } = await setUp();
+  const put = (body) => call("PUT", "/api/me/settings", { token: sam.token, body });
+  assert.deepEqual((await put({ types: ["spring", "internships", "placements"] })).data.types, ["spring", "internships", "placements"]);
+  // All six ticked is "everything", so a type added later is included too.
+  assert.deepEqual((await put({ types: ["spring", "insight", "work", "events", "internships", "placements"] })).data.types, ["spring", "insight", "work", "events", "internships", "placements"]);
+  assert.equal((await put({ types: ["graduate"] })).status, 400);
 });

@@ -20,7 +20,7 @@ export default function Landing() {
             For UK university students. Free.
           </p>
           <h1 id="hero-title" className="a-rise" style={stagger(1.5)}>
-            Every spring week, insight day and event, in one place.
+            Spring weeks, internships and placements, in one place.
           </h1>
         </div>
         <div className="hero-copy">

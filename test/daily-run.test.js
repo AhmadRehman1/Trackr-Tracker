@@ -142,6 +142,33 @@ test("the next day, only what's new is emailed as new", async (t) => {
   assert.deepEqual(ids(state), ["trackr:gs", "trackr:jpm"]);
 });
 
+test("internships and placements are added quietly the first time, and announced after that", async (t) => {
+  const seen = [{ id: "trackr:gs", label: "Goldman Sachs — Spring Week" }];
+  const SUMMER = programme("si", "Morgan Stanley", "2027 Summer Analyst Internship", 40);
+  const PLACEMENT = programme("pl", "Barclays", "Industrial Placement 2027/28", 50);
+  const web = (...internships) => ({ trackr: { "spring-weeks": [GS], "summer-internships": internships, "industrial-placements": [PLACEMENT] } });
+
+  // Saved before internships were listed: they appear without an email.
+  const dir = await project({ lastDailyRun: day(-1), entries: seen });
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const first = await run(dir, { web: web(SUMMER) });
+  assert.equal(first.code, 0, first.out);
+  assert.equal(first.emails.length, 0);
+  assert.deepEqual(ids(first.state), ["trackr:gs", "trackr:pl", "trackr:si"]);
+  assert.equal(first.state.widened, true);
+  assert.match(first.report, /Morgan Stanley/);
+
+  // From then on a new internship is news like anything else.
+  const later = await project({ lastDailyRun: day(-1), widened: true, entries: [...seen, { id: "trackr:si", label: "x" }, { id: "trackr:pl", label: "x" }] });
+  t.after(() => rm(later, { recursive: true, force: true }));
+  const next = await run(later, { web: web(SUMMER, programme("si2", "Lazard", "2027 Summer Internship", 45)) });
+  assert.equal(next.code, 0, next.out);
+  assert.equal(next.emails.length, 1);
+  assert.match(next.emails[0].subject, /^1 new opportunity\b/);
+  assert.match(next.emails[0].text, /Lazard/);
+  assert.match(next.emails[0].text, /Summer & off-cycle internships/i);
+});
+
 test("nothing new and nothing closing soon: no email, but the day is still recorded", async (t) => {
   const dir = await project({ lastDailyRun: day(-1), entries: [{ id: "trackr:gs", label: "Goldman Sachs — Spring Week" }] });
   t.after(() => rm(dir, { recursive: true, force: true }));

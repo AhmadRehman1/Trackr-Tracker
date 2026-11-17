@@ -111,7 +111,10 @@ async function main() {
   for (const r of results) {
     if (r.error) continue;
     const firstScan = previous === null || ![...previous.keys()].some((k) => k.startsWith(`${r.source.id}:`));
-    const fresh = r.entries.filter((e) => !e.duplicate && !previous?.has(e.key));
+    // The first run that lists internships and placements adds them without
+    // announcing them: hundreds at once isn't news, and nobody asked for it.
+    const quiet = (e) => e.wide && !state.widened;
+    const fresh = r.entries.filter((e) => !e.duplicate && !previous?.has(e.key) && !quiet(e));
     const duplicates = r.entries.filter((e) => e.duplicate).length;
     console.log(
       `${r.source.name}: ${r.entries.length - duplicates} listed, ${fresh.length} new` +
@@ -235,6 +238,7 @@ async function main() {
     trackerIssue: siteImported ? null : trackerIssue,
     siteImported,
     lastDailyRun: today(),
+    widened: true,
     // Not open yet, kept for a source that failed this run.
     notOpen: [...notOpen, ...[...state.notOpen].filter((key) => failedIds.has(key.split(":")[0]) || partial.some((p) => key.startsWith(p)))],
   });

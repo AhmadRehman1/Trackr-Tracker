@@ -1,5 +1,4 @@
-import { useRef, useState } from "react";
-import { useApp } from "../App.jsx";
+import { memo, useRef, useState } from "react";
 import { NEXT_STEP_LABELS, STATUS_LABELS } from "../lib/constants.js";
 import { daysUntil, describeWhen, displayTitle, isRegisterInterest, relativeDay } from "../lib/dates.js";
 import { isNew, statusMatches } from "../lib/listings.js";
@@ -10,9 +9,7 @@ import { flash, Reveal, stagger } from "../lib/motion.jsx";
  * apply, and your status, next-step date and note. In a list it glides to
  * its new place when the list changes, and between stages in My applications.
  */
-export default function Card({ listing, index = 0, leaving = false }) {
-  const { data, view, saveProgress, showToast } = useApp();
-  const progress = data.progress[listing.key];
+function Card({ listing, progress, firstUpload, listStatus, saveProgress, showToast, index = 0, leaving = false }) {
   const status = progress?.status ?? "not_started";
   const when = describeWhen(listing);
   const [noteOpen, setNoteOpen] = useState(!!progress?.note);
@@ -26,7 +23,7 @@ export default function Card({ listing, index = 0, leaving = false }) {
     // A brief accent outline, so you see which card changed.
     flash(card.current);
     // If the card is about to leave this list, say where it went, with an undo.
-    if (view.tab === "browse" && !statusMatches(next, view.status)) {
+    if (listStatus && !statusMatches(next, listStatus)) {
       showToast(`${listing.company} moved to ${STATUS_LABELS[next]}.`, () => saveProgress(listing.key, { status: before }));
     }
   };
@@ -41,7 +38,7 @@ export default function Card({ listing, index = 0, leaving = false }) {
           <span className="firm">{listing.company}</span>
           {listing.notOnTrackr && <span className="badge star">Not on The Trackr</span>}
           {isRegisterInterest(listing) && <span className="badge register">Register interest</span>}
-          {listing.active && isNew(listing, data.firstUpload) && <span className="badge new">New</span>}
+          {listing.active && isNew(listing, firstUpload) && <span className="badge new">New</span>}
           {!listing.active && <span className="badge closed">Closed</span>}
         </div>
         {when && <span className={`when${when.urgent ? " urgent" : when.soon ? " soon" : ""}`}>{when.label}</span>}
@@ -82,7 +79,7 @@ export default function Card({ listing, index = 0, leaving = false }) {
         )}
       </div>
       <Reveal show={!!NEXT_STEP_LABELS[status]} className="next-row">
-        {NEXT_STEP_LABELS[status] && <NextStep listing={listing} status={status} nextStep={progress?.nextStep ?? null} />}
+        {NEXT_STEP_LABELS[status] && <NextStep listing={listing} status={status} nextStep={progress?.nextStep ?? null} saveProgress={saveProgress} />}
       </Reveal>
       <Reveal show={["online_test", "interview"].includes(status) && listing.apply?.practice?.length > 0} className="practice-quick">
         <span className="label">Practice </span>
@@ -105,9 +102,16 @@ export default function Card({ listing, index = 0, leaving = false }) {
   );
 }
 
+// Only the card that changed is drawn again: with hundreds of listings,
+// redrawing them all on every tick is what makes a list feel slow. `index`
+// only staggers a card's entrance, so a change to it alone is ignored.
+export default memo(
+  Card,
+  (a, b) => a.listing === b.listing && a.progress === b.progress && a.firstUpload === b.firstUpload && a.listStatus === b.listStatus && a.leaving === b.leaving && a.saveProgress === b.saveProgress && a.showToast === b.showToast,
+);
+
 /** "Next step" date for listings in progress: when the test is due or the interview is. */
-function NextStep({ listing, status, nextStep }) {
-  const { saveProgress } = useApp();
+function NextStep({ listing, status, nextStep, saveProgress }) {
   const [label] = NEXT_STEP_LABELS[status];
   const days = nextStep ? daysUntil(nextStep) : null;
   return (

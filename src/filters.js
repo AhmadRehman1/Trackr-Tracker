@@ -33,6 +33,18 @@ export function isUnwantedTitle(title, now = new Date(), { season = null } = {})
   return NOT_FIRST_YEAR.test(title) || OFF_TOPIC.test(title) || mentionsPastMonth(title, now) || (!season && mentionsPastYear(title, now));
 }
 
+// Not for someone at university at all, whatever their year.
+const NOT_A_STUDENT_ROLE = /apprentice|school[\s-]*leaver|sixth[\s-]*form|\byear\s*1[23]\b|\b(manager|director|head of|senior|vice president)\b/i;
+
+/**
+ * The same check for summer internships and placements, which are meant for
+ * penultimate-year students (and sometimes other years): "penultimate" in a
+ * title is expected there, not a reason to drop it.
+ */
+export function isUnwantedForAnyYear(title, now = new Date(), { season = null } = {}) {
+  return NOT_A_STUDENT_ROLE.test(title) || OFF_TOPIC.test(title) || mentionsPastMonth(title, now) || (!season && mentionsPastYear(title, now));
+}
+
 /**
  * Dated to a year that's over ("London Open House 2025"), or to this year's
  * spring once spring is over ("2026 STEM into Spring" in October 2026).

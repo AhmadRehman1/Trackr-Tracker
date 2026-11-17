@@ -18,6 +18,9 @@ export const TYPE_GROUPS = [
   { id: "insight", title: "Insight days & programmes", kinds: ["Insight day", "Insight programme", "Programme"] },
   { id: "work", title: "Work experience & internships", kinds: ["Work experience", "Internship"] },
   { id: "events", title: "Events", kinds: ["Event"] },
+  // Mostly for penultimate-year students: each person chooses whether to hear about them.
+  { id: "internships", title: "Summer & off-cycle internships", kinds: ["Summer internship", "Off-cycle internship"] },
+  { id: "placements", title: "Placement years", kinds: ["Placement"] },
 ];
 
 export function typeGroupOf(entry) {
@@ -190,7 +193,7 @@ function countByType(entries) {
 }
 
 function singular(title) {
-  return { "Spring weeks": "spring week", "Insight days & programmes": "insight day or programme", Events: "event" }[title] ??
+  return { "Spring weeks": "spring week", "Insight days & programmes": "insight day or programme", Events: "event", "Summer & off-cycle internships": "summer or off-cycle internship", "Placement years": "placement year" }[title] ??
     title.toLowerCase();
 }
 

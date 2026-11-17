@@ -7,8 +7,10 @@ import UniversitySelect from "./UniversitySelect.jsx";
 const TYPE_OPTIONS = [
   ["spring", "Spring weeks"],
   ["insight", "Insight days & programmes"],
-  ["work", "Work experience & internships"],
+  ["work", "Work experience & first-year internships"],
   ["events", "Events"],
+  ["internships", "Summer & off-cycle internships"],
+  ["placements", "Placement years"],
 ];
 
 /** Settings: your name, university and emails, the app, your calendar, a new link, and deleting your tracker. */
