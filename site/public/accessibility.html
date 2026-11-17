@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Accessibility: Ahmad's Trackr</title>
+<meta name="description" content="How accessible Ahmad's Trackr is, the standard it aims for, how it's tested, and how to tell us about anything that's hard to use.">
+<link rel="canonical" href="https://ahmadstrackr.me/accessibility">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ahmadstrackr.me/accessibility">
+<meta property="og:title" content="Accessibility: Ahmad's Trackr">
+<meta property="og:description" content="How accessible Ahmad's Trackr is, the standard it aims for, how it's tested, and how to tell us about anything that's hard to use.">
+<meta property="og:site_name" content="Ahmad's Trackr">
+<meta property="og:image" content="https://ahmadstrackr.me/og.png">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css">
+<script src="/nav.js" defer></script>
+</head>
+<body class="guest doc-page">
+<a class="skip" href="#content">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <a href="/" class="wordmark-link"><span class="wordmark">Ahmad's <span class="struck">Trackr</span></span></a>
+      <nav class="guest-nav" aria-label="Site">
+        <div class="menu-group">
+          <button type="button" class="nav-link nav-trigger" id="trigger-product" aria-expanded="false" aria-controls="menu-product">Product<span class="caret" aria-hidden="true"></span></button>
+          <div class="nav-panel" id="menu-product" hidden>
+            <ul class="panel-list two">
+              <li><a href="/opportunities"><strong>Opportunities</strong><span>Every first-year spring week, insight day and event, updated each morning.</span></a></li>
+              <li><a href="/opportunities#tab=mine"><strong>Application tracker</strong><span>Applied, online test, interview, offer, with dates and notes.</span></a></li>
+              <li><a href="/how-it-works#email"><strong>Morning email</strong><span>New openings and closing dates at 6am, daily or weekly.</span></a></li>
+              <li><a href="/how-it-works#calendar"><strong>Calendar</strong><span>Your test and interview dates in Apple or Google Calendar, with reminders.</span></a></li>
+              <li><a href="/how-it-works#features"><strong>Opening alerts</strong><span>See when last year's programmes opened, and hear when they open again.</span></a></li>
+              <li><a href="/test-prep"><strong>Test preparation</strong><span>What each application asks for, and where to practise.</span></a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="menu-group">
+          <button type="button" class="nav-link nav-trigger" id="trigger-resources" aria-expanded="false" aria-controls="menu-resources">Resources<span class="caret" aria-hidden="true"></span></button>
+          <div class="nav-panel" id="menu-resources" hidden>
+            <ul class="panel-list">
+              <li><a href="/how-it-works"><strong>How it works</strong><span>Three steps, about a minute.</span></a></li>
+              <li><a href="/faq"><strong>Questions</strong><span>Cost, privacy, where listings come from.</span></a></li>
+              <li><a href="/privacy"><strong>Privacy policy</strong><span>What's kept and how to delete it.</span></a></li>
+              <li><a href="/terms"><strong>Terms of use</strong><span>The rules for using the site.</span></a></li>
+              <li><a href="/#feedback" data-feedback><strong>Send feedback</strong><span>Suggest something or report a problem.</span></a></li>
+            </ul>
+          </div>
+        </div>
+        <a href="/signin" class="nav-link" id="sign-in">Sign in</a>
+        <a href="/signup" class="button small" data-start>Get started</a>
+        <button type="button" class="nav-link menu-button" id="menu-button" aria-expanded="false" aria-controls="mobile-menu">Menu</button>
+      </nav>
+    </div>
+    <div class="mobile-menu" id="mobile-menu" hidden></div>
+  </div>
+</header>
+<main class="wrap doc" id="content">
+<h1>Accessibility statement</h1>
+<p class="updated">Last updated 1 November 2026.</p>
+
+<div class="doc-summary">
+<h2 id="summary">The short version</h2>
+<ul>
+  <li>We want everyone to be able to use Ahmad's Trackr, including people who use a screen reader, a keyboard, zoom or other assistive technology.</li>
+  <li>We aim to meet the Web Content Accessibility Guidelines (WCAG) 2.2 at level AA.</li>
+  <li>If something is hard to use, email <a href="mailto:info@ahmadstrackr.me">info@ahmadstrackr.me</a> and we'll fix it or get you the information another way.</li>
+</ul>
+</div>
+
+<h2 id="scope">1. What this covers</h2>
+<p>1.1 This statement covers the website at ahmadstrackr.me, including the opportunities list, your tracker and its settings, and the emails we send.</p>
+<p>1.2 Links go to employers' and job sites' own pages. We don't control how accessible those are.</p>
+
+<h2 id="what-you-can-do">2. What you should be able to do</h2>
+<ul>
+  <li>Use every part of the site with a keyboard alone, with a visible focus outline and a "Skip to content" link on every page.</li>
+  <li>Use it with a screen reader. Pages use proper headings, labelled buttons and form fields, and announce changes such as "Saved".</li>
+  <li>Zoom text up to 200% without losing content, and use the site on a narrow phone screen without scrolling sideways.</li>
+  <li>Use light or dark mode, following your device's setting, with text contrast that meets WCAG AA in both.</li>
+  <li>Turn off animation by switching on "Reduce motion" on your device.</li>
+  <li>Read the morning emails as plain text if your mail app prefers it.</li>
+</ul>
+
+<h2 id="testing">3. How we test it</h2>
+<p>3.1 Each change to the site is checked automatically before it goes live. The checks run the axe accessibility tester against WCAG 2.2 A and AA on every page, in light and dark mode, at phone and desktop sizes, with menus and panels open. They also test that the main tasks work with a keyboard.</p>
+<p>3.2 Automated tools catch many problems but not all of them. The site hasn't yet had an independent audit or been tested by a panel of disabled users.</p>
+
+<h2 id="known-issues">4. Known problems</h2>
+<p>4.1 We aren't aware of any parts of the site that fail WCAG 2.2 AA. If you find one, please tell us and we'll list it here until it's fixed.</p>
+<p>4.2 The listings come from other websites, so some programme names and descriptions are written by employers rather than by us, and may not be in plain English.</p>
+
+<h2 id="contact">5. Tell us about a problem</h2>
+<p>5.1 If you can't use something, or need information in another format, email <a href="mailto:info@ahmadstrackr.me">info@ahmadstrackr.me</a> or <a href="/#feedback">send feedback</a>. Say which page and what you were trying to do, and what device, browser or assistive technology you use if you can.</p>
+<p>5.2 We aim to reply within 5 working days. This is a one-person student project, so please bear with us, but accessibility problems go to the top of the list.</p>
+
+<footer class="foot">
+  <p class="disclaimer">Not affiliated with The Trackr or any employer. Listings come from public job sites and can change, so check the firm's own page before you apply.</p>
+  <nav class="legal" aria-label="Site"><a href="/">Home</a> <a href="/opportunities">Opportunities</a> <a href="/how-it-works">How it works</a> <a href="/faq">Questions</a> <a href="/privacy">Privacy</a> <a href="/terms">Terms</a> <a href="/accessibility">Accessibility</a> <a href="/#feedback">Feedback</a></nav>
+</footer>
+</main>
+</body>
+</html>

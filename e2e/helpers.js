@@ -4,7 +4,7 @@ import { LISTINGS } from "./seed.js";
 
 export { expect };
 
-export const STATIC_PAGES = ["/how-it-works.html", "/faq.html", "/signup.html", "/test-prep.html", "/privacy.html", "/terms.html"];
+export const STATIC_PAGES = ["/how-it-works.html", "/faq.html", "/signup.html", "/test-prep.html", "/privacy.html", "/terms.html", "/accessibility.html"];
 
 export const test = base.extend({
   /** Personal-link tokens of the people e2e/seed.js added, by name. */

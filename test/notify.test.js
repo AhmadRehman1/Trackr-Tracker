@@ -34,7 +34,7 @@ test("parseRecipients reads names and keeps bare addresses working", () => {
 
 // Sending: Resend (from noreply@<domain>) first, SMTP only as the fallback.
 import { createServer } from "node:http";
-import { sendEmail, closeSmtp } from "../src/notify.js";
+import { sendEmail, unsubscribeHeaders, closeSmtp } from "../src/notify.js";
 
 after(closeSmtp);
 
@@ -77,6 +77,18 @@ test("emails go through Resend from noreply@ the site's domain, with replies to 
     assert.equal(resend.sent.length, 1);
     assert.equal(resend.sent[0].auth, "Bearer re_key");
     assert.deepEqual(resend.sent[0].body, { from: "Ahmad's Trackr <noreply@ahmadstrackr.me>", to: ["sam@uni.ac.uk"], reply_to: "info@ahmadstrackr.me", subject: "Hi", text: "t", html: "<p>t</p>" });
+  } finally {
+    await resend.close();
+  }
+});
+
+test("the one-click unsubscribe headers go to Resend with the email", async () => {
+  const resend = await fakeResend();
+  try {
+    const headers = unsubscribeHeaders("https://ahmadstrackr.me/api/unsubscribe/abc");
+    assert.deepEqual(headers, { "List-Unsubscribe": "<https://ahmadstrackr.me/api/unsubscribe/abc>", "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" });
+    await withEnv({ RESEND_API_KEY: "k", RESEND_API_URL: resend.url, TRACKER_DOMAIN: "ahmadstrackr.me", NOTIFY_EMAIL_TO: "me@x.com" }, () => sendEmail({ ...MESSAGE, headers }));
+    assert.deepEqual(resend.sent[0].body.headers, headers);
   } finally {
     await resend.close();
   }

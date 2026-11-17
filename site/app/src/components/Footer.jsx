@@ -61,7 +61,7 @@ export default function Footer() {
       </div>
       <p className="disclaimer">Not affiliated with The Trackr or any employer. Listings come from public job sites and can change, so check the firm's own page before you apply.</p>
       <nav className="legal" aria-label="Site">
-        <a href="/">Home</a> <a href="/opportunities">Opportunities</a> <a href="/how-it-works">How it works</a> <a href="/faq">Questions</a> <a href="/privacy">Privacy</a> <a href="/terms">Terms</a>
+        <a href="/">Home</a> <a href="/opportunities">Opportunities</a> <a href="/how-it-works">How it works</a> <a href="/faq">Questions</a> <a href="/privacy">Privacy</a> <a href="/terms">Terms</a> <a href="/accessibility">Accessibility</a>
       </nav>
     </footer>
   );

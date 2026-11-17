@@ -20,7 +20,7 @@ const PAGES = {
 };
 
 // Pages listed in the sitemap; the static ones are files in site/public.
-const SITEMAP = ["/", "/opportunities", "/how-it-works", "/test-prep", "/faq", "/signup", "/privacy", "/terms"];
+const SITEMAP = ["/", "/opportunities", "/how-it-works", "/test-prep", "/faq", "/signup", "/privacy", "/terms", "/accessibility"];
 
 const esc = (text) =>
   String(text ?? "")

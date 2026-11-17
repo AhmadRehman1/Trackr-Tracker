@@ -50,6 +50,15 @@ export async function sendEmail(message, { to = env("NOTIFY_EMAIL_TO") } = {}) {
   return sendWithSmtp(message, to);
 }
 
+/**
+ * The headers that make Gmail, Outlook and Apple Mail show their own
+ * "Unsubscribe" button, which stops the emails in one click (RFC 8058).
+ * `url` is the site's /api/unsubscribe/<key> address.
+ */
+export function unsubscribeHeaders(url) {
+  return { "List-Unsubscribe": `<${url}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" };
+}
+
 // Set when Resend answers that its daily or monthly allowance is used up.
 let resendQuotaUsed = false;
 
@@ -58,13 +67,13 @@ let resendQuotaUsed = false;
  * wait (`waits`, in ms) before giving up. A 429 for its daily or monthly
  * allowance ("daily_quota_exceeded") isn't: waiting won't help.
  */
-export async function sendWithResend({ subject, text, html }, to, domain, waits = [1_000, 2_000, 4_000]) {
+export async function sendWithResend({ subject, text, html, headers }, to, domain, waits = [1_000, 2_000, 4_000]) {
   const replyTo = replyAddress();
   for (let attempt = 0; ; attempt++) {
     const res = await fetch(`${env("RESEND_API_URL") || "https://api.resend.com"}/emails`, {
       method: "POST",
       headers: { Authorization: `Bearer ${env("RESEND_API_KEY")}`, "Content-Type": "application/json", "User-Agent": "ahmads-trackr" },
-      body: JSON.stringify({ from: `Ahmad's Trackr <noreply@${domain}>`, to: [to], ...(replyTo ? { reply_to: replyTo } : {}), subject, text, html }),
+      body: JSON.stringify({ from: `Ahmad's Trackr <noreply@${domain}>`, to: [to], ...(replyTo ? { reply_to: replyTo } : {}), subject, text, html, ...(headers ? { headers } : {}) }),
       signal: AbortSignal.timeout(30_000),
     });
     if (res.ok) return;
@@ -79,7 +88,7 @@ export async function sendWithResend({ subject, text, html }, to, domain, waits 
   }
 }
 
-async function sendWithSmtp({ subject, text, html }, to) {
+async function sendWithSmtp({ subject, text, html, headers }, to) {
   const missing = ["SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASS"].filter((key) => !env(key));
   if (missing.length > 0) {
     throw new Error(
@@ -95,6 +104,7 @@ async function sendWithSmtp({ subject, text, html }, to) {
     subject,
     text,
     html,
+    ...(headers ? { headers } : {}),
   });
 }
 
