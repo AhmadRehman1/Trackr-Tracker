@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-11-16T05:48:01.400Z",
+  "updatedAt": "2026-11-17T05:47:58.448Z",
   "trackerIssue": null,
   "siteImported": true,
-  "lastDailyRun": "2026-11-16",
+  "lastDailyRun": "2026-11-17",
   "done": [],
   "notOpen": [
     "trackr:ae3m3m8c82",
@@ -23,16 +23,13 @@
     "trackr:dfcxxoskv1",
     "trackr:dth1z6oygc",
     "trackr:e2womylbvl",
-    "trackr:e32piimi19",
     "trackr:eoyijydkp9",
     "trackr:evxovycg6h",
     "trackr:fkzf25st95",
     "trackr:fmzz6gktpw",
     "trackr:g2v92hie2w",
-    "trackr:gc3t7cws1y",
     "trackr:h3y84fxei5",
     "trackr:hgo40802no",
-    "trackr:hkmxv6n33r",
     "trackr:i6v8424lbf",
     "trackr:ic6ofdv115",
     "trackr:j7om55n2re",
@@ -343,16 +340,8 @@
       "label": "Hudson River Trading — Explore HRT"
     },
     {
-      "id": "trackr:duhqbdk1pp",
-      "label": "Deloitte — Spring into Deloitte: Finance (Inspiring Women)"
-    },
-    {
       "id": "trackr:e2womylbvl",
       "label": "Expedia — Career Discovery Program - 2027"
-    },
-    {
-      "id": "trackr:e32piimi19",
-      "label": "Fidelity International — 2027 Women in Investment Management Spring Insight Programme"
     },
     {
       "id": "trackr:elwcpv8g95",
@@ -381,6 +370,10 @@
     {
       "id": "trackr:gc3t7cws1y",
       "label": "Fidelity International — 2027 Spring Insight Programme"
+    },
+    {
+      "id": "trackr:gfn71n7ya6",
+      "label": "Fidelity International — 2027 Women in Investment Management Spring Insight Programme "
     },
     {
       "id": "trackr:gsis0vcbcc",
@@ -697,10 +690,6 @@
     {
       "id": "trackr:wm6l0zymsy",
       "label": "PwC — Women in Business"
-    },
-    {
-      "id": "trackr:wqgjka7t5w",
-      "label": "Deloitte — Spring Into Deloitte: Advisory"
     },
     {
       "id": "trackr:wr1o2al27d",
