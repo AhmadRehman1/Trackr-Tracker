@@ -131,6 +131,9 @@ test("trackr: summer and off-cycle internships and placements are listed, apart 
       programme({ id: "si-spring", name: "Trading Spring Week", company: { name: "Maven Securities" } }),
       programme({ id: "si-closed", name: "Markets Summer Internship", closingDate: `${day(-2)}T00:00:00Z` }),
       programme({ id: "si-law", name: "Legal Summer Internship" }),
+      programme({ id: "si-grad", name: "Software Engineering Graduate", company: { name: "BT" } }),
+      programme({ id: "si-mba", name: "Summer Associate 2027", company: { name: "BCG" } }),
+      programme({ id: "si-dublin", name: "Software Engineering Intern, Dublin", company: { name: "MongoDB" } }),
     ],
     "off-cycle-internships": [programme({ id: "oc", name: "Off-Cycle Internship", company: { name: "Lazard" } })],
     "industrial-placements": [programme({ id: "pl", name: "Industrial Placement 2027/28", company: { name: "Barclays" } })],
@@ -377,4 +380,42 @@ test("higherin: internships and placements sections are read too, and one that f
   assert.deepEqual(entries.map((e) => [e.id, e.kind, e.wide ?? false]).sort(), [["7", "Summer internship", true], ["8", "Spring week", false]]);
   assert.equal(warnings.length, 1);
   assert.match(warnings[0], /placements/);
+});
+
+test("higherin: an internship open to first years is still an internship, and the business category isn't read for them", async () => {
+  const paths = [];
+  agent
+    .get("https://higherin.com")
+    .intercept({ path: (p) => p.startsWith("/search-jobs/"), method: "GET" })
+    .reply(({ path }) => {
+      paths.push(path.split("?")[0]);
+      const data = path.startsWith("/search-jobs/placements/financial")
+        ? [
+            // Marked for 1st years by the employer, but a year-long placement: an internship-type listing, added quietly.
+            { id: 20, companyName: "Mobilize", jobTitle: "One Year Finance Placement - Leeds", url: "https://higherin.com/job/20", deadline: null, relevantFor: "1st-year and 2nd-year" },
+            // A spring week filed with placements is still a first-year programme.
+            { id: 21, companyName: "UBS", jobTitle: "Spring Insight Week", url: "https://higherin.com/job/21", deadline: null, relevantFor: "1st-year" },
+          ]
+        : [];
+      return { statusCode: 200, data: { data, meta: { pagination: { hasMorePages: false } } }, responseOptions: { headers: { "content-type": "application/json" } } };
+    })
+    .persist();
+  agent.get("https://higherin.com").intercept({ path: (p) => p.startsWith("/job/"), method: "GET" }).reply(200, "<html></html>").persist();
+  const { entries } = await higherin.fetch();
+  assert.deepEqual(entries.map((e) => [e.id, e.kind, e.wide ?? false]).sort(), [["20", "Placement", true], ["21", "Spring week", false]]);
+  assert.ok(paths.includes("/search-jobs/insights/business"), "insights still covers business");
+  assert.ok(!paths.some((p) => /^\/search-jobs\/(internships|placements)\/business/.test(p)), "internships and placements don't");
+});
+
+test("targetjobs: internships abroad and agencies selling them are left out", async () => {
+  fakeTargetjobs({
+    roles: [
+      { nid: 30, title: "Summer Internship 2027", path: "/o/30", sourceOrganisationName: "KPMG", location: "Tokyo, Japan", opportunityType: ["Internship"] },
+      { nid: 31, title: "Finance and Accounting Internships", path: "/o/31", sourceOrganisationName: "API Intern Group", opportunityType: ["Internship"] },
+      { nid: 32, title: "Intern - Dubai Real Estate", path: "/o/32", sourceOrganisationName: "Leo-Crown Estates", opportunityType: ["Internship"] },
+      { nid: 33, title: "Summer Internship 2027", path: "/o/33", sourceOrganisationName: "Deloitte", location: "London", opportunityType: ["Internship"] },
+    ],
+  });
+  const { entries } = await targetjobs.fetch();
+  assert.deepEqual(entries.map((e) => e.id), ["job-33"]);
 });

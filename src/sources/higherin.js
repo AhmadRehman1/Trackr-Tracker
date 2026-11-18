@@ -9,10 +9,13 @@ const BASE_URL = "https://higherin.com/search-jobs";
 
 // Its insights section, and (best effort: a failure is a warning) its
 // internships and placements, which are mostly for penultimate years.
+// The internships and placements sections skip the "business" category:
+// there it's mostly retail, rail and car-hire management schemes (one firm
+// listed the same placement in 128 towns).
 const SECTIONS = [
   { path: "insights" },
-  { path: "internships", wide: "internship", optional: true },
-  { path: "placements", wide: "placement", optional: true },
+  { path: "internships", wide: "internship", optional: true, roles: ["banking-parent", "financial", "accountancy-tax"] },
+  { path: "placements", wide: "placement", optional: true, roles: ["banking-parent", "financial", "accountancy-tax"] },
 ];
 
 // Higherin job-role filters to search within; law, engineering etc. are left out.
@@ -29,7 +32,7 @@ export default {
     const warnings = [];
 
     for (const section of SECTIONS) {
-      roles: for (const role of ROLE_SLUGS) {
+      roles: for (const role of section.roles ?? ROLE_SLUGS) {
         for (let page = 1; page <= MAX_PAGES; page++) {
           let data;
           try {
@@ -44,7 +47,10 @@ export default {
 
           for (const job of data.data ?? []) {
             if (entries.has(job.id)) continue;
-            const firstYear = isForFirstYears(job);
+            // In the internships and placements sections, a listing open to first
+          // years is still an internship unless its title says it's a spring week
+          // or the like (relevantFor marks most of them "1st-year" too).
+          const firstYear = isForFirstYears(job) && (!section.wide || isFirstYearTitle(job.jobTitle));
             // An internship or placement: by its title, else by the section it's in.
             const wideKind = !firstYear && section.wide ? studentRoleKind(job.jobTitle) ?? studentRoleKind(`${job.jobTitle} ${section.wide}`) : null;
             if (firstYear || wideKind) {

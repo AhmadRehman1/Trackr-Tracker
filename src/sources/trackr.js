@@ -6,6 +6,7 @@ import {
   isFirstYearTitle,
   isForWomen,
   isUnwantedForAnyYear,
+  notForStudents,
   isUnwantedTitle,
   kindFromTitle,
 } from "../filters.js";
@@ -93,7 +94,7 @@ export default {
         let kind = firstYearKind(feed, p, season);
         const wide = !kind && !!feed.wide;
         if (wide) {
-          if (isUnwantedForAnyYear(p.name, new Date(), { season })) continue;
+          if (isUnwantedForAnyYear(p.name, new Date(), { season }) || notForStudents(p.name)) continue;
           kind = feed.wide;
         }
         if (!kind) continue;

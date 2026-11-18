@@ -32,6 +32,11 @@ export function typeGroupOf(entry) {
 // are hundreds of internships and placements, and an email isn't the place
 // to read them all.
 const MAX_WIDE_GROUP = 10;
+// Every other section too, as a safety net: no section is ever a wall of listings.
+const MAX_GROUP = 15;
+// A firm's same programme in several towns ("Placement - Torquay", "... - Poole"),
+// shown once with how many places, if there are at least this many.
+const SAME_IN_MANY_PLACES = 3;
 const MAX_COMING_UP = 15;
 const WIDE_TYPES = ["internships", "placements"];
 
@@ -181,14 +186,33 @@ function groupNew(fresh) {
       title: "New at firms not on The Trackr",
       note: "Likely smaller firms worth a look",
       highlight: true,
-      entries: flagged,
+      entries: samePlacesOnce(flagged),
+      limit: MAX_GROUP,
     });
   }
   for (const type of TYPE_GROUPS) {
-    const entries = fresh.filter((e) => !e.notOnTrackr && typeGroupOf(e) === type).sort(byDate);
-    if (entries.length > 0) groups.push({ title: `New ${type.title.toLowerCase()}`, entries, ...(WIDE_TYPES.includes(type.id) && { limit: MAX_WIDE_GROUP }) });
+    const entries = samePlacesOnce(fresh.filter((e) => !e.notOnTrackr && typeGroupOf(e) === type).sort(byDate));
+    if (entries.length > 0) groups.push({ title: `New ${type.title.toLowerCase()}`, entries, limit: WIDE_TYPES.includes(type.id) ? MAX_WIDE_GROUP : MAX_GROUP });
   }
   return groups;
+}
+
+/**
+ * A firm's same programme listed once per town ("One Year Management
+ * Placement - Torquay", "... - Poole") becomes one row naming how many
+ * places, so one firm can't fill a section.
+ */
+function samePlacesOnce(entries) {
+  const byProgramme = new Map();
+  for (const e of entries) {
+    const m = /^(.{6,}?)\s+[-–]\s+([^-–]+)$/.exec(e.title);
+    const key = m ? `${e.company}|${m[1].toLowerCase()}` : `${e.key}`;
+    if (!byProgramme.has(key)) byProgramme.set(key, { base: m?.[1] ?? null, list: [] });
+    byProgramme.get(key).list.push(e);
+  }
+  return [...byProgramme.values()].flatMap(({ base, list }) =>
+    base && list.length >= SAME_IN_MANY_PLACES ? [{ ...list[0], title: `${base} (${list.length} places)` }] : list,
+  );
 }
 
 /** "45 spring weeks · 30 insight days & programmes · …" for the rest of the list. */

@@ -51,6 +51,8 @@ const PLACEMENT = /placement|year\s*in\s*industry|sandwich\s*year|industrial\s*(
 const SUMMER = /\bintern(?:ship)?s?\b|summer\s*(?:analyst|programme|program|scheme|vacation)|vacation\s*scheme/i;
 // Not a student role, whatever else the title says: graduate schemes (left
 // out on purpose), MBA and PhD programmes, and jobs for people with experience.
+// Somewhere other than the UK, or a paid programme abroad.
+const ABROAD = /\b(?:new york|tokyo|dubai|singapore|hong kong|sydney|toronto|paris|frankfurt|zurich|dublin|madrid|milan|amsterdam|abroad|overseas)\b|\b(?:international|virtual|remote)\s+internships?\b|\bintern\s+group\b/i;
 const NOT_A_STUDENT = /\bgraduates?\b|\bgrad\b|\bmba\b|\bph\.?\s?d\b|post[\s-]*doc|summer\s*associate|experienced|full[\s-]*time|permanent|\b(?:lead|principal|associate director)\b/i;
 
 /**
@@ -59,8 +61,13 @@ const NOT_A_STUDENT = /\bgraduates?\b|\bgrad\b|\bmba\b|\bph\.?\s?d\b|post[\s-]*d
  * mostly for penultimate-year students; first-year schemes (a "Spring
  * Internship") are caught before this by isFirstYearTitle.
  */
+/** True for a graduate, MBA, PhD or experienced role, or one abroad: never listed as an internship. */
+export function notForStudents(title) {
+  return NOT_A_STUDENT.test(title) || ABROAD.test(title);
+}
+
 export function studentRoleKind(title, now = new Date(), opts = {}) {
-  if (!title || NOT_A_STUDENT.test(title) || isUnwantedForAnyYear(title, now, opts)) return null;
+  if (!title || NOT_A_STUDENT.test(title) || ABROAD.test(title) || isUnwantedForAnyYear(title, now, opts)) return null;
   if (OFF_CYCLE.test(title)) return "Off-cycle internship";
   if (PLACEMENT.test(title)) return "Placement";
   if (SUMMER.test(title)) return "Summer internship";
