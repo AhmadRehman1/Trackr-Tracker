@@ -954,7 +954,7 @@ body.guest .save { display: none; }
   /* The product shot is the hero's picture: level with the headline, and
      large enough to run off the right edge of the screen. */
   .hero { align-items: start; }
-  .hero-shot { margin-top: 44px; width: calc(100% + max(24px, (100vw - 1120px) / 2 + 24px) + 56px); max-width: 880px; }
+  .hero-shot { margin-top: 44px; }
 }
 
 /* ---- Bolder: big type, heavy ink rules, large figures, one inverted band ----
@@ -1093,4 +1093,53 @@ html { overflow-x: clip; }
     -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent);
     mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent);
   }
+}
+
+/* ---- Wide screens: use the width ----
+   Pages for visitors were capped at 1120px, so on a large monitor a third
+   of each side was empty. They now grow to 1760px with side margins that
+   scale, and the front page's type and product shot grow with them. */
+.guest .top .wrap, .guest main.wrap { max-width: 1760px; padding-left: clamp(24px, 4vw, 80px); padding-right: clamp(24px, 4vw, 80px); }
+@media (max-width: 560px) { .guest .top .wrap, .guest main.wrap { padding-left: 16px; padding-right: 16px; } }
+@media (min-width: 960px) {
+  /* Headline across the top; the pitch and sign-up in the narrower left
+     column, the product shot filling the wider right one (no more running
+     off the edge at an odd point). */
+  .hero { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px clamp(48px, 5vw, 96px); padding-top: clamp(72px, 9vh, 128px); }
+  .hero h1 { font-size: clamp(56px, 7.4vw, 136px); max-width: 13em; }
+  .hero .lede { font-size: clamp(19px, 1.35vw, 24px); }
+  .hero .join-form { max-width: 36em; }
+  .hero-shot { width: 100%; max-width: none; margin-top: 0; }
+  .hero-stat dd { font-size: clamp(56px, 6.4vw, 120px); }
+  .hero-stat dt { font-size: 15px; }
+  .firms li { font-size: clamp(24px, 2.4vw, 40px); }
+  .section-title { font-size: clamp(36px, 4.6vw, 76px); }
+  .preview-text strong { font-size: clamp(20px, 1.4vw, 24px); }
+  .preview-text span { font-size: clamp(14px, 0.95vw, 17px); }
+  .cta h2 { font-size: clamp(40px, 5.6vw, 96px); }
+  .firms, .upcoming { margin-top: clamp(96px, 10vw, 160px); }
+}
+@media (min-width: 1200px) {
+  /* Big screens: the promise and sign-up on the left, the product beside it,
+     together filling the first screen; the live numbers under both. */
+  .hero {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "head shot" "copy shot" "stats stats";
+    grid-template-rows: auto 1fr auto;
+    align-items: start; column-gap: clamp(56px, 5vw, 112px); row-gap: 32px;
+    min-height: calc(100dvh - 80px); padding-top: clamp(56px, 7vh, 112px);
+  }
+  .hero-head { grid-area: head; }
+  .hero-copy { grid-area: copy; }
+  .hero-shot { grid-area: shot; align-self: center; }
+  .hero-stats { grid-area: stats; align-self: end; }
+  /* Sized to its half of the page, so "Spring weeks," stays on one line. */
+  .hero h1 { font-size: clamp(64px, 4.9vw, 100px); max-width: none; }
+  .hero .lede { max-width: 34em; }
+}
+@media (min-width: 960px) and (max-width: 1199px) {
+  /* Small laptops: even columns, and the sign-up button on its own line, so the boxes aren't squeezed. */
+  .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .hero .join-form { flex-wrap: wrap; }
+  .hero .join-form button { flex: 1 1 100%; }
 }
