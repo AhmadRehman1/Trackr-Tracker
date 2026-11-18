@@ -10,7 +10,11 @@ delete process.env.HTTPS_PROXY;
 delete process.env.https_proxy;
 
 const { MockAgent, setGlobalDispatcher, getGlobalDispatcher } = await import("undici");
-const { default: firmBoards, programmePages } = await import("../src/sources/firm-boards.js");
+const { default: firmBoards, programmePages, summarise, WORKDAY } = await import("../src/sources/firm-boards.js");
+const { RETRY } = await import("../src/http.js");
+WORKDAY.gapMs = 0;
+RETRY.delayMs = 1;
+RETRY.slowDownMs = 1;
 
 const original = getGlobalDispatcher();
 after(() => setGlobalDispatcher(original));
@@ -190,7 +194,8 @@ test("a board that fails is reported and its listings kept as they were; the res
   ]);
   const { entries, warnings, partial } = await firmBoards.fetch();
   assert.equal(warnings.length, 1);
-  assert.match(warnings[0], /^IMC Trading \(greenhouse\/imc\): .*404/);
+  // A summary line for the email (the full reason is in the run's log).
+  assert.match(warnings[0], /^1 careers page has moved or closed \(IMC Trading\)/);
   assert.deepEqual(partial, ["greenhouse-imc-"]);
   assert.ok(byId(entries)["greenhouse-janestreet-1"]);
 });
@@ -227,4 +232,34 @@ test("greenhouse: student internships and placements are kept as their own kinds
     3: ["Placement", true],
     7: ["Spring week", false],
   });
+});
+
+test("workday: a 429 is retried, and after three boards turn us away the rest wait for tomorrow", async () => {
+  const tenantOf = (url) => /https:\/\/([^.]+)\.wd\d+\.myworkdayjobs\.com/.exec(url)?.[1];
+  const busy = new Set(["mmc", "mufgub", "citi", "ms"]);
+  fakeBoards([
+    [({ url }) => busy.has(tenantOf(url)), 429],
+    [({ url }) => !!tenantOf(url), { jobPostings: [] }],
+  ]);
+  const { warnings } = await firmBoards.fetch();
+  const asked = (tenant) => requests.filter((r) => tenantOf(r.url) === tenant).length;
+  // The first board's first search is tried 4 times (once, then 3 retries), and that refusal ends the board.
+  assert.equal(asked("mmc"), 4);
+  // After three boards in a row turn us away, the rest of the Workday boards aren't asked today.
+  assert.equal(asked("ms"), 0);
+  assert.equal(asked("barclays"), 0);
+  const line = warnings.find((w) => /asked us to slow down/.test(w));
+  assert.match(line, /^\d+ careers pages asked us to slow down, so they're tried again tomorrow \(Marsh McLennan, MUFG, Citi and \d+ more\)/);
+  // One line for all of them, not one per firm.
+  assert.equal(warnings.filter((w) => /Citi/.test(w)).length, 1);
+});
+
+test("summarise: failures become one line per kind", () => {
+  const f = (company, status, message = `failed: ${status}`) => ({ company, status, message });
+  assert.deepEqual(summarise([f("A", 429), f("B", 429), f("Old Mission", 404), f("C", 500, "GET x failed: 500")]), [
+    "2 careers pages asked us to slow down, so they're tried again tomorrow (A and B). Their listings are kept meanwhile.",
+    "1 careers page has moved or closed (Old Mission): the board address in src/sources/firm-boards.js needs updating.",
+    "C: GET x failed: 500",
+  ]);
+  assert.deepEqual(summarise([]), []);
 });

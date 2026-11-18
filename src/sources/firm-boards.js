@@ -1,4 +1,4 @@
-import { fetchJson, mapWithConcurrency } from "../http.js";
+import { fetchJson as plainFetchJson, mapWithConcurrency } from "../http.js";
 import { isFirstYearTitle, isUkLocation, kindFromTitle, studentRoleKind } from "../filters.js";
 import { fromText } from "../application.js";
 import { deadlineFromText } from "../dates.js";
@@ -143,6 +143,41 @@ export function programmePages(now = new Date()) {
   return PROGRAMMES.filter((p) => today <= p.until).map(({ until, ...p }) => ({ ...p, direct: true, deadline: null, notOnTrackr: true }));
 }
 
+// Every firm's Workday site is served by Workday itself, which turns away a
+// visitor that asks too often (429): from mid-November 2026 nearly all of
+// them did, every morning. So Workday is asked one request at a time with a
+// pause between, and once it has turned us away three boards in a row the
+// rest of its boards wait for tomorrow (their listings are kept meanwhile).
+export const WORKDAY = { gapMs: Number(process.env.WORKDAY_GAP_MS ?? 600), giveUpAfter: 3 };
+let workdayQueue = Promise.resolve();
+let lastWorkday = 0;
+let workdayRefusals = 0;
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** fetchJson for a Workday site: one at a time, with a pause between requests. */
+function workdayJson(url, options) {
+  const turn = workdayQueue.then(async () => {
+    if (workdayRefusals >= WORKDAY.giveUpAfter) {
+      throw Object.assign(new Error("skipped today: Workday asked us to slow down"), { status: 429, skipped: true });
+    }
+    await sleep(Math.max(0, lastWorkday + WORKDAY.gapMs - Date.now()));
+    lastWorkday = Date.now();
+    try {
+      const data = await plainFetchJson(url, options);
+      workdayRefusals = 0;
+      return data;
+    } catch (err) {
+      // Still turned away after fetchJson's retries.
+      if (err.status === 429) workdayRefusals++;
+      throw err;
+    }
+  });
+  workdayQueue = turn.catch(() => {});
+  return turn;
+}
+
+const fetchJson = plainFetchJson;
+
 function workday(rows) {
   return rows.map(([tenant, wd, site, company]) => ({ ats: "workday", slug: tenant, wd, site, company }));
 }
@@ -235,14 +270,14 @@ const ADAPTERS = {
     const base = `https://${tenant}.wd${wd}.myworkdayjobs.com`;
     const api = `${base}/wday/cxs/${tenant}/${site}`;
     const found = await searchAll(async (searchText) => {
-      const data = await fetchJson(`${api}/jobs`, { method: "POST", body: { appliedFacets: {}, limit: 20, offset: 0, searchText } });
+      const data = await workdayJson(`${api}/jobs`, { method: "POST", body: { appliedFacets: {}, limit: 20, offset: 0, searchText } });
       return (data.jobPostings ?? []).filter((j) => j.externalPath).map((j) => ({ ...j, id: j.externalPath }));
     });
     // The list only says "2 Locations" for some jobs; each job's own page
     // has its places and country, and the description.
     const jobs = [];
     for (const j of found.filter((j) => forStudents(j.title))) {
-      const info = (await fetchJson(`${api}${j.externalPath}`)).jobPostingInfo ?? {};
+      const info = (await workdayJson(`${api}${j.externalPath}`)).jobPostingInfo ?? {};
       jobs.push({
         id: info.jobReqId ?? j.bulletFields?.[0] ?? j.externalPath,
         title: j.title,
@@ -308,6 +343,7 @@ export default {
   async fetch() {
     const failures = [];
     const failedPrefixes = [];
+    workdayRefusals = 0;
     const perBoard = await mapWithConcurrency(BOARDS, 6, async (board) => {
       try {
         const jobs = await ADAPTERS[board.ats](board);
@@ -334,17 +370,40 @@ export default {
           }),
         );
       } catch (err) {
-        failures.push(`${board.company} (${board.ats}/${board.slug}): ${err.message}`);
+        // The full reason goes in the run's log; the email gets a summary (summarise below).
+        if (!err.skipped) console.warn(`  ${board.company} (${board.ats}/${board.slug}): ${err.message}`);
+        failures.push({ company: board.company, status: err.status ?? null, message: err.message });
         failedPrefixes.push(`${board.ats}-${board.slug}-`);
         return [];
       }
     });
 
     if (failures.length === BOARDS.length) {
-      throw new Error(`every careers page failed, e.g. ${failures[0]}`);
+      throw new Error(`every careers page failed, e.g. ${failures[0].company}: ${failures[0].message}`);
     }
     // `partial`: ids starting with these weren't checked today, so their
     // listings are kept as they were rather than counted as gone.
-    return { entries: [...perBoard.flat(), ...programmePages()], warnings: failures, partial: failedPrefixes };
+    return { entries: [...perBoard.flat(), ...programmePages()], warnings: summarise(failures), partial: failedPrefixes };
   },
 };
+
+/**
+ * One line per kind of failure, for the email, rather than one per firm:
+ * "29 of them asked us to slow down, so they're tried again tomorrow
+ * (Citi, Barclays, Morgan Stanley and 26 more)".
+ */
+export function summarise(failures) {
+  const names = (list) => {
+    const shown = list.slice(0, 3).map((f) => f.company);
+    return list.length > 3 ? `${shown.join(", ")} and ${list.length - 3} more` : shown.join(", ").replace(/, ([^,]*)$/, " and $1");
+  };
+  const busy = failures.filter((f) => f.status === 429);
+  const gone = failures.filter((f) => f.status === 404);
+  const other = failures.filter((f) => f.status !== 429 && f.status !== 404);
+  const lines = [];
+  if (busy.length) lines.push(`${busy.length} careers ${busy.length === 1 ? "page" : "pages"} asked us to slow down, so ${busy.length === 1 ? "it's" : "they're"} tried again tomorrow (${names(busy)}). Their listings are kept meanwhile.`);
+  if (gone.length) lines.push(`${gone.length} careers ${gone.length === 1 ? "page has" : "pages have"} moved or closed (${names(gone)}): the board address in src/sources/firm-boards.js needs updating.`);
+  if (other.length > 3) lines.push(`${other.length} careers pages couldn't be read today (${names(other)}); the run's log has the reasons.`);
+  else for (const f of other) lines.push(`${f.company}: ${f.message}`);
+  return lines;
+}
