@@ -30,7 +30,10 @@ One accent colour. Red only for "closing soon", green only for offers.
 
 ## Type
 - UI and headings: **Schibsted Grotesk** (self-hosted, `fonts/schibsted-grotesk.woff2`).
-- Body: the device's system font.
+- Body: Schibsted Grotesk too, 15.5px (one typeface for the whole site; only the wordmark differs).
+- Typographer's punctuation in visible text: curly apostrophes and quotes (’ “ ”), en dashes for ranges, `hanging-punctuation: first`, `text-wrap: pretty` on paragraphs. Straight quotes only in code and attributes.
+- Every number that can change (counts, dates, stats) uses `font-variant-numeric: tabular-nums` so it doesn't jitter.
+- Links: underline 1px, offset 0.2em, 2px on hover. Selection is the accent at 22%.
 - The wordmark only: Newsreader 600, "Ahmad's" in ink and "Trackr" in italic
   accent, struck through with one straight accent line (it isn't The Trackr).
   The icon is that struck italic T, light on the accent. `node scripts/brand.mjs`
@@ -49,6 +52,10 @@ One accent colour. Red only for "closing soon", green only for offers.
   so the curves run parallel.
 - Borders are ink at low opacity (`--border`), not a solid grey, so a hairline
   looks the same on the page, a card or a grey column.
+- The page has a faint paper grain (an SVG noise data URI on `body`, ink at 4.5% in light, white at 3.5% in dark). It is the one texture allowed; no dot grids or gradients.
+- The header is the page colour with no rule until the page scrolls under it, then gets a hairline (`html.scrolled`, set by nav.js and main.jsx).
+- Product screenshots sit in a mat: 10px of `--surface-2` inside a hairline, radius = inner radius + 10px.
+- The footer: wordmark and one line on the left; Product, Help and Legal columns (12px small-capital titles, muted links); then a hairline and the disclaimer with © on the right. Same markup on every static page and in `Footer.jsx`. Every tap target is at least 24px (axe target-size).
 - Rows that scroll sideways on phones fade out at the right edge (mask-image).
 - Full-height things use `100dvh` (after a `100vh` fallback).
 - 1px hairline borders, and a 2px ink rule above the things that

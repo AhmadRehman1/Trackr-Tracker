@@ -59,10 +59,67 @@ export default function Footer() {
         </button>
         <FeedbackForm open={feedbackOpen} token={tokenRef.current} />
       </div>
-      <p className="disclaimer">Not affiliated with The Trackr or any employer. Listings come from public job sites and can change, so check the firm's own page before you apply.</p>
-      <nav className="legal" aria-label="Site">
-        <a href="/">Home</a> <a href="/opportunities">Opportunities</a> <a href="/how-it-works">How it works</a> <a href="/faq">Questions</a> <a href="/privacy">Privacy</a> <a href="/terms">Terms</a> <a href="/accessibility">Accessibility</a>
-      </nav>
+      <div className="foot-main">
+        <div className="foot-brand">
+          <p className="wordmark">
+            <a href="/" className="wordmark-link">
+              Ahmad’s <span className="struck">Trackr</span>
+            </a>
+          </p>
+          <p>Spring weeks, internships and placements for UK students, checked every morning.</p>
+        </div>
+        <nav className="foot-cols" aria-label="Site">
+          <div className="foot-col">
+            <p className="foot-title">Product</p>
+            <ul>
+              <li>
+                <a href="/opportunities">Opportunities</a>
+              </li>
+              <li>
+                <a href="/opportunities#tab=mine">Application tracker</a>
+              </li>
+              <li>
+                <a href="/how-it-works">How it works</a>
+              </li>
+              <li>
+                <a href="/test-prep">Test preparation</a>
+              </li>
+            </ul>
+          </div>
+          <div className="foot-col">
+            <p className="foot-title">Help</p>
+            <ul>
+              <li>
+                <a href="/faq">Questions</a>
+              </li>
+              <li>
+                <a href="/#feedback">Send feedback</a>
+              </li>
+              <li>
+                <a href="/signin">Sign in</a>
+              </li>
+            </ul>
+          </div>
+          <div className="foot-col">
+            <p className="foot-title">Legal</p>
+            <ul>
+              <li>
+                <a href="/privacy">Privacy</a>
+              </li>
+              <li>
+                <a href="/terms">Terms</a>
+              </li>
+              <li>
+                <a href="/accessibility">Accessibility</a>
+              </li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+      <div className="foot-base">
+        <p className="disclaimer">Not affiliated with The Trackr or any employer. Listings come from public job sites and can change, so check the firm’s own page before you apply.</p>
+        <p>© 2026 Ahmad’s Trackr</p>
+      </div>
     </footer>
   );
 }

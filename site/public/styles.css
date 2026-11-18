@@ -694,7 +694,7 @@ details > :not(summary) { animation: open 180ms var(--ease); }
   font: inherit; font-weight: 600; color: var(--muted); cursor: pointer; text-align: left;
 }
 .apply-toggle:hover, .feedback-toggle:hover { color: var(--text); }
-.feedback-toggle { font-size: 13px; color: var(--accent); }
+.feedback-toggle { font-size: 13px; color: var(--accent); min-height: 24px; }
 .apply-caret { display: inline-block; font-size: 10px; line-height: 1; }
 .apply-wrap > .apply-body { margin-top: 6px; }
 #feedback-form { display: grid; gap: 8px; margin-top: 10px; }
@@ -1143,3 +1143,63 @@ html { overflow-x: clip; }
   .hero .join-form { flex-wrap: wrap; }
   .hero .join-form button { flex: 1 1 100%; }
 }
+
+/* ---- Finish: the details that make it feel made, not generated ---- */
+
+/* One typeface everywhere: the brand's grotesk for body text too, so the site
+   looks the same on Windows as on a Mac (it fell back to Segoe UI). */
+body { font-family: var(--display); font-size: 15.5px; font-feature-settings: "kern"; text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; }
+input, select, textarea, button { font-family: inherit; }
+p, li, dd, .lede { text-wrap: pretty; }
+html { hanging-punctuation: first; }
+
+/* Numbers that line up and don't jitter as they change. */
+.hero-stat dd, .stat strong, .count, .when, .preview-when, .tile strong, .firm-count, .summary, #cards .row-main .when { font-variant-numeric: tabular-nums; }
+
+/* Links: a fine underline set a little below the text, thicker on hover. */
+a { text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+::selection { background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--text); }
+
+/* A faint paper grain on the page, so it reads as printed, not flat. */
+body {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.045 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) body {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.035 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+}
+/* The header and cards keep a flat colour over the grain. */
+.top { background-color: var(--bg); }
+
+/* The header gets its hairline once the page scrolls under it. */
+.guest .top { transition: border-color 200ms var(--ease-out); }
+html.scrolled .guest .top, html.scrolled .top { border-bottom-color: var(--border); }
+
+/* The product shot sits on a mat: a soft panel with the screenshot inset. */
+.hero-shot { padding: 10px; background: var(--surface-2); border: 1px solid var(--border); border-radius: calc(var(--radius) + 10px); }
+.hero-shot img { border-radius: var(--radius); border: 1px solid var(--border); }
+
+/* The footer: the wordmark and a line about the site, three columns of links,
+   then the disclaimer and copyright on a hairline. */
+.foot { display: block; margin-top: 96px; padding-top: 40px; border-top: 1px solid var(--border); font-size: 14px; }
+.foot-main { display: grid; gap: 32px; grid-template-columns: 1fr; }
+.foot-brand .wordmark { font-size: 26px; }
+.foot-brand p:not(.wordmark) { margin: 10px 0 0; color: var(--muted); max-width: 22em; line-height: 1.5; }
+.foot-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.foot .foot-title { margin: 0 0 10px; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text); }
+.foot-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.foot-col a { color: var(--muted); text-decoration: none; }
+.foot-col a:hover { color: var(--text); text-decoration: underline; }
+.foot-base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 32px; margin-top: 40px; padding: 16px 0 8px; border-top: 1px solid var(--border); color: var(--muted); font-size: 13px; }
+.foot-base p { margin: 0; }
+.foot-base .disclaimer { max-width: 60em; }
+@media (min-width: 760px) { .foot-main { grid-template-columns: minmax(0, 1.2fr) minmax(0, 2fr); gap: 48px; } }
+@media (max-width: 560px) { .foot-cols { grid-template-columns: 1fr 1fr; } .foot { margin-top: 64px; } }
+/* After the closing ink band the footer has no rule of its own. */
+.cta + .foot, .landing-end + .foot, .landing-end > .foot { border-top: 0; }
+/* Your email setting and the feedback form sit above the columns, apart from them. */
+.foot > #emails-line, .foot > .feedback { margin-bottom: 16px; }
+.foot > .feedback + .foot-main, .foot > #emails-line + .foot-main { margin-top: 32px; }
+.landing-end + .foot { margin-top: 56px; }

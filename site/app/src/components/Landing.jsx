@@ -25,7 +25,7 @@ export default function Landing() {
         </div>
         <div className="hero-copy">
           <p className="lede a-rise" style={stagger(3)}>
-            Ahmad's Trackr gathers listings from The Trackr, TargetJobs, Higherin and over 100 firms' own careers sites, checked every morning. Keep track of what you've applied to, and get an email before anything closes.
+            Ahmad’s Trackr gathers listings from The Trackr, TargetJobs, Higherin and over 100 firms’ own careers sites, checked every morning. Keep track of what you’ve applied to, and get an email before anything closes.
           </p>
           <div className="a-rise" style={stagger(4.5)}>
             <JoinForm />
@@ -98,7 +98,7 @@ function JoinForm() {
         {note.text}
       </p>
       <p className="hint signup-legal">
-        By signing up you agree to the <a href="/terms">terms</a>. The <a href="/privacy">privacy policy</a> explains what's kept and how to delete it.
+        By signing up you agree to the <a href="/terms">terms</a>. The <a href="/privacy">privacy policy</a> explains what’s kept and how to delete it.
       </p>
     </>
   );
@@ -205,9 +205,9 @@ function ComingUp({ open }) {
     <section className="upcoming" aria-labelledby="closing-title">
       <InView className="upcoming-copy a-view">
         <h2 className="section-title" id="closing-title">
-          What's coming up
+          What’s coming up
         </h2>
-        <p>The next closing dates, live. Each one links to the firm's own page.</p>
+        <p>The next closing dates, live. Each one links to the firm’s own page.</p>
       </InView>
       <div className="closing">
         <InView as="ol" key={upcoming ? "list" : "loading"} id="preview-list" className="preview-list a-view-list">

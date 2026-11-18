@@ -80,7 +80,7 @@ export default function Settings() {
             <p className="hint">Reminders for your own test and interview dates come whichever you pick (unless off).</p>
           </fieldset>
           <fieldset className="field">
-            <legend>What you're applying for</legend>
+            <legend>What you’re applying for</legend>
             <p className="hint">Your list opens on these, and your emails only cover them.</p>
             {TYPE_OPTIONS.map(([value, label]) => (
               <label key={value}>
@@ -172,7 +172,7 @@ function Calendar() {
   return (
     <div className="install" id="calendar-box">
       <h3>Add your dates to your calendar</h3>
-      <p>Your test and interview dates, with a reminder at 6pm the evening before, and the dates of programmes you're tracking. Your calendar keeps it up to date.</p>
+      <p>Your test and interview dates, with a reminder at 6pm the evening before, and the dates of programmes you’re tracking. Your calendar keeps it up to date.</p>
       <label className="check">
         <input type="checkbox" id="cal-all" checked={all} onChange={(e) => setAll(e.target.checked)} />{" "}
         <span>
@@ -236,7 +236,7 @@ function NewLink() {
   return (
     <div className="install">
       <h3>Make a new link</h3>
-      <p>If you've shared your link by mistake, make a new one. The old link stops working, including on your other devices and home screen.</p>
+      <p>If you’ve shared your link by mistake, make a new one. The old link stops working, including on your other devices and home screen.</p>
       <button type="button" className="secondary-plain" id="rotate-button" onClick={make}>
         Make a new link
       </button>
@@ -274,7 +274,7 @@ function Delete() {
   return (
     <div className="danger-zone">
       <h3>Delete my tracker</h3>
-      <p>Removes your email, name, everything you've marked and your notes. The emails stop. This can't be undone.</p>
+      <p>Removes your email, name, everything you’ve marked and your notes. The emails stop. This can’t be undone.</p>
       <button
         type="button"
         className="secondary"

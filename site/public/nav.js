@@ -2,6 +2,13 @@
 // hover with a mouse), and on phones a Menu button that opens the same links
 // as a sheet. Esc closes and returns focus; clicking elsewhere closes.
 // Someone with a tracker already sees "My tracker" instead of signing up.
+// The header gets its hairline once the page has scrolled under it.
+{
+  const mark = () => document.documentElement.classList.toggle("scrolled", scrollY > 8);
+  addEventListener("scroll", mark, { passive: true });
+  mark();
+}
+
 (() => {
   const $ = (id) => document.getElementById(id);
   const el = (tag, className, text) => {

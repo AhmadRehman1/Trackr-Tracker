@@ -52,5 +52,12 @@ if (state) {
   );
 }
 
+// The header gets its hairline once the page has scrolled under it.
+{
+  const mark = () => document.documentElement.classList.toggle("scrolled", scrollY > 8);
+  addEventListener("scroll", mark, { passive: true });
+  mark();
+}
+
 // Works offline and installs to the home screen.
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
