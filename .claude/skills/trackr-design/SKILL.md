@@ -75,10 +75,14 @@ place), `useLinger` (a card fades out where it was) and `CountUp`. Use these,
 not new values or a library.
 Motion should be noticeable (people should see the page come alive) but calm:
 no bounce, no overshoot, nothing that loops except the hero screenshot's slow float.
-- Durations: 200ms (presses, small fades), 550ms (most things), 700ms (the hero screenshot, scroll reveals). Ease-out (`--ease-out`, `EASE`).
-- Rises: 24px for the hero (staggered about 0.1s apart), 32px for sections scrolling into view, 16px for cards (staggered 50ms). Firm names pop in (scale 0.9 to 1).
-- Cards glide to their new place over 450ms; switching tabs slides the content in 24px from the side; the toast rises 40px.
-- Hover: cards lift 3px with an accent edge; main buttons lift 2px (`.lift`); presses scale to 0.96 (`.lift`, `.press`). Use the CSS `translate` and `scale` properties for these, so they don't fight an entrance's `transform`.
+- Durations: 200ms (presses, small fades, menus), 300ms (panels opening: How to apply, Details, Settings), 550ms (entrances), 700ms (the hero screenshot, scroll reveals). Exits are 20% shorter than their entrance (panels close in 240ms, menus in 160ms).
+- Easing: ease-out (`--ease-out`, `EASE`) for things arriving or leaving; ease-in-out (`MOVE`) for things moving across the screen (cards gliding, the tab underline). No bounce or overshoot anywhere.
+- Rises: 24px for the hero (staggered about 0.1s apart), 32px for sections scrolling into view, 16px for cards. List rows are staggered 30ms apart. Firm names pop in (scale 0.9 to 1).
+- What's inside a panel settles in piece by piece as it opens (30ms apart).
+- Popovers (the header dropdowns, the phone menu) start at scale 0.95 and grow from the button that opened them, and shrink back into it when they close (`Presence`, `.is-exiting`).
+- Cards glide to their new place over 450ms; switching tabs slides the content in 24px from the side; the toast rises 24px from 0.95.
+- Presses scale to 0.97 (`.lift`, `.press`, chips). Main buttons lift 2px on hover; cards lift 3px with an accent edge. Use the CSS `translate` and `scale` properties for these, so they don't fight an entrance's `transform`.
+- "Saved" pulses once to confirm. Text that swaps for other text (Menu/Close) blurs in from 4px.
 - No inline `<style>` tags or `style="..."` attributes in markup: the site's CSP (`style-src 'self'`) blocks them. The `style` prop on a component and `element.animate()` are fine.
 - Reduced motion (the CSS media queries, and `reducedMotion()` in `motion.jsx`): nothing moves or fades.
 
