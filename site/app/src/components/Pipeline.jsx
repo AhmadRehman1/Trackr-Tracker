@@ -29,7 +29,7 @@ export default function Pipeline() {
       <div id="pipeline" ref={board}>
         {tracked.length === 0 ? (
           <div className="empty empty-start a-fade">
-            <p>Nothing here yet. Set a listing's status to Applied (or anything else) and it shows up here, grouped by stage.</p>
+            <p>Nothing here yet. Set a listing’s status to Applied (or anything else) and it shows up here, grouped by stage.</p>
             <button type="button" className="button" onClick={() => updateView({ tab: "browse" })}>
               Browse opportunities
             </button>

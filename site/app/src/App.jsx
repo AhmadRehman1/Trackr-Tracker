@@ -389,7 +389,7 @@ export default function App({ boot }) {
                   <h1 className="section-title a-rise">
                     {tab === "mine" ? "Your applications, saved on this device" : listCount === null ? "Every opportunity, live" : `All ${listCount} opportunities, live`}
                   </h1>
-                  <p>Try it now: mark anything as applied and it's saved on this device. Get your free tracker to keep it everywhere and get the emails.</p>
+                  <p>Try it now: mark anything as applied and it’s saved on this device. Get your free tracker to keep it everywhere and get the emails.</p>
                   <div className="tracker-tabs">
                     <Tabs tab={tab} owner={false} />
                   </div>

@@ -16,7 +16,7 @@ export default function Header({ tabs }) {
           <div>
             <p className="wordmark">
               <a href="/" className="wordmark-link">
-                Ahmad's <span className="struck">Trackr</span>
+                Ahmad’s <span className="struck">Trackr</span>
               </a>
             </p>
             {hello && (

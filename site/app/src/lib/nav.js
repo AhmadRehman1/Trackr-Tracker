@@ -5,14 +5,14 @@ export const PRODUCT = [
   ["/opportunities#tab=mine", "Application tracker", "Applied, online test, interview, offer, with dates and notes."],
   ["/how-it-works#email", "Morning email", "New openings and closing dates at 6am, daily or weekly."],
   ["/how-it-works#calendar", "Calendar", "Your test and interview dates in Apple or Google Calendar, with reminders."],
-  ["/how-it-works#features", "Opening alerts", "See when last year's programmes opened, and hear when they open again."],
+  ["/how-it-works#features", "Opening alerts", "See when last year’s programmes opened, and hear when they open again."],
   ["/test-prep", "Test preparation", "What each application asks for, and where to practise."],
 ];
 
 export const RESOURCES = [
   ["/how-it-works", "How it works", "Three steps, about a minute."],
   ["/faq", "Questions", "Cost, privacy, where listings come from."],
-  ["/privacy", "Privacy policy", "What's kept and how to delete it."],
+  ["/privacy", "Privacy policy", "What’s kept and how to delete it."],
   ["/terms", "Terms of use", "The rules for using the site."],
   ["/#feedback", "Send feedback", "Suggest something or report a problem."],
 ];

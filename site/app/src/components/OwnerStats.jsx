@@ -15,7 +15,7 @@ export default function OwnerStats() {
     <section id="stats-panel" role="tabpanel" aria-labelledby="tab-stats">
       <div id="owner-stats">
         {failed ? (
-          <p className="empty">Couldn't load stats.</p>
+          <p className="empty">Couldn’t load stats.</p>
         ) : !s ? (
           <p className="empty">Loading…</p>
         ) : (
