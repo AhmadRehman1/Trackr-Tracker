@@ -9,6 +9,7 @@ import {
   isSameProgramme,
   isUkLocation,
   isUnwantedForAnyYear,
+  studentRoleKind,
   isUnwantedTitle,
   isForWomen,
   hasFirstYearSignal,
@@ -286,4 +287,27 @@ test("isUnwantedForAnyYear keeps penultimate-year and graduate titles, but not a
   for (const title of ["Degree Apprenticeship", "Senior Associate Internship Manager", "Legal Summer Vacation Scheme", "Summer Internship July 2026"]) {
     assert.equal(isUnwantedForAnyYear(title, new Date("2026-11-01T00:00:00Z"), { season: "2027" }), true, title);
   }
+});
+
+test("studentRoleKind names student internships and placements, and nothing else", () => {
+  const now = new Date("2026-11-01T00:00:00Z");
+  const cases = {
+    "2027 Summer Internship - Investment Banking": "Summer internship",
+    "Markets Summer Analyst Programme": "Summer internship",
+    "Quant Research Intern (Summer 2027)": "Summer internship",
+    "Off-Cycle Internship - Equity Research": "Off-cycle internship",
+    "Industrial Placement 2027/28 - Risk": "Placement",
+    "12 Month Placement - Finance": "Placement",
+    "Year in Industry: Technology": "Placement",
+    "Graduate Analyst Programme": null,
+    "Graduate Summer Internship": null,
+    "MBA Summer Associate": null,
+    "PhD Quant Research Intern": null,
+    "Senior Internship Coordinator": null,
+    "Internal Audit Manager": null,
+    "International Payments Analyst": null,
+    "Degree Apprenticeship": null,
+    "Legal Summer Vacation Scheme": null,
+  };
+  for (const [title, kind] of Object.entries(cases)) assert.equal(studentRoleKind(title, now), kind, title);
 });

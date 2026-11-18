@@ -1,11 +1,19 @@
 import { fetchJson, fetchText, mapWithConcurrency } from "../http.js";
-import { isFirstYearTitle, isUnwantedTitle, kindFromTitle } from "../filters.js";
+import { isFirstYearTitle, isUnwantedTitle, kindFromTitle, studentRoleKind } from "../filters.js";
 import { parseDayMonthYear } from "../dates.js";
 import { fromText } from "../application.js";
 
 // Higherin (formerly RateMyPlacement). Its search pages return JSON when
 // requested as XHR, which is what the site's own Vue frontend does.
-const BASE_URL = "https://higherin.com/search-jobs/insights";
+const BASE_URL = "https://higherin.com/search-jobs";
+
+// Its insights section, and (best effort: a failure is a warning) its
+// internships and placements, which are mostly for penultimate years.
+const SECTIONS = [
+  { path: "insights" },
+  { path: "internships", wide: "internship", optional: true },
+  { path: "placements", wide: "placement", optional: true },
+];
 
 // Higherin job-role filters to search within; law, engineering etc. are left out.
 const ROLE_SLUGS = ["banking-parent", "financial", "accountancy-tax", "business"];
@@ -18,38 +26,52 @@ export default {
 
   async fetch() {
     const entries = new Map();
+    const warnings = [];
 
-    for (const role of ROLE_SLUGS) {
-      for (let page = 1; page <= MAX_PAGES; page++) {
-        const data = await fetchJson(`${BASE_URL}/${role}?page=${page}`, {
-          headers: { "X-Requested-With": "XMLHttpRequest" },
-        });
-
-        for (const job of data.data ?? []) {
-          if (!entries.has(job.id) && isForFirstYears(job)) {
-            // `deadline` is text: "31st January 2027", "Ongoing", or null.
-            const deadline = parseDayMonthYear(job.deadline);
-            entries.set(job.id, {
-              id: String(job.id),
-              company: job.companyName,
-              // "Register Your Interest - ..." is handled for every source in src/index.js.
-              title: job.jobTitle,
-              url: job.url,
-              kind: kindFromTitle(job.jobTitle, "Insight programme"),
-              deadline,
-              details: [
-                // "1st-year and 2nd-year" -> "For 1st and 2nd years"
-                job.relevantFor && `For ${job.relevantFor.replace(/-year/g, "")} years`,
-                job.jobLocationNamesTrimmed,
-                !deadline && job.deadline === "Ongoing" && "Rolling deadline",
-              ]
-                .filter(Boolean)
-                .join(" · "),
+    for (const section of SECTIONS) {
+      roles: for (const role of ROLE_SLUGS) {
+        for (let page = 1; page <= MAX_PAGES; page++) {
+          let data;
+          try {
+            data = await fetchJson(`${BASE_URL}/${section.path}/${role}?page=${page}`, {
+              headers: { "X-Requested-With": "XMLHttpRequest" },
             });
+          } catch (err) {
+            if (!section.optional) throw err;
+            warnings.push(`couldn't read its ${section.path} (${err.message})`);
+            break roles;
           }
-        }
 
-        if (!data.meta?.pagination?.hasMorePages) break;
+          for (const job of data.data ?? []) {
+            if (entries.has(job.id)) continue;
+            const firstYear = isForFirstYears(job);
+            // An internship or placement: by its title, else by the section it's in.
+            const wideKind = !firstYear && section.wide ? studentRoleKind(job.jobTitle) ?? studentRoleKind(`${job.jobTitle} ${section.wide}`) : null;
+            if (firstYear || wideKind) {
+              // `deadline` is text: "31st January 2027", "Ongoing", or null.
+              const deadline = parseDayMonthYear(job.deadline);
+              entries.set(job.id, {
+                id: String(job.id),
+                company: job.companyName,
+                // "Register Your Interest - ..." is handled for every source in src/index.js.
+                title: job.jobTitle,
+                url: job.url,
+                ...(firstYear ? { kind: kindFromTitle(job.jobTitle, "Insight programme") } : { kind: wideKind, wide: true }),
+                deadline,
+                details: [
+                  // "1st-year and 2nd-year" -> "For 1st and 2nd years"
+                  job.relevantFor && `For ${job.relevantFor.replace(/-year/g, "")} years`,
+                  job.jobLocationNamesTrimmed,
+                  !deadline && job.deadline === "Ongoing" && "Rolling deadline",
+                ]
+                  .filter(Boolean)
+                  .join(" · "),
+              });
+            }
+          }
+
+          if (!data.meta?.pagination?.hasMorePages) break;
+        }
       }
     }
 
@@ -65,7 +87,7 @@ export default {
       }
     });
 
-    return { entries: list };
+    return { entries: list, warnings };
   },
 };
 

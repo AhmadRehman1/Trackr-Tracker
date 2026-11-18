@@ -260,7 +260,7 @@ test("higherin: follows pages, trusts the employer's year groups, and reads job 
 
 // ---- TargetJobs ----
 
-function fakeTargetjobs({ opportunities = [], events = [] }) {
+function fakeTargetjobs({ opportunities = [], events = [], roles = [] }) {
   const bodies = [];
   agent
     .get("https://targetjobs.co.uk")
@@ -268,8 +268,8 @@ function fakeTargetjobs({ opportunities = [], events = [] }) {
     .reply(200, ({ body, headers }) => {
       const query = JSON.parse(body);
       bodies.push({ query, headers });
-      const isEvent = JSON.stringify(query.conditionGroup).includes('"event"');
-      const all = isEvent ? events : opportunities;
+      const groups = JSON.stringify(query.conditionGroup);
+      const all = groups.includes('"event"') ? events : groups.includes('"Internship"') ? roles : opportunities;
       const documents = all.slice(query.offset, query.offset + query.limit);
       return { search: { documents, result_count: all.length } };
     })
@@ -307,5 +307,74 @@ test("targetjobs: pages through results 100 at a time", async () => {
   const bodies = fakeTargetjobs({ opportunities });
   const { entries } = await targetjobs.fetch();
   assert.equal(entries.length, 150);
-  assert.deepEqual(bodies.filter((b) => !JSON.stringify(b.query.conditionGroup).includes('"event"')).map((b) => b.query.offset), [0, 100]);
+  const insightSearches = bodies.filter((b) => JSON.stringify(b.query.conditionGroup).includes('"Insight programme"'));
+  assert.deepEqual(insightSearches.map((b) => b.query.offset), [0, 100]);
+});
+
+test("targetjobs: internships and placements, by title or by its own type, without graduate roles", async () => {
+  fakeTargetjobs({
+    roles: [
+      { nid: 10, title: "Summer Internship 2027", path: "/o/10", sourceOrganisationName: "Deloitte", opportunityType: ["Internship"] },
+      { nid: 11, title: "Audit & Assurance", path: "/o/11", sourceOrganisationName: "KPMG", opportunityType: ["Placement"] },
+      { nid: 12, title: "Tax Technology", path: "/o/12", sourceOrganisationName: "EY", opportunityType: ["Internship"] },
+      { nid: 13, title: "Graduate Scheme 2027", path: "/o/13", sourceOrganisationName: "PwC", opportunityType: ["Internship"] },
+    ],
+  });
+  const { entries, warnings } = await targetjobs.fetch();
+  assert.deepEqual(entries.map((e) => [e.id, e.kind, e.wide]), [
+    ["job-10", "Summer internship", true],
+    ["job-11", "Placement", true],
+    ["job-12", "Summer internship", true],
+  ]);
+  assert.deepEqual(warnings, []);
+});
+
+test("efc: internships and placements are searched for too, and kept as their own kinds", async () => {
+  const requests = [];
+  agent
+    .get("https://job-search-api.efinancialcareers.com")
+    .intercept({ path: (p) => p.startsWith("/v1/efc/jobs/search"), method: "GET" })
+    .reply(200, ({ path }) => {
+      const q = new URLSearchParams(path.split("?")[1]).get("q");
+      requests.push(q);
+      const data =
+        q === "summer internship"
+          ? [
+              { id: "a", title: "2027 Summer Internship - Investment Banking", companyName: "Houlihan Lokey", jobLocation: { displayName: "London, UK", city: "London" }, detailsPageUrl: "/a" },
+              { id: "b", title: "Vice President, Internship Programme Manager", companyName: "Recruiter", jobLocation: { displayName: "London, UK" }, detailsPageUrl: "/b" },
+            ]
+          : q === "industrial placement"
+            ? [{ id: "c", title: "Industrial Placement 2027/28 - Risk", companyName: "Lloyds", jobLocation: { displayName: "Leeds, UK", city: "Leeds" }, detailsPageUrl: "/c" }]
+            : [];
+      return { data };
+    })
+    .persist();
+  const { entries } = await efc.fetch();
+  assert.ok(requests.includes("summer internship") && requests.includes("placement year"));
+  assert.deepEqual(entries.map((e) => [e.id, e.company, e.kind, e.wide]), [
+    ["a", "Houlihan Lokey", "Summer internship", true],
+    ["c", "Lloyds", "Placement", true],
+  ]);
+});
+
+test("higherin: internships and placements sections are read too, and one that fails is a warning", async () => {
+  agent
+    .get("https://higherin.com")
+    .intercept({ path: (p) => p.startsWith("/search-jobs/"), method: "GET" })
+    .reply(({ path }) => {
+      if (path.startsWith("/search-jobs/placements/")) return { statusCode: 404, data: "not found" };
+      const data =
+        path.startsWith("/search-jobs/internships/banking-parent")
+          ? [{ id: 7, companyName: "Citi", jobTitle: "Markets Summer Analyst", url: "https://higherin.com/job/7", deadline: "Ongoing", relevantFor: "2nd-year" }]
+          : path.startsWith("/search-jobs/insights/banking-parent")
+            ? [{ id: 8, companyName: "UBS", jobTitle: "Spring Insight", url: "https://higherin.com/job/8", deadline: null, relevantFor: "1st-year" }]
+            : [];
+      return { statusCode: 200, data: { data, meta: { pagination: { hasMorePages: false } } }, responseOptions: { headers: { "content-type": "application/json" } } };
+    })
+    .persist();
+  agent.get("https://higherin.com").intercept({ path: (p) => p.startsWith("/job/"), method: "GET" }).reply(200, "<html></html>").persist();
+  const { entries, warnings } = await higherin.fetch();
+  assert.deepEqual(entries.map((e) => [e.id, e.kind, e.wide ?? false]).sort(), [["7", "Summer internship", true], ["8", "Spring week", false]]);
+  assert.equal(warnings.length, 1);
+  assert.match(warnings[0], /placements/);
 });

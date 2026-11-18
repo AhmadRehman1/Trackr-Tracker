@@ -1,5 +1,5 @@
 import { fetchJson } from "../http.js";
-import { isFirstYearTitle, isUkLocation, kindFromTitle } from "../filters.js";
+import { isFirstYearTitle, isUkLocation, kindFromTitle, studentRoleKind } from "../filters.js";
 import { formatDate } from "../dates.js";
 import { fromText } from "../application.js";
 
@@ -19,6 +19,12 @@ const QUERIES = [
   "discovery programme",
   "open day",
   "work experience",
+  // Internships and placements, mostly for penultimate years.
+  "summer internship",
+  "summer analyst",
+  "off-cycle internship",
+  "industrial placement",
+  "placement year",
 ];
 
 export default {
@@ -34,13 +40,15 @@ export default {
 
       for (const job of data.data ?? []) {
         const location = job.jobLocation?.displayName ?? "";
-        if (entries.has(job.id) || !isFirstYearTitle(job.title)) continue;
+        const firstYear = isFirstYearTitle(job.title);
+        const wideKind = firstYear ? null : studentRoleKind(job.title);
+        if (entries.has(job.id) || (!firstYear && !wideKind)) continue;
         if (!isUkLocation(location) || isLawFirmPosting(job)) continue;
         entries.set(job.id, {
           id: job.id,
           ...companyAndTitle(job),
           url: SITE + job.detailsPageUrl,
-          kind: kindFromTitle(job.title),
+          ...(firstYear ? { kind: kindFromTitle(job.title) } : { kind: wideKind, wide: true }),
           application: fromText(job.description),
           // No usable deadline: eFC's expirationDate is a far-future placeholder.
           details: [
