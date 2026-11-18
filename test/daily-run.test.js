@@ -169,6 +169,19 @@ test("internships and placements are added quietly the first time, and announced
   assert.match(next.emails[0].text, /Summer & off-cycle internships/i);
 });
 
+test("a flood of new listings from one source is added without emailing anyone, and the owner is told", async (t) => {
+  const dir = await project({ lastDailyRun: day(-1), widened: ["trackr"], entries: [{ id: "trackr:gs", label: "Goldman Sachs — Spring Week" }] });
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const flood = Array.from({ length: 61 }, (_, i) => programme(`f${i}`, `Firm ${i}`, "Spring Week", 30 + i));
+  const { code, out, emails, state } = await run(dir, { web: withTrackr(GS, ...flood) });
+
+  assert.equal(code, 0, out);
+  assert.match(out, /The Trackr: 61 new listings at once, so they were added without emailing anyone/);
+  // Nothing new is announced; anything closing soon would still be.
+  for (const e of emails) assert.doesNotMatch(e.subject, /new opportunit/);
+  assert.equal(ids(state).length, 62);
+});
+
 test("nothing new and nothing closing soon: no email, but the day is still recorded", async (t) => {
   const dir = await project({ lastDailyRun: day(-1), entries: [{ id: "trackr:gs", label: "Goldman Sachs — Spring Week" }] });
   t.after(() => rm(dir, { recursive: true, force: true }));

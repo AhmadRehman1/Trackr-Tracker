@@ -44,7 +44,14 @@ One accent colour. Red only for "closing soon", green only for offers.
 ## Space and shape
 - Spacing scale (px): 4, 8, 12, 16, 24, 32, 48, 64, 96.
 - Sections 96px apart on desktop, 64px on phones. Hero top padding 96 to 128px.
-- Corners 6px. 1px hairline borders, and a 2px ink rule above the things that
+- Corners 6px. Something rounded inside a padded box: the box's radius is the
+  inner radius plus the padding (the header dropdown 14px, the stage columns 18px),
+  so the curves run parallel.
+- Borders are ink at low opacity (`--border`), not a solid grey, so a hairline
+  looks the same on the page, a card or a grey column.
+- Rows that scroll sideways on phones fade out at the right edge (mask-image).
+- Full-height things use `100dvh` (after a `100vh` fallback).
+- 1px hairline borders, and a 2px ink rule above the things that
   matter most (the numbers band, a list's first row, the list's section heads). No shadows.
 - One reversed-out band per page: the closing call to action, full width, in
   `--ink` with `--bg` type (so it flips in dark mode). Links and focus rings

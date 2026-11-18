@@ -1,6 +1,6 @@
 import { fetchJson } from "../http.js";
 import { cleanUrl } from "../links.js";
-import { isUnwantedTitle, studentRoleKind } from "../filters.js";
+import { isUkLocation, isUnwantedTitle, studentRoleKind } from "../filters.js";
 import { today, toIsoDate } from "../dates.js";
 import { fromText } from "../application.js";
 
@@ -91,6 +91,8 @@ export default {
       );
       for (const doc of roles) {
         const type = doc.opportunityType?.[0] ?? "";
+        // UK only, and not agencies selling internships abroad.
+        if ((doc.location && !isUkLocation(doc.location)) || /intern group|beyond academy/i.test(companyOf(doc))) continue;
         // By its title, else by TargetJobs' own type (still ruling out graduate and experienced roles).
         const kind = studentRoleKind(doc.title) ?? studentRoleKind(`${doc.title} ${/placement/i.test(type) ? "placement" : "internship"}`);
         if (!kind) continue;

@@ -313,3 +313,20 @@ test("a long section is cut short with a count of the rest, so nobody gets hundr
   assert.match(text, /and 3 more on your tracker/);
   assert.equal(html.match(/and \d+ more <a /g).length, 2);
 });
+
+test("a firm's same programme in many towns is one row, and every section is capped", () => {
+  const towns = ["Torquay", "Poole", "Truro", "Perth", "Hull", "Dundee"];
+  const placement = towns.map((t, i) => ({ key: `higherin:p${i}`, company: "Enterprise Mobility", title: `One Year Management Placement / Internship - ${t}`, url: `https://example.com/${i}`, kind: "Internship", deadline: "2026-12-20" }));
+  const many = Array.from({ length: 20 }, (_, i) => ({ key: `trackr:s${i}`, company: `Firm ${String(i).padStart(2, "0")}`, title: `Spring Week ${i}`, url: `https://example.com/s${i}`, kind: "Spring week", deadline: "2026-12-20" }));
+  const { text } = renderEmail({
+    sections: [{ name: "The Trackr", sourceId: "trackr", firstScan: false, entries: [...placement, ...many] }],
+    trackerUrl: "https://t.example/#t=abc",
+    now: new Date("2026-11-03T06:00:00Z"),
+  });
+  assert.match(text, /Enterprise Mobility: One Year Management Placement \/ Internship \(6 places\)\n/);
+  assert.doesNotMatch(text, /- Torquay/);
+  // 20 spring weeks: 15 shown, then the rest as a count.
+  assert.match(text, /Firm 14: Spring Week 14\n/);
+  assert.doesNotMatch(text, /Firm 15: Spring Week 15\n/);
+  assert.match(text, /and 5 more on your tracker/);
+});

@@ -11,7 +11,9 @@
   --text: #14161a;
   --muted: #5d616b;
   --faint: #8a8e97;
-  --border: #e6e6e1;
+  /* Ink at low opacity rather than a solid grey, so a hairline looks the same
+     on the page, a card or a grey column (it was #e6e6e1 on the page). */
+  --border: rgb(20 22 26 / 0.09);
   --ink: #14161a;
   --accent: #1e3a8a;
   --accent-hover: #172e6e;
@@ -30,7 +32,7 @@
     --text: #ecedef;
     --muted: #a0a4ad;
     --faint: #737782;
-    --border: #2a2c31;
+    --border: rgb(236 237 239 / 0.11);
     --ink: #ecedef;
     --accent: #9db2e8;
     --accent-hover: #b7c7f0;
@@ -378,7 +380,8 @@ select {
 .nav-trigger[aria-expanded="true"] .caret { transform: translateY(3px) rotate(225deg); }
 .nav-panel {
   position: absolute; top: calc(100% + 8px); left: -8px; z-index: 30; width: 340px;
-  padding: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  /* Its links have 6px corners, 8px in: so 14px outside, and the curves run parallel. */
+  padding: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: calc(var(--radius) + 8px);
   animation: drop 150ms var(--ease);
 }
 .panel-list.two { display: grid; grid-template-columns: 1fr 1fr; }
@@ -766,9 +769,9 @@ details > :not(summary) { animation: open 180ms var(--ease); }
   .browse { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 48px; align-items: start; }
   .browse .controls {
     position: sticky; top: 156px; padding: 16px 0 0; gap: 12px;
-    max-height: calc(100vh - 172px); overflow-y: auto; scrollbar-width: none;
+    max-height: calc(100vh - 172px); max-height: calc(100dvh - 172px); overflow-y: auto; scrollbar-width: none;
   }
-  .guest .browse .controls { top: 88px; max-height: calc(100vh - 104px); }
+  .guest .browse .controls { top: 88px; max-height: calc(100vh - 104px); max-height: calc(100dvh - 104px); }
   .browse .chips { flex-wrap: wrap; overflow: visible; margin: 0; padding: 0; }
   .browse .side-label { display: block; margin: 8px 0 -4px; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
   .uni-row { display: grid; gap: 4px; margin-top: 16px; }
@@ -799,7 +802,8 @@ details > :not(summary) { animation: open 180ms var(--ease); }
   #pipeline .stage-rejected { order: 5; }
   #pipeline .stage-not_interested { order: 6; }
   #pipeline > .empty { grid-column: 1 / -1; }
-  #pipeline .stage { margin: 20px 0 0; padding: 12px; border-radius: var(--radius); background: var(--surface-2); }
+  /* Cards with 6px corners, 12px in: 18px outside. */
+  #pipeline .stage { margin: 20px 0 0; padding: 12px; border-radius: calc(var(--radius) + 12px); background: var(--surface-2); }
 
   /* Settings in two columns: your details on the left, everything else on the right. */
   .settings-inner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 64px; align-items: start; }
@@ -1064,4 +1068,15 @@ html { overflow-x: clip; }
   .card.compact { padding-left: 4px; }
   .row-title { flex-basis: 100%; }
   .firm-head .when { margin-left: 0; }
+}
+
+/* Rows that scroll sideways on phones fade out at the right edge, so it's
+   clear there's more. The extra right padding lets the last item scroll
+   clear of the fade. */
+@media (max-width: 560px) {
+  .type-tabs, .tabs, .chips {
+    padding-right: 40px;
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent);
+    mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent);
+  }
 }

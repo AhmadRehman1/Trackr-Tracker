@@ -63,6 +63,10 @@ const PREVIEW_PATH = new URL("../email-preview.html", import.meta.url).pathname;
 // closes within this many days.
 const REMIND_DAYS = 3;
 
+// More new listings than this from one source in one run is treated as a
+// mistake, not news (see main).
+const FLOOD = 60;
+
 async function main() {
   const state = await loadState();
   // The daily run is started at 6am by the website's scheduler; GitHub's own
@@ -108,6 +112,7 @@ async function main() {
   if (repaired > 0) console.log(`Fixed ${repaired} broken link${repaired === 1 ? "" : "s"}.`);
 
   const sections = [];
+  const floods = [];
   for (const r of results) {
     if (r.error) continue;
     const firstScan = previous === null || ![...previous.keys()].some((k) => k.startsWith(`${r.source.id}:`));
@@ -115,7 +120,14 @@ async function main() {
     // announcing them: hundreds at once isn't news, and nobody asked for it.
     // Per source, since each one starts listing them on a different day.
     const quiet = (e) => e.wide && state.widened !== null && !state.widened.has(r.source.id);
-    const fresh = r.entries.filter((e) => !e.duplicate && !previous?.has(e.key) && !quiet(e));
+    let fresh = r.entries.filter((e) => !e.duplicate && !previous?.has(e.key) && !quiet(e));
+    // A source that suddenly has a flood of new listings has almost certainly
+    // changed (or been read wrongly), not had a busy day: they're added to the
+    // site, but nobody is emailed about them, and the owner is told.
+    if (!firstScan && fresh.length > FLOOD) {
+      floods.push(`${r.source.name}: ${fresh.length} new listings at once, so they were added without emailing anyone. Check they look right.`);
+      fresh = [];
+    }
     const duplicates = r.entries.filter((e) => e.duplicate).length;
     console.log(
       `${r.source.name}: ${r.entries.length - duplicates} listed, ${fresh.length} new` +
@@ -135,6 +147,7 @@ async function main() {
   }
 
   const warnings = [
+    ...floods,
     ...failed.map((r) => `${r.source.name}: ${r.error.message}`),
     ...results.flatMap((r) => (r.warnings ?? []).map((w) => `${r.source.name}: ${w}`)),
   ];
