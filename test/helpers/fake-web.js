@@ -9,6 +9,8 @@ import { MockAgent, setGlobalDispatcher } from "undici";
 // http.js would send everything through the proxy otherwise.
 delete process.env.HTTPS_PROXY;
 delete process.env.https_proxy;
+// No pause between Workday requests (src/sources/firm-boards.js): the fakes don't need it.
+process.env.WORKDAY_GAP_MS = "0";
 
 const { trackr = {}, failing = [] } = JSON.parse(process.env.FAKE_WEB ?? "{}");
 

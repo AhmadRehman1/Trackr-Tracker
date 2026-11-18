@@ -14,7 +14,9 @@ const USER_AGENT =
 /**
  * Fetches a URL and parses the JSON response, throwing on non-2xx. Network
  * errors and 5xx responses are retried once, since a single blip otherwise
- * shows up as "couldn't check" in the email.
+ * shows up as "couldn't check" in the email. "Too many requests" (429) is
+ * retried up to three times, waiting as long as the site asks (or longer
+ * each time), since that's the site asking us to slow down.
  */
 export function fetchJson(url, options = {}) {
   return withRetry(() => request(url, options, (response) => response.json()));
@@ -25,13 +27,24 @@ export function fetchText(url, options = {}) {
   return withRetry(() => request(url, { accept: "text/html", ...options }, (response) => response.text()));
 }
 
+// How long to wait before retrying (tests set these lower).
+export const RETRY = { delayMs: 2000, slowDownMs: 5000, maxWaitMs: 60_000 };
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
 async function withRetry(attempt) {
-  try {
-    return await attempt();
-  } catch (err) {
-    if (!err.retryable) throw err;
-    await new Promise((resolve) => setTimeout(resolve, 2000));
-    return attempt();
+  for (let tries = 1; ; tries++) {
+    try {
+      return await attempt();
+    } catch (err) {
+      if (err.slowDown && tries <= 3) {
+        // Retry-After in seconds, else 5s, 10s, 20s.
+        await sleep(Math.min(err.retryAfterMs ?? RETRY.slowDownMs * 2 ** (tries - 1), RETRY.maxWaitMs));
+        continue;
+      }
+      if (!err.retryable || tries > 1) throw err;
+      await sleep(RETRY.delayMs);
+    }
   }
 }
 
@@ -44,8 +57,12 @@ async function request(url, { method = "GET", headers = {}, body, accept = "appl
   }
 
   if (!response.ok) {
+    const retryAfter = Number(response.headers.get("retry-after"));
     throw Object.assign(new Error(`${method} ${url} failed: ${response.status} ${response.statusText}`), {
+      status: response.status,
       retryable: response.status >= 500,
+      slowDown: response.status === 429,
+      retryAfterMs: Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter * 1000 : null,
     });
   }
   return parse(response);
