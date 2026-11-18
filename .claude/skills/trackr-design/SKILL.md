@@ -56,6 +56,11 @@ One accent colour. Red only for "closing soon", green only for offers.
 - One reversed-out band per page: the closing call to action, full width, in
   `--ink` with `--bg` type (so it flips in dark mode). Links and focus rings
   inside it use `--bg`, never the accent.
+- Visitor pages grow to 1760px wide, with side margins that scale (24px to 80px), so
+  big monitors aren't two-thirds empty. On the front page from 1200px the headline
+  and sign-up sit on the left and the product shot fills the right, together
+  filling the first screen, with the live numbers under both; from 960 to 1199px
+  the headline runs across the top. Type and figures grow with the width.
 - Use the width on computers (1024px and up): the list has a sticky filter
   sidebar and cards in a grid (equal heights per row, status controls along
   the bottom); My applications shows the stages side by side; Settings is two
