@@ -550,7 +550,7 @@ body.menu-open { overflow: hidden; }
 .button, .join-form button, .primary, .paste-row button, .chip, .secondary, .secondary-plain, .nav-link {
   transition: background-color 120ms var(--ease), color 120ms var(--ease), transform 120ms var(--ease);
 }
-.button:active, .join-form button:active, .primary:active, .paste-row button:active, .chip:active, .secondary:active, .secondary-plain:active { transform: scale(0.98); }
+.button:active, .join-form button:active, .primary:active, .paste-row button:active, .chip:active, .secondary:active, .secondary-plain:active { transform: scale(0.97); }
 .card.enter { animation: rise 260ms var(--ease) both; animation-delay: calc(var(--i, 0) * 30ms); }
 @keyframes rise { from { opacity: 0; transform: translateY(4px); } }
 .toast:not([hidden]) { animation: toast 180ms var(--ease); }
@@ -890,19 +890,33 @@ body.guest .save { display: none; }
 @keyframes a-card { from { opacity: 0; transform: translateY(16px); } }
 @keyframes a-pop { from { opacity: 0; transform: translateY(8px) scale(0.9); } }
 @keyframes a-nudge { from { opacity: 0; transform: translateY(6px); } }
-@keyframes a-drop { from { opacity: 0; transform: translateY(-8px); } }
+/* Popovers start a little small (0.95) and grow from the button that opened them. */
+@keyframes a-drop { from { opacity: 0; transform: translateY(-4px) scale(0.95); } }
+@keyframes a-drop-out { to { opacity: 0; transform: translateY(-4px) scale(0.95); } }
+/* A brief pulse to confirm something saved. */
+@keyframes a-pulse { 40% { transform: scale(1.06); } }
+/* Text swapping for other text: the old blurs out, the new sharpens in. */
+@keyframes a-swap { from { opacity: 0; filter: blur(4px); } }
 @keyframes a-item { from { opacity: 0; transform: translateY(10px); } }
 @keyframes a-tick { from { opacity: 0; transform: translateY(-8px) scale(0.8); } }
 @keyframes a-slide { from { opacity: 0; transform: translateX(24px); } }
-@keyframes a-toast { from { opacity: 0; transform: translateY(40px) scale(0.96); } }
+@keyframes a-toast { from { opacity: 0; transform: translateY(24px) scale(0.95); } }
 @keyframes a-shot { from { opacity: 0; transform: translateX(40px); } }
 @keyframes a-float { 50% { translate: 0 -6px; } }
 .a-fade { animation: a-fade 200ms var(--ease-out) both; }
 .a-rise { animation: a-rise 550ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 70ms); }
-.a-card { animation: a-card 550ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 50ms); }
+/* List rows arrive 30ms apart. */
+.a-card { animation: a-card 550ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 30ms); }
 .a-nudge { display: inline-block; animation: a-nudge 200ms var(--ease-out) both; }
+.a-nudge.a-pulse { animation: a-nudge 200ms var(--ease-out) both, a-pulse 360ms var(--ease-out) 120ms; }
+.a-swap { display: inline-block; animation: a-swap 200ms var(--ease-out) both; }
 .nav-panel.a-drop, .mobile-menu.a-drop { animation: a-drop 200ms var(--ease-out) both; }
-.a-item { animation: a-item 200ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 35ms); }
+/* The dropdowns open from their trigger (left of the panel); the phone menu from the Menu button (top right). */
+.nav-panel.a-drop { transform-origin: 32px top; }
+.mobile-menu.a-drop { transform-origin: calc(100% - 24px) top; }
+/* Closing goes back into the trigger, 20% quicker than opening. */
+.nav-panel.is-exiting, .mobile-menu.is-exiting { animation: a-drop-out 160ms cubic-bezier(0.5, 0, 0.75, 0) both; pointer-events: none; }
+.a-item { animation: a-item 200ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 30ms); }
 .a-tick { display: inline-block; white-space: pre; animation: a-tick 550ms var(--ease-out) both; }
 .a-slide { animation: a-slide 550ms var(--ease-out) both; }
 .toast-wrap .a-toast { animation: a-toast 550ms var(--ease-out) both; }
@@ -911,14 +925,14 @@ body.guest .save { display: none; }
 .a-view { opacity: 0; translate: 0 32px; transition: opacity 700ms var(--ease-out), translate 700ms var(--ease-out); }
 .a-view.in { opacity: 1; translate: 0 0; }
 .a-view-list:not(.in) > li { opacity: 0; }
-.a-view-list.in > li { animation: a-rise 550ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 70ms); }
-.a-view-list.pop.in > li { animation-name: a-pop; animation-delay: calc(var(--i, 0) * 50ms); }
+.a-view-list.in > li { animation: a-rise 550ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 30ms); }
+.a-view-list.pop.in > li { animation-name: a-pop; animation-delay: calc(var(--i, 0) * 30ms); }
 .apply-caret { transition: rotate 250ms var(--ease-out); }
 [aria-expanded="true"] > .apply-caret { rotate: 90deg; }
 @media (prefers-reduced-motion: no-preference) {
   .lift, .press, .chip, .preview-list a { transition: translate 200ms var(--ease-out), scale 150ms var(--ease-out), background-color 120ms var(--ease), color 120ms var(--ease), border-color 120ms var(--ease); }
-  .lift:active, .press:active { scale: 0.96; }
-  .chip:active { scale: 0.92; }
+  /* A press: 0.97, small enough to feel, not a squash. */
+  .lift:active, .press:active, .chip:active { scale: 0.97; }
 }
 @media (prefers-reduced-motion: no-preference) and (hover: hover) {
   .lift:hover { translate: 0 -2px; }
@@ -926,7 +940,7 @@ body.guest .save { display: none; }
   .preview-list a:hover { translate: 6px 0; }
 }
 /* A card that has just left the list fades out where it was. */
-.card.is-leaving { animation: none; opacity: 0; scale: 0.96; pointer-events: none; transition: opacity 200ms var(--ease-out), scale 200ms var(--ease-out); }
+.card.is-leaving { animation: none; opacity: 0; scale: 0.97; pointer-events: none; transition: opacity 200ms var(--ease-out), scale 200ms var(--ease-out); }
 
 /* ---- Small layout fixes ---- */
 /* Summary figures wrap onto a second line on narrow screens, not off the edge. */

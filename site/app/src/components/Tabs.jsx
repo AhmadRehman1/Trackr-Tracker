@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from "react";
 import { useApp } from "../App.jsx";
-import { EASE, reducedMotion } from "../lib/motion.jsx";
+import { MOVE, reducedMotion } from "../lib/motion.jsx";
 
 /** Opportunities / My applications / Stats (owner only), with an underline that slides between them. */
 export default function Tabs({ tab, owner }) {
@@ -24,7 +24,7 @@ export default function Tabs({ tab, owner }) {
     if (!was || !el.animate || reducedMotion() || !now.width) return;
     const dx = was.left - (now.left + scrollX);
     if (Math.abs(dx) < 1) return;
-    el.animate([{ transformOrigin: "left", transform: `translateX(${dx}px) scaleX(${was.width / now.width})` }, { transformOrigin: "left", transform: "none" }], { duration: 450, easing: EASE });
+    el.animate([{ transformOrigin: "left", transform: `translateX(${dx}px) scaleX(${was.width / now.width})` }, { transformOrigin: "left", transform: "none" }], { duration: 450, easing: MOVE });
   }, [tab]);
   const onKey = (e) => {
     if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;

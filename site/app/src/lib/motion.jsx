@@ -12,9 +12,14 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 // Content-Security-Policy would block. Movement is switched off for people
 // who ask for reduced motion, here and in the CSS.
 
+// Ease-out for things arriving or leaving; ease-in-out for things that move
+// from one place on screen to another (a card gliding, the tab underline).
 export const EASE = "cubic-bezier(0.25, 1, 0.5, 1)";
+export const MOVE = "cubic-bezier(0.65, 0, 0.35, 1)";
 const FAST = 200;
-const BASE = 550;
+// A panel opening (How to apply, Details, Settings); closing is 20% shorter.
+const OPEN = 300;
+const CLOSE = 240;
 // Cards gliding to their new place in a list: soft, no overshoot.
 const GLIDE = 450;
 
@@ -49,8 +54,14 @@ export function Reveal({ show = true, as: Tag = "div", children, ...rest }) {
     const height = `${el.offsetHeight}px`;
     el.style.overflow = "hidden";
     const anim = show
-      ? el.animate([{ height: 0, opacity: 0 }, { height, opacity: 1 }], { duration: BASE, easing: EASE })
-      : el.animate([{ height, opacity: 1 }, { height: 0, opacity: 0 }], { duration: 300, easing: EASE, fill: "forwards" });
+      ? el.animate([{ height: 0, opacity: 0 }, { height, opacity: 1 }], { duration: OPEN, easing: EASE })
+      : el.animate([{ height, opacity: 1 }, { height: 0, opacity: 0 }], { duration: CLOSE, easing: EASE, fill: "forwards" });
+    // As it opens, what's inside settles in one piece after another (30ms apart).
+    if (show) {
+      [...el.children].slice(0, 8).forEach((child, i) =>
+        child.animate([{ opacity: 0, transform: "translateY(4px)" }, { opacity: 1, transform: "none" }], { duration: FAST, delay: 80 + i * 30, easing: EASE, fill: "backwards" }),
+      );
+    }
     anim.onfinish = () => {
       if (show) el.style.overflow = "";
       else setMounted(false);
@@ -123,7 +134,7 @@ export function useGlide(ref) {
     }
     before.current = now;
     for (const [el, dx, dy] of moves) {
-      el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], { duration: GLIDE, easing: EASE });
+      el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], { duration: GLIDE, easing: MOVE });
     }
   });
 }
@@ -162,6 +173,35 @@ export function useLinger(items, keyOf, ms = 200) {
   const out = items.map((item) => ({ item, leaving: false }));
   for (const g of [...leaving.current.values()].sort((x, y) => x.index - y.index)) out.splice(Math.min(g.index, out.length), 0, { item: g.item, leaving: true });
   return out;
+}
+
+/**
+ * Keeps something on screen while it plays its exit, then removes it:
+ * `children(exiting)` is drawn while `show` is true and for `ms` after,
+ * with exiting true (styles.css plays the exit, e.g. `.is-exiting`).
+ */
+export function Presence({ show, ms = 160, children }) {
+  const [present, setPresent] = useState(show);
+  const [exiting, setExiting] = useState(false);
+  useEffect(() => {
+    if (show) {
+      setPresent(true);
+      setExiting(false);
+      return;
+    }
+    if (!present) return;
+    if (reducedMotion()) {
+      setPresent(false);
+      return;
+    }
+    setExiting(true);
+    const timer = setTimeout(() => {
+      setPresent(false);
+      setExiting(false);
+    }, ms);
+    return () => clearTimeout(timer);
+  }, [show]); // eslint-disable-line react-hooks/exhaustive-deps
+  return present || show ? children(!show && exiting) : null;
 }
 
 /** A number that counts up from zero the first time it's on screen. */

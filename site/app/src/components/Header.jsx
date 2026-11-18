@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useApp } from "../App.jsx";
 import { PRODUCT, RESOURCES } from "../lib/nav.js";
+import { Presence } from "../lib/motion.jsx";
 
 /** The header: wordmark, greeting, save status, settings, and (for visitors) the site menus. */
 export default function Header({ tabs }) {
@@ -26,7 +27,7 @@ export default function Header({ tabs }) {
           </div>
           <span id="save" className={`save${save.error ? " error" : ""}`} role="status" aria-live="polite">
             {save.text && (
-              <span key={save.text} className="a-nudge">
+              <span key={save.text} className={/^saved\b/i.test(save.text) ? "a-nudge a-pulse" : "a-nudge"}>
                 {save.text}
               </span>
             )}
@@ -125,11 +126,13 @@ function GuestNav({ sheet, setSheet }) {
         {label}
         <span className="caret" aria-hidden="true" />
       </button>
-      {open === id && (
-        <div className="nav-panel a-drop" id={`menu-${id}`}>
-          <LinkList links={links} two={two} onPick={() => setOpen(null)} />
-        </div>
-      )}
+      <Presence show={open === id}>
+        {(exiting) => (
+          <div className={`nav-panel a-drop${exiting ? " is-exiting" : ""}`} id={`menu-${id}`} inert={exiting ? "" : undefined}>
+            <LinkList links={links} two={two} onPick={() => setOpen(null)} />
+          </div>
+        )}
+      </Presence>
     </div>
   );
 
@@ -145,7 +148,9 @@ function GuestNav({ sheet, setSheet }) {
           Get started
         </a>
         <button type="button" className="nav-link menu-button" id="menu-button" aria-expanded={sheet} aria-controls="mobile-menu" onClick={() => setSheet(!sheet)}>
-          {sheet ? "Close" : "Menu"}
+          <span key={sheet ? "close" : "menu"} className="a-swap">
+            {sheet ? "Close" : "Menu"}
+          </span>
         </button>
       </nav>
     </>
@@ -156,8 +161,9 @@ function GuestNav({ sheet, setSheet }) {
 function MenuSheet({ open, close }) {
   return (
     <>
-        {open && (
-          <div className="mobile-menu a-drop" id="mobile-menu">
+      <Presence show={open}>
+        {(exiting) => (
+          <div className={`mobile-menu a-drop${exiting ? " is-exiting" : ""}`} id="mobile-menu" inert={exiting ? "" : undefined}>
             {[
               ["Product", PRODUCT],
               ["Resources", RESOURCES],
@@ -175,6 +181,7 @@ function MenuSheet({ open, close }) {
             </a>
           </div>
         )}
+      </Presence>
     </>
   );
 }
