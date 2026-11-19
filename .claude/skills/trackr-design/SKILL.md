@@ -52,7 +52,8 @@ One accent colour. Red only for "closing soon", green only for offers.
   so the curves run parallel.
 - Borders are ink at low opacity (`--border`), not a solid grey, so a hairline
   looks the same on the page, a card or a grey column.
-- The page has a faint paper grain (an SVG noise data URI on `body`, ink at 4.5% in light, white at 3.5% in dark). It is the one texture allowed; no dot grids or gradients.
+- Paper: the page has a fine grain plus a soft, uneven mottle (two SVG noise data URIs on `body`; grain ink 6.5% and mottle 5% in light, white 4.5% and 3% in dark). The noise filters are pinned to their tile (`x=0 y=0 width=100% height=100%`) so tiles don't show seams. The ink band carries the same grain.
+- Halftone: the closing ink band shows the brand mark (the struck italic T) printed in dots, at 12% in the band's reverse colour, off to the right (`.cta::before`, masked with `/halftone.svg`; `node scripts/halftone.mjs` redraws it and a test checks it's current). It is the only halftone on the site. Paper and halftone are the only textures allowed; still no dot grids or gradients.
 - The header is the page colour with no rule until the page scrolls under it, then gets a hairline (`html.scrolled`, set by nav.js and main.jsx).
 - Product screenshots sit in a mat: 10px of `--surface-2` inside a hairline, radius = inner radius + 10px.
 - The footer: wordmark and one line on the left; Product, Help and Legal columns (12px small-capital titles, muted links); then a hairline and the disclaimer with © on the right. Same markup on every static page and in `Footer.jsx`. Every tap target is at least 24px (axe target-size).
