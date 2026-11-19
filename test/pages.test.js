@@ -76,3 +76,8 @@ test("the test preparation page is up to date with the firms' tests", async () =
   const { renderTestPrepPage } = await import("../scripts/test-prep-page.mjs");
   assert.equal(read("test-prep.html"), renderTestPrepPage(), "run: node scripts/test-prep-page.mjs");
 });
+
+test("the halftone in the closing band is up to date with its script", async () => {
+  const { renderHalftone } = await import("../scripts/halftone.mjs");
+  assert.equal(read("halftone.svg"), renderHalftone(), "run: node scripts/halftone.mjs");
+});
