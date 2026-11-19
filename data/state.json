@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-11-18T05:50:58.404Z",
+  "updatedAt": "2026-11-19T05:51:59.852Z",
   "trackerIssue": null,
   "siteImported": true,
-  "lastDailyRun": "2026-11-18",
+  "lastDailyRun": "2026-11-19",
   "widened": [
     "efinancialcareers",
     "firm-boards",
@@ -12,65 +12,25 @@
   ],
   "done": [],
   "notOpen": [
-    "higherin:42803",
-    "higherin:42812",
     "higherin:42879",
-    "higherin:42883",
-    "higherin:42884",
     "higherin:42885",
     "higherin:42901",
     "higherin:42902",
     "higherin:42928",
-    "higherin:42930",
-    "higherin:42934",
-    "higherin:42937",
-    "higherin:42938",
-    "higherin:42939",
-    "higherin:42943",
-    "higherin:42944",
-    "higherin:42974",
     "higherin:42996",
     "higherin:43015",
-    "higherin:43016",
-    "higherin:43017",
     "higherin:43105",
     "higherin:43106",
-    "higherin:43188",
-    "higherin:43300",
-    "higherin:43310",
-    "higherin:43311",
-    "higherin:43313",
-    "higherin:43314",
-    "higherin:43315",
-    "higherin:43316",
-    "higherin:43317",
-    "higherin:43318",
-    "higherin:43319",
-    "higherin:43320",
-    "higherin:43321",
     "higherin:43322",
     "higherin:43323",
-    "higherin:43324",
     "higherin:43325",
     "higherin:43326",
-    "higherin:43336",
-    "higherin:43337",
-    "higherin:43340",
-    "higherin:43341",
-    "higherin:43346",
-    "higherin:43347",
-    "higherin:43349",
-    "higherin:43350",
-    "higherin:43351",
     "higherin:43353",
     "higherin:43387",
     "higherin:43388",
     "higherin:43428",
-    "higherin:43430",
     "higherin:43811",
-    "higherin:43813",
     "higherin:45997",
-    "higherin:45998",
     "higherin:46000",
     "higherin:46001",
     "higherin:46002",
@@ -151,7 +111,6 @@
     "trackr:cwk059lzgt",
     "trackr:cy7vjr24s4",
     "trackr:czmqf6ashz",
-    "trackr:cznbe5j29o",
     "trackr:d5fnk02a2m",
     "trackr:d6b8pcgjao",
     "trackr:d96m0wa7nw",
@@ -188,7 +147,6 @@
     "trackr:e78pfnb3fw",
     "trackr:e7s66y7vqb",
     "trackr:e9dmm1344n",
-    "trackr:e9o203c7wz",
     "trackr:ebleh9fb9z",
     "trackr:edbnwv25lf",
     "trackr:efsd1oijj2",
@@ -253,6 +211,7 @@
     "trackr:geva4no75n",
     "trackr:gfgk161pkv",
     "trackr:ggpemfigcg",
+    "trackr:ggprm6qx8i",
     "trackr:gj2uvzda84",
     "trackr:gkhvtjoyis",
     "trackr:gm2jqd7nf4",
@@ -291,11 +250,9 @@
     "trackr:ibag5bb3wf",
     "trackr:ic6ofdv115",
     "trackr:ic7l70anjf",
-    "trackr:id5bpv2kv4",
     "trackr:ifa4g777x0",
     "trackr:ihi3cnwshc",
     "trackr:ihrc1ep631",
-    "trackr:ikq5wkfcwg",
     "trackr:ilnz6ih376",
     "trackr:ilqxy88jxy",
     "trackr:im5xmznnq7",
@@ -321,7 +278,6 @@
     "trackr:jmomi39y30",
     "trackr:jn3v1xodcz",
     "trackr:jq4r99ehq1",
-    "trackr:jqm4kwuega",
     "trackr:ju0bhnmo75",
     "trackr:jvro60p7gw",
     "trackr:jwo6u2rgog",
@@ -331,12 +287,10 @@
     "trackr:jy3r8dloa9",
     "trackr:jz7d6krw0d",
     "trackr:k1bbbdj4vb",
-    "trackr:k1sxt56fqr",
     "trackr:k1yaksb13z",
     "trackr:k20008uohn",
     "trackr:k4lz8xo47m",
     "trackr:k6bm5iyysx",
-    "trackr:k6fc0rqarr",
     "trackr:k6h0p6mzo2",
     "trackr:k9od595bm7",
     "trackr:kbeshj3j8g",
@@ -346,7 +300,6 @@
     "trackr:kh8hlx1p24",
     "trackr:ki2ye9ze23",
     "trackr:ki5qr748ti",
-    "trackr:kk0hngohq3",
     "trackr:kk8tgbn1mu",
     "trackr:klxl2krrbg",
     "trackr:km3fck0tq1",
@@ -356,6 +309,7 @@
     "trackr:kpq9wfbxvq",
     "trackr:kqexshi6z8",
     "trackr:krhnmlit2u",
+    "trackr:krilrqzezv",
     "trackr:ktj8yvx7zp",
     "trackr:ktx4eyyhvw",
     "trackr:ku8gayffli",
@@ -389,7 +343,6 @@
     "trackr:m2klxegu38",
     "trackr:m4i6m8yfi1",
     "trackr:m4lwofxtb4",
-    "trackr:ma0qlqf9hj",
     "trackr:ma6dlwvi1w",
     "trackr:ma6o8gsa4g",
     "trackr:maac6syegw",
@@ -420,7 +373,6 @@
     "trackr:nk94lqpsx4",
     "trackr:nkolo41yma",
     "trackr:nm1ueazy8z",
-    "trackr:nqf2tv2w12",
     "trackr:nqfmugwsqd",
     "trackr:ns8veuqs44",
     "trackr:nsmwoij0xu",
@@ -598,7 +550,6 @@
     "trackr:uls6sy42p3",
     "trackr:um6r0i2p0w",
     "trackr:umanxc5gkq",
-    "trackr:umt3vitaix",
     "trackr:umud4b7img",
     "trackr:un52ahhz2n",
     "trackr:unybwca0bz",
@@ -625,6 +576,7 @@
     "trackr:vilbyy5a0z",
     "trackr:viubj3bxgn",
     "trackr:vmyqfvzafm",
+    "trackr:vnejx51j82",
     "trackr:vou9rfeo4t",
     "trackr:vp8jb2wqwn",
     "trackr:vps2bitt32",
@@ -648,7 +600,6 @@
     "trackr:werawlun6s",
     "trackr:wf05enxp1m",
     "trackr:wf9i2elf5e",
-    "trackr:wfc4h37689",
     "trackr:wg3zqd994o",
     "trackr:whtygzce2o",
     "trackr:wl8r1ttffy",
@@ -836,16 +787,8 @@
       "label": "Brevan Howard — 2027 Summer Internship Program - QIS, London"
     },
     {
-      "id": "efinancialcareers:6z0xBb7EtAlq5NqS",
-      "label": "PA Consulting — 2027 Industrial Placement - Consulting (Business Design & Transformation) - Manchester"
-    },
-    {
       "id": "efinancialcareers:7jBqeyjHzw5K5E7a",
       "label": "Roland Berger — Junior Consultant Summer Internship 2027"
-    },
-    {
-      "id": "efinancialcareers:7PWsDPuG8wfKrupL",
-      "label": "Crédit Agricole CIB — 2027 Summer Internship - Distribution & Asset Rotation"
     },
     {
       "id": "efinancialcareers:8Q0zfuBtQrNJoCQ2",
@@ -864,16 +807,16 @@
       "label": "Citi — Banking, Investment Banking, Summer Analyst, London - United Kingdom 2027"
     },
     {
-      "id": "efinancialcareers:9rv4Rc2PS5h9ceNc",
-      "label": "PA Consulting — 2027 Industrial Placement - Consulting (Delivery) - London"
-    },
-    {
       "id": "efinancialcareers:a5kQ5G6TjnI1UlAa",
       "label": "Kreston Reeves — Audit Industrial Placement Year Student"
     },
     {
       "id": "efinancialcareers:ag8tuw5qyyuziOEr",
       "label": "Scotiabank — 2027 UK Business Risk Management Summer Internship (London (UK), ENG, GB)"
+    },
+    {
+      "id": "efinancialcareers:AGQh6aN9wqAkwd8e",
+      "label": "PA Consulting — 2027 Industrial Placement - Consulting (Delivery) - London"
     },
     {
       "id": "efinancialcareers:ahZRkzOlo9QiYq4x",
@@ -896,24 +839,12 @@
       "label": "Handelsbanken — Summer Internship 2027"
     },
     {
-      "id": "efinancialcareers:BS0AWiHrzcTNvMX4",
-      "label": "Crédit Agricole CIB — 2027 Summer Internship - Risk Department"
-    },
-    {
-      "id": "efinancialcareers:BuxyiiEWSsh5XRXV",
-      "label": "Crédit Agricole CIB — 2027 Summer Internship - International Trade and Transaction Banking"
-    },
-    {
       "id": "efinancialcareers:Bw3rpXhyIVed4sTP",
       "label": "Seasonal/Off-cycle Internship — 2027 | EMEA | London | Global Investment Research, Equity Research (via Goldman Sachs, Inc.)"
     },
     {
       "id": "efinancialcareers:bYcCaSDDkTqT11pn",
       "label": "MUFG Bank, Ltd. — 2027 MUFG UK Summer Analyst Programme: Global Corporate Investment Banking"
-    },
-    {
-      "id": "efinancialcareers:byK8PzBSllds6DrS",
-      "label": "PA Consulting — 2027 Summer Internship - Applied Scientist - Cambridge"
     },
     {
       "id": "efinancialcareers:C7ThHNDYqbTQcfSz",
@@ -1004,10 +935,6 @@
       "label": "Citi — Technology - Application Development, Summer Analyst, United Kingdom - London, 2027"
     },
     {
-      "id": "efinancialcareers:Gl1hsStWsCjrSQqr",
-      "label": "PA Consulting — 2027 Industrial Placement - Consulting (Agile) - London"
-    },
-    {
       "id": "efinancialcareers:GLF25be2raAnxc0C",
       "label": "Liberty Global — UK Emerging Technology Industrial Placements"
     },
@@ -1024,10 +951,6 @@
       "label": "Blackstone — 2027 Blackstone Technology & Innovations - Software Engineer Summer Analyst"
     },
     {
-      "id": "efinancialcareers:GwiX21Hjx3xj9haK",
-      "label": "PA Consulting — 2027 Industrial Placement - Consulting (Business Design & Transformation) - London"
-    },
-    {
       "id": "efinancialcareers:H9ZmjUbdf0DXx58t",
       "label": "Aon Corporation — Aon Industrial Placement Programme 2027 - Marketing and Communications"
     },
@@ -1038,6 +961,10 @@
     {
       "id": "efinancialcareers:Hf65QBFPJ11uc8Qh",
       "label": "Nationwide — GC&C Digital Customer Experience, Communications & Marketing Industrial Placement"
+    },
+    {
+      "id": "efinancialcareers:hf8a5UrGICyKxyBO",
+      "label": "Balyasny Asset Management — Quantitative Researcher - Quantitative Strategies (Summer Internship)"
     },
     {
       "id": "efinancialcareers:hfRlQ8H3A9BPgYJR",
@@ -1080,14 +1007,6 @@
       "label": "FCA — 2027 Regulatory Summer Internship - London"
     },
     {
-      "id": "efinancialcareers:J66CgAj3mDB0Pm1p",
-      "label": "Arch Capital Group — Actuarial Summer Internship - 2027"
-    },
-    {
-      "id": "efinancialcareers:jbldi7FrBPcuaZlV",
-      "label": "Crédit Agricole CIB — 2027 Summer Internship - CASA MLT Funding"
-    },
-    {
       "id": "efinancialcareers:JhuYThGirtRtrqPN",
       "label": "Nationwide — Product, Change & Delivery Industrial Placement - Retail"
     },
@@ -1109,11 +1028,15 @@
     },
     {
       "id": "efinancialcareers:k3slzu62fGI83yqk",
-      "label": "Nationwide — Data & Analytics Industrial Placement - People"
+      "label": "Nationwide — Data & Analytics Industrial Placement - HR"
     },
     {
       "id": "efinancialcareers:k7Ea1ZJOfmuQ3S8o",
       "label": "Brevan Howard — 2027 Summer Internship Program - Systematic Trading, London"
+    },
+    {
+      "id": "efinancialcareers:kD7gQYY3QucfcJQu",
+      "label": "Simon-Kucher & Partners — Life Sciences Summer 2027 Internship"
     },
     {
       "id": "efinancialcareers:khMWlkMlMH9tCCud",
@@ -1122,10 +1045,6 @@
     {
       "id": "efinancialcareers:kkOr4WkZbPF9oqwu",
       "label": "Nationwide — Customer & Service Excellence Industrial Placement - Retail"
-    },
-    {
-      "id": "efinancialcareers:kXQuUQBHHHMjzFj5",
-      "label": "Crédit Agricole CIB — 2027 Summer Internship - Global Investment Banking"
     },
     {
       "id": "efinancialcareers:kXtKXCnvnx4XXQW3",
@@ -1160,8 +1079,8 @@
       "label": "Citi — Client - Citi Research, Summer Analyst, London - United Kingdom, 2027"
     },
     {
-      "id": "efinancialcareers:MJa0NT0iynV1sPzx",
-      "label": "Crédit Agricole CIB — 2027 Summer Internship - Human Resources"
+      "id": "efinancialcareers:mmiBwdTTYyVl7A8L",
+      "label": "PA Consulting — 2027 Industrial Placement - Consulting (Agile) - London"
     },
     {
       "id": "efinancialcareers:mpT790iwZbomMeSP",
@@ -1192,8 +1111,8 @@
       "label": "Nationwide — Data & Analytics Industrial Placement - Retail"
     },
     {
-      "id": "efinancialcareers:OCduUlL9FltndMvu",
-      "label": "PA Consulting — 2027 Industrial Placement - Consulting (Operations & Improvement) - London"
+      "id": "efinancialcareers:nYw9F5tZxdYTyDyh",
+      "label": "Aon Corporation — London Work Insights Programme"
     },
     {
       "id": "efinancialcareers:PxxyFmn7jfLeaG8f",
@@ -1218,10 +1137,6 @@
     {
       "id": "efinancialcareers:qtuAmmL1mjhqRzX8",
       "label": "Citi — Banking, Investment Banking - Financial Institution Group (FIG), Summer Analyst, London, United Kingdom 2027"
-    },
-    {
-      "id": "efinancialcareers:R4rXOAaeqZstC1SC",
-      "label": "Crédit Agricole CIB — 2027 Summer Internship - Coverage"
     },
     {
       "id": "efinancialcareers:raAmhQ486UhUd3cz",
@@ -1264,10 +1179,6 @@
       "label": "PA Consulting — 2027 Summer Internship - Intellectual Property Analyst - Cambridge"
     },
     {
-      "id": "efinancialcareers:TKZHXZUAuGtQVcEG",
-      "label": "Crédit Agricole CIB — 2027 Summer Internship - Corporate and Leveraged Finance"
-    },
-    {
       "id": "efinancialcareers:topOhZjLCFm98Ttt",
       "label": "Nationwide — GC&C Customer Strategy, Propositions & Change Delivery Industrial Placement"
     },
@@ -1292,10 +1203,6 @@
       "label": "TD Bank Group — 2027 Summer Internship - Technology"
     },
     {
-      "id": "efinancialcareers:UDm3QPjblORVOUGv",
-      "label": "PIMCO — 2027 Summer Intern - Account Analyst, London"
-    },
-    {
       "id": "efinancialcareers:ujDZfGqr3xk21DbC",
       "label": "Rothschild & Co. — 2027 UK Rothschild & Co Redburn Sales Summer Intern programme - London"
     },
@@ -1314,10 +1221,6 @@
     {
       "id": "efinancialcareers:v30mmEF9HA5TCRYk",
       "label": "PA Consulting — 2027 Industrial Placement - Consulting (People & Change) - Belfast"
-    },
-    {
-      "id": "efinancialcareers:v5cU7i1i6oydgMLs",
-      "label": "Crédit Agricole CIB — 2027 Summer Internship - Global Markets Division"
     },
     {
       "id": "efinancialcareers:VH8obtVIIu3XVHKH",
@@ -1376,6 +1279,10 @@
       "label": "Aon Corporation — Aon Summer Internship Programme 2027- Strategic Consulting"
     },
     {
+      "id": "efinancialcareers:wZV5XZkzYR55LcUV",
+      "label": "Aon Corporation — Chelmsford Work Insights Programme"
+    },
+    {
       "id": "efinancialcareers:xct6Dx9i6NG1Uu0L",
       "label": "Nationwide — Change Industrial Placement"
     },
@@ -1398,6 +1305,10 @@
     {
       "id": "efinancialcareers:yhga8Rm55OQG8wBU",
       "label": "Blackstone — 2027 Blackstone Strategic Partners Real Estate Secondaries Summer Analyst (London)"
+    },
+    {
+      "id": "efinancialcareers:ZbstEdYaITKMhN8M",
+      "label": "Blackstone — 2027 Blackstone Real Estate Institutional Client Solutions Summer Analyst (London)"
     },
     {
       "id": "efinancialcareers:Zj4uY1aEZjaK2XjH",
@@ -1744,24 +1655,8 @@
       "label": "Houlihan Lokey — 2027 Spring Insight Week - Corporate Finance"
     },
     {
-      "id": "higherin:42803",
-      "label": "Accenture — Consulting Industrial Placement 2027"
-    },
-    {
-      "id": "higherin:42812",
-      "label": "3M — Sales Industrial Placement 2027"
-    },
-    {
       "id": "higherin:42879",
       "label": "BSH — Finance Assistant Placement 2027"
-    },
-    {
-      "id": "higherin:42883",
-      "label": "BSH — HR Placement 2027"
-    },
-    {
-      "id": "higherin:42884",
-      "label": "BSH — Process Organisation and Internal Controls Placement 2027"
     },
     {
       "id": "higherin:42885",
@@ -1780,52 +1675,12 @@
       "label": "Knorr-Bremse Rail Systems (UK) Ltd. — Finance Placement 2027"
     },
     {
-      "id": "higherin:42930",
-      "label": "Knorr-Bremse Rail Systems (UK) Ltd. — Sales Placement 2027"
-    },
-    {
-      "id": "higherin:42934",
-      "label": "Knorr-Bremse Rail Systems (UK) Ltd. — PMO Placement 2027"
-    },
-    {
-      "id": "higherin:42937",
-      "label": "Knorr-Bremse Rail Systems (UK) Ltd. — Service Delivery Placement 2027"
-    },
-    {
-      "id": "higherin:42938",
-      "label": "Knorr-Bremse Rail Systems (UK) Ltd. — Procurement Placement 2027 (Indirect and Direct)"
-    },
-    {
-      "id": "higherin:42939",
-      "label": "Knorr-Bremse Rail Systems (UK) Ltd. — Logistics Placement 2027"
-    },
-    {
-      "id": "higherin:42943",
-      "label": "Knorr-Bremse Rail Systems (UK) Ltd. — Commercial Placement 2027"
-    },
-    {
-      "id": "higherin:42944",
-      "label": "International Council on Mining and Metals — Programme Support Officer Placement 2027"
-    },
-    {
-      "id": "higherin:42974",
-      "label": "Sobi - Swedish Orphan Biovitrum Ltd — Commercial Excellence Placement 2027"
-    },
-    {
       "id": "higherin:42996",
       "label": "Valero — Trading Summer Internship 2027"
     },
     {
       "id": "higherin:43015",
       "label": "Visa — Government Affairs Internship 2027"
-    },
-    {
-      "id": "higherin:43016",
-      "label": "Visa — Consulting & Analytics Internship 2027"
-    },
-    {
-      "id": "higherin:43017",
-      "label": "Visa — Consulting & Analytics Internship 2027 (Implementation Services)"
     },
     {
       "id": "higherin:43105",
@@ -1836,58 +1691,6 @@
       "label": "Bupa — Finance & Governance Placement 2027"
     },
     {
-      "id": "higherin:43188",
-      "label": "EWM Global — Office Management and Corporate Operations Placement 2027"
-    },
-    {
-      "id": "higherin:43300",
-      "label": "National Grid — Industrial Placements 2027"
-    },
-    {
-      "id": "higherin:43310",
-      "label": "Network Rail — Civil Engineering Summer Internship 2027"
-    },
-    {
-      "id": "higherin:43311",
-      "label": "Network Rail — Civil Engineering Industrial Placement 2027"
-    },
-    {
-      "id": "higherin:43313",
-      "label": "Network Rail — Project Management Summer Internship 2027"
-    },
-    {
-      "id": "higherin:43314",
-      "label": "Network Rail — Project Management Industrial Placement 2027"
-    },
-    {
-      "id": "higherin:43315",
-      "label": "Network Rail — Network Strategy (Planning and Analysis) Summer Internship 2027"
-    },
-    {
-      "id": "higherin:43316",
-      "label": "Network Rail — Network Strategy Placement 2027 (Planning and Analysis)"
-    },
-    {
-      "id": "higherin:43317",
-      "label": "Network Rail — Mechanical Engineering Placement 2027"
-    },
-    {
-      "id": "higherin:43318",
-      "label": "Network Rail — Electrical Engineering Summer Internship 2027"
-    },
-    {
-      "id": "higherin:43319",
-      "label": "Network Rail — Mechanical Engineering Summer Internship 2027"
-    },
-    {
-      "id": "higherin:43320",
-      "label": "Network Rail — IT and Business Management Placement 2027"
-    },
-    {
-      "id": "higherin:43321",
-      "label": "Network Rail — Electrical Engineering Placement 2027"
-    },
-    {
       "id": "higherin:43322",
       "label": "Network Rail — Finance Summer Internship 2027"
     },
@@ -1896,52 +1699,12 @@
       "label": "Network Rail — Finance Placement 2027"
     },
     {
-      "id": "higherin:43324",
-      "label": "Network Rail — Operations Management Placement 2027"
-    },
-    {
       "id": "higherin:43325",
       "label": "Network Rail — Internship Programme 2027"
     },
     {
       "id": "higherin:43326",
       "label": "Network Rail — Placements 2027"
-    },
-    {
-      "id": "higherin:43336",
-      "label": "Porsche Cars Great Britain — Compliance Placement PCGB 2027"
-    },
-    {
-      "id": "higherin:43337",
-      "label": "Porsche Cars Great Britain — Compliance PRG Placement 2027"
-    },
-    {
-      "id": "higherin:43340",
-      "label": "Porsche Cars Great Britain — Motorsport Placement 2027"
-    },
-    {
-      "id": "higherin:43341",
-      "label": "Porsche Cars Great Britain — Business Development PRG Placement 2027"
-    },
-    {
-      "id": "higherin:43346",
-      "label": "Porsche Cars Great Britain — Product Marketing Placement 2027"
-    },
-    {
-      "id": "higherin:43347",
-      "label": "Porsche Cars Great Britain — Training Events and Communications Placement 2027"
-    },
-    {
-      "id": "higherin:43349",
-      "label": "Porsche Cars Great Britain — Business Development Placement PCGB 2027"
-    },
-    {
-      "id": "higherin:43350",
-      "label": "Porsche Cars Great Britain — Sales Operations Placement 2027"
-    },
-    {
-      "id": "higherin:43351",
-      "label": "Porsche Cars Great Britain — Pre-Owned Sales Operations Placement 2027"
     },
     {
       "id": "higherin:43353",
@@ -1958,10 +1721,6 @@
     {
       "id": "higherin:43428",
       "label": "Paragon — Finance Placement 2027"
-    },
-    {
-      "id": "higherin:43430",
-      "label": "Provence Classics — Classic Car Rental and Restoration Internship 2027"
     },
     {
       "id": "higherin:43543",
@@ -1988,56 +1747,12 @@
       "label": "G-Research — Data Science Internship 2027"
     },
     {
-      "id": "higherin:43651",
-      "label": "AlphaSights — Client Service Placement 2027"
-    },
-    {
       "id": "higherin:43811",
       "label": "Financial Conduct Authority (FCA) — Accountancy & Finance Summer Internship 2027"
     },
     {
-      "id": "higherin:43813",
-      "label": "Financial Conduct Authority (FCA) — People & Change Summer Internship 2027"
-    },
-    {
       "id": "higherin:43833",
       "label": "Rothschild & Co. — Redburn Sales Summer Internship 2027 - London"
-    },
-    {
-      "id": "higherin:43974",
-      "label": "Mercedes AMG High Performance Powertrains Ltd — HR Placement 2027 - Compensation and Benefits"
-    },
-    {
-      "id": "higherin:44016",
-      "label": "Aldi — Retail Management Placement 2027 - Swindon"
-    },
-    {
-      "id": "higherin:44017",
-      "label": "Aldi — Retail Management Placement 2027 - Sheppey"
-    },
-    {
-      "id": "higherin:44018",
-      "label": "Aldi — Retail Management Placement 2027 - Neston"
-    },
-    {
-      "id": "higherin:44019",
-      "label": "Aldi — Retail Management Placement 2027 - Darlington"
-    },
-    {
-      "id": "higherin:44020",
-      "label": "Aldi — Retail Management Placement 2027 - Chelmsford"
-    },
-    {
-      "id": "higherin:44021",
-      "label": "Aldi — Retail Management Placement 2027 - Bolton"
-    },
-    {
-      "id": "higherin:44022",
-      "label": "Aldi — Retail Management Placement 2027 - Bathgate"
-    },
-    {
-      "id": "higherin:44023",
-      "label": "Aldi — Retail Management Placement 2027 - Atherstone"
     },
     {
       "id": "higherin:44098",
@@ -2054,10 +1769,6 @@
     {
       "id": "higherin:44104",
       "label": "Nomura — Discover Nomura Programme - Insight Programme 2027"
-    },
-    {
-      "id": "higherin:44215",
-      "label": "Airbus — Operations and Failure Management Placement"
     },
     {
       "id": "higherin:44253",
@@ -2090,10 +1801,6 @@
     {
       "id": "higherin:44463",
       "label": "National Energy System Operator (NESO) — Commercial Analyst Industrial Placement 2027"
-    },
-    {
-      "id": "higherin:44464",
-      "label": "National Energy System Operator (NESO) — Project Analyst Industrial Placement 2027"
     },
     {
       "id": "higherin:44499",
@@ -2188,540 +1895,8 @@
       "label": "RSM — Audit Placement - Reading - September 2027"
     },
     {
-      "id": "higherin:44766",
-      "label": "MBDA — Project Management, Control & Agile Summer Internship 2027"
-    },
-    {
-      "id": "higherin:44792",
-      "label": "MBDA — Commercial Placement 2027"
-    },
-    {
-      "id": "higherin:44805",
-      "label": "MBDA — Project Management & Control Placement 2027"
-    },
-    {
-      "id": "higherin:44819",
-      "label": "MBDA — Commercial Summer Internship 2027"
-    },
-    {
-      "id": "higherin:44821",
-      "label": "Enterprise Mobility — Placement Opportunities 2027"
-    },
-    {
-      "id": "higherin:44822",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship – Aberdeen"
-    },
-    {
-      "id": "higherin:44823",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship – Ayr"
-    },
-    {
-      "id": "higherin:44824",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship – Banbury / Bicester"
-    },
-    {
-      "id": "higherin:44825",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship – Bangor / Holyhead"
-    },
-    {
-      "id": "higherin:44826",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship – Barnstaple"
-    },
-    {
-      "id": "higherin:44827",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship – Barrow in Furness"
-    },
-    {
-      "id": "higherin:44828",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship – Basingstoke / Farnborough / Aldershot"
-    },
-    {
-      "id": "higherin:44829",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship – Bath"
-    },
-    {
-      "id": "higherin:44830",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship – Bedford"
-    },
-    {
-      "id": "higherin:44831",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship – Belfast"
-    },
-    {
-      "id": "higherin:44832",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship – Birkenhead"
-    },
-    {
-      "id": "higherin:44833",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship – Birmingham"
-    },
-    {
-      "id": "higherin:44834",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship – Blackburn / Accrington / Burnley"
-    },
-    {
-      "id": "higherin:44835",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship – Bolton"
-    },
-    {
-      "id": "higherin:44836",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship – Boston/Spalding"
-    },
-    {
-      "id": "higherin:44837",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship – Bournemouth"
-    },
-    {
-      "id": "higherin:44838",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship – Bradford"
-    },
-    {
-      "id": "higherin:44839",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship – Brighton / Hove"
-    },
-    {
-      "id": "higherin:44840",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship – Bristol"
-    },
-    {
-      "id": "higherin:44841",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship – Burton-on-Trent"
-    },
-    {
-      "id": "higherin:44842",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship – Cambridge"
-    },
-    {
-      "id": "higherin:44843",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship – Canterbury / Ashford / Dover"
-    },
-    {
-      "id": "higherin:44844",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship – Cardiff"
-    },
-    {
-      "id": "higherin:44845",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship – Carlisle"
-    },
-    {
-      "id": "higherin:44846",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship – Carmarthen / Llanelli"
-    },
-    {
-      "id": "higherin:44847",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship – Chelmsford"
-    },
-    {
-      "id": "higherin:44848",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship – Cheshire"
-    },
-    {
-      "id": "higherin:44849",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship – Chester"
-    },
-    {
-      "id": "higherin:44850",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship – Chichester / Bognor Regis"
-    },
-    {
-      "id": "higherin:44851",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship – Chippenham / Trowbridge"
-    },
-    {
-      "id": "higherin:44852",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship – Colchester / Clacton / Braintree"
-    },
-    {
-      "id": "higherin:44853",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship – Corby"
-    },
-    {
-      "id": "higherin:44854",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship – Cornwall"
-    },
-    {
-      "id": "higherin:44855",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship – Coventry / Rugby / Leamington Spa"
-    },
-    {
-      "id": "higherin:44856",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship – Crawley / Gatwick / Horsham / Haywards Heath"
-    },
-    {
-      "id": "higherin:44857",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Croydon"
-    },
-    {
-      "id": "higherin:44858",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Cumbria"
-    },
-    {
-      "id": "higherin:44859",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Dartford / Lewisham / Gravesend"
-    },
-    {
-      "id": "higherin:44860",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Daventry"
-    },
-    {
-      "id": "higherin:44861",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Derby"
-    },
-    {
-      "id": "higherin:44862",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Doncaster / Barnsley"
-    },
-    {
-      "id": "higherin:44863",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Dorchester"
-    },
-    {
-      "id": "higherin:44864",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Dumfries"
-    },
-    {
-      "id": "higherin:44865",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Dundee"
-    },
-    {
-      "id": "higherin:44866",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Dunfermline"
-    },
-    {
-      "id": "higherin:44867",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Durham"
-    },
-    {
-      "id": "higherin:44868",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Eastbourne / Hastings"
-    },
-    {
-      "id": "higherin:44869",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Edinburgh"
-    },
-    {
-      "id": "higherin:44870",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Exeter"
-    },
-    {
-      "id": "higherin:44871",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Galashiels"
-    },
-    {
-      "id": "higherin:44872",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Glasgow"
-    },
-    {
-      "id": "higherin:44873",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Gloucester / Cheltenham"
-    },
-    {
-      "id": "higherin:44874",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Grimsby / Scunthorpe"
-    },
-    {
-      "id": "higherin:44875",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Guildford / Woking"
-    },
-    {
-      "id": "higherin:44876",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Harlow / Bishop's Stortford / Stansted"
-    },
-    {
-      "id": "higherin:44877",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Harrogate"
-    },
-    {
-      "id": "higherin:44878",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Hemel Hempstead / Hatfield / St Albans"
-    },
-    {
-      "id": "higherin:44879",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Herefordshire"
-    },
-    {
-      "id": "higherin:44880",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - High Wycombe / Aylesbury"
-    },
-    {
-      "id": "higherin:44881",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Huddersfield"
-    },
-    {
-      "id": "higherin:44882",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Hull"
-    },
-    {
-      "id": "higherin:44883",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Inverness / Elgin"
-    },
-    {
-      "id": "higherin:44884",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Ipswich / Bury St Edmunds"
-    },
-    {
-      "id": "higherin:44885",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Isle of Wight"
-    },
-    {
-      "id": "higherin:44886",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - King's Lynn"
-    },
-    {
-      "id": "higherin:44887",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Leeds"
-    },
-    {
-      "id": "higherin:44888",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Leicester"
-    },
-    {
-      "id": "higherin:44889",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Lincoln / Newark"
-    },
-    {
-      "id": "higherin:44890",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Liverpool"
-    },
-    {
-      "id": "higherin:44891",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - London"
-    },
-    {
-      "id": "higherin:44892",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Loughborough"
-    },
-    {
-      "id": "higherin:44893",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Luton / Stevenage / Leighton Buzzard"
-    },
-    {
-      "id": "higherin:44894",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Macclesfield"
-    },
-    {
-      "id": "higherin:44895",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Maidstone / Gillingham / Chatham / Sittingbourne"
-    },
-    {
-      "id": "higherin:44896",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Manchester"
-    },
-    {
-      "id": "higherin:44897",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Mansfield / Worksop"
-    },
-    {
-      "id": "higherin:44898",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Middlesbrough"
-    },
-    {
-      "id": "higherin:44899",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Middlesex / London Heathrow / Uxbridge"
-    },
-    {
-      "id": "higherin:44900",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Milton Keynes"
-    },
-    {
-      "id": "higherin:44901",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Newbury / Didcot"
-    },
-    {
-      "id": "higherin:44902",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Newcastle"
-    },
-    {
-      "id": "higherin:44903",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Newport / Monmouth / Cwmbran"
-    },
-    {
-      "id": "higherin:44904",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Northampton"
-    },
-    {
-      "id": "higherin:44905",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Northern Ireland"
-    },
-    {
-      "id": "higherin:44906",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Norwich / Lowestoft / Great Yarmouth"
-    },
-    {
-      "id": "higherin:44907",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Nottingham"
-    },
-    {
-      "id": "higherin:44908",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Omagh"
-    },
-    {
-      "id": "higherin:44909",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Oxford"
-    },
-    {
-      "id": "higherin:44910",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Pembrokeshire"
-    },
-    {
-      "id": "higherin:44911",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Penzance"
-    },
-    {
-      "id": "higherin:44912",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Perth"
-    },
-    {
-      "id": "higherin:44913",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Peterborough / Huntingdon"
-    },
-    {
-      "id": "higherin:44914",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Plymouth"
-    },
-    {
-      "id": "higherin:44915",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Poole"
-    },
-    {
-      "id": "higherin:44916",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Portsmouth"
-    },
-    {
-      "id": "higherin:44917",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Preston"
-    },
-    {
-      "id": "higherin:44918",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Reading"
-    },
-    {
-      "id": "higherin:44919",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Salisbury / Andover"
-    },
-    {
-      "id": "higherin:44920",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Scarborough"
-    },
-    {
-      "id": "higherin:44921",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Sheffield"
-    },
-    {
-      "id": "higherin:44922",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Slough / Bracknell"
-    },
-    {
-      "id": "higherin:44923",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Southampton"
-    },
-    {
-      "id": "higherin:44924",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Stafford / Tamworth / Lichfield"
-    },
-    {
-      "id": "higherin:44925",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Stirling"
-    },
-    {
-      "id": "higherin:44926",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Stockport / Altrincham"
-    },
-    {
-      "id": "higherin:44927",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Stockton on Tees / Darlington"
-    },
-    {
-      "id": "higherin:44928",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Stoke on Trent"
-    },
-    {
-      "id": "higherin:44929",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Stroud / Cirencester"
-    },
-    {
-      "id": "higherin:44930",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Sunderland"
-    },
-    {
-      "id": "higherin:44931",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Swansea"
-    },
-    {
-      "id": "higherin:44932",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Swindon"
-    },
-    {
-      "id": "higherin:44934",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Telford / Shrewsbury / Oswestry"
-    },
-    {
-      "id": "higherin:44935",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Torquay"
-    },
-    {
-      "id": "higherin:44936",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Truro"
-    },
-    {
-      "id": "higherin:44937",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Wakefield / Dewsbury"
-    },
-    {
-      "id": "higherin:44938",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Warrington"
-    },
-    {
-      "id": "higherin:44939",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Warwickshire"
-    },
-    {
-      "id": "higherin:44940",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Watford"
-    },
-    {
-      "id": "higherin:44941",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Weston Super Mare"
-    },
-    {
-      "id": "higherin:44942",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Whitehaven"
-    },
-    {
-      "id": "higherin:44943",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Winchester"
-    },
-    {
-      "id": "higherin:44944",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Wolverhampton"
-    },
-    {
-      "id": "higherin:44945",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Worcester / Redditch / Kidderminster"
-    },
-    {
-      "id": "higherin:44946",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Worcestershire"
-    },
-    {
-      "id": "higherin:44947",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Wrexham"
-    },
-    {
-      "id": "higherin:44948",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - York"
-    },
-    {
-      "id": "higherin:44949",
-      "label": "Enterprise Mobility — One Year Management Placement / Internship - Basildon / Leigh-on-Sea / Southend"
-    },
-    {
       "id": "higherin:44952",
       "label": "G-Research — Software Engineering Internship 2027"
-    },
-    {
-      "id": "higherin:44953",
-      "label": "BAE Systems — Business Analyst Summer Internship"
     },
     {
       "id": "higherin:44974",
@@ -2730,42 +1905,6 @@
     {
       "id": "higherin:44975",
       "label": "ACCA — Foundations in Accountancy (FIA)"
-    },
-    {
-      "id": "higherin:44985",
-      "label": "Church & Dwight — European Logistics Placement"
-    },
-    {
-      "id": "higherin:44986",
-      "label": "Church & Dwight — E-Commerce Placement"
-    },
-    {
-      "id": "higherin:45021",
-      "label": "Computacenter — Business Management Placement Programme 2027"
-    },
-    {
-      "id": "higherin:45056",
-      "label": "Airbus — Business Support & Governance Placement"
-    },
-    {
-      "id": "higherin:45068",
-      "label": "Airbus — Enablement & Project Support Placement"
-    },
-    {
-      "id": "higherin:45076",
-      "label": "Airbus — Plant Operations Placement - Filton"
-    },
-    {
-      "id": "higherin:45077",
-      "label": "Airbus — Plant Performance Improvement Placement - Filton"
-    },
-    {
-      "id": "higherin:45104",
-      "label": "Airbus — Safety Improvement Project Coordinator Placement"
-    },
-    {
-      "id": "higherin:45133",
-      "label": "MBDA — Procurement Placement 2027"
     },
     {
       "id": "higherin:45136",
@@ -2790,18 +1929,6 @@
     {
       "id": "higherin:45177",
       "label": "Deloitte — Tax Consulting Placement 2027"
-    },
-    {
-      "id": "higherin:45197",
-      "label": "Sizewell C — Quality Industrial Placement"
-    },
-    {
-      "id": "higherin:45199",
-      "label": "Sizewell C — Commercial & Procurement Industrial Placement"
-    },
-    {
-      "id": "higherin:45200",
-      "label": "Sizewell C — Commercial Management Industrial Placement"
     },
     {
       "id": "higherin:45221",
@@ -2852,44 +1979,12 @@
       "label": "Deloitte — Tax Technology & Engineering Placement 2027 - Bristol"
     },
     {
-      "id": "higherin:45376",
-      "label": "G-Research — HR Placement 2027"
-    },
-    {
-      "id": "higherin:45385",
-      "label": "BAT — Sustainability Placement 2027"
-    },
-    {
-      "id": "higherin:45408",
-      "label": "EY — Clients and Industries Industrial Placement"
-    },
-    {
-      "id": "higherin:45411",
-      "label": "EY — Technology Consulting Industrial Placement – Northern Ireland - 2027"
-    },
-    {
       "id": "higherin:45413",
       "label": "EY — Financial Restructuring – Industrial Placement"
     },
     {
       "id": "higherin:45425",
       "label": "EY — Audit Industrial Placement – July 2027 intake"
-    },
-    {
-      "id": "higherin:45638",
-      "label": "RWE Supply & Trading — HR Placement Programme 2027"
-    },
-    {
-      "id": "higherin:45703",
-      "label": "PwC — Undergraduate Work Placement 2027"
-    },
-    {
-      "id": "higherin:45713",
-      "label": "BAE Systems — Project Management Placement"
-    },
-    {
-      "id": "higherin:45719",
-      "label": "BAE Systems — Technology Management Placement"
     },
     {
       "id": "higherin:45742",
@@ -2912,98 +2007,6 @@
       "label": "MUFG — Capital Markets Summer Analyst Programme"
     },
     {
-      "id": "higherin:45799",
-      "label": "Mott MacDonald — 2027 UK Summer Placement Programme 2027"
-    },
-    {
-      "id": "higherin:45801",
-      "label": "Mott MacDonald — 2027 UK Summer Internship Programme 2027"
-    },
-    {
-      "id": "higherin:45802",
-      "label": "NBCUniversal — Acquired Content Distribution Strategy Placement 2027"
-    },
-    {
-      "id": "higherin:45803",
-      "label": "NBCUniversal — Acquisitions & Production Placement 2027"
-    },
-    {
-      "id": "higherin:45804",
-      "label": "NBCUniversal — Audience Insights & Analytics Placement 2027"
-    },
-    {
-      "id": "higherin:45807",
-      "label": "NBCUniversal — Business Licensing Placement 2027"
-    },
-    {
-      "id": "higherin:45808",
-      "label": "NBCUniversal — Business Solutions Placement 2027"
-    },
-    {
-      "id": "higherin:45810",
-      "label": "NBCUniversal — Commercial Placement (Ad & Affiliate Sales) 2027"
-    },
-    {
-      "id": "higherin:45811",
-      "label": "NBCUniversal — Commercial Strategy & Operations Placement 2027"
-    },
-    {
-      "id": "higherin:45814",
-      "label": "NBCUniversal — Consumer Products Creative Operations Placement 2027"
-    },
-    {
-      "id": "higherin:45815",
-      "label": "NBCUniversal — Content Planning & Acquisitions Placement 2027"
-    },
-    {
-      "id": "higherin:45816",
-      "label": "NBCUniversal — Content Strategy & Distribution Placement 2027"
-    },
-    {
-      "id": "higherin:45820",
-      "label": "NBCUniversal — Creative Services Placement 2027"
-    },
-    {
-      "id": "higherin:45822",
-      "label": "NBCUniversal — Distribution Placement 2027"
-    },
-    {
-      "id": "higherin:45824",
-      "label": "NBCUniversal — Facilities & Operations Placement 2027"
-    },
-    {
-      "id": "higherin:45826",
-      "label": "NBCUniversal — Film Strategy Placement 2027"
-    },
-    {
-      "id": "higherin:45905",
-      "label": "NBCUniversal — IT Workplace Operations Placement 2027"
-    },
-    {
-      "id": "higherin:45906",
-      "label": "NBCUniversal — Key Account Management Placement 2027"
-    },
-    {
-      "id": "higherin:45915",
-      "label": "NBCUniversal — Production & Operations Placement 2027"
-    },
-    {
-      "id": "higherin:45917",
-      "label": "NBCUniversal — Projects & Delivery Placement 2027"
-    },
-    {
-      "id": "higherin:45919",
-      "label": "NBCUniversal — Sales Placement (TV Distribution) 2027"
-    },
-    {
-      "id": "higherin:45921",
-      "label": "NBCUniversal — Sales Strategy & Development Placement 2027"
-    },
-    {
-      "id": "higherin:45925",
-      "label": "NBCUniversal — TV Format Sales & Production Placement 2027"
-    },
-    {
       "id": "higherin:45994",
       "label": "EY — Financial Restructuring Industrial Placement – Northern Ireland – July 2027"
     },
@@ -3014,10 +2017,6 @@
     {
       "id": "higherin:45997",
       "label": "Bank of America — Opportunities in Global Banking and Global Markets 2028"
-    },
-    {
-      "id": "higherin:45998",
-      "label": "Bank of America — Opportunties In Business Support Functions Internships 2028"
     },
     {
       "id": "higherin:46000",
@@ -3052,96 +2051,20 @@
       "label": "Bank of America — Global Research Summer Analyst 2028 - London"
     },
     {
-      "id": "higherin:46009",
-      "label": "Panasonic Heating & Ventilation Air Conditioning UK — Service Project Administrator Industrial Placement"
-    },
-    {
-      "id": "higherin:46010",
-      "label": "Mott MacDonald — 2027 UK Summer Placement Programme 2027 - Belfast"
-    },
-    {
-      "id": "higherin:46026",
-      "label": "Softcat — Technical & Services Placement 2027"
-    },
-    {
-      "id": "higherin:46027",
-      "label": "Softcat — Sales Placement 2027"
-    },
-    {
-      "id": "higherin:46028",
-      "label": "Softcat — Commercial Placement 2027"
-    },
-    {
       "id": "higherin:46029",
       "label": "Softcat — Business Operations Placement 2027"
-    },
-    {
-      "id": "higherin:46079",
-      "label": "Mercedes AMG High Performance Powertrains Ltd — Purchasing Placement (F1) 2027"
-    },
-    {
-      "id": "higherin:46104",
-      "label": "Deloitte — Business Transformation Consulting Placement 2027 - Customer Products"
-    },
-    {
-      "id": "higherin:46340",
-      "label": "Cummins — Procurement Placement 2027 - Darlington"
-    },
-    {
-      "id": "higherin:46341",
-      "label": "Cummins — Health, Safety & Environment Placement 2027 - Huddersfield"
-    },
-    {
-      "id": "higherin:46342",
-      "label": "Cummins — Health, Safety & Environment Placement 2027 - Huddersfield"
     },
     {
       "id": "higherin:46345",
       "label": "Capgemini — Consulting or Technical Placement 2027"
     },
     {
-      "id": "higherin:46384",
-      "label": "SAP — Business Associate Placement – SAP UK Intern (13 Months)"
-    },
-    {
-      "id": "higherin:46385",
-      "label": "SAP — Business Operations Associate Placement – SAP UK Intern (13 Months)"
-    },
-    {
-      "id": "higherin:46435",
-      "label": "Computacenter — Digital Innovation & Improvement Placement Programme 2027"
-    },
-    {
-      "id": "higherin:46438",
-      "label": "Panasonic Heating & Ventilation Air Conditioning UK — Sales & Marketing Assistant Placement"
-    },
-    {
       "id": "higherin:46440",
       "label": "SAP — Finance Associate Placement - SAP UK Intern (13 Months)"
     },
     {
-      "id": "higherin:46459",
-      "label": "Cummins — Business Development Associate Placement 2027 (Aftermarket Sales)"
-    },
-    {
-      "id": "higherin:46460",
-      "label": "Cummins — Project Management Placement 2027 (Enterprise Platform)"
-    },
-    {
       "id": "higherin:46486",
       "label": "EY — Discover EY – Black Heritage in Business (Assurance) – April 2027 intake"
-    },
-    {
-      "id": "higherin:46489",
-      "label": "EY — Strategy (Public and Private) Summer Internship – July 2027 - London"
-    },
-    {
-      "id": "higherin:46490",
-      "label": "EY — Infrastructure Advisory Summer Internship – July 2027"
-    },
-    {
-      "id": "higherin:46491",
-      "label": "EY — Operations Summer Internship – July 2027 - London"
     },
     {
       "id": "higherin:46493",
@@ -3164,16 +2087,8 @@
       "label": "EY — Actuarial Summer Internship – July 2027"
     },
     {
-      "id": "higherin:46502",
-      "label": "EY — Analytics & AI – Deal Analytics Summer Internship – July 2027 - Birmingham"
-    },
-    {
       "id": "higherin:46503",
       "label": "EY — Audit Summer Internship – July 2027"
-    },
-    {
-      "id": "higherin:46514",
-      "label": "EY — Clients and Industries Industrial Placement – September 2027 - London"
     },
     {
       "id": "higherin:46515",
@@ -3184,20 +2099,12 @@
       "label": "EY — Extended Assurance Summer Internship – July 2027 - London"
     },
     {
-      "id": "higherin:46529",
-      "label": "Carlsberg Britvic — Commercial Industrial Placement 2027 - Hemel Hempstead"
-    },
-    {
       "id": "higherin:46532",
       "label": "British Airways — Discover BA Programme 2027"
     },
     {
       "id": "higherin:46557",
       "label": "Mobilize Financial Services — Compliance Associate Placement"
-    },
-    {
-      "id": "higherin:46559",
-      "label": "Mobilize Financial Services — Customer Operations Placement (Service Delivery)"
     },
     {
       "id": "higherin:46560",
@@ -3214,10 +2121,6 @@
     {
       "id": "higherin:46563",
       "label": "Mobilize Financial Services — IS Cyber Security Placement"
-    },
-    {
-      "id": "higherin:46564",
-      "label": "Mobilize Financial Services — IS Projects and Analysis Placement"
     },
     {
       "id": "higherin:46565",
@@ -3240,64 +2143,12 @@
       "label": "Mobilize Financial Services — Pricing and Marketing Operations Placement"
     },
     {
-      "id": "higherin:46570",
-      "label": "Mobilize Financial Services — Sales Support Placement"
-    },
-    {
-      "id": "higherin:46571",
-      "label": "Mobilize Financial Services — Select Lease Placement"
-    },
-    {
-      "id": "higherin:46641",
-      "label": "Siemens Healthineers — Logistics & Supply Chain Placement 2027"
-    },
-    {
       "id": "higherin:46647",
       "label": "EY — AI Tax Technology Transformation Summer Internship – July 2027"
     },
     {
-      "id": "higherin:46821",
-      "label": "Deloitte — Business Transformation Consulting Placement - Customer Products 2027 - London"
-    },
-    {
-      "id": "higherin:46826",
-      "label": "Deloitte — Business Transformation Consulting Placement - Marketing & Commerce 2027 - London"
-    },
-    {
-      "id": "higherin:46829",
-      "label": "Deloitte — Business Transformation Consulting Placement - Supply Chain & Network Operations 2027 - London"
-    },
-    {
-      "id": "higherin:46833",
-      "label": "Deloitte — Enterprise Applications Consulting Placement - Enterprise Resource Planning 2027"
-    },
-    {
-      "id": "higherin:46838",
-      "label": "Deloitte — Enterprise Applications Consulting Placement - ServiceNow 2027 - London"
-    },
-    {
       "id": "higherin:46850",
       "label": "Deloitte — Risk and Controls Consulting Placement – Controls Advisory 2027 - London"
-    },
-    {
-      "id": "higherin:46862",
-      "label": "Deloitte — Technology Strategy Consulting Placement - Engineering 2027 - London"
-    },
-    {
-      "id": "higherin:46863",
-      "label": "Deloitte — Technology Strategy Consulting Placement - Technology Strategy & Transformation 2027 - Belfast"
-    },
-    {
-      "id": "higherin:46865",
-      "label": "Deloitte — Technology Strategy Consulting Placement - Technology Strategy & Transformation 2027 - Belfast"
-    },
-    {
-      "id": "higherin:46881",
-      "label": "GKN Aerospace — Technology Intern - Sustainability Placement 2027"
-    },
-    {
-      "id": "higherin:46902",
-      "label": "Peer Group — Property Administrator Placement 2027"
     },
     {
       "id": "higherin:46909",
@@ -3310,18 +2161,6 @@
     {
       "id": "higherin:46911",
       "label": "EY — Tax Summer Internship – Northern Ireland – June 2027"
-    },
-    {
-      "id": "higherin:46912",
-      "label": "EY — Risk Consulting Summer Internship – Northern Ireland – June 2027"
-    },
-    {
-      "id": "higherin:46913",
-      "label": "EY — Business Consulting Summer Internship – Northern Ireland – June 2027"
-    },
-    {
-      "id": "higherin:46918",
-      "label": "Siemens Healthineers — Communications & Business Excellence Placement 2027"
     },
     {
       "id": "higherin:46944",
@@ -3360,30 +2199,6 @@
       "label": "Lloyds Banking Group — Consumer Internship - Bristol"
     },
     {
-      "id": "higherin:46965",
-      "label": "Hewlett Packard Enterprise — Sales Placement 2027"
-    },
-    {
-      "id": "higherin:46966",
-      "label": "Hewlett Packard Enterprise — Business Development Placement 2027"
-    },
-    {
-      "id": "higherin:46967",
-      "label": "Hewlett Packard Enterprise — Communications & Programmes Placement 2027"
-    },
-    {
-      "id": "higherin:46968",
-      "label": "Hewlett Packard Enterprise — Sales Development Representative Placement 2027"
-    },
-    {
-      "id": "higherin:46969",
-      "label": "Hewlett Packard Enterprise — Sales Placement 2027 - Manchester"
-    },
-    {
-      "id": "higherin:46970",
-      "label": "Hewlett Packard Enterprise — Networking Placement 2027"
-    },
-    {
       "id": "higherin:46973",
       "label": "Glencore — Asset Management and ERM Placement 2027 (Enterprise Risk Management)"
     },
@@ -3392,16 +2207,8 @@
       "label": "Glencore — Quantitative Research Placement 2027 (Analytics)"
     },
     {
-      "id": "higherin:46975",
-      "label": "Glencore — Environmental Products Placement 2027"
-    },
-    {
       "id": "higherin:46976",
       "label": "Glencore — Compliance Placement 2027"
-    },
-    {
-      "id": "higherin:47009",
-      "label": "Bosch — PT Data Analysis & Marketing/Sales Placement 2027"
     },
     {
       "id": "higherin:47024",
@@ -3452,24 +2259,8 @@
       "label": "Fidelity International — Sales & Marketing Summer Internship 2027 - London"
     },
     {
-      "id": "higherin:47080",
-      "label": "Sizewell C — Project Management Industrial Placement"
-    },
-    {
-      "id": "higherin:47092",
-      "label": "Nationwide — Business Operations & Improvements Industrial Placement"
-    },
-    {
       "id": "higherin:47096",
       "label": "Nationwide — Data & Systems Industrial Placement - Finance"
-    },
-    {
-      "id": "higherin:47098",
-      "label": "EWM Global — Professional Placement Year 2027/28 - London"
-    },
-    {
-      "id": "higherin:47099",
-      "label": "EWM Global — Professional Placement Year 2027/28 - Zurich"
     },
     {
       "id": "higherin:47111",
@@ -3524,20 +2315,8 @@
       "label": "M&G — Risk & Compliance Internship (London) 2027"
     },
     {
-      "id": "higherin:47143",
-      "label": "Toyota GB — Business Placement 2027"
-    },
-    {
       "id": "higherin:47145",
       "label": "Toyota GB — Finance Placement 2027"
-    },
-    {
-      "id": "higherin:47170",
-      "label": "LTSB — Business Programme 2027 - Birmingham"
-    },
-    {
-      "id": "higherin:47171",
-      "label": "LTSB — Business Programme 2027 - Manchester"
     },
     {
       "id": "higherin:47174",
@@ -3548,36 +2327,20 @@
       "label": "Deloitte — IT Audit Placement 2027 - Edinburgh"
     },
     {
-      "id": "higherin:47184",
-      "label": "Knight Frank — 4-Week Internship - London"
+      "id": "higherin:47190",
+      "label": "EY — Discover EY – Women in Business (EY-Parthenon) – April 2027"
+    },
+    {
+      "id": "higherin:47192",
+      "label": "EY — Discover EY – Social Mobility in Business (EY-Parthenon) – April 2027"
+    },
+    {
+      "id": "higherin:47198",
+      "label": "EY — Discover EY – Black Heritage in Business – April 2027"
     },
     {
       "id": "targetjobs:event-253347",
       "label": "MHA — Women in Finance: Inspiring the Next Generation"
-    },
-    {
-      "id": "targetjobs:job-198288",
-      "label": "Beyond Academy — Finance & Accounting Internships"
-    },
-    {
-      "id": "targetjobs:job-198922",
-      "label": "API Intern Group — Consulting Internships"
-    },
-    {
-      "id": "targetjobs:job-198924",
-      "label": "API Intern Group — International Internship - Tokyo"
-    },
-    {
-      "id": "targetjobs:job-198956",
-      "label": "API Intern Group — International Internship - New York"
-    },
-    {
-      "id": "targetjobs:job-198960",
-      "label": "API Intern Group — Remote Internship Programme"
-    },
-    {
-      "id": "targetjobs:job-199010",
-      "label": "API Intern Group — Finance and Accounting Internships"
     },
     {
       "id": "targetjobs:job-224804",
@@ -3598,14 +2361,6 @@
     {
       "id": "targetjobs:job-231016",
       "label": "Dixon Wilson — Summer Internship Programme - Register your interest"
-    },
-    {
-      "id": "targetjobs:job-232372",
-      "label": "Duncan & Toplis — Placement"
-    },
-    {
-      "id": "targetjobs:job-232462",
-      "label": "Acron Aviation — Year in Industry Placement: Project Management"
     },
     {
       "id": "targetjobs:job-233741",
@@ -3632,14 +2387,6 @@
       "label": "G-Research — Machine Learning Research Internship"
     },
     {
-      "id": "targetjobs:job-235589",
-      "label": "Go Abroad China — Career & Business Immersion Program in China: Business, Consulting & Management"
-    },
-    {
-      "id": "targetjobs:job-235591",
-      "label": "Go Abroad China — Career & Business Immersion Program in China: Accountancy, Banking & Finance | Investment, Real"
-    },
-    {
       "id": "targetjobs:job-236251",
       "label": "Tikehau Capital — Internship - Investment Specialist (Private Equity)"
     },
@@ -3650,10 +2397,6 @@
     {
       "id": "targetjobs:job-236419",
       "label": "Triton Partners — Private Equity Internship"
-    },
-    {
-      "id": "targetjobs:job-237779",
-      "label": "XPO — Cost Accountant"
     },
     {
       "id": "targetjobs:job-237851",
@@ -3740,10 +2483,6 @@
       "label": "Schroders — 2027 Schroders Capital Infrastructure - Product Strategy Internship Programme"
     },
     {
-      "id": "targetjobs:job-239011",
-      "label": "Talentbrew — Investing and Lending Summer Internship Programme 2027"
-    },
-    {
       "id": "targetjobs:job-239015",
       "label": "Talentbrew — UK Corporate Banking Summer Internship Programme 2027"
     },
@@ -3756,10 +2495,6 @@
       "label": "Schroders — 2027 Wealth Management (Portfolio Management) Internship Programme"
     },
     {
-      "id": "targetjobs:job-239281",
-      "label": "Talentbrew — Quantitative Finance Associate Off Cycle Internship Programme 2027"
-    },
-    {
       "id": "targetjobs:job-239959",
       "label": "Cooper Parry — Audit Placement Year, Birmingham, September 2027"
     },
@@ -3768,16 +2503,8 @@
       "label": "Cooper Parry — Audit Placement Year, East Midlands, September 2027"
     },
     {
-      "id": "targetjobs:job-240147",
-      "label": "RSM — Audit Placement - Southampton - September 2027"
-    },
-    {
       "id": "targetjobs:job-240149",
       "label": "RSM — Audit Placement - Reading - September 2027"
-    },
-    {
-      "id": "targetjobs:job-240151",
-      "label": "RSM — Audit Placement - Preston - September 2027"
     },
     {
       "id": "targetjobs:job-240153",
@@ -3786,10 +2513,6 @@
     {
       "id": "targetjobs:job-240155",
       "label": "RSM — Audit Placement - Newcastle - September 2027"
-    },
-    {
-      "id": "targetjobs:job-240157",
-      "label": "RSM — Audit Placement - Milton Keynes - September 2027"
     },
     {
       "id": "targetjobs:job-240159",
@@ -3804,24 +2527,8 @@
       "label": "RSM — Audit Placement - Liverpool - September 2027"
     },
     {
-      "id": "targetjobs:job-240165",
-      "label": "RSM — Audit Placement - Leicester - September 2027"
-    },
-    {
       "id": "targetjobs:job-240167",
       "label": "RSM — Audit Placement - Leeds - September 2027"
-    },
-    {
-      "id": "targetjobs:job-240169",
-      "label": "RSM — Audit Placement - Hull - September 2027"
-    },
-    {
-      "id": "targetjobs:job-240171",
-      "label": "RSM — Audit Placement - Guildford - September 2027"
-    },
-    {
-      "id": "targetjobs:job-240173",
-      "label": "RSM — Audit Placement - Gatwick - September 2027"
     },
     {
       "id": "targetjobs:job-240175",
@@ -3834,10 +2541,6 @@
     {
       "id": "targetjobs:job-240179",
       "label": "RSM — Audit Placement - Belfast - September 2027"
-    },
-    {
-      "id": "targetjobs:job-240181",
-      "label": "RSM — Audit Placement - Aberdeen - September 2027"
     },
     {
       "id": "targetjobs:job-240185",
@@ -3870,10 +2573,6 @@
     {
       "id": "targetjobs:job-240593",
       "label": "Lloyds Banking Group — Risk Industrial Placement Scheme - Bristol"
-    },
-    {
-      "id": "targetjobs:job-240597",
-      "label": "Lloyds Banking Group — Accounting and Business Insights Industrial Placement Scheme - Edinburgh"
     },
     {
       "id": "targetjobs:job-240611",
@@ -3912,10 +2611,6 @@
       "label": "Jpmorganchase — 2027 Commercial & Investment Bank - Securities Services Leadership Programme - Summer Internship"
     },
     {
-      "id": "targetjobs:job-240831",
-      "label": "Jpmorganchase — Corporate Functions - Corporate Analyst Development Program - Summer Internship"
-    },
-    {
       "id": "targetjobs:job-240837",
       "label": "Macquarie Group — 2027 Macquarie Capital Summer Internship Programme"
     },
@@ -3950,10 +2645,6 @@
     {
       "id": "targetjobs:job-241725",
       "label": "Tradeweb — Summer Internship 2027 – Business Division"
-    },
-    {
-      "id": "targetjobs:job-241771",
-      "label": "Talentbrew — Sales, Trading and Structuring Off Cycle Internship Programme 2027"
     },
     {
       "id": "targetjobs:job-241787",
@@ -4104,20 +2795,8 @@
       "label": "WTW — 2027 Actuarial Consultant Internship Programme – P&C Insurance, London/Reigate"
     },
     {
-      "id": "targetjobs:job-245105",
-      "label": "Tesco — Finance Internship"
-    },
-    {
       "id": "targetjobs:job-245229",
       "label": "Barclays — 2027 Retail, Business and Customer Banking Summer Internship Programme - London"
-    },
-    {
-      "id": "targetjobs:job-245259",
-      "label": "Barclays — 2027 Retail, Business and Customer Banking Summer Internship Programme Northampton"
-    },
-    {
-      "id": "targetjobs:job-245275",
-      "label": "Barclays — 2027 Retail, Business and Customer Banking Summer Internship Programme - Knutsford"
     },
     {
       "id": "targetjobs:job-245279",
@@ -4134,10 +2813,6 @@
     {
       "id": "targetjobs:job-245309",
       "label": "Barclays — 2027 Risk Analyst Summer Internship Programme - Glasgow"
-    },
-    {
-      "id": "targetjobs:job-245343",
-      "label": "Barclays — 2027 Internal Audit Analyst Summer Internship Programme - Knutsford"
     },
     {
       "id": "targetjobs:job-245345",
@@ -4268,14 +2943,6 @@
       "label": "G-Research — Spring into Quant Finance 2027"
     },
     {
-      "id": "targetjobs:job-248357",
-      "label": "Capgemini — Internship Consulting or Technical Routes 2027"
-    },
-    {
-      "id": "targetjobs:job-248521",
-      "label": "Grant Thornton — Private Capital Audit 12 Month Placement Programme (Summer 2027) - Colchester"
-    },
-    {
       "id": "targetjobs:job-248533",
       "label": "AlphaSights — Placement, Client Service, Spanish Speaker, 2027"
     },
@@ -4368,26 +3035,6 @@
       "label": "Coppett Hill — Analyst - Industrial Placement Scheme"
     },
     {
-      "id": "targetjobs:job-250339",
-      "label": "Nordex Group — Finance Internship - Starting Summer 2027"
-    },
-    {
-      "id": "targetjobs:job-250359",
-      "label": "Pirelli — Treasury Assistant - Undergraduate Placement"
-    },
-    {
-      "id": "targetjobs:job-250363",
-      "label": "Pirelli — Management Accounts Assistant - Undergraduate Placement"
-    },
-    {
-      "id": "targetjobs:job-250365",
-      "label": "Pirelli — Industrial Accounts Assistant (undergraduate placement)"
-    },
-    {
-      "id": "targetjobs:job-250381",
-      "label": "Pirelli — Purchase Ledger Assistant - Undergraduate Placement"
-    },
-    {
       "id": "targetjobs:job-250667",
       "label": "EY — Audit Industrial Placement – Northern Ireland – July 2027 intake"
     },
@@ -4428,48 +3075,16 @@
       "label": "Aon — Aon Industrial Placement Programme 2027 - Actuarial Consulting - Pensions"
     },
     {
-      "id": "targetjobs:job-251453",
-      "label": "Butlins — Undergraduate Industrial Placement"
-    },
-    {
-      "id": "targetjobs:job-251517",
-      "label": "Pasqal — Strategy & Corporate Development Internship"
-    },
-    {
       "id": "targetjobs:job-251569",
       "label": "Prudential — PGIM Global Wealth | 2027 Summer Internship"
-    },
-    {
-      "id": "targetjobs:job-251575",
-      "label": "Gen II — Southampton Autumn Careers Fair - Trainee/Internship Opportunities 2027"
     },
     {
       "id": "targetjobs:job-251617",
       "label": "Alphasights Campus Recruiting — Placement, Client Service, 2027 (CV Drop)"
     },
     {
-      "id": "targetjobs:job-251625",
-      "label": "SCANIA — Industrial Placement - Finance Scania Financial Services"
-    },
-    {
       "id": "targetjobs:job-251811",
       "label": "Madison International Realty — 2027 Investments Summer Internship"
-    },
-    {
-      "id": "targetjobs:job-251821",
-      "label": "NCR Atleos — Finance Analyst Internship"
-    },
-    {
-      "id": "targetjobs:job-251883",
-      "label": "Gen II — Southampton Autumn Careers Fair - Trainee/Internship Opportunities 2027"
-    },
-    {
-      "id": "targetjobs:job-252269",
-      "label": "NCR Atleos — Finance Analyst Internship"
-    },
-    {
-      "id": "targetjobs:job-252735",
-      "label": "Capgemini — Industrial Placement Consulting or Technical routes 2027"
     },
     {
       "id": "targetjobs:job-253045",
@@ -4544,14 +3159,6 @@
       "label": "MUFG — 2027 MUFG UK Summer Analyst Programme: Global Markets – Markets Engineering"
     },
     {
-      "id": "targetjobs:job-253609",
-      "label": "Cooper Parry — Corporate Finance Placement, September 2027"
-    },
-    {
-      "id": "targetjobs:job-253737",
-      "label": "Wm Morrisons Supermarkets — Industrial Placement - Finance"
-    },
-    {
       "id": "targetjobs:job-254071",
       "label": "Verisk — 2027 Summer Internship - Platform Support Engineer Intern"
     },
@@ -4572,36 +3179,12 @@
       "label": "Capstone Investment Advisors — Summer 2027 - Risk Internship"
     },
     {
-      "id": "targetjobs:job-254129",
-      "label": "Mbdacareers — Finance - Undergraduate Programme 2027"
-    },
-    {
-      "id": "targetjobs:job-254259",
-      "label": "Graham Group — GRAHAM Academy - Financial Placement Student"
-    },
-    {
-      "id": "targetjobs:job-254261",
-      "label": "Graham Group — GRAHAM Academy - Finance Placement Student (Construction)"
-    },
-    {
-      "id": "targetjobs:job-254421",
-      "label": "Talentbrew — Client Data and Engineering Group Summer Internship Programme 2027"
-    },
-    {
       "id": "targetjobs:job-254439",
       "label": "Aws Emea Sarl (Uk Branch) — Associate Solutions Architect Internship 2027"
     },
     {
-      "id": "targetjobs:job-254619",
-      "label": "WTW — 2027 Retirement Actuarial Trainee Consultant Internship Programme, Reigate"
-    },
-    {
       "id": "targetjobs:job-254699",
       "label": "Acturis — Women in STEM Insight Day, Birmingham, November 2026"
-    },
-    {
-      "id": "targetjobs:job-254713",
-      "label": "Cooper Parry — Finance Placement, July 2027"
     },
     {
       "id": "targetjobs:job-254821",
@@ -4652,14 +3235,6 @@
       "label": "FTI Consulting — 2027 Summer Internship, Economic & Financial Consulting"
     },
     {
-      "id": "targetjobs:job-255401",
-      "label": "Leicestershire Police — EMSOU Finance Internship (Undergraduate) - Fixed Term"
-    },
-    {
-      "id": "targetjobs:job-255415",
-      "label": "Kreston Reeves — Audit Industrial Placement Year Student"
-    },
-    {
       "id": "targetjobs:job-255465",
       "label": "TD — 2027 Industrial Placement Global Transaction Banking - Corporate Sales"
     },
@@ -4690,10 +3265,6 @@
     {
       "id": "targetjobs:job-255695",
       "label": "Intercontinental Exchange — Summer Internship Program 2027 - Market Analyst Intern"
-    },
-    {
-      "id": "targetjobs:job-255891",
-      "label": "EY — Audit Industrial Placement - July 2027"
     },
     {
       "id": "targetjobs:job-255897",
@@ -4784,10 +3355,6 @@
       "label": "RSM — Tax Placement - Manchester - September 2027"
     },
     {
-      "id": "targetjobs:job-256649",
-      "label": "Graham Group — GRAHAM Academy - Tax & Customs Placement Student (Year Out Placement)"
-    },
-    {
       "id": "targetjobs:job-256675",
       "label": "MMC Careers — NERA Summer Internship 2027"
     },
@@ -4810,14 +3377,6 @@
     {
       "id": "targetjobs:job-257055",
       "label": "HSBC — Retail Banking - Internship"
-    },
-    {
-      "id": "targetjobs:job-257087",
-      "label": "M&G — Finance Actuarial Internship (Stirling)"
-    },
-    {
-      "id": "targetjobs:job-257089",
-      "label": "M&G — Finance Internship (Stirling)"
     },
     {
       "id": "targetjobs:job-257091",
@@ -4860,14 +3419,6 @@
       "label": "Cummins — Placement Student- Treasury"
     },
     {
-      "id": "targetjobs:job-257255",
-      "label": "Allianz — Allianz UK Finance Summer Internship 2027"
-    },
-    {
-      "id": "targetjobs:job-257341",
-      "label": "Paragon Banking Group — Finance Undergraduate Placement"
-    },
-    {
       "id": "targetjobs:job-257429",
       "label": "Qube Research & Technologies — 2027 - Internship, HR Technology"
     },
@@ -4878,18 +3429,6 @@
     {
       "id": "targetjobs:job-257433",
       "label": "Talentbrew — 2027 Compliance Analyst Summer Internship Programme"
-    },
-    {
-      "id": "targetjobs:job-257443",
-      "label": "Talentbrew — 2027 Customer and Digital - Data and Analytics Summer Internship Programme"
-    },
-    {
-      "id": "targetjobs:job-257449",
-      "label": "Talentbrew — 2027 Operations Analyst Summer Internship Programme"
-    },
-    {
-      "id": "targetjobs:job-257453",
-      "label": "Talentbrew — 2027 Retail, Business and Customer Banking Summer Internship Programme"
     },
     {
       "id": "targetjobs:job-257505",
@@ -4916,24 +3455,12 @@
       "label": "Sw Group — Internship Programme, Forensics"
     },
     {
-      "id": "targetjobs:job-257597",
-      "label": "Sw Group — 12-Month Placement Programme, Private Client Tax"
-    },
-    {
       "id": "targetjobs:job-257599",
       "label": "Sw Group — 12-Month Placement Programme, Audit"
     },
     {
       "id": "targetjobs:job-257601",
       "label": "Sw Group — Internship Programme, Restructuring & Recovery Services"
-    },
-    {
-      "id": "targetjobs:job-257603",
-      "label": "Sw Group — Internship Programme, Private Client Tax"
-    },
-    {
-      "id": "targetjobs:job-257605",
-      "label": "Sw Group — Internship Programme, Valuations & Modelling"
     },
     {
       "id": "targetjobs:job-257625",
@@ -4944,36 +3471,12 @@
       "label": "FCA — 2027 Regulatory Summer Internship"
     },
     {
-      "id": "targetjobs:job-257641",
-      "label": "Capgemini Service SAS — Internship Consulting or Technical Routes 2027"
-    },
-    {
-      "id": "targetjobs:job-257643",
-      "label": "Capgemini Service SAS — Industrial Placement Consulting or Technical routes 2027"
-    },
-    {
-      "id": "targetjobs:job-257749",
-      "label": "Nordex Group — Finance Internship - Starting Summer 2027"
-    },
-    {
       "id": "targetjobs:job-257875",
       "label": "Swissborg — Financial Controlling Internship"
     },
     {
       "id": "targetjobs:job-257925",
       "label": "Hasbro — 2027 Summer Internships - Finance"
-    },
-    {
-      "id": "targetjobs:job-257941",
-      "label": "Bosch — Undergraduate Placement Year 2027 – Data Privacy Intern"
-    },
-    {
-      "id": "targetjobs:job-257961",
-      "label": "Allianz Technology SE — Allianz UK Finance Summer Internship 2027"
-    },
-    {
-      "id": "targetjobs:job-257973",
-      "label": "States Of Jersey — Business Placement, External Audit"
     },
     {
       "id": "targetjobs:job-257989",
@@ -4986,10 +3489,6 @@
     {
       "id": "targetjobs:job-258069",
       "label": "Access Infinity — Summer Analyst Internship 2027"
-    },
-    {
-      "id": "targetjobs:job-258077",
-      "label": "Bosch — Undergraduate Placement Year 2027 – Government Industry & Standards Intern"
     },
     {
       "id": "targetjobs:job-258083",
@@ -5016,14 +3515,6 @@
       "label": "Mgpru Mandgprudential — Asset Management: Public Fixed Income Internship"
     },
     {
-      "id": "targetjobs:job-258201",
-      "label": "Mgpru Mandgprudential — Finance Actuarial Internship"
-    },
-    {
-      "id": "targetjobs:job-258203",
-      "label": "Mgpru Mandgprudential — Finance Internship"
-    },
-    {
       "id": "targetjobs:job-258233",
       "label": "Scotiabank — 2027 UK Finance Summer Internship"
     },
@@ -5036,24 +3527,12 @@
       "label": "Scotiabank — 2027 UK Business Risk Management Summer Internship"
     },
     {
-      "id": "targetjobs:job-258249",
-      "label": "Allianz Technology SE — Allianz UK Finance Summer Internship 2027"
-    },
-    {
-      "id": "targetjobs:job-258261",
-      "label": "States Of Jersey — Business Placement, External Audit"
-    },
-    {
       "id": "targetjobs:job-258277",
       "label": "GP Bullhound — Investment Banking Internship"
     },
     {
       "id": "targetjobs:job-258357",
       "label": "Access Infinity — Summer Analyst Internship 2027"
-    },
-    {
-      "id": "targetjobs:job-258365",
-      "label": "Bosch — Undergraduate Placement Year 2027 – Government Industry & Standards Intern"
     },
     {
       "id": "targetjobs:job-258381",
@@ -5076,14 +3555,6 @@
       "label": "Mgpru Mandgprudential — Asset Management: Public Fixed Income Internship"
     },
     {
-      "id": "targetjobs:job-258489",
-      "label": "Mgpru Mandgprudential — Finance Actuarial Internship"
-    },
-    {
-      "id": "targetjobs:job-258491",
-      "label": "Mgpru Mandgprudential — Finance Internship"
-    },
-    {
       "id": "targetjobs:job-258521",
       "label": "Scotiabank — 2027 UK Finance Summer Internship"
     },
@@ -5096,16 +3567,8 @@
       "label": "Scotiabank — 2027 UK Business Risk Management Summer Internship"
     },
     {
-      "id": "targetjobs:job-258645",
-      "label": "M&G — Risk & Compliance Internship (Stirling)"
-    },
-    {
       "id": "targetjobs:job-258647",
       "label": "M&G — Risk & Compliance Internship (London)"
-    },
-    {
-      "id": "targetjobs:job-258655",
-      "label": "RSM — Audit Placement - Stoke - September 2027"
     },
     {
       "id": "targetjobs:job-258763",
@@ -5136,6 +3599,78 @@
       "label": "Fidelity International — 2027 Women in Investment Management Spring Insight Programme - London, UK"
     },
     {
+      "id": "targetjobs:job-259033",
+      "label": "HSBC — Retail Banking - Internship - Leeds"
+    },
+    {
+      "id": "targetjobs:job-259041",
+      "label": "Ignite Insurance Systems — Year-Long Internship 2027 - Software Engineering Intern"
+    },
+    {
+      "id": "targetjobs:job-259051",
+      "label": "Verisk — 2027 Summer Internship Program - Business Analyst"
+    },
+    {
+      "id": "targetjobs:job-259091",
+      "label": "Hasbro — 2027 Summer Internships - Finance"
+    },
+    {
+      "id": "targetjobs:job-259187",
+      "label": "M&G — Finance Internship"
+    },
+    {
+      "id": "targetjobs:job-259353",
+      "label": "Lloydsbankinggroup — Imperial Work Placements"
+    },
+    {
+      "id": "targetjobs:job-259451",
+      "label": "Cummins — Placement Student–ESG (Environmental, Social, and Governance) Regulatory Compliance"
+    },
+    {
+      "id": "targetjobs:job-259503",
+      "label": "Nomura — Portfolio Risk and Risk Governance Internship"
+    },
+    {
+      "id": "targetjobs:job-259543",
+      "label": "Credit Agricole CIB — 2027 Summer Internship - International Trade And Transaction Banking"
+    },
+    {
+      "id": "targetjobs:job-259547",
+      "label": "Credit Agricole CIB — 2027 Summer Internship - Risk Department"
+    },
+    {
+      "id": "targetjobs:job-259549",
+      "label": "Credit Agricole CIB — 2027 Summer Internship - Global Investment Banking H/F"
+    },
+    {
+      "id": "targetjobs:job-259553",
+      "label": "Credit Agricole CIB — 2027 Summer Internship - Global Markets Division"
+    },
+    {
+      "id": "targetjobs:job-259555",
+      "label": "Credit Agricole CIB — 2027 Summer Internship - Coverage"
+    },
+    {
+      "id": "targetjobs:job-259557",
+      "label": "Credit Agricole CIB — 2027 Summer Internship - Distribution & Asset Rotation"
+    },
+    {
+      "id": "targetjobs:job-259605",
+      "label": "Tikehau Capital — Internship - Private Debt - January 2027"
+    },
+    {
+      "id": "targetjobs:job-259621",
+      "label": "Credit Agricole CIB — 12 Month Internship - Junior Credit Risk Analyst"
+    },
+    {
+      "id": "targetjobs:job-259623",
+      "label": "Credit Agricole CIB — 12 Month Internship - Medium Long Term Funding Front Office"
+    },
+    {
+      "id": "targetjobs:job-259671",
+      "label": "3173 — Payroll & Treasury Placement"
+    },
+    {
       "id": "trackr:01zy4m51hk",
       "label": "The Carlyle Group — Intern - CETP Benelux"
     },
@@ -5154,10 +3689,6 @@
     {
       "id": "trackr:0raizvznqa",
       "label": "J.P. Morgan — 2027 Commercial & Investment Banking - Sales - Summer Internship"
-    },
-    {
-      "id": "trackr:0s0aryae89",
-      "label": "Global Founders Capital — Full-Time 6 months Internship"
     },
     {
       "id": "trackr:0xqflr02nc",
@@ -5242,10 +3773,6 @@
     {
       "id": "trackr:4am31chlk8",
       "label": "Morgan Stanley — 2027 Non-Financial Risk Summer Analyst Programme"
-    },
-    {
-      "id": "trackr:4gf2ipqarh",
-      "label": "BDO Global — 2027 Audit Summer Internship Programme"
     },
     {
       "id": "trackr:4jqckkshzi",
@@ -5442,10 +3969,6 @@
     {
       "id": "trackr:aeh7n3k27d",
       "label": "BGC Group — 2027 Technology Summer Internship Programme - Development"
-    },
-    {
-      "id": "trackr:af8f6dr1wj",
-      "label": "AAB Group — Placement Student 2027"
     },
     {
       "id": "trackr:aha2aj56lz",
@@ -5836,10 +4359,6 @@
       "label": "Paragon Banking Group — Prudential Risk Undergraduate Internship"
     },
     {
-      "id": "trackr:cznbe5j29o",
-      "label": "BT — Software Engineering Graduate"
-    },
-    {
       "id": "trackr:d3ctigtyse",
       "label": "Jefferies — 2027 Equity Research Spring Week Programme"
     },
@@ -6054,10 +4573,6 @@
     {
       "id": "trackr:e9dmm1344n",
       "label": "British Land — Summer Internship 2027"
-    },
-    {
-      "id": "trackr:e9o203c7wz",
-      "label": "Squarespace — Software Engineering Intern - Summer 2027 (Dublin)"
     },
     {
       "id": "trackr:ea0zz8tiuw",
@@ -6604,10 +5119,6 @@
       "label": "Deutsche Bank — Spring into Fixed Income & Currencies"
     },
     {
-      "id": "trackr:hnlc1qu2vq",
-      "label": "Castleton Commodities International — Principal Investments Intern (Fall 2027)"
-    },
-    {
       "id": "trackr:hpfc9xokv0",
       "label": "ETAS — Software Engineering Placement - 12 Month Placement"
     },
@@ -6700,10 +5211,6 @@
       "label": "Standard Chartered — Internship Programme 2027"
     },
     {
-      "id": "trackr:id5bpv2kv4",
-      "label": "MongoDB — 2027 - Software Engineering Intern, Dublin"
-    },
-    {
       "id": "trackr:if02szhqub",
       "label": "Leicestershire Police — Finance Internship (Undergraduate)"
     },
@@ -6726,10 +5233,6 @@
     {
       "id": "trackr:ihrc1ep631",
       "label": "Abaco Systems — Software Engineering Intern (12 Months)"
-    },
-    {
-      "id": "trackr:ikq5wkfcwg",
-      "label": "eBay — SWE Intern, Dublin (6 months)"
     },
     {
       "id": "trackr:ilnz6ih376",
@@ -6880,10 +5383,6 @@
       "label": "STFC — Software Engineer Industrial Placement"
     },
     {
-      "id": "trackr:jqm4kwuega",
-      "label": "MongoDB — 2027 - Security Intern, Dublin"
-    },
-    {
       "id": "trackr:jsgjg5ws36",
       "label": "Clearwater Analytics — Software Development Intern"
     },
@@ -6932,10 +5431,6 @@
       "label": "Flowdesk — Sales Intern EMEA (F/M/D)"
     },
     {
-      "id": "trackr:k1sxt56fqr",
-      "label": "Grosvenor — Graduate Internship Programme"
-    },
-    {
       "id": "trackr:k1yaksb13z",
       "label": "bp — Discovery Week 2027"
     },
@@ -6954,10 +5449,6 @@
     {
       "id": "trackr:k6bm5iyysx",
       "label": "Marsh McLennan — Spring Insight 2027"
-    },
-    {
-      "id": "trackr:k6fc0rqarr",
-      "label": "Udemy — Software Engineer Intern, Dublin"
     },
     {
       "id": "trackr:k6h0p6mzo2",
@@ -7018,10 +5509,6 @@
     {
       "id": "trackr:kj1m9pnp93",
       "label": "IK Partners — Off-Cycle Analyst Intern"
-    },
-    {
-      "id": "trackr:kk0hngohq3",
-      "label": "Moore Insight — Graduate Technology Consultant"
     },
     {
       "id": "trackr:kk8tgbn1mu",
@@ -7288,10 +5775,6 @@
       "label": "Balyasny Asset Management — Quantitative Developer - Commodities Investment Team (Summer Internship)"
     },
     {
-      "id": "trackr:ma0qlqf9hj",
-      "label": "Police Scotland — Graduate Programme - Graduate Developer"
-    },
-    {
       "id": "trackr:ma6dlwvi1w",
       "label": "Tokio Marine Kiln — 2027 TMK Actuarial & Analytics Internship Programme"
     },
@@ -7436,10 +5919,6 @@
       "label": "M&G — Asset Management: COO Internship"
     },
     {
-      "id": "trackr:n7rgnjtq94",
-      "label": "L.E.K. Consulting — Summer Associate 2027"
-    },
-    {
       "id": "trackr:n8qfo6gps0",
       "label": "Certara — Junior Software Developer (Student Intern)"
     },
@@ -7506,10 +5985,6 @@
     {
       "id": "trackr:nnsnz73mbl",
       "label": "Aries Global — Investment Intern"
-    },
-    {
-      "id": "trackr:nqf2tv2w12",
-      "label": "Leo-Crown Estates — Intern - Dubai Real Estate"
     },
     {
       "id": "trackr:nqfmugwsqd",
@@ -7660,10 +6135,6 @@
       "label": "Citadel — Fixed Income and Macro Central Bank Challenge"
     },
     {
-      "id": "trackr:ogo979opdr",
-      "label": "Castleton Commodities International — Principal Investments Intern (Summer 2027)"
-    },
-    {
       "id": "trackr:oh7y43zboi",
       "label": "NCR Atleos — Finance Internship - Summer 2027 (12 Weeks)"
     },
@@ -7738,10 +6209,6 @@
     {
       "id": "trackr:oyfo0g3zug",
       "label": "Schroders — 2027 Spring Insight Programme"
-    },
-    {
-      "id": "trackr:oylf9068jb",
-      "label": "Rolls-Royce — Engineering and Technology Summer Internship"
     },
     {
       "id": "trackr:ozzxceu43r",
@@ -8708,10 +7175,6 @@
       "label": "Keysight — Software Engineering Internship"
     },
     {
-      "id": "trackr:umt3vitaix",
-      "label": "Putnam — Summer Associate Internship"
-    },
-    {
       "id": "trackr:umud4b7img",
       "label": "Jaguar — Industrial Placement (2027-2027) - Software"
     },
@@ -8990,10 +7453,6 @@
     {
       "id": "trackr:wf9i2elf5e",
       "label": "Citi — Black Heritage Insight Programme 2027"
-    },
-    {
-      "id": "trackr:wfc4h37689",
-      "label": "BCG — Summer Associate, Internship"
     },
     {
       "id": "trackr:wg3zqd994o",
