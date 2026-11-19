@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import { createServer } from "node:http";
+import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { fakeD1 } from "./helpers/fake-d1.js";
 import worker from "../site/src/worker.js";
@@ -818,4 +819,92 @@ test("settings: internships and placements are email types of their own", async 
   assert.deepEqual((await put({ types: ["spring", "internships", "placements"] })).data.types, ["spring", "internships", "placements"]);
   assert.deepEqual((await put({ types: ["spring", "insight", "work", "events", "internships", "placements"] })).data.types, ["spring", "insight", "work", "events", "internships", "placements"]);
   assert.equal((await put({ types: ["graduate"] })).status, 400);
+});
+
+// The firm pages are drawn inside faq.html, the static pages' header and footer.
+function firmSite() {
+  const faq = readFileSync(new URL("../site/public/faq.html", import.meta.url), "utf8");
+  const ASSETS = {
+    fetch: async (req) => {
+      const path = new URL(req.url ?? req).pathname;
+      if (path === "/faq") return new Response(faq, { headers: { "Content-Type": "text/html; charset=utf-8", "Content-Security-Policy": "default-src 'self'" } });
+      if (path === "/404.html") return new Response("<h1>Not found</h1>", { headers: { "Content-Type": "text/html" } });
+      return new Response(SHELL, { headers: { "Content-Type": "text/html; charset=utf-8" } });
+    },
+  };
+  const env = { DB: fakeD1(), ADMIN_TOKEN: "admin-secret", ASSETS };
+  const get = (path) => worker.fetch(new Request(`https://ahmadstrackr.me${path}`, { redirect: "manual" }), env);
+  const listings = (rows) => worker.fetch(new Request("https://ahmadstrackr.me/api/admin/listings", { method: "POST", headers: { Authorization: "Bearer admin-secret" }, body: JSON.stringify({ listings: rows, seenAt: "2026-10-13T06:00:00Z" }) }), env);
+  return { get, listings };
+}
+
+const FIRM_LISTINGS = [
+  { key: "trackr:gs1", company: "Goldman Sachs", title: "2027 Spring Programme", kind: "Spring week", deadline: "2099-11-25", url: "https://example.com/gs", details: "London" },
+  { key: "workday:gs2", company: "Goldman Sachs", title: "2027 Summer Analyst", kind: "Summer internship", details: "Not open yet" },
+  { key: "x:jpm", company: "JPMC", title: "Markets Spring Week", kind: "Spring week", deadline: "2099-12-01" },
+  { key: "x:junk", company: "Summer Analyst", title: "Summer Analyst", kind: "Summer internship" },
+  { key: "x:old", company: "Gone Ltd", title: "Closed", kind: "Spring week", deadline: "2020-01-01" },
+  { key: "x:evil", company: "Evil <Co>", title: "</script><b>", kind: "Event", eventDate: "2099-01-01" },
+];
+
+test("each firm has a page: its programmes by type, closing dates, its tests and a sign-up", async () => {
+  const s = firmSite();
+  await s.listings(FIRM_LISTINGS);
+  const res = await s.get("/firms/goldman-sachs");
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get("Content-Security-Policy"), "default-src 'self'", "keeps the security headers");
+  const html = await res.text();
+  assert.match(html, /<h1 id="page-title">Goldman Sachs spring weeks and internships \d{4}<\/h1>/);
+  assert.match(html, /<title>Goldman Sachs spring weeks and internships \d{4}: dates and how to apply: Ahmad's Trackr<\/title>/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/ahmadstrackr.me\/firms\/goldman-sachs">/);
+  const description = /<meta name="description" content="([^"]*)">/.exec(html)[1];
+  assert.ok(description.length <= 170, `short enough for search results: ${description.length}`);
+  assert.match(html, /2 programmes listed, 1 taking applications now/);
+  assert.match(html, /id="type-spring"[\s\S]*2027 Spring Programme[\s\S]*Closes 25 Nov 2099/);
+  assert.match(html, /id="type-internships"[\s\S]*2027 Summer Analyst[\s\S]*Opening later/);
+  assert.match(html, /What the application involves[\s\S]*HireVue/, "the firm's usual tests");
+  assert.match(html, /href="\/signup"/);
+  assert.match(html, /<footer class="foot">/, "the site's own footer");
+  assert.match(html, /"@type":"BreadcrumbList"/);
+});
+
+test("other spellings of a firm go to its one page; job titles and unknown firms get no page", async () => {
+  const s = firmSite();
+  await s.listings(FIRM_LISTINGS);
+  const jpmc = await s.get("/firms/jpmc?l=x%3Ajpm");
+  assert.equal(jpmc.status, 301);
+  assert.equal(jpmc.headers.get("Location"), "https://ahmadstrackr.me/firms/jp-morgan?l=x%3Ajpm", "keeps the shared listing");
+  assert.match(await (await s.get("/firms/jp-morgan")).text(), /Markets Spring Week/);
+  assert.equal((await s.get("/firms/summer-analyst")).status, 404);
+  assert.equal((await s.get("/firms/gone")).status, 404, "nothing current and not a researched firm");
+  assert.equal((await s.get("/firms/nobody-at-all")).status, 404);
+  // A researched firm with nothing listed still has a page, saying when to look out.
+  const quiet = await s.get("/firms/morgan-stanley");
+  assert.equal(quiet.status, 200);
+  assert.match(await quiet.text(), /Nothing from Morgan Stanley is listed right now/);
+});
+
+test("a share link shows that listing first, and the link preview names it", async () => {
+  const s = firmSite();
+  await s.listings(FIRM_LISTINGS);
+  const html = await (await s.get("/firms/goldman-sachs?l=trackr%3Ags1")).text();
+  assert.match(html, /<meta property="og:title" content="Goldman Sachs: 2027 Spring Programme">/);
+  assert.match(html, /<meta property="og:description" content="Spring week · Closes 25 Nov 2099\./);
+  assert.match(html, /<link rel="canonical" href="https:\/\/ahmadstrackr.me\/firms\/goldman-sachs">/, "one address for search engines");
+  assert.ok(html.indexOf("Shared with you") < html.indexOf('id="type-spring"'), "shown first");
+  assert.match(html, /data-share="\/firms\/goldman-sachs\?l=trackr%3Ags1"/);
+});
+
+test("/firms lists every firm A to Z, and the sitemap has their pages", async () => {
+  const s = firmSite();
+  await s.listings(FIRM_LISTINGS);
+  const html = await (await s.get("/firms")).text();
+  assert.match(html, /<h1 id="page-title">Every firm, A to Z\.<\/h1>/);
+  assert.match(html, /<a href="\/firms\/goldman-sachs">Goldman Sachs<\/a> <span class="az-note is-open">1 open<\/span>/);
+  assert.match(html, /<a href="\/firms\/evil-co">Evil &lt;Co&gt;<\/a>/, "names are escaped");
+  assert.doesNotMatch(html, /<\/script><b>/);
+  assert.doesNotMatch(html, /Summer Analyst<\/a>/);
+  const xml = await (await s.get("/sitemap.xml")).text();
+  for (const path of ["/firms", "/firms/goldman-sachs", "/firms/jp-morgan", "/firms/morgan-stanley"]) assert.match(xml, new RegExp(`<loc>https://ahmadstrackr.me${path}</loc>`));
+  assert.doesNotMatch(xml, /\/firms\/jpmc</);
 });

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useApp } from "../App.jsx";
 import { APPLYING, DEFAULT_TYPES, FIRM_BATCH, PREVIEW_COUNT, TOGGLES, TYPES } from "../lib/constants.js";
 import { describeWhen } from "../lib/dates.js";
+import { firmPath } from "../lib/firms.js";
 import { byFirm, campusOf, filtersOn, isNew, matchingListings, openRank, resolveType, typeCounts } from "../lib/listings.js";
 import UniversitySelect from "./UniversitySelect.jsx";
 import { useGlide, useLinger } from "../lib/motion.jsx";
@@ -246,6 +247,11 @@ function Firm({ firm, open, onToggle, showKind, data, listStatus, saveProgress, 
             <Card key={l.key} compact showKind={showKind} listing={l} progress={data.progress[l.key]} firstUpload={data.firstUpload} listStatus={listStatus} saveProgress={saveProgress} showToast={showToast} index={i} leaving={leaving} />
           ))}
         </ol>
+      )}
+      {open && firmPath(firm.company) && (
+        <p className="firm-page-link">
+          <a href={firmPath(firm.company)}>{firm.company}: tests, dates and every programme</a>
+        </p>
       )}
     </li>
   );
