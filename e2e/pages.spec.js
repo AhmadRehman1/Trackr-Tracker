@@ -70,3 +70,32 @@ test("Share on a listing in the app copies its link", async ({ page, context }) 
   await expect(page.getByText("Link copied. Paste it into a group chat.")).toBeVisible();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/\/firms\/goldman-sachs\?l=trackr%3A1$/);
 });
+
+/** Scrolls so the front page's story is `p` of the way through (0 to 1). */
+async function scrollStory(page, p) {
+  await page.evaluate((p) => {
+    const track = document.querySelector(".story-track");
+    const sticky = document.querySelector(".story-sticky");
+    const box = track.getBoundingClientRect();
+    scrollTo(0, scrollY + box.top - parseFloat(getComputedStyle(sticky).top) + p * (box.height - sticky.offsetHeight));
+  }, p);
+}
+const opacity = (page, sel) => page.locator(sel).first().evaluate((el) => Number(getComputedStyle(el).opacity));
+
+for (const reducedMotion of ["no-preference", "reduce"]) {
+  test(`the front page's story plays with the scroll, forwards and back (${reducedMotion} motion)`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion });
+    await page.goto("/");
+    await scrollStory(page, 0.43);
+    await expect.poll(() => opacity(page, '[data-t="applied"]')).toBeGreaterThan(0.99);
+    await expect.poll(() => opacity(page, ".story-step:nth-child(2)")).toBeGreaterThan(0.99);
+    await scrollStory(page, 1);
+    await expect.poll(() => opacity(page, '[data-t="mail"]')).toBeGreaterThan(0.99);
+    await expect.poll(() => opacity(page, '[data-t="board"]')).toBeLessThan(0.01);
+    // Back up to the start: the email goes and the list is back.
+    await scrollStory(page, 0);
+    await expect.poll(() => opacity(page, '[data-t="mail"]')).toBeLessThan(0.01);
+    await expect.poll(() => opacity(page, '[data-t="applied"]')).toBeLessThan(0.01);
+    await expect.poll(() => opacity(page, ".story-step:nth-child(1)")).toBeGreaterThan(0.99);
+  });
+}

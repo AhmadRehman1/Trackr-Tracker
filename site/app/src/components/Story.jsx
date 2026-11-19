@@ -1,14 +1,20 @@
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef } from "react";
+import { EASE, MOVE, reducedMotion } from "../lib/motion.jsx";
 
-// The front page's "how it works", told by the product itself as you scroll:
-// a listing turns up in the list, you mark it applied, it moves along your
-// stages, and the morning email reminds you before something closes.
+// The front page's "how it works", told by the product itself as you scroll.
+// The section pins in place and the scroll plays one continuous animation,
+// forwards and backwards: new listings slide into the list, a tap marks one
+// applied, that row turns into a card on your board and is moved on to
+// Online test, then the board steps back as the morning email rises in.
 //
-// On wide screens one picture stays in view beside the steps and changes as
-// each step reaches the middle of the screen. On phones each step has its
-// own picture. The pictures are plain HTML and CSS (styles.css, "Story"),
-// drawn like the real app, so they stay sharp and cost nothing to load.
-// They're decoration: each step's text says the same thing.
+// How: each moving part has a paused Web Animation whose keyframe offsets
+// are points in the scroll (0 at the start of the section, 1 at the end).
+// Every frame, the shown point eases towards the real one and every
+// animation is set to it, so the motion is smooth even on a mouse wheel.
+// Only transform and opacity move. The picture is HTML drawn on a fixed
+// 400 by 340 canvas, scaled to fit, so the moves can be written in pixels.
+// It's decoration (aria-hidden): the steps' text says the same thing.
+// With reduced motion it jumps between the four finished pictures instead.
 
 const STEPS = [
   {
@@ -30,117 +36,286 @@ const STEPS = [
 ];
 
 const ROWS = [
-  { firm: "Goldman Sachs", title: "Spring Programme 2027", when: "Closes in 6 days", isNew: true },
-  { firm: "J.P. Morgan", title: "Markets Spring Week", when: "Closes tomorrow", urgent: true },
-  { firm: "Barclays", title: "Spring into Barclays", when: "Closes 9 Dec" },
+  { id: "citi", firm: "Citi", title: "Spring Insight 2027", when: "Closes 4 Jan", isNew: true },
+  { id: "gs", firm: "Goldman Sachs", title: "Spring Programme 2027", when: "Closes in 6 days" },
+  { id: "jpm", firm: "J.P. Morgan", title: "Markets Spring Week", when: "Closes tomorrow", urgent: true },
+  { id: "barclays", firm: "Barclays", title: "Spring into Barclays", when: "Closes 9 Dec" },
 ];
 
+const CANVAS_W = 400;
+// Where each step comes to rest, for reduced motion.
+const REST = [0.2, 0.43, 0.715, 1];
+// Ease in, then out: one smooth move split across two keyframes.
+const IN = "cubic-bezier(0.55, 0, 1, 0.45)";
+const OUT = "cubic-bezier(0, 0.55, 0.45, 1)";
+
 export default function Story() {
-  const [step, setStep] = useState(0);
-  const steps = useRef([]);
-  useEffect(() => {
-    if (typeof IntersectionObserver !== "function") return;
-    // The step crossing the middle of the screen is the one shown.
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) if (e.isIntersecting) setStep(Number(e.target.dataset.step));
-      },
-      { rootMargin: "-45% 0px -45% 0px" },
-    );
-    for (const el of steps.current) if (el) io.observe(el);
-    return () => io.disconnect();
+  const root = useRef(null);
+
+  useLayoutEffect(() => {
+    const el = root.current;
+    const sticky = el?.querySelector(".story-sticky");
+    const track = el?.querySelector(".story-track");
+    const fit = el?.querySelector(".story-fit");
+    if (!el || !sticky || !track || !fit || !el.animate) return;
+
+    // The canvas fills its frame at any width.
+    const canvas = fit.firstElementChild;
+    const scale = () => canvas.style.setProperty("--s", String(fit.clientWidth / CANVAS_W));
+    scale();
+    const sizes = typeof ResizeObserver === "function" ? new ResizeObserver(scale) : null;
+    sizes?.observe(fit);
+
+    const anims = timeline((sel) => [...el.querySelectorAll(`[data-t="${sel}"]`)]);
+    const still = reducedMotion();
+    let target = 0;
+    let shown = 0;
+    // Where the picture pins (just under the header), read once and on resize.
+    let pinTop = parseFloat(getComputedStyle(sticky).top) || 0;
+    let frame = 0;
+    let last = 0;
+    const show = (p) => {
+      for (const a of anims) a.currentTime = p * 1000;
+    };
+    const measure = () => {
+      const box = track.getBoundingClientRect();
+      const span = box.height - sticky.offsetHeight;
+      target = span > 0 ? Math.min(1, Math.max(0, (pinTop - box.top) / span)) : 0;
+    };
+    const rest = (p) => REST[Math.min(3, Math.floor(p * 4))];
+    const tick = (t) => {
+      const dt = Math.min(64, last ? t - last : 16);
+      last = t;
+      shown += (target - shown) * (1 - Math.exp(-dt / 110));
+      if (Math.abs(target - shown) < 0.0004) shown = target;
+      show(shown);
+      if (shown === target) {
+        frame = 0;
+        last = 0;
+      } else frame = requestAnimationFrame(tick);
+    };
+    const update = () => {
+      measure();
+      if (still) return show(rest(target));
+      if (!frame) frame = requestAnimationFrame(tick);
+    };
+    measure();
+    shown = still ? rest(target) : target;
+    show(shown);
+    const resize = () => {
+      pinTop = parseFloat(getComputedStyle(sticky).top) || 0;
+      update();
+    };
+    addEventListener("scroll", update, { passive: true });
+    addEventListener("resize", resize);
+    return () => {
+      removeEventListener("scroll", update);
+      removeEventListener("resize", resize);
+      cancelAnimationFrame(frame);
+      sizes?.disconnect();
+      for (const a of anims) a.cancel();
+    };
   }, []);
+
   return (
-    <section className="story" aria-labelledby="story-title">
+    <section className="story" aria-labelledby="story-title" ref={root}>
       <div className="story-head">
         <p className="kicker">How it works</p>
         <h2 className="section-title" id="story-title">
           From first look to offer, in one place.
         </h2>
       </div>
-      <div className="story-body">
-        <ol className="story-steps">
-          {STEPS.map((s, i) => (
-            <li key={s.title} className={`story-step${i === step ? " is-on" : ""}`} data-step={i} ref={(el) => (steps.current[i] = el)}>
-              <span className="story-n" aria-hidden="true">
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              <h3>{s.title}</h3>
-              <p>{s.text}</p>
-              <Stage step={i} className="story-stage is-inline" />
-            </li>
-          ))}
-        </ol>
-        <div className="story-pin">
-          <Stage step={step} className="story-stage is-pinned" />
+      <div className="story-track">
+        <div className="story-sticky">
+          <div className="story-copy">
+            <ol className="story-rail" aria-hidden="true">
+              {STEPS.map((s, i) => (
+                <li key={s.title}>
+                  <span className="story-n">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="rail-bar">
+                    <span className="rail-fill" data-t="rail" />
+                  </span>
+                </li>
+              ))}
+            </ol>
+            <ol className="story-steps">
+              {STEPS.map((s) => (
+                <li key={s.title} className="story-step" data-t="step">
+                  <h3>{s.title}</h3>
+                  <p>{s.text}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+          <div className="story-frame" aria-hidden="true">
+            <div className="story-fit">
+              <Canvas />
+            </div>
+          </div>
         </div>
       </div>
     </section>
   );
 }
 
-/** The picture for a step: the list (0, 1), your stages (2) or the email (3). */
-function Stage({ step, className }) {
+/** The picture: the list, the board and the email, drawn like the app. */
+function Canvas() {
   return (
-    <div className={className} data-step={step} aria-hidden="true">
-      <div className="st-layer st-list">
-        <p className="st-label">Opportunities</p>
-        <ul>
-          {ROWS.map((r, i) => (
-            <li key={r.firm} className={`st-row${i === 0 ? " is-picked" : ""}`} style={{ "--i": i }}>
-              <span className="st-text">
-                <strong>
-                  {r.firm}
-                  {r.isNew && <span className="st-new">New</span>}
-                </strong>
-                <span>{r.title}</span>
-              </span>
-              <span className={`st-when${r.urgent ? " urgent" : ""}`}>{r.when}</span>
-              <span className="st-status">
-                <span className="st-todo">To do</span>
-                <span className="st-applied">Applied</span>
-              </span>
-            </li>
-          ))}
-        </ul>
-      </div>
-      <div className="st-layer st-board">
-        <p className="st-label">My applications</p>
-        <div className="st-cols">
-          {["Applied", "Online test", "Interview"].map((col, i) => (
-            <div key={col} className="st-col">
-              <span className="st-col-name">{col}</span>
-              {i === 0 && <span className="st-card is-faint">Barclays</span>}
-              {i === 1 && (
-                <span className="st-card is-moving">
-                  <strong>Goldman Sachs</strong>
-                  <span className="st-due">Test due tomorrow</span>
+    <div className="st-canvas">
+      <p className="st-label" data-t="list-label">
+        Opportunities
+      </p>
+      {ROWS.map((r, i) => (
+        <div key={r.id} className="st-row" data-t={r.id} style={{ top: `${44 + i * 62}px` }}>
+          {r.id === "gs" && <span className="st-tint" data-t="tint" />}
+          <span className="st-text">
+            <strong>
+              {r.firm}
+              {r.isNew && (
+                <span className="st-new" data-t="new">
+                  New
                 </span>
               )}
-              {i === 2 && <span className="st-card is-faint">Morgan Stanley</span>}
-            </div>
-          ))}
+            </strong>
+            <span>{r.title}</span>
+          </span>
+          <span className={`st-when${r.urgent ? " urgent" : ""}`}>{r.when}</span>
+          <span className="st-pill" data-t={r.id === "gs" ? "pill" : undefined}>
+            <span data-t={r.id === "gs" ? "todo" : undefined}>To do</span>
+            {r.id === "gs" && (
+              <span className="st-applied" data-t="applied">
+                Applied
+              </span>
+            )}
+          </span>
+        </div>
+      ))}
+      <span className="st-ripple" data-t="ripple" />
+      <span className="st-cursor" data-t="cursor" />
+
+      <div className="st-board" data-t="board">
+        <p className="st-label" data-t="board-label">
+          My applications
+        </p>
+        {["Applied", "Online test", "Interview"].map((name, i) => (
+          <div key={name} className="st-col" data-t="col" style={{ left: `${20 + i * 125}px` }}>
+            <span className="st-col-name">{name}</span>
+            {i === 0 && (
+              <span className="st-card is-faint">
+                <strong>HSBC</strong>
+                <span>Spring Insight Week</span>
+              </span>
+            )}
+            {i === 2 && (
+              <span className="st-card is-faint">
+                <strong>Morgan Stanley</strong>
+                <span>Spring Insight</span>
+              </span>
+            )}
+          </div>
+        ))}
+        <div className="st-card st-moving" data-t="card">
+          <strong>Goldman Sachs</strong>
+          <span>Spring Programme</span>
+          <span className="st-due" data-t="due">
+            Test tomorrow
+          </span>
         </div>
       </div>
-      <div className="st-layer st-email">
-        <p className="st-label">6:00 · Inbox</p>
-        <div className="st-mail">
-          <p className="st-from">Ahmad’s Trackr</p>
-          <p className="st-subject">J.P. Morgan closes tomorrow, and 2 new spring weeks</p>
-          <div className="st-mail-row urgent">
-            <strong>Closes tomorrow</strong>
-            <span>J.P. Morgan · Markets Spring Week</span>
-          </div>
-          <div className="st-mail-row">
-            <strong>New</strong>
-            <span>Citi · Spring Insight 2027</span>
-          </div>
-          <div className="st-mail-row">
-            <strong>New</strong>
-            <span>Nomura · Women in Markets</span>
-          </div>
+
+      <p className="st-label" data-t="mail-label">
+        6:00 · Inbox
+      </p>
+      <div className="st-mail" data-t="mail">
+        <p className="st-from">Ahmad’s Trackr</p>
+        <p className="st-subject">J.P. Morgan closes tomorrow, and 2 new spring weeks</p>
+        <div className="st-mail-row urgent" data-t="mail-row">
+          <strong>Closes tomorrow</strong>
+          <span>J.P. Morgan · Markets Spring Week</span>
+        </div>
+        <div className="st-mail-row" data-t="mail-row">
+          <strong>New</strong>
+          <span>Citi · Spring Insight 2027</span>
+        </div>
+        <div className="st-mail-row" data-t="mail-row">
+          <strong>New</strong>
+          <span>Nomura · Women in Markets</span>
         </div>
       </div>
     </div>
   );
+}
+
+/**
+ * A paused animation of one property of `el`, its keyframes at points in
+ * the scroll: stops are [point, value, easing to the next stop].
+ */
+function scrub(el, prop, stops, ease = EASE) {
+  const frames = stops.map(([offset, value, easing]) => ({ offset, [prop]: value, easing: easing ?? ease }));
+  if (frames[0].offset > 0) frames.unshift({ ...frames[0], offset: 0 });
+  if (frames.at(-1).offset < 1) frames.push({ ...frames.at(-1), offset: 1 });
+  const anim = el.animate(frames, { duration: 1000, fill: "both" });
+  anim.pause();
+  return anim;
+}
+
+const y = (px) => `translateY(${px}px)`;
+const at = (x, yy, s = 1) => `translate(${x}px, ${yy}px) scale(${s})`;
+
+/** Every moving part's keyframes, by scroll point. Steps change at 0.25, 0.5 and 0.75. */
+function timeline(all) {
+  const anims = [];
+  const add = (sel, prop, stops, ease) => {
+    for (const el of all(sel)) anims.push(scrub(el, prop, typeof stops === "function" ? stops(all(sel).indexOf(el)) : stops, ease));
+  };
+
+  // The text: each step slides up into place as the last one slides away.
+  const B = [0, 0.25, 0.5, 0.75, 1];
+  add("step", "opacity", (i) => [...(i ? [[B[i] - 0.005, 0], [B[i] + 0.03, 1]] : [[0, 1]]), ...(i < 3 ? [[B[i + 1] - 0.025, 1, "ease-in"], [B[i + 1] + 0.005, 0]] : [])]);
+  add("step", "transform", (i) => [...(i ? [[B[i] - 0.005, y(18)], [B[i] + 0.03, y(0)]] : [[0, y(0)]]), ...(i < 3 ? [[B[i + 1] - 0.025, y(0), "ease-in"], [B[i + 1] + 0.005, y(-18)]] : [])]);
+  add("rail", "transform", (i) => [[B[i], "scaleX(0)"], [B[i + 1], "scaleX(1)"]], "linear");
+
+  // 1. A new listing arrives at the top and the others make room.
+  add("citi", "opacity", [[0.03, 0], [0.11, 1], [0.5, 1], [0.535, 0]]);
+  add("citi", "transform", [[0.03, `${y(-14)} scale(0.98)`], [0.12, `${y(0)} scale(1)`], [0.5, `${y(0)} scale(1)`], [0.54, `${y(12)} scale(1)`]]);
+  add("new", "opacity", [[0.11, 0], [0.15, 1]]);
+  add("new", "transform", [[0.11, "scale(0.6)"], [0.16, "scale(1)"]]);
+  add("jpm", "transform", [[0.03, y(-62)], [0.12, y(0)], [0.506, y(0)], [0.546, y(12)]]);
+  add("jpm", "opacity", [[0.506, 1], [0.541, 0]]);
+  add("barclays", "transform", [[0.03, y(-62)], [0.12, y(0)], [0.512, y(0)], [0.552, y(12)]]);
+  add("barclays", "opacity", [[0.512, 1], [0.547, 0]]);
+
+  // 2. A tap marks Goldman Sachs applied.
+  add("cursor", "opacity", [[0.27, 0], [0.31, 1], [0.44, 1], [0.48, 0]]);
+  add("cursor", "transform", [[0.27, at(70, 110), MOVE], [0.36, at(0, 0)], [0.372, at(0, 0, 0.8)], [0.395, at(0, 0)], [0.44, at(0, 0)], [0.48, at(16, 24)]]);
+  add("ripple", "opacity", [[0.366, 0], [0.372, 0.5], [0.42, 0]]);
+  add("ripple", "transform", [[0.366, "scale(0.5)"], [0.42, "scale(2)"]]);
+  add("pill", "transform", [[0.36, "scale(1)"], [0.372, "scale(0.92)"], [0.4, "scale(1)"]]);
+  add("todo", "opacity", [[0.372, 1], [0.392, 0]]);
+  add("applied", "opacity", [[0.372, 0], [0.392, 1]]);
+  add("tint", "opacity", [[0.372, 0], [0.41, 1]]);
+
+  // 3. The list gives way to the board: the row shrinks into a card in
+  //    Applied, then the card is picked up and moved on to Online test.
+  add("list-label", "opacity", [[0.5, 1], [0.54, 0]]);
+  add("gs", "transform", [[0.03, at(0, -62)], [0.12, at(0, 0)], [0.5, at(0, 0), MOVE], [0.6, at(-125, 41, 0.35)]]);
+  add("gs", "opacity", [[0.53, 1], [0.58, 0]]);
+  add("board-label", "opacity", [[0.53, 0], [0.58, 1]]);
+  add("board-label", "transform", [[0.53, y(6)], [0.58, y(0)]]);
+  add("col", "opacity", (i) => [[0.535 + 0.015 * i, 0], [0.585 + 0.015 * i, 1]]);
+  add("col", "transform", (i) => [[0.535 + 0.015 * i, y(14)], [0.585 + 0.015 * i, y(0)]]);
+  add("card", "opacity", [[0.53, 0], [0.58, 1]]);
+  add("card", "transform", [[0.5, at(125, -41, 1.25), MOVE], [0.6, at(0, 0)], [0.62, at(0, 0), IN], [0.655, at(62, -34, 1.05), OUT], [0.69, at(125, -60)]]);
+  add("due", "opacity", [[0.68, 0], [0.71, 1]]);
+  add("due", "transform", [[0.68, y(4)], [0.71, y(0)]]);
+
+  // 4. The board steps back and the morning email rises in.
+  add("board", "transform", [[0.75, `${y(0)} scale(1)`], [0.85, `${y(-18)} scale(0.94)`]]);
+  add("board", "opacity", [[0.76, 1], [0.83, 0]]);
+  add("mail-label", "opacity", [[0.79, 0], [0.84, 1]]);
+  add("mail", "transform", [[0.76, `${y(80)} scale(0.97)`], [0.87, `${y(0)} scale(1)`]]);
+  add("mail", "opacity", [[0.76, 0], [0.82, 1]]);
+  add("mail-row", "opacity", (i) => [[0.85 + 0.03 * i, 0], [0.89 + 0.03 * i, 1]]);
+  add("mail-row", "transform", (i) => [[0.85 + 0.03 * i, y(8)], [0.89 + 0.03 * i, y(0)]]);
+  return anims;
 }

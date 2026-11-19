@@ -125,11 +125,16 @@ programmes sit on the left and "What the application involves" stays in view
 on the right. Listing titles are ink, not accent; Share buttons are quiet
 outlined buttons. A share link (`?l=<key>`) shows the listing first in a
 "Shared with you" box and names it in the link preview.
-The front page's "How it works" is a scroll story (Story.jsx): on wide
-screens the steps scroll past one pinned picture drawn in HTML like the app
-(the list, then My applications, then the email); on phones each step has
-its own picture. No screenshots or video, and nothing moves for people who
-ask for reduced motion.
+The front page's "How it works" is a scroll story (Story.jsx): the section
+pins under the header and the scroll scrubs one continuous animation of the
+product, forwards and backwards (new listings slide in, a tap marks one
+applied, the row becomes a card on the board and moves to Online test, the
+board steps back as the email rises in), with the step text crossfading
+beside it and a progress rail. Each part is a paused Web Animation whose
+keyframe offsets are scroll points; the shown point eases towards the real
+one every frame. Only transform and opacity move. The picture is HTML on a
+400 by 340 canvas scaled to fit. No screenshots or video; with reduced motion
+it jumps between the four finished pictures.
 Layout from 1024px wide: filters in a sticky sidebar, listings as a card
 grid, and My applications as one row of stages read left to right (Applied,
 Online test, Interview, Offer, then Rejected and Not interested), scrolling
