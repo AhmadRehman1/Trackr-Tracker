@@ -4,7 +4,9 @@ import { FAMOUS } from "../lib/constants.js";
 import { describeWhen, displayTitle, isOpenNow, nextDateOf } from "../lib/dates.js";
 import { post } from "../lib/api.js";
 import { campusOf } from "../lib/listings.js";
+import { firmPath } from "../lib/firms.js";
 import { CountUp, InView, stagger } from "../lib/motion.jsx";
+import Story from "./Story.jsx";
 
 const fame = (name) => (FAMOUS.test(name) ? 1 : 0);
 
@@ -43,6 +45,7 @@ export default function Landing() {
         <HeroStats open={open} />
       </section>
       <Firms open={open} />
+      <Story />
       <ComingUp open={open} />
     </div>
   );
@@ -167,7 +170,7 @@ function Firms({ open }) {
         {names
           ? [...names.map((n, i) => (
               <li key={n} style={stagger(i, 14)}>
-                <a href={`/opportunities?q=${encodeURIComponent(n)}`}>{n}</a>
+                <a href={firmPath(n) ?? `/opportunities?q=${encodeURIComponent(n)}`}>{n}</a>
               </li>
             )),
             rest > 0 && (

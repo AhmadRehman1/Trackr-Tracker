@@ -1279,3 +1279,89 @@ a.firm:hover { text-decoration: underline; }
   .firm-row .share-button { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
   .shared-callout { padding: 16px 16px 0; }
 }
+
+/* Story: "how it works" on the front page, drawn like the app (Story.jsx).
+   Wide screens: the steps scroll past a picture that stays in view and
+   changes with the step in the middle of the screen. Phones: each step has
+   its own picture under it. */
+.story { margin: 128px 0 0; }
+.story-head { max-width: 760px; }
+.story-steps { list-style: none; margin: 48px 0 0; padding: 0; display: grid; gap: 64px; }
+.story-step { position: relative; }
+.story-n { display: block; margin-bottom: 12px; font-size: 13px; font-weight: 700; letter-spacing: 0.06em; color: var(--accent); font-variant-numeric: tabular-nums; }
+.story-step h3 { margin: 0; font-size: clamp(24px, 2.6vw, 34px); font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; }
+.story-step > p { margin: 12px 0 0; max-width: 34em; color: var(--muted); font-size: 17px; line-height: 1.55; }
+.story-pin { display: none; }
+.story-stage.is-inline { margin-top: 24px; }
+
+@media (min-width: 1024px) {
+  .story-body { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 80px; align-items: start; }
+  .story-steps { gap: 0; margin-top: 0; }
+  .story-step { min-height: 72vh; display: flex; flex-direction: column; justify-content: center; padding: 48px 0; border-top: 1px solid var(--border); opacity: 0.35; transition: opacity 400ms var(--ease, cubic-bezier(0.25, 1, 0.5, 1)); }
+  .story-step:first-child { border-top: 0; }
+  .story-step.is-on { opacity: 1; }
+  .story-stage.is-inline { display: none; }
+  .story-pin { display: block; position: sticky; top: calc(50dvh - 210px); padding: 10px; background: var(--surface-2); border: 1px solid var(--border); border-radius: calc(var(--radius) + 10px); margin-top: 18vh; }
+}
+
+/* The picture: three layers in one place, one showing at a time. */
+.story-stage { display: grid; min-height: 360px; padding: 24px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.story-stage.is-inline { min-height: 0; }
+.st-layer { grid-area: 1 / 1; opacity: 0; transform: translateY(12px); transition: opacity 400ms cubic-bezier(0.25, 1, 0.5, 1), transform 500ms cubic-bezier(0.25, 1, 0.5, 1); pointer-events: none; }
+.story-stage[data-step="0"] .st-list, .story-stage[data-step="1"] .st-list, .story-stage[data-step="2"] .st-board, .story-stage[data-step="3"] .st-email { opacity: 1; transform: none; }
+/* Inline pictures only need their own layer: the others take no room. */
+.story-stage.is-inline .st-layer:not(:only-child) { display: none; }
+.story-stage.is-inline[data-step="0"] .st-list, .story-stage.is-inline[data-step="1"] .st-list, .story-stage.is-inline[data-step="2"] .st-board, .story-stage.is-inline[data-step="3"] .st-email { display: block; }
+.st-label { margin: 0 0 14px; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+
+.st-list ul { list-style: none; margin: 0; padding: 0; }
+.st-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 16px; padding: 14px 12px; margin: 0 -12px; border-bottom: 1px solid var(--border); border-radius: var(--radius); transition: background-color 400ms, box-shadow 400ms; }
+.st-text { display: grid; gap: 2px; min-width: 0; }
+.st-text strong { font-size: 16px; letter-spacing: -0.01em; }
+.st-text > span { font-size: 14px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.st-new { margin-left: 8px; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ok); }
+.st-when { font-size: 13px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.st-when.urgent { color: var(--alert); font-weight: 700; }
+.st-status { display: grid; font-size: 13px; font-weight: 600; }
+.st-status > span { grid-area: 1 / 1; padding: 5px 10px; border: 1px solid var(--border); border-radius: var(--radius); text-align: center; transition: opacity 300ms; }
+.st-applied { opacity: 0; color: var(--accent); border-color: var(--accent) !important; }
+/* Step 2: the first listing is marked applied. */
+.story-stage[data-step="1"] .st-row.is-picked { background: color-mix(in srgb, var(--accent) 7%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent); }
+.story-stage[data-step="1"] .is-picked .st-todo { opacity: 0; }
+.story-stage[data-step="1"] .is-picked .st-applied { opacity: 1; transition-delay: 200ms; }
+
+.st-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.st-col { display: grid; align-content: start; gap: 8px; min-height: 200px; padding: 12px; background: var(--surface); border-radius: calc(var(--radius) + 4px); }
+.st-col-name { font-size: 13px; font-weight: 700; }
+.st-card { display: grid; gap: 4px; padding: 10px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); font-size: 14px; }
+.st-card.is-faint { color: var(--muted); }
+.st-due { font-size: 12px; font-weight: 700; color: var(--alert); }
+/* Step 3: the application slides over from Applied to Online test. */
+.st-card.is-moving { transform: translateX(-110%); opacity: 0; transition: transform 700ms cubic-bezier(0.65, 0, 0.35, 1) 150ms, opacity 300ms 150ms; }
+.story-stage[data-step="2"] .st-card.is-moving { transform: none; opacity: 1; }
+
+.st-mail { padding: 18px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); }
+.st-from { margin: 0; font-size: 13px; font-weight: 700; }
+.st-subject { margin: 4px 0 14px; font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
+.st-mail-row { display: grid; gap: 2px; padding: 10px 0; border-top: 1px solid var(--border); font-size: 14px; }
+.st-mail-row strong { font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ok); }
+.st-mail-row.urgent strong { color: var(--alert); }
+.st-mail-row span { color: var(--muted); }
+.st-email .st-mail-row { opacity: 0; transform: translateY(6px); transition: opacity 300ms, transform 400ms cubic-bezier(0.25, 1, 0.5, 1); }
+.story-stage[data-step="3"] .st-mail-row { opacity: 1; transform: none; }
+.story-stage[data-step="3"] .st-mail-row:nth-of-type(2) { transition-delay: 250ms; }
+.story-stage[data-step="3"] .st-mail-row:nth-of-type(3) { transition-delay: 330ms; }
+.story-stage[data-step="3"] .st-mail-row:nth-of-type(4) { transition-delay: 410ms; }
+
+@media (max-width: 560px) {
+  .story { margin-top: 96px; }
+  .story-stage { padding: 16px; }
+  .st-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .st-row .st-when { display: none; }
+  .st-cols { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .st-col { padding: 8px; min-height: 150px; }
+  .st-card { font-size: 12px; padding: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .st-layer, .st-row, .st-status > span, .st-card.is-moving, .st-mail-row, .story-step { transition: none !important; }
+}
