@@ -12,6 +12,7 @@
 
 import { calendarFeed } from "./calendar.js";
 import { renderPage, sitemap } from "./seo.js";
+import { breadcrumbs, firmBody, firmMeta, firmsIndexBody, firmsOf, inTemplate, listedFirms } from "./firms.js";
 
 export const STATUSES = ["not_started", "applied", "online_test", "interview", "offer", "rejected", "not_interested"];
 // Email settings: how often, and which types (the page's type filters).
@@ -61,6 +62,9 @@ export default {
     const page = url.pathname === "/" ? "home" : /^\/opportunities\/?$/.test(url.pathname) ? "opportunities" : null;
     if (page && env.ASSETS) return appPage(env, url, request, page);
     if (url.pathname === "/sitemap.xml" && env.DB) return sitemapResponse(env.DB, url);
+    // A page for each firm, and an A to Z of them (see firms.js).
+    const firmPath = /^\/firms(?:\/([a-z0-9-]{1,80}))?\/?$/.exec(url.pathname);
+    if (firmPath && env.ASSETS && env.DB && (request.method === "GET" || request.method === "HEAD")) return firmPage(env, url, request, firmPath[1] ?? null);
     // Signing in is the sign-up page, saying "send me my link again".
     if (/^\/signin\/?$/.test(url.pathname) && env.ASSETS) return env.ASSETS.fetch(new Request(new URL("/signup", url), request));
     const cal = /^\/cal\/([A-Za-z0-9_-]{20,100})\.ics$/.exec(url.pathname);
@@ -784,6 +788,41 @@ async function appPage(env, url, request, page) {
 }
 
 /**
+ * /firms and /firms/<slug>: drawn inside faq.html's header and footer. Another
+ * spelling of a firm's name ("jpmc") is sent on to its page; a firm with no
+ * page gets the 404 page.
+ */
+async function firmPage(env, url, request, slug) {
+  const asset = await env.ASSETS.fetch(new Request(new URL("/faq", url), request));
+  if (!asset.ok) return asset;
+  const html = await asset.text();
+  const { firms, aliases } = firmsOf((await demo(env.DB)).listings);
+  if (slug && !firms.has(slug) && aliases.has(slug)) {
+    const next = new URL(`/firms/${aliases.get(slug)}`, url);
+    next.search = url.search;
+    return Response.redirect(next.toString(), 301);
+  }
+  const firm = slug ? firms.get(slug) : null;
+  if (slug && !(firm && (firm.listings.length || firm.known))) return notFoundPage(env, url);
+  const sharedKey = url.searchParams.get("l");
+  const page = firm
+    ? { ...firmMeta(firm, { sharedKey }), url: `${url.origin}/firms/${firm.slug}`, body: firmBody(firm, { sharedKey }), ld: breadcrumbs(url.origin, firm) }
+    : {
+        title: "Spring weeks, internships and placements by firm",
+        description: "Every firm with UK spring weeks, internships, placements and insight days, A to Z, with closing dates and how to apply. Checked every morning.",
+        url: `${url.origin}/firms`,
+        body: firmsIndexBody(firms),
+        ld: breadcrumbs(url.origin, null),
+      };
+  const headers = new Headers(asset.headers);
+  headers.delete("Content-Length");
+  headers.delete("ETag");
+  headers.set("Content-Type", "text/html; charset=utf-8");
+  headers.set("Cache-Control", "public, max-age=0, must-revalidate");
+  return new Response(request.method === "HEAD" ? null : inTemplate(html, page), { status: 200, headers });
+}
+
+/**
  * The one-click "Unsubscribe" button in Gmail and other mail apps (RFC 8058):
  * they POST to /api/unsubscribe/<key> and the daily or weekly emails stop.
  * Opening the address in a browser (GET) shows a page with a button rather
@@ -808,8 +847,9 @@ async function unsubscribe(request, db, key) {
 }
 
 async function sitemapResponse(db, url) {
-  const row = await db.prepare("SELECT MAX(last_seen) AS at FROM listings").first().catch(() => null);
-  return new Response(sitemap(url.origin, row?.at ?? null), {
+  const [row, data] = await Promise.all([db.prepare("SELECT MAX(last_seen) AS at FROM listings").first().catch(() => null), demo(db).catch(() => ({ listings: [] }))]);
+  const slugs = listedFirms(firmsOf(data.listings).firms).map((f) => f.slug);
+  return new Response(sitemap(url.origin, row?.at ?? null, slugs), {
     headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=3600" },
   });
 }

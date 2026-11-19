@@ -76,6 +76,9 @@ export default function Footer() {
                 <a href="/opportunities">Opportunities</a>
               </li>
               <li>
+                <a href="/firms">Firms A to Z</a>
+              </li>
+              <li>
                 <a href="/opportunities#tab=mine">Application tracker</a>
               </li>
               <li>

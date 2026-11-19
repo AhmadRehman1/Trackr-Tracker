@@ -117,6 +117,18 @@ src/practice.js by `node scripts/test-prep-page.mjs`), `/faq`, `/privacy`,
 uses the same header markup (copy it from faq.html) and loads `/nav.js`; the
 app's menu links live in `site/app/src/lib/nav.js`. `test/pages.test.js`
 fails if any of them differ.
+Firm pages (`/firms/<slug>`) and the A to Z (`/firms`) are drawn by the
+Worker (site/src/firms.js) inside faq.html's header, closing band and footer,
+so they never drift from the static pages. On wide screens a firm's
+programmes sit on the left and "What the application involves" stays in view
+on the right. Listing titles are ink, not accent; Share buttons are quiet
+outlined buttons. A share link (`?l=<key>`) shows the listing first in a
+"Shared with you" box and names it in the link preview.
+The front page's "How it works" is a scroll story (Story.jsx): on wide
+screens the steps scroll past one pinned picture drawn in HTML like the app
+(the list, then My applications, then the email); on phones each step has
+its own picture. No screenshots or video, and nothing moves for people who
+ask for reduced motion.
 Layout from 1024px wide: filters in a sticky sidebar, listings as a card
 grid, and My applications as one row of stages read left to right (Applied,
 Online test, Interview, Offer, then Rejected and Not interested), scrolling

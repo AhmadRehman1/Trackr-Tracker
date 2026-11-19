@@ -2,6 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { PRODUCT, RESOURCES } from "../site/app/src/lib/nav.js";
+import { slugOf } from "../site/app/src/lib/firms.js";
+import { FIRMS } from "../src/firm-tests.js";
 
 // The website's pages: the static ones (site/public) and the app's
 // page (site/app/index.html, the front page, live list and tracker). One
@@ -11,7 +13,9 @@ const APP = new URL("../site/app/index.html", import.meta.url);
 const PAGES = readdirSync(DIR).filter((f) => f.endsWith(".html"));
 const read = (f) => readFileSync(new URL(f, DIR), "utf8");
 // Served by the Worker rather than a file of their own.
-const ROUTES = new Set(["/", "/opportunities", "/signin"]);
+// Pages the Worker draws: the app's two, sign-in, and the firm pages
+// (every researched firm has one, listed or not; see site/src/firms.js).
+const ROUTES = new Set(["/", "/opportunities", "/signin", "/firms", ...FIRMS.map((f) => `/firms/${slugOf(f.name)}`)]);
 const navOf = (html) => /<nav class="guest-nav"[\s\S]*?<\/nav>/.exec(html)?.[0];
 
 test("every static page has the same site menu and loads nav.js", () => {

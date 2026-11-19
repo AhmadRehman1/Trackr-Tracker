@@ -10,6 +10,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { FIRMS } from "../src/firm-tests.js";
 import { PROVIDERS } from "../src/practice.js";
+import { slugOf } from "../site/app/src/lib/firms.js";
 
 const PUBLIC = new URL("../site/public/", import.meta.url);
 
@@ -41,7 +42,7 @@ function firmRow(f) {
   const links = [...f.prep.map((p) => link(p.url, p.label)), ...practice.map((p) => link(p.url, p.label))];
   return `    <div id="${slug(f.name)}">
       <dt>${esc(f.name)}${tests.length ? ` <span class="tests">${tests.map(esc).join(" · ")}</span>` : ""}</dt>
-      <dd><p>${esc(f.what)}</p>${links.length ? `<p class="prep-links">${links.join(" ")}</p>` : ""}</dd>
+      <dd><p>${esc(f.what)}</p>${links.length ? `<p class="prep-links">${links.join(" ")}</p>` : ""}<p class="prep-firm"><a href="/firms/${slugOf(f.name)}">${esc(f.name)}’s programmes and closing dates</a></p></dd>
     </div>`;
 }
 

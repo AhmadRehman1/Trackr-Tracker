@@ -10,6 +10,7 @@ export const PRODUCT = [
 ];
 
 export const RESOURCES = [
+  ["/firms", "Firms A to Z", "Every firm’s programmes, closing dates and tests."],
   ["/how-it-works", "How it works", "Three steps, about a minute."],
   ["/faq", "Questions", "Cost, privacy, where listings come from."],
   ["/privacy", "Privacy policy", "What’s kept and how to delete it."],

@@ -1,10 +1,10 @@
-import { test, STATIC_PAGES } from "./helpers.js";
+import { test, FIRM_PAGES, STATIC_PAGES } from "./helpers.js";
 
 for (const colorScheme of ["light", "dark"]) {
   test.describe(`${colorScheme} mode`, () => {
     test.use({ colorScheme });
 
-    for (const path of ["/", "/opportunities", ...STATIC_PAGES, "/no-such-page"]) {
+    for (const path of ["/", "/opportunities", ...STATIC_PAGES, ...FIRM_PAGES, "/no-such-page"]) {
       test(`${path} has no accessibility violations`, async ({ page, expectAccessible }) => {
         await page.goto(path);
         await page.locator("h1").first().waitFor();

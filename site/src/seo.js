@@ -1,3 +1,4 @@
+import { firmName, slugOf } from "./firms.js";
 // What search engines (and anyone without JavaScript) get for the two app
 // pages, / and /opportunities: the page's own title, description and
 // canonical link, and the listings themselves as plain HTML, filled into
@@ -20,36 +21,38 @@ const PAGES = {
 };
 
 // Pages listed in the sitemap; the static ones are files in site/public.
-const SITEMAP = ["/", "/opportunities", "/how-it-works", "/test-prep", "/faq", "/signup", "/privacy", "/terms", "/accessibility"];
+const SITEMAP = ["/", "/opportunities", "/firms", "/how-it-works", "/test-prep", "/faq", "/signup", "/privacy", "/terms", "/accessibility"];
 
-const esc = (text) =>
+export const esc = (text) =>
   String(text ?? "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 
-const day = (iso) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+export const day = (iso) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
 /** Open now: not closed, not marked "Not open yet", "Opens 3 Nov" or "Register interest" (as the app decides). */
-function isOpen(l, today) {
+export function isOpen(l, today) {
   if (l.deadline && l.deadline < today) return false;
   return !/^(Not open yet|Opens \d|Register interest)/.test(l.details ?? "") && !/^\s*register\s+(your\s+)?interest/i.test(l.title ?? "");
 }
 
 // Closed, or an event that has happened: left out of the lists.
-const isPast = (l, today) => (l.deadline ?? l.eventDate ?? "9999") < today;
-const today = () => new Date().toISOString().slice(0, 10);
+export const isPast = (l, today) => (l.deadline ?? l.eventDate ?? "9999") < today;
+export const today = () => new Date().toISOString().slice(0, 10);
 const currentOf = (listings) => listings.filter((l) => !isPast(l, today()));
 
-const nextDate = (l) => l.deadline ?? l.eventDate ?? "9999";
+export const nextDate = (l) => l.deadline ?? l.eventDate ?? "9999";
 
 function item(l) {
   const title = (l.title ?? "").replace(/^\s*register\s+(?:your\s+)?interest\s*[-–:]\s*/i, "");
   const when = l.deadline ? `Closes ${day(l.deadline)}` : l.eventDate ? day(l.eventDate) : null;
   const meta = [l.kind, when, l.details].filter(Boolean).map(esc).join(" · ");
   const link = /^https?:\/\//i.test(l.url ?? "") ? `<a href="${esc(l.url)}" rel="noopener">${esc(title)}</a>` : esc(title);
-  return `<li><strong>${esc(l.company)}</strong>: ${link}${meta ? `<br><span>${meta}</span>` : ""}</li>`;
+  const firm = slugOf(firmName(l.company));
+  const company = firm ? `<a href="/firms/${firm}"><strong>${esc(l.company)}</strong></a>` : `<strong>${esc(l.company)}</strong>`;
+  return `<li>${company}: ${link}${meta ? `<br><span>${meta}</span>` : ""}</li>`;
 }
 
 function list(listings) {
@@ -62,7 +65,7 @@ export function pageBody(page, listings) {
   const open = current.filter((l) => isOpen(l, today())).sort((a, b) => nextDate(a).localeCompare(nextDate(b)));
   const later = current.filter((l) => !isOpen(l, today())).sort((a, b) => a.company.localeCompare(b.company));
   const header = `<header class="top"><div class="wrap"><div class="brand"><a href="/" class="wordmark-link"><span class="wordmark">Ahmad's <span class="struck">Trackr</span></span></a>
-<nav class="seo-nav" aria-label="Site"><a href="/opportunities">Opportunities</a> <a href="/how-it-works">How it works</a> <a href="/test-prep">Test preparation</a> <a href="/faq">Questions</a> <a href="/signup">Get started</a></nav></div></div></header>`;
+<nav class="seo-nav" aria-label="Site"><a href="/opportunities">Opportunities</a> <a href="/firms">Firms</a> <a href="/how-it-works">How it works</a> <a href="/test-prep">Test preparation</a> <a href="/faq">Questions</a> <a href="/signup">Get started</a></nav></div></div></header>`;
   const main =
     page === "home"
       ? `<p class="kicker">For UK university students. Free.</p>
@@ -144,11 +147,11 @@ export function renderPage(html, page, data, origin) {
 }
 
 /** /sitemap.xml: the site's pages, with the listing pages dated by the last daily update. */
-export function sitemap(origin, listingsUpdated) {
+export function sitemap(origin, listingsUpdated, firmSlugs = []) {
   const lastmod = listingsUpdated ? `<lastmod>${listingsUpdated.slice(0, 10)}</lastmod>` : "";
-  const urls = SITEMAP.map((path) => {
-    const live = path === "/" || path === "/opportunities";
-    return `  <url><loc>${esc(origin + path)}</loc>${live ? `${lastmod}<changefreq>daily</changefreq>` : ""}</url>`;
-  });
+  const live = (path) => path === "/" || path === "/opportunities" || path.startsWith("/firms");
+  const urls = [...SITEMAP, ...firmSlugs.map((slug) => `/firms/${slug}`)].map(
+    (path) => `  <url><loc>${esc(origin + path)}</loc>${live(path) ? `${lastmod}<changefreq>daily</changefreq>` : ""}</url>`,
+  );
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`;
 }

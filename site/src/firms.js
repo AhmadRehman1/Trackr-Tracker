@@ -1,0 +1,301 @@
+// A page for each firm (/firms/<slug>) and an A to Z of them (/firms):
+// what it has open, closing dates, what the application usually involves,
+// and a link to sign up. Students search for exactly this ("goldman sachs
+// spring week 2027"), so these pages are how most people find the site.
+//
+// They're drawn by the Worker from the same listings as the app, inside the
+// static pages' own header and footer (taken from faq.html, so the menus
+// never differ). `?l=<key>` is a share link to one listing: the page shows
+// it first and the link preview names it.
+
+import { slugOf } from "../app/src/lib/firms.js";
+import { FIRMS, firmTests } from "../../src/firm-tests.js";
+import { PROVIDERS } from "../../src/practice.js";
+import { day, esc, isOpen, isPast, nextDate, today } from "./seo.js";
+
+export { slugOf };
+
+// Other names the job sites use for a firm (by slug), so each firm has one page.
+const ALIASES = {
+  jpmc: "J.P. Morgan",
+  jpmorganchase: "J.P. Morgan",
+  "jpmorgan-chase-and-co": "J.P. Morgan",
+  "mgpru-mandgprudential": "M&G",
+  "qube-rt": "Qube Research & Technologies",
+  "financial-conduct-authority-fca": "FCA",
+  "credit-agricole-cib": "Crédit Agricole",
+  "mufg-bank-ltd": "MUFG",
+  "aon-corporation": "Aon",
+};
+
+// Company names that are really a job title ("Summer Analyst"), from a job site's mix-up: no page.
+const NOT_A_FIRM = /\b(internships?|analysts?|placements?|programmes?|graduates?|off-cycle|seasonal|insights?|apprentices?)\b/i;
+
+// Legal endings that don't change which firm it is.
+const ENDING = /(,?\s+(ltd\.?|limited|plc|inc\.?|llp|llc|corporation|corp\.?))+\s*$/i;
+
+/** The name a firm's page goes by. */
+export function firmName(company) {
+  const name = String(company ?? "").trim();
+  const known = firmTests(name);
+  if (known) return known.name;
+  const alias = ALIASES[slugOf(name)];
+  if (alias) return firmTests(alias)?.name ?? alias;
+  return name.replace(ENDING, "").trim() || name;
+}
+
+// The app's tabs (TYPES in site/app/src/lib/constants.js, which can't be
+// loaded here: it reads the page's address), in the same order.
+const TYPES = [
+  { id: "spring", label: "Spring weeks", kinds: ["Spring week"] },
+  { id: "insight", label: "Insight", kinds: ["Insight day", "Insight programme", "Programme"] },
+  { id: "internships", label: "Internships", kinds: ["Summer internship", "Off-cycle internship", "Internship"] },
+  { id: "placements", label: "Placements", kinds: ["Placement"] },
+  { id: "work", label: "Work experience", kinds: ["Work experience"] },
+  { id: "events", label: "Events", kinds: ["Event"] },
+];
+
+// The tabs' kinds as words for a headline: "spring weeks", "internships".
+const PLURAL = { spring: "spring weeks", insight: "insight days", internships: "internships", placements: "placements", work: "work experience", events: "events" };
+
+/** The recruiting year students search for: from August, next year's programmes. */
+export function cycleYear(now = new Date()) {
+  return now.getUTCMonth() >= 7 ? now.getUTCFullYear() + 1 : now.getUTCFullYear();
+}
+
+/**
+ * Every firm with a page: { slug, name, listings, known } by slug, plus
+ * `aliases` (another spelling's slug -> the page's slug). Firms with open or
+ * upcoming listings, and the firms whose tests we've researched even when
+ * nothing is listed (their pages say when to look out).
+ */
+export function firmsOf(listings) {
+  const firms = new Map();
+  const aliases = new Map();
+  const add = (name, known) => {
+    const slug = slugOf(name);
+    if (!slug) return null;
+    if (!firms.has(slug)) firms.set(slug, { slug, name, listings: [], known: !!known, names: new Map() });
+    return firms.get(slug);
+  };
+  for (const f of FIRMS) add(f.name, true);
+  const now = today();
+  for (const l of listings) {
+    if (!l.company || isPast(l, now)) continue;
+    const name = firmName(l.company);
+    if (NOT_A_FIRM.test(name) && !firmTests(name)) continue;
+    const firm = add(name, false);
+    if (!firm) continue;
+    firm.listings.push(l);
+    firm.names.set(l.company, (firm.names.get(l.company) ?? 0) + 1);
+    const own = slugOf(l.company);
+    if (own && own !== firm.slug) aliases.set(own, firm.slug);
+  }
+  for (const firm of firms.values()) {
+    // A firm we haven't researched is named the way its listings mostly spell it.
+    if (!firm.known && firm.names.size) firm.name = firmName([...firm.names].sort((a, b) => b[1] - a[1])[0][0]);
+    firm.listings.sort((a, b) => Number(isOpen(b, now)) - Number(isOpen(a, now)) || nextDate(a).localeCompare(nextDate(b)) || (a.title ?? "").localeCompare(b.title ?? ""));
+    delete firm.names;
+  }
+  return { firms, aliases };
+}
+
+/** The firms the A to Z and the sitemap list: everything with a page. */
+export const listedFirms = (firms) => [...firms.values()].filter((f) => f.listings.length || f.known).sort((a, b) => a.name.localeCompare(b.name, "en", { sensitivity: "base" }));
+
+const typeOf = (l) => TYPES.find((t) => t.kinds?.includes(l.kind)) ?? null;
+const anchor = (key) => `l-${String(key).replace(/[^A-Za-z0-9_-]/g, "-")}`;
+const titleOf = (l) => (l.title ?? "").replace(/^\s*register\s+(?:your\s+)?interest\s*[-–:]\s*/i, "") || l.kind || "Programme";
+const external = (url) => /^https?:\/\//i.test(url ?? "");
+
+/** "spring weeks, internships and placements" for what a firm has listed. */
+function whatItHas(firm) {
+  const ids = TYPES.filter((t) => firm.listings.some((l) => t.kinds.includes(l.kind))).map((t) => PLURAL[t.id]);
+  const words = ids.length ? ids.slice(0, 3) : ["spring weeks", "internships", "placements"];
+  return words.length > 1 ? `${words.slice(0, -1).join(", ")} and ${words.at(-1)}` : words[0];
+}
+
+function whenOf(l, now) {
+  const soon = (iso) => (Date.parse(`${iso}T00:00:00Z`) - Date.parse(`${now}T00:00:00Z`)) / 86_400_000 <= 7;
+  if (l.deadline) return { text: `Closes ${day(l.deadline)}`, urgent: soon(l.deadline) };
+  if (l.eventDate) return { text: day(l.eventDate), urgent: false };
+  return null;
+}
+
+function row(l, firm, now, shared) {
+  const when = whenOf(l, now);
+  const open = isOpen(l, now);
+  const details = [l.kind, (l.details ?? "").replace(/^Register interest( · )?/, ""), open ? null : "Opening later"].filter(Boolean);
+  const title = external(l.url) ? `<a class="title" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(titleOf(l))}<span class="visually-hidden"> (opens in a new tab)</span></a>` : `<span class="title">${esc(titleOf(l))}</span>`;
+  const share = `/firms/${firm.slug}?l=${encodeURIComponent(l.key)}`;
+  return `<li class="firm-row${shared ? " is-shared" : ""}" id="${anchor(l.key)}">
+  <div class="firm-row-main">${title}<p class="meta">${details.map(esc).join(" · ")}</p></div>
+  ${when ? `<span class="when${when.urgent ? " urgent" : ""}">${esc(when.text)}</span>` : ""}
+  <button type="button" class="share-button" data-share="${esc(share)}" data-share-title="${esc(`${firm.name}: ${titleOf(l)}`)}"${when ? ` data-share-when="${esc(when.text)}"` : ""} hidden>Share<span class="visually-hidden"> ${esc(titleOf(l))}</span></button>
+</li>`;
+}
+
+function applySection(firm) {
+  const info = FIRMS.find((f) => f.name === firm.name);
+  if (!info) return "";
+  const tests = info.tests.filter((t) => t !== "own");
+  const practice = PROVIDERS.filter((p) => tests.includes(p.name) && p.url);
+  const links = [...info.prep, ...practice].map((p) => `<li><a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">${esc(p.label)}</a></li>`).join("");
+  // The test preparation page's own anchor for the firm (scripts/test-prep-page.mjs).
+  const prepId = info.name.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  return `<section class="firm-section firm-apply" aria-labelledby="apply-title">
+  <h2 class="section-title" id="apply-title">What the application involves</h2>
+  <p class="section-lede">${esc(info.what)}</p>
+  ${tests.length ? `<p class="firm-tests"><span class="label">Usually</span> ${tests.map(esc).join(" · ")}</p>` : ""}
+  ${links ? `<ul class="firm-links">${links}</ul>` : ""}
+  <p class="small">Firms change their tests from year to year, so the invite you get has the final word. <a href="/test-prep#${prepId}">More on test preparation</a></p>
+</section>`;
+}
+
+/** The page's own content: what goes in faq.html's <main>, before its closing call to action. */
+export function firmBody(firm, { sharedKey = null, now = today(), year = cycleYear() } = {}) {
+  const open = firm.listings.filter((l) => isOpen(l, now));
+  const next = open.find((l) => l.deadline);
+  const shared = sharedKey ? firm.listings.find((l) => l.key === sharedKey) : null;
+  const counts = firm.listings.length
+    ? `${firm.listings.length} ${firm.listings.length === 1 ? "programme" : "programmes"} listed${open.length ? `, ${open.length} taking applications now` : ", none taking applications yet"}${next ? `. Next closing date: ${day(next.deadline)}` : ""}.`
+    : `Nothing from ${firm.name} is listed right now. Programmes usually open between September and January, and we check every morning.`;
+  const groups = TYPES
+    .map((t) => [t, firm.listings.filter((l) => typeOf(l) === t)])
+    .concat([[{ id: "other", label: "Other programmes" }, firm.listings.filter((l) => !typeOf(l))]])
+    .filter(([, rows]) => rows.length);
+  const sections = groups
+    .map(
+      ([t, rows]) => `<section class="firm-section" aria-labelledby="type-${t.id}">
+  <h2 class="section-title" id="type-${t.id}">${esc(t.label)} <span class="count">${rows.length}</span></h2>
+  <ul class="firm-rows">
+${rows.map((l) => row(l, firm, now, l === shared)).join("\n")}
+  </ul>
+</section>`,
+    )
+    .join("\n");
+  return `<nav class="crumbs" aria-label="Breadcrumb"><a href="/firms">Firms</a> <span aria-hidden="true">/</span> <span aria-current="page">${esc(firm.name)}</span></nav>
+<section class="page-head firm-intro" aria-labelledby="page-title">
+  <p class="kicker">Firm</p>
+  <h1 id="page-title">${esc(firm.name)} ${esc(whatItHas(firm))} ${year}</h1>
+  <p class="lede">${esc(counts)}</p>
+  <p class="button-row"><a href="/signup" class="button" data-start>Email me before they close</a> <a class="button quiet" href="/opportunities?q=${encodeURIComponent(firm.name)}">Track them in my list</a></p>
+</section>
+<div class="firm-layout">
+<div class="firm-main">
+${
+  sections
+    ? ""
+    : `<section class="firm-section" aria-labelledby="none-title">
+  <h2 class="section-title" id="none-title">Nothing listed yet</h2>
+  <p class="section-lede">Sign up and the morning email tells you the day ${esc(firm.name)} opens applications.</p>
+</section>`
+}${
+  shared
+    ? `<section class="firm-section shared-callout" aria-labelledby="shared-title">
+  <h2 class="section-title" id="shared-title">Shared with you</h2>
+  <ul class="firm-rows">
+${row(shared, firm, now, true)}
+  </ul>
+</section>`
+    : ""
+}
+${sections}
+</div>
+<aside class="firm-aside" aria-label="About ${esc(firm.name)}">
+${applySection(firm)}
+<p class="firm-back"><a href="/firms">Every firm, A to Z</a></p>
+</aside>
+</div>`;
+}
+
+/** /firms: every firm, A to Z, with how many programmes each has open. */
+export function firmsIndexBody(firms, { now = today(), year = cycleYear() } = {}) {
+  const list = listedFirms(firms);
+  const letters = new Map();
+  for (const f of list) {
+    const letter = /^[a-z]/i.test(slugOf(f.name)) ? slugOf(f.name)[0].toUpperCase() : "#";
+    if (!letters.has(letter)) letters.set(letter, []);
+    letters.get(letter).push(f);
+  }
+  const withListings = list.filter((f) => f.listings.length).length;
+  const jump = [...letters.keys()].map((l) => `<a href="#letter-${l === "#" ? "0" : l}">${l}</a>`).join("");
+  const blocks = [...letters]
+    .map(
+      ([letter, fs]) => `<section class="az-group" id="letter-${letter === "#" ? "0" : letter}" aria-labelledby="az-${letter === "#" ? "0" : letter}">
+  <h2 class="az-letter" id="az-${letter === "#" ? "0" : letter}">${letter}</h2>
+  <ul class="az-list">
+${fs
+  .map((f) => {
+    const open = f.listings.filter((l) => isOpen(l, now)).length;
+    const note = open ? `${open} open` : f.listings.length ? "Opening later" : "Nothing listed yet";
+    return `    <li><a href="/firms/${f.slug}">${esc(f.name)}</a> <span class="az-note${open ? " is-open" : ""}">${note}</span></li>`;
+  })
+  .join("\n")}
+  </ul>
+</section>`,
+    )
+    .join("\n");
+  return `<section class="page-head" aria-labelledby="page-title">
+  <p class="kicker">Firms</p>
+  <h1 id="page-title">Every firm, A to Z.</h1>
+  <p class="lede">${withListings} firms with spring weeks, internships and placements listed for ${year}, checked every morning. Each page has closing dates, what the application involves and links to apply.</p>
+</section>
+<nav class="az-jump" aria-label="Jump to a letter">${jump}</nav>
+${blocks}`;
+}
+
+/** The title, description and link-preview text for a firm's page (or one shared listing on it). */
+export function firmMeta(firm, { sharedKey = null, now = today(), year = cycleYear() } = {}) {
+  const open = firm.listings.filter((l) => isOpen(l, now));
+  const next = open.find((l) => l.deadline);
+  const title = `${firm.name} ${whatItHas(firm)} ${year}: dates and how to apply`;
+  const description = firm.listings.length
+    ? `${firm.name}: ${firm.listings.length} UK ${firm.listings.length === 1 ? "programme" : "programmes"} for students${open.length ? `, ${open.length} open now` : ""}${next ? `, next closing ${day(next.deadline)}` : ""}. Closing dates, online tests and links to apply, checked daily.`
+    : `When ${firm.name}'s spring weeks, internships and placements open, what the application involves, and an email when they do.`;
+  const shared = sharedKey ? firm.listings.find((l) => l.key === sharedKey) : null;
+  if (!shared) return { title, description, ogTitle: title, ogDescription: description };
+  const when = whenOf(shared, now);
+  return {
+    title,
+    description,
+    ogTitle: `${firm.name}: ${titleOf(shared)}`,
+    ogDescription: `${[shared.kind, when?.text].filter(Boolean).join(" · ")}. Track it free on Ahmad's Trackr and get an email before it closes.`,
+  };
+}
+
+/**
+ * faq.html with this page's head (title, description, canonical, link
+ * preview) and `body` in place of the questions. Keeps faq.html's closing
+ * call to action and footer.
+ */
+export function inTemplate(html, { title, description, ogTitle = title, ogDescription = description, url, body, ld = null }) {
+  const start = html.indexOf('<main class="wrap" id="content">');
+  const end = html.indexOf('<section class="cta"');
+  if (start < 0 || end < start) throw new Error("faq.html has changed: can't find where its content starts and ends");
+  const head = html
+    .slice(0, start)
+    .replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}: Ahmad's Trackr</title>`)
+    .replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${esc(description)}">`)
+    .replace(/<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${esc(url)}">`)
+    .replace(/<meta property="og:url" content="[^"]*">/, `<meta property="og:url" content="${esc(url)}">`)
+    .replace(/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${esc(ogTitle)}">`)
+    .replace(/<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${esc(ogDescription)}">`)
+    .replace("</head>", `${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>\n` : ""}<script src="/share.js" defer></script>\n</head>`)
+    .replace('<body class="guest content-page">', '<body class="guest content-page firm-page">');
+  return `${head}<main class="wrap" id="content">\n${body}\n\n${html.slice(end)}`;
+}
+
+/** Breadcrumbs for search results: Ahmad's Trackr > Firms > Goldman Sachs. */
+export function breadcrumbs(origin, firm) {
+  const items = [
+    { name: "Ahmad's Trackr", item: `${origin}/` },
+    { name: "Firms", item: `${origin}/firms` },
+    ...(firm ? [{ name: firm.name, item: `${origin}/firms/${firm.slug}` }] : []),
+  ];
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((it, i) => ({ "@type": "ListItem", position: i + 1, name: it.name, item: it.item })),
+  };
+}

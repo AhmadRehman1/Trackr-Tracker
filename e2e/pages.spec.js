@@ -1,6 +1,6 @@
-import { test, expect, STATIC_PAGES } from "./helpers.js";
+import { test, expect, FIRM_PAGES, STATIC_PAGES } from "./helpers.js";
 
-for (const path of ["/", "/opportunities", ...STATIC_PAGES]) {
+for (const path of ["/", "/opportunities", ...STATIC_PAGES, ...FIRM_PAGES]) {
   test(`${path} loads with one heading, its fonts, and no sideways scroll`, async ({ page }) => {
     const res = await page.goto(path);
     expect(res.status()).toBe(200);
@@ -42,4 +42,31 @@ test("the list opens on spring weeks, with a tab for each type and its count, an
   await expect(page.getByRole("link", { name: /Insight Evening/ })).toHaveCount(0);
   await kpmg.click();
   await expect(page.getByRole("link", { name: /Insight Evening/ })).toBeVisible();
+});
+
+test("a firm's page lists its programmes, and Share copies a link that opens on that listing", async ({ page, context, browserName }) => {
+  await page.goto("/opportunities");
+  await page.getByRole("link", { name: /Goldman Sachs: tests, dates and every programme/ }).click();
+  await expect(page).toHaveURL(/\/firms\/goldman-sachs$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^Goldman Sachs spring weeks \d{4}$/);
+  await expect(page.getByRole("link", { name: /Spring Week 2027/ })).toBeVisible();
+  // Where there's no share sheet, the link is copied.
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.evaluate(() => Object.defineProperty(navigator, "share", { value: undefined }));
+  await page.getByRole("button", { name: /^Share Spring Week 2027/ }).click();
+  await expect(page.getByRole("button", { name: /^Link copied/ })).toBeVisible();
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied).toMatch(/^Goldman Sachs: Spring Week 2027 \(closes .+\)\. Found on Ahmad’s Trackr: http:\/\/127\.0\.0\.1:\d+\/firms\/goldman-sachs\?l=trackr%3A1$/);
+  await page.goto(copied.split(" ").at(-1));
+  await expect(page.getByRole("heading", { name: "Shared with you" })).toBeVisible();
+});
+
+test("Share on a listing in the app copies its link", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.addInitScript(() => Object.defineProperty(navigator, "share", { value: undefined }));
+  await page.goto("/opportunities");
+  await page.getByRole("button", { name: /^Details about Spring Week 2027/ }).click();
+  await page.getByRole("button", { name: /^Share Spring Week 2027/ }).click();
+  await expect(page.getByText("Link copied. Paste it into a group chat.")).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/\/firms\/goldman-sachs\?l=trackr%3A1$/);
 });

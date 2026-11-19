@@ -2,6 +2,7 @@ import { memo, useRef, useState } from "react";
 import { NEXT_STEP_LABELS, STATUS_LABELS } from "../lib/constants.js";
 import { daysUntil, describeWhen, displayTitle, isRegisterInterest, relativeDay } from "../lib/dates.js";
 import { isNew, statusMatches } from "../lib/listings.js";
+import { firmPath } from "../lib/firms.js";
 import { flash, Reveal, stagger } from "../lib/motion.jsx";
 
 /**
@@ -29,6 +30,25 @@ function Card({ listing, progress, firstUpload, listStatus, saveProgress, showTo
       showToast(`${listing.company} moved to ${STATUS_LABELS[next]}.`, () => saveProgress(listing.key, { status: before }));
     }
   };
+
+  // A link to this listing on its firm's page, with a preview that names it, for group chats.
+  const share = async () => {
+    const url = new URL(firmPath(listing.company, listing.key), location.origin).toString();
+    const title = `${listing.company}: ${displayTitle(listing)}`;
+    const text = `${title}${when ? ` (${when.label.toLowerCase()})` : ""}. Found on Ahmad’s Trackr:`;
+    try {
+      if (navigator.share) return await navigator.share({ title, text, url });
+      await navigator.clipboard.writeText(`${text} ${url}`);
+      showToast("Link copied. Paste it into a group chat.");
+    } catch {
+      // Closed the share sheet, or copying isn't allowed.
+    }
+  };
+  const shareButton = firmPath(listing.company) && (
+    <button type="button" className="share-toggle" onClick={share}>
+      Share<span className="visually-hidden"> {displayTitle(listing)}</span>
+    </button>
+  );
 
   const link = /^https?:\/\//i.test(listing.url ?? "") ? { href: listing.url } : {};
   const classes = ["card", "a-card", listing.notOnTrackr && "star-card", (status === "not_interested" || status === "rejected") && "is-done", leaving && "is-leaving"].filter(Boolean).join(" ");
@@ -101,14 +121,23 @@ function Card({ listing, progress, firstUpload, listStatus, saveProgress, showTo
           <Reveal show={more} className="row-details">
             {meta}
             <Apply app={listing.apply} />
-            {addNote && <div className="actions">{addNote}</div>}
+            <div className="actions">
+              {addNote}
+              {shareButton}
+            </div>
           </Reveal>
         </>
       ) : (
         <>
           <div className="card-head">
             <div className="firm-line">
-              <span className="firm">{listing.company}</span>
+              {firmPath(listing.company) ? (
+                <a className="firm" href={firmPath(listing.company)}>
+                  {listing.company}
+                </a>
+              ) : (
+                <span className="firm">{listing.company}</span>
+              )}
               {badges}
             </div>
             {whenLabel}
@@ -119,6 +148,7 @@ function Card({ listing, progress, firstUpload, listStatus, saveProgress, showTo
           <div className="actions">
             {statusSelect}
             {addNote}
+            {shareButton}
           </div>
         </>
       )}
