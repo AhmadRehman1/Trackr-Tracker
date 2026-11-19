@@ -130,9 +130,12 @@ pins under the header and the scroll scrubs one continuous animation of the
 product, forwards and backwards (new listings slide in, a tap marks one
 applied, the row becomes a card on the board and moves to Online test, the
 board steps back as the email rises in), with the step text crossfading
-beside it and a progress rail. Each part is a paused Web Animation whose
-keyframe offsets are scroll points; the shown point eases towards the real
-one every frame. Only transform and opacity move. The picture is HTML on a
+beside it and a progress rail. Each part is a Web Animation whose keyframe
+offsets are scroll points. On touch screens the browser drives them from the
+scroll (a ViewTimeline over `.story-runway`, on the compositor, no script per
+frame); elsewhere script sets them each frame, easing towards the scroll.
+Only transform and opacity move, each on its own layer (`will-change`), and
+nothing is measured while scrolling. The picture is HTML on a
 400 by 340 canvas scaled to fit. No screenshots or video; with reduced motion
 it jumps between the four finished pictures.
 Layout from 1024px wide: filters in a sticky sidebar, listings as a card

@@ -7,14 +7,18 @@ import { EASE, MOVE, reducedMotion } from "../lib/motion.jsx";
 // applied, that row turns into a card on your board and is moved on to
 // Online test, then the board steps back as the morning email rises in.
 //
-// How: each moving part has a paused Web Animation whose keyframe offsets
-// are points in the scroll (0 at the start of the section, 1 at the end).
-// Every frame, the shown point eases towards the real one and every
-// animation is set to it, so the motion is smooth even on a mouse wheel.
-// Only transform and opacity move. The picture is HTML drawn on a fixed
-// 400 by 340 canvas, scaled to fit, so the moves can be written in pixels.
-// It's decoration (aria-hidden): the steps' text says the same thing.
-// With reduced motion it jumps between the four finished pictures instead.
+// How: each moving part has a Web Animation whose keyframe offsets are
+// points in the scroll (0 where the section pins, 1 where it lets go).
+// On phones and tablets the browser drives them from the scroll itself
+// (a ViewTimeline), on the compositor, so the picture stays locked to your
+// finger through every flick, with no script running per frame. Elsewhere
+// (and where the browser can't), script sets them every frame, easing the
+// shown point towards the real one so a mouse wheel's steps don't show.
+// Only transform and opacity move, each on its own layer. The picture is
+// HTML drawn on a fixed 400 by 340 canvas, scaled to fit, so the moves can
+// be written in pixels. It's decoration (aria-hidden): the steps' text says
+// the same thing. With reduced motion it jumps between the four finished
+// pictures instead.
 
 const STEPS = [
   {
@@ -56,8 +60,9 @@ export default function Story() {
     const el = root.current;
     const sticky = el?.querySelector(".story-sticky");
     const track = el?.querySelector(".story-track");
+    const runway = el?.querySelector(".story-runway");
     const fit = el?.querySelector(".story-fit");
-    if (!el || !sticky || !track || !fit || !el.animate) return;
+    if (!el || !sticky || !track || !runway || !fit || !el.animate) return;
 
     // The canvas fills its frame at any width.
     const canvas = fit.firstElementChild;
@@ -65,22 +70,40 @@ export default function Story() {
     scale();
     const sizes = typeof ResizeObserver === "function" ? new ResizeObserver(scale) : null;
     sizes?.observe(fit);
-
-    const anims = timeline((sel) => [...el.querySelectorAll(`[data-t="${sel}"]`)]);
+    const all = (sel) => [...el.querySelectorAll(`[data-t="${sel}"]`)];
     const still = reducedMotion();
+
+    // Touch screens: the browser plays it straight from the scroll. The
+    // runway spans exactly the pinned stretch, so "contain" is 0 to 1.
+    if (!still && scrollLinked()) {
+      const anims = timeline(all, { timeline: new ViewTimeline({ subject: runway }), rangeStart: "contain 0%", rangeEnd: "contain 100%" });
+      return () => {
+        sizes?.disconnect();
+        for (const a of anims) a.cancel();
+      };
+    }
+
+    const anims = timeline(all);
     let target = 0;
     let shown = 0;
-    // Where the picture pins (just under the header), read once and on resize.
-    let pinTop = parseFloat(getComputedStyle(sticky).top) || 0;
     let frame = 0;
     let last = 0;
+    // Where pinning starts (in page terms) and how far it lasts: read when
+    // anything changes size, never while scrolling, so a scroll never makes
+    // the browser lay the page out again.
+    let start = 0;
+    let span = 0;
+    const layout = () => {
+      const pinTop = parseFloat(getComputedStyle(sticky).top) || 0;
+      const box = track.getBoundingClientRect();
+      start = box.top + scrollY - pinTop;
+      span = box.height - sticky.offsetHeight;
+    };
     const show = (p) => {
       for (const a of anims) a.currentTime = p * 1000;
     };
     const measure = () => {
-      const box = track.getBoundingClientRect();
-      const span = box.height - sticky.offsetHeight;
-      target = span > 0 ? Math.min(1, Math.max(0, (pinTop - box.top) / span)) : 0;
+      target = span > 0 ? Math.min(1, Math.max(0, (scrollY - start) / span)) : 0;
     };
     const rest = (p) => REST[Math.min(3, Math.floor(p * 4))];
     const tick = (t) => {
@@ -99,20 +122,25 @@ export default function Story() {
       if (still) return show(rest(target));
       if (!frame) frame = requestAnimationFrame(tick);
     };
+    layout();
     measure();
     shown = still ? rest(target) : target;
     show(shown);
-    const resize = () => {
-      pinTop = parseFloat(getComputedStyle(sticky).top) || 0;
+    // Listings arriving above the story move it down the page.
+    const relayout = () => {
+      layout();
       update();
     };
+    const page = typeof ResizeObserver === "function" ? new ResizeObserver(relayout) : null;
+    page?.observe(document.body);
     addEventListener("scroll", update, { passive: true });
-    addEventListener("resize", resize);
+    addEventListener("resize", relayout);
     return () => {
       removeEventListener("scroll", update);
-      removeEventListener("resize", resize);
+      removeEventListener("resize", relayout);
       cancelAnimationFrame(frame);
       sizes?.disconnect();
+      page?.disconnect();
       for (const a of anims) a.cancel();
     };
   }, []);
@@ -126,6 +154,7 @@ export default function Story() {
         </h2>
       </div>
       <div className="story-track">
+        <span className="story-runway" aria-hidden="true" />
         <div className="story-sticky">
           <div className="story-copy">
             <ol className="story-rail" aria-hidden="true">
@@ -246,14 +275,22 @@ function Canvas() {
   );
 }
 
+/** Phones and tablets whose browser can drive animations from the scroll itself. */
+function scrollLinked() {
+  return typeof ViewTimeline === "function" && "rangeStart" in Animation.prototype && matchMedia("(pointer: coarse)").matches;
+}
+
 /**
- * A paused animation of one property of `el`, its keyframes at points in
- * the scroll: stops are [point, value, easing to the next stop].
+ * An animation of one property of `el`, its keyframes at points in the
+ * scroll: stops are [point, value, easing to the next stop]. With `drive`
+ * (a scroll timeline and its range) the browser plays it from the scroll;
+ * without, it's paused for script to set.
  */
-function scrub(el, prop, stops, ease = EASE) {
+function scrub(el, prop, stops, ease = EASE, drive = null) {
   const frames = stops.map(([offset, value, easing]) => ({ offset, [prop]: value, easing: easing ?? ease }));
   if (frames[0].offset > 0) frames.unshift({ ...frames[0], offset: 0 });
   if (frames.at(-1).offset < 1) frames.push({ ...frames.at(-1), offset: 1 });
+  if (drive) return el.animate(frames, { ...drive, duration: "auto", fill: "both" });
   const anim = el.animate(frames, { duration: 1000, fill: "both" });
   anim.pause();
   return anim;
@@ -263,10 +300,10 @@ const y = (px) => `translateY(${px}px)`;
 const at = (x, yy, s = 1) => `translate(${x}px, ${yy}px) scale(${s})`;
 
 /** Every moving part's keyframes, by scroll point. Steps change at 0.25, 0.5 and 0.75. */
-function timeline(all) {
+function timeline(all, drive = null) {
   const anims = [];
   const add = (sel, prop, stops, ease) => {
-    for (const el of all(sel)) anims.push(scrub(el, prop, typeof stops === "function" ? stops(all(sel).indexOf(el)) : stops, ease));
+    all(sel).forEach((el, i) => anims.push(scrub(el, prop, typeof stops === "function" ? stops(i) : stops, ease, drive)));
   };
 
   // The text: each step slides up into place as the last one slides away.
