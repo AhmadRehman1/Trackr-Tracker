@@ -1287,6 +1287,11 @@ a.firm:hover { text-decoration: underline; }
 .story { --story-top: 72px; margin: 128px 0 0; }
 .story-head { max-width: 760px; }
 .story-track { position: relative; height: 400vh; height: 400svh; }
+/* The stretch of scroll the story plays over (Story.jsx): from where the
+   picture pins under the header to where it lets go. */
+.story-runway { position: absolute; left: 0; top: calc(-1 * var(--story-top)); bottom: 0; width: 1px; visibility: hidden; pointer-events: none; }
+/* Everything that moves gets its own layer, so moving it is only compositing. */
+.story [data-t] { will-change: transform, opacity; }
 .story-sticky { position: sticky; top: var(--story-top); height: calc(100vh - var(--story-top)); height: calc(100svh - var(--story-top)); display: grid; align-content: center; gap: 20px; }
 @media (min-width: 1024px) {
   .story-sticky { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); align-items: center; align-content: normal; gap: 80px; }
