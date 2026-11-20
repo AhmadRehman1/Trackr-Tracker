@@ -11,6 +11,7 @@
 // Calendar apps fetch /cal/<calendar token>.ics (src/calendar.js).
 
 import { calendarFeed } from "./calendar.js";
+import { sendSmtp } from "./smtp.js";
 import { renderPage, sitemap } from "./seo.js";
 import { breadcrumbs, firmBody, firmMeta, firmsIndexBody, firmsOf, inTemplate, listedFirms } from "./firms.js";
 
@@ -433,7 +434,7 @@ async function sendFeedback(request, env, { message, email, website }) {
   }
 
   const owner = await db.prepare("SELECT email FROM people WHERE is_owner = 1 AND active = 1 LIMIT 1").first();
-  if (owner && env.RESEND_API_KEY && env.MAIL_DOMAIN) {
+  if (owner && canEmail(env)) {
     // Best effort: it's saved for the stats page either way.
     await sendMail(env, {
       to: owner.email,
@@ -446,7 +447,54 @@ async function sendFeedback(request, env, { message, email, website }) {
 }
 
 /** Sends an email through Resend, from noreply@<MAIL_DOMAIN>. Throws on failure. */
+/**
+ * Sends one email. Through SMTP first when it's set up (SMTP_HOST, SMTP_USER,
+ * SMTP_PASS and the From address, NOTIFY_EMAIL_FROM: the same iCloud+
+ * mailbox the daily emails come from, the route that reliably reaches
+ * people's inboxes), then Resend if SMTP fails; Resend alone otherwise.
+ * Throws only if every route failed.
+ */
 async function sendMail(env, message) {
+  const failures = [];
+  if (smtpReady(env)) {
+    try {
+      // Cloudflare's TCP sockets (the tests pass a pretend server instead).
+      const connect = env.SMTP_CONNECT ?? (await import("cloudflare:sockets")).connect;
+      await sendSmtp(message, smtpSettings(env), connect);
+      return "smtp";
+    } catch (err) {
+      console.error(`SMTP couldn't send to ${message.to}: ${err.message}`);
+      failures.push(err.message);
+    }
+  }
+  if (env.RESEND_API_KEY && env.MAIL_DOMAIN) {
+    try {
+      await sendWithResend(env, message);
+      return "resend";
+    } catch (err) {
+      failures.push(err.message);
+    }
+  }
+  throw new Error(failures.join("; ") || "No way to send email is set up");
+}
+
+/** Whether the Worker has any way to send email. */
+const canEmail = (env) => smtpReady(env) || !!(env.RESEND_API_KEY && env.MAIL_DOMAIN);
+const smtpReady = (env) => !!(env.SMTP_HOST && env.SMTP_USER && env.SMTP_PASS && (env.SMTP_FROM || env.SMTP_USER));
+
+function smtpSettings(env) {
+  return {
+    host: env.SMTP_HOST,
+    port: env.SMTP_PORT || 587,
+    user: env.SMTP_USER,
+    pass: env.SMTP_PASS,
+    from: env.SMTP_FROM || env.SMTP_USER,
+    replyTo: env.MAIL_DOMAIN ? `info@${env.MAIL_DOMAIN}` : null,
+    domain: env.MAIL_DOMAIN || "localhost",
+  };
+}
+
+async function sendWithResend(env, message) {
   const res = await fetch(`${env.RESEND_API_URL || "https://api.resend.com"}/emails`, {
     method: "POST",
     headers: {
@@ -465,7 +513,7 @@ async function sendMail(env, message) {
  * the GitHub token has expired. GitHub's own schedule still runs it later.
  */
 export async function alertIfNotStarted(env, result) {
-  if (result.started || result.reason === "not set up" || !env.RESEND_API_KEY || !env.MAIL_DOMAIN) return;
+  if (result.started || result.reason === "not set up" || !canEmail(env)) return;
   const owner = await env.DB.prepare("SELECT email FROM people WHERE is_owner = 1 AND active = 1 LIMIT 1").first();
   if (!owner) return;
   await sendMail(env, {
@@ -558,7 +606,7 @@ async function emailLink(request, env, url, { email, name, website }) {
   if (address.length > 254 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(address)) throw new HttpError(400, "Enter a valid email address");
   const sent = { ok: true, message: `Check your inbox: we've emailed a link to ${address}.` };
   if (website) return sent;
-  if (!env.RESEND_API_KEY || !env.MAIL_DOMAIN) throw new HttpError(503, "Email sign-up isn't switched on yet");
+  if (!canEmail(env)) throw new HttpError(503, "Email sign-up isn't switched on yet");
 
   const db = env.DB;
   const ip = request.headers.get("CF-Connecting-IP") ?? "";
