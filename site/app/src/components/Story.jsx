@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from "react";
-import { EASE, EMPH, MOVE, reducedMotion } from "../lib/motion.jsx";
+import { EASE, EMPH, MOVE, reducedMotion, Words } from "../lib/motion.jsx";
 
 // The front page's "how it works", told by the product itself as you scroll.
 // The section pins in place and the scroll plays one continuous animation,
@@ -156,8 +156,8 @@ export default function Story() {
     <section className="story" aria-labelledby="story-title" ref={root}>
       <div className="story-head">
         <p className="kicker">How it works</p>
-        <h2 className="section-title" id="story-title">
-          From first look to offer, in one place.
+        <h2 className="section-title words-scroll" id="story-title">
+          <Words text="From first look to offer, in one place." />
         </h2>
       </div>
       <div className="story-track">

@@ -4,7 +4,7 @@ import { api } from "./lib/api.js";
 import { campusAllowed } from "./lib/universities.js";
 import { store, storeJson } from "./lib/storage.js";
 import { createSaver } from "./lib/saver.js";
-import { InView, Reveal } from "./lib/motion.jsx";
+import { InView, Reveal, Words } from "./lib/motion.jsx";
 import Header from "./components/Header.jsx";
 import Landing from "./components/Landing.jsx";
 import Tabs from "./components/Tabs.jsx";
@@ -407,7 +407,9 @@ export default function App({ boot }) {
         {guest && (
           <div className="landing-end">
             <InView as="section" className="cta a-view" aria-labelledby="cta-title">
-              <h2 id="cta-title">New programmes open most weeks between September and March.</h2>
+              <h2 id="cta-title" className="words-scroll">
+                <Words text="New programmes open most weeks between September and March." />
+              </h2>
               <a href="/signup" className="button lift" data-start="">
                 Get my tracker
               </a>

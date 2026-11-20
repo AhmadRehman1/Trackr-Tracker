@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 // The site's motion: noticeable but calm, never bouncy (see
 // .claude/skills/trackr-design). Things rise into place one after another,
@@ -244,3 +244,21 @@ export function flash(el) {
   el.animate([{ borderColor: accent, boxShadow: `0 0 0 2px ${accent}` }, { borderColor: accent, boxShadow: "0 0 0 0 transparent" }], { duration: 900, easing: "ease-out" });
 }
 
+/**
+ * A headline split into words, each in its own clipped box, so styles.css
+ * can raise them into view from behind a clean edge one after another:
+ * `words-in` plays it on load, `words-scroll` plays it with the scroll.
+ * Only position moves (never opacity), so the text's contrast never dips,
+ * and the words and spaces read as one heading.
+ */
+export function Words({ text }) {
+  const words = text.split(" ");
+  return words.map((w, i) => (
+    <Fragment key={i}>
+      <span className="w">
+        <span style={{ "--wi": i }}>{w}</span>
+      </span>
+      {i < words.length - 1 ? " " : null}
+    </Fragment>
+  ));
+}
