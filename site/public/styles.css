@@ -1401,7 +1401,6 @@ a.firm:hover { text-decoration: underline; }
 @keyframes sd-rise { from { opacity: 0; translate: 0 24px; } }
 @keyframes sd-pop { from { opacity: 0; translate: 0 16px; scale: 0.96; } }
 @keyframes sd-slide { from { opacity: 0; translate: -24px 0; } }
-@keyframes sd-grow { from { opacity: 0; translate: 0 24px; scale: 0.97; } }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     /* The hero lifts a little and dims as you scroll away from it. */
@@ -1411,7 +1410,7 @@ a.firm:hover { text-decoration: underline; }
        back if you scroll up again. The play-once versions are switched off. */
     .landing :is(.a-view, .a-view.in), .landing-end :is(.a-view, .a-view.in) { opacity: 1; translate: none; transition: none; }
     .landing :is(.a-view-list, .a-view-list.in, .a-view-list.pop.in) > li { opacity: 1; animation: none; }
-    .landing .firms h3, .landing .upcoming-copy, .landing .preview-more { animation: sd-rise var(--ease-out) both; animation-timeline: view(); animation-range: entry 10% cover 30%; }
+    .landing .firms h3, .landing .upcoming-copy > p, .landing .story-head .kicker, .landing .preview-more { animation: sd-rise var(--ease-out) both; animation-timeline: view(); animation-range: entry 10% cover 30%; }
     /* The firm names pop in one after another (the first five staggered). */
     .landing #firm-list { view-timeline: --firm-names block; }
     .landing #firm-list.a-view-list > li {
@@ -1422,10 +1421,30 @@ a.firm:hover { text-decoration: underline; }
     /* The closing dates slide in row by row as each one comes up. */
     .landing #preview-list.a-view-list > li { animation: sd-slide var(--ease-out) both; animation-timeline: view(); animation-range: entry 10% cover 30%; }
 
-    /* The closing band: its headline grows into place, then the button. */
+    /* The closing band: its headline's words rise in (below), then the button. */
     .landing-end .cta { view-timeline: --band block; }
-    .landing-end .cta h2 { animation: sd-grow var(--ease-out) both; animation-timeline: --band; animation-range: entry 10% cover 30%; }
     .landing-end .cta :is(.button, .cta-more) { animation: sd-rise var(--ease-out) both; animation-timeline: --band; animation-range: entry 20% cover 35%; }
+  }
+}
+
+/* Headlines whose words rise into view from behind a clean edge, one after
+   another (Words in motion.jsx). Each word sits in a clipped box with room
+   below for descenders; only its position moves, never its opacity, so the
+   text's contrast never dips. `words-in` plays on load (the hero);
+   `words-scroll` plays with the scroll, where the browser can, and is simply
+   there elsewhere. */
+.w { display: inline-block; overflow: clip; padding-bottom: 0.14em; margin-bottom: -0.14em; vertical-align: bottom; }
+.w > span { display: inline-block; }
+@keyframes w-in { from { translate: 0 110%; } }
+.words-in .w > span { animation: w-in 900ms var(--ease-emph) both; animation-delay: calc(80ms + var(--wi, 0) * 45ms); }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .words-scroll { view-timeline: --words block; }
+    .words-scroll .w > span {
+      animation: w-in var(--ease-out) both; animation-timeline: --words;
+      animation-range: entry 10% cover 30%;
+      animation-range: entry calc(5% + min(var(--wi, 0), 8) * 3%) cover calc(22% + min(var(--wi, 0), 8) * 3%);
+    }
   }
 }
 

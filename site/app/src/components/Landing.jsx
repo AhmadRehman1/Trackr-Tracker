@@ -5,7 +5,7 @@ import { describeWhen, displayTitle, isOpenNow, nextDateOf } from "../lib/dates.
 import { post } from "../lib/api.js";
 import { campusOf } from "../lib/listings.js";
 import { firmPath } from "../lib/firms.js";
-import { CountUp, InView, stagger } from "../lib/motion.jsx";
+import { CountUp, InView, stagger, Words } from "../lib/motion.jsx";
 import Story from "./Story.jsx";
 
 const fame = (name) => (FAMOUS.test(name) ? 1 : 0);
@@ -21,8 +21,8 @@ export default function Landing() {
           <p className="kicker a-rise" style={stagger(0)}>
             For UK university students. Free.
           </p>
-          <h1 id="hero-title" className="a-rise" style={stagger(1.5)}>
-            Spring weeks, internships and placements, in one place.
+          <h1 id="hero-title" className="words-in">
+            <Words text="Spring weeks, internships and placements, in one place." />
           </h1>
         </div>
         <div className="hero-copy">
@@ -207,8 +207,8 @@ function ComingUp({ open }) {
   return (
     <section className="upcoming" aria-labelledby="closing-title">
       <InView className="upcoming-copy a-view">
-        <h2 className="section-title" id="closing-title">
-          What’s coming up
+        <h2 className="section-title words-scroll" id="closing-title">
+          <Words text="What’s coming up" />
         </h2>
         <p>The next closing dates, live. Each one links to the firm’s own page.</p>
       </InView>

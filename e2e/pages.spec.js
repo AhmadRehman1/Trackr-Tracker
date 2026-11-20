@@ -127,3 +127,12 @@ test("the rest of the front page moves with the scroll, both ways, and stays sti
   await page.evaluate(() => scrollTo(0, innerHeight / 2));
   await expect.poll(headY).toBe(atTop);
 });
+
+test("headlines split into words for their reveal still read as one heading", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1, name: "Spring weeks, internships and placements, in one place." })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "From first look to offer, in one place." })).toBeAttached();
+  await expect(page.getByRole("heading", { level: 2, name: "New programmes open most weeks between September and March." })).toBeAttached();
+  // Once played, every word is in place.
+  await expect.poll(() => page.locator("#hero-title .w > span").evaluateAll((spans) => spans.every((s) => /^(none|0px( 0(px|%))?)$/.test(getComputedStyle(s).translate)))).toBe(true);
+});
