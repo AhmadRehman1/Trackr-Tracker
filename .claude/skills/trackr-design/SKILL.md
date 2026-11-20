@@ -89,9 +89,10 @@ not new values or a library.
 Motion should be noticeable (people should see the page come alive) but calm:
 no bounce, no overshoot, nothing that loops on its own.
 - Durations: 200ms (presses, small fades, menus), 300ms (panels opening: How to apply, Details, Settings), 550ms (entrances), 700ms (the hero screenshot, scroll reveals). Exits are 20% shorter than their entrance (panels close in 240ms, menus in 160ms).
-- Easing: ease-out (`--ease-out`, `EASE`) for things arriving or leaving; ease-in-out (`MOVE`) for things moving across the screen (cards gliding, the tab underline). No bounce or overshoot anywhere.
+- Easing: only three curves, the same in CSS and motion.jsx. Ease-out `cubic-bezier(0.25, 1, 0.5, 1)` (`--ease-out`, `EASE`; `--ease` is an alias) for anything arriving, leaving, settling or tied to the scroll; emphasis `cubic-bezier(0.32, 0.72, 0, 1)` (`--ease-emph`, `EMPH`) for the story's bigger moves; ease-in-out `cubic-bezier(0.65, 0, 0.35, 1)` (`--ease-move`, `MOVE`) for things travelling across the screen (cards gliding, the tab underline). No ease-in on screen, no bounce, overshoot or scale above 1.
 - Rises: 24px for the hero (staggered about 0.1s apart), 32px for sections scrolling into view, 16px for cards. List rows are staggered 30ms apart. Firm names pop in (scale 0.9 to 1).
-- Scroll-linked on the front page: where the browser has CSS scroll timelines (`animation-timeline: scroll()/view()`), sections move with the scroll itself, forwards and back, instead of playing once: the hero headline lifts away faster than the page and fades, the pitch trails, the product shot drifts up and closer; the firm names pop in one after another, "What's coming up" rises, its rows slide in, and the closing band's headline grows into place. The halftone mark in every closing band drifts slower than the page. These use the separate `translate`/`scale` properties so they add to the entrance animations (which use `transform`). Elsewhere the play-once `a-view` reveals stay; with reduced motion nothing moves. Reveals finish by about a third of the way up the screen, so nothing is half-faded where people read.
+- Scroll-linked on the front page: where the browser has CSS scroll timelines (`animation-timeline: scroll()/view()`), sections move with the scroll itself, forwards and back, instead of playing once: the hero headline lifts 24px and dims as you leave it; the firm names pop in (the first five staggered), "What's coming up" rises, its rows slide in, and the closing band's headline grows in. Moves are 16 to 24px with the ease-out, and every reveal runs `entry 10%` to `cover 30%`, so it's done before it's a third of the way up the screen. No parallax: nothing moves at a different speed from the page. They use the separate `translate`/`scale` properties, so they add to entrance animations (`transform`) and hover or press. Elsewhere the play-once `a-view` reveals stay; with reduced motion nothing moves.
+- Between pages, a 220ms ease-out crossfade with the header staying put (`@view-transition`, Chrome and Safari 18.2+; a normal load elsewhere; off with reduced motion). `vt.js` loads before first paint on every page so a crossfade cut short by a redirect isn't reported as an error.
 - What's inside a panel settles in piece by piece as it opens (30ms apart).
 - Popovers (the header dropdowns, the phone menu) start at scale 0.95 and grow from the button that opened them, and shrink back into it when they close (`Presence`, `.is-exiting`).
 - Cards glide to their new place over 450ms; switching tabs slides the content in 24px from the side; the toast rises 24px from 0.95.
@@ -132,11 +133,15 @@ product, forwards and backwards (new listings slide in, a tap marks one
 applied, the row becomes a card on the board and moves to Online test, the
 board steps back as the email rises in), with the step text crossfading
 beside it and a progress rail. Each part is a Web Animation whose keyframe
-offsets are scroll points. On touch screens the browser drives them from the
-scroll (a ViewTimeline over `.story-runway`, on the compositor, no script per
-frame); elsewhere script sets them each frame, easing towards the scroll.
-Only transform and opacity move, each on its own layer (`will-change`), and
-nothing is measured while scrolling. The picture is HTML on a
+offsets are scroll points. Each step's moves finish in the first two thirds
+of its quarter and the rest is a pause, so it settles before the next step;
+on phones the track is 280svh (about 70svh per step), elsewhere 400svh. On
+touch screens the browser drives the animations from the scroll (a
+ViewTimeline over `.story-runway`, on the compositor, no script per frame);
+elsewhere script sets them each frame, easing towards the scroll (110ms,
+or 50ms after a big jump such as Page Down). Only transform and opacity
+move; parts get their own layers (`will-change`) only while the story is on
+or near the screen (`is-near`), and nothing is measured while scrolling. The picture is HTML on a
 400 by 340 canvas scaled to fit. No screenshots or video; with reduced motion
 it jumps between the four finished pictures.
 Layout from 1024px wide: filters in a sticky sidebar, listings as a card

@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from "react";
-import { EASE, MOVE, reducedMotion } from "../lib/motion.jsx";
+import { EASE, EMPH, MOVE, reducedMotion } from "../lib/motion.jsx";
 
 // The front page's "how it works", told by the product itself as you scroll.
 // The section pins in place and the scroll plays one continuous animation,
@@ -47,11 +47,9 @@ const ROWS = [
 ];
 
 const CANVAS_W = 400;
-// Where each step comes to rest, for reduced motion.
-const REST = [0.2, 0.43, 0.715, 1];
-// Ease in, then out: one smooth move split across two keyframes.
-const IN = "cubic-bezier(0.55, 0, 1, 0.45)";
-const OUT = "cubic-bezier(0, 0.55, 0.45, 1)";
+// Where each step comes to rest, for reduced motion: inside each step's
+// pause, after its moves have finished.
+const REST = [0.2, 0.43, 0.71, 1];
 
 export default function Story() {
   const root = useRef(null);
@@ -72,6 +70,10 @@ export default function Story() {
     sizes?.observe(fit);
     const all = (sel) => [...el.querySelectorAll(`[data-t="${sel}"]`)];
     const still = reducedMotion();
+    // Its moving parts get their own layers only while it's on or near the
+    // screen (is-near in styles.css), not for the whole visit.
+    const near = typeof IntersectionObserver === "function" ? new IntersectionObserver(([e]) => el.classList.toggle("is-near", e.isIntersecting), { rootMargin: "100% 0px" }) : null;
+    near?.observe(el);
 
     // Touch screens: the browser plays it straight from the scroll. The
     // runway spans exactly the pinned stretch, so "contain" is 0 to 1.
@@ -79,6 +81,7 @@ export default function Story() {
       const anims = timeline(all, { timeline: new ViewTimeline({ subject: runway }), rangeStart: "contain 0%", rangeEnd: "contain 100%" });
       return () => {
         sizes?.disconnect();
+        near?.disconnect();
         for (const a of anims) a.cancel();
       };
     }
@@ -109,7 +112,10 @@ export default function Story() {
     const tick = (t) => {
       const dt = Math.min(64, last ? t - last : 16);
       last = t;
-      shown += (target - shown) * (1 - Math.exp(-dt / 110));
+      // A wheel or trackpad: a soft 110ms catch-up. A big jump (Page Down, a
+      // link, dragging the scroll bar): 50ms, so it doesn't trail the page.
+      const lag = Math.abs(target - shown) > 0.25 ? 50 : 110;
+      shown += (target - shown) * (1 - Math.exp(-dt / lag));
       if (Math.abs(target - shown) < 0.0004) shown = target;
       show(shown);
       if (shown === target) {
@@ -140,6 +146,7 @@ export default function Story() {
       removeEventListener("resize", relayout);
       cancelAnimationFrame(frame);
       sizes?.disconnect();
+      near?.disconnect();
       page?.disconnect();
       for (const a of anims) a.cancel();
     };
@@ -299,7 +306,12 @@ function scrub(el, prop, stops, ease = EASE, drive = null) {
 const y = (px) => `translateY(${px}px)`;
 const at = (x, yy, s = 1) => `translate(${x}px, ${yy}px) scale(${s})`;
 
-/** Every moving part's keyframes, by scroll point. Steps change at 0.25, 0.5 and 0.75. */
+/**
+ * Every moving part's keyframes, by scroll point. Steps change at 0.25,
+ * 0.5 and 0.75; each step's moves finish in about the first two thirds of
+ * its quarter and the rest is a pause, so the picture settles before the
+ * next step starts.
+ */
 function timeline(all, drive = null) {
   const anims = [];
   const add = (sel, prop, stops, ease) => {
@@ -335,24 +347,24 @@ function timeline(all, drive = null) {
   // 3. The list gives way to the board: the row shrinks into a card in
   //    Applied, then the card is picked up and moved on to Online test.
   add("list-label", "opacity", [[0.5, 1], [0.54, 0]]);
-  add("gs", "transform", [[0.03, at(0, -62)], [0.12, at(0, 0)], [0.5, at(0, 0), MOVE], [0.6, at(-125, 41, 0.35)]]);
-  add("gs", "opacity", [[0.53, 1], [0.58, 0]]);
-  add("board-label", "opacity", [[0.53, 0], [0.58, 1]]);
-  add("board-label", "transform", [[0.53, y(6)], [0.58, y(0)]]);
-  add("col", "opacity", (i) => [[0.535 + 0.015 * i, 0], [0.585 + 0.015 * i, 1]]);
-  add("col", "transform", (i) => [[0.535 + 0.015 * i, y(14)], [0.585 + 0.015 * i, y(0)]]);
-  add("card", "opacity", [[0.53, 0], [0.58, 1]]);
-  add("card", "transform", [[0.5, at(125, -41, 1.25), MOVE], [0.6, at(0, 0)], [0.62, at(0, 0), IN], [0.655, at(62, -34, 1.05), OUT], [0.69, at(125, -60)]]);
-  add("due", "opacity", [[0.68, 0], [0.71, 1]]);
-  add("due", "transform", [[0.68, y(4)], [0.71, y(0)]]);
+  add("gs", "transform", [[0.03, at(0, -62)], [0.12, at(0, 0)], [0.5, at(0, 0), EMPH], [0.58, at(-125, 41, 0.35)]]);
+  add("gs", "opacity", [[0.525, 1], [0.56, 0]]);
+  add("board-label", "opacity", [[0.525, 0], [0.56, 1]]);
+  add("board-label", "transform", [[0.525, y(6)], [0.56, y(0)]]);
+  add("col", "opacity", (i) => [[0.53 + 0.012 * i, 0], [0.565 + 0.012 * i, 1]]);
+  add("col", "transform", (i) => [[0.53 + 0.012 * i, y(14)], [0.565 + 0.012 * i, y(0)]]);
+  add("card", "opacity", [[0.525, 0], [0.56, 1]]);
+  add("card", "transform", [[0.5, at(125, -41, 1.25), EMPH], [0.58, at(0, 0)], [0.595, at(0, 0), EMPH], [0.645, at(125, -60)]]);
+  add("due", "opacity", [[0.635, 0], [0.66, 1]]);
+  add("due", "transform", [[0.635, y(4)], [0.66, y(0)]]);
 
   // 4. The board steps back and the morning email rises in.
-  add("board", "transform", [[0.75, `${y(0)} scale(1)`], [0.85, `${y(-18)} scale(0.94)`]]);
-  add("board", "opacity", [[0.76, 1], [0.83, 0]]);
-  add("mail-label", "opacity", [[0.79, 0], [0.84, 1]]);
-  add("mail", "transform", [[0.76, `${y(80)} scale(0.97)`], [0.87, `${y(0)} scale(1)`]]);
-  add("mail", "opacity", [[0.76, 0], [0.82, 1]]);
-  add("mail-row", "opacity", (i) => [[0.85 + 0.03 * i, 0], [0.89 + 0.03 * i, 1]]);
-  add("mail-row", "transform", (i) => [[0.85 + 0.03 * i, y(8)], [0.89 + 0.03 * i, y(0)]]);
+  add("board", "transform", [[0.75, `${y(0)} scale(1)`], [0.82, `${y(-18)} scale(0.94)`]]);
+  add("board", "opacity", [[0.755, 1], [0.805, 0]]);
+  add("mail-label", "opacity", [[0.775, 0], [0.81, 1]]);
+  add("mail", "transform", [[0.755, `${y(80)} scale(0.97)`, EMPH], [0.84, `${y(0)} scale(1)`]]);
+  add("mail", "opacity", [[0.755, 0], [0.8, 1]]);
+  add("mail-row", "opacity", (i) => [[0.82 + 0.025 * i, 0], [0.85 + 0.025 * i, 1]]);
+  add("mail-row", "transform", (i) => [[0.82 + 0.025 * i, y(8)], [0.85 + 0.025 * i, y(0)]]);
   return anims;
 }
