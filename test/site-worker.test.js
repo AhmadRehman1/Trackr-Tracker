@@ -969,3 +969,25 @@ test("with only the SMTP mailbox (no Resend), sign-ups still work", async () => 
     await resend.close();
   }
 });
+
+test("the queries every page runs use an index, not a read of every listing ever seen", async () => {
+  const { DatabaseSync } = await import("node:sqlite");
+  const { readdirSync, readFileSync: read } = await import("node:fs");
+  const db = new DatabaseSync(":memory:");
+  const dir = new URL("../site/migrations/", import.meta.url);
+  for (const f of readdirSync(dir).filter((f) => f.endsWith(".sql")).sort()) db.exec(read(new URL(f, dir), "utf8"));
+  const plan = (sql) => {
+    const stmt = db.prepare(`EXPLAIN QUERY PLAN ${sql}`);
+    return (sql.includes("?") ? stmt.all(1) : stmt.all()).map((r) => r.detail).join(" | ");
+  };
+  const hot = [
+    "SELECT key, data, first_seen, active FROM listings WHERE active = 1",
+    "SELECT MIN(first_seen) AS at FROM listings",
+    "SELECT MAX(last_seen) AS at FROM listings",
+  ];
+  for (const sql of hot) assert.doesNotMatch(plan(sql), /SCAN listings(?! USING)/, `${sql}\n${plan(sql)}`);
+  const worker = read(new URL("../site/src/worker.js", import.meta.url), "utf8");
+  // The tracker's own listings: open ones, plus closed ones you're tracking.
+  const tracker = /`(SELECT key, data, first_seen, active FROM listings WHERE active = 1\s+UNION[\s\S]*?)`/.exec(worker)[1];
+  assert.doesNotMatch(plan(tracker.replace(/\?1/g, "?")), /SCAN listings(?! USING)/, plan(tracker));
+});

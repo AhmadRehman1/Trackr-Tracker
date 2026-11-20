@@ -108,9 +108,9 @@ async function route(request, env, url) {
 
   if (path.startsWith("/api/admin/")) {
     requireAdmin(request, env);
-    if (method === "POST" && path === "/api/admin/listings") return json(await upsertListings(db, await body(request)));
-    if (method === "POST" && path === "/api/admin/listings/merge") return json(await mergeListings(db, await body(request)));
-    if (method === "POST" && path === "/api/admin/listings/retire") return json(await retireListings(db, await body(request)));
+    if (method === "POST" && path === "/api/admin/listings") return json(await forgetting(url, upsertListings(db, await body(request))));
+    if (method === "POST" && path === "/api/admin/listings/merge") return json(await forgetting(url, mergeListings(db, await body(request))));
+    if (method === "POST" && path === "/api/admin/listings/retire") return json(await forgetting(url, retireListings(db, await body(request))));
     if (method === "POST" && path === "/api/admin/people") return json(await syncPeople(db, await body(request)));
     if (method === "GET" && path === "/api/admin/people") return json(await allPeople(db));
     if (method === "GET" && path === "/api/admin/listings/first-seen") return json(await firstSeen(db));
@@ -127,7 +127,7 @@ async function route(request, env, url) {
   }
 
   // Public listings only, so browsers and Cloudflare may keep them for 5 minutes.
-  if (method === "GET" && path === "/api/demo") return json(await demo(db), 200, { "Cache-Control": "public, max-age=300" });
+  if (method === "GET" && path === "/api/demo") return json(await cachedDemo(env, url.origin), 200, { "Cache-Control": "public, max-age=300" });
   if (method === "POST" && path === "/api/login") return json(await emailLink(request, env, url, await body(request)));
   if (method === "POST" && path === "/api/feedback") return json(await sendFeedback(request, env, await body(request)));
 
@@ -175,8 +175,11 @@ async function myTracker(db, me) {
   const [listings, progress, first] = await Promise.all([
     db
       .prepare(
-        `SELECT key, data, first_seen, active FROM listings
-         WHERE active = 1 OR key IN (SELECT key FROM progress WHERE person_id = ?1 AND (status != 'not_started' OR note != '' OR next_step IS NOT NULL))`,
+        // Two parts (not one OR), so each uses an index instead of reading every listing ever seen.
+        `SELECT key, data, first_seen, active FROM listings WHERE active = 1
+         UNION
+         SELECT key, data, first_seen, active FROM listings
+         WHERE key IN (SELECT key FROM progress WHERE person_id = ?1 AND (status != 'not_started' OR note != '' OR next_step IS NOT NULL))`,
       )
       .bind(me.id)
       .all(),
@@ -243,8 +246,8 @@ async function calendar(db, url, token) {
   const [listings, progress] = await Promise.all([
     db
       .prepare(
-        `SELECT key, data, first_seen, active FROM listings
-         WHERE ${all ? "active = 1 OR " : ""}key IN (SELECT key FROM progress WHERE person_id = ?1)`,
+        `${all ? "SELECT key, data, first_seen, active FROM listings WHERE active = 1 UNION " : ""}SELECT key, data, first_seen, active FROM listings
+         WHERE key IN (SELECT key FROM progress WHERE person_id = ?1)`,
       )
       .bind(person.id)
       .all(),
@@ -587,6 +590,36 @@ async function setEmails(db, me, { on }) {
 // ------------------------------------------------------------------- public
 
 /** The demo: every open listing, with no one's progress. */
+// The open listings, which nearly every page shows, kept in Cloudflare's
+// cache for 10 minutes so that visits (and search engines crawling the firm
+// pages) don't each read the database: D1's free plan allows 5 million rows
+// read a day. The daily upload clears it. No cache (tests, workers.dev): read.
+const DEMO_TTL = 600;
+const demoKey = (origin) => `${origin}/__cache/demo`;
+
+async function cachedDemo(env, origin) {
+  const cache = typeof caches !== "undefined" ? caches.default : null;
+  const hit = cache ? await cache.match(demoKey(origin)).catch(() => null) : null;
+  if (hit) return hit.json();
+  const data = await demo(env.DB);
+  if (cache) {
+    const res = new Response(JSON.stringify(data), { headers: { "Content-Type": "application/json", "Cache-Control": `public, max-age=${DEMO_TTL}` } });
+    await cache.put(demoKey(origin), res).catch(() => {});
+  }
+  return data;
+}
+
+/** Waits for a change to the listings, then clears the cached copy. */
+async function forgetting(url, change) {
+  const result = await change;
+  await forgetDemo(url.origin);
+  return result;
+}
+
+async function forgetDemo(origin) {
+  if (typeof caches !== "undefined") await caches.default.delete(demoKey(origin)).catch(() => {});
+}
+
 async function demo(db) {
   const [listings, first] = await Promise.all([
     db.prepare("SELECT key, data, first_seen, active FROM listings WHERE active = 1").all(),
@@ -828,7 +861,7 @@ async function appPage(env, url, request, page) {
   headers.set("Cache-Control", "public, max-age=0, must-revalidate");
   let body = html;
   try {
-    body = renderPage(html, page, await demo(env.DB), url.origin);
+    body = renderPage(html, page, await cachedDemo(env, url.origin), url.origin);
   } catch (err) {
     console.error(err);
   }
@@ -844,7 +877,7 @@ async function firmPage(env, url, request, slug) {
   const asset = await env.ASSETS.fetch(new Request(new URL("/faq", url), request));
   if (!asset.ok) return asset;
   const html = await asset.text();
-  const { firms, aliases } = firmsOf((await demo(env.DB)).listings);
+  const { firms, aliases } = firmsOf((await cachedDemo(env, url.origin)).listings);
   if (slug && !firms.has(slug) && aliases.has(slug)) {
     const next = new URL(`/firms/${aliases.get(slug)}`, url);
     next.search = url.search;
@@ -895,7 +928,7 @@ async function unsubscribe(request, db, key) {
 }
 
 async function sitemapResponse(db, url) {
-  const [row, data] = await Promise.all([db.prepare("SELECT MAX(last_seen) AS at FROM listings").first().catch(() => null), demo(db).catch(() => ({ listings: [] }))]);
+  const [row, data] = await Promise.all([db.prepare("SELECT MAX(last_seen) AS at FROM listings").first().catch(() => null), cachedDemo({ DB: db }, url.origin).catch(() => ({ listings: [] }))]);
   const slugs = listedFirms(firmsOf(data.listings).firms).map((f) => f.slug);
   return new Response(sitemap(url.origin, row?.at ?? null, slugs), {
     headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=3600" },
