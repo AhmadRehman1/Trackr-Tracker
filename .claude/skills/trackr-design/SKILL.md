@@ -87,10 +87,11 @@ can't do alone: `Reveal` (a panel opening from its own height), `InView`
 place), `useLinger` (a card fades out where it was) and `CountUp`. Use these,
 not new values or a library.
 Motion should be noticeable (people should see the page come alive) but calm:
-no bounce, no overshoot, nothing that loops except the hero screenshot's slow float.
+no bounce, no overshoot, nothing that loops on its own.
 - Durations: 200ms (presses, small fades, menus), 300ms (panels opening: How to apply, Details, Settings), 550ms (entrances), 700ms (the hero screenshot, scroll reveals). Exits are 20% shorter than their entrance (panels close in 240ms, menus in 160ms).
 - Easing: ease-out (`--ease-out`, `EASE`) for things arriving or leaving; ease-in-out (`MOVE`) for things moving across the screen (cards gliding, the tab underline). No bounce or overshoot anywhere.
 - Rises: 24px for the hero (staggered about 0.1s apart), 32px for sections scrolling into view, 16px for cards. List rows are staggered 30ms apart. Firm names pop in (scale 0.9 to 1).
+- Scroll-linked on the front page: where the browser has CSS scroll timelines (`animation-timeline: scroll()/view()`), sections move with the scroll itself, forwards and back, instead of playing once: the hero headline lifts away faster than the page and fades, the pitch trails, the product shot drifts up and closer; the firm names pop in one after another, "What's coming up" rises, its rows slide in, and the closing band's headline grows into place. The halftone mark in every closing band drifts slower than the page. These use the separate `translate`/`scale` properties so they add to the entrance animations (which use `transform`). Elsewhere the play-once `a-view` reveals stay; with reduced motion nothing moves. Reveals finish by about a third of the way up the screen, so nothing is half-faded where people read.
 - What's inside a panel settles in piece by piece as it opens (30ms apart).
 - Popovers (the header dropdowns, the phone menu) start at scale 0.95 and grow from the button that opened them, and shrink back into it when they close (`Presence`, `.is-exiting`).
 - Cards glide to their new place over 450ms; switching tabs slides the content in 24px from the side; the toast rises 24px from 0.95.

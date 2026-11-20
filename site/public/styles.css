@@ -1375,3 +1375,58 @@ a.firm:hover { text-decoration: underline; }
 @media (max-width: 760px) {
   .cta::before { width: 130vw; right: -45vw; opacity: 0.09; }
 }
+
+/* ---- Scroll-linked motion on the front page ----
+   Like the story: things move with the scroll itself, forwards and back,
+   instead of playing once when they first appear. The browser runs these on
+   its compositor (CSS scroll timelines), so they keep up with a finger on a
+   phone. Browsers without scroll timelines keep the reveals above (a-view,
+   played once by InView); reduced motion keeps everything still. They use
+   the separate translate and scale properties, so they add to the entrance
+   animations (which use transform) instead of replacing them. */
+@keyframes sd-leave { to { translate: 0 -14vh; opacity: 0.2; } }
+@keyframes sd-lag { to { translate: 0 -5vh; } }
+@keyframes sd-drift { to { translate: 0 -9vh; scale: 1.04; } }
+@keyframes sd-rise { from { opacity: 0; translate: 0 56px; } to { opacity: 1; translate: 0 0; } }
+@keyframes sd-pop { from { opacity: 0; translate: 0 28px; scale: 0.9; } to { opacity: 1; translate: 0 0; scale: 1; } }
+@keyframes sd-slide { from { opacity: 0; translate: -40px 0; } to { opacity: 1; translate: 0 0; } }
+@keyframes sd-grow { from { opacity: 0; translate: 0 80px; scale: 0.9; } to { opacity: 1; translate: 0 0; scale: 1; } }
+@keyframes sd-halftone { from { translate: 0 -25%; } to { translate: 0 -75%; } }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* The hero as you leave it: the headline lifts away faster than the page
+       and fades, the pitch trails a little, and the product shot drifts up
+       and closer (instead of bobbing on its own). */
+    .landing .hero-head { animation: sd-leave linear both; animation-timeline: scroll(root); animation-range: 0 85vh; }
+    .landing .hero-copy { animation: sd-lag linear both; animation-timeline: scroll(root); animation-range: 0 100vh; }
+    .landing .a-hero-shot { animation: a-shot 700ms var(--ease-out) 250ms both, sd-drift linear both; animation-timeline: auto, scroll(root); animation-range: normal, 0 100vh; }
+
+    /* Further down, each piece rises into place as it scrolls in, and sinks
+       back if you scroll up again. The play-once versions are switched off. */
+    .landing :is(.a-view, .a-view.in) { opacity: 1; translate: none; transition: none; }
+    .landing .firms h3, .landing .upcoming-copy, .landing .preview-more { animation: sd-rise linear both; animation-timeline: view(); animation-range: entry 0% cover 30%; }
+    /* The firm names pop in one after another across the list. */
+    .landing #firm-list { view-timeline: --firm-names block; }
+    .landing :is(.a-view-list, .a-view-list.in, .a-view-list.pop.in) > li { opacity: 1; animation: none; }
+    .landing #firm-list.a-view-list > li {
+      animation: sd-pop linear both; animation-timeline: --firm-names;
+      animation-range: entry 0% cover 35%;
+      animation-range: entry calc(var(--i, 0) * 4%) cover calc(18% + var(--i, 0) * 2%);
+    }
+    /* The closing dates slide in row by row. */
+    .landing #preview-list.a-view-list > li { animation: sd-slide linear both; animation-timeline: view(); animation-range: entry 0% cover 28%; }
+
+    /* The closing band: its headline grows into place, then the button. */
+    .landing-end :is(.a-view, .a-view.in) { opacity: 1; translate: none; transition: none; }
+    .landing-end .cta { view-timeline: --band block; }
+    .landing-end .cta h2 { animation: sd-grow linear both; animation-timeline: --band; animation-range: entry 5% cover 42%; }
+    .landing-end .cta :is(.button, .cta-more) { animation: sd-rise linear both; animation-timeline: --band; animation-range: entry 25% cover 50%; }
+  }
+}
+/* Every closing band: the halftone mark drifts slower than the page, for depth. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .cta { view-timeline-name: --band; view-timeline-axis: block; }
+    .cta::before { animation: sd-halftone linear both; animation-timeline: --band; }
+  }
+}
