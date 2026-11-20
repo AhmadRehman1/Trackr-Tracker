@@ -99,3 +99,31 @@ for (const reducedMotion of ["no-preference", "reduce"]) {
     await expect.poll(() => opacity(page, ".story-step:nth-child(1)")).toBeGreaterThan(0.99);
   });
 }
+
+test("the rest of the front page moves with the scroll, both ways, and stays still with reduced motion", async ({ page }) => {
+  await page.goto("/");
+  const row = page.locator("#preview-list > li").first();
+  await row.waitFor();
+  const rowOpacity = () => row.evaluate((el) => Number(getComputedStyle(el).opacity));
+  // Just below the screen: not there yet. Scrolled into view: in place. Back up: gone again.
+  const scrollRowTo = (fromBottom) => row.evaluate((el, fromBottom) => scrollTo(0, el.getBoundingClientRect().top + scrollY - innerHeight + fromBottom), fromBottom);
+  await scrollRowTo(-40);
+  await expect.poll(rowOpacity).toBeLessThan(0.05);
+  await row.evaluate((el) => scrollTo(0, el.getBoundingClientRect().top + scrollY - innerHeight / 2));
+  await expect.poll(rowOpacity).toBeGreaterThan(0.99);
+  await scrollRowTo(-40);
+  await expect.poll(rowOpacity).toBeLessThan(0.05);
+  // The headline lifts away as you leave the top.
+  const headY = () => page.locator(".hero-head").evaluate((el) => el.getBoundingClientRect().top + scrollY);
+  await page.evaluate(() => new Promise((done) => { scrollTo(0, 0); requestAnimationFrame(() => requestAnimationFrame(done)); }));
+  const atTop = await headY();
+  await page.evaluate(() => scrollTo(0, innerHeight / 2));
+  await expect.poll(headY).toBeLessThan(atTop - 10);
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.evaluate(() => scrollTo(0, 0));
+  await scrollRowTo(-40);
+  await expect.poll(rowOpacity).toBeGreaterThan(0.99);
+  await page.evaluate(() => scrollTo(0, innerHeight / 2));
+  await expect.poll(headY).toBe(atTop);
+});

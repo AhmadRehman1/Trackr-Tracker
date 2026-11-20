@@ -12,9 +12,13 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 // Content-Security-Policy would block. Movement is switched off for people
 // who ask for reduced motion, here and in the CSS.
 
-// Ease-out for things arriving or leaving; ease-in-out for things that move
-// from one place on screen to another (a card gliding, the tab underline).
+// The site's only three curves (the same as --ease-out, --ease-emph and
+// --ease-move in styles.css). Ease-out for things arriving, leaving or
+// settling; emphasis (a quick start, a long soft landing) for the bigger
+// moves in the front page's story; ease-in-out for things that move from
+// one place on screen to another (a card gliding, the tab underline).
 export const EASE = "cubic-bezier(0.25, 1, 0.5, 1)";
+export const EMPH = "cubic-bezier(0.32, 0.72, 0, 1)";
 export const MOVE = "cubic-bezier(0.65, 0, 0.35, 1)";
 const FAST = 200;
 // A panel opening (How to apply, Details, Settings); closing is 20% shorter.

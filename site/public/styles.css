@@ -20,7 +20,13 @@
   --alert: #a1262b;
   --ok: #246b45;
   --radius: 6px;
-  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* The only three easing curves (and in motion.jsx): ease-out for anything
+     arriving, settling or tied to the scroll; emphasis for the story's
+     bigger moves; move for things travelling across the screen. */
+  --ease-out: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-emph: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-move: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease: var(--ease-out);
   color-scheme: light;
 }
 
@@ -884,7 +890,6 @@ body.guest .save { display: none; }
 /* ---- Motion in the app (site/app/src/lib/motion.jsx) ----
    Entrances are plain CSS animations: `--i` staggers a list. The
    reduced-motion rule above switches all of them off. */
-:root { --ease-out: cubic-bezier(0.25, 1, 0.5, 1); }
 @keyframes a-fade { from { opacity: 0; } }
 @keyframes a-rise { from { opacity: 0; transform: translateY(24px); } }
 @keyframes a-card { from { opacity: 0; transform: translateY(16px); } }
@@ -902,7 +907,6 @@ body.guest .save { display: none; }
 @keyframes a-slide { from { opacity: 0; transform: translateX(24px); } }
 @keyframes a-toast { from { opacity: 0; transform: translateY(24px) scale(0.95); } }
 @keyframes a-shot { from { opacity: 0; transform: translateX(40px); } }
-@keyframes a-float { 50% { translate: 0 -6px; } }
 .a-fade { animation: a-fade 200ms var(--ease-out) both; }
 .a-rise { animation: a-rise 550ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 70ms); }
 /* List rows arrive 30ms apart. */
@@ -915,12 +919,12 @@ body.guest .save { display: none; }
 .nav-panel.a-drop { transform-origin: 32px top; }
 .mobile-menu.a-drop { transform-origin: calc(100% - 24px) top; }
 /* Closing goes back into the trigger, 20% quicker than opening. */
-.nav-panel.is-exiting, .mobile-menu.is-exiting { animation: a-drop-out 160ms cubic-bezier(0.5, 0, 0.75, 0) both; pointer-events: none; }
+.nav-panel.is-exiting, .mobile-menu.is-exiting { animation: a-drop-out 160ms var(--ease-out) both; pointer-events: none; }
 .a-item { animation: a-item 200ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 30ms); }
 .a-tick { display: inline-block; white-space: pre; animation: a-tick 550ms var(--ease-out) both; }
 .a-slide { animation: a-slide 550ms var(--ease-out) both; }
 .toast-wrap .a-toast { animation: a-toast 550ms var(--ease-out) both; }
-.a-hero-shot { animation: a-shot 700ms var(--ease-out) 250ms both, a-float 6s ease-in-out 1.2s infinite; }
+.a-hero-shot { animation: a-shot 700ms var(--ease-out) 250ms both; }
 /* Sections further down rise as they scroll into view (InView adds `in`). */
 .a-view { opacity: 0; translate: 0 32px; transition: opacity 700ms var(--ease-out), translate 700ms var(--ease-out); }
 .a-view.in { opacity: 1; translate: 0 0; }
@@ -1290,8 +1294,9 @@ a.firm:hover { text-decoration: underline; }
 /* The stretch of scroll the story plays over (Story.jsx): from where the
    picture pins under the header to where it lets go. */
 .story-runway { position: absolute; left: 0; top: calc(-1 * var(--story-top)); bottom: 0; width: 1px; visibility: hidden; pointer-events: none; }
-/* Everything that moves gets its own layer, so moving it is only compositing. */
-.story [data-t] { will-change: transform, opacity; }
+/* While the story is on or near the screen, everything in it that moves gets
+   its own layer, so moving it is only compositing (Story.jsx adds is-near). */
+.story.is-near [data-t] { will-change: transform, opacity; }
 .story-sticky { position: sticky; top: var(--story-top); height: calc(100vh - var(--story-top)); height: calc(100svh - var(--story-top)); display: grid; align-content: center; gap: 20px; }
 @media (min-width: 1024px) {
   .story-sticky { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); align-items: center; align-content: normal; gap: 80px; }
@@ -1354,6 +1359,10 @@ a.firm:hover { text-decoration: underline; }
   .story-step h3 { font-size: 24px; }
   .story-step p { margin-top: 8px; font-size: 15.5px; }
 }
+@media (max-width: 767px) {
+  /* About 70svh of scroll per step on a phone: fewer flicks. */
+  .story-track { height: 280vh; height: 280svh; }
+}
 @media (max-width: 560px) {
   .story { --story-top: 76px; margin-top: 96px; }
   .story-frame { padding: 6px; }
@@ -1374,4 +1383,56 @@ a.firm:hover { text-decoration: underline; }
 }
 @media (max-width: 760px) {
   .cta::before { width: 130vw; right: -45vw; opacity: 0.09; }
+}
+
+/* ---- Scroll-linked motion on the front page ----
+   Like the story: things move with the scroll itself, forwards and back,
+   instead of playing once when they first appear. The browser runs these on
+   its compositor (CSS scroll timelines), so they keep up with a finger on a
+   phone. Browsers without scroll timelines keep the reveals above (a-view,
+   played once by InView); reduced motion keeps everything still.
+   The rules: small moves (16 to 24px), ease-out, and every reveal done by
+   the time it's a third of the way up the screen, so nothing is still
+   moving where people read. No parallax (nothing moving at a different
+   speed from the page). They use the separate translate and scale
+   properties, so they add to the entrance animations (which use transform)
+   and to hover and press (which use translate and scale on other elements). */
+@keyframes sd-leave { to { translate: 0 -24px; opacity: 0.35; } }
+@keyframes sd-rise { from { opacity: 0; translate: 0 24px; } }
+@keyframes sd-pop { from { opacity: 0; translate: 0 16px; scale: 0.96; } }
+@keyframes sd-slide { from { opacity: 0; translate: -24px 0; } }
+@keyframes sd-grow { from { opacity: 0; translate: 0 24px; scale: 0.97; } }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* The hero lifts a little and dims as you scroll away from it. */
+    .landing .hero-head { animation: sd-leave var(--ease-out) both; animation-timeline: scroll(root); animation-range: 0 70vh; }
+
+    /* Further down, each piece rises into place as it scrolls in, and sinks
+       back if you scroll up again. The play-once versions are switched off. */
+    .landing :is(.a-view, .a-view.in), .landing-end :is(.a-view, .a-view.in) { opacity: 1; translate: none; transition: none; }
+    .landing :is(.a-view-list, .a-view-list.in, .a-view-list.pop.in) > li { opacity: 1; animation: none; }
+    .landing .firms h3, .landing .upcoming-copy, .landing .preview-more { animation: sd-rise var(--ease-out) both; animation-timeline: view(); animation-range: entry 10% cover 30%; }
+    /* The firm names pop in one after another (the first five staggered). */
+    .landing #firm-list { view-timeline: --firm-names block; }
+    .landing #firm-list.a-view-list > li {
+      animation: sd-pop var(--ease-out) both; animation-timeline: --firm-names;
+      animation-range: entry 10% cover 30%;
+      animation-range: entry calc(5% + min(var(--i, 0), 5) * 4%) cover calc(25% + min(var(--i, 0), 5) * 4%);
+    }
+    /* The closing dates slide in row by row as each one comes up. */
+    .landing #preview-list.a-view-list > li { animation: sd-slide var(--ease-out) both; animation-timeline: view(); animation-range: entry 10% cover 30%; }
+
+    /* The closing band: its headline grows into place, then the button. */
+    .landing-end .cta { view-timeline: --band block; }
+    .landing-end .cta h2 { animation: sd-grow var(--ease-out) both; animation-timeline: --band; animation-range: entry 10% cover 30%; }
+    .landing-end .cta :is(.button, .cta-more) { animation: sd-rise var(--ease-out) both; animation-timeline: --band; animation-range: entry 20% cover 35%; }
+  }
+}
+
+/* Moving between pages: a short crossfade, the header staying put, where
+   the browser can (Chrome, Safari 18.2+); a normal page load elsewhere. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 220ms; animation-timing-function: var(--ease-out); }
+  .top { view-transition-name: site-header; }
 }
