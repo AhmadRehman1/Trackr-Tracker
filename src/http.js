@@ -19,12 +19,12 @@ const USER_AGENT =
  * each time), since that's the site asking us to slow down.
  */
 export function fetchJson(url, options = {}) {
-  return withRetry(() => request(url, options, (response) => response.json()));
+  return withRetry(() => request(url, options, (response) => response.json()), options.slowDownRetries);
 }
 
 /** Like fetchJson, for HTML pages. */
 export function fetchText(url, options = {}) {
-  return withRetry(() => request(url, { accept: "text/html", ...options }, (response) => response.text()));
+  return withRetry(() => request(url, { accept: "text/html", ...options }, (response) => response.text()), options.slowDownRetries);
 }
 
 // How long to wait before retrying (tests set these lower).
@@ -32,12 +32,14 @@ export const RETRY = { delayMs: 2000, slowDownMs: 5000, maxWaitMs: 60_000 };
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-async function withRetry(attempt) {
+// `slowDownRetries`: how many times a 429 is retried (3 unless a caller,
+// like Workday, knows retrying doesn't help).
+async function withRetry(attempt, slowDownRetries = 3) {
   for (let tries = 1; ; tries++) {
     try {
       return await attempt();
     } catch (err) {
-      if (err.slowDown && tries <= 3) {
+      if (err.slowDown && tries <= slowDownRetries) {
         // Retry-After in seconds, else 5s, 10s, 20s.
         await sleep(Math.min(err.retryAfterMs ?? RETRY.slowDownMs * 2 ** (tries - 1), RETRY.maxWaitMs));
         continue;

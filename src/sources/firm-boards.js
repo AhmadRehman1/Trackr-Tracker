@@ -28,7 +28,8 @@ const BOARDS = [
   { ats: "greenhouse", slug: "mako", company: "Mako Trading" },
   { ats: "greenhouse", slug: "mangroup", company: "Man Group" },
   { ats: "greenhouse", slug: "marshallwace", company: "Marshall Wace" },
-  { ats: "greenhouse", slug: "oldmissioncapital", company: "Old Mission" },
+  // Old Mission (greenhouse/oldmissioncapital) closed its board in November 2026 (404 every day);
+  // add it back here once its new careers board is known.
   { ats: "greenhouse", slug: "point72", company: "Point72" },
   { ats: "greenhouse", slug: "quadraturecapital", company: "Quadrature Capital" },
   { ats: "greenhouse", slug: "quberesearchandtechnologies", company: "Qube Research & Technologies" },
@@ -144,11 +145,25 @@ export function programmePages(now = new Date()) {
 }
 
 // Every firm's Workday site is served by Workday itself, which turns away a
-// visitor that asks too often (429): from mid-November 2026 nearly all of
-// them did, every morning. So Workday is asked one request at a time with a
-// pause between, and once it has turned us away three boards in a row the
-// rest of its boards wait for tomorrow (their listings are kept meanwhile).
-export const WORKDAY = { gapMs: Number(process.env.WORKDAY_GAP_MS ?? 600), giveUpAfter: 3 };
+// visitor that asks too often (429): from mid-November 2026 it turned away
+// GitHub's servers almost every morning, however slowly they asked. So
+// Workday is asked one request at a time with a pause between; a refusal
+// isn't retried (waiting didn't help, and only made the morning emails
+// late); once three boards in a row have turned us away the rest wait for
+// tomorrow (their listings are kept meanwhile); and the boards take turns
+// to go first, a different one each day, so the same few aren't always the
+// only ones asked. `startAt` fixes the first board (for tests).
+export const WORKDAY = { gapMs: Number(process.env.WORKDAY_GAP_MS ?? 600), giveUpAfter: 3, startAt: null };
+
+/** The boards with the Workday ones in today's turn: each day the next one goes first. */
+export function inTurn(boards, now = new Date()) {
+  const wd = boards.filter((b) => b.ats === "workday");
+  if (!wd.length) return boards;
+  const day = Math.floor(now.getTime() / 86_400_000);
+  const start = (WORKDAY.startAt ?? day) % wd.length;
+  const turned = [...wd.slice(start), ...wd.slice(0, start)];
+  return [...boards.filter((b) => b.ats !== "workday"), ...turned];
+}
 let workdayQueue = Promise.resolve();
 let lastWorkday = 0;
 let workdayRefusals = 0;
@@ -163,7 +178,7 @@ function workdayJson(url, options) {
     await sleep(Math.max(0, lastWorkday + WORKDAY.gapMs - Date.now()));
     lastWorkday = Date.now();
     try {
-      const data = await plainFetchJson(url, options);
+      const data = await plainFetchJson(url, { ...options, slowDownRetries: 0 });
       workdayRefusals = 0;
       return data;
     } catch (err) {
@@ -344,7 +359,7 @@ export default {
     const failures = [];
     const failedPrefixes = [];
     workdayRefusals = 0;
-    const perBoard = await mapWithConcurrency(BOARDS, 6, async (board) => {
+    const perBoard = await mapWithConcurrency(inTurn(BOARDS), 6, async (board) => {
       try {
         const jobs = await ADAPTERS[board.ats](board);
         const matching = jobs.filter((j) => forStudents(j.title) && isUkLocation(j.location));

@@ -10,7 +10,7 @@ delete process.env.HTTPS_PROXY;
 delete process.env.https_proxy;
 
 const { MockAgent, setGlobalDispatcher, getGlobalDispatcher } = await import("undici");
-const { default: firmBoards, programmePages, summarise, WORKDAY } = await import("../src/sources/firm-boards.js");
+const { default: firmBoards, programmePages, summarise, WORKDAY, inTurn } = await import("../src/sources/firm-boards.js");
 const { RETRY } = await import("../src/http.js");
 WORKDAY.gapMs = 0;
 RETRY.delayMs = 1;
@@ -234,17 +234,18 @@ test("greenhouse: student internships and placements are kept as their own kinds
   });
 });
 
-test("workday: a 429 is retried, and after three boards turn us away the rest wait for tomorrow", async () => {
+test("workday: a 429 isn't retried, and after three boards turn us away the rest wait for tomorrow", async () => {
   const tenantOf = (url) => /https:\/\/([^.]+)\.wd\d+\.myworkdayjobs\.com/.exec(url)?.[1];
   const busy = new Set(["mmc", "mufgub", "citi", "ms"]);
   fakeBoards([
     [({ url }) => busy.has(tenantOf(url)), 429],
     [({ url }) => !!tenantOf(url), { jobPostings: [] }],
   ]);
-  const { warnings } = await firmBoards.fetch();
+  WORKDAY.startAt = 0;
+  const { warnings } = await firmBoards.fetch().finally(() => (WORKDAY.startAt = null));
   const asked = (tenant) => requests.filter((r) => tenantOf(r.url) === tenant).length;
-  // The first board's first search is tried 4 times (once, then 3 retries), and that refusal ends the board.
-  assert.equal(asked("mmc"), 4);
+  // The first board's first search is asked once: waiting didn't help, and made the morning emails late.
+  assert.equal(asked("mmc"), 1);
   // After three boards in a row turn us away, the rest of the Workday boards aren't asked today.
   assert.equal(asked("ms"), 0);
   assert.equal(asked("barclays"), 0);
@@ -262,4 +263,14 @@ test("summarise: failures become one line per kind", () => {
     "C: GET x failed: 500",
   ]);
   assert.deepEqual(summarise([]), []);
+});
+
+test("workday: the boards take turns to go first, a different one each day", () => {
+  const boards = [{ ats: "greenhouse", slug: "g" }, ...["a", "b", "c"].map((slug) => ({ ats: "workday", slug }))];
+  const order = (iso) => inTurn(boards, new Date(iso)).map((b) => b.slug).join(" ");
+  const days = ["2026-11-21", "2026-11-22", "2026-11-23", "2026-11-24"].map((d) => order(`${d}T05:45:00Z`));
+  assert.equal(new Set(days.slice(0, 3)).size, 3, "three days, three different firsts");
+  assert.equal(days[3], days[0], "and round again");
+  for (const d of days) assert.match(d, /^g /, "other boards are untouched");
+  assert.equal(order("2026-11-21T05:45:00Z"), order("2026-11-21T23:59:00Z"), "the same all day");
 });
