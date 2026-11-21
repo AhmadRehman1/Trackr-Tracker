@@ -3,6 +3,7 @@ import { createServer } from "node:http";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { fakeD1 } from "./helpers/fake-d1.js";
+import { fakeSmtp } from "./helpers/fake-smtp.js";
 import worker from "../site/src/worker.js";
 
 function site() {
@@ -907,4 +908,86 @@ test("/firms lists every firm A to Z, and the sitemap has their pages", async ()
   const xml = await (await s.get("/sitemap.xml")).text();
   for (const path of ["/firms", "/firms/goldman-sachs", "/firms/jp-morgan", "/firms/morgan-stanley"]) assert.match(xml, new RegExp(`<loc>https://ahmadstrackr.me${path}</loc>`));
   assert.doesNotMatch(xml, /\/firms\/jpmc</);
+});
+
+// The daily emails' SMTP mailbox (iCloud+), which sign-in emails now go through first.
+const SMTP_ENV = { SMTP_HOST: "smtp.mail.me.com", SMTP_PORT: "587", SMTP_USER: "me@icloud.com", SMTP_PASS: "app-pass", SMTP_FROM: "Ahmad's Trackr <hello@ahmadstrackr.me>" };
+
+test("sign-in emails go through the SMTP mailbox first when it's set up, not Resend", async () => {
+  const resend = await fakeResend();
+  try {
+    const smtp = fakeSmtp();
+    const s = signupSite(resend, { ...SMTP_ENV, SMTP_CONNECT: smtp.connect });
+    const { status, data } = await s.call("POST", "/api/login", { body: { email: "Friend@Gmail.com", name: "Sam" } });
+    assert.equal(status, 200, JSON.stringify(data));
+    assert.ok(smtp.log.includes("RCPT TO:<friend@gmail.com>"), smtp.log.join("\n"));
+    assert.equal(resend.sent.length, 0, "Resend is only the backup");
+    const email = smtp.messages[0];
+    assert.match(email, /\r\nSubject: Your Ahmad's Trackr link\r\n/);
+    const { data: people } = await s.admin("GET", "/api/admin/people");
+    const friend = people.people.find((p) => p.email === "friend@gmail.com");
+    const text = Buffer.from(email.split(/--b[0-9a-f]+\r\n/)[1].split("\r\n\r\n")[1].replace(/\r\n/g, ""), "base64").toString();
+    assert.match(text, new RegExp(`https://ahmadstrackr\\.me/#t=${friend.token}`), "the email has their own link");
+  } finally {
+    await resend.close();
+  }
+});
+
+test("if the SMTP mailbox refuses, the sign-in email goes through Resend instead", async () => {
+  const resend = await fakeResend();
+  try {
+    const smtp = fakeSmtp({ reject: { AUTH: "535 5.7.8 authentication failed" } });
+    const s = signupSite(resend, { ...SMTP_ENV, SMTP_CONNECT: smtp.connect });
+    const { status } = await s.call("POST", "/api/login", { body: { email: "friend@gmail.com" } });
+    assert.equal(status, 200);
+    assert.equal(resend.sent.length, 1);
+    assert.deepEqual(resend.sent[0].to, ["friend@gmail.com"]);
+  } finally {
+    await resend.close();
+  }
+  // Both down: they're told it didn't go, so they can try again.
+  const down = await fakeResend(500);
+  try {
+    const s = signupSite(down, { ...SMTP_ENV, SMTP_CONNECT: fakeSmtp({ reject: { RCPT: "550 no" } }).connect });
+    const { status, data } = await s.call("POST", "/api/login", { body: { email: "friend@gmail.com" } });
+    assert.equal(status, 502);
+    assert.match(data.error, /Couldn't send the email/);
+  } finally {
+    await down.close();
+  }
+});
+
+test("with only the SMTP mailbox (no Resend), sign-ups still work", async () => {
+  const resend = await fakeResend();
+  try {
+    const smtp = fakeSmtp();
+    const s = signupSite(resend, { ...SMTP_ENV, SMTP_CONNECT: smtp.connect, RESEND_API_KEY: undefined });
+    const { status } = await s.call("POST", "/api/login", { body: { email: "friend@gmail.com" } });
+    assert.equal(status, 200);
+    assert.equal(smtp.messages.length, 1);
+  } finally {
+    await resend.close();
+  }
+});
+
+test("the queries every page runs use an index, not a read of every listing ever seen", async () => {
+  const { DatabaseSync } = await import("node:sqlite");
+  const { readdirSync, readFileSync: read } = await import("node:fs");
+  const db = new DatabaseSync(":memory:");
+  const dir = new URL("../site/migrations/", import.meta.url);
+  for (const f of readdirSync(dir).filter((f) => f.endsWith(".sql")).sort()) db.exec(read(new URL(f, dir), "utf8"));
+  const plan = (sql) => {
+    const stmt = db.prepare(`EXPLAIN QUERY PLAN ${sql}`);
+    return (sql.includes("?") ? stmt.all(1) : stmt.all()).map((r) => r.detail).join(" | ");
+  };
+  const hot = [
+    "SELECT key, data, first_seen, active FROM listings WHERE active = 1",
+    "SELECT MIN(first_seen) AS at FROM listings",
+    "SELECT MAX(last_seen) AS at FROM listings",
+  ];
+  for (const sql of hot) assert.doesNotMatch(plan(sql), /SCAN listings(?! USING)/, `${sql}\n${plan(sql)}`);
+  const worker = read(new URL("../site/src/worker.js", import.meta.url), "utf8");
+  // The tracker's own listings: open ones, plus closed ones you're tracking.
+  const tracker = /`(SELECT key, data, first_seen, active FROM listings WHERE active = 1\s+UNION[\s\S]*?)`/.exec(worker)[1];
+  assert.doesNotMatch(plan(tracker.replace(/\?1/g, "?")), /SCAN listings(?! USING)/, plan(tracker));
 });

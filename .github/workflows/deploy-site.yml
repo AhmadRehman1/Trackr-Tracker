@@ -64,4 +64,11 @@ jobs:
           TRACKER_DOMAIN: ${{ vars.TRACKER_DOMAIN }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           DISPATCH_TOKEN: ${{ secrets.DISPATCH_TOKEN }}
+          # The daily emails' mailbox (iCloud+), which the website's
+          # sign-in emails now go through first.
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          NOTIFY_EMAIL_FROM: ${{ secrets.NOTIFY_EMAIL_FROM }}
         run: ./deploy.sh

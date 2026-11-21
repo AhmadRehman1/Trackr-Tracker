@@ -12,7 +12,7 @@ import { adminTokenFor } from "../src/site.js";
 
 const SITE_DIR = new URL("../site/", import.meta.url).pathname;
 
-async function fakeCloudflare({ token = "cf-token", subdomain = "ahmad", databases = [], acceptAdmin = true, zones = [], schedules = ["45 4 * * *", "45 5 * * *"], dns = [] } = {}) {
+async function fakeCloudflare({ token = "cf-token", subdomain = "ahmad", databases = [], acceptAdmin = true, zones = [], schedules = ["45 4 * * *", "45 5 * * *"], dns = [], resendDomains = [{ name: "ahmadstrackr.me", status: "verified" }] } = {}) {
   const calls = [];
   const added = [];
   const server = createServer((req, res) => {
@@ -26,6 +26,11 @@ async function fakeCloudflare({ token = "cf-token", subdomain = "ahmad", databas
       calls.push(`${req.method} ${req.url}`);
       // The live site, for the final check.
       if (req.url === "/") return send(200, {});
+      // Resend's API, asked which domains are verified.
+      if (req.url === "/resend/domains") {
+        if (resendDomains === "restricted") return send(401, { name: "restricted_api_key", message: "This API key is restricted to only send emails" });
+        return send(200, { object: "list", data: resendDomains });
+      }
       if (req.url === "/api/admin/people") {
         const ok = acceptAdmin && req.headers.authorization === `Bearer ${adminTokenFor(token)}`;
         return send(ok ? 200 : 401, {});
@@ -92,6 +97,7 @@ function run(cf, env = {}) {
           CLOUDFLARE_API_TOKEN: "cf-token\n",
           CLOUDFLARE_ACCOUNT_ID: "acc",
           CF_API: cf.url,
+          RESEND_API: `${cf.url}/resend`,
           SITE_URL: cf.url,
           WRANGLER: stub,
           SMOKE_TRIES: "1",
@@ -286,5 +292,54 @@ test("6am emails: a deploy that leaves a schedule missing fails, saying so", asy
     assert.match(good.out, /Scheduler: 45 4 \* \* \*, 45 5 \* \* \*/);
   } finally {
     await cf2.close();
+  }
+});
+
+test("sign-in emails: Resend's verdict on the sending domain is shown, loudly if it isn't verified", async () => {
+  const env = { TRACKER_DOMAIN: "ahmadstrackr.me", RESEND_API_KEY: "re_abc" };
+  const zones = [{ id: "zone-1", name: "ahmadstrackr.me", status: "active" }];
+  for (const [resendDomains, expected] of [
+    [[{ name: "ahmadstrackr.me", status: "verified" }], /Resend: ahmadstrackr\.me is verified\./],
+    [[{ name: "ahmadstrackr.me", status: "failed" }], /::warning::Resend says ahmadstrackr\.me is "failed", so emails sent through Resend may never arrive/],
+    [[{ name: "other.com", status: "verified" }], /::warning::ahmadstrackr\.me isn't one of your Resend domains/],
+    ["restricted", /::notice::Couldn't check ahmadstrackr\.me with Resend \(This API key is restricted to only send emails\)/],
+  ]) {
+    const cf = await fakeCloudflare({ zones, resendDomains, dns: [{ name: "_dmarc.ahmadstrackr.me", content: "v=DMARC1; p=none;" }] });
+    try {
+      const r = await run(cf, env);
+      assert.equal(r.code, 0, r.out);
+      assert.match(r.out, expected);
+    } finally {
+      await cf.close();
+    }
+  }
+});
+
+test("sign-in emails: the daily emails' SMTP mailbox is given to the website, trimmed", async () => {
+  const cf = await fakeCloudflare({ zones: [{ id: "zone-1", name: "ahmadstrackr.me", status: "active" }], dns: [{ name: "_dmarc.ahmadstrackr.me", content: "v=DMARC1; p=none;" }] });
+  try {
+    const r = await run(cf, {
+      TRACKER_DOMAIN: "ahmadstrackr.me",
+      RESEND_API_KEY: "re_abc",
+      SMTP_HOST: "smtp.mail.me.com\n",
+      SMTP_PORT: "587",
+      SMTP_USER: " me@icloud.com",
+      SMTP_PASS: "abcd-efgh-ijkl-mnop\n",
+      NOTIFY_EMAIL_FROM: "Ahmad's Trackr <hello@ahmadstrackr.me>\n",
+    });
+    assert.equal(r.code, 0, r.out);
+    for (const line of [
+      "secret put SMTP_HOST <<< smtp.mail.me.com",
+      "secret put SMTP_USER <<< me@icloud.com",
+      "secret put SMTP_PASS <<< abcd-efgh-ijkl-mnop",
+      "secret put SMTP_PORT <<< 587",
+      "secret put SMTP_FROM <<< Ahmad's Trackr <hello@ahmadstrackr.me>",
+    ]) assert.ok(r.wrangler.includes(line), `${line}\n${r.wrangler.join("\n")}`);
+    assert.match(r.out, /Sign-in emails: SMTP first, Resend as the backup\./);
+    // Without a password, nothing is half set up.
+    const partial = await run(cf, { SMTP_HOST: "smtp.mail.me.com", SMTP_USER: "me@icloud.com" });
+    assert.ok(!partial.wrangler.some((l) => l.includes("SMTP_")), partial.wrangler.join("\n"));
+  } finally {
+    await cf.close();
   }
 });

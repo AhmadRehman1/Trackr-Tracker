@@ -9,6 +9,7 @@
 set -euo pipefail
 
 CF_API="${CF_API:-https://api.cloudflare.com/client/v4}"
+RESEND_API="${RESEND_API:-https://api.resend.com}"
 WRANGLER="${WRANGLER:-npx --yes wrangler@4.140.0}"
 DB_NAME="first-year-tracker"
 WORKER_NAME="first-year-tracker"
@@ -141,10 +142,43 @@ if [ -n "$RESEND_KEY" ] && [ -n "$DOMAIN" ]; then
   else
     echo "DMARC record: $(jq -r '.result[0].content' <<<"$res")"
   fi
+  # What Resend says about the sending domain. If it isn't verified (its
+  # DNS records are missing or changed), Resend can accept emails that then
+  # never arrive, so this says so loudly.
+  rs="$(curl -sS -m 20 "$RESEND_API/domains" -H "Authorization: Bearer $RESEND_KEY" 2>/dev/null || true)"
+  rstatus="$(jq -r --arg d "$DOMAIN" '[.data[]? | select(.name == $d) | .status][0] // empty' <<<"$rs" 2>/dev/null || true)"
+  if [ "$rstatus" = "verified" ]; then
+    echo "Resend: $DOMAIN is verified."
+  elif [ -n "$rstatus" ]; then
+    echo "::warning::Resend says $DOMAIN is \"$rstatus\", so emails sent through Resend may never arrive. At resend.com/domains, check its DNS records (DKIM, and SPF and MX on send.$DOMAIN) are in Cloudflare and press Verify."
+  elif jq -e '.data' >/dev/null 2>&1 <<<"$rs"; then
+    echo "::warning::$DOMAIN isn't one of your Resend domains, so Resend can't send from noreply@$DOMAIN. Add it at resend.com/domains."
+  else
+    echo "::notice::Couldn't check $DOMAIN with Resend ($(jq -r '.message // .name // "no answer"' <<<"$rs" 2>/dev/null || echo "no answer")). A key that can only send can't read domains; that's fine."
+  fi
 elif [ -n "$RESEND_KEY" ]; then
   echo "::warning::RESEND_API_KEY is set but TRACKER_DOMAIN isn't, so sign-up emails stay off (they're sent from noreply@your-domain)."
 else
   echo "Sign-up emails are off (no RESEND_API_KEY secret). The site works as a demo plus personal links."
+fi
+
+# Sign-in emails through SMTP: the iCloud+ mailbox the daily emails come
+# from, the route that reliably reaches people's inboxes. When it's set, the
+# website sends through it first and uses Resend only if it fails.
+trim() { sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' <<<"$1"; }
+SMTP_H="$(trim "${SMTP_HOST:-}")"
+SMTP_U="$(trim "${SMTP_USER:-}")"
+SMTP_P="$(trim "${SMTP_PASS:-}")"
+if [ -n "$SMTP_H" ] && [ -n "$SMTP_U" ] && [ -n "$SMTP_P" ]; then
+  echo "Setting the SMTP account for sign-in emails..."
+  printf '%s' "$SMTP_H" | $WRANGLER secret put SMTP_HOST
+  printf '%s' "$SMTP_U" | $WRANGLER secret put SMTP_USER
+  printf '%s' "$SMTP_P" | $WRANGLER secret put SMTP_PASS
+  SMTP_PT="$(trim "${SMTP_PORT:-}")"
+  if [ -n "$SMTP_PT" ]; then printf '%s' "$SMTP_PT" | $WRANGLER secret put SMTP_PORT; fi
+  SMTP_F="$(trim "${NOTIFY_EMAIL_FROM:-}")"
+  if [ -n "$SMTP_F" ]; then printf '%s' "$SMTP_F" | $WRANGLER secret put SMTP_FROM; fi
+  echo "Sign-in emails: SMTP first${RESEND_KEY:+, Resend as the backup}."
 fi
 
 if [ -n "$DISPATCH" ] && [ -n "$REPO" ]; then
