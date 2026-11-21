@@ -4,6 +4,7 @@ import { defineConfig, devices } from "@playwright/test";
 // site locally (e2e/server.sh) and adds sample listings (e2e/seed.js).
 const isCI = !!process.env.CI;
 const port = Number(process.env.E2E_PORT ?? 8788);
+const mailPort = Number(process.env.E2E_MAIL_PORT ?? 8790);
 const baseURL = `http://127.0.0.1:${port}`;
 
 export default defineConfig({
@@ -25,11 +26,20 @@ export default defineConfig({
     { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 900 } } },
     { name: "phone", use: { ...devices["Desktop Chrome"], viewport: { width: 375, height: 812 }, hasTouch: true } },
   ],
-  webServer: {
-    command: "./e2e/server.sh",
-    url: baseURL,
-    env: { E2E_PORT: String(port) },
-    reuseExistingServer: !isCI,
-    timeout: 180_000,
-  },
+  webServer: [
+    // Where the site's sign-in emails go (a stand-in for Resend), so tests can open them.
+    {
+      command: "node e2e/fake-mail.js",
+      url: `http://127.0.0.1:${mailPort}/`,
+      env: { E2E_MAIL_PORT: String(mailPort) },
+      reuseExistingServer: !isCI,
+    },
+    {
+      command: "./e2e/server.sh",
+      url: baseURL,
+      env: { E2E_PORT: String(port), E2E_MAIL_PORT: String(mailPort) },
+      reuseExistingServer: !isCI,
+      timeout: 180_000,
+    },
+  ],
 });

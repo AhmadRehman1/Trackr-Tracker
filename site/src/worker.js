@@ -39,8 +39,12 @@ const MAX_BODY = 1_000_000;
 const LOGIN_DAILY_LIMIT = 300;
 // Long enough to stop repeats flooding an inbox, short enough to "send it again" if one goes missing.
 const LOGIN_PER_EMAIL_MINUTES = 2;
-// Per network, not per person: a hall of residence or campus Wi-Fi shares one address.
-const LOGIN_PER_IP_PER_HOUR = 30;
+// Per network, not per person: a hall of residence, campus Wi-Fi (eduroam)
+// or a mobile network puts many people behind one address, and a post in a
+// university group chat can bring dozens of them within the hour. The daily
+// limit and the hidden bot field are what stop abuse; this only stops one
+// network using up the whole day.
+const LOGIN_PER_IP_PER_HOUR = 100;
 
 export default {
   // Cloudflare's scheduler (crons in wrangler.toml): start the daily GitHub

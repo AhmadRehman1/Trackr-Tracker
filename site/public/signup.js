@@ -101,7 +101,7 @@
       lastEmail = email;
       $("signup-sent-text").textContent = data.repeat
         ? data.message
-        : `We've emailed a link to ${email.toLowerCase()}. It usually arrives within a minute. Open it to confirm it's you: that starts your morning emails.`;
+        : `We’ve emailed a link to ${email.toLowerCase()}. It usually arrives within a minute. Open it to confirm it’s you: that starts your morning emails.`;
       // University inboxes are the usual reason it's slow or missing.
       $("signup-uni-tip").hidden = !/\.(ac\.uk|edu)$/i.test(email);
       form.hidden = true;
