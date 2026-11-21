@@ -15,6 +15,13 @@ binding = "ASSETS"
 # so they reach it anyway.
 run_worker_first = ["/"]
 
+# Workers Logs: what the Worker prints (e.g. why a sign-in email went
+# through Resend) is kept for a few days in the Cloudflare dashboard, under
+# Workers & Pages > first-year-tracker > Logs. The free plan includes
+# 200,000 log lines a day, far more than this site makes.
+[observability]
+enabled = true
+
 # The deployed version (env.VERSION.id): pages kept in Cloudflare's cache are
 # filed under it, so after a deploy none point at the old deploy's scripts.
 [version_metadata]

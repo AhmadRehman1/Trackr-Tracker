@@ -34,6 +34,8 @@ import {
   uploadListings,
   fetchTracked,
   fetchCronRuns,
+  fetchLinkRequests,
+  describeSignIns,
 } from "./site.js";
 import { writeReport } from "./report.js";
 
@@ -300,6 +302,16 @@ async function emailFromSite({ current, sections, freshKeys, warnings, done, sta
   await fetchCronRuns(site).then(
     (runs) => console.log(`6am scheduler, last firings: ${runs.slice(0, 4).map((r) => `${r.at} ${r.started === null ? "(not the run time)" : r.started ? "started" : `didn't start: ${r.reason}`}`).join("; ") || "none yet"}`),
     (err) => console.log(`6am scheduler: couldn't read its firings (${err.message})`),
+  );
+  // How the website's sign-in emails went, so one that "sent" but never
+  // arrived can be traced: in the log, and in the owner's email if any failed.
+  await fetchLinkRequests(site).then(
+    (requests) => {
+      const { lines, warning } = describeSignIns(requests, maskAddress);
+      for (const line of lines) console.log(line);
+      if (warning) warnings.push(warning);
+    },
+    (err) => console.log(`Sign-in emails: couldn't read them (${err.message})`),
   );
 
   // Every listing a reminder could be about: open ones, plus closed ones

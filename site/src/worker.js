@@ -116,6 +116,7 @@ async function route(request, env, url) {
     if (method === "GET" && path === "/api/admin/listings/first-seen") return json(await firstSeen(db));
     if (method === "GET" && path === "/api/admin/listings/tracked") return json(await trackedListings(db));
     if (method === "GET" && path === "/api/admin/cron-runs") return json(await cronRuns(db));
+    if (method === "GET" && path === "/api/admin/link-requests") return json(await linkRequests(db));
     const person = /^\/api\/admin\/people\/(\d+)\/(rotate|welcomed|import)$/.exec(path);
     if (method === "POST" && person) {
       const id = Number(person[1]);
@@ -454,14 +455,20 @@ async function sendFeedback(request, env, { message, email, website }) {
  * people's inboxes), then Resend if SMTP fails; Resend alone otherwise.
  * Throws only if every route failed.
  */
+/**
+ * Sends an email: SMTP first, then Resend. Resolves to { via: "smtp" |
+ * "resend", detail } (what the server said, and why SMTP was passed over if
+ * it was); throws if neither sent it.
+ */
 async function sendMail(env, message) {
   const failures = [];
   if (smtpReady(env)) {
     try {
       // Cloudflare's TCP sockets (the tests pass a pretend server instead).
       const connect = env.SMTP_CONNECT ?? (await import("cloudflare:sockets")).connect;
-      await sendSmtp(message, smtpSettings(env), connect);
-      return "smtp";
+      const reply = await sendSmtp(message, smtpSettings(env), connect);
+      console.log(`Sent to ${message.to} by SMTP: ${reply}`);
+      return { via: "smtp", detail: clip(reply) };
     } catch (err) {
       console.error(`SMTP couldn't send to ${message.to}: ${err.message}`);
       failures.push(err.message);
@@ -469,14 +476,17 @@ async function sendMail(env, message) {
   }
   if (env.RESEND_API_KEY && env.MAIL_DOMAIN) {
     try {
-      await sendWithResend(env, message);
-      return "resend";
+      const id = await sendWithResend(env, message);
+      console.log(`Sent to ${message.to} by Resend: ${id}`);
+      return { via: "resend", detail: clip([`Resend id ${id}`, ...failures.map((f) => `SMTP failed first: ${f}`)].join("; ")) };
     } catch (err) {
       failures.push(err.message);
     }
   }
   throw new Error(failures.join("; ") || "No way to send email is set up");
 }
+
+const clip = (text) => (text == null ? null : String(text).replace(/\s+/g, " ").trim().slice(0, 500));
 
 /** Whether the Worker has any way to send email. */
 const canEmail = (env) => smtpReady(env) || !!(env.RESEND_API_KEY && env.MAIL_DOMAIN);
@@ -506,6 +516,7 @@ async function sendWithResend(env, message) {
     body: JSON.stringify({ from: `Ahmad's Trackr <noreply@${env.MAIL_DOMAIN}>`, reply_to: `info@${env.MAIL_DOMAIN}`, ...message, to: [message.to] }),
   });
   if (!res.ok) throw new Error(`Resend ${res.status}: ${await res.text()}`);
+  return (await res.json().catch(() => ({}))).id ?? "unknown";
 }
 
 /**
@@ -539,6 +550,17 @@ export async function onSchedule(env, date) {
 }
 
 /** The last 20 scheduler firings, newest first. */
+/** The last two days' sign-in email requests, newest first: who, whether and how it was sent, and what the server said. */
+async function linkRequests(db) {
+  const since = new Date(Date.now() - 2 * 24 * 60 * 60_000).toISOString();
+  const { results } = await db
+    .prepare("SELECT created_at, email, sent, via, detail FROM link_requests WHERE created_at > ?1 ORDER BY id DESC LIMIT 100")
+    .bind(since)
+    .all();
+  const outcome = ["pending", "sent", "not sent"];
+  return { requests: results.map((r) => ({ at: r.created_at, email: r.email, outcome: outcome[r.sent] ?? "pending", via: r.via ?? null, detail: r.detail ?? null })) };
+}
+
 async function cronRuns(db) {
   const { results } = await db.prepare("SELECT at, london_hour, started, reason FROM cron_runs ORDER BY id DESC LIMIT 20").all();
   return { runs: results.map((r) => ({ at: r.at, londonHour: r.london_hour, started: r.started === null ? null : r.started === 1, reason: r.reason })) };
@@ -782,15 +804,15 @@ async function emailLink(request, env, url, { email, name, website }) {
     db.prepare("SELECT COUNT(*) AS n FROM link_requests WHERE ip = ?1 AND created_at > ?2 AND id <= ?3").bind(ip, ago(60), requestId).first(),
     db.prepare("SELECT COUNT(*) AS n FROM link_requests WHERE sent = 1 AND created_at > ?1").bind(ago(24 * 60)).first(),
   ]);
-  const refuse = async (status, message) => {
-    await db.prepare("UPDATE link_requests SET sent = 2 WHERE id = ?1").bind(requestId).run();
+  const refuse = async (status, message, detail = message) => {
+    await db.prepare("UPDATE link_requests SET sent = 2, detail = ?2 WHERE id = ?1").bind(requestId, clip(detail)).run();
     return new HttpError(status, message);
   };
   if (perIp.n > LOGIN_PER_IP_PER_HOUR) throw await refuse(429, "Too many tries. Try again in an hour.");
   // Already sent one recently: don't send another (and don't let this
   // request hold up the next one), but say where to look.
   if (perEmail.n > 0) {
-    await db.prepare("UPDATE link_requests SET sent = 2 WHERE id = ?1").bind(requestId).run();
+    await db.prepare("UPDATE link_requests SET sent = 2, detail = ?2 WHERE id = ?1").bind(requestId, `Not sent again: one went to this address in the last ${LOGIN_PER_EMAIL_MINUTES} minutes`).run();
     return { ok: true, repeat: true, message: `We emailed a link to ${address} a moment ago. Check Junk or Spam (and Quarantine, for university email), or send it again in ${LOGIN_PER_EMAIL_MINUTES} minutes.` };
   }
   if (today.n >= Number(env.LOGIN_DAILY_LIMIT || LOGIN_DAILY_LIMIT)) {
@@ -811,13 +833,15 @@ async function emailLink(request, env, url, { email, name, website }) {
   const person = await db.prepare("SELECT token, name FROM people WHERE email = ?1").bind(address).first();
 
   const link = `${url.origin}/#t=${person.token}`;
+  let how;
   try {
-    await sendMail(env, { to: address, ...linkEmail(link, person.name) });
+    how = await sendMail(env, { to: address, ...linkEmail(link, person.name) });
   } catch (err) {
     console.error(err);
-    throw await refuse(502, "Couldn't send the email just now. Try again in a minute.");
+    throw await refuse(502, "Couldn't send the email just now. Try again in a minute.", err.message);
   }
-  await db.prepare("UPDATE link_requests SET sent = 1 WHERE id = ?1").bind(requestId).run();
+  // How it went (and what the server said), for GET /api/admin/link-requests.
+  await db.prepare("UPDATE link_requests SET sent = 1, via = ?2, detail = ?3 WHERE id = ?1").bind(requestId, how.via, how.detail).run();
   return sent;
 }
 
