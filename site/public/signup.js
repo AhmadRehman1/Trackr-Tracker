@@ -59,11 +59,25 @@
     timer = setInterval(tick, 1000);
   };
 
+  // Where this sign-up came from, for the owner's stats (see site/app/src/lib/arrival.js):
+  // what the link to this page carried (?from, ?site, ?ref), else this page's own referrer.
+  const arrival = () => {
+    const q = new URLSearchParams(location.search);
+    let site = q.get("site") || "";
+    try {
+      const r = new URL(document.referrer);
+      if (r.hostname !== location.hostname) site = r.hostname.replace(/^www\./, "");
+    } catch {
+      // No referrer: typed in, a bookmark, or an app that doesn't pass one on.
+    }
+    return { ref: q.get("ref") || q.get("utm_source") || "", site, page: q.get("from") || location.pathname };
+  };
+
   const request = (email) =>
     fetch("/api/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, name: (!signIn && $("signup-name").value.trim()) || undefined, website: $("signup-website").value }),
+      body: JSON.stringify({ email, name: (!signIn && $("signup-name").value.trim()) || undefined, website: $("signup-website").value, from: arrival() }),
     }).then(async (res) => ({ ok: res.ok, data: await res.json().catch(() => ({})) }));
 
   form.addEventListener("submit", async (e) => {

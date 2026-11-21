@@ -7,6 +7,7 @@ import { campusOf } from "../lib/listings.js";
 import { firmPath } from "../lib/firms.js";
 import { CountUp, InView, stagger, Words } from "../lib/motion.jsx";
 import Story from "./Story.jsx";
+import { arrival } from "../lib/arrival.js";
 
 const fame = (name) => (FAMOUS.test(name) ? 1 : 0);
 
@@ -67,7 +68,7 @@ function JoinForm() {
     setBusy(true);
     setJoinNote({ text: "Sending…", tone: "" });
     try {
-      const { ok, data } = await post("/api/login", { email: address, name: form.name.value.trim() || undefined, website: form.website.value });
+      const { ok, data } = await post("/api/login", { email: address, name: form.name.value.trim() || undefined, website: form.website.value, from: arrival() });
       setJoinNote(
         ok
           ? { text: data.repeat ? data.message : `${data.message ?? "Check your inbox."} ${sentTip(address)}`, tone: "ok" }

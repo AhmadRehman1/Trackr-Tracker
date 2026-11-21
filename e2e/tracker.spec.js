@@ -62,3 +62,29 @@ test("a row's details stay open when the list is drawn again", async ({ page }) 
   await expect(kpmg.getByRole("button", { name: /^Less/ })).toBeVisible();
   await expect(kpmg.getByRole("button", { name: "Add note" })).toBeVisible();
 });
+
+test("the link at the bottom of an email asks first: weekly instead, stop, or keep them", async ({ page, request, tokens, expectAccessible }, testInfo) => {
+  const token = tokens[`emails-${testInfo.project.name}`];
+  const auth = { Authorization: `Bearer ${token}` };
+  expect((await request.put("/api/me/settings", { headers: auth, data: { emailsOn: true, frequency: "daily" } })).ok()).toBe(true);
+  await page.goto(`/#t=${token}&stop=1`);
+  const panel = page.getByRole("region", { name: "Fewer emails?" });
+  await expect(panel).toBeVisible();
+  await expect(panel.getByRole("heading", { name: "Fewer emails?" })).toBeFocused();
+  // Opening the link changes nothing: mail systems' link checkers open links by themselves.
+  expect((await savedTracker(request, token)).me).toMatchObject({ emailsOn: true, frequency: "daily" });
+  await expectAccessible();
+
+  await panel.getByRole("button", { name: "Weekly instead" }).click();
+  await expect(page.getByText("Weekly emails from now on")).toBeVisible();
+  await expect(panel).toBeHidden();
+  await expect.poll(async () => (await savedTracker(request, token)).me.frequency).toBe("weekly");
+  expect((await savedTracker(request, token)).me.emailsOn).toBe(true);
+
+  // From a weekly email: stop, or keep them.
+  await page.goto(`/#t=${token}&stop=1`);
+  const again = page.getByRole("region", { name: "Stop the weekly emails?" });
+  await again.getByRole("button", { name: "Keep weekly" }).click();
+  await expect(again).toBeHidden();
+  expect((await savedTracker(request, token)).me.emailsOn).toBe(true);
+});

@@ -33,6 +33,23 @@
         a.removeAttribute("data-start");
       }
       $("sign-in")?.remove();
+    } else {
+      // Sign-up links carry where this visit came from, for the owner's stats:
+      // our pages send no referrer, and nothing is kept on the device. The
+      // same as site/app/src/lib/arrival.js.
+      const q = new URLSearchParams(location.search);
+      let site = q.get("site") || "";
+      try {
+        const r = new URL(document.referrer);
+        if (r.hostname !== location.hostname) site = r.hostname.replace(/^www\./, "");
+      } catch {
+        // No referrer: typed in, a bookmark, or an app that doesn't pass one on.
+      }
+      const params = new URLSearchParams({ from: q.get("from") || location.pathname });
+      const ref = q.get("ref") || q.get("utm_source") || (q.has("l") ? "share" : "");
+      if (site) params.set("site", site);
+      if (ref) params.set("ref", ref);
+      for (const a of document.querySelectorAll("[data-start]")) a.href = `/signup?${params}`;
     }
   }
 
