@@ -278,8 +278,8 @@ test("emailing a link is limited, and bots get nothing", async () => {
     assert.equal(resend.sent.length, 1);
     assert.match(again.data.message, /a moment ago.*Junk/);
 
-    // One network can only ask 30 times an hour.
-    for (let i = 0; i < 28; i++) await s.call("POST", "/api/login", { body: { email: `x${i}@x.com` }, ip: "3.3.3.3" });
+    // One network can only ask 100 times an hour.
+    for (let i = 0; i < 98; i++) await s.call("POST", "/api/login", { body: { email: `x${i}@x.com` }, ip: "3.3.3.3" });
     assert.equal((await s.call("POST", "/api/login", { body: { email: "y@x.com" }, ip: "3.3.3.3" })).status, 429);
 
     // Daily cap (3 here): the 4th email of the day isn't sent.
@@ -287,6 +287,22 @@ test("emailing a link is limited, and bots get nothing", async () => {
     assert.equal(capped.status, 503);
     assert.match(capped.data.error, /daily email limit/);
     assert.equal(resend.sent.length, 3);
+  } finally {
+    await resend.close();
+  }
+});
+
+test("a group chat's worth of students on one campus network can all sign up within the hour", async () => {
+  const resend = await fakeResend();
+  try {
+    const s = signupSite(resend);
+    // Eduroam (and mobile networks) put many people behind one address.
+    const campus = "144.173.1.1";
+    for (let i = 0; i < 60; i++) {
+      const { status, data } = await s.call("POST", "/api/login", { body: { email: `student${i}@exeter.ac.uk` }, ip: campus });
+      assert.equal(status, 200, `student ${i}: ${JSON.stringify(data)}`);
+    }
+    assert.equal(resend.sent.length, 60);
   } finally {
     await resend.close();
   }
@@ -654,8 +670,8 @@ test("requests sent at the same moment can't slip under the limits", async () =>
     const same = await Promise.all(Array.from({ length: 4 }, () => s.call("POST", "/api/login", { body: { email: "a@x.com" }, ip: "5.5.5.5" })));
     assert.ok(same.every((r) => r.status === 200));
     assert.equal(resend.sent.length, 1, "one email for one address");
-    const many = await Promise.all(Array.from({ length: 33 }, (_, i) => s.call("POST", "/api/login", { body: { email: `p${i}@x.com` }, ip: "6.6.6.6" })));
-    assert.equal(many.filter((r) => r.status === 429).length, 3, "thirty an hour per network");
+    const many = await Promise.all(Array.from({ length: 103 }, (_, i) => s.call("POST", "/api/login", { body: { email: `p${i}@x.com` }, ip: "6.6.6.6" })));
+    assert.equal(many.filter((r) => r.status === 429).length, 3, "a hundred an hour per network");
     // A refused request doesn't stop the address getting its link from elsewhere.
     const refused = many.findIndex((r) => r.status === 429);
     await s.call("POST", "/api/login", { body: { email: `p${refused}@x.com` }, ip: "7.7.7.7" });

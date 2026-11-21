@@ -1,0 +1,93 @@
+import { test, expect, card, savedTracker } from "./helpers.js";
+
+// The whole way in for someone new, as a post on LinkedIn or a group chat
+// brings them: the sign-up form, the email with their link (sent to the
+// stand-in for Resend, e2e/fake-mail.js), and their own tracker. And the
+// owner's stats say where they came from.
+
+const MAIL = `http://127.0.0.1:${process.env.E2E_MAIL_PORT ?? 8790}`;
+
+/** The latest email the site sent to `to`, once it has. */
+async function emailTo(request, to) {
+  let res;
+  await expect.poll(async () => (res = await request.get(`${MAIL}/sent?to=${encodeURIComponent(to)}`)).status()).toBe(200);
+  return res.json();
+}
+
+/** The personal link in a sign-in email (the local site's address). */
+const linkIn = (email) => email.text.match(/http:\/\/127\.0\.0\.1:\d+\/#t=[\w-]+/)?.[0];
+
+/** A new address each run, so a retry or a second run is someone new too. */
+const newAddress = (who, testInfo) => `${who}-${testInfo.project.name}-${Date.now()}-${testInfo.retry}@example.com`;
+
+/** The owner's stats (e2e/seed.js makes status-desktop the owner). */
+async function stats(request, tokens) {
+  const res = await request.get("/api/stats", { headers: { Authorization: `Bearer ${tokens["status-desktop"]}` } });
+  expect(res.ok()).toBe(true);
+  return res.json();
+}
+
+test("someone from a LinkedIn post signs up on the front page and lands in their own tracker", async ({ page, request, tokens }, testInfo) => {
+  const address = newAddress("priya", testInfo);
+  await page.goto("/?ref=linkedin");
+  const form = page.locator("#join-form");
+  await form.getByLabel("First name (optional)").fill("Priya");
+  await form.getByLabel("Email").fill(address);
+  await form.getByRole("button", { name: "Get my tracker" }).click();
+  await expect(page.locator("#join-note")).toContainText(`we've emailed a link to ${address}`);
+
+  const email = await emailTo(request, address);
+  expect(email.subject).toBe("Your Ahmad's Trackr link");
+  expect(email.from).toBe("Ahmad's Trackr <noreply@ahmadstrackr.me>");
+  const link = linkIn(email);
+  expect(link, "the email has their personal link").toBeTruthy();
+  expect(email.html).toContain(link);
+
+  // Their link opens their own tracker, greeting them by name.
+  await page.goto(link);
+  await expect(page.getByText("Hi Priya")).toBeVisible();
+  const token = link.split("#t=")[1];
+  await card(page, "Goldman Sachs").getByLabel("Status").selectOption("applied");
+  await expect.poll(async () => (await savedTracker(request, token)).progress["trackr:1"]?.status).toBe("applied");
+  // Opening it confirmed the address, so the morning emails can start.
+  const people = await request.get("/api/admin/people", { headers: { Authorization: "Bearer e2e-admin" } });
+  expect((await people.json()).people.find((p) => p.email === address)).toMatchObject({ confirmed: true, name: "Priya" });
+
+  // The owner's stats count where they came from.
+  const { sources } = await stats(request, tokens);
+  expect(Object.fromEntries(sources)["Link marked “linkedin”"]).toBeGreaterThanOrEqual(1);
+});
+
+test("someone opening a shared link to a firm signs up on the sign-up page, and it's counted as a share", async ({ page, request, tokens }, testInfo) => {
+  const address = newAddress("sam", testInfo);
+  await page.goto("/firms/goldman-sachs?l=trackr%3A1");
+  // The sign-up links on the page carry where the visit came from.
+  const href = await page.locator("[data-start]").first().getAttribute("href");
+  expect(href).toBe("/signup?from=%2Ffirms%2Fgoldman-sachs&ref=share");
+  await page.goto(href);
+  await page.getByLabel("Email address").fill(address);
+  await page.getByRole("button", { name: "Get my tracker" }).click();
+  await expect(page.getByRole("heading", { name: "Check your inbox" })).toBeVisible();
+  await expect(page.getByText(`We’ve emailed a link to ${address}`)).toBeVisible();
+
+  const link = linkIn(await emailTo(request, address));
+  await page.goto(link);
+  await expect(page.getByRole("tab", { name: /My applications/ })).toBeVisible();
+
+  const { sources, landings } = await stats(request, tokens);
+  expect(Object.fromEntries(sources)["A shared link"]).toBeGreaterThanOrEqual(1);
+  expect(Object.fromEntries(landings)["/firms/goldman-sachs"]).toBeGreaterThanOrEqual(1);
+});
+
+test("asking again for a link sends the same tracker's link, not a second tracker", async ({ page, request }, testInfo) => {
+  const address = newAddress("again", testInfo);
+  const ask = () => request.post("/api/login", { data: { email: address } });
+  expect((await ask()).ok()).toBe(true);
+  const first = linkIn(await emailTo(request, address));
+  // Too soon: not sent again, and they're told where to look.
+  const repeat = await (await ask()).json();
+  expect(repeat.repeat).toBe(true);
+  expect(repeat.message).toMatch(/Junk/);
+  await page.goto(first);
+  await expect(page.getByRole("tab", { name: /My applications/ })).toBeVisible();
+});

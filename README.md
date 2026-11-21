@@ -112,7 +112,7 @@ those secrets instead). The sign-up box (and
 - An address that already has one gets the same link again, so it doubles as
   "log in" on a new device or after losing the link.
 - The answer never reveals whether an address was already signed up.
-- Limits: one email per address every 2 minutes, 30 tries per network an hour
+- Limits: one email per address every 2 minutes, 100 tries per network an hour
   (a hall of residence shares one address), and 300 sign-up emails a day
   (Resend's free plan sends the first 100, then the iCloud mailbox takes
   over). Bots are caught by a hidden form field.
