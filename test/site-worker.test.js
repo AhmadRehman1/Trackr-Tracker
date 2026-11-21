@@ -177,10 +177,16 @@ test("retiring only touches websites that loaded this run", async () => {
 });
 
 // A stand-in for Resend's API that records what it was asked to send.
-async function fakeResend(status = 200) {
+async function fakeResend(status = 200, { lastEvent = "delivered", readStatus = 200 } = {}) {
   const sent = [];
   const { createServer } = await import("node:http");
   const server = createServer((req, res) => {
+    if (req.method === "GET") {
+      // GET /emails/<id>: what became of it.
+      res.writeHead(readStatus, { "Content-Type": "application/json" });
+      res.end(JSON.stringify(readStatus === 200 ? { object: "email", id: req.url.split("/").pop(), last_event: lastEvent } : { message: "restricted" }));
+      return;
+    }
     let raw = "";
     req.on("data", (c) => (raw += c));
     req.on("end", () => {
@@ -913,35 +919,50 @@ test("/firms lists every firm A to Z, and the sitemap has their pages", async ()
 // The daily emails' SMTP mailbox (iCloud+), which sign-in emails now go through first.
 const SMTP_ENV = { SMTP_HOST: "smtp.mail.me.com", SMTP_PORT: "587", SMTP_USER: "me@icloud.com", SMTP_PASS: "app-pass", SMTP_FROM: "Ahmad's Trackr <hello@ahmadstrackr.me>" };
 
-test("sign-in emails go through the SMTP mailbox first when it's set up, not Resend", async () => {
+test("sign-in emails go through Resend first, with the SMTP mailbox as the backup", async () => {
   const resend = await fakeResend();
   try {
     const smtp = fakeSmtp();
     const s = signupSite(resend, { ...SMTP_ENV, SMTP_CONNECT: smtp.connect });
     const { status, data } = await s.call("POST", "/api/login", { body: { email: "Friend@Gmail.com", name: "Sam" } });
     assert.equal(status, 200, JSON.stringify(data));
+    assert.equal(resend.sent.length, 1);
+    assert.deepEqual(resend.sent[0].to, ["friend@gmail.com"]);
+    assert.equal(smtp.messages.length, 0, "SMTP is only the backup");
+    // Resend refuses: the iCloud mailbox sends it.
+    const down = await fakeResend(500);
+    try {
+      const backup = signupSite(down, { ...SMTP_ENV, SMTP_CONNECT: smtp.connect });
+      assert.equal((await backup.call("POST", "/api/login", { body: { email: "friend@gmail.com" } })).status, 200);
+      assert.ok(smtp.log.includes("RCPT TO:<friend@gmail.com>"), smtp.log.join("\n"));
+      assert.equal(smtp.messages.length, 1);
+    } finally {
+      await down.close();
+    }
+  } finally {
+    await resend.close();
+  }
+});
+
+test("with SIGN_IN_EMAIL_VIA=smtp, sign-in emails go through the SMTP mailbox first, with their own link", async () => {
+  const resend = await fakeResend();
+  try {
+    const smtp = fakeSmtp();
+    const s = signupSite(resend, { ...SMTP_ENV, SMTP_CONNECT: smtp.connect, SIGN_IN_EMAIL_VIA: "smtp" });
+    const { status, data } = await s.call("POST", "/api/login", { body: { email: "Friend@Gmail.com", name: "Sam" } });
+    assert.equal(status, 200, JSON.stringify(data));
     assert.ok(smtp.log.includes("RCPT TO:<friend@gmail.com>"), smtp.log.join("\n"));
-    assert.equal(resend.sent.length, 0, "Resend is only the backup");
+    assert.equal(resend.sent.length, 0, "Resend is the backup this way round");
     const email = smtp.messages[0];
     assert.match(email, /\r\nSubject: Your Ahmad's Trackr link\r\n/);
     const { data: people } = await s.admin("GET", "/api/admin/people");
     const friend = people.people.find((p) => p.email === "friend@gmail.com");
     const text = Buffer.from(email.split(/--b[0-9a-f]+\r\n/)[1].split("\r\n\r\n")[1].replace(/\r\n/g, ""), "base64").toString();
     assert.match(text, new RegExp(`https://ahmadstrackr\\.me/#t=${friend.token}`), "the email has their own link");
-  } finally {
-    await resend.close();
-  }
-});
-
-test("if the SMTP mailbox refuses, the sign-in email goes through Resend instead", async () => {
-  const resend = await fakeResend();
-  try {
-    const smtp = fakeSmtp({ reject: { AUTH: "535 5.7.8 authentication failed" } });
-    const s = signupSite(resend, { ...SMTP_ENV, SMTP_CONNECT: smtp.connect });
-    const { status } = await s.call("POST", "/api/login", { body: { email: "friend@gmail.com" } });
-    assert.equal(status, 200);
+    // The mailbox refuses: Resend sends it.
+    const refusing = signupSite(resend, { ...SMTP_ENV, SMTP_CONNECT: fakeSmtp({ reject: { AUTH: "535 5.7.8 authentication failed" } }).connect, SIGN_IN_EMAIL_VIA: "smtp" });
+    assert.equal((await refusing.call("POST", "/api/login", { body: { email: "friend@gmail.com" } })).status, 200);
     assert.equal(resend.sent.length, 1);
-    assert.deepEqual(resend.sent[0].to, ["friend@gmail.com"]);
   } finally {
     await resend.close();
   }
@@ -957,39 +978,54 @@ test("if the SMTP mailbox refuses, the sign-in email goes through Resend instead
   }
 });
 
-test("each sign-in email records how it went, for the admin to trace one that never arrived", async () => {
-  const resend = await fakeResend();
+test("each sign-in email records how it went, and what Resend says became of it, for tracing one that never arrived", async () => {
+  const resend = await fakeResend(200, { lastEvent: "bounced" });
   try {
-    // Through the iCloud mailbox: its "queued as" reply is kept.
-    const ok = signupSite(resend, { ...SMTP_ENV, SMTP_CONNECT: fakeSmtp().connect });
-    await ok.call("POST", "/api/login", { body: { email: "a@gmail.com" } });
-    await ok.call("POST", "/api/login", { body: { email: "a@gmail.com" } }); // too soon: not sent again
-    assert.equal((await ok.call("GET", "/api/admin/link-requests")).status, 401, "admin only");
-    const { data } = await ok.admin("GET", "/api/admin/link-requests");
+    // Through Resend: its id is kept, and the admin list asks Resend how it went.
+    const s = signupSite(resend, { ...SMTP_ENV, SMTP_CONNECT: fakeSmtp().connect });
+    await s.call("POST", "/api/login", { body: { email: "a@exeter.ac.uk" } });
+    await s.call("POST", "/api/login", { body: { email: "a@exeter.ac.uk" } }); // too soon: not sent again
+    assert.equal((await s.call("GET", "/api/admin/link-requests")).status, 401, "admin only");
+    const { data } = await s.admin("GET", "/api/admin/link-requests");
     assert.deepEqual(
-      data.requests.map(({ email, outcome, via, detail }) => ({ email, outcome, via, detail })),
+      data.requests.map(({ email, outcome, via, detail, delivery }) => ({ email, outcome, via, detail, delivery })),
       [
-        { email: "a@gmail.com", outcome: "not sent", via: null, detail: "Not sent again: one went to this address in the last 2 minutes" },
-        { email: "a@gmail.com", outcome: "sent", via: "smtp", detail: "250 2.0.0 queued" },
+        { email: "a@exeter.ac.uk", outcome: "not sent", via: null, detail: "Not sent again: one went to this address in the last 2 minutes", delivery: null },
+        { email: "a@exeter.ac.uk", outcome: "sent", via: "resend", detail: "Resend id email_1", delivery: "bounced" },
       ],
     );
-    // iCloud refuses: Resend sends it, and why iCloud didn't is kept.
-    const backup = signupSite(resend, { ...SMTP_ENV, SMTP_CONNECT: fakeSmtp({ reject: { AUTH: "535 5.7.8 authentication failed" } }).connect });
-    await backup.call("POST", "/api/login", { body: { email: "b@gmail.com" } });
+    // Through the iCloud mailbox: its "queued as" reply is kept.
+    const viaSmtp = signupSite(resend, { ...SMTP_ENV, SMTP_CONNECT: fakeSmtp().connect, SIGN_IN_EMAIL_VIA: "smtp" });
+    await viaSmtp.call("POST", "/api/login", { body: { email: "b@gmail.com" } });
+    const [queued] = (await viaSmtp.admin("GET", "/api/admin/link-requests")).data.requests;
+    assert.deepEqual([queued.via, queued.detail, queued.delivery], ["smtp", "250 2.0.0 queued", null]);
+    // The mailbox refuses: Resend sends it, and why the mailbox didn't is kept.
+    const backup = signupSite(resend, { ...SMTP_ENV, SMTP_CONNECT: fakeSmtp({ reject: { AUTH: "535 5.7.8 authentication failed" } }).connect, SIGN_IN_EMAIL_VIA: "smtp" });
+    await backup.call("POST", "/api/login", { body: { email: "c@gmail.com" } });
     const [viaResend] = (await backup.admin("GET", "/api/admin/link-requests")).data.requests;
     assert.equal(viaResend.via, "resend");
     assert.match(viaResend.detail, /^Resend id email_1; SMTP failed first: SMTP: AUTH PLAIN \(credentials hidden\) got 535 5\.7\.8 authentication failed$/);
   } finally {
     await resend.close();
   }
-  // Neither: the reason is kept with the refusal.
+  // A Resend key that can only send: the list says delivery isn't known, rather than failing.
+  const sendOnly = await fakeResend(200, { readStatus: 401 });
+  try {
+    const s = signupSite(sendOnly);
+    await s.call("POST", "/api/login", { body: { email: "d@gmail.com" } });
+    const [r] = (await s.admin("GET", "/api/admin/link-requests")).data.requests;
+    assert.equal(r.delivery, "unknown (the Resend key can only send)");
+  } finally {
+    await sendOnly.close();
+  }
+  // Neither route: the reason is kept with the refusal.
   const down = await fakeResend(500);
   try {
     const s = signupSite(down, { ...SMTP_ENV, SMTP_CONNECT: fakeSmtp({ reject: { RCPT: "550 no" } }).connect });
-    await s.call("POST", "/api/login", { body: { email: "c@gmail.com" } });
+    await s.call("POST", "/api/login", { body: { email: "e@gmail.com" } });
     const [failed] = (await s.admin("GET", "/api/admin/link-requests")).data.requests;
     assert.equal(failed.outcome, "not sent");
-    assert.match(failed.detail, /550 no; Resend 500/);
+    assert.match(failed.detail, /Resend 500.*; SMTP: RCPT TO:<e@gmail\.com> got 550 no/);
   } finally {
     await down.close();
   }

@@ -116,7 +116,7 @@ async function route(request, env, url) {
     if (method === "GET" && path === "/api/admin/listings/first-seen") return json(await firstSeen(db));
     if (method === "GET" && path === "/api/admin/listings/tracked") return json(await trackedListings(db));
     if (method === "GET" && path === "/api/admin/cron-runs") return json(await cronRuns(db));
-    if (method === "GET" && path === "/api/admin/link-requests") return json(await linkRequests(db));
+    if (method === "GET" && path === "/api/admin/link-requests") return json(await linkRequests(db, env));
     const person = /^\/api\/admin\/people\/(\d+)\/(rotate|welcomed|import)$/.exec(path);
     if (method === "POST" && person) {
       const id = Number(person[1]);
@@ -447,44 +447,52 @@ async function sendFeedback(request, env, { message, email, website }) {
   return thanks;
 }
 
-/** Sends an email through Resend, from noreply@<MAIL_DOMAIN>. Throws on failure. */
 /**
- * Sends one email. Through SMTP first when it's set up (SMTP_HOST, SMTP_USER,
- * SMTP_PASS and the From address, NOTIFY_EMAIL_FROM: the same iCloud+
- * mailbox the daily emails come from, the route that reliably reaches
- * people's inboxes), then Resend if SMTP fails; Resend alone otherwise.
- * Throws only if every route failed.
+ * Sends an email through the two routes in turn: SMTP (SMTP_HOST, SMTP_USER,
+ * SMTP_PASS and the From address, NOTIFY_EMAIL_FROM: the iCloud+ mailbox
+ * the daily emails come from) and Resend. `first` picks which is tried
+ * first; the other is the backup. Resolves to { via: "smtp" | "resend",
+ * detail } (what the server said, and why the first route was passed over
+ * if it was); throws only if every route failed.
  */
-/**
- * Sends an email: SMTP first, then Resend. Resolves to { via: "smtp" |
- * "resend", detail } (what the server said, and why SMTP was passed over if
- * it was); throws if neither sent it.
- */
-async function sendMail(env, message) {
+async function sendMail(env, message, { first = "smtp" } = {}) {
+  const routes = {
+    smtp: smtpReady(env) && {
+      name: "SMTP",
+      async send() {
+        // Cloudflare's TCP sockets (the tests pass a pretend server instead).
+        const connect = env.SMTP_CONNECT ?? (await import("cloudflare:sockets")).connect;
+        return sendSmtp(message, smtpSettings(env), connect);
+      },
+    },
+    resend: !!(env.RESEND_API_KEY && env.MAIL_DOMAIN) && {
+      name: "Resend",
+      send: async () => `Resend id ${await sendWithResend(env, message)}`,
+    },
+  };
+  const order = first === "resend" ? ["resend", "smtp"] : ["smtp", "resend"];
   const failures = [];
-  if (smtpReady(env)) {
+  for (const via of order) {
+    const route = routes[via];
+    if (!route) continue;
     try {
-      // Cloudflare's TCP sockets (the tests pass a pretend server instead).
-      const connect = env.SMTP_CONNECT ?? (await import("cloudflare:sockets")).connect;
-      const reply = await sendSmtp(message, smtpSettings(env), connect);
-      console.log(`Sent to ${message.to} by SMTP: ${reply}`);
-      return { via: "smtp", detail: clip(reply) };
+      const said = await route.send();
+      console.log(`Sent to ${message.to} by ${route.name}: ${said}`);
+      return { via, detail: clip([said, ...failures.map((f) => `${f.name} failed first: ${f.message}`)].join("; ")) };
     } catch (err) {
-      console.error(`SMTP couldn't send to ${message.to}: ${err.message}`);
-      failures.push(err.message);
+      console.error(`${route.name} couldn't send to ${message.to}: ${err.message}`);
+      failures.push({ name: route.name, message: err.message });
     }
   }
-  if (env.RESEND_API_KEY && env.MAIL_DOMAIN) {
-    try {
-      const id = await sendWithResend(env, message);
-      console.log(`Sent to ${message.to} by Resend: ${id}`);
-      return { via: "resend", detail: clip([`Resend id ${id}`, ...failures.map((f) => `SMTP failed first: ${f}`)].join("; ")) };
-    } catch (err) {
-      failures.push(err.message);
-    }
-  }
-  throw new Error(failures.join("; ") || "No way to send email is set up");
+  throw new Error(failures.map((f) => f.message).join("; ") || "No way to send email is set up");
 }
+
+/**
+ * Which route sign-in emails try first: Resend, unless SIGN_IN_EMAIL_VIA is
+ * "smtp". Resend says afterwards whether each one was delivered or bounced
+ * (see linkRequests); the iCloud mailbox only says it has queued it.
+ */
+const signInFirst = (env) => (String(env.SIGN_IN_EMAIL_VIA ?? "").trim().toLowerCase() === "smtp" ? "smtp" : "resend");
 
 const clip = (text) => (text == null ? null : String(text).replace(/\s+/g, " ").trim().slice(0, 500));
 
@@ -550,15 +558,44 @@ export async function onSchedule(env, date) {
 }
 
 /** The last 20 scheduler firings, newest first. */
-/** The last two days' sign-in email requests, newest first: who, whether and how it was sent, and what the server said. */
-async function linkRequests(db) {
+/**
+ * The last two days' sign-in email requests, newest first: who, whether and
+ * how it was sent, what the server said, and, for those Resend sent, what
+ * became of it since (Resend's last event: "delivered", "bounced", ...).
+ */
+async function linkRequests(db, env) {
   const since = new Date(Date.now() - 2 * 24 * 60 * 60_000).toISOString();
   const { results } = await db
     .prepare("SELECT created_at, email, sent, via, detail FROM link_requests WHERE created_at > ?1 ORDER BY id DESC LIMIT 100")
     .bind(since)
     .all();
   const outcome = ["pending", "sent", "not sent"];
-  return { requests: results.map((r) => ({ at: r.created_at, email: r.email, outcome: outcome[r.sent] ?? "pending", via: r.via ?? null, detail: r.detail ?? null })) };
+  const requests = results.map((r) => ({ at: r.created_at, email: r.email, outcome: outcome[r.sent] ?? "pending", via: r.via ?? null, detail: r.detail ?? null, delivery: null }));
+  const fromResend = requests.filter((r) => r.via === "resend" && /Resend id [\w-]+/.test(r.detail ?? "")).slice(0, 30);
+  if (env.RESEND_API_KEY) {
+    await Promise.all(
+      fromResend.map(async (r) => {
+        r.delivery = await resendDelivery(env, /Resend id ([\w-]+)/.exec(r.detail)[1]);
+      }),
+    );
+  }
+  return { requests };
+}
+
+/** What became of an email Resend sent: its last event ("delivered", "bounced", ...), or why that isn't known. */
+async function resendDelivery(env, id) {
+  try {
+    const res = await fetch(`${env.RESEND_API_URL || "https://api.resend.com"}/emails/${encodeURIComponent(id)}`, {
+      headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "User-Agent": "ahmads-trackr" },
+      signal: AbortSignal.timeout(5000),
+    });
+    // A "sending access" key can't read emails back; a "full access" one can.
+    if (res.status === 401 || res.status === 403) return "unknown (the Resend key can only send)";
+    if (!res.ok) return `unknown (Resend ${res.status})`;
+    return (await res.json()).last_event ?? "unknown";
+  } catch (err) {
+    return `unknown (${err.message})`;
+  }
 }
 
 async function cronRuns(db) {
@@ -835,7 +872,7 @@ async function emailLink(request, env, url, { email, name, website }) {
   const link = `${url.origin}/#t=${person.token}`;
   let how;
   try {
-    how = await sendMail(env, { to: address, ...linkEmail(link, person.name) });
+    how = await sendMail(env, { to: address, ...linkEmail(link, person.name) }, { first: signInFirst(env) });
   } catch (err) {
     console.error(err);
     throw await refuse(502, "Couldn't send the email just now. Try again in a minute.", err.message);

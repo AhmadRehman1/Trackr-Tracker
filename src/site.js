@@ -128,27 +128,39 @@ const hide = (text, mask) => String(text ?? "").replace(/[^\s<>@:;,()]+@[^\s<>@:
 /**
  * The last day's sign-in emails, for the run log ({ lines }, addresses
  * masked) and the owner's email ({ warning }, or null when all went the
- * usual way): which went through the iCloud mailbox (SMTP), which through
- * Resend because SMTP failed, and which couldn't be sent at all.
+ * usual way): which went through Resend and which through the iCloud mailbox
+ * (SMTP), which only because the other route failed, what Resend says became
+ * of them (delivered, bounced...), and which couldn't be sent at all.
  */
 export function describeSignIns(requests, mask, now = new Date()) {
   const dayAgo = new Date(now.getTime() - 24 * 60 * 60_000).toISOString();
   const minuteAgo = new Date(now.getTime() - 60_000).toISOString();
   const day = requests.filter((r) => r.at > dayAgo);
-  const smtp = day.filter((r) => r.outcome === "sent" && r.via === "smtp");
-  const resend = day.filter((r) => r.outcome === "sent" && r.via === "resend");
-  const passedOver = resend.filter((r) => /SMTP failed first/.test(r.detail ?? ""));
+  const sent = day.filter((r) => r.outcome === "sent");
+  const smtp = sent.filter((r) => r.via === "smtp");
+  const resend = sent.filter((r) => r.via === "resend");
+  const fellBack = sent.filter((r) => /(SMTP|Resend) failed first: /.test(r.detail ?? ""));
   const failed = day.filter((r) => r.outcome === "not sent" && !/^Not sent again/.test(r.detail ?? ""));
   // Still "pending" a minute on: the request stopped part way (e.g. Cloudflare cut it off).
   const stuck = day.filter((r) => r.outcome === "pending" && r.at < minuteAgo);
+  const undelivered = resend.filter((r) => /^(bounced|complained|failed|suppressed)/.test(r.delivery ?? ""));
   const lines = [
-    `Sign-in emails, last 24 hours: ${smtp.length} sent through the iCloud mailbox (SMTP), ${resend.length} through Resend, ${failed.length} couldn't be sent${stuck.length ? `, ${stuck.length} stopped part way` : ""}.`,
-    ...day.map((r) => `  ${r.at.slice(11, 16)} ${mask(r.email)}: ${r.outcome}${r.via ? ` by ${r.via}` : ""}${r.detail ? ` (${hide(r.detail, mask)})` : ""}`),
+    `Sign-in emails, last 24 hours: ${resend.length} sent through Resend, ${smtp.length} through the iCloud mailbox (SMTP), ${failed.length} couldn't be sent${stuck.length ? `, ${stuck.length} stopped part way` : ""}.`,
+    ...day.map(
+      (r) =>
+        `  ${r.at.slice(11, 16)} ${mask(r.email)}: ${r.outcome}${r.via ? ` by ${r.via}` : ""}${r.delivery ? `, ${r.delivery}` : ""}${r.detail ? ` (${hide(r.detail, mask)})` : ""}`,
+    ),
   ];
   const problems = [];
-  if (passedOver.length) {
-    const why = passedOver[0].detail.match(/SMTP failed first: (.*)$/)?.[1] ?? "";
-    problems.push(`SMTP (the iCloud mailbox) failed for ${passedOver.length}, so Resend sent ${passedOver.length === 1 ? "it" : "them"} instead: ${hide(why, mask)}`);
+  if (undelivered.length) {
+    problems.push(
+      `Resend says ${undelivered.length} ${undelivered.length === 1 ? "was" : "were"} not delivered (${undelivered.map((r) => `${mask(r.email)}: ${r.delivery}`).join(", ")}); Resend's dashboard (Emails) has the receiving server's reason`,
+    );
+  }
+  if (fellBack.length) {
+    const [, route, why] = fellBack[0].detail.match(/(SMTP|Resend) failed first: (.*)$/);
+    const other = route === "SMTP" ? "Resend" : "the iCloud mailbox";
+    problems.push(`${route} failed for ${fellBack.length}, so ${other} sent ${fellBack.length === 1 ? "it" : "them"} instead: ${hide(why, mask)}`);
   }
   if (failed.length) problems.push(`${failed.length} couldn't be sent at all: ${hide(failed[0].detail, mask)}`);
   if (stuck.length) problems.push(`${stuck.length} stopped part way, before sending (Cloudflare may have cut the request off)`);
