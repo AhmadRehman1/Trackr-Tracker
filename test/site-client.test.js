@@ -132,30 +132,32 @@ test("the watcher uploads listings in chunks, syncs people and reads their progr
 test("the day's sign-in emails are summed up for the run log, with a warning for the owner only when some didn't go the usual way", () => {
   const now = new Date("2026-11-21T20:00:00Z");
   const mask = (a) => `${a[0]}***@${a.split("@")[1]}`;
-  const fine = describeSignIns([{ at: "2026-11-21T19:00:00Z", email: "amy@gmail.com", outcome: "sent", via: "smtp", detail: "250 2.0.0 Ok: queued" }], mask, now);
+  const fine = describeSignIns([{ at: "2026-11-21T19:00:00Z", email: "amy@gmail.com", outcome: "sent", via: "resend", detail: "Resend id e0", delivery: "delivered" }], mask, now);
   assert.deepEqual(fine.lines, [
-    "Sign-in emails, last 24 hours: 1 sent through the iCloud mailbox (SMTP), 0 through Resend, 0 couldn't be sent.",
-    "  19:00 a***@gmail.com: sent by smtp (250 2.0.0 Ok: queued)",
+    "Sign-in emails, last 24 hours: 1 sent through Resend, 0 through the iCloud mailbox (SMTP), 0 couldn't be sent.",
+    "  19:00 a***@gmail.com: sent by resend, delivered (Resend id e0)",
   ]);
   assert.equal(fine.warning, null);
 
   const bad = describeSignIns(
     [
       { at: "2026-11-21T19:59:30Z", email: "new@gmail.com", outcome: "pending", via: null, detail: null }, // still going
+      { at: "2026-11-21T19:40:00Z", email: "uni@exeter.ac.uk", outcome: "sent", via: "resend", detail: "Resend id e2", delivery: "bounced" },
       { at: "2026-11-21T19:30:00Z", email: "ben@gmail.com", outcome: "pending", via: null, detail: null },
-      { at: "2026-11-21T19:20:00Z", email: "cat@gmail.com", outcome: "not sent", via: null, detail: "SMTP: RCPT TO:<cat@gmail.com> got 550 no; Resend 500" },
+      { at: "2026-11-21T19:20:00Z", email: "cat@gmail.com", outcome: "not sent", via: null, detail: "Resend 500: nope; SMTP: RCPT TO:<cat@gmail.com> got 550 no" },
       { at: "2026-11-21T19:10:00Z", email: "dan@gmail.com", outcome: "not sent", via: null, detail: "Not sent again: one went to this address in the last 2 minutes" },
-      { at: "2026-11-21T19:00:00Z", email: "eve@gmail.com", outcome: "sent", via: "resend", detail: "Resend id e1; SMTP failed first: SMTP: AUTH PLAIN (credentials hidden) got 535 5.7.8 auth failed" },
+      { at: "2026-11-21T19:00:00Z", email: "eve@gmail.com", outcome: "sent", via: "smtp", detail: "250 2.0.0 Ok: queued as 1; Resend failed first: Resend 429: daily quota" },
       { at: "2026-11-20T10:00:00Z", email: "old@gmail.com", outcome: "sent", via: "smtp", detail: "250" }, // over a day ago
     ],
     mask,
     now,
   );
-  assert.equal(bad.lines[0], "Sign-in emails, last 24 hours: 0 sent through the iCloud mailbox (SMTP), 1 through Resend, 1 couldn't be sent, 1 stopped part way.");
-  assert.equal(bad.lines.length, 6);
+  assert.equal(bad.lines[0], "Sign-in emails, last 24 hours: 1 sent through Resend, 1 through the iCloud mailbox (SMTP), 1 couldn't be sent, 1 stopped part way.");
+  assert.equal(bad.lines.length, 7);
+  assert.equal(bad.lines[2], "  19:40 u***@exeter.ac.uk: sent by resend, bounced (Resend id e2)");
   assert.ok(!bad.lines.join("\n").includes("cat@gmail.com"), "addresses in what the server said are masked too");
   assert.equal(
     bad.warning,
-    "Sign-in emails in the last day: SMTP (the iCloud mailbox) failed for 1, so Resend sent it instead: SMTP: AUTH PLAIN (credentials hidden) got 535 5.7.8 auth failed. 1 couldn't be sent at all: SMTP: RCPT TO:<c***@gmail.com> got 550 no; Resend 500. 1 stopped part way, before sending (Cloudflare may have cut the request off). Details are in the run log.",
+    "Sign-in emails in the last day: Resend says 1 was not delivered (u***@exeter.ac.uk: bounced); Resend's dashboard (Emails) has the receiving server's reason. Resend failed for 1, so the iCloud mailbox sent it instead: Resend 429: daily quota. 1 couldn't be sent at all: Resend 500: nope; SMTP: RCPT TO:<c***@gmail.com> got 550 no. 1 stopped part way, before sending (Cloudflare may have cut the request off). Details are in the run log.",
   );
 });

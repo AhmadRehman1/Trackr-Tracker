@@ -1,8 +1,8 @@
 // Sends one email over SMTP from the Worker (Cloudflare's TCP sockets), the
 // same way the daily job sends its emails (iCloud+ on port 587 with
-// STARTTLS, or implicit TLS on 465). The sign-in emails go this way first,
-// because that's the route that reliably reaches people's inboxes; Resend
-// is the backup (see sendMail in worker.js).
+// STARTTLS, or implicit TLS on 465). It's the backup route for sign-in
+// emails, after Resend (or the first, with SIGN_IN_EMAIL_VIA=smtp), and the
+// first for the feedback emails to the owner (see sendMail in worker.js).
 //
 // `connect` is cloudflare:sockets' connect, passed in so the tests can give
 // it a pretend mail server.

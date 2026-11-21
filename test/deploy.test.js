@@ -335,7 +335,7 @@ test("sign-in emails: the daily emails' SMTP mailbox is given to the website, tr
       "secret put SMTP_PORT <<< 587",
       "secret put SMTP_FROM <<< Ahmad's Trackr <hello@ahmadstrackr.me>",
     ]) assert.ok(r.wrangler.includes(line), `${line}\n${r.wrangler.join("\n")}`);
-    assert.match(r.out, /Sign-in emails: SMTP first, Resend as the backup\./);
+    assert.match(r.out, /Sign-in emails: Resend first, SMTP as the backup\./);
     // Without a password, nothing is half set up.
     const partial = await run(cf, { SMTP_HOST: "smtp.mail.me.com", SMTP_USER: "me@icloud.com" });
     assert.ok(!partial.wrangler.some((l) => l.includes("SMTP_")), partial.wrangler.join("\n"));

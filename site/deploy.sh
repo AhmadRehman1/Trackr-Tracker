@@ -162,9 +162,10 @@ else
   echo "Sign-up emails are off (no RESEND_API_KEY secret). The site works as a demo plus personal links."
 fi
 
-# Sign-in emails through SMTP: the iCloud+ mailbox the daily emails come
-# from, the route that reliably reaches people's inboxes. When it's set, the
-# website sends through it first and uses Resend only if it fails.
+# The iCloud+ mailbox the daily emails come from, for the website's emails
+# too: the backup for sign-in emails if Resend fails (or the first route,
+# with a SIGN_IN_EMAIL_VIA=smtp variable on the Worker), and the first for
+# feedback emails to the owner.
 trim() { sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' <<<"$1"; }
 SMTP_H="$(trim "${SMTP_HOST:-}")"
 SMTP_U="$(trim "${SMTP_USER:-}")"
@@ -178,7 +179,7 @@ if [ -n "$SMTP_H" ] && [ -n "$SMTP_U" ] && [ -n "$SMTP_P" ]; then
   if [ -n "$SMTP_PT" ]; then printf '%s' "$SMTP_PT" | $WRANGLER secret put SMTP_PORT; fi
   SMTP_F="$(trim "${NOTIFY_EMAIL_FROM:-}")"
   if [ -n "$SMTP_F" ]; then printf '%s' "$SMTP_F" | $WRANGLER secret put SMTP_FROM; fi
-  echo "Sign-in emails: SMTP first${RESEND_KEY:+, Resend as the backup}."
+  echo "Sign-in emails: ${RESEND_KEY:+Resend first, }SMTP${RESEND_KEY:+ as the backup}."
 fi
 
 if [ -n "$DISPATCH" ] && [ -n "$REPO" ]; then

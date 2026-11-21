@@ -119,14 +119,20 @@ those secrets instead). The sign-up box (and
   on/off switch at the bottom. Turning emails off keeps the tracker working.
 
 Sign-up emails are sent through [Resend](https://resend.com) from
-`noreply@<your domain>`. To switch them on:
+`noreply@<your domain>`, with the iCloud+ mailbox the daily emails come from
+as the backup (`SIGN_IN_EMAIL_VIA=smtp`, a variable on the Worker, puts the
+mailbox first). Resend says afterwards whether each one was delivered or
+bounced; the daily run's log and the owner's email report it. To switch
+them on:
 
 1. Make a free Resend account. **Domains → Add domain** → `ahmadstrackr.me`.
 2. Add the DNS records Resend shows to the domain in Cloudflare (**DNS →
    Records → Add record**, one per row Resend lists; leave them **DNS only**,
    grey cloud). If Resend offers to set them up in Cloudflare automatically,
    that works too. Wait until Resend shows the domain as **Verified**.
-3. Resend: **API Keys → Create API key** (sending access is enough). Copy it.
+3. Resend: **API Keys → Create API key**. Copy it. **Full access** lets the
+   site ask Resend whether each sign-in email was delivered; with sending
+   access only, emails still go but that report says "unknown".
 4. GitHub: add the repository secret `RESEND_API_KEY` with that key.
 5. Run **Deploy tracker website**. Its log says "Setting the Resend key for
    sign-up emails...".
@@ -321,7 +327,7 @@ re-emailed. The run then exits non-zero, so GitHub shows it as failed.
    The morning emails go through SMTP first and use Resend as the backup
    (`MORNING_EMAIL_VIA`, `smtp` unless the repository variable says
    otherwise), so Resend's free allowance (100 a day, 3,000 a month) is left
-   for the website's sign-up emails, which only go through Resend. iCloud
+   for the website's sign-up emails, which go through Resend first. iCloud
    allows about 1,000 emails a day, but is meant for personal use: on a paid
    Resend plan, set the `MORNING_EMAIL_VIA` repository variable to `resend`
    (Settings → Secrets and variables → Actions → Variables) to put Resend
