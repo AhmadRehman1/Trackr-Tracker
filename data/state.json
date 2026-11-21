@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-11-20T06:12:12.821Z",
+  "updatedAt": "2026-11-21T05:51:35.485Z",
   "trackerIssue": null,
   "siteImported": true,
-  "lastDailyRun": "2026-11-20",
+  "lastDailyRun": "2026-11-21",
   "widened": [
     "efinancialcareers",
     "firm-boards",
@@ -21,10 +21,6 @@
     "higherin:43015",
     "higherin:43105",
     "higherin:43106",
-    "higherin:43322",
-    "higherin:43323",
-    "higherin:43325",
-    "higherin:43326",
     "higherin:43353",
     "higherin:43387",
     "higherin:43388",
@@ -364,6 +360,7 @@
     "trackr:n3sey3apa6",
     "trackr:n4lovdn4mr",
     "trackr:n4v69tcmek",
+    "trackr:n4xnrfpbwg",
     "trackr:n8qfo6gps0",
     "trackr:nadba48zlf",
     "trackr:nbd23x2xe2",
@@ -739,20 +736,20 @@
       "label": "Seasonal/Off-cycle Internship — 2027 | EMEA | London | Global Investment Research | Macro Research, Economics (via Goldman Sachs, Inc.)"
     },
     {
-      "id": "efinancialcareers:3Mh5Evd3EoSNxqhx",
-      "label": "Blackstone — 2027 Blackstone Private Equity Off Cycle Internship"
+      "id": "efinancialcareers:42ZvS43f8lZDWthj",
+      "label": "Credit Agricole CIB — Industrial Placement Programme 2027 - Global Compliance Division"
     },
     {
       "id": "efinancialcareers:4I0BkFPygrnkVRq9",
       "label": "Wiser — Off Cycle Internship - Strategic, Defense and Shareholder Advisory (SDSA) London"
     },
     {
-      "id": "efinancialcareers:4PLDeiSh9smNKzwj",
-      "label": "Cantor Fitzgerald Securities — BGC & Cantor 2027 UK Technology Summer Internship Programme - Development"
-    },
-    {
       "id": "efinancialcareers:4Sj63M94jH14VrlJ",
       "label": "M&G — Risk & Compliance Internship (London)"
+    },
+    {
+      "id": "efinancialcareers:4SJeLnwP1m5j6aun",
+      "label": "Upvest GmbH — UK Strategy Intern (f/m/d)"
     },
     {
       "id": "efinancialcareers:5gGT7OUwT1prGVi9",
@@ -807,6 +804,10 @@
       "label": "Kreston Reeves — Audit Industrial Placement Year Student"
     },
     {
+      "id": "efinancialcareers:ABwBdUlWHfhm1hd3",
+      "label": "Credit Agricole CIB — Industrial Placement Programme 2027 - Global Markets Division"
+    },
+    {
       "id": "efinancialcareers:ag8tuw5qyyuziOEr",
       "label": "Scotiabank — 2027 UK Business Risk Management Summer Internship (London (UK), ENG, GB)"
     },
@@ -841,6 +842,10 @@
     {
       "id": "efinancialcareers:bYcCaSDDkTqT11pn",
       "label": "MUFG Bank, Ltd. — 2027 MUFG UK Summer Analyst Programme: Global Corporate Investment Banking"
+    },
+    {
+      "id": "efinancialcareers:C3x9inpKQcylctnE",
+      "label": "Evercore — Off-Cycle Internship Programme - Private Capital Advisory - LP Advisory (via Wiser)"
     },
     {
       "id": "efinancialcareers:C7ThHNDYqbTQcfSz",
@@ -943,10 +948,6 @@
       "label": "Blackstone — 2027 Blackstone Credit and Insurance, Infrastructure and Asset Based Credit Summer Analyst (London)"
     },
     {
-      "id": "efinancialcareers:hDzKzsPBaEo8EBXv",
-      "label": "Credit Agricole CIB — 12 Month Internship - Middle Office"
-    },
-    {
       "id": "efinancialcareers:Hf65QBFPJ11uc8Qh",
       "label": "Nationwide — GC&C Digital Customer Experience, Communications & Marketing Industrial Placement"
     },
@@ -985,6 +986,10 @@
     {
       "id": "efinancialcareers:iOUz3UvvzduPZOcO",
       "label": "Rothschild & Co. — 2027 UK Global Advisory Summer Analyst Programme - London"
+    },
+    {
+      "id": "efinancialcareers:iTvFfutAriBOsHjW",
+      "label": "Marsh McLennan — Marsh Global Investments 2027 Summer Internship Programme"
     },
     {
       "id": "efinancialcareers:J1lNYpmQrPt8kXkr",
@@ -1255,10 +1260,6 @@
       "label": "FCA — 2027 Regulatory Summer Internship - Edinburgh"
     },
     {
-      "id": "efinancialcareers:WMS07Gqj96H5Rt35",
-      "label": "Cantor Fitzgerald Securities — BGC & Cantor 2027 UK Technology Summer Internship Programme - Infrastructure"
-    },
-    {
       "id": "efinancialcareers:Ws2rd7XEF2JYyKBi",
       "label": "Burns & McDonnell — Environmental Services Intern, Summer 2027 (London, UK)"
     },
@@ -1361,10 +1362,6 @@
     {
       "id": "firm-boards:goldman-gs-170880_GS_CAMPUS",
       "label": "Goldman Sachs — 2027 | EMEA | London | Global Investment Research | Macro Research, Economics | Seasonal/Off-cycle Internship"
-    },
-    {
-      "id": "firm-boards:goldman-gs-170901_GS_CAMPUS",
-      "label": "Goldman Sachs — 2027 | EMEA | London | Global Investment Research, Equity Research | Seasonal/Off-cycle Internship"
     },
     {
       "id": "firm-boards:goldman-gs-171437_GS_CAMPUS",
@@ -1677,22 +1674,6 @@
     {
       "id": "higherin:43106",
       "label": "Bupa — Finance & Governance Placement 2027"
-    },
-    {
-      "id": "higherin:43322",
-      "label": "Network Rail — Finance Summer Internship 2027"
-    },
-    {
-      "id": "higherin:43323",
-      "label": "Network Rail — Finance Placement 2027"
-    },
-    {
-      "id": "higherin:43325",
-      "label": "Network Rail — Internship Programme 2027"
-    },
-    {
-      "id": "higherin:43326",
-      "label": "Network Rail — Placements 2027"
     },
     {
       "id": "higherin:43353",
@@ -2255,10 +2236,6 @@
       "label": "Fidelity International — Sales & Marketing Summer Internship 2027 - London"
     },
     {
-      "id": "higherin:47096",
-      "label": "Nationwide — Data & Systems Industrial Placement - Finance"
-    },
-    {
       "id": "higherin:47111",
       "label": "S&W — Valuations & Modelling Internship - Birmingham (July 2027)"
     },
@@ -2459,22 +2436,6 @@
       "label": "Nomura — 2027 - Risk - Industrial Placement"
     },
     {
-      "id": "targetjobs:job-238817",
-      "label": "JPMC — 2027 Commercial & Investment Bank - Securities Services Leadership Programme - Summer Internship"
-    },
-    {
-      "id": "targetjobs:job-238841",
-      "label": "JPMC — 2027 Quantitative Research Markets Associate Program – Off-Cycle Internship"
-    },
-    {
-      "id": "targetjobs:job-238843",
-      "label": "JPMC — 2027 Commercial & Investment Banking - Markets - Research - Summer Internship"
-    },
-    {
-      "id": "targetjobs:job-238845",
-      "label": "JPMC — 2027 Commercial & Investment Banking - Global Markets - Summer Internship"
-    },
-    {
       "id": "targetjobs:job-238917",
       "label": "Schroders — 2027 Schroders Capital Infrastructure - Product Strategy Internship Programme"
     },
@@ -2607,28 +2568,8 @@
       "label": "Jpmorganchase — 2027 Commercial & Investment Bank - Securities Services Leadership Programme - Summer Internship"
     },
     {
-      "id": "targetjobs:job-240837",
-      "label": "Macquarie Group — 2027 Macquarie Capital Summer Internship Programme"
-    },
-    {
-      "id": "targetjobs:job-240839",
-      "label": "Macquarie Group — 2027 Commodities and Global Markets Summer Internship Programme"
-    },
-    {
-      "id": "targetjobs:job-240843",
-      "label": "Macquarie Group — 2027 Risk Management Group Summer Internship Programme"
-    },
-    {
       "id": "targetjobs:job-241433",
       "label": "Mmc Careers — Oliver Wyman - Data & Analytics Summer Internship 2027"
-    },
-    {
-      "id": "targetjobs:job-241463",
-      "label": "JPMC — 2027 Commercial & Investment Banking - Global Markets - Off-cycle Internship"
-    },
-    {
-      "id": "targetjobs:job-241465",
-      "label": "JPMC — 2027 Commercial & Investment Banking - Sales - Off-cycle Internship"
     },
     {
       "id": "targetjobs:job-241469",
@@ -2783,14 +2724,6 @@
       "label": "Tikehau Capital — Internship - Compliance"
     },
     {
-      "id": "targetjobs:job-244931",
-      "label": "WTW — 2027 Data Scientist Internship Programme - P&C Insurance - London/Reigate"
-    },
-    {
-      "id": "targetjobs:job-244933",
-      "label": "WTW — 2027 Actuarial Consultant Internship Programme – P&C Insurance, London/Reigate"
-    },
-    {
       "id": "targetjobs:job-245229",
       "label": "Barclays — 2027 Retail, Business and Customer Banking Summer Internship Programme - London"
     },
@@ -2833,10 +2766,6 @@
     {
       "id": "targetjobs:job-246585",
       "label": "EY — Tax Industrial Placement - July 2027 intake"
-    },
-    {
-      "id": "targetjobs:job-246945",
-      "label": "JPMC — 2027 Quantitative Research – Asset Management - Summer Analyst Internship"
     },
     {
       "id": "targetjobs:job-247081",
@@ -3223,30 +3152,6 @@
       "label": "Scotiabank — 2027 UK Corporate Banking Summer Internship"
     },
     {
-      "id": "targetjobs:job-255559",
-      "label": "JPMC — 2027 Commercial & Investment Banking - Global Markets - Off-cycle Internship"
-    },
-    {
-      "id": "targetjobs:job-255561",
-      "label": "JPMC — 2027 Commercial & Investment Banking - Sales - Off-cycle Internship"
-    },
-    {
-      "id": "targetjobs:job-255687",
-      "label": "Intercontinental Exchange — Summer Internship Program 2027 - Operations & Development Intern"
-    },
-    {
-      "id": "targetjobs:job-255689",
-      "label": "Intercontinental Exchange — Summer Internship Program 2027 - Market Regulation Intern"
-    },
-    {
-      "id": "targetjobs:job-255693",
-      "label": "Intercontinental Exchange — Summer Internship Program 2027 - Risk Analyst Intern"
-    },
-    {
-      "id": "targetjobs:job-255695",
-      "label": "Intercontinental Exchange — Summer Internship Program 2027 - Market Analyst Intern"
-    },
-    {
       "id": "targetjobs:job-255897",
       "label": "EY — Financial Restructuring – Industrial Placement"
     },
@@ -3507,10 +3412,6 @@
       "label": "Scotiabank — 2027 UK Business Risk Management Summer Internship"
     },
     {
-      "id": "targetjobs:job-258277",
-      "label": "GP Bullhound — Investment Banking Internship"
-    },
-    {
       "id": "targetjobs:job-258357",
       "label": "Access Infinity — Summer Analyst Internship 2027"
     },
@@ -3649,6 +3550,102 @@
     {
       "id": "targetjobs:job-259671",
       "label": "3173 — Payroll & Treasury Placement"
+    },
+    {
+      "id": "targetjobs:job-259823",
+      "label": "Bank of America — 2027 Spring Insight – Global Corporate & Investment Banking – London - 13 April 2027"
+    },
+    {
+      "id": "targetjobs:job-259825",
+      "label": "Bank of America — 2027 Spring Insight – Global Markets – London - 14 April 2027"
+    },
+    {
+      "id": "targetjobs:job-259827",
+      "label": "Bank of America — 2027 Spring Insight – Global Technology – Dublin - 11 March 2027"
+    },
+    {
+      "id": "targetjobs:job-259829",
+      "label": "Bank of America — 2027 Spring Insight – Global Payments Solutions & Enterprise Credit – London - 12 April 2027"
+    },
+    {
+      "id": "targetjobs:job-259831",
+      "label": "Bank of America — 2027 Spring Insight – Operations, Technology & Finance – Chester - 7 April 2027"
+    },
+    {
+      "id": "targetjobs:job-259871",
+      "label": "RSM — Audit Internship - Belfast - June 2027"
+    },
+    {
+      "id": "targetjobs:job-259873",
+      "label": "RSM — Audit Internship - Birmingham - June 2027"
+    },
+    {
+      "id": "targetjobs:job-259875",
+      "label": "RSM — Audit Internship - Bristol - June 2027"
+    },
+    {
+      "id": "targetjobs:job-259877",
+      "label": "RSM — Audit Internship - Edinburgh - June 2027"
+    },
+    {
+      "id": "targetjobs:job-259881",
+      "label": "RSM — Audit Internship - Glasgow - June 2027"
+    },
+    {
+      "id": "targetjobs:job-259887",
+      "label": "RSM — Audit Internship - Leeds - June 2027"
+    },
+    {
+      "id": "targetjobs:job-259891",
+      "label": "RSM — Audit Internship - London - June 2027"
+    },
+    {
+      "id": "targetjobs:job-259893",
+      "label": "RSM — Audit Internship - Manchester - June 2027"
+    },
+    {
+      "id": "targetjobs:job-259897",
+      "label": "RSM — Audit Internship - Newcastle - June 2027"
+    },
+    {
+      "id": "targetjobs:job-259901",
+      "label": "RSM — Audit Internship - Nottingham - June 2027"
+    },
+    {
+      "id": "targetjobs:job-259905",
+      "label": "RSM — Audit Internship - Reading - June 2027"
+    },
+    {
+      "id": "targetjobs:job-259909",
+      "label": "RSM — Tax Internship - Bristol - June 2027"
+    },
+    {
+      "id": "targetjobs:job-259911",
+      "label": "RSM — Tax Internship - Birmingham - June 2027"
+    },
+    {
+      "id": "targetjobs:job-259915",
+      "label": "RSM — Tax Internship - Edinburgh - June 2027"
+    },
+    {
+      "id": "targetjobs:job-259919",
+      "label": "RSM — Tax Internship - Leeds - June 2027"
+    },
+    {
+      "id": "targetjobs:job-259921",
+      "label": "RSM — Tax Internship - Manchester - June 2027"
+    },
+    {
+      "id": "targetjobs:job-259923",
+      "label": "RSM — Tax Internship - London - June 2027"
+    },
+    {
+      "id": "targetjobs:job-259929",
+      "label": "RSM — Tax Internship - Newcastle - June 2027"
+    },
+    {
+      "id": "targetjobs:job-259937",
+      "label": "RSM — Tax Internship - Reading - June 2027"
     },
     {
       "id": "trackr:01zy4m51hk",
@@ -4189,10 +4186,6 @@
     {
       "id": "trackr:c0sc7rbux1",
       "label": "RBC Capital Markets — 2027 Summer Analyst - Equity Research"
-    },
-    {
-      "id": "trackr:c1pbq2vql6",
-      "label": "Lazard — 2027 Spring Insight Programme"
     },
     {
       "id": "trackr:c2zevtekgi",
@@ -7087,10 +7080,6 @@
       "label": "Abbott — Software Engineering Internship - Year in Industry"
     },
     {
-      "id": "trackr:ugpzsdj1ey",
-      "label": "HSBC — 2027 Spring Insight Programme"
-    },
-    {
       "id": "trackr:uhco25svzv",
       "label": "Welltower — 2027 Summer Analyst - Real Estate Investments"
     },
@@ -7617,10 +7606,6 @@
     {
       "id": "trackr:xsgqnzwz4o",
       "label": "AVEVA — Artificial Intelligence and Machine Learning Intern"
-    },
-    {
-      "id": "trackr:xsreg3ki3s",
-      "label": "APR Actuarial Solutions — APR Actuarial Insight Programme"
     },
     {
       "id": "trackr:xudruqpl4v",
