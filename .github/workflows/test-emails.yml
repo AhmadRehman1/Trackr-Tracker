@@ -1,0 +1,35 @@
+# Sends one test sign-in email down each route the website uses (Resend, the
+# iCloud mailbox, and the overflow from one to the other when Resend's 100 a
+# day are used up) and prints what each mail server said. Run it from the
+# Actions tab: "Test the website's emails" → Run workflow. The emails go to
+# the owner (NOTIFY_EMAIL_TO) unless you give another address, and don't
+# count against the day's sign-ups. See scripts/check-site-emails.mjs.
+name: Test the website's emails
+
+on:
+  workflow_dispatch:
+    inputs:
+      to:
+        description: "Send them to (leave blank for your own address; anything typed here shows in this run's details)"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm install
+      - name: Send a test email down each route
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          TRACKER_DOMAIN: ${{ vars.TRACKER_DOMAIN }}
+          TEST_EMAIL_TO: ${{ inputs.to }}
+        run: node scripts/check-site-emails.mjs

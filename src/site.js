@@ -118,6 +118,15 @@ export async function fetchCronRuns(cfg) {
   return (await admin(cfg, "GET", "/api/admin/cron-runs")).runs;
 }
 
+/**
+ * Sends one test of the website's sign-in emails ("resend", "smtp" or
+ * "overflow", see testEmail in site/src/worker.js) to the owner, or `to`.
+ * Resolves to { ok, route, to, via, detail } or { ok: false, route, to, error }.
+ */
+export async function testSiteEmail(cfg, route, to = undefined) {
+  return admin(cfg, "POST", "/api/admin/test-email", { route, ...(to ? { to } : {}) });
+}
+
 /** The last two days' sign-in email requests, newest first: { at, email, outcome, via, detail }. */
 export async function fetchLinkRequests(cfg) {
   return (await admin(cfg, "GET", "/api/admin/link-requests")).requests;

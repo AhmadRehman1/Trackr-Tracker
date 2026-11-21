@@ -1033,6 +1033,53 @@ test("once Resend's daily allowance is used up, the iCloud mailbox sends the res
   }
 });
 
+test("the email test sends one down each route, the overflow included, to the owner, without counting as a sign-up", async () => {
+  const resend = await fakeResend();
+  try {
+    const smtp = fakeSmtp();
+    const s = signupSite(resend, { ...SMTP_ENV, SMTP_CONNECT: smtp.connect });
+    await s.admin("POST", "/api/admin/people", { people: [{ email: "owner@icloud.com", owner: true }] });
+    const test = (body) => s.admin("POST", "/api/admin/test-email", body);
+    assert.equal((await s.call("POST", "/api/admin/test-email", { body: { route: "resend" } })).status, 401, "admin only");
+    assert.equal((await test({ route: "carrier pigeon" })).status, 400);
+
+    // Resend, the usual way.
+    const viaResend = await test({ route: "resend" });
+    assert.deepEqual([viaResend.data.ok, viaResend.data.via, viaResend.data.to, viaResend.data.detail], [true, "resend", "owner@icloud.com", "Resend id email_1"]);
+    assert.equal(resend.sent.length, 1);
+    assert.equal(resend.sent[0].subject, "[Test] Your Ahmad's Trackr link (resend)");
+    assert.match(resend.sent[0].html, /https:\/\/ahmadstrackr\.me\/"/, "links to the front page");
+    assert.doesNotMatch(resend.sent[0].html + resend.sent[0].text, /#t=/, "no one's personal link");
+    // The iCloud mailbox alone.
+    const viaSmtp = await test({ route: "smtp" });
+    assert.deepEqual([viaSmtp.data.ok, viaSmtp.data.via, viaSmtp.data.detail], [true, "smtp", "250 2.0.0 queued"]);
+    // The overflow: Resend refuses (as when its 100 are used), so the mailbox sends it; Resend isn't asked.
+    const overflow = await test({ route: "overflow", to: "Me@Exeter.ac.uk" });
+    assert.equal(overflow.data.via, "smtp");
+    assert.equal(overflow.data.to, "me@exeter.ac.uk");
+    assert.match(overflow.data.detail, /^250 2\.0\.0 queued; Resend failed first: Resend 429: .*daily_quota_exceeded.*pretend/);
+    assert.equal(resend.sent.length, 1);
+    assert.equal(smtp.messages.length, 2);
+    assert.ok(smtp.log.includes("RCPT TO:<me@exeter.ac.uk>"));
+    // Not counted as sign-ups.
+    assert.equal((await s.admin("GET", "/api/admin/link-requests")).data.requests.length, 0);
+  } finally {
+    await resend.close();
+  }
+  // A route that isn't set up, or that fails, says so rather than erroring.
+  const down = await fakeResend(500);
+  try {
+    const s = signupSite(down, { ADMIN_TOKEN: "admin-secret" });
+    const r = (await s.admin("POST", "/api/admin/test-email", { route: "smtp", to: "a@b.com" })).data;
+    assert.deepEqual([r.ok, r.error], [false, "SMTP isn't set up on the website"]);
+    const r2 = (await s.admin("POST", "/api/admin/test-email", { route: "resend", to: "a@b.com" })).data;
+    assert.equal(r2.ok, false);
+    assert.match(r2.error, /Resend 500/);
+  } finally {
+    await down.close();
+  }
+});
+
 test("with SIGN_IN_EMAIL_VIA=smtp, sign-in emails go through the SMTP mailbox first, with their own link", async () => {
   const resend = await fakeResend();
   try {

@@ -120,6 +120,7 @@ async function route(request, env, url) {
     if (method === "GET" && path === "/api/admin/listings/tracked") return json(await trackedListings(db));
     if (method === "GET" && path === "/api/admin/cron-runs") return json(await cronRuns(db));
     if (method === "GET" && path === "/api/admin/link-requests") return json(await linkRequests(db, env));
+    if (method === "POST" && path === "/api/admin/test-email") return json(await testEmail(db, env, url, await body(request)));
     const person = /^\/api\/admin\/people\/(\d+)\/(rotate|welcomed|import)$/.exec(path);
     if (method === "POST" && person) {
       const id = Number(person[1]);
@@ -484,7 +485,7 @@ async function sendFeedback(request, env, { message, email, website }) {
  * detail } (what the server said, and why the first route was passed over
  * if it was); throws only if every route failed.
  */
-async function sendMail(env, message, { first = "smtp" } = {}) {
+async function sendMail(env, message, { first = "smtp", only = null, resendFull = false } = {}) {
   const routes = {
     smtp: smtpReady(env) && {
       name: "SMTP",
@@ -496,10 +497,15 @@ async function sendMail(env, message, { first = "smtp" } = {}) {
     },
     resend: !!(env.RESEND_API_KEY && env.MAIL_DOMAIN) && {
       name: "Resend",
-      send: async () => `Resend id ${await sendWithResend(env, message)}`,
+      async send() {
+        // The overflow test: Resend answering as it does once the day's 100 are used.
+        if (resendFull) throw new Error('Resend 429: {"name":"daily_quota_exceeded"} (pretend, for the test)');
+        return `Resend id ${await sendWithResend(env, message)}`;
+      },
     },
   };
-  const order = first === "resend" ? ["resend", "smtp"] : ["smtp", "resend"];
+  const order = only ? [only] : first === "resend" ? ["resend", "smtp"] : ["smtp", "resend"];
+  if (only && !routes[only]) throw new Error(`${only === "smtp" ? "SMTP" : "Resend"} isn't set up on the website`);
   const failures = [];
   for (const via of order) {
     const route = routes[via];
@@ -587,6 +593,43 @@ export async function onSchedule(env, date) {
 }
 
 /** The last 20 scheduler firings, newest first. */
+/**
+ * A test of the sign-in emails' routes, from "Test the website's emails" in
+ * GitHub Actions: { route: "resend" | "smtp" | "overflow" }. "overflow" has
+ * Resend refuse as it does once its 100 a day are used, so the iCloud
+ * mailbox has to send it. It goes to the owner (or `to`), looks like a
+ * sign-in email but links to the front page, and isn't counted against the
+ * day's sign-ups. Answers { ok, via, detail } or { ok: false, error }.
+ */
+const TEST_ROUTES = {
+  resend: { label: "through Resend, the usual way", options: { only: "resend" } },
+  smtp: { label: "through the iCloud mailbox, the backup", options: { only: "smtp" } },
+  overflow: { label: "Resend full for the day, so the iCloud mailbox sent it", options: { first: "resend", resendFull: true } },
+};
+
+async function testEmail(db, env, url, { route, to } = {}) {
+  const test = TEST_ROUTES[route];
+  if (!test) throw new HttpError(400, `route must be one of: ${Object.keys(TEST_ROUTES).join(", ")}`);
+  let address = typeof to === "string" ? to.trim().toLowerCase() : "";
+  if (address && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(address)) throw new HttpError(400, "to must be an email address");
+  if (!address) address = (await db.prepare("SELECT email FROM people WHERE is_owner = 1 AND active = 1 LIMIT 1").first())?.email ?? "";
+  if (!address) throw new HttpError(400, "No owner to send it to: give an address in to");
+  const email = linkEmail(`${url.origin}/`, null);
+  const note = `A test of the website's sign-in emails: ${test.label}. The button only opens the front page.`;
+  const message = {
+    to: address,
+    subject: `[Test] Your Ahmad's Trackr link (${route})`,
+    text: `${note}\n\n${email.text}`,
+    html: email.html.replace(/(<body[^>]*>)/, `$1<p style="margin:0 auto 12px;max-width:560px;font-size:13px;color:#5d616b;">${note}</p>`),
+  };
+  try {
+    const { via, detail } = await sendMail(env, message, test.options);
+    return { ok: true, route, to: address, via, detail };
+  } catch (err) {
+    return { ok: false, route, to: address, error: err.message };
+  }
+}
+
 /**
  * The last two days' sign-in email requests, newest first: who, whether and
  * how it was sent, what the server said, and, for those Resend sent, what
