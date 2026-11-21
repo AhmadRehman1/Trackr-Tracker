@@ -31,9 +31,12 @@ const MAX_NOTE = 2000;
 // Listing uploads come in chunks of 50 (src/site.js); anything far bigger is a bug.
 const MAX_BODY = 1_000_000;
 
-// "Email me my link" limits. Resend's free plan allows about 100 emails a
-// day, so stop a little under that (LOGIN_DAILY_LIMIT overrides).
-const LOGIN_DAILY_LIMIT = 90;
+// "Email me my link" limits. Resend's free plan sends 100 emails a day;
+// after that it refuses, and the iCloud mailbox (about 1,000 a day, shared
+// with the daily emails) sends the rest. So a busy day (a post that takes
+// off) can bring up to 300 sign-ups, and still leave the mailbox room for
+// everyone's morning email. LOGIN_DAILY_LIMIT overrides.
+const LOGIN_DAILY_LIMIT = 300;
 // Long enough to stop repeats flooding an inbox, short enough to "send it again" if one goes missing.
 const LOGIN_PER_EMAIL_MINUTES = 2;
 // Per network, not per person: a hall of residence or campus Wi-Fi shares one address.
