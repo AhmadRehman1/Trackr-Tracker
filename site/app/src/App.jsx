@@ -5,6 +5,7 @@ import { campusAllowed } from "./lib/universities.js";
 import { store, storeJson } from "./lib/storage.js";
 import { createSaver } from "./lib/saver.js";
 import { InView, Reveal, Words } from "./lib/motion.jsx";
+import { signupHref } from "./lib/arrival.js";
 import Header from "./components/Header.jsx";
 import Landing from "./components/Landing.jsx";
 import Tabs from "./components/Tabs.jsx";
@@ -12,6 +13,7 @@ import Browse from "./components/Browse.jsx";
 import Pipeline from "./components/Pipeline.jsx";
 import OwnerStats from "./components/OwnerStats.jsx";
 import Settings from "./components/Settings.jsx";
+import EmailChoice from "./components/EmailChoice.jsx";
 import Footer from "./components/Footer.jsx";
 import Toast from "./components/Toast.jsx";
 
@@ -103,6 +105,8 @@ export default function App({ boot }) {
   const [message, setMessage] = useState(null);
   const [joinNote, setJoinNote] = useState(boot.deleted ? { text: "Your tracker has been deleted.", tone: "ok" } : null);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  // "Fewer emails?" (the link at the bottom of every email): asked, never done on opening.
+  const [emailChoice, setEmailChoice] = useState(false);
   const [toast, setToast] = useState(null);
   const [feedbackOpen, setFeedbackOpen] = useState(boot.feedback);
 
@@ -179,11 +183,7 @@ export default function App({ boot }) {
         store("tracker-token-before", null);
         setSave("");
         if (carried) setToast({ id: Date.now(), text: `Added ${carried} ${carried === 1 ? "application" : "applications"} you marked before signing up` });
-        if (stopEmails && res.me.emailsOn) {
-          const me = await api(tok, "PUT", "/api/me/settings", { emailsOn: false });
-          setData((d) => ({ ...d, me }));
-          setSave("Emails off");
-        }
+        if (stopEmails && res.me.emailsOn) setEmailChoice(true);
       } catch (err) {
         setSave("");
         const copy = storeJson("tracker-copy", null);
@@ -343,6 +343,7 @@ export default function App({ boot }) {
     setJoinNote,
     settingsOpen,
     setSettingsOpen,
+    setEmailChoice,
     showToast,
     feedbackOpen,
     setFeedbackOpen,
@@ -371,6 +372,10 @@ export default function App({ boot }) {
           </h1>
         )}
         {home && <Landing />}
+
+        <Reveal show={emailChoice && !guest}>
+          <EmailChoice />
+        </Reveal>
 
         <Reveal show={settingsOpen && !guest}>
           <Settings />
@@ -410,7 +415,7 @@ export default function App({ boot }) {
               <h2 id="cta-title" className="words-scroll">
                 <Words text="New programmes open most weeks between September and March." />
               </h2>
-              <a href="/signup" className="button lift" data-start="">
+              <a href={signupHref()} className="button lift" data-start="">
                 Get my tracker
               </a>
               <p className="cta-more">

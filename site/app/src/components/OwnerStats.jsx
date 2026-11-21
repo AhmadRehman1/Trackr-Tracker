@@ -3,6 +3,30 @@ import { useApp } from "../App.jsx";
 import { STATUS_LABELS } from "../lib/constants.js";
 import { stagger } from "../lib/motion.jsx";
 
+// How someone turned their emails off (what the Worker records), in words.
+const OFF_HOW = {
+  "mail app button": "The Unsubscribe button in their mail app",
+  "unsubscribe page": "The unsubscribe page",
+  "email link": "The link at the bottom of an email",
+  settings: "Settings",
+  "before this was recorded": "Before this was recorded",
+};
+
+/** Labels with counts, biggest first. */
+function Counts({ rows, empty = null }) {
+  if (!rows.length) return empty && <p>{empty}</p>;
+  return (
+    <ol className="owner-list owner-weeks">
+      {rows.map(([label, n]) => (
+        <li key={label}>
+          <span>{label}</span>
+          <strong>{n}</strong>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 /** The owner's Stats tab: sign-ups, tracking, the most-tracked programmes and feedback. */
 export default function OwnerStats() {
   const { call } = useApp();
@@ -45,6 +69,23 @@ export default function OwnerStats() {
                 </li>
               ))}
             </ol>
+            <h2>Where sign-ups came from</h2>
+            <p className="muted">The last eight weeks: the site that sent them, or the link they used.</p>
+            <Counts rows={s.sources} empty="No sign-ups yet." />
+            {s.landings.length > 0 && (
+              <>
+                <h2>The page they signed up from</h2>
+                <Counts rows={s.landings} />
+              </>
+            )}
+            <h2>How emails were turned off ({s.emailsOff.total})</h2>
+            {s.emailsOff.total > 0 && (
+              <p className="muted">
+                {s.emailsOff.university} of {s.emailsOff.total} use a university address.
+              </p>
+            )}
+            <Counts rows={s.emailsOff.how.map(([how, n]) => [OFF_HOW[how] ?? how, n])} empty="No one has turned them off." />
+            {s.emailsOff.total > 0 && <Counts rows={s.emailsOff.when.map(([when, n]) => [when[0].toUpperCase() + when.slice(1), n])} />}
             <h2>Applications by stage</h2>
             <p>
               {Object.entries(s.statuses)

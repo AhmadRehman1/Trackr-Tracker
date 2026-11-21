@@ -287,7 +287,7 @@ function settingsOf(p) {
  * on); never given means the first-year types. `university` is a name, or null/"" to clear it.
  */
 async function saveSettings(db, me, input) {
-  const { name, emailsOn, frequency, types, university } = input;
+  const { name, emailsOn, frequency, types, university, via } = input;
   if (university !== undefined && university !== null && (typeof university !== "string" || university.trim().length > MAX_UNIVERSITY)) {
     throw new HttpError(400, `University names can be up to ${MAX_UNIVERSITY} characters`);
   }
@@ -295,6 +295,7 @@ async function saveSettings(db, me, input) {
     throw new HttpError(400, `Names can be up to ${MAX_NAME} characters`);
   }
   if (emailsOn !== undefined && typeof emailsOn !== "boolean") throw new HttpError(400, "emailsOn must be true or false");
+  if (via !== undefined && !OFF_VIAS.includes(via)) throw new HttpError(400, `via must be one of: ${OFF_VIAS.join(", ")}`);
   if (frequency !== undefined && !FREQUENCIES.includes(frequency)) throw new HttpError(400, "Pick daily or weekly");
   if (types !== undefined && (!Array.isArray(types) || types.length === 0 || !types.every((t) => TYPE_IDS.includes(t)))) {
     throw new HttpError(400, "Pick at least one type");
@@ -303,6 +304,8 @@ async function saveSettings(db, me, input) {
     .prepare(
       `UPDATE people SET
          name = CASE WHEN ?2 = 1 THEN ?3 ELSE name END,
+         emails_off_at = CASE WHEN ?4 = 1 AND emails_off = 0 THEN ?10 ELSE emails_off_at END,
+         emails_off_via = CASE WHEN ?4 = 1 AND emails_off = 0 THEN ?11 ELSE emails_off_via END,
          emails_off = COALESCE(?4, emails_off),
          email_frequency = COALESCE(?5, email_frequency),
          email_types = CASE WHEN ?6 = 1 THEN ?7 ELSE email_types END,
@@ -319,6 +322,8 @@ async function saveSettings(db, me, input) {
       types === undefined ? null : JSON.stringify(TYPE_IDS.filter((t) => types.includes(t))),
       university === undefined ? 0 : 1,
       university?.trim() || null,
+      new Date().toISOString(),
+      via ?? "settings",
     )
     .run();
   const fresh = await db
@@ -355,7 +360,7 @@ async function stats(db, me) {
   const now = new Date();
   const monday = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - ((now.getUTCDay() + 6) % 7));
   const weekStarts = Array.from({ length: 8 }, (_, i) => new Date(monday - (7 - i) * 7 * 86_400_000).toISOString());
-  const [people, signupsThisWeek, tracking, statuses, top, feedback, activeThisWeek, recent] = await Promise.all([
+  const [people, signupsThisWeek, tracking, statuses, top, feedback, activeThisWeek, recent, offs] = await Promise.all([
     db
       .prepare(
         `SELECT COUNT(*) AS total, SUM(active) AS active, SUM(source = 'signup') AS signups,
@@ -376,13 +381,34 @@ async function stats(db, me) {
     // Anyone who changed a status, note or date in the last 7 days. Only each
     // listing's latest change is kept, so earlier weeks can't be counted.
     db.prepare("SELECT COUNT(DISTINCT person_id) AS n FROM progress WHERE updated_at > ?1").bind(weekAgo).first(),
-    db.prepare("SELECT created_at FROM people WHERE created_at >= ?1").bind(weekStarts[0]).all(),
+    db.prepare("SELECT created_at, source, signup_from FROM people WHERE created_at >= ?1").bind(weekStarts[0]).all(),
+    db.prepare("SELECT email, created_at, emails_off_at, emails_off_via FROM people WHERE active = 1 AND emails_off = 1").all(),
   ]);
   const newByWeek = weekStarts.map((start, i) => ({
     weekStart: start.slice(0, 10),
     count: recent.results.filter((p) => p.created_at >= start && (i === 7 || p.created_at < weekStarts[i + 1])).length,
   }));
+  // Counted in order of size, biggest first.
+  const tally = (labels) => [...labels.reduce((m, l) => m.set(l, (m.get(l) ?? 0) + 1), new Map())].sort((a, b) => b[1] - a[1]);
+  const daysIn = (p) => (Date.parse(p.emails_off_at) - Date.parse(p.created_at)) / 86_400_000;
+  const signups = recent.results.filter((p) => p.source === "signup");
   return {
+    // How the people whose emails are off turned them off, and how soon after joining.
+    emailsOff: {
+      total: offs.results.length,
+      university: offs.results.filter((p) => /\.(ac\.uk|edu)$/i.test(p.email)).length,
+      how: tally(offs.results.map((p) => p.emails_off_via ?? "before this was recorded")),
+      when: tally(
+        offs.results.map((p) => {
+          if (!p.emails_off_at) return "before this was recorded";
+          const days = daysIn(p);
+          return days < 1 ? "within a day of joining" : days < 7 ? "within a week" : "after a week or more";
+        }),
+      ),
+    },
+    // Where the last eight weeks' sign-ups first came from, and the page they landed on.
+    sources: tally(signups.map((p) => sourceLabel(p.signup_from))),
+    landings: tally(signups.map((p) => landingOf(p.signup_from)).filter(Boolean)).slice(0, 8),
     people: {
       total: people.total ?? 0,
       active: people.active ?? 0,
@@ -639,8 +665,29 @@ export async function startDailyRun(env) {
 /** { on: true|false } - the daily emails (the tracker itself keeps working). */
 async function setEmails(db, me, { on }) {
   if (typeof on !== "boolean") throw new HttpError(400, "Expected { on: true or false }");
-  await db.prepare("UPDATE people SET emails_off = ?1 WHERE id = ?2").bind(on ? 0 : 1, me.id).run();
+  await turnEmailsOff(db, me.id, "settings", on);
   return { emailsOn: on };
+}
+
+/**
+ * How emails get turned off, for the stats page: the Unsubscribe button in a
+ * mail app, the unsubscribe page, the link at the bottom of an email (which
+ * opens the tracker and asks), or Settings.
+ */
+const OFF_VIAS = ["mail app button", "unsubscribe page", "email link", "settings"];
+
+/** Emails off (or back on, with on = true), noting when and how they went off. */
+async function turnEmailsOff(db, id, via, on = false) {
+  await db
+    .prepare(
+      `UPDATE people SET
+         emails_off_at = CASE WHEN ?2 = 1 AND emails_off = 0 THEN ?3 ELSE emails_off_at END,
+         emails_off_via = CASE WHEN ?2 = 1 AND emails_off = 0 THEN ?4 ELSE emails_off_via END,
+         emails_off = ?2
+       WHERE id = ?1`,
+    )
+    .bind(id, on ? 0 : 1, new Date().toISOString(), via)
+    .run();
 }
 
 // ------------------------------------------------------------------- public
@@ -815,7 +862,7 @@ async function edgeCached(request, env, make, ttl = EDGE_TTL) {
  * tracker for anyone new. The answer never says whether the address already
  * had one. `website` is a hidden field only bots fill in.
  */
-async function emailLink(request, env, url, { email, name, website }) {
+async function emailLink(request, env, url, { email, name, website, from }) {
   const address = String(email ?? "").trim().toLowerCase();
   const firstName = typeof name === "string" ? name.trim().slice(0, MAX_NAME) || null : null;
   if (address.length > 254 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(address)) throw new HttpError(400, "Enter a valid email address");
@@ -860,12 +907,12 @@ async function emailLink(request, env, url, { email, name, website }) {
   // the friends list) is switched back on, since they've asked to be in.
   await db
     .prepare(
-      `INSERT INTO people (email, name, token, source, active, created_at, welcomed_at) VALUES (?1, ?4, ?2, 'signup', 1, ?3, ?3)
+      `INSERT INTO people (email, name, token, source, active, created_at, welcomed_at, signup_from) VALUES (?1, ?4, ?2, 'signup', 1, ?3, ?3, ?5)
        ON CONFLICT (email) DO UPDATE SET active = 1, name = COALESCE(name, excluded.name),
          confirmed_at = CASE WHEN active = 0 THEN NULL ELSE confirmed_at END,
          source = CASE WHEN active = 0 THEN 'signup' ELSE source END`,
     )
-    .bind(address, newToken(), now, firstName)
+    .bind(address, newToken(), now, firstName, signupFrom(from))
     .run();
   const person = await db.prepare("SELECT token, name FROM people WHERE email = ?1").bind(address).first();
 
@@ -880,6 +927,58 @@ async function emailLink(request, env, url, { email, name, website }) {
   // How it went (and what the server said), for GET /api/admin/link-requests.
   await db.prepare("UPDATE link_requests SET sent = 1, via = ?2, detail = ?3 WHERE id = ?1").bind(requestId, how.via, how.detail).run();
   return sent;
+}
+
+/**
+ * Where a new sign-up first arrived from, as sent by the page ({ ref, site,
+ * page }: a ?ref= or utm_source on the link, or "share" for a share link;
+ * the site that linked here; the first page seen), trimmed and kept as JSON.
+ */
+export function signupFrom(from) {
+  if (!from || typeof from !== "object") return null;
+  const clean = (v, max) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null);
+  const out = { ref: clean(from.ref, 40), site: clean(from.site, 80), page: clean(from.page, 80) };
+  return out.ref || out.site || out.page ? JSON.stringify(out) : null;
+}
+
+const SITES = [
+  [/(^|\.)google\./, "Google"],
+  [/(^|\.)bing\.com$/, "Bing"],
+  [/(^|\.)duckduckgo\.com$/, "DuckDuckGo"],
+  [/(^|\.)thestudentroom\.co\.uk$/, "The Student Room"],
+  [/(^|\.)reddit\.com$/, "Reddit"],
+  [/(^|\.)(linkedin\.com|lnkd\.in)$/, "LinkedIn"],
+  [/(^|\.)instagram\.com$/, "Instagram"],
+  [/(^|\.)tiktok\.com$/, "TikTok"],
+  [/(^|\.)(facebook\.com|fb\.com)$/, "Facebook"],
+  [/(^|\.)(t\.co|x\.com|twitter\.com)$/, "X (Twitter)"],
+  [/(^|\.)whatsapp\.com$/, "WhatsApp"],
+  [/(^|\.)snapchat\.com$/, "Snapchat"],
+  [/(^|\.)chatgpt\.com$|(^|\.)openai\.com$/, "ChatGPT"],
+];
+
+/** The first page a sign-up saw, from what signupFrom kept. */
+function landingOf(json) {
+  try {
+    return JSON.parse(json ?? "null")?.page ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** A sign-up's source in a word or two, for the stats page. */
+export function sourceLabel(json) {
+  let from;
+  try {
+    from = JSON.parse(json ?? "null");
+  } catch {
+    from = null;
+  }
+  if (!from) return "Before this was recorded";
+  if (from.ref) return from.ref === "share" ? "A shared link" : `Link marked “${from.ref}”`;
+  if (from.site) return SITES.find(([re]) => re.test(from.site))?.[1] ?? from.site;
+  // No referrer: typed in, a bookmark, or an app that doesn't pass one on (WhatsApp, iMessage, email).
+  return "Direct (group chats, apps, typed in)";
 }
 
 function linkEmail(link, name) {
@@ -1103,26 +1202,42 @@ async function firmPage(env, url, request, slug) {
 
 /**
  * The one-click "Unsubscribe" button in Gmail and other mail apps (RFC 8058):
- * they POST to /api/unsubscribe/<key> and the daily or weekly emails stop.
- * Opening the address in a browser (GET) shows a page with a button rather
- * than unsubscribing straight away, because link checkers and virus
- * scanners open links in emails by themselves.
+ * they POST "List-Unsubscribe=One-Click" to /api/unsubscribe/<key> and the
+ * daily or weekly emails stop. Opening the address in a browser (GET) shows
+ * a page that offers a weekly email instead, or stopping, rather than
+ * changing anything straight away, because link checkers and virus scanners
+ * open links in emails by themselves.
  */
 async function unsubscribe(request, db, key) {
-  const page = (title, text, button = false) =>
+  const page = (title, text, choices = []) =>
     new Response(
-      `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${title}</title><link rel="stylesheet" href="/styles.css"></head><body><main class="wrap doc"><h1>${title}</h1><p>${text}</p>${button ? '<form method="post"><button type="submit">Stop the emails</button></form>' : ""}<p><a href="/">Back to Ahmad's Trackr</a></p></main></body></html>`,
+      `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${title}</title><link rel="stylesheet" href="/styles.css"></head><body><main class="wrap doc"><h1>${title}</h1><p>${text}</p>${
+        choices.length
+          ? `<div class="choice-actions">${choices.map(([choice, label, kind]) => `<form method="post"><input type="hidden" name="choice" value="${choice}"><button type="submit" class="${kind}">${label}</button></form>`).join("")}</div>`
+          : ""
+      }<p><a href="/">Back to Ahmad’s Trackr</a></p></main></body></html>`,
       { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } },
     );
-  const person = await db.prepare("SELECT id, emails_off FROM people WHERE unsubscribe_key = ?1 AND active = 1").bind(key).first();
+  const person = await db.prepare("SELECT id, emails_off, email_frequency FROM people WHERE unsubscribe_key = ?1 AND active = 1").bind(key).first();
   if (request.method === "POST") {
-    if (person) await db.prepare("UPDATE people SET emails_off = 1 WHERE id = ?1").bind(person.id).run();
-    // Same answer whether or not the key exists, so keys can't be guessed by trying them.
-    return page("Emails stopped", "You won't get the daily or weekly emails any more. You can switch them back on in Settings on your tracker.");
+    const form = new URLSearchParams(await request.text().catch(() => ""));
+    // Same answers whether or not the key exists, so keys can't be guessed by trying them.
+    if (form.get("choice") === "weekly") {
+      if (person) await db.prepare("UPDATE people SET email_frequency = 'weekly', emails_off = 0 WHERE id = ?1").bind(person.id).run();
+      return page("Weekly it is", "You’ll get one roundup on Mondays instead of an email every day. You can change it any time in Settings on your tracker.");
+    }
+    if (person) await turnEmailsOff(db, person.id, form.get("choice") === "stop" ? "unsubscribe page" : "mail app button");
+    return page("Emails stopped", "You won’t get the daily or weekly emails any more. You can switch them back on in Settings on your tracker.");
   }
   if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method not allowed", { status: 405, headers: { Allow: "GET, POST" } });
-  if (person?.emails_off === 1) return page("Emails already off", "You're not getting the daily or weekly emails. You can switch them back on in Settings on your tracker.");
-  return page("Stop the emails?", "This stops the daily or weekly emails from Ahmad's Trackr. Your tracker stays as it is.", true);
+  if (person?.emails_off === 1) return page("Emails already off", "You’re not getting the daily or weekly emails. You can switch them back on in Settings on your tracker.");
+  if (person?.email_frequency === "weekly") {
+    return page("Stop the weekly emails?", "This stops the Monday roundup from Ahmad’s Trackr. Your tracker stays as it is.", [["stop", "Stop the emails", "primary"]]);
+  }
+  return page("Fewer emails?", "You can get one roundup on Mondays instead of an email every day, or stop them altogether. Your tracker stays as it is either way.", [
+    ["weekly", "Weekly instead", "primary"],
+    ["stop", "Stop all emails", "button quiet"],
+  ]);
 }
 
 async function sitemapResponse(db, url) {

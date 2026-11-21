@@ -276,9 +276,13 @@ test("people who signed up get a stop link and the right reason", () => {
   });
   assert.ok(text.includes("signed up at ahmadstrackr.me"));
   assert.ok(!text.includes("a friend added you"));
-  assert.ok(text.includes("Stop these daily emails: https://ahmadstrackr.me/#t=abc&stop=1"));
+  // Daily emails offer the weekly roundup before stopping altogether.
+  assert.ok(text.includes("Fewer emails? Switch to weekly, or stop them: https://ahmadstrackr.me/#t=abc&stop=1"));
   assert.ok(html.includes('href="https://ahmadstrackr.me/#t=abc&amp;stop=1"'));
+  assert.ok(html.includes(">Fewer emails? Switch to weekly, or stop them</a>"));
   assert.doesNotMatch(html, /style="[^"]*"[A-Za-z]/);
+  const weekly = renderEmail({ sections: SECTIONS, outstanding: OUTSTANDING, trackerUrl: link, trackerKind: "site", personal: false, weekly: true, stopUrl: `${link}&stop=1`, now: NOW });
+  assert.ok(weekly.text.includes("Stop these weekly emails: https://ahmadstrackr.me/#t=abc&stop=1"));
 });
 
 test("collapseSeries keeps each one-off listing even when two share a link", () => {

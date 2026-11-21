@@ -132,6 +132,7 @@ export function renderEmail({
     reportUrl,
     personal,
     stopUrl,
+    stopText: weekly ? "Stop these weekly emails" : "Fewer emails? Switch to weekly, or stop them",
     whyNote,
     now,
   };
@@ -268,7 +269,7 @@ function seriesSummary(row) {
 
 const NOT_LISTED = "Requirements not listed, so check the listing";
 
-function renderText({ groups, comingUp, later, trackerUrl, words, headline, highlights, intro, welcome, applications, warnings, reportUrl, personal, stopUrl, whyNote, now }) {
+function renderText({ groups, comingUp, later, trackerUrl, words, headline, highlights, intro, welcome, applications, warnings, reportUrl, personal, stopUrl, stopText, whyNote, now }) {
   const out = [headline];
   if (highlights.length > 0) out.push(highlights.join(" · "));
   if (welcome) out.push("", welcome, ...(trackerUrl ? [`Your tracker: ${trackerUrl}`, LINK_IS_PRIVATE] : []));
@@ -332,7 +333,7 @@ function renderText({ groups, comingUp, later, trackerUrl, words, headline, high
   if (warnings.length > 0) out.push("", "Couldn't check this time:", ...warnings.map((w) => `- ${w}`));
   if (!personal) out.push("", whyNote ?? FRIEND_NOTE);
   out.push("Questions? Reply to this email.");
-  if (stopUrl) out.push(`Stop these daily emails: ${stopUrl}`);
+  if (stopUrl) out.push(`${stopText}: ${stopUrl}`);
   return out.join("\n") + "\n";
 }
 
@@ -446,7 +447,7 @@ function practiceHeading(practice) {
 
 // ---------------------------------------------------------------- html
 
-function renderHtml({ groups, comingUp, later, trackerUrl, words, headline, highlights, intro, welcome, brandImage, applications, warnings, reportUrl, personal, stopUrl, whyNote, now }) {
+function renderHtml({ groups, comingUp, later, trackerUrl, words, headline, highlights, intro, welcome, brandImage, applications, warnings, reportUrl, personal, stopUrl, stopText, whyNote, now }) {
   const firms = [...new Set([...groups.flatMap((g) => g.entries), ...comingUp].map((e) => e.company))];
   const preheader = [...highlights, firms.slice(0, 6).join(", ")].filter(Boolean).join(" · ");
 
@@ -475,7 +476,7 @@ function renderHtml({ groups, comingUp, later, trackerUrl, words, headline, high
     `<p style="margin:0;">Sources: The Trackr, firms' own careers pages, Higherin, TargetJobs and eFinancialCareers.</p>`,
     `<p style="margin:8px 0 0;">Questions? Reply to this email.</p>`,
     !personal && `<p style="margin:12px 0 0;">${esc(whyNote ?? FRIEND_NOTE)}</p>`,
-    stopUrl && `<p style="margin:8px 0 0;"><a href="${esc(stopUrl)}" style="color:#5d616b;">Stop these daily emails</a></p>`,
+    stopUrl && `<p style="margin:8px 0 0;"><a href="${esc(stopUrl)}" style="color:#5d616b;">${esc(stopText)}</a></p>`,
   ]
     .filter(Boolean)
     .join("");

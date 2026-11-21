@@ -336,6 +336,81 @@ test("the one-click unsubscribe key stops the emails, and only that", async () =
   assert.equal((await hit("POST", "0".repeat(48))).status, 200);
 });
 
+test("the unsubscribe page offers a weekly email first, and notes how emails were turned off", async () => {
+  const s = await setUp();
+  const env = { DB: s.env.DB, ADMIN_TOKEN: "admin-secret" };
+  const people = (await s.admin("GET", "/api/admin/people")).data.people;
+  const [mine, sams] = [people[0].unsubscribeKey, people[1].unsubscribeKey];
+  const hit = (key, body) => worker.fetch(new Request(`https://tracker.test/api/unsubscribe/${key}`, { method: body ? "POST" : "GET", body, headers: body ? { "Content-Type": "application/x-www-form-urlencoded" } : {} }), env);
+  const me = async (token) => (await s.call("GET", "/api/me", { token })).data.me;
+
+  // Opened in a browser: weekly first, then stopping; nothing changes yet.
+  const page = await (await hit(sams)).text();
+  assert.match(page, /<h1>Fewer emails\?<\/h1>/);
+  assert.ok(page.indexOf('value="weekly"') < page.indexOf('value="stop"'), "weekly comes first");
+  assert.doesNotMatch(page, /style=/, "no inline styles (the CSP blocks them)");
+  assert.equal((await me(s.sam.token)).frequency, "daily");
+
+  // Weekly instead: still on, weekly.
+  assert.match(await (await hit(sams, "choice=weekly")).text(), /Weekly it is/);
+  assert.deepEqual([(await me(s.sam.token)).emailsOn, (await me(s.sam.token)).frequency], [true, "weekly"]);
+  // Already weekly: the page only offers stopping.
+  assert.match(await (await hit(sams)).text(), /Stop the weekly emails\?/);
+
+  // Stopping from the page, and from a mail app's one-click button, are told apart.
+  await hit(sams, "choice=stop");
+  await hit(mine, "List-Unsubscribe=One-Click");
+  const { data } = await s.call("GET", "/api/stats", { token: s.me.token });
+  assert.equal(data.emailsOff.total, 2);
+  assert.deepEqual(Object.fromEntries(data.emailsOff.how), { "unsubscribe page": 1, "mail app button": 1 });
+  assert.deepEqual(data.emailsOff.when, [["within a day of joining", 2]]);
+});
+
+test("turning emails off in Settings or from an email's link is noted too, and only the first time", async () => {
+  const { call, me, sam } = await setUp();
+  await call("PUT", "/api/me/settings", { token: sam.token, body: { emailsOn: false, via: "email link" } });
+  await call("PUT", "/api/me/settings", { token: sam.token, body: { emailsOn: false } }); // already off: still "email link"
+  await call("PUT", "/api/me/settings", { token: me.token, body: { emailsOn: false } });
+  assert.equal((await call("PUT", "/api/me/settings", { token: me.token, body: { emailsOn: false, via: "hacked" } })).status, 400);
+  // Back on: not counted as off any more.
+  const { data } = await call("GET", "/api/stats", { token: me.token });
+  assert.deepEqual(Object.fromEntries(data.emailsOff.how), { "email link": 1, settings: 1 });
+  await call("PUT", "/api/me/settings", { token: sam.token, body: { emailsOn: true } });
+  assert.equal((await call("GET", "/api/stats", { token: me.token })).data.emailsOff.total, 1);
+});
+
+test("sign-ups note where they came from, and the stats page sums it up", async () => {
+  const resend = await fakeResend();
+  try {
+    const s = signupSite(resend);
+    const join = (email, from) => s.call("POST", "/api/login", { body: { email, from }, ip: email });
+    await join("a@gmail.com", { ref: "", site: "google.com", page: "/firms/goldman-sachs" });
+    await join("b@gmail.com", { ref: "", site: "www.google.co.uk", page: "/" });
+    await join("c@gmail.com", { ref: "share", site: "", page: "/firms/jp-morgan" });
+    await join("d@gmail.com", { ref: "tsr", site: "", page: "/signup" });
+    await join("e@gmail.com", { ref: "", site: "", page: "/" });
+    await join("f@gmail.com", "not an object");
+    await join("g@gmail.com", { site: "x".repeat(500), page: "/" });
+    // Signing in again doesn't change where someone first came from.
+    await s.env.DB.prepare("DELETE FROM link_requests").run();
+    await join("a@gmail.com", { site: "bing.com", page: "/" });
+    await s.admin("POST", "/api/admin/people", { people: [{ email: "owner@x.com", owner: true }] });
+    const owner = (await s.admin("GET", "/api/admin/people")).data.people.find((p) => p.email === "owner@x.com");
+    const { data } = await s.call("GET", "/api/stats", { token: owner.token });
+    assert.deepEqual(Object.fromEntries(data.sources), {
+      Google: 2,
+      "A shared link": 1,
+      "Link marked “tsr”": 1,
+      "Direct (group chats, apps, typed in)": 1,
+      "Before this was recorded": 1,
+      [`${"x".repeat(80)}`]: 1,
+    });
+    assert.deepEqual(data.landings[0], ["/", 3]);
+  } finally {
+    await resend.close();
+  }
+});
+
 test("daily emails can be switched off and on from the page", async () => {
   const { call, admin, sam } = await setUp();
   assert.equal((await call("GET", "/api/me", { token: sam.token })).data.me.emailsOn, true);
