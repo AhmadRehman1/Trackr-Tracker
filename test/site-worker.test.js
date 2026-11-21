@@ -1019,6 +1019,20 @@ test("sign-in emails go through Resend first, with the SMTP mailbox as the backu
   }
 });
 
+test("once Resend's daily allowance is used up, the iCloud mailbox sends the rest of the day's sign-in emails", async () => {
+  const used = await fakeResend(429);
+  try {
+    const smtp = fakeSmtp();
+    const s = signupSite(used, { ...SMTP_ENV, SMTP_CONNECT: smtp.connect });
+    for (const email of ["a@gmail.com", "b@gmail.com", "c@gmail.com"]) {
+      assert.equal((await s.call("POST", "/api/login", { body: { email }, ip: email })).status, 200);
+    }
+    assert.equal(smtp.messages.length, 3);
+  } finally {
+    await used.close();
+  }
+});
+
 test("with SIGN_IN_EMAIL_VIA=smtp, sign-in emails go through the SMTP mailbox first, with their own link", async () => {
   const resend = await fakeResend();
   try {

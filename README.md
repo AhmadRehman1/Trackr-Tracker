@@ -112,9 +112,10 @@ those secrets instead). The sign-up box (and
 - An address that already has one gets the same link again, so it doubles as
   "log in" on a new device or after losing the link.
 - The answer never reveals whether an address was already signed up.
-- Limits: one email per address every 10 minutes, 5 tries per device per hour,
-  and 90 sign-up emails a day (Resend's free plan allows about 100). Bots are
-  caught by a hidden form field.
+- Limits: one email per address every 2 minutes, 30 tries per network an hour
+  (a hall of residence shares one address), and 300 sign-up emails a day
+  (Resend's free plan sends the first 100, then the iCloud mailbox takes
+  over). Bots are caught by a hidden form field.
 - Every daily email has a **stop daily emails** link, and the page has an
   on/off switch at the bottom. Turning emails off keeps the tracker working.
 
