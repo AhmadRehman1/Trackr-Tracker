@@ -49,3 +49,16 @@ test("a wrong personal link shows nobody's tracker", async ({ page }) => {
   await expect(page.getByText(/^Hi Tester/)).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Settings" })).toHaveCount(0);
 });
+
+test("a row's details stay open when the list is drawn again", async ({ page }) => {
+  await page.goto("/opportunities");
+  await page.locator("#type-chips").getByRole("button", { name: /^Events/ }).click();
+  const kpmg = card(page, "KPMG");
+  await kpmg.getByRole("button", { name: /^Details/ }).click();
+  await expect(kpmg.getByRole("button", { name: "Add note" })).toBeVisible();
+  // Another tab and back draws the whole list again from scratch.
+  await page.getByRole("tab", { name: /^My applications/ }).click();
+  await page.getByRole("tab", { name: /^Opportunities/ }).click();
+  await expect(kpmg.getByRole("button", { name: /^Less/ })).toBeVisible();
+  await expect(kpmg.getByRole("button", { name: "Add note" })).toBeVisible();
+});
