@@ -5,6 +5,13 @@ import { isNew, statusMatches } from "../lib/listings.js";
 import { firmPath } from "../lib/firms.js";
 import { flash, Reveal, stagger } from "../lib/motion.jsx";
 
+// Which rows have their details or note box open, kept outside the cards: a
+// row drawn again from scratch (the list regrouping, a tab switch, an update
+// arriving just after you tap) opens as you left it, rather than snapping
+// shut under your finger.
+const openRows = new Set();
+const openNotes = new Set();
+
 /**
  * One listing: firm, title (linking to the firm's page), what it is, how to
  * apply, and your status, next-step date and note. In a list it glides to
@@ -13,10 +20,20 @@ import { flash, Reveal, stagger } from "../lib/motion.jsx";
 function Card({ listing, progress, firstUpload, listStatus, saveProgress, showToast, index = 0, leaving = false, compact = false, showKind = true }) {
   const status = progress?.status ?? "not_started";
   const when = describeWhen(listing);
-  const [noteOpen, setNoteOpen] = useState(!!progress?.note);
+  const [noteOpen, setNoteOpenState] = useState(() => !!progress?.note || openNotes.has(listing.key));
+  const setNoteOpen = (open) => {
+    if (open) openNotes.add(listing.key);
+    else openNotes.delete(listing.key);
+    setNoteOpenState(open);
+  };
   const card = useRef(null);
   // In a firm's list a listing is one row; "Details" opens the rest.
-  const [more, setMore] = useState(false);
+  const [more, setMoreState] = useState(() => openRows.has(listing.key));
+  const setMore = (open) => {
+    if (open) openRows.add(listing.key);
+    else openRows.delete(listing.key);
+    setMoreState(open);
+  };
 
   const onStatus = (e) => {
     const next = e.target.value;
