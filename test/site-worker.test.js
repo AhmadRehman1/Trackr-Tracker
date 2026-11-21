@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { fakeD1 } from "./helpers/fake-d1.js";
 import { fakeSmtp } from "./helpers/fake-smtp.js";
-import worker from "../site/src/worker.js";
+import worker, { listingRow, listingText } from "../site/src/worker.js";
 
 function site() {
   const env = { DB: fakeD1(), ADMIN_TOKEN: "admin-secret" };
@@ -836,7 +836,7 @@ function firmSite() {
   const env = { DB: fakeD1(), ADMIN_TOKEN: "admin-secret", ASSETS };
   const get = (path) => worker.fetch(new Request(`https://ahmadstrackr.me${path}`, { redirect: "manual" }), env);
   const listings = (rows) => worker.fetch(new Request("https://ahmadstrackr.me/api/admin/listings", { method: "POST", headers: { Authorization: "Bearer admin-secret" }, body: JSON.stringify({ listings: rows, seenAt: "2026-10-13T06:00:00Z" }) }), env);
-  return { get, listings };
+  return { env, get, listings };
 }
 
 const FIRM_LISTINGS = [
@@ -957,6 +957,44 @@ test("if the SMTP mailbox refuses, the sign-in email goes through Resend instead
   }
 });
 
+test("each sign-in email records how it went, for the admin to trace one that never arrived", async () => {
+  const resend = await fakeResend();
+  try {
+    // Through the iCloud mailbox: its "queued as" reply is kept.
+    const ok = signupSite(resend, { ...SMTP_ENV, SMTP_CONNECT: fakeSmtp().connect });
+    await ok.call("POST", "/api/login", { body: { email: "a@gmail.com" } });
+    await ok.call("POST", "/api/login", { body: { email: "a@gmail.com" } }); // too soon: not sent again
+    assert.equal((await ok.call("GET", "/api/admin/link-requests")).status, 401, "admin only");
+    const { data } = await ok.admin("GET", "/api/admin/link-requests");
+    assert.deepEqual(
+      data.requests.map(({ email, outcome, via, detail }) => ({ email, outcome, via, detail })),
+      [
+        { email: "a@gmail.com", outcome: "not sent", via: null, detail: "Not sent again: one went to this address in the last 2 minutes" },
+        { email: "a@gmail.com", outcome: "sent", via: "smtp", detail: "250 2.0.0 queued" },
+      ],
+    );
+    // iCloud refuses: Resend sends it, and why iCloud didn't is kept.
+    const backup = signupSite(resend, { ...SMTP_ENV, SMTP_CONNECT: fakeSmtp({ reject: { AUTH: "535 5.7.8 authentication failed" } }).connect });
+    await backup.call("POST", "/api/login", { body: { email: "b@gmail.com" } });
+    const [viaResend] = (await backup.admin("GET", "/api/admin/link-requests")).data.requests;
+    assert.equal(viaResend.via, "resend");
+    assert.match(viaResend.detail, /^Resend id email_1; SMTP failed first: SMTP: AUTH PLAIN \(credentials hidden\) got 535 5\.7\.8 authentication failed$/);
+  } finally {
+    await resend.close();
+  }
+  // Neither: the reason is kept with the refusal.
+  const down = await fakeResend(500);
+  try {
+    const s = signupSite(down, { ...SMTP_ENV, SMTP_CONNECT: fakeSmtp({ reject: { RCPT: "550 no" } }).connect });
+    await s.call("POST", "/api/login", { body: { email: "c@gmail.com" } });
+    const [failed] = (await s.admin("GET", "/api/admin/link-requests")).data.requests;
+    assert.equal(failed.outcome, "not sent");
+    assert.match(failed.detail, /550 no; Resend 500/);
+  } finally {
+    await down.close();
+  }
+});
+
 test("with only the SMTP mailbox (no Resend), sign-ups still work", async () => {
   const resend = await fakeResend();
   try {
@@ -1020,4 +1058,120 @@ test("a big snapshot is split across rows and read back whole, emoji and all", a
   assert.equal(big.length, 1300);
   assert.ok(big.some((l) => l.company === "Firm 1299 🚀"));
   assert.ok(big.every((l) => /^Firm \d+ 🚀$/.test(l.company)), "no emoji split between rows");
+});
+
+test("a listing written out as text is the same listing the app got before, field for field", () => {
+  const rows = [
+    { key: "trackr:a", data: JSON.stringify({ company: "Blackstone", title: "Spring \"Insight\" </script>", kind: "Spring week", apply: { practice: [{ label: "x" }] } }), first_seen: "2026-10-13T06:00:00Z", active: 1 },
+    { key: "x:empty", data: "{}", first_seen: "2026-10-14T06:00:00Z", active: 0 },
+    // A key or flag inside the data is overridden by the row's own, as before.
+    { key: "x:own", data: JSON.stringify({ key: "wrong", active: false, company: "Zürich 🚀" }), first_seen: "2026-10-15T06:00:00Z", active: 1 },
+  ];
+  for (const row of rows) assert.deepEqual(JSON.parse(listingText(row)), listingRow(row), row.key);
+});
+
+test("a snapshot in the older format is made again, not misread", async () => {
+  const { env, call } = await setUp();
+  await env.DB.batch([env.DB.prepare("DELETE FROM snapshot"), env.DB.prepare("INSERT INTO snapshot (part, data) VALUES (0, ?1)").bind(JSON.stringify({ statuses: [], firstUpload: null, listings: [] }))]);
+  // A fresh worker's memory (this one remembers the copy it just made).
+  const fresh = await import(`../site/src/worker.js?fresh=${Date.now()}`);
+  const res = await fresh.default.fetch(new Request("https://tracker.test/api/demo"), env);
+  const data = await res.json();
+  assert.deepEqual(data.listings.map((l) => l.key).sort(), ["higherin:b", "trackr:a"]);
+  assert.equal(JSON.parse((await env.DB.prepare("SELECT data FROM snapshot WHERE part = 0").first()).data).v, 2);
+});
+
+test("every 5 minutes a worker checks the snapshot's stamp: the same listings are kept, changed ones read again", async (t) => {
+  const { env, call } = await setUp();
+  const asked = [];
+  const prepare = env.DB.prepare;
+  env.DB.prepare = (sql) => (asked.push(sql), prepare.call(env.DB, sql));
+  const keys = async () => (await call("GET", "/api/demo")).data.listings.map((l) => l.key).sort();
+  assert.deepEqual(await keys(), ["higherin:b", "trackr:a"]);
+  let now = Date.now();
+  t.mock.method(Date, "now", () => now);
+
+  // Six minutes on, nothing has changed: one small row is read, not the listings.
+  now += 6 * 60_000;
+  asked.length = 0;
+  assert.deepEqual(await keys(), ["higherin:b", "trackr:a"]);
+  assert.deepEqual(asked, ["SELECT data FROM snapshot WHERE part = 0"]);
+
+  // Another worker saves new listings: the next check reads them.
+  const other = await import(`../site/src/worker.js?other=${Math.random()}`);
+  const upload = await other.default.fetch(
+    new Request("https://tracker.test/api/admin/listings", { method: "POST", headers: { Authorization: "Bearer admin-secret" }, body: JSON.stringify({ listings: [{ ...LISTINGS[0], key: "trackr:new" }], seenAt: "2026-10-14T06:00:00Z" }) }),
+    env,
+  );
+  assert.equal(upload.status, 200);
+  now += 6 * 60_000;
+  asked.length = 0;
+  assert.ok((await keys()).includes("trackr:new"));
+  assert.ok(asked.some((sql) => /ORDER BY part/.test(sql)), "the listings themselves are read again");
+});
+
+test("public pages are kept in Cloudflare's cache: a second visit doesn't run the page, and browsers still revalidate", async () => {
+  const store = new Map();
+  globalThis.caches = {
+    default: {
+      match: async (req) => store.get(req.url)?.clone() ?? undefined,
+      put: async (req, res) => void store.set(req.url, res),
+      delete: async (req) => store.delete(req.url),
+    },
+  };
+  try {
+    const { env, get, listings } = firmSite();
+    env.VERSION = { id: "v1" };
+    await listings(FIRM_LISTINGS);
+    const first = await get("/firms/goldman-sachs");
+    assert.equal(first.status, 200);
+    const html = await first.text();
+    const kept = [...store.keys()];
+    assert.equal(kept.length, 1);
+    // Filed under the deploy, the listings' stamp and the day.
+    assert.match(kept[0], /^https:\/\/ahmadstrackr\.me\/firms\/goldman-sachs\?_edge=v1\.[0-9a-f-]{36}\.\d{4}-\d{2}-\d{2}$/);
+    assert.equal(store.get(kept[0]).headers.get("Cache-Control"), "public, max-age=3600");
+    // The second visit comes from the cache: the database isn't asked at all.
+    const prepare = env.DB.prepare;
+    let asked = 0;
+    env.DB.prepare = (...a) => (asked++, prepare.apply(env.DB, a));
+    const second = await get("/firms/goldman-sachs");
+    assert.equal(asked, 0);
+    assert.equal(await second.text(), html);
+    assert.equal(second.headers.get("Cache-Control"), "public, max-age=0, must-revalidate", "browsers are told what the page says");
+    assert.equal(second.headers.get("X-Browser-Cache"), null);
+    env.DB.prepare = prepare;
+
+    // New listings: the page is made afresh straight away, not an hour later.
+    await listings([...FIRM_LISTINGS, { ...FIRM_LISTINGS[0], key: "trackr:gs-new", title: "Brand New Programme" }]);
+    const third = await (await get("/firms/goldman-sachs")).text();
+    assert.ok(third.includes("Brand New Programme"));
+    assert.equal(store.size, 2);
+    // A new deploy: the same.
+    env.VERSION = { id: "v2" };
+    await get("/firms/goldman-sachs");
+    assert.equal(store.size, 3);
+  } finally {
+    delete globalThis.caches;
+  }
+});
+
+test("a front page made without its listings (the database failing) isn't kept in the cache", async () => {
+  const store = new Map();
+  globalThis.caches = { default: { match: async (req) => store.get(req.url)?.clone(), put: async (req, res) => void store.set(req.url, res) } };
+  try {
+    const { env, get, listings } = firmSite();
+    await listings(FIRM_LISTINGS);
+    const prepare = env.DB.prepare;
+    // Row 0 (the stamp) still reads; the listings themselves don't.
+    env.DB.prepare = (sql) => (/ORDER BY part/.test(sql) ? { all: () => Promise.reject(new Error("D1 is over its limit")) } : prepare.call(env.DB, sql));
+    // A fresh worker, with nothing in memory but the same (failing) database.
+    const fresh = await import(`../site/src/worker.js?degraded=${Math.random()}`);
+    const res = await fresh.default.fetch(new Request("https://ahmadstrackr.me/"), env);
+    assert.equal(res.status, 200);
+    assert.equal(res.headers.get("Cache-Control"), "no-store");
+    assert.ok(![...store.keys()].some((k) => new URL(k).pathname === "/"), "not kept");
+  } finally {
+    delete globalThis.caches;
+  }
 });

@@ -9,7 +9,7 @@ const decode = (part) => Buffer.from(part.replace(/\r\n/g, ""), "base64").toStri
 
 test("SMTP: switches to TLS, signs in, and sends the email in the order a mail server expects", async () => {
   const server = fakeSmtp();
-  await sendSmtp(MESSAGE, SMTP, server.connect);
+  assert.equal(await sendSmtp(MESSAGE, SMTP, server.connect), "250 2.0.0 queued", "resolves to what the server said");
   assert.deepEqual(server.log, [
     "connect smtp.mail.me.com:587 starttls",
     "EHLO ahmadstrackr.me",

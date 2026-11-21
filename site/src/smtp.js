@@ -11,14 +11,16 @@ const TIMEOUT_MS = 12_000;
 
 /**
  * message: { to, subject, text, html (optional), reply_to (optional) }. smtp: { host, port, user, pass,
- * from, replyTo, domain }. Resolves once the server has accepted it;
- * throws (with the server's reply) otherwise.
+ * from, replyTo, domain }. Resolves, with the server's reply (e.g. "250 2.0.0
+ * OK: queued as ..."), once the server has accepted it; throws (with the
+ * server's reply) otherwise.
  */
 export async function sendSmtp(message, smtp, connect, timeoutMs = TIMEOUT_MS) {
   const port = Number(smtp.port) || 587;
   const implicitTls = port === 465;
   let socket = connect({ hostname: smtp.host, port }, { secureTransport: implicitTls ? "on" : "starttls", allowHalfOpen: false });
   let io = streams(socket);
+  let accepted = null;
   const talk = async () => {
     await io.expect(220);
     const hello = `EHLO ${smtp.domain || "localhost"}`;
@@ -34,7 +36,7 @@ export async function sendSmtp(message, smtp, connect, timeoutMs = TIMEOUT_MS) {
     await io.send(`MAIL FROM:<${address(smtp.from)}>`, 250);
     await io.send(`RCPT TO:<${address(message.to)}>`, [250, 251]);
     await io.send("DATA", 354);
-    await io.send(`${mime(message, smtp)}\r\n.`, 250, "the message");
+    accepted = (await io.send(`${mime(message, smtp)}\r\n.`, 250, "the message")).text;
     await io.send("QUIT", 221).catch(() => {});
   };
   // The whole conversation has a time limit (a server can stall anywhere,
@@ -57,6 +59,7 @@ export async function sendSmtp(message, smtp, connect, timeoutMs = TIMEOUT_MS) {
     }
     socket.close().catch(() => {});
   }
+  return accepted;
 }
 
 /** Reading replies and writing commands on one socket. */

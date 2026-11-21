@@ -12,7 +12,7 @@
 
 import { calendarFeed } from "./calendar.js";
 import { sendSmtp } from "./smtp.js";
-import { renderPage, sitemap } from "./seo.js";
+import { renderPage, sitemap, today } from "./seo.js";
 import { breadcrumbs, firmBody, firmMeta, firmsIndexBody, firmsOf, inTemplate, listedFirms } from "./firms.js";
 
 export const STATUSES = ["not_started", "applied", "online_test", "interview", "offer", "rejected", "not_interested"];
@@ -61,15 +61,15 @@ export default {
     // list instead of the landing sections) come with their listings in the
     // HTML, for search engines (see seo.js).
     const page = url.pathname === "/" ? "home" : /^\/opportunities\/?$/.test(url.pathname) ? "opportunities" : null;
-    if (page && env.ASSETS) return appPage(env, url, request, page);
-    if (url.pathname === "/sitemap.xml" && env.DB) return sitemapResponse(env.DB, url);
+    if (page && env.ASSETS) return edgeCached(request, env, () => appPage(env, url, request, page));
+    if (url.pathname === "/sitemap.xml" && env.DB) return edgeCached(request, env, () => sitemapResponse(env.DB, url));
     // A page for each firm, and an A to Z of them (see firms.js).
     const firmPath = /^\/firms(?:\/([a-z0-9-]{1,80}))?\/?$/.exec(url.pathname);
-    if (firmPath && env.ASSETS && env.DB && (request.method === "GET" || request.method === "HEAD")) return firmPage(env, url, request, firmPath[1] ?? null);
+    if (firmPath && env.ASSETS && env.DB && (request.method === "GET" || request.method === "HEAD")) return edgeCached(request, env, () => firmPage(env, url, request, firmPath[1] ?? null));
     // Signing in is the sign-up page, saying "send me my link again".
     if (/^\/signin\/?$/.test(url.pathname) && env.ASSETS) return env.ASSETS.fetch(new Request(new URL("/signup", url), request));
     const cal = /^\/cal\/([A-Za-z0-9_-]{20,100})\.ics$/.exec(url.pathname);
-    if (cal && (request.method === "GET" || request.method === "HEAD")) return calendar(env.DB, url, cal[1]).catch((err) => {
+    if (cal && (request.method === "GET" || request.method === "HEAD")) return edgeCached(request, env, () => calendar(env.DB, url, cal[1]), CALENDAR_TTL).catch((err) => {
       console.error(err);
       return new Response("Something went wrong", { status: 500 });
     });
@@ -116,6 +116,7 @@ async function route(request, env, url) {
     if (method === "GET" && path === "/api/admin/listings/first-seen") return json(await firstSeen(db));
     if (method === "GET" && path === "/api/admin/listings/tracked") return json(await trackedListings(db));
     if (method === "GET" && path === "/api/admin/cron-runs") return json(await cronRuns(db));
+    if (method === "GET" && path === "/api/admin/link-requests") return json(await linkRequests(db));
     const person = /^\/api\/admin\/people\/(\d+)\/(rotate|welcomed|import)$/.exec(path);
     if (method === "POST" && person) {
       const id = Number(person[1]);
@@ -127,12 +128,14 @@ async function route(request, env, url) {
   }
 
   // Public listings only, so browsers and Cloudflare may keep them for 5 minutes.
-  if (method === "GET" && path === "/api/demo") return json(await cachedDemo(env, url.origin), 200, { "Cache-Control": "public, max-age=300" });
+  if (method === "GET" && path === "/api/demo") {
+    return edgeCached(request, env, async () => new Response(await demoText(db), { headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=300" } }));
+  }
   if (method === "POST" && path === "/api/login") return json(await emailLink(request, env, url, await body(request)));
   if (method === "POST" && path === "/api/feedback") return json(await sendFeedback(request, env, await body(request)));
 
   const me = await authenticate(request, db);
-  if (method === "GET" && path === "/api/me") return json(await myTracker(db, me));
+  if (method === "GET" && path === "/api/me") return new Response(await myTracker(db, me), { headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
   if (method === "PUT" && path === "/api/me/emails") return json(await setEmails(db, me, await body(request)));
   if (method === "PUT" && path === "/api/me/settings") return json(await saveSettings(db, me, await body(request)));
   if (method === "DELETE" && path === "/api/me") return json(await deleteMe(db, me));
@@ -170,11 +173,11 @@ async function authenticate(request, db) {
   return person;
 }
 
-/** The page's data: who you are, open listings (plus closed ones you're tracking), and your progress. */
+/** The page's data as JSON text: who you are, open listings (plus closed ones you're tracking), and your progress. */
 async function myTracker(db, me) {
   const [open, closed, progress] = await Promise.all([
-    // The open listings from the snapshot (a few rows), plus closed ones you're tracking.
-    openListings(db),
+    // The open listings (as text, from memory or the snapshot), plus closed ones you're tracking.
+    openListingsText(db),
     db
       .prepare(
         `SELECT key, data, first_seen, active FROM listings
@@ -184,16 +187,14 @@ async function myTracker(db, me) {
       .all(),
     db.prepare("SELECT key, status, note, next_step, updated_at FROM progress WHERE person_id = ?1").bind(me.id).all(),
   ]);
-  return {
-    me: settingsOf(me),
-    // When listings were first uploaded: those are all "first seen" then, so not new.
-    firstUpload: open.firstUpload ?? null,
-    statuses: STATUSES,
-    listings: [...open.listings, ...closed.results.map(listingRow)],
-    progress: Object.fromEntries(
-      progress.results.map((p) => [p.key, { status: p.status, note: p.note, nextStep: p.next_step, updatedAt: p.updated_at }]),
-    ),
-  };
+  // The open listings are pasted in as text, not parsed and written out
+  // again: with ~1,500 of them that alone would pass the free plan's 10ms.
+  const listings = [open.text.slice(1, -1), ...closed.results.map(listingText)].filter(Boolean).join(",");
+  const progressById = Object.fromEntries(
+    progress.results.map((p) => [p.key, { status: p.status, note: p.note, nextStep: p.next_step, updatedAt: p.updated_at }]),
+  );
+  // When listings were first uploaded: those are all "first seen" then, so not new.
+  return `{"me":${JSON.stringify(settingsOf(me))},"firstUpload":${JSON.stringify(open.meta.firstUpload ?? null)},"statuses":${JSON.stringify(STATUSES)},"listings":[${listings}],"progress":${JSON.stringify(progressById)}}`;
 }
 
 async function saveProgress(db, me, key, input) {
@@ -454,14 +455,20 @@ async function sendFeedback(request, env, { message, email, website }) {
  * people's inboxes), then Resend if SMTP fails; Resend alone otherwise.
  * Throws only if every route failed.
  */
+/**
+ * Sends an email: SMTP first, then Resend. Resolves to { via: "smtp" |
+ * "resend", detail } (what the server said, and why SMTP was passed over if
+ * it was); throws if neither sent it.
+ */
 async function sendMail(env, message) {
   const failures = [];
   if (smtpReady(env)) {
     try {
       // Cloudflare's TCP sockets (the tests pass a pretend server instead).
       const connect = env.SMTP_CONNECT ?? (await import("cloudflare:sockets")).connect;
-      await sendSmtp(message, smtpSettings(env), connect);
-      return "smtp";
+      const reply = await sendSmtp(message, smtpSettings(env), connect);
+      console.log(`Sent to ${message.to} by SMTP: ${reply}`);
+      return { via: "smtp", detail: clip(reply) };
     } catch (err) {
       console.error(`SMTP couldn't send to ${message.to}: ${err.message}`);
       failures.push(err.message);
@@ -469,14 +476,17 @@ async function sendMail(env, message) {
   }
   if (env.RESEND_API_KEY && env.MAIL_DOMAIN) {
     try {
-      await sendWithResend(env, message);
-      return "resend";
+      const id = await sendWithResend(env, message);
+      console.log(`Sent to ${message.to} by Resend: ${id}`);
+      return { via: "resend", detail: clip([`Resend id ${id}`, ...failures.map((f) => `SMTP failed first: ${f}`)].join("; ")) };
     } catch (err) {
       failures.push(err.message);
     }
   }
   throw new Error(failures.join("; ") || "No way to send email is set up");
 }
+
+const clip = (text) => (text == null ? null : String(text).replace(/\s+/g, " ").trim().slice(0, 500));
 
 /** Whether the Worker has any way to send email. */
 const canEmail = (env) => smtpReady(env) || !!(env.RESEND_API_KEY && env.MAIL_DOMAIN);
@@ -506,6 +516,7 @@ async function sendWithResend(env, message) {
     body: JSON.stringify({ from: `Ahmad's Trackr <noreply@${env.MAIL_DOMAIN}>`, reply_to: `info@${env.MAIL_DOMAIN}`, ...message, to: [message.to] }),
   });
   if (!res.ok) throw new Error(`Resend ${res.status}: ${await res.text()}`);
+  return (await res.json().catch(() => ({}))).id ?? "unknown";
 }
 
 /**
@@ -539,6 +550,17 @@ export async function onSchedule(env, date) {
 }
 
 /** The last 20 scheduler firings, newest first. */
+/** The last two days' sign-in email requests, newest first: who, whether and how it was sent, and what the server said. */
+async function linkRequests(db) {
+  const since = new Date(Date.now() - 2 * 24 * 60 * 60_000).toISOString();
+  const { results } = await db
+    .prepare("SELECT created_at, email, sent, via, detail FROM link_requests WHERE created_at > ?1 ORDER BY id DESC LIMIT 100")
+    .bind(since)
+    .all();
+  const outcome = ["pending", "sent", "not sent"];
+  return { requests: results.map((r) => ({ at: r.created_at, email: r.email, outcome: outcome[r.sent] ?? "pending", via: r.via ?? null, detail: r.detail ?? null })) };
+}
+
 async function cronRuns(db) {
   const { results } = await db.prepare("SELECT at, london_hour, started, reason FROM cron_runs ORDER BY id DESC LIMIT 20").all();
   return { runs: results.map((r) => ({ at: r.at, londonHour: r.london_hour, started: r.started === null ? null : r.started === 1, reason: r.reason })) };
@@ -586,75 +608,169 @@ async function setEmails(db, me, { on }) {
 
 // ------------------------------------------------------------------- public
 
-/** The demo: every open listing, with no one's progress. */
 // The open listings, which nearly every page, tracker and calendar feed
-// shows, saved ready-made in a few rows of the snapshot table whenever they
-// change (the daily upload, merges, retirements). Reading them then costs a
-// handful of rows instead of the ~3,000 an indexed read of the listings
-// takes: D1's free plan allows 5 million rows read a day, and calendar apps
-// refresh their feeds every few minutes. Rows hold up to 400,000 characters
-// (D1 allows 2MB a row).
+// shows, are kept three ways so that showing them costs little database
+// time and little CPU (the free plan allows 5 million rows read a day and
+// 10ms of CPU a request; parsing and re-writing ~1MB of listings takes
+// more than that):
+//
+// 1. Saved ready-made in the snapshot table whenever they change (the daily
+//    upload, merges, retirements): row 0 holds { v, made (a stamp new each
+//    time), statuses, firstUpload }, the rest the listings' JSON text, up to 400,000 characters a row (D1
+//    allows 2MB a row). Reading them is a handful of rows.
+// 2. Held in each Worker's memory, as text (pasted into responses as it
+//    is) and, only when a page needs it, parsed, along with what's been made
+//    from them (page bodies, the firms). Every 5 minutes the Worker checks
+//    row 0's stamp, and keeps all that unless the listings have changed.
+// 3. Whole public pages kept in Cloudflare's cache (edgeCached), filed
+//    under row 0's stamp, so most visits and crawls don't run any of this
+//    and a new snapshot is never hidden behind an old page.
 const SNAPSHOT_PART = 400_000;
+const SNAPSHOT_VERSION = 2;
+const MEMO_MS = 5 * 60_000;
+const memos = new WeakMap();
+// The latest stamp each Worker has seen, for a Worker that has no listings in memory.
+const stamps = new WeakMap();
+
+/** A listings row as the JSON text of the listing the app gets (no parsing): its data plus key, firstSeen and active. */
+export function listingText(row) {
+  const extra = `"key":${JSON.stringify(row.key)},"firstSeen":${JSON.stringify(row.first_seen)},"active":${row.active === 1}`;
+  const data = String(row.data).trim();
+  return data === "{}" ? `{${extra}}` : `${data.slice(0, -1)},${extra}}`;
+}
 
 async function writeSnapshot(db) {
-  const data = await demo(db);
-  const json = JSON.stringify(data);
-  const parts = [];
-  for (let at = 0; at < json.length; ) {
-    let end = Math.min(at + SNAPSHOT_PART, json.length);
-    // Never split an emoji's two halves between rows.
-    const code = json.charCodeAt(end - 1);
-    if (end < json.length && code >= 0xd800 && code <= 0xdbff) end--;
-    parts.push(json.slice(at, end));
-    at = end;
-  }
-  await db.batch([db.prepare("DELETE FROM snapshot"), ...parts.map((part, i) => db.prepare("INSERT INTO snapshot (part, data) VALUES (?1, ?2)").bind(i, part))]);
-  return data;
-}
-
-/** The open listings ({ statuses, firstUpload, listings }), from the snapshot (made the first time it's missing). */
-async function openListings(db) {
-  const { results } = await db.prepare("SELECT data FROM snapshot ORDER BY part").all();
-  return results.length ? JSON.parse(results.map((r) => r.data).join("")) : writeSnapshot(db);
-}
-
-// The open listings, which nearly every page shows, kept in Cloudflare's
-// cache for 10 minutes so that visits (and search engines crawling the firm
-// pages) don't each read the database: D1's free plan allows 5 million rows
-// read a day. The daily upload clears it. No cache (tests, workers.dev): read.
-const DEMO_TTL = 600;
-const demoKey = (origin) => `${origin}/__cache/demo`;
-
-async function cachedDemo(env, origin) {
-  const cache = typeof caches !== "undefined" ? caches.default : null;
-  const hit = cache ? await cache.match(demoKey(origin)).catch(() => null) : null;
-  if (hit) return hit.json();
-  const data = await openListings(env.DB);
-  if (cache) {
-    const res = new Response(JSON.stringify(data), { headers: { "Content-Type": "application/json", "Cache-Control": `public, max-age=${DEMO_TTL}` } });
-    await cache.put(demoKey(origin), res).catch(() => {});
-  }
-  return data;
-}
-
-/** Waits for a change to the listings, then saves the new snapshot and clears the cached copy. */
-async function forgetting(url, db, change) {
-  const result = await change;
-  await writeSnapshot(db);
-  await forgetDemo(url.origin);
-  return result;
-}
-
-async function forgetDemo(origin) {
-  if (typeof caches !== "undefined") await caches.default.delete(demoKey(origin)).catch(() => {});
-}
-
-async function demo(db) {
-  const [listings, first] = await Promise.all([
+  const [rows, first] = await Promise.all([
     db.prepare("SELECT key, data, first_seen, active FROM listings WHERE active = 1").all(),
     db.prepare("SELECT MIN(first_seen) AS at FROM listings").first(),
   ]);
-  return { statuses: STATUSES, firstUpload: first?.at ?? null, listings: listings.results.map(listingRow) };
+  const meta = { v: SNAPSHOT_VERSION, made: crypto.randomUUID(), statuses: STATUSES, firstUpload: first?.at ?? null };
+  const text = `[${rows.results.map(listingText).join(",")}]`;
+  const parts = [];
+  for (let at = 0; at < text.length; ) {
+    let end = Math.min(at + SNAPSHOT_PART, text.length);
+    // Never split an emoji's two halves between rows.
+    const code = text.charCodeAt(end - 1);
+    if (end < text.length && code >= 0xd800 && code <= 0xdbff) end--;
+    parts.push(text.slice(at, end));
+    at = end;
+  }
+  await db.batch([
+    db.prepare("DELETE FROM snapshot"),
+    db.prepare("INSERT INTO snapshot (part, data) VALUES (0, ?1)").bind(JSON.stringify(meta)),
+    ...parts.map((part, i) => db.prepare("INSERT INTO snapshot (part, data) VALUES (?1, ?2)").bind(i + 1, part)),
+  ]);
+  const memo = { at: Date.now(), meta, text, parsed: null };
+  memos.set(db, memo);
+  stamps.set(db, { at: memo.at, made: meta.made });
+  return memo;
+}
+
+/** The open listings as { meta, text } (and `parsed`, filled in by openListings): from memory, else the snapshot. */
+async function openListingsText(db) {
+  const held = memos.get(db);
+  if (held && Date.now() - held.at < MEMO_MS) return held;
+  // Still the same listings (row 0's stamp): keep everything made from them.
+  if (held?.meta.made && (await snapshotStamp(db)) === held.meta.made) {
+    held.at = Date.now();
+    return held;
+  }
+  const { results } = await db.prepare("SELECT part, data FROM snapshot ORDER BY part").all();
+  let meta = null;
+  try {
+    meta = results[0]?.part === 0 ? JSON.parse(results[0].data) : null;
+  } catch {
+    // An older snapshot (one block of JSON): made again below.
+  }
+  if (meta?.v !== SNAPSHOT_VERSION) return writeSnapshot(db);
+  const memo = { at: Date.now(), meta, text: results.slice(1).map((r) => r.data).join(""), parsed: null };
+  memos.set(db, memo);
+  return memo;
+}
+
+/** The current snapshot's stamp (null if there's none yet): from memory if checked in the last 5 minutes, else row 0 alone. */
+async function snapshotStamp(db) {
+  const held = memos.get(db);
+  if (held && Date.now() - held.at < MEMO_MS) return held.meta.made;
+  const seen = stamps.get(db);
+  if (seen && Date.now() - seen.at < MEMO_MS) return seen.made;
+  const row = await db.prepare("SELECT data FROM snapshot WHERE part = 0").first();
+  const made = row ? stampOf(row.data) : null;
+  stamps.set(db, { at: Date.now(), made });
+  return made;
+}
+
+/** Row 0's stamp, without trusting it to be JSON. */
+function stampOf(text) {
+  try {
+    return JSON.parse(text).made ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** The open listings parsed ({ statuses, firstUpload, listings }), for pages that work with them. Shared: don't change it. */
+async function openListings(db) {
+  const memo = await openListingsText(db);
+  memo.parsed ??= { statuses: memo.meta.statuses, firstUpload: memo.meta.firstUpload, listings: JSON.parse(memo.text) };
+  return memo.parsed;
+}
+
+/** What /api/demo returns, as text: the open listings pasted in as they are. */
+async function demoText(db) {
+  const memo = await openListingsText(db);
+  memo.demo ??= `{"statuses":${JSON.stringify(memo.meta.statuses)},"firstUpload":${JSON.stringify(memo.meta.firstUpload)},"listings":${memo.text}}`;
+  return memo.demo;
+}
+
+/** Waits for a change to the listings, then saves the new snapshot. */
+async function forgetting(url, db, change) {
+  const result = await change;
+  await writeSnapshot(db);
+  return result;
+}
+
+/**
+ * A public page (the same for everyone) from Cloudflare's cache, else made
+ * and kept there for an hour. It's filed under the deployed version, the
+ * snapshot's stamp and the day, so a deploy (new script names), new
+ * listings or midnight (what's past) each make it afresh at once. Browsers
+ * are still told what the page itself says (it's stored with the cache's
+ * own lifetime and given back with the page's). A page marked no-store (made
+ * without its listings) isn't kept. No cache (tests, workers.dev): made each
+ * time.
+ */
+const EDGE_TTL = 3600;
+// A calendar feed also shows someone's own progress, which changes any time.
+const CALENDAR_TTL = 600;
+async function edgeCached(request, env, make, ttl = EDGE_TTL) {
+  const cache = typeof caches !== "undefined" ? caches.default : null;
+  if (!cache || request.method !== "GET" || !env.DB) return make();
+  let stamp;
+  try {
+    stamp = await snapshotStamp(env.DB);
+  } catch (err) {
+    console.error(err);
+    return make();
+  }
+  const keyUrl = new URL(request.url);
+  keyUrl.searchParams.set("_edge", `${env.VERSION?.id ?? "dev"}.${stamp ?? "none"}.${today()}`);
+  const key = new Request(keyUrl, { method: "GET" });
+  const hit = await cache.match(key).catch(() => null);
+  if (hit) {
+    const res = new Response(hit.body, hit);
+    res.headers.set("Cache-Control", hit.headers.get("X-Browser-Cache") ?? "public, max-age=0, must-revalidate");
+    res.headers.delete("X-Browser-Cache");
+    return res;
+  }
+  const res = await make();
+  if (res.status === 200 && !/no-store/.test(res.headers.get("Cache-Control") ?? "")) {
+    const keep = new Response(res.clone().body, res);
+    keep.headers.set("X-Browser-Cache", res.headers.get("Cache-Control") ?? "public, max-age=0, must-revalidate");
+    keep.headers.set("Cache-Control", `public, max-age=${ttl}`);
+    await cache.put(key, keep).catch(() => {});
+  }
+  return res;
 }
 
 /**
@@ -688,15 +804,15 @@ async function emailLink(request, env, url, { email, name, website }) {
     db.prepare("SELECT COUNT(*) AS n FROM link_requests WHERE ip = ?1 AND created_at > ?2 AND id <= ?3").bind(ip, ago(60), requestId).first(),
     db.prepare("SELECT COUNT(*) AS n FROM link_requests WHERE sent = 1 AND created_at > ?1").bind(ago(24 * 60)).first(),
   ]);
-  const refuse = async (status, message) => {
-    await db.prepare("UPDATE link_requests SET sent = 2 WHERE id = ?1").bind(requestId).run();
+  const refuse = async (status, message, detail = message) => {
+    await db.prepare("UPDATE link_requests SET sent = 2, detail = ?2 WHERE id = ?1").bind(requestId, clip(detail)).run();
     return new HttpError(status, message);
   };
   if (perIp.n > LOGIN_PER_IP_PER_HOUR) throw await refuse(429, "Too many tries. Try again in an hour.");
   // Already sent one recently: don't send another (and don't let this
   // request hold up the next one), but say where to look.
   if (perEmail.n > 0) {
-    await db.prepare("UPDATE link_requests SET sent = 2 WHERE id = ?1").bind(requestId).run();
+    await db.prepare("UPDATE link_requests SET sent = 2, detail = ?2 WHERE id = ?1").bind(requestId, `Not sent again: one went to this address in the last ${LOGIN_PER_EMAIL_MINUTES} minutes`).run();
     return { ok: true, repeat: true, message: `We emailed a link to ${address} a moment ago. Check Junk or Spam (and Quarantine, for university email), or send it again in ${LOGIN_PER_EMAIL_MINUTES} minutes.` };
   }
   if (today.n >= Number(env.LOGIN_DAILY_LIMIT || LOGIN_DAILY_LIMIT)) {
@@ -717,13 +833,15 @@ async function emailLink(request, env, url, { email, name, website }) {
   const person = await db.prepare("SELECT token, name FROM people WHERE email = ?1").bind(address).first();
 
   const link = `${url.origin}/#t=${person.token}`;
+  let how;
   try {
-    await sendMail(env, { to: address, ...linkEmail(link, person.name) });
+    how = await sendMail(env, { to: address, ...linkEmail(link, person.name) });
   } catch (err) {
     console.error(err);
-    throw await refuse(502, "Couldn't send the email just now. Try again in a minute.");
+    throw await refuse(502, "Couldn't send the email just now. Try again in a minute.", err.message);
   }
-  await db.prepare("UPDATE link_requests SET sent = 1 WHERE id = ?1").bind(requestId).run();
+  // How it went (and what the server said), for GET /api/admin/link-requests.
+  await db.prepare("UPDATE link_requests SET sent = 1, via = ?2, detail = ?3 WHERE id = ?1").bind(requestId, how.via, how.detail).run();
   return sent;
 }
 
@@ -890,9 +1008,15 @@ async function appPage(env, url, request, page) {
   headers.set("Cache-Control", "public, max-age=0, must-revalidate");
   let body = html;
   try {
-    body = renderPage(html, page, await cachedDemo(env, url.origin), url.origin);
+    const data = await openListings(env.DB);
+    const memo = await openListingsText(env.DB);
+    // The listings for the page's script, escaped once and kept, and the page body kept for the day.
+    memo.boot ??= (await demoText(env.DB)).replace(/</g, "\\u003c");
+    memo.pages ??= {};
+    body = renderPage(html, page, data, url.origin, memo.boot, memo.pages);
   } catch (err) {
     console.error(err);
+    headers.set("Cache-Control", "no-store");
   }
   return new Response(request.method === "HEAD" ? null : body, { status: 200, headers });
 }
@@ -906,7 +1030,15 @@ async function firmPage(env, url, request, slug) {
   const asset = await env.ASSETS.fetch(new Request(new URL("/faq", url), request));
   if (!asset.ok) return asset;
   const html = await asset.text();
-  const { firms, aliases } = firmsOf((await cachedDemo(env, url.origin)).listings);
+  // Grouped by firm once and kept with the listings in memory (until midnight, when what's past changes).
+  const listings = (await openListings(env.DB)).listings;
+  const memo = await openListingsText(env.DB);
+  const day = today();
+  if (memo.firmsDay !== day) {
+    memo.firms = firmsOf(listings);
+    memo.firmsDay = day;
+  }
+  const { firms, aliases } = memo.firms;
   if (slug && !firms.has(slug) && aliases.has(slug)) {
     const next = new URL(`/firms/${aliases.get(slug)}`, url);
     next.search = url.search;
@@ -957,10 +1089,11 @@ async function unsubscribe(request, db, key) {
 }
 
 async function sitemapResponse(db, url) {
-  const [row, data] = await Promise.all([db.prepare("SELECT MAX(last_seen) AS at FROM listings").first().catch(() => null), cachedDemo({ DB: db }, url.origin).catch(() => ({ listings: [] }))]);
-  const slugs = listedFirms(firmsOf(data.listings).firms).map((f) => f.slug);
+  const [row, data] = await Promise.all([db.prepare("SELECT MAX(last_seen) AS at FROM listings").first().catch(() => null), openListings(db).catch(() => null)]);
+  const slugs = data ? listedFirms(firmsOf(data.listings).firms).map((f) => f.slug) : [];
   return new Response(sitemap(url.origin, row?.at ?? null, slugs), {
-    headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=3600" },
+    // Without the listings (the database failing) it's the bare pages, so not kept anywhere.
+    headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": data ? "public, max-age=3600" : "no-store" },
   });
 }
 
@@ -1065,7 +1198,7 @@ function personalManifest(url) {
 
 // ----------------------------------------------------------------- helpers
 
-function listingRow(row) {
+export function listingRow(row) {
   return { ...JSON.parse(row.data), key: row.key, firstSeen: row.first_seen, active: row.active === 1 };
 }
 
