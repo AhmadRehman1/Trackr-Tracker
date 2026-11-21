@@ -108,9 +108,9 @@ async function route(request, env, url) {
 
   if (path.startsWith("/api/admin/")) {
     requireAdmin(request, env);
-    if (method === "POST" && path === "/api/admin/listings") return json(await forgetting(url, upsertListings(db, await body(request))));
-    if (method === "POST" && path === "/api/admin/listings/merge") return json(await forgetting(url, mergeListings(db, await body(request))));
-    if (method === "POST" && path === "/api/admin/listings/retire") return json(await forgetting(url, retireListings(db, await body(request))));
+    if (method === "POST" && path === "/api/admin/listings") return json(await forgetting(url, db, upsertListings(db, await body(request))));
+    if (method === "POST" && path === "/api/admin/listings/merge") return json(await forgetting(url, db, mergeListings(db, await body(request))));
+    if (method === "POST" && path === "/api/admin/listings/retire") return json(await forgetting(url, db, retireListings(db, await body(request))));
     if (method === "POST" && path === "/api/admin/people") return json(await syncPeople(db, await body(request)));
     if (method === "GET" && path === "/api/admin/people") return json(await allPeople(db));
     if (method === "GET" && path === "/api/admin/listings/first-seen") return json(await firstSeen(db));
@@ -172,26 +172,24 @@ async function authenticate(request, db) {
 
 /** The page's data: who you are, open listings (plus closed ones you're tracking), and your progress. */
 async function myTracker(db, me) {
-  const [listings, progress, first] = await Promise.all([
+  const [open, closed, progress] = await Promise.all([
+    // The open listings from the snapshot (a few rows), plus closed ones you're tracking.
+    openListings(db),
     db
       .prepare(
-        // Two parts (not one OR), so each uses an index instead of reading every listing ever seen.
-        `SELECT key, data, first_seen, active FROM listings WHERE active = 1
-         UNION
-         SELECT key, data, first_seen, active FROM listings
-         WHERE key IN (SELECT key FROM progress WHERE person_id = ?1 AND (status != 'not_started' OR note != '' OR next_step IS NOT NULL))`,
+        `SELECT key, data, first_seen, active FROM listings
+         WHERE active = 0 AND key IN (SELECT key FROM progress WHERE person_id = ?1 AND (status != 'not_started' OR note != '' OR next_step IS NOT NULL))`,
       )
       .bind(me.id)
       .all(),
     db.prepare("SELECT key, status, note, next_step, updated_at FROM progress WHERE person_id = ?1").bind(me.id).all(),
-    db.prepare("SELECT MIN(first_seen) AS at FROM listings").first(),
   ]);
   return {
     me: settingsOf(me),
     // When listings were first uploaded: those are all "first seen" then, so not new.
-    firstUpload: first?.at ?? null,
+    firstUpload: open.firstUpload ?? null,
     statuses: STATUSES,
-    listings: listings.results.map(listingRow),
+    listings: [...open.listings, ...closed.results.map(listingRow)],
     progress: Object.fromEntries(
       progress.results.map((p) => [p.key, { status: p.status, note: p.note, nextStep: p.next_step, updatedAt: p.updated_at }]),
     ),
@@ -243,19 +241,18 @@ async function calendar(db, url, token) {
   const person = await db.prepare("SELECT id FROM people WHERE cal_token = ?1 AND active = 1").bind(token).first();
   if (!person) return new Response("Not found", { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8" } });
   const all = url.searchParams.get("all") === "1";
-  const [listings, progress] = await Promise.all([
-    db
-      .prepare(
-        `${all ? "SELECT key, data, first_seen, active FROM listings WHERE active = 1 UNION " : ""}SELECT key, data, first_seen, active FROM listings
-         WHERE key IN (SELECT key FROM progress WHERE person_id = ?1)`,
-      )
-      .bind(person.id)
-      .all(),
+  // Calendar apps fetch this every few minutes: the listings you're tracking,
+  // plus (with closing dates) the open ones from the snapshot, a few rows.
+  const [tracked, open, progress] = await Promise.all([
+    db.prepare("SELECT key, data, first_seen, active FROM listings WHERE key IN (SELECT key FROM progress WHERE person_id = ?1)").bind(person.id).all(),
+    all ? openListings(db) : null,
     db.prepare("SELECT key, status, next_step FROM progress WHERE person_id = ?1").bind(person.id).all(),
   ]);
+  const mine = tracked.results.map(listingRow);
+  const have = new Set(mine.map((l) => l.key));
   const body = calendarFeed({
     personId: person.id,
-    listings: listings.results.map(listingRow),
+    listings: [...mine, ...(open?.listings.filter((l) => !have.has(l.key)) ?? [])],
     progress: Object.fromEntries(progress.results.map((p) => [p.key, { status: p.status, nextStep: p.next_step }])),
     all,
     host: url.host,
@@ -590,6 +587,37 @@ async function setEmails(db, me, { on }) {
 // ------------------------------------------------------------------- public
 
 /** The demo: every open listing, with no one's progress. */
+// The open listings, which nearly every page, tracker and calendar feed
+// shows, saved ready-made in a few rows of the snapshot table whenever they
+// change (the daily upload, merges, retirements). Reading them then costs a
+// handful of rows instead of the ~3,000 an indexed read of the listings
+// takes: D1's free plan allows 5 million rows read a day, and calendar apps
+// refresh their feeds every few minutes. Rows hold up to 400,000 characters
+// (D1 allows 2MB a row).
+const SNAPSHOT_PART = 400_000;
+
+async function writeSnapshot(db) {
+  const data = await demo(db);
+  const json = JSON.stringify(data);
+  const parts = [];
+  for (let at = 0; at < json.length; ) {
+    let end = Math.min(at + SNAPSHOT_PART, json.length);
+    // Never split an emoji's two halves between rows.
+    const code = json.charCodeAt(end - 1);
+    if (end < json.length && code >= 0xd800 && code <= 0xdbff) end--;
+    parts.push(json.slice(at, end));
+    at = end;
+  }
+  await db.batch([db.prepare("DELETE FROM snapshot"), ...parts.map((part, i) => db.prepare("INSERT INTO snapshot (part, data) VALUES (?1, ?2)").bind(i, part))]);
+  return data;
+}
+
+/** The open listings ({ statuses, firstUpload, listings }), from the snapshot (made the first time it's missing). */
+async function openListings(db) {
+  const { results } = await db.prepare("SELECT data FROM snapshot ORDER BY part").all();
+  return results.length ? JSON.parse(results.map((r) => r.data).join("")) : writeSnapshot(db);
+}
+
 // The open listings, which nearly every page shows, kept in Cloudflare's
 // cache for 10 minutes so that visits (and search engines crawling the firm
 // pages) don't each read the database: D1's free plan allows 5 million rows
@@ -601,7 +629,7 @@ async function cachedDemo(env, origin) {
   const cache = typeof caches !== "undefined" ? caches.default : null;
   const hit = cache ? await cache.match(demoKey(origin)).catch(() => null) : null;
   if (hit) return hit.json();
-  const data = await demo(env.DB);
+  const data = await openListings(env.DB);
   if (cache) {
     const res = new Response(JSON.stringify(data), { headers: { "Content-Type": "application/json", "Cache-Control": `public, max-age=${DEMO_TTL}` } });
     await cache.put(demoKey(origin), res).catch(() => {});
@@ -609,9 +637,10 @@ async function cachedDemo(env, origin) {
   return data;
 }
 
-/** Waits for a change to the listings, then clears the cached copy. */
-async function forgetting(url, change) {
+/** Waits for a change to the listings, then saves the new snapshot and clears the cached copy. */
+async function forgetting(url, db, change) {
   const result = await change;
+  await writeSnapshot(db);
   await forgetDemo(url.origin);
   return result;
 }
