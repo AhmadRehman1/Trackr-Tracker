@@ -987,7 +987,37 @@ test("the queries every page runs use an index, not a read of every listing ever
   ];
   for (const sql of hot) assert.doesNotMatch(plan(sql), /SCAN listings(?! USING)/, `${sql}\n${plan(sql)}`);
   const worker = read(new URL("../site/src/worker.js", import.meta.url), "utf8");
-  // The tracker's own listings: open ones, plus closed ones you're tracking.
-  const tracker = /`(SELECT key, data, first_seen, active FROM listings WHERE active = 1\s+UNION[\s\S]*?)`/.exec(worker)[1];
-  assert.doesNotMatch(plan(tracker.replace(/\?1/g, "?")), /SCAN listings(?! USING)/, plan(tracker));
+  // The closed listings you're tracking (the open ones come from the snapshot).
+  const closed = /`(SELECT key, data, first_seen, active FROM listings\s+WHERE active = 0 AND key IN[\s\S]*?)`/.exec(worker)[1];
+  assert.doesNotMatch(plan(closed.replace(/\?1/g, "?")), /SCAN listings(?! USING)/, plan(closed));
+});
+
+test("the open listings are saved ready-made on every upload, and pages, trackers and feeds read that copy", async () => {
+  const { call, admin, me, env } = await setUp();
+  const rows = async () => (await env.DB.prepare("SELECT COUNT(*) AS n FROM snapshot").first()).n;
+  assert.ok((await rows()) >= 1, "written by the upload");
+  // Changed behind the snapshot's back: pages keep showing the saved copy...
+  await env.DB.prepare("UPDATE listings SET active = 0 WHERE key = 'trackr:a'").run();
+  assert.ok((await call("GET", "/api/demo")).data.listings.some((l) => l.key === "trackr:a"), "read from the snapshot");
+  assert.ok((await call("GET", "/api/me", { token: me.token })).data.listings.some((l) => l.key === "trackr:a"));
+  // ...until the next upload saves a new one.
+  await admin("POST", "/api/admin/listings", { listings: [LISTINGS[1]], seenAt: "2026-10-14T06:00:00Z" });
+  assert.deepEqual((await call("GET", "/api/demo")).data.listings.map((l) => l.key), ["higherin:b"]);
+});
+
+test("a big snapshot is split across rows and read back whole, emoji and all", async () => {
+  const { admin, call, env } = await setUp();
+  // About 1.3MB of listings: more than one 400,000-character row.
+  const many = Array.from({ length: 1300 }, (_, i) => ({ key: `big:${i}`, company: `Firm ${i} 🚀`, title: `Spring Week ${i} ${"x".repeat(900)}`, kind: "Spring week", deadline: "2099-01-01" }));
+  // Sent in two halves (an upload is at most 1MB), seen at the same time.
+  for (const half of [many.slice(0, 650), many.slice(650)]) {
+    const { status } = await admin("POST", "/api/admin/listings", { listings: half, seenAt: "2026-10-13T06:00:00Z" });
+    assert.equal(status, 200);
+  }
+  assert.ok((await env.DB.prepare("SELECT COUNT(*) AS n FROM snapshot").first()).n >= 3);
+  const { data } = await call("GET", "/api/demo");
+  const big = data.listings.filter((l) => l.key.startsWith("big:"));
+  assert.equal(big.length, 1300);
+  assert.ok(big.some((l) => l.company === "Firm 1299 🚀"));
+  assert.ok(big.every((l) => /^Firm \d+ 🚀$/.test(l.company)), "no emoji split between rows");
 });
