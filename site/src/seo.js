@@ -30,7 +30,10 @@ export const esc = (text) =>
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 
-export const day = (iso) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+// One formatter, made once: toLocaleDateString makes a new one for every date,
+// which over ~1,500 listings is most of a page's CPU time.
+const DAY = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+export const day = (iso) => DAY.format(new Date(`${iso}T00:00:00Z`));
 
 /** Open now: not closed, not marked "Not open yet", "Opens 3 Nov" or "Register interest" (as the app decides). */
 export function isOpen(l, today) {
@@ -130,20 +133,22 @@ export function structuredData(origin) {
  * content in place of the loading skeleton, and the listings as JSON for
  * the app. `data` is what /api/demo returns.
  */
-export function renderPage(html, page, data, origin) {
+export function renderPage(html, page, data, origin, dataText = null, kept = null) {
   const listings = data.listings;
   const info = PAGES[page];
   const description = typeof info.description === "function" ? info.description(currentOf(listings).length) : info.description;
   const url = `${origin}${page === "home" ? "/" : "/opportunities"}`;
   // In a <script type="application/json"> block, "</script>" must never appear.
-  const json = JSON.stringify(data).replace(/</g, "\\u003c");
+  // `dataText` is `data` already written out (and escaped), so it isn't written out again.
+  const json = dataText ?? JSON.stringify(data).replace(/</g, "\\u003c");
   const ld = page === "home" ? `<script type="application/ld+json">${JSON.stringify(structuredData(origin)).replace(/</g, "\\u003c")}</script>\n` : "";
   return html
     .replace(/<title>[^<]*<\/title>/, `<title>${esc(info.title)}</title>`)
     .replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${esc(description)}">`)
     .replace("</head>", `<link rel="canonical" href="${esc(url)}">\n<meta property="og:url" content="${esc(url)}">\n${ld}</head>`)
-    .replace(/<!--ssr-->[\s\S]*<!--\/ssr-->/, `<!--ssr-->\n${pageBody(page, listings)}\n<!--/ssr-->`)
-    .replace("</body>", `<script type="application/json" id="boot-data">${json}</script>\n</body>`);
+    // `kept`: somewhere to keep the page's body for the day (the same listings make the same body).
+    .replace(/<!--ssr-->[\s\S]*<!--\/ssr-->/, () => `<!--ssr-->\n${kept ? (kept[`${page}:${today()}`] ??= pageBody(page, listings)) : pageBody(page, listings)}\n<!--/ssr-->`)
+    .replace("</body>", () => `<script type="application/json" id="boot-data">${json}</script>\n</body>`);
 }
 
 /** /sitemap.xml: the site's pages, with the listing pages dated by the last daily update. */
