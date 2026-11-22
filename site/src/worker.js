@@ -17,7 +17,8 @@ import { breadcrumbs, firmBody, firmMeta, firmsIndexBody, firmsOf, inTemplate, l
 
 export const STATUSES = ["not_started", "applied", "online_test", "interview", "offer", "rejected", "not_interested"];
 // Email settings: how often, and which types (the page's type filters).
-export const FREQUENCIES = ["daily", "weekly"];
+// "follows": only emails about programmes you follow opening, and your own dates.
+export const FREQUENCIES = ["daily", "weekly", "follows"];
 export const TYPE_IDS = ["spring", "insight", "work", "events", "internships", "placements"];
 // What someone gets until they say what they're applying for: the
 // first-year programmes the site started with. Internships and placements
@@ -193,13 +194,13 @@ async function myTracker(db, me) {
       )
       .bind(me.id)
       .all(),
-    db.prepare("SELECT key, status, note, next_step, updated_at FROM progress WHERE person_id = ?1").bind(me.id).all(),
+    db.prepare("SELECT key, status, note, next_step, updated_at, follow FROM progress WHERE person_id = ?1").bind(me.id).all(),
   ]);
   // The open listings are pasted in as text, not parsed and written out
   // again: with ~1,500 of them that alone would pass the free plan's 10ms.
   const listings = [open.text.slice(1, -1), ...closed.results.map(listingText)].filter(Boolean).join(",");
   const progressById = Object.fromEntries(
-    progress.results.map((p) => [p.key, { status: p.status, note: p.note, nextStep: p.next_step, updatedAt: p.updated_at }]),
+    progress.results.map((p) => [p.key, { status: p.status, note: p.note, nextStep: p.next_step, updatedAt: p.updated_at, ...(p.follow === 1 ? { follow: true } : {}) }]),
   );
   // When listings were first uploaded: those are all "first seen" then, so not new.
   return `{"me":${JSON.stringify(settingsOf(me))},"firstUpload":${JSON.stringify(open.meta.firstUpload ?? null)},"statuses":${JSON.stringify(STATUSES)},"listings":[${listings}],"progress":${JSON.stringify(progressById)}}`;
@@ -217,23 +218,27 @@ async function saveProgress(db, me, key, input) {
   if (nextStep !== undefined && nextStep !== null && nextStep !== "" && !isIsoDate(nextStep)) {
     throw new HttpError(400, "Next step must be a date (YYYY-MM-DD)");
   }
-  if (status === undefined && note === undefined && nextStep === undefined) throw new HttpError(400, "Nothing to save");
+  // follow: "Tell me when it opens" on (true) or off (false).
+  const follow = input.follow;
+  if (follow !== undefined && typeof follow !== "boolean") throw new HttpError(400, "follow must be true or false");
+  if (status === undefined && note === undefined && nextStep === undefined && follow === undefined) throw new HttpError(400, "Nothing to save");
   const listing = await db.prepare("SELECT key FROM listings WHERE key = ?1").bind(key).first();
   if (!listing) throw new HttpError(404, "No such listing");
 
   const now = new Date().toISOString();
   const saved = await db
     .prepare(
-      `INSERT INTO progress (person_id, key, status, note, next_step, updated_at)
-       VALUES (?1, ?2, COALESCE(?3, 'not_started'), COALESCE(?4, ''), ?7, ?5)
+      `INSERT INTO progress (person_id, key, status, note, next_step, updated_at, follow)
+       VALUES (?1, ?2, COALESCE(?3, 'not_started'), COALESCE(?4, ''), ?7, ?5, COALESCE(?8, 0))
        ON CONFLICT (person_id, key) DO UPDATE SET
          status = COALESCE(?3, status), note = COALESCE(?4, note),
-         next_step = CASE WHEN ?6 = 1 THEN ?7 ELSE next_step END, updated_at = ?5
-       RETURNING status, note, next_step, updated_at`,
+         next_step = CASE WHEN ?6 = 1 THEN ?7 ELSE next_step END,
+         follow = COALESCE(?8, follow), updated_at = ?5
+       RETURNING status, note, next_step, updated_at, follow`,
     )
-    .bind(me.id, key, status ?? null, note ?? null, now, nextStep === undefined ? 0 : 1, nextStep || null)
+    .bind(me.id, key, status ?? null, note ?? null, now, nextStep === undefined ? 0 : 1, nextStep || null, follow === undefined ? null : follow ? 1 : 0)
     .first();
-  return { key, status: saved.status, note: saved.note, nextStep: saved.next_step, updatedAt: saved.updated_at };
+  return { key, status: saved.status, note: saved.note, nextStep: saved.next_step, updatedAt: saved.updated_at, follow: saved.follow === 1 };
 }
 
 // ---------------------------------------------------------------- calendar
@@ -304,7 +309,7 @@ async function saveSettings(db, me, input) {
   }
   if (emailsOn !== undefined && typeof emailsOn !== "boolean") throw new HttpError(400, "emailsOn must be true or false");
   if (via !== undefined && !OFF_VIAS.includes(via)) throw new HttpError(400, `via must be one of: ${OFF_VIAS.join(", ")}`);
-  if (frequency !== undefined && !FREQUENCIES.includes(frequency)) throw new HttpError(400, "Pick daily or weekly");
+  if (frequency !== undefined && !FREQUENCIES.includes(frequency)) throw new HttpError(400, "Pick daily, weekly or only what you follow");
   if (types !== undefined && (!Array.isArray(types) || types.length === 0 || !types.every((t) => TYPE_IDS.includes(t)))) {
     throw new HttpError(400, "Pick at least one type");
   }
@@ -368,11 +373,12 @@ async function stats(db, me) {
   const now = new Date();
   const monday = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - ((now.getUTCDay() + 6) % 7));
   const weekStarts = Array.from({ length: 8 }, (_, i) => new Date(monday - (7 - i) * 7 * 86_400_000).toISOString());
-  const [people, signupsThisWeek, tracking, statuses, top, feedback, activeThisWeek, recent, offs] = await Promise.all([
+  const [people, signupsThisWeek, tracking, statuses, top, feedback, activeThisWeek, recent, offs, following, topFollowed] = await Promise.all([
     db
       .prepare(
         `SELECT COUNT(*) AS total, SUM(active) AS active, SUM(source = 'signup') AS signups,
-                SUM(active = 1 AND emails_off = 1) AS emails_off, SUM(active = 1 AND email_frequency = 'weekly') AS weekly
+                SUM(active = 1 AND emails_off = 1) AS emails_off, SUM(active = 1 AND email_frequency = 'weekly') AS weekly,
+                SUM(active = 1 AND emails_off = 0 AND email_frequency = 'follows') AS follows_only
          FROM people`,
       )
       .first(),
@@ -391,6 +397,14 @@ async function stats(db, me) {
     db.prepare("SELECT COUNT(DISTINCT person_id) AS n FROM progress WHERE updated_at > ?1").bind(weekAgo).first(),
     db.prepare("SELECT created_at, source, signup_from FROM people WHERE created_at >= ?1").bind(weekStarts[0]).all(),
     db.prepare("SELECT email, created_at, emails_off_at, emails_off_via FROM people WHERE active = 1 AND emails_off = 1").all(),
+    // "Tell me when it opens": who follows something, and what.
+    db.prepare("SELECT COUNT(DISTINCT person_id) AS people, COUNT(*) AS n FROM progress WHERE follow = 1").first(),
+    db
+      .prepare(
+        `SELECT l.key, l.data, COUNT(*) AS n FROM progress p JOIN listings l ON l.key = p.key
+         WHERE p.follow = 1 GROUP BY l.key ORDER BY n DESC, l.key LIMIT 10`,
+      )
+      .all(),
   ]);
   const newByWeek = weekStarts.map((start, i) => ({
     weekStart: start.slice(0, 10),
@@ -414,6 +428,15 @@ async function stats(db, me) {
         }),
       ),
     },
+    // "Tell me when it opens": how many people follow something, and the most-followed programmes.
+    following: {
+      people: following?.people ?? 0,
+      total: following?.n ?? 0,
+      top: topFollowed.results.map((r) => {
+        const l = JSON.parse(r.data);
+        return { key: r.key, company: l.company, title: l.title, count: r.n };
+      }),
+    },
     // Where the last eight weeks' sign-ups first came from, and the page they landed on.
     sources: tally(signups.map((p) => sourceLabel(p.signup_from))),
     landings: tally(signups.map((p) => landingOf(p.signup_from)).filter(Boolean)).slice(0, 8),
@@ -424,6 +447,7 @@ async function stats(db, me) {
       signupsThisWeek: signupsThisWeek.n,
       emailsOff: people.emails_off ?? 0,
       weekly: people.weekly ?? 0,
+      followsOnly: people.follows_only ?? 0,
       tracking: tracking.n,
       activeThisWeek: activeThisWeek.n,
     },
@@ -912,7 +936,7 @@ async function edgeCached(request, env, make, ttl = EDGE_TTL) {
  * tracker for anyone new. The answer never says whether the address already
  * had one. `website` is a hidden field only bots fill in.
  */
-async function emailLink(request, env, url, { email, name, website, from }) {
+async function emailLink(request, env, url, { email, name, website, from, follow }) {
   const address = String(email ?? "").trim().toLowerCase();
   const firstName = typeof name === "string" ? name.trim().slice(0, MAX_NAME) || null : null;
   if (address.length > 254 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(address)) throw new HttpError(400, "Enter a valid email address");
@@ -966,7 +990,10 @@ async function emailLink(request, env, url, { email, name, website, from }) {
     .run();
   const person = await db.prepare("SELECT token, name FROM people WHERE email = ?1").bind(address).first();
 
-  const link = `${url.origin}/#t=${person.token}`;
+  // Signed up from "Tell me when it opens": the link carries the programme,
+  // and opening it (which proves the address is theirs) follows it.
+  const following = typeof follow === "string" && follow.length <= 200 ? await db.prepare("SELECT key FROM listings WHERE key = ?1 AND active = 1").bind(follow).first() : null;
+  const link = `${url.origin}/#t=${person.token}${following ? `&follow=${encodeURIComponent(following.key)}` : ""}`;
   let how;
   try {
     how = await sendMail(env, { to: address, ...linkEmail(link, person.name) }, { first: signInFirst(env) });
@@ -1284,6 +1311,9 @@ async function unsubscribe(request, db, key) {
   if (person?.email_frequency === "weekly") {
     return page("Stop the weekly emails?", "This stops the Monday roundup from Ahmad’s Trackr. Your tracker stays as it is.", [["stop", "Stop the emails", "primary"]]);
   }
+  if (person?.email_frequency === "follows") {
+    return page("Stop the emails?", "You only get an email when something you follow opens, or one of your own dates is near. This stops those too. Your tracker stays as it is.", [["stop", "Stop the emails", "primary"]]);
+  }
   return page("Fewer emails?", "You can get one roundup on Mondays instead of an email every day, or stop them altogether. Your tracker stays as it is either way.", [
     ["weekly", "Weekly instead", "primary"],
     ["stop", "Stop all emails", "button quiet"],
@@ -1309,7 +1339,7 @@ async function allPeople(db) {
         "SELECT id, email, name, token, unsubscribe_key, is_owner, active, welcomed_at, source, emails_off, email_frequency, email_types, confirmed_at, university FROM people ORDER BY id",
       )
       .all(),
-    db.prepare("SELECT person_id, key, status, note, next_step FROM progress").all(),
+    db.prepare("SELECT person_id, key, status, note, next_step, follow FROM progress").all(),
   ]);
   return {
     people: people.results.map((p) => ({
@@ -1328,7 +1358,7 @@ async function allPeople(db) {
       types: p.email_types ? JSON.parse(p.email_types) : null,
       university: p.university ?? null,
       progress: Object.fromEntries(
-        progress.results.filter((r) => r.person_id === p.id).map((r) => [r.key, { status: r.status, note: r.note, nextStep: r.next_step }]),
+        progress.results.filter((r) => r.person_id === p.id).map((r) => [r.key, { status: r.status, note: r.note, nextStep: r.next_step, ...(r.follow === 1 ? { follow: true } : {}) }]),
       ),
     })),
   };

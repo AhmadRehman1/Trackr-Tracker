@@ -427,6 +427,64 @@ test("sign-ups note where they came from, and the stats page sums it up", async 
   }
 });
 
+test("following a programme (tell me when it opens) is saved, read back, turned off, and seen by the daily run and stats", async () => {
+  const { call, admin, me, sam } = await setUp();
+  const follow = (token, key, on) => call("PUT", `/api/progress/${encodeURIComponent(key)}`, { token, body: { follow: on } });
+  const saved = await follow(sam.token, "higherin:b", true);
+  assert.equal(saved.status, 200);
+  assert.deepEqual([saved.data.follow, saved.data.status], [true, "not_started"], "following alone is enough to save");
+  assert.equal((await follow(sam.token, "higherin:b", "yes")).status, 400);
+  assert.equal((await call("GET", "/api/me", { token: sam.token })).data.progress["higherin:b"].follow, true);
+  // Seen by the daily run (only when on, so other rows look as before).
+  const people = (await admin("GET", "/api/admin/people")).data.people;
+  assert.equal(people.find((p) => p.email === "sam@example.com").progress["higherin:b"].follow, true);
+  // Changing the status keeps the follow.
+  await call("PUT", "/api/progress/higherin%3Ab", { token: sam.token, body: { status: "applied" } });
+  assert.equal((await call("GET", "/api/me", { token: sam.token })).data.progress["higherin:b"].follow, true);
+  // The owner's stats.
+  await follow(me.token, "higherin:b", true);
+  const { data } = await call("GET", "/api/stats", { token: me.token });
+  assert.deepEqual([data.following.people, data.following.total], [2, 2]);
+  assert.deepEqual(data.following.top.map((t) => [t.company, t.count]), [["Dare", 2]]);
+  // Off again.
+  assert.equal((await follow(sam.token, "higherin:b", false)).data.follow, false);
+  assert.equal((await call("GET", "/api/me", { token: sam.token })).data.progress["higherin:b"].follow, undefined);
+});
+
+test("a sign-up from \"tell me when it opens\" carries the programme in the emailed link, and only a real, listed one", async () => {
+  const resend = await fakeResend();
+  try {
+    const s = signupSite(resend);
+    await s.admin("POST", "/api/admin/listings", { listings: LISTINGS, seenAt: "2026-10-13T06:00:00Z" });
+    const linkSent = async (email, follow) => {
+      await s.call("POST", "/api/login", { body: { email, follow }, ip: email });
+      return resend.sent.at(-1).text.match(/https:\/\/ahmadstrackr\.me\/#t=\S+/)[0];
+    };
+    assert.match(await linkSent("a@x.com", "higherin:b"), /#t=[\w-]+&follow=higherin%3Ab$/);
+    assert.match(await linkSent("b@x.com", "nope:1"), /#t=[\w-]+$/, "unknown programme: a plain link");
+    assert.match(await linkSent("c@x.com", { key: "higherin:b" }), /#t=[\w-]+$/);
+    // Nothing is followed until the link is opened (it isn't the server's job to trust the form).
+    const people = (await s.admin("GET", "/api/admin/people")).data.people;
+    assert.deepEqual(people.find((p) => p.email === "a@x.com").progress, {});
+  } finally {
+    await resend.close();
+  }
+});
+
+test("\"only what I follow\" is an email setting, and its unsubscribe page only offers stopping", async () => {
+  const s = await setUp();
+  const saved = await s.call("PUT", "/api/me/settings", { token: s.sam.token, body: { frequency: "follows" } });
+  assert.equal(saved.status, 200);
+  assert.equal(saved.data.frequency, "follows");
+  assert.equal((await s.call("PUT", "/api/me/settings", { token: s.sam.token, body: { frequency: "hourly" } })).status, 400);
+  const key = (await s.admin("GET", "/api/admin/people")).data.people.find((p) => p.email === "sam@example.com").unsubscribeKey;
+  const page = await (await worker.fetch(new Request(`https://tracker.test/api/unsubscribe/${key}`), { DB: s.env.DB })).text();
+  assert.match(page, /<h1>Stop the emails\?<\/h1>/);
+  assert.doesNotMatch(page, /value="weekly"/, "weekly would be more emails, not fewer");
+  const { data } = await s.call("GET", "/api/stats", { token: s.me.token });
+  assert.equal(data.people.followsOnly, 1);
+});
+
 test("daily emails can be switched off and on from the page", async () => {
   const { call, admin, sam } = await setUp();
   assert.equal((await call("GET", "/api/me", { token: sam.token })).data.me.emailsOn, true);
