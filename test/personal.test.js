@@ -82,3 +82,57 @@ test("until someone says what they're applying for, internships and placements s
   assert.deepEqual(keys({ ...someone, types: null }), ["trackr:spring"]);
   assert.deepEqual(keys({ ...someone, types: ["internships"] }), ["trackr:intern"]);
 });
+
+// "Tell me when it opens": a programme the person follows, in today's "Just opened".
+const gs = L("trackr:gs", "Spring week", { deadline: "2026-11-30", details: "Applications just opened" });
+const jpm = L("trackr:jpm", "Spring week", { deadline: "2026-12-05", details: "Applications just opened" });
+const placement = L("higherin:p", "Placement", { deadline: "2026-12-10", details: "Applications just opened" });
+const withOpened = {
+  ...base,
+  current: [...current, gs, jpm, placement],
+  sections: [{ name: "Just opened", sourceId: "opened", firstScan: false, entries: [gs, jpm, placement] }, ...sections],
+  freshKeys: new Set([...base.freshKeys, "trackr:gs", "trackr:jpm", "higherin:p"]),
+  listings: new Map([...current, gs, jpm, placement].map((e) => [e.key, e])),
+};
+const following = (...keys) => Object.fromEntries(keys.map((k) => [k, { status: "not_started", follow: true }]));
+const keysIn = (plan) => plan.sections.map((s) => [s.sourceId, s.entries.map((e) => e.key)]);
+
+test("daily: what you follow comes first, once, even outside the types you picked", () => {
+  const plan = emailFor(person({ types: ["spring"], progress: following("trackr:gs", "higherin:p") }), { ...withOpened, now: TUESDAY });
+  assert.equal(plan.send, true);
+  assert.equal(plan.alertsOnly, false);
+  assert.deepEqual(keysIn(plan)[0], ["followed", ["trackr:gs", "higherin:p"]], "a placement, though they picked spring weeks: they asked");
+  // Not a second time under "Just opened", where the rest still are.
+  assert.deepEqual(keysIn(plan)[1], ["opened", ["trackr:jpm"]]);
+  assert.ok(!plan.outstanding.some((e) => e.key === "trackr:gs"));
+});
+
+test("weekly: told the day it opens, with just that; the Monday roundup is unchanged", () => {
+  const who = person({ frequency: "weekly", progress: following("trackr:gs") });
+  const tuesday = emailFor(who, { ...withOpened, now: TUESDAY });
+  assert.deepEqual([tuesday.send, tuesday.alertsOnly, tuesday.weekly], [true, true, false]);
+  assert.deepEqual(keysIn(tuesday), [["followed", ["trackr:gs"]]]);
+  assert.deepEqual(tuesday.outstanding, []);
+  // Nothing followed opened: no mid-week email, as before.
+  assert.equal(emailFor(person({ frequency: "weekly", progress: following("trackr:nope") }), { ...withOpened, now: TUESDAY }).send, false);
+  // On a Monday it leads the roundup.
+  const monday = emailFor(who, { ...withOpened, now: MONDAY });
+  assert.deepEqual([monday.alertsOnly, monday.weekly], [false, true]);
+  assert.equal(keysIn(monday)[0][0], "followed");
+});
+
+test("\"only what I follow\": an email only when something followed opens, or one of their own dates is near", () => {
+  const quiet = emailFor(person({ frequency: "follows" }), { ...withOpened, now: TUESDAY });
+  assert.equal(quiet.send, false, "lots new today, but none of it followed");
+  const told = emailFor(person({ frequency: "follows", progress: following("trackr:jpm") }), { ...withOpened, now: TUESDAY });
+  assert.deepEqual([told.send, told.alertsOnly], [true, true]);
+  assert.deepEqual(keysIn(told), [["followed", ["trackr:jpm"]]]);
+  const due = emailFor(person({ frequency: "follows", progress: { "trackr:s": { status: "interview", nextStep: "2026-10-21" } } }), { ...withOpened, now: TUESDAY });
+  assert.equal(due.send, true, "their own interview tomorrow still comes");
+  assert.deepEqual(due.sections, []);
+});
+
+test("no alert for something they've since marked not interested", () => {
+  const plan = emailFor(person({ progress: { "trackr:gs": { status: "not_interested", follow: true } } }), { ...withOpened, now: TUESDAY });
+  assert.ok(!keysIn(plan).some(([id]) => id === "followed"));
+});

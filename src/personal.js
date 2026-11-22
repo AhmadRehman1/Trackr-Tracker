@@ -16,7 +16,12 @@ const DEFAULT_TYPES = ["spring", "insight", "work", "events"];
  * Campus events only come at the person's own university, as on the site.
  * sections: today's new listings [{ name, sourceId, firstScan, entries }].
  * firstSeen: { firstUpload, firstSeen: { key: ISO } } for weekly roundups.
- * Returns { send, weekly, sections, outstanding, applications }.
+ * "Tell me when it opens": programmes the person follows that are in
+ * today's "Just opened" come first, in their own section ("followed"),
+ * whatever their types or university, since they asked. A weekly person
+ * between Mondays, and someone on "follows" (only what they follow), gets
+ * just those (and their own dates): alertsOnly.
+ * Returns { send, weekly, alertsOnly, sections, outstanding, applications }.
  */
 export function emailFor(person, { sections, current, freshKeys, listings, firstSeen, sourceNames, remindDays, now = new Date(), test = false }) {
   const types = person.types ?? DEFAULT_TYPES;
@@ -25,6 +30,14 @@ export function emailFor(person, { sections, current, freshKeys, listings, first
   const done = doneKeys(person);
   const keep = (e) => wanted(e) && !done.has(e.key);
   const weekly = person.frequency === "weekly";
+  const followsOnly = person.frequency === "follows";
+
+  // Followed programmes that opened since the last run, unless they've since said no.
+  const opened = sections.find((s) => s.sourceId === "opened")?.entries ?? [];
+  const alerts = opened.filter((e) => person.progress?.[e.key]?.follow && !["not_interested", "rejected"].includes(person.progress[e.key].status));
+  const alertKeys = new Set(alerts.map((e) => e.key));
+  const alertSection = alerts.length > 0 ? [{ name: "Opened, as you asked", sourceId: "followed", firstScan: false, entries: alerts }] : [];
+  const notAlert = (e) => !alertKeys.has(e.key);
 
   let mySections;
   let newKeys;
@@ -47,23 +60,32 @@ export function emailFor(person, { sections, current, freshKeys, listings, first
     mySections = [...bySource.values()];
   } else {
     mySections = sections
-      .map((s) => ({ ...s, entries: s.entries.filter(keep) }))
+      .map((s) => ({ ...s, entries: s.entries.filter((e) => keep(e) && notAlert(e)) }))
       .filter((s) => s.entries.length > 0);
     newKeys = freshKeys;
   }
+  if (weekly) mySections = mySections.map((s) => ({ ...s, entries: s.entries.filter(notAlert) })).filter((s) => s.entries.length > 0);
 
-  const outstanding = current.filter((e) => !newKeys.has(e.key) && keep(e));
+  const outstanding = current.filter((e) => !newKeys.has(e.key) && keep(e) && notAlert(e));
   // Weekly roundups look a week ahead, so a deadline before next Monday counts.
   const closingSoon = outstanding.filter((e) => e.deadline && daysUntil(e.deadline, now) <= (weekly ? Math.max(remindDays, 7) : remindDays));
   const applications = applicationsFor(person, listings, now);
   const welcome = !person.welcomedAt;
   const reminders = applications.reminders.length > 0;
 
+  const monday = now.getUTCDay() === 1;
+  // Only the alerts (and their own dates): someone on "follows", or a weekly person between Mondays.
+  const alertsOnly = followsOnly || (weekly && !monday && alerts.length > 0);
+  if (alertsOnly) {
+    const send = current.length > 0 && (test || alerts.length > 0 || reminders);
+    return { send, weekly: false, alertsOnly: true, sections: alertSection, outstanding: [], applications };
+  }
+
   let send;
   if (current.length === 0) send = false;
-  else if (test || welcome || reminders) send = true;
-  else if (weekly) send = now.getUTCDay() === 1 && (mySections.length > 0 || closingSoon.length > 0);
+  else if (test || welcome || reminders || alerts.length > 0) send = true;
+  else if (weekly) send = monday && (mySections.length > 0 || closingSoon.length > 0);
   else send = mySections.length > 0 || closingSoon.length > 0;
 
-  return { send, weekly, sections: mySections, outstanding, applications };
+  return { send, weekly, alertsOnly: false, sections: [...alertSection, ...mySections], outstanding, applications };
 }

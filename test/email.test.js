@@ -334,3 +334,21 @@ test("a firm's same programme in many towns is one row, and every section is cap
   assert.doesNotMatch(text, /Firm 15: Spring Week 15\n/);
   assert.match(text, /and 5 more on your tracker/);
 });
+
+test("what someone follows opening leads the email, names it in the subject, and isn't listed twice", () => {
+  const gs = { key: "trackr:gs", company: "Goldman Sachs", title: "Spring Programme 2027", url: "https://x.test/gs", kind: "Spring week", deadline: "2026-11-30", details: "Applications just opened" };
+  const followed = { name: "Opened, as you asked", sourceId: "followed", firstScan: false, entries: [gs] };
+  const { subject, text, html } = renderEmail({ sections: [followed, ...SECTIONS], outstanding: [], trackerUrl: "https://t.test/#t=abc", trackerKind: "site", now: NOW });
+  assert.match(subject, /^Goldman Sachs just opened · 4 new opportunities/);
+  assert.ok(text.indexOf("Opened, as you asked") < text.indexOf("Blackstone"), "first");
+  assert.equal(text.split("Spring Programme 2027").length - 1, 1, "once");
+  assert.ok(html.includes("You asked us to tell you when these opened"));
+  assert.doesNotMatch(html, /style="[^"]*"[A-Za-z]/);
+
+  // Only the alerts (weekly between Mondays, or "only what I follow"): it says why it came.
+  const two = { ...followed, entries: [gs, { ...gs, key: "trackr:jpm", company: "J.P. Morgan" }] };
+  const alerts = renderEmail({ sections: [two], outstanding: [], alertsOnly: true, trackerUrl: "https://t.test/#t=abc", trackerKind: "site", now: NOW });
+  assert.equal(alerts.subject, "2 you follow just opened");
+  assert.ok(alerts.text.includes("You asked us to tell you when these opened."));
+  assert.ok(!alerts.text.includes("weekly roundup"));
+});
