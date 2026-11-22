@@ -68,7 +68,7 @@ function JoinForm() {
     setBusy(true);
     setJoinNote({ text: "Sending…", tone: "" });
     try {
-      const { ok, data } = await post("/api/login", { email: address, name: form.name.value.trim() || undefined, website: form.website.value, from: arrival() });
+      const { ok, data } = await post("/api/login", { email: address, name: form.name.value.trim() || undefined, trap: form.trap.value, from: arrival() });
       setJoinNote(
         ok
           ? { text: data.repeat ? data.message : `${data.message ?? "Check your inbox."} ${sentTip(address)}`, tone: "ok" }
@@ -93,7 +93,8 @@ function JoinForm() {
         </label>
         <input id="join-email" name="email" ref={email} type="email" inputMode="email" autoComplete="email" placeholder="you@uni.ac.uk" required />
         {/* Hidden from people; bots fill it in. */}
-        <input className="trap" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
+        {/* Not "website": Safari's AutoFill fills that from your contact card, and real people looked like bots. */}
+        <input className="trap" name="trap" tabIndex={-1} autoComplete="off" aria-hidden="true" />
         <button type="submit" id="join-button" className="lift" disabled={busy}>
           Get my tracker
         </button>

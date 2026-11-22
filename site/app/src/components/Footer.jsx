@@ -149,7 +149,7 @@ function FeedbackForm({ open, token }) {
         setNote("Sending…");
         setSending(true);
         try {
-          const { ok, data } = await post("/api/feedback", { message, email: form.email.value.trim() || undefined, website: form.website.value }, token);
+          const { ok, data } = await post("/api/feedback", { message, email: form.email.value.trim() || undefined, trap: form.trap.value }, token);
           setNote(ok ? data.message ?? "Thanks!" : data.error ?? "Couldn't send that. Try again later.");
           if (ok) form.message.value = "";
         } catch {
@@ -167,7 +167,7 @@ function FeedbackForm({ open, token }) {
         Your email (optional)
       </label>
       <input id="feedback-email" name="email" type="email" autoComplete="email" placeholder="Your email, if you'd like a reply (optional)" />
-      <input className="trap" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
+      <input className="trap" name="trap" tabIndex={-1} autoComplete="off" aria-hidden="true" />
       <button type="submit" className="primary lift" disabled={sending}>
         Send
       </button>
