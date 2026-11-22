@@ -1227,6 +1227,7 @@ html.scrolled .guest .top, html.scrolled .top { border-bottom-color: var(--borde
 .firm-row .title { font-weight: 600; font-size: 17px; color: var(--text); text-decoration: none; overflow-wrap: anywhere; }
 .firm-row a.title:hover { color: var(--accent); text-decoration: underline; }
 .firm-row .meta { margin: 4px 0 0; font-size: 14px; color: var(--muted); }
+.firm-row .follow-line { margin: 10px 0 0; }
 .firm-row.is-shared .title { color: var(--accent); }
 .shared-callout { padding: 20px 24px 4px; border: 1px solid var(--border); border-radius: calc(var(--radius) + 6px); background: var(--surface); }
 .shared-callout .section-title { border-bottom-width: 1px; border-bottom-color: var(--border); }
@@ -1258,6 +1259,16 @@ html.scrolled .guest .top, html.scrolled .top { border-bottom-color: var(--borde
 }
 /* Share (a link to the listing on its firm's page) sits with Add note; the firm's name links to its page. */
 .share-toggle { appearance: none; border: 0; background: none; cursor: pointer; padding: 6px 4px; min-height: 24px; color: var(--muted); font: inherit; font-size: 13px; font-weight: 600; }
+/* "Tell me when it opens": a quiet outlined button in the accent; once on, it reads as settled. */
+.follow-toggle {
+  appearance: none; display: inline-flex; align-items: center; min-height: 24px; padding: 4px 10px;
+  border: 1px solid var(--border); border-radius: var(--radius); background: none; cursor: pointer;
+  font: inherit; font-size: 13px; font-weight: 600; color: var(--accent); text-decoration: none;
+  transition: color 200ms var(--ease-out), border-color 200ms var(--ease-out);
+}
+.follow-toggle:hover { border-color: var(--accent); }
+.follow-toggle[aria-pressed="true"] { color: var(--text); background: var(--surface); }
+.follow-toggle:active { scale: 0.97; }
 .share-toggle:hover { color: var(--text); }
 .actions .share-toggle { margin-left: auto; }
 a.firm { color: inherit; text-decoration: none; }

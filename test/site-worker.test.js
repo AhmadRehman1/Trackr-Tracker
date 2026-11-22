@@ -427,6 +427,70 @@ test("sign-ups note where they came from, and the stats page sums it up", async 
   }
 });
 
+test("following a programme (tell me when it opens) is saved, read back, turned off, and seen by the daily run and stats", async () => {
+  const { call, admin, me, sam } = await setUp();
+  const follow = (token, key, on) => call("PUT", `/api/progress/${encodeURIComponent(key)}`, { token, body: { follow: on } });
+  const saved = await follow(sam.token, "higherin:b", true);
+  assert.equal(saved.status, 200);
+  assert.deepEqual([saved.data.follow, saved.data.status], [true, "not_started"], "following alone is enough to save");
+  assert.equal((await follow(sam.token, "higherin:b", "yes")).status, 400);
+  assert.equal((await call("GET", "/api/me", { token: sam.token })).data.progress["higherin:b"].follow, true);
+  // Seen by the daily run (only when on, so other rows look as before).
+  const people = (await admin("GET", "/api/admin/people")).data.people;
+  assert.equal(people.find((p) => p.email === "sam@example.com").progress["higherin:b"].follow, true);
+  // Changing the status keeps the follow.
+  await call("PUT", "/api/progress/higherin%3Ab", { token: sam.token, body: { status: "applied" } });
+  assert.equal((await call("GET", "/api/me", { token: sam.token })).data.progress["higherin:b"].follow, true);
+  // The owner's stats: the most followed are the ones still waiting to open.
+  await admin("POST", "/api/admin/listings", { listings: [...LISTINGS, { key: "trackr:soon", company: "Rothschild", title: "Spring Week", details: "Not open yet" }], seenAt: "2026-10-13T06:00:00Z" });
+  await follow(me.token, "trackr:soon", true);
+  await follow(sam.token, "trackr:soon", true);
+  const { data } = await call("GET", "/api/stats", { token: me.token });
+  assert.deepEqual([data.following.people, data.following.total], [2, 3]);
+  assert.deepEqual(data.following.top.map((t) => [t.company, t.count]), [["Rothschild", 2]], "Dare is open, so not waiting");
+  // Just the keys, for the firm pages' buttons; yours only.
+  assert.deepEqual((await call("GET", "/api/me/follows", { token: sam.token })).data.follows.sort(), ["higherin:b", "trackr:soon"]);
+  assert.equal((await call("GET", "/api/me/follows")).status, 401);
+  // Off again.
+  assert.equal((await follow(sam.token, "higherin:b", false)).data.follow, false);
+  assert.deepEqual((await call("GET", "/api/me/follows", { token: sam.token })).data, { follows: ["trackr:soon"] });
+  assert.equal((await call("GET", "/api/me", { token: sam.token })).data.progress["higherin:b"].follow, undefined);
+});
+
+test("a sign-up from \"tell me when it opens\" carries the programme in the emailed link, and only a real, listed one", async () => {
+  const resend = await fakeResend();
+  try {
+    const s = signupSite(resend);
+    await s.admin("POST", "/api/admin/listings", { listings: LISTINGS, seenAt: "2026-10-13T06:00:00Z" });
+    const linkSent = async (email, follow) => {
+      await s.call("POST", "/api/login", { body: { email, follow }, ip: email });
+      return resend.sent.at(-1).text.match(/https:\/\/ahmadstrackr\.me\/#t=\S+/)[0];
+    };
+    assert.match(await linkSent("a@x.com", "higherin:b"), /#t=[\w-]+&follow=higherin%3Ab$/);
+    assert.match(await linkSent("b@x.com", "nope:1"), /#t=[\w-]+$/, "unknown programme: a plain link");
+    assert.match(await linkSent("c@x.com", { key: "higherin:b" }), /#t=[\w-]+$/);
+    // Nothing is followed until the link is opened (it isn't the server's job to trust the form).
+    const people = (await s.admin("GET", "/api/admin/people")).data.people;
+    assert.deepEqual(people.find((p) => p.email === "a@x.com").progress, {});
+  } finally {
+    await resend.close();
+  }
+});
+
+test("\"only what I follow\" is an email setting, and its unsubscribe page only offers stopping", async () => {
+  const s = await setUp();
+  const saved = await s.call("PUT", "/api/me/settings", { token: s.sam.token, body: { frequency: "follows" } });
+  assert.equal(saved.status, 200);
+  assert.equal(saved.data.frequency, "follows");
+  assert.equal((await s.call("PUT", "/api/me/settings", { token: s.sam.token, body: { frequency: "hourly" } })).status, 400);
+  const key = (await s.admin("GET", "/api/admin/people")).data.people.find((p) => p.email === "sam@example.com").unsubscribeKey;
+  const page = await (await worker.fetch(new Request(`https://tracker.test/api/unsubscribe/${key}`), { DB: s.env.DB })).text();
+  assert.match(page, /<h1>Stop the emails\?<\/h1>/);
+  assert.doesNotMatch(page, /value="weekly"/, "weekly would be more emails, not fewer");
+  const { data } = await s.call("GET", "/api/stats", { token: s.me.token });
+  assert.equal(data.people.followsOnly, 1);
+});
+
 test("daily emails can be switched off and on from the page", async () => {
   const { call, admin, sam } = await setUp();
   assert.equal((await call("GET", "/api/me", { token: sam.token })).data.me.emailsOn, true);
@@ -705,6 +769,22 @@ test("re-signing up after being removed sticks; the daily sync keeps a name set 
   }
 });
 
+test("merging keeps a follow: someone waiting on the old copy is told when the kept one opens", async () => {
+  const { call, admin, me, sam } = await setUp();
+  await admin("POST", "/api/admin/listings", { listings: [{ key: "trackr:dare", company: "Dare", title: "Insight Day" }], seenAt: "2026-10-14T06:00:00Z" });
+  // me follows only the copy that goes; sam follows the kept copy, then the other more recently.
+  await call("PUT", "/api/progress/higherin%3Ab", { token: me.token, body: { follow: true } });
+  await call("PUT", "/api/progress/trackr%3Adare", { token: sam.token, body: { follow: true } });
+  await new Promise((r) => setTimeout(r, 5));
+  await call("PUT", "/api/progress/higherin%3Ab", { token: sam.token, body: { note: "ask Priya" } });
+  await admin("POST", "/api/admin/listings/merge", { pairs: [["higherin:b", "trackr:dare"]] });
+  const mine = (await call("GET", "/api/me", { token: me.token })).data.progress;
+  assert.equal(mine["trackr:dare"]?.follow, true, "moved with the rest of the row");
+  const sams = (await call("GET", "/api/me", { token: sam.token })).data.progress;
+  assert.equal(sams["trackr:dare"].follow, true, "still following after the newer row's note won");
+  assert.equal(sams["trackr:dare"].note, "ask Priya");
+});
+
 test("merging moves progress to the listing's other copy, newest wins", async () => {
   const { call, admin, me, sam } = await setUp();
   await admin("POST", "/api/admin/listings", { listings: [{ key: "firm-boards:a", company: "Blackstone", title: "Spring Insight" }], seenAt: "2026-10-14T06:00:00Z" });
@@ -944,6 +1024,15 @@ const FIRM_LISTINGS = [
   { key: "x:old", company: "Gone Ltd", title: "Closed", kind: "Spring week", deadline: "2020-01-01" },
   { key: "x:evil", company: "Evil <Co>", title: "</script><b>", kind: "Event", eventDate: "2099-01-01" },
 ];
+
+test("a firm page offers \"Tell me when it opens\" on what isn't open yet, and only there", async () => {
+  const s = firmSite();
+  await s.listings(FIRM_LISTINGS);
+  const html = await (await s.get("/firms/goldman-sachs")).text();
+  const follows = [...html.matchAll(/data-follow="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(follows, ["workday:gs2"], "the summer analyst role (not open yet), not the open spring programme");
+  assert.ok(html.includes('href="/signup?from=%2Ffirms%2Fgoldman-sachs&amp;follow=workday%3Ags2"'), "a sign-up link without JavaScript");
+});
 
 test("each firm has a page: its programmes by type, closing dates, its tests and a sign-up", async () => {
   const s = firmSite();

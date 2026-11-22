@@ -52,6 +52,8 @@ export default function OwnerStats() {
                 [s.people.tracking, "tracking applications"],
                 [s.people.activeThisWeek, "active this week"],
                 [s.people.weekly, "on weekly emails"],
+                [s.following.people, "have followed a programme"],
+                [s.people.followsOnly, "only get what they follow"],
                 [s.people.emailsOff, "turned emails off"],
               ].map(([n, label], i) => (
                 <div className="tile a-rise" key={label} style={stagger(i)}>
@@ -92,6 +94,19 @@ export default function OwnerStats() {
                 .map(([k, n]) => `${n} ${STATUS_LABELS[k]?.toLowerCase() ?? k}`)
                 .join(" · ") || "No one's tracking anything yet."}
             </p>
+            <h2>Most followed (waiting for them to open)</h2>
+            {s.following.top.length ? (
+              <ol className="owner-list">
+                {s.following.top.map((t) => (
+                  <li key={t.key}>
+                    {t.company}: {t.title}
+                    <span className="muted">{t.count} following</span>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <p>No one’s following anything yet.</p>
+            )}
             <h2>Most-tracked programmes</h2>
             {s.topTracked.length ? (
               <ol className="owner-list">

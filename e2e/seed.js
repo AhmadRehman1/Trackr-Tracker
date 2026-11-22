@@ -15,7 +15,7 @@ export const LISTINGS = [
 
 // One person per test that changes someone's tracker, so tests running in
 // parallel (and the two screen sizes) don't see each other's changes.
-export const PEOPLE = ["status-desktop", "status-phone", "note-desktop", "note-phone", "reader", "emails-desktop", "emails-phone"];
+export const PEOPLE = ["status-desktop", "status-phone", "note-desktop", "note-phone", "reader", "emails-desktop", "emails-phone", "follow-desktop", "follow-phone", "firm-follow-desktop", "firm-follow-phone"];
 
 export async function admin(method, path, body) {
   const res = await fetch(base + path, {

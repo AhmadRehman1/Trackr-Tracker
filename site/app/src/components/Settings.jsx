@@ -71,6 +71,7 @@ export default function Settings() {
             {[
               ["daily", "Daily: what's new and what's closing"],
               ["weekly", "Weekly: a roundup every Monday"],
+              ["follows", "Only programmes I follow opening (and my own dates)"],
               ["off", "Off"],
             ].map(([value, label]) => (
               <label key={value}>

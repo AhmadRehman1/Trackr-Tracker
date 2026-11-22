@@ -1,9 +1,10 @@
 import { memo, useRef, useState } from "react";
 import { NEXT_STEP_LABELS, STATUS_LABELS } from "../lib/constants.js";
-import { daysUntil, describeWhen, displayTitle, isRegisterInterest, relativeDay } from "../lib/dates.js";
+import { daysUntil, describeWhen, displayTitle, isOpenNow, isRegisterInterest, relativeDay } from "../lib/dates.js";
 import { isNew, statusMatches } from "../lib/listings.js";
 import { firmPath } from "../lib/firms.js";
 import { flash, Reveal, stagger } from "../lib/motion.jsx";
+import { signupHref } from "../lib/arrival.js";
 
 // Which rows have their details or note box open, kept outside the cards: a
 // row drawn again from scratch (the list regrouping, a tab switch, an update
@@ -17,7 +18,7 @@ const openNotes = new Set();
  * apply, and your status, next-step date and note. In a list it glides to
  * its new place when the list changes, and between stages in My applications.
  */
-function Card({ listing, progress, firstUpload, listStatus, saveProgress, showToast, index = 0, leaving = false, compact = false, showKind = true }) {
+function Card({ listing, progress, firstUpload, listStatus, saveProgress, showToast, index = 0, leaving = false, compact = false, showKind = true, demo = false }) {
   const status = progress?.status ?? "not_started";
   const when = describeWhen(listing);
   const [noteOpen, setNoteOpenState] = useState(() => !!progress?.note || openNotes.has(listing.key));
@@ -66,6 +67,28 @@ function Card({ listing, progress, firstUpload, listStatus, saveProgress, showTo
       Share<span className="visually-hidden"> {displayTitle(listing)}</span>
     </button>
   );
+
+  // "Tell me when it opens": on anything not taking applications yet. Without
+  // a tracker it's the way in: sign up, and the emailed link follows it.
+  const following = !!progress?.follow;
+  const opensLater =
+    listing.active && !isOpenNow(listing) && !(listing.deadline && daysUntil(listing.deadline) < 0) && !["not_interested", "rejected"].includes(status);
+  const onFollow = () => {
+    saveProgress(listing.key, { follow: !following });
+    showToast(following ? `No email when ${listing.company} opens, then.` : `We’ll email you the morning ${listing.company} opens.`);
+  };
+  const followButton =
+    opensLater &&
+    (demo ? (
+      <a className="follow-toggle" href={`${signupHref()}&follow=${encodeURIComponent(listing.key)}`}>
+        Tell me when it opens<span className="visually-hidden">: {displayTitle(listing)}</span>
+      </a>
+    ) : (
+      <button type="button" className="follow-toggle" aria-pressed={following} onClick={onFollow}>
+        {following ? "We’ll email you when it opens" : "Tell me when it opens"}
+        <span className="visually-hidden">: {displayTitle(listing)}</span>
+      </button>
+    ));
 
   const link = /^https?:\/\//i.test(listing.url ?? "") ? { href: listing.url } : {};
   const classes = ["card", "a-card", listing.notOnTrackr && "star-card", (status === "not_interested" || status === "rejected") && "is-done", leaving && "is-leaving"].filter(Boolean).join(" ");
@@ -129,6 +152,7 @@ function Card({ listing, progress, firstUpload, listStatus, saveProgress, showTo
               {badges}
             </div>
             {whenLabel}
+            {followButton}
             {statusSelect}
             <button type="button" className="row-more" aria-expanded={more} onClick={() => setMore(!more)}>
               {more ? "Less" : "Details"}
@@ -164,6 +188,7 @@ function Card({ listing, progress, firstUpload, listStatus, saveProgress, showTo
           <Apply app={listing.apply} />
           <div className="actions">
             {statusSelect}
+            {followButton}
             {addNote}
             {shareButton}
           </div>
@@ -198,7 +223,7 @@ function Card({ listing, progress, firstUpload, listStatus, saveProgress, showTo
 // only staggers a card's entrance, so a change to it alone is ignored.
 export default memo(
   Card,
-  (a, b) => a.listing === b.listing && a.progress === b.progress && a.firstUpload === b.firstUpload && a.listStatus === b.listStatus && a.leaving === b.leaving && a.compact === b.compact && a.showKind === b.showKind && a.saveProgress === b.saveProgress && a.showToast === b.showToast,
+  (a, b) => a.listing === b.listing && a.progress === b.progress && a.firstUpload === b.firstUpload && a.listStatus === b.listStatus && a.leaving === b.leaving && a.compact === b.compact && a.showKind === b.showKind && a.saveProgress === b.saveProgress && a.showToast === b.showToast && a.demo === b.demo,
 );
 
 /** "Next step" date for listings in progress: when the test is due or the interview is. */

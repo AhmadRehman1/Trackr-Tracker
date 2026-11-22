@@ -20,6 +20,14 @@
     $("signup-switch").replaceChildren("New here? ", Object.assign(document.createElement("a"), { href: "/signup", textContent: "Get started" }));
   }
 
+  // From "Tell me when it opens": the link we email follows that programme.
+  const follow = new URLSearchParams(location.search).get("follow") || "";
+  if (follow) {
+    $("signup-lede").textContent = signIn
+      ? "Enter the email you signed up with. Open the link we send, and we’ll email you the morning this programme opens."
+      : "Enter your email and we’ll send your private link. Open it, and we’ll email you the morning this programme opens.";
+  }
+
   try {
     if (localStorage.getItem("tracker-token")) $("signup-have").hidden = false;
   } catch {
@@ -77,7 +85,7 @@
     fetch("/api/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, name: (!signIn && $("signup-name").value.trim()) || undefined, website: $("signup-website").value, from: arrival() }),
+      body: JSON.stringify({ email, name: (!signIn && $("signup-name").value.trim()) || undefined, website: $("signup-website").value, from: arrival(), follow: follow || undefined }),
     }).then(async (res) => ({ ok: res.ok, data: await res.json().catch(() => ({})) }));
 
   form.addEventListener("submit", async (e) => {

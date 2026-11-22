@@ -116,8 +116,14 @@ those secrets instead). The sign-up box (and
   (a hall of residence shares one address), and 300 sign-up emails a day
   (Resend's free plan sends the first 100, then the iCloud mailbox takes
   over). Bots are caught by a hidden form field.
-- Every daily email has a **stop daily emails** link, and the page has an
-  on/off switch at the bottom. Turning emails off keeps the tracker working.
+- Every daily email has a **Fewer emails?** link (weekly instead, only what
+  you follow, or stop), and Settings has the same choices. Turning emails off
+  keeps the tracker working.
+- **Tell me when it opens**: anything listed but not open yet (on the list
+  and on firm pages) can be followed. The morning after it opens, that
+  person's email leads with it, whether they're on daily, weekly (a short
+  email that day) or "only programmes I follow". Visitors without a tracker
+  are taken to sign up, and opening the emailed link follows it.
 
 Sign-up emails are sent through [Resend](https://resend.com) from
 `noreply@<your domain>`, with the iCloud+ mailbox the daily emails come from

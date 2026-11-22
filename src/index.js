@@ -378,6 +378,7 @@ async function emailFromSite({ current, sections, freshKeys, warnings, done, sta
       sections: plan.sections,
       outstanding: plan.outstanding,
       weekly: plan.weekly,
+      alertsOnly: plan.alertsOnly,
       trackerUrl: personLink(site, person),
       stopUrl: `${personLink(site, person)}&stop=1`,
       whyNote: person.source === "signup" ? `You're getting this because you signed up at ${new URL(site.url).host}.` : null,

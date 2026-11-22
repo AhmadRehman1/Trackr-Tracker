@@ -128,8 +128,14 @@ function row(l, firm, now, shared) {
   const details = [l.kind, (l.details ?? "").replace(/^Register interest( · )?/, ""), open ? null : "Opening later"].filter(Boolean);
   const title = external(l.url) ? `<a class="title" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(titleOf(l))}<span class="visually-hidden"> (opens in a new tab)</span></a>` : `<span class="title">${esc(titleOf(l))}</span>`;
   const share = `/firms/${firm.slug}?l=${encodeURIComponent(l.key)}`;
+  // "Tell me when it opens": a link to sign up that follows it (nav.js adds
+  // where the visit came from); share.js makes it follow straight away for
+  // someone with a tracker on this device.
+  const follow = open
+    ? ""
+    : `<p class="follow-line"><a class="follow-toggle" href="/signup?from=${encodeURIComponent(`/firms/${firm.slug}`)}&amp;follow=${encodeURIComponent(l.key)}" data-follow="${esc(l.key)}">Tell me when it opens<span class="visually-hidden">: ${esc(titleOf(l))}</span></a></p>`;
   return `<li class="firm-row${shared ? " is-shared" : ""}" id="${anchor(l.key)}">
-  <div class="firm-row-main">${title}<p class="meta">${details.map(esc).join(" · ")}</p></div>
+  <div class="firm-row-main">${title}<p class="meta">${details.map(esc).join(" · ")}</p>${follow}</div>
   ${when ? `<span class="when${when.urgent ? " urgent" : ""}">${esc(when.text)}</span>` : ""}
   <button type="button" class="share-button" data-share="${esc(share)}" data-share-title="${esc(`${firm.name}: ${titleOf(l)}`)}"${when ? ` data-share-when="${esc(when.text)}"` : ""} hidden>Share<span class="visually-hidden"> ${esc(titleOf(l))}</span></button>
 </li>`;

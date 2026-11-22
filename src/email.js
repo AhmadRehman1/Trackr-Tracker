@@ -75,6 +75,7 @@ export function renderEmail({
   personal = true,
   welcome = null,
   weekly = false,
+  alertsOnly = false,
   brandImage = null,
   applications = null,
   stopUrl = null,
@@ -82,8 +83,15 @@ export function renderEmail({
   now = new Date(),
 }) {
   const fresh = sections.flatMap((s) =>
-    s.entries.map((e) => ({ ...e, sourceName: s.sourceId === "trackr" || s.sourceId === "opened" ? null : s.name })),
+    s.entries.map((e) => ({
+      ...e,
+      sourceName: ["trackr", "opened", "followed"].includes(s.sourceId) ? null : s.name,
+      // "Tell me when it opens": the person asked about these.
+      ...(s.sourceId === "followed" ? { followed: true } : {}),
+    })),
   );
+  const followed = fresh.filter((e) => e.followed);
+  const others = fresh.length - followed.length;
   const groups = groupNew(fresh);
   const comingUp = outstanding.filter((e) => isComingUp(e, now)).sort(byDate);
   const later = outstanding.filter((e) => !isComingUp(e, now));
@@ -93,8 +101,15 @@ export function renderEmail({
 
   const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
   const reminders = applications?.reminders ?? [];
+  const firmsFollowed = [...new Set(followed.map((e) => e.company))];
   const headline =
-    fresh.length > 0
+    firmsFollowed.length === 1
+      ? `${firmsFollowed[0]} just opened`
+      : firmsFollowed.length === 2
+        ? `${firmsFollowed[0]} and ${firmsFollowed[1]} just opened`
+        : firmsFollowed.length > 2
+          ? `${firmsFollowed[0]}, ${firmsFollowed[1]} and ${firmsFollowed.length - 2} more you follow just opened`
+        : fresh.length > 0
       ? `${plural(fresh.length, "new opportunity", "new opportunities")}`
       : reminders.length === 1
         ? `${reminderLabel(reminders[0])}: ${reminders[0].company}`
@@ -104,12 +119,18 @@ export function renderEmail({
         ? `${comingUp.length} coming up in the next 2 weeks`
         : `${plural(later.length, "opportunity", "opportunities")} still to do`;
   const highlights = [
+    followed.length > 0 && others > 0 && plural(others, "new opportunity", "new opportunities"),
     fresh.length > 0 && reminders.length > 0 && plural(reminders.length, "next step due", "next steps due"),
     fresh.length > 0 && comingUp.length > 0 && `${comingUp.length} coming up`,
     flagged > 0 && `${flagged} not on The Trackr`,
     urgent > 0 && `${urgent} closing within ${SOON_DAYS} days`,
   ].filter(Boolean);
-  const intro = weekly
+  const intro =
+    alertsOnly && followed.length > 0
+    ? `You asked us to tell you when ${followed.length === 1 ? "this" : "these"} opened.`
+    : alertsOnly
+    ? null
+    : weekly
     ? "Your weekly roundup: everything new in the last 7 days, and what's coming up."
     : firstChecks.length > 0
       ? `First check of ${firstChecks.join(", ")}, so this includes everything currently listed there.`
@@ -132,7 +153,7 @@ export function renderEmail({
     reportUrl,
     personal,
     stopUrl,
-    stopText: weekly ? "Stop these weekly emails" : "Fewer emails? Switch to weekly, or stop them",
+    stopText: alertsOnly ? "Change or stop these emails" : weekly ? "Stop these weekly emails" : "Fewer emails? Switch to weekly, or stop them",
     whyNote,
     now,
   };
@@ -179,8 +200,14 @@ function isClosingSoon(entry, now) {
 
 // New listings: firms not on The Trackr first (finding those is the point of
 // the extra sources), then by type.
-function groupNew(fresh) {
+function groupNew(all) {
   const groups = [];
+  // "Tell me when it opens": what they asked about comes first, on its own.
+  const followed = all.filter((e) => e.followed).sort(byDate);
+  if (followed.length > 0) {
+    groups.push({ title: "Opened, as you asked", highlight: true, entries: followed });
+  }
+  const fresh = all.filter((e) => !e.followed);
   const flagged = fresh.filter((e) => e.notOnTrackr).sort(byDate);
   if (flagged.length > 0) {
     groups.push({

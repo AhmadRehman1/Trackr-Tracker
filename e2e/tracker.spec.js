@@ -83,8 +83,28 @@ test("the link at the bottom of an email asks first: weekly instead, stop, or ke
 
   // From a weekly email: stop, or keep them.
   await page.goto(`/#t=${token}&stop=1`);
-  const again = page.getByRole("region", { name: "Stop the weekly emails?" });
+  const again = page.getByRole("region", { name: "Stop the emails?" });
   await again.getByRole("button", { name: "Keep weekly" }).click();
   await expect(again).toBeHidden();
   expect((await savedTracker(request, token)).me.emailsOn).toBe(true);
+});
+
+test("\"Tell me when it opens\" on something not open yet: on, saved, still on after a reload, and off again", async ({ page, request, tokens }, testInfo) => {
+  const token = await freshTracker(request, tokens[`follow-${testInfo.project.name}`]);
+  await request.put("/api/progress/higherin%3A4", { headers: { Authorization: `Bearer ${token}` }, data: { follow: false } });
+  await page.goto(`/opportunities#t=${token}`);
+  await page.getByRole("button", { name: /^All\b/ }).click();
+  // Only on what isn't taking applications yet.
+  await expect(card(page, "Goldman Sachs").getByRole("button", { name: /Tell me when it opens/ })).toHaveCount(0);
+  const button = card(page, "Deloitte").getByRole("button", { name: /^Tell me when it opens/ });
+  await expect(button).toHaveAttribute("aria-pressed", "false");
+  await button.click();
+  await expect(page.getByText("We’ll email you the morning Deloitte opens.")).toBeVisible();
+  await expect.poll(async () => (await savedTracker(request, token)).progress["higherin:4"]?.follow).toBe(true);
+
+  await page.reload();
+  const on = card(page, "Deloitte").getByRole("button", { name: /^We’ll email you when it opens/ });
+  await expect(on).toHaveAttribute("aria-pressed", "true");
+  await on.click();
+  await expect.poll(async () => (await savedTracker(request, token)).progress["higherin:4"]?.follow ?? false).toBe(false);
 });

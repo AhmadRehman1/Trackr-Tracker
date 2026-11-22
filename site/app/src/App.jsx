@@ -107,6 +107,8 @@ export default function App({ boot }) {
   const [settingsOpen, setSettingsOpen] = useState(false);
   // "Fewer emails?" (the link at the bottom of every email): asked, never done on opening.
   const [emailChoice, setEmailChoice] = useState(false);
+  // Signed up from "Tell me when it opens": followed once their tracker has loaded.
+  const pendingFollow = useRef(boot.follow);
   const [toast, setToast] = useState(null);
   const [feedbackOpen, setFeedbackOpen] = useState(boot.feedback);
 
@@ -298,6 +300,16 @@ export default function App({ boot }) {
   );
 
   const call = useCallback((method, path, body) => api(tokenRef.current, method, path, body), []);
+
+  useEffect(() => {
+    const key = pendingFollow.current;
+    if (!key || demo || !data?.me) return;
+    pendingFollow.current = null;
+    const listing = data.listings.find((l) => l.key === key);
+    if (!listing) return;
+    if (!data.progress[key]?.follow) saveProgress(key, { follow: true });
+    setToast({ id: Date.now(), text: `We’ll email you the morning ${listing.company} opens.` });
+  }, [data, demo, saveProgress]);
 
   const showToast = useCallback((text, undo) => setToast({ id: Date.now(), text, undo }), []);
   const hideToast = useCallback(() => setToast(null), []);

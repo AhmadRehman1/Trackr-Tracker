@@ -8,7 +8,7 @@ import StatsBar from "./StatsBar.jsx";
 
 /** My applications: everything you're tracking, grouped by stage, furthest along first. Cards glide between stages. */
 export default function Pipeline() {
-  const { data, updateView, saveProgress, showToast } = useApp();
+  const { data, updateView, saveProgress, showToast, demo } = useApp();
   const board = useRef(null);
   useGlide(board);
   if (!data) {
@@ -46,7 +46,7 @@ export default function Pipeline() {
               </h2>
               <ol className="cards">
                 {items.map((l, i) => (
-                  <Card key={l.key} listing={l} progress={data.progress[l.key]} firstUpload={data.firstUpload} saveProgress={saveProgress} showToast={showToast} index={i} />
+                  <Card key={l.key} listing={l} progress={data.progress[l.key]} firstUpload={data.firstUpload} saveProgress={saveProgress} showToast={showToast} index={i} demo={demo} />
                 ))}
               </ol>
             </section>
