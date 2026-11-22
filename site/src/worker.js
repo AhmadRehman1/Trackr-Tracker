@@ -12,7 +12,7 @@
 
 import { calendarFeed } from "./calendar.js";
 import { sendSmtp } from "./smtp.js";
-import { renderPage, sitemap, today } from "./seo.js";
+import { isOpen, isPast, renderPage, sitemap, today } from "./seo.js";
 import { breadcrumbs, firmBody, firmMeta, firmsIndexBody, firmsOf, inTemplate, listedFirms } from "./firms.js";
 
 export const STATUSES = ["not_started", "applied", "online_test", "interview", "offer", "rejected", "not_interested"];
@@ -403,11 +403,13 @@ async function stats(db, me) {
     db.prepare("SELECT created_at, source, signup_from FROM people WHERE created_at >= ?1").bind(weekStarts[0]).all(),
     db.prepare("SELECT email, created_at, emails_off_at, emails_off_via FROM people WHERE active = 1 AND emails_off = 1").all(),
     // "Tell me when it opens": who follows something, and what.
-    db.prepare("SELECT COUNT(DISTINCT person_id) AS people, COUNT(*) AS n FROM progress WHERE follow = 1").first(),
+    db
+      .prepare("SELECT COUNT(DISTINCT p.person_id) AS people, COUNT(*) AS n FROM progress p JOIN people pe ON pe.id = p.person_id WHERE p.follow = 1 AND pe.active = 1")
+      .first(),
     db
       .prepare(
-        `SELECT l.key, l.data, COUNT(*) AS n FROM progress p JOIN listings l ON l.key = p.key
-         WHERE p.follow = 1 GROUP BY l.key ORDER BY n DESC, l.key LIMIT 10`,
+        `SELECT l.key, l.data, COUNT(*) AS n FROM progress p JOIN listings l ON l.key = p.key JOIN people pe ON pe.id = p.person_id
+         WHERE p.follow = 1 AND pe.active = 1 AND l.active = 1 GROUP BY l.key ORDER BY n DESC, l.key`,
       )
       .all(),
   ]);
@@ -437,10 +439,12 @@ async function stats(db, me) {
     following: {
       people: following?.people ?? 0,
       total: following?.n ?? 0,
-      top: topFollowed.results.map((r) => {
-        const l = JSON.parse(r.data);
-        return { key: r.key, company: l.company, title: l.title, count: r.n };
-      }),
+      // Still waiting: listed, not open, and not past its closing date (follows are kept after it opens).
+      top: topFollowed.results
+        .map((r) => ({ ...JSON.parse(r.data), key: r.key, count: r.n }))
+        .filter((l) => !isOpen(l, today()) && !isPast(l, today()))
+        .slice(0, 10)
+        .map((l) => ({ key: l.key, company: l.company, title: l.title, count: l.count })),
     },
     // Where the last eight weeks' sign-ups first came from, and the page they landed on.
     sources: tally(signups.map((p) => sourceLabel(p.signup_from))),
@@ -1130,12 +1134,20 @@ async function mergeListings(db, { pairs }) {
     const [copied] = await db.batch([
       db
         .prepare(
-          `INSERT INTO progress (person_id, key, status, note, next_step, updated_at)
-           SELECT person_id, ?2, status, note, next_step, updated_at FROM progress
+          `INSERT INTO progress (person_id, key, status, note, next_step, updated_at, follow)
+           SELECT person_id, ?2, status, note, next_step, updated_at, follow FROM progress
            WHERE key = ?1 AND ?2 IN (SELECT key FROM listings) AND true
            ON CONFLICT (person_id, key) DO UPDATE SET
              status = excluded.status, note = excluded.note, next_step = excluded.next_step, updated_at = excluded.updated_at
            WHERE excluded.updated_at > progress.updated_at`,
+        )
+        .bind(from, to),
+      // Following either copy means following the one kept, whichever row was newer.
+      db
+        .prepare(
+          `UPDATE progress SET follow = 1
+           WHERE key = ?2 AND ?2 IN (SELECT key FROM listings)
+             AND person_id IN (SELECT person_id FROM progress WHERE key = ?1 AND follow = 1)`,
         )
         .bind(from, to),
       db.prepare("DELETE FROM progress WHERE key = ?1 AND ?2 IN (SELECT key FROM listings)").bind(from, to),

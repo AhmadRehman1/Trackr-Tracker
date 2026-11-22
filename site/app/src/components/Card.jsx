@@ -71,7 +71,8 @@ function Card({ listing, progress, firstUpload, listStatus, saveProgress, showTo
   // "Tell me when it opens": on anything not taking applications yet. Without
   // a tracker it's the way in: sign up, and the emailed link follows it.
   const following = !!progress?.follow;
-  const opensLater = listing.active && !isOpenNow(listing) && status !== "not_interested";
+  const opensLater =
+    listing.active && !isOpenNow(listing) && !(listing.deadline && daysUntil(listing.deadline) < 0) && !["not_interested", "rejected"].includes(status);
   const onFollow = () => {
     saveProgress(listing.key, { follow: !following });
     showToast(following ? `No email when ${listing.company} opens, then.` : `We’ll email you the morning ${listing.company} opens.`);

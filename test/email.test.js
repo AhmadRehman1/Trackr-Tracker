@@ -348,8 +348,17 @@ test("what someone follows opening leads the email, names it in the subject, and
   // Only the alerts (weekly between Mondays, or "only what I follow"): it says why it came.
   const two = { ...followed, entries: [gs, { ...gs, key: "trackr:jpm", company: "J.P. Morgan" }] };
   const alerts = renderEmail({ sections: [two], outstanding: [], alertsOnly: true, trackerUrl: "https://t.test/#t=abc", trackerKind: "site", now: NOW });
-  assert.equal(alerts.subject, "2 you follow just opened");
+  assert.equal(alerts.subject, "Goldman Sachs and J.P. Morgan just opened");
   assert.ok(alerts.text.includes("You asked us to tell you when these opened."));
   assert.ok(!alerts.text.includes("weekly roundup"));
   assert.equal(alerts.text.split("You asked us to tell you").length - 1, 1, "said once");
+});
+
+test("an alerts-only email with only a reminder doesn't say something opened; three or more firms are named sensibly", () => {
+  const reminders = { counts: { interview: 1 }, reminders: [{ key: "k", company: "Barclays", title: "Spring Week", status: "interview", nextStep: "2026-10-13", url: "https://x.test/b" }] };
+  const due = renderEmail({ sections: [], outstanding: [], alertsOnly: true, applications: reminders, trackerUrl: "https://t.test/#t=abc", trackerKind: "site", now: NOW });
+  assert.ok(!due.text.includes("You asked us to tell you"));
+  const entry = (company) => ({ key: company, company, title: "Spring Week", url: "https://x.test/", kind: "Spring week", details: "Applications just opened" });
+  const three = renderEmail({ sections: [{ name: "Opened, as you asked", sourceId: "followed", entries: ["PwC", "EY", "KPMG"].map(entry) }], outstanding: [], alertsOnly: true, now: NOW });
+  assert.equal(three.subject, "PwC, EY and 1 more you follow just opened");
 });

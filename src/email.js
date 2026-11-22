@@ -101,11 +101,14 @@ export function renderEmail({
 
   const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
   const reminders = applications?.reminders ?? [];
+  const firmsFollowed = [...new Set(followed.map((e) => e.company))];
   const headline =
-    followed.length === 1
-      ? `${followed[0].company} just opened`
-      : followed.length > 1
-        ? `${followed.length} you follow just opened`
+    firmsFollowed.length === 1
+      ? `${firmsFollowed[0]} just opened`
+      : firmsFollowed.length === 2
+        ? `${firmsFollowed[0]} and ${firmsFollowed[1]} just opened`
+        : firmsFollowed.length > 2
+          ? `${firmsFollowed[0]}, ${firmsFollowed[1]} and ${firmsFollowed.length - 2} more you follow just opened`
         : fresh.length > 0
       ? `${plural(fresh.length, "new opportunity", "new opportunities")}`
       : reminders.length === 1
@@ -122,8 +125,11 @@ export function renderEmail({
     flagged > 0 && `${flagged} not on The Trackr`,
     urgent > 0 && `${urgent} closing within ${SOON_DAYS} days`,
   ].filter(Boolean);
-  const intro = alertsOnly
+  const intro =
+    alertsOnly && followed.length > 0
     ? `You asked us to tell you when ${followed.length === 1 ? "this" : "these"} opened.`
+    : alertsOnly
+    ? null
     : weekly
     ? "Your weekly roundup: everything new in the last 7 days, and what's coming up."
     : firstChecks.length > 0

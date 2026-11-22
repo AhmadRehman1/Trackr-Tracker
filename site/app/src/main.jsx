@@ -36,7 +36,8 @@ function boot() {
   }
   const flags = {
     stopEmails: hash.get("stop") === "1",
-    follow: hash.get("follow") || null,
+    // Only with a personal link: a bare "#follow=..." from some other page doesn't follow anything.
+    follow: (hash.get("t") && hash.get("follow")) || null,
     feedback: hash.has("feedback"),
     deleted: hash.has("deleted"),
   };

@@ -38,7 +38,8 @@ export const day = (iso) => DAY.format(new Date(`${iso}T00:00:00Z`));
 /** Open now: not closed, not marked "Not open yet", "Opens 3 Nov" or "Register interest" (as the app decides). */
 export function isOpen(l, today) {
   if (l.deadline && l.deadline < today) return false;
-  return !/^(Not open yet|Opens \d|Register interest)/.test(l.details ?? "") && !/^\s*register\s+(your\s+)?interest/i.test(l.title ?? "");
+  // The same as the app's isOpenNow (site/app/src/lib/dates.js) and the daily run's REGISTER_INTEREST (src/filters.js).
+  return !/^(Not open yet|Opens \d|Register interest)/.test(l.details ?? "") && !/^\s*register\s+(?:your\s+)?interest\s*[-–:]\s*/i.test(l.title ?? "");
 }
 
 // Closed, or an event that has happened: left out of the lists.
