@@ -471,16 +471,17 @@ async function stats(db, me) {
 }
 
 /**
- * { message, email?, website? } - from the "suggest something" box, with or
+ * { message, email?, trap? } - from the "suggest something" box, with or
  * without a personal link. Stored for the stats page, and emailed to the
- * owner through Resend when that's set up. Bots fill in `website`.
+ * owner through Resend when that's set up. Bots fill in `trap` (not
+ * "website", which Safari's AutoFill fills for real people).
  */
-async function sendFeedback(request, env, { message, email, website }) {
+async function sendFeedback(request, env, { message, email, trap }) {
   const text = String(message ?? "").trim();
   if (!text) throw new HttpError(400, "Write a message first");
   if (text.length > MAX_FEEDBACK) throw new HttpError(400, `Messages can be up to ${MAX_FEEDBACK} characters`);
   const thanks = { ok: true, message: "Thanks! Ahmad will see this." };
-  if (website) return thanks;
+  if (trap) return thanks;
   const db = env.DB;
   const ip = request.headers.get("CF-Connecting-IP") ?? "";
   const hourAgo = new Date(Date.now() - 3_600_000).toISOString();
@@ -941,16 +942,17 @@ async function edgeCached(request, env, make, ttl = EDGE_TTL) {
 }
 
 /**
- * { email, website } - emails that address its personal link, creating a
+ * { email, trap } - emails that address its personal link, creating a
  * tracker for anyone new. The answer never says whether the address already
- * had one. `website` is a hidden field only bots fill in.
+ * had one. `trap` is a hidden field only bots fill in. (It used to be
+ * called "website", which Safari's AutoFill fills from your contact card,
+ * so real people were quietly treated as bots: a "website" is ignored now.)
  */
-async function emailLink(request, env, url, { email, name, website, from, follow }) {
+async function emailLink(request, env, url, { email, name, trap, from, follow }) {
   const address = String(email ?? "").trim().toLowerCase();
   const firstName = typeof name === "string" ? name.trim().slice(0, MAX_NAME) || null : null;
   if (address.length > 254 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(address)) throw new HttpError(400, "Enter a valid email address");
   const sent = { ok: true, message: `Check your inbox: we've emailed a link to ${address}.` };
-  if (website) return sent;
   if (!canEmail(env)) throw new HttpError(503, "Email sign-up isn't switched on yet");
 
   const db = env.DB;
@@ -965,6 +967,11 @@ async function emailLink(request, env, url, { email, name, website, from, follow
     .first();
   // Only the last day matters for the limits.
   await db.prepare("DELETE FROM link_requests WHERE created_at < ?1").bind(ago(2 * 24 * 60)).run();
+  // A bot: it looks sent, but nothing goes. Recorded, so the owner can see it if a real person ever trips it.
+  if (trap) {
+    await db.prepare("UPDATE link_requests SET sent = 2, detail = ?2 WHERE id = ?1").bind(requestId, "Treated as a bot (the hidden field was filled in): not sent").run();
+    return sent;
+  }
   const [perEmail, perIp, today] = await Promise.all([
     // Sent (1), or being sent by an earlier request right now (0). Refused ones are 2.
     db.prepare("SELECT COUNT(*) AS n FROM link_requests WHERE email = ?1 AND (sent = 1 OR (sent = 0 AND id < ?3)) AND created_at > ?2").bind(address, ago(LOGIN_PER_EMAIL_MINUTES), requestId).first(),

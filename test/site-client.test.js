@@ -161,3 +161,14 @@ test("the day's sign-in emails are summed up for the run log, with a warning for
     "Sign-in emails in the last day: Resend says 1 was not delivered (u***@exeter.ac.uk: bounced); Resend's dashboard (Emails) has the receiving server's reason. Resend failed for 1, so the iCloud mailbox sent it instead: Resend 429: daily quota. 1 couldn't be sent at all: Resend 500: nope; SMTP: RCPT TO:<c***@gmail.com> got 550 no. 1 stopped part way, before sending (Cloudflare may have cut the request off). Details are in the run log.",
   );
 });
+
+test("sign-in requests caught as bots are counted on their own, so a real person caught by mistake shows up", () => {
+  const mask = (a) => `${a[0]}***@${a.split("@")[1]}`;
+  const { lines, warning } = describeSignIns(
+    [{ at: "2026-11-21T19:00:00Z", email: "ahmad@icloud.com", outcome: "not sent", via: null, detail: "Treated as a bot (the hidden field was filled in): not sent" }],
+    mask,
+    new Date("2026-11-21T20:00:00Z"),
+  );
+  assert.equal(lines[0], "Sign-in emails, last 24 hours: 0 sent through Resend, 0 through the iCloud mailbox (SMTP), 0 couldn't be sent, 1 treated as bots.");
+  assert.match(warning, /1 treated as bots and not sent \(the hidden field was filled in: a\*\*\*@icloud\.com\)/);
+});

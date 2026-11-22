@@ -149,12 +149,13 @@ export function describeSignIns(requests, mask, now = new Date()) {
   const smtp = sent.filter((r) => r.via === "smtp");
   const resend = sent.filter((r) => r.via === "resend");
   const fellBack = sent.filter((r) => /(SMTP|Resend) failed first: /.test(r.detail ?? ""));
-  const failed = day.filter((r) => r.outcome === "not sent" && !/^Not sent again/.test(r.detail ?? ""));
+  const bots = day.filter((r) => r.outcome === "not sent" && /^Treated as a bot/.test(r.detail ?? ""));
+  const failed = day.filter((r) => r.outcome === "not sent" && !/^(Not sent again|Treated as a bot)/.test(r.detail ?? ""));
   // Still "pending" a minute on: the request stopped part way (e.g. Cloudflare cut it off).
   const stuck = day.filter((r) => r.outcome === "pending" && r.at < minuteAgo);
   const undelivered = resend.filter((r) => /^(bounced|complained|failed|suppressed)/.test(r.delivery ?? ""));
   const lines = [
-    `Sign-in emails, last 24 hours: ${resend.length} sent through Resend, ${smtp.length} through the iCloud mailbox (SMTP), ${failed.length} couldn't be sent${stuck.length ? `, ${stuck.length} stopped part way` : ""}.`,
+    `Sign-in emails, last 24 hours: ${resend.length} sent through Resend, ${smtp.length} through the iCloud mailbox (SMTP), ${failed.length} couldn't be sent${stuck.length ? `, ${stuck.length} stopped part way` : ""}${bots.length ? `, ${bots.length} treated as bots` : ""}.`,
     ...day.map(
       (r) =>
         `  ${r.at.slice(11, 16)} ${mask(r.email)}: ${r.outcome}${r.via ? ` by ${r.via}` : ""}${r.delivery ? `, ${r.delivery}` : ""}${r.detail ? ` (${hide(r.detail, mask)})` : ""}`,
@@ -173,6 +174,7 @@ export function describeSignIns(requests, mask, now = new Date()) {
   }
   if (failed.length) problems.push(`${failed.length} couldn't be sent at all: ${hide(failed[0].detail, mask)}`);
   if (stuck.length) problems.push(`${stuck.length} stopped part way, before sending (Cloudflare may have cut the request off)`);
+  if (bots.length) problems.push(`${bots.length} treated as bots and not sent (the hidden field was filled in: ${bots.map((r) => mask(r.email)).join(", ")}); if any were real people, the bot check needs a look`);
   return { lines, warning: problems.length ? `Sign-in emails in the last day: ${problems.join(". ")}. Details are in the run log.` : null };
 }
 

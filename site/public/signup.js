@@ -85,7 +85,7 @@
     fetch("/api/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, name: (!signIn && $("signup-name").value.trim()) || undefined, website: $("signup-website").value, from: arrival(), follow: follow || undefined }),
+      body: JSON.stringify({ email, name: (!signIn && $("signup-name").value.trim()) || undefined, trap: $("signup-trap").value, from: arrival(), follow: follow || undefined }),
     }).then(async (res) => ({ ok: res.ok, data: await res.json().catch(() => ({})) }));
 
   form.addEventListener("submit", async (e) => {

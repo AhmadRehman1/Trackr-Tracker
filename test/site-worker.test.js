@@ -263,13 +263,32 @@ test("emailing a link: new people get a tracker, existing ones get their own lin
   }
 });
 
+test("a browser that autofills a \"website\" field still gets the email; the real bot trap is recorded, not silent", async () => {
+  const resend = await fakeResend();
+  try {
+    const s = signupSite(resend);
+    // Safari fills fields named "website" from your contact card: that's a person, not a bot.
+    const { status, data } = await s.call("POST", "/api/login", { body: { email: "ahmad@icloud.com", website: "https://ahmadstrackr.me" } });
+    assert.equal(status, 200, JSON.stringify(data));
+    assert.equal(resend.sent.length, 1, "sent");
+    // The trap field (named so nothing autofills it) still catches bots, and the owner can see it happened.
+    await s.call("POST", "/api/login", { body: { email: "bot@spam.test", trap: "http://spam.test" }, ip: "9.9.9.9" });
+    assert.equal(resend.sent.length, 1, "not sent to the bot");
+    const [caught] = (await s.admin("GET", "/api/admin/link-requests")).data.requests;
+    assert.deepEqual([caught.email, caught.outcome], ["bot@spam.test", "not sent"]);
+    assert.match(caught.detail, /^Treated as a bot/);
+  } finally {
+    await resend.close();
+  }
+});
+
 test("emailing a link is limited, and bots get nothing", async () => {
   const resend = await fakeResend();
   try {
     const s = signupSite(resend, { LOGIN_DAILY_LIMIT: "3" });
     assert.equal((await s.call("POST", "/api/login", { body: { email: "nope" } })).status, 400);
     // Honeypot filled in: looks fine, sends nothing.
-    assert.equal((await s.call("POST", "/api/login", { body: { email: "bot@x.com", website: "spam" } })).status, 200);
+    assert.equal((await s.call("POST", "/api/login", { body: { email: "bot@x.com", trap: "spam" } })).status, 200);
     assert.equal(resend.sent.length, 0);
 
     // Asking twice within 2 minutes sends one email, and says where to look.
@@ -560,7 +579,7 @@ test("feedback: saved, emailed to the owner, limited, and bots ignored", async (
     await s.admin("POST", "/api/admin/people", { people: [{ email: "me@x.com", owner: true }, { email: "sam@x.com" }] });
     const sam = (await s.admin("GET", "/api/admin/people")).data.people[1];
     assert.equal((await s.call("POST", "/api/feedback", { body: { message: "  " } })).status, 400);
-    assert.equal((await s.call("POST", "/api/feedback", { body: { message: "spam", website: "x" } })).status, 200);
+    assert.equal((await s.call("POST", "/api/feedback", { body: { message: "spam", trap: "x" } })).status, 200);
     assert.equal(resend.sent.length, 0);
 
     // From someone with a link: their address is the reply address.
