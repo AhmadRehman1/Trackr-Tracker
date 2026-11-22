@@ -183,6 +183,7 @@ export default function Browse() {
                     saveProgress={saveProgress}
                     showToast={showToast}
                     index={i % FIRM_BATCH}
+                    demo={demo}
                   />,
                 ];
               })
@@ -212,7 +213,7 @@ const OPEN_ALL_UP_TO = 8;
  * One firm: its name, how many programmes and the soonest date, opening to
  * the programmes themselves as compact rows.
  */
-function Firm({ firm, open, onToggle, showKind, data, listStatus, saveProgress, showToast, index }) {
+function Firm({ firm, open, onToggle, showKind, data, listStatus, saveProgress, showToast, index, demo }) {
   const live = firm.rows.filter((r) => !r.leaving);
   const n = live.length;
   // The soonest date among them (they're already in the list's order).
@@ -244,7 +245,7 @@ function Firm({ firm, open, onToggle, showKind, data, listStatus, saveProgress, 
       {open && (
         <ol className="rows" id={id}>
           {firm.rows.map(({ item: l, leaving }, i) => (
-            <Card key={l.key} compact showKind={showKind} listing={l} progress={data.progress[l.key]} firstUpload={data.firstUpload} listStatus={listStatus} saveProgress={saveProgress} showToast={showToast} index={i} leaving={leaving} />
+            <Card key={l.key} compact showKind={showKind} listing={l} progress={data.progress[l.key]} firstUpload={data.firstUpload} listStatus={listStatus} saveProgress={saveProgress} showToast={showToast} index={i} leaving={leaving} demo={demo} />
           ))}
         </ol>
       )}

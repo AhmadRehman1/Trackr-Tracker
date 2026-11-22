@@ -91,3 +91,26 @@ test("asking again for a link sends the same tracker's link, not a second tracke
   await page.goto(first);
   await expect(page.getByRole("tab", { name: /My applications/ })).toBeVisible();
 });
+
+test("a visitor taps \"Tell me when it opens\", signs up, and is following it once they open their link", async ({ page, request }, testInfo) => {
+  const address = newAddress("follower", testInfo);
+  await page.goto("/opportunities");
+  // Deloitte's open day is an insight programme, not open yet.
+  await page.getByRole("button", { name: /^All\b/ }).click();
+  const row = card(page, "Deloitte");
+  const follow = row.getByRole("link", { name: /^Tell me when it opens/ });
+  await expect(follow).toHaveAttribute("href", /^\/signup\?from=%2Fopportunities&follow=higherin%3A4$/);
+  await follow.click();
+  await expect(page.locator("#signup-lede")).toContainText("the morning this programme opens");
+  await page.getByLabel("Email address").fill(address);
+  await page.getByRole("button", { name: "Get my tracker" }).click();
+  await expect(page.getByRole("heading", { name: "Check your inbox" })).toBeVisible();
+
+  const link = (await emailTo(request, address)).text.match(/http:\/\/127\.0\.0\.1:\d+\/#t=[\w-]+&follow=higherin%3A4/)?.[0];
+  expect(link, "the emailed link carries the programme").toBeTruthy();
+  await page.goto(link);
+  await expect(page.getByText("We’ll email you the morning Deloitte opens.")).toBeVisible();
+  const token = link.match(/#t=([\w-]+)/)[1];
+  await expect.poll(async () => (await savedTracker(request, token)).progress["higherin:4"]?.follow).toBe(true);
+  await expect(card(page, "Deloitte").getByRole("button", { name: /^We’ll email you when it opens/ })).toHaveAttribute("aria-pressed", "true");
+});
