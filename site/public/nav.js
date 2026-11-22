@@ -50,6 +50,8 @@
       if (site) params.set("site", site);
       if (ref) params.set("ref", ref);
       for (const a of document.querySelectorAll("[data-start]")) a.href = `/signup?${params}`;
+      // "Tell me when it opens" on a firm page: the same, plus the programme.
+      for (const a of document.querySelectorAll("a[data-follow]")) a.href = `/signup?${params}&follow=${encodeURIComponent(a.dataset.follow)}`;
     }
   }
 

@@ -147,7 +147,7 @@ export function renderEmail({
     reportUrl,
     personal,
     stopUrl,
-    stopText: weekly ? "Stop these weekly emails" : "Fewer emails? Switch to weekly, or stop them",
+    stopText: alertsOnly ? "Change or stop these emails" : weekly ? "Stop these weekly emails" : "Fewer emails? Switch to weekly, or stop them",
     whyNote,
     now,
   };
@@ -199,7 +199,7 @@ function groupNew(all) {
   // "Tell me when it opens": what they asked about comes first, on its own.
   const followed = all.filter((e) => e.followed).sort(byDate);
   if (followed.length > 0) {
-    groups.push({ title: "Opened, as you asked", note: "You asked us to tell you when these opened", highlight: true, entries: followed });
+    groups.push({ title: "Opened, as you asked", highlight: true, entries: followed });
   }
   const fresh = all.filter((e) => !e.followed);
   const flagged = fresh.filter((e) => e.notOnTrackr).sort(byDate);

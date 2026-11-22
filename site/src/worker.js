@@ -146,6 +146,11 @@ async function route(request, env, url) {
   const me = await authenticate(request, db);
   if (method === "GET" && path === "/api/me") return new Response(await myTracker(db, me), { headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
   if (method === "PUT" && path === "/api/me/emails") return json(await setEmails(db, me, await body(request)));
+  // The programmes you follow (just their keys), for the firm pages' buttons: /api/me is the whole list.
+  if (method === "GET" && path === "/api/me/follows") {
+    const { results } = await db.prepare("SELECT key FROM progress WHERE person_id = ?1 AND follow = 1").bind(me.id).all();
+    return json({ follows: results.map((r) => r.key) }, 200, { "Cache-Control": "no-store" });
+  }
   if (method === "PUT" && path === "/api/me/settings") return json(await saveSettings(db, me, await body(request)));
   if (method === "DELETE" && path === "/api/me") return json(await deleteMe(db, me));
   // A new private link; the old one stops working.

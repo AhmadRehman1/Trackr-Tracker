@@ -342,7 +342,7 @@ test("what someone follows opening leads the email, names it in the subject, and
   assert.match(subject, /^Goldman Sachs just opened · 4 new opportunities/);
   assert.ok(text.indexOf("Opened, as you asked") < text.indexOf("Blackstone"), "first");
   assert.equal(text.split("Spring Programme 2027").length - 1, 1, "once");
-  assert.ok(html.includes("You asked us to tell you when these opened"));
+  assert.ok(html.includes("Opened, as you asked"));
   assert.doesNotMatch(html, /style="[^"]*"[A-Za-z]/);
 
   // Only the alerts (weekly between Mondays, or "only what I follow"): it says why it came.
@@ -351,4 +351,5 @@ test("what someone follows opening leads the email, names it in the subject, and
   assert.equal(alerts.subject, "2 you follow just opened");
   assert.ok(alerts.text.includes("You asked us to tell you when these opened."));
   assert.ok(!alerts.text.includes("weekly roundup"));
+  assert.equal(alerts.text.split("You asked us to tell you").length - 1, 1, "said once");
 });

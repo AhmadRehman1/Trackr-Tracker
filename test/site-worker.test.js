@@ -446,8 +446,12 @@ test("following a programme (tell me when it opens) is saved, read back, turned 
   const { data } = await call("GET", "/api/stats", { token: me.token });
   assert.deepEqual([data.following.people, data.following.total], [2, 2]);
   assert.deepEqual(data.following.top.map((t) => [t.company, t.count]), [["Dare", 2]]);
+  // Just the keys, for the firm pages' buttons; yours only.
+  assert.deepEqual((await call("GET", "/api/me/follows", { token: sam.token })).data, { follows: ["higherin:b"] });
+  assert.equal((await call("GET", "/api/me/follows")).status, 401);
   // Off again.
   assert.equal((await follow(sam.token, "higherin:b", false)).data.follow, false);
+  assert.deepEqual((await call("GET", "/api/me/follows", { token: sam.token })).data, { follows: [] });
   assert.equal((await call("GET", "/api/me", { token: sam.token })).data.progress["higherin:b"].follow, undefined);
 });
 
@@ -1002,6 +1006,15 @@ const FIRM_LISTINGS = [
   { key: "x:old", company: "Gone Ltd", title: "Closed", kind: "Spring week", deadline: "2020-01-01" },
   { key: "x:evil", company: "Evil <Co>", title: "</script><b>", kind: "Event", eventDate: "2099-01-01" },
 ];
+
+test("a firm page offers \"Tell me when it opens\" on what isn't open yet, and only there", async () => {
+  const s = firmSite();
+  await s.listings(FIRM_LISTINGS);
+  const html = await (await s.get("/firms/goldman-sachs")).text();
+  const follows = [...html.matchAll(/data-follow="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(follows, ["workday:gs2"], "the summer analyst role (not open yet), not the open spring programme");
+  assert.ok(html.includes('href="/signup?from=%2Ffirms%2Fgoldman-sachs&amp;follow=workday%3Ags2"'), "a sign-up link without JavaScript");
+});
 
 test("each firm has a page: its programmes by type, closing dates, its tests and a sign-up", async () => {
   const s = firmSite();

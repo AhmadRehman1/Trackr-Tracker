@@ -114,3 +114,24 @@ test("a visitor taps \"Tell me when it opens\", signs up, and is following it on
   await expect.poll(async () => (await savedTracker(request, token)).progress["higherin:4"]?.follow).toBe(true);
   await expect(card(page, "Deloitte").getByRole("button", { name: /^We’ll email you when it opens/ })).toHaveAttribute("aria-pressed", "true");
 });
+
+test("on a firm page: a visitor's \"Tell me when it opens\" goes to sign-up; someone with a tracker follows straight away", async ({ page, request, tokens }, testInfo) => {
+  await page.goto("/firms/deloitte?ref=society");
+  const link = page.getByRole("link", { name: /^Tell me when it opens/ });
+  await expect(link).toHaveAttribute("href", "/signup?from=%2Ffirms%2Fdeloitte&ref=society&follow=higherin%3A4");
+
+  // With a tracker on this device (opening your link keeps it there).
+  const token = tokens[`firm-follow-${testInfo.project.name}`];
+  await request.put("/api/progress/higherin%3A4", { headers: { Authorization: `Bearer ${token}` }, data: { follow: false } });
+  await page.goto(`/#t=${token}`);
+  await expect(page.getByRole("tab", { name: /My applications/ })).toBeVisible();
+  await page.goto("/firms/deloitte");
+  const button = page.getByRole("button", { name: /^Tell me when it opens/ });
+  await expect(button).toHaveAttribute("aria-pressed", "false");
+  await button.click();
+  await expect(page.getByRole("button", { name: /^We’ll email you when it opens/ })).toHaveAttribute("aria-pressed", "true");
+  await expect.poll(async () => (await savedTracker(request, token)).progress["higherin:4"]?.follow).toBe(true);
+  // Coming back later, the page shows it's already followed.
+  await page.reload();
+  await expect(page.getByRole("button", { name: /^We’ll email you when it opens/ })).toHaveAttribute("aria-pressed", "true");
+});
