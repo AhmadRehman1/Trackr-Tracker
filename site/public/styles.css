@@ -992,7 +992,9 @@ html { overflow-x: clip; }
   display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; max-width: none;
   margin: 16px 0 0; padding: 0; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--border);
 }
-.hero-stat { padding: 20px 16px 22px 0; }
+/* Packed to the top (the figure is drawn above its label, column-reverse), so
+   the figures stay level when one label wraps to two lines on a phone. */
+.hero-stat { padding: 20px 16px 22px 0; justify-content: flex-end; }
 .hero-stat + .hero-stat { padding-left: 24px; border-left: 1px solid var(--border); }
 .hero-stat dd { font-weight: 700; letter-spacing: -0.045em; line-height: 1; font-size: clamp(40px, 7vw, 84px); }
 .hero-stat dt { margin-top: 8px; font-size: 14px; }
