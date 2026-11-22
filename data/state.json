@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-11-21T05:51:35.485Z",
+  "updatedAt": "2026-11-22T05:52:47.410Z",
   "trackerIssue": null,
   "siteImported": true,
-  "lastDailyRun": "2026-11-21",
+  "lastDailyRun": "2026-11-22",
   "widened": [
     "efinancialcareers",
     "firm-boards",
@@ -226,7 +226,6 @@
     "trackr:haccbyr80o",
     "trackr:hcjw8a7q3a",
     "trackr:hdg6u6fiw5",
-    "trackr:hfrsocwiej",
     "trackr:hgo40802no",
     "trackr:hhn53i0160",
     "trackr:hlfo33pbr2",
@@ -263,7 +262,6 @@
     "trackr:j2c58qrrnj",
     "trackr:j2ibyxkul8",
     "trackr:j4g9gzdd1a",
-    "trackr:j7om55n2re",
     "trackr:j7ylsq5qy3",
     "trackr:j86h3vtfm0",
     "trackr:ja3ruuss1k",
@@ -382,7 +380,6 @@
     "trackr:o2p52ah9pt",
     "trackr:o3wpgxejxm",
     "trackr:o4ewmv15wn",
-    "trackr:o5zu39lwpj",
     "trackr:o7nzqmb8a8",
     "trackr:o89bmdcqoh",
     "trackr:o94tw093pe",
@@ -393,7 +390,6 @@
     "trackr:ofsc5sf9sj",
     "trackr:oh7y43zboi",
     "trackr:onmld5nvdg",
-    "trackr:op4yxn3ves",
     "trackr:oq2ynsv0fl",
     "trackr:oqbqjs2d72",
     "trackr:oqlkt3kawj",
@@ -426,7 +422,6 @@
     "trackr:pwzd2tgglj",
     "trackr:q3lq3zx2ar",
     "trackr:q45rsnr2bv",
-    "trackr:q5m7usj0jo",
     "trackr:q7q1xt0ez7",
     "trackr:q8w9bmsmke",
     "trackr:q9fxk139yo",
@@ -445,7 +440,6 @@
     "trackr:qsexspdrf8",
     "trackr:qtbxaaaqhm",
     "trackr:quig4d87tl",
-    "trackr:qvefartzmq",
     "trackr:qvrmyyawcv",
     "trackr:qw1zix0um8",
     "trackr:qwnwy0uzbl",
@@ -673,7 +667,6 @@
     "trackr:z66dwr9xpi",
     "trackr:z6aq3eruit",
     "trackr:z763rd43o8",
-    "trackr:za5yorx57u",
     "trackr:zaavtz8xtn",
     "trackr:zaoyuby5rh",
     "trackr:zbyismcu8o",
@@ -710,6 +703,10 @@
     {
       "id": "efinancialcareers:0O7CzZjchN7RdXue",
       "label": "MUFG Bank, Ltd. — 2027 MUFG Insight Event - Breaking Barriers: Social Mobility Insight Day (in person)"
+    },
+    {
+      "id": "efinancialcareers:0z03ppwgDrSgUgcs",
+      "label": "State Street Corporation — State Street Product Team - Data Intelligence - 2027 Summer Internship"
     },
     {
       "id": "efinancialcareers:1rXL0XSq29tgIbiY",
@@ -3668,6 +3665,10 @@
       "label": "J.P. Morgan — 2027 Commercial & Investment Banking - Sales - Summer Internship"
     },
     {
+      "id": "trackr:0vadjwumfv",
+      "label": "Instil Software — Placement Agentic Software Engineer - 2027"
+    },
+    {
       "id": "trackr:0xqflr02nc",
       "label": "Millennium Management — 2027 Quantitative Researcher Intern (6 Month Internship)"
     },
@@ -3700,20 +3701,8 @@
       "label": "Glencore — 2027 Industrial Placement Programme – Asset Management and ERM"
     },
     {
-      "id": "trackr:25b9jhq0bx",
-      "label": "Fidelity International — Sustainable Investing Summer Internship 2027"
-    },
-    {
       "id": "trackr:2ercpl4l88",
       "label": "PA Consulting — 2027 Industrial Placement - Digital (Digital & Data) - Bristol"
-    },
-    {
-      "id": "trackr:2hjll92was",
-      "label": "Charles River Associates — 2027 Policy Consulting Intern - Life Sciences"
-    },
-    {
-      "id": "trackr:2iwxdyx97d",
-      "label": "TP ICAP — Global Broking Summer Internship 2027"
     },
     {
       "id": "trackr:3c32n2t5m6",
@@ -3736,6 +3725,10 @@
       "label": "Scale AI — Software Engineering Intern (Summer 2027)"
     },
     {
+      "id": "trackr:3p96ymfw33",
+      "label": "Evercore — Off-Cycle Internship Programme – Private Capital Advisory – LP Advisory"
+    },
+    {
       "id": "trackr:3pfyjpdyvq",
       "label": "Bending Spoons — Spring Week 2027"
     },
@@ -3746,10 +3739,6 @@
     {
       "id": "trackr:43q4iqsaw4",
       "label": "Nomura — 2027 - Women’s Immersion Programme - Global Markets & Investment Banking"
-    },
-    {
-      "id": "trackr:4am31chlk8",
-      "label": "Morgan Stanley — 2027 Non-Financial Risk Summer Analyst Programme"
     },
     {
       "id": "trackr:4jqckkshzi",
@@ -3780,6 +3769,10 @@
       "label": "MUFG — 2027 Summer Analyst Programme: Structured Trading Group"
     },
     {
+      "id": "trackr:5bmokx59zp",
+      "label": "ICE — Summer Internship Program 2027"
+    },
+    {
       "id": "trackr:5ixq8xtqbj",
       "label": "Graphcore — Cloud Platform Summer Intern 2027"
     },
@@ -3794,10 +3787,6 @@
     {
       "id": "trackr:5o0vmb4u8m",
       "label": "EY — Technology Consulting Summer Internship - 2027"
-    },
-    {
-      "id": "trackr:5u6mrjk4my",
-      "label": "Citi — Services, Summer Analyst, 2027"
     },
     {
       "id": "trackr:5xehmwogqj",
@@ -3816,16 +3805,12 @@
       "label": "Tesco — Cyber Security Internship"
     },
     {
+      "id": "trackr:6mbsldj6ti",
+      "label": "UBS — 2027 Off-Cycle Internship - Global Banking DCM"
+    },
+    {
       "id": "trackr:6xgkcen2h8",
       "label": "M&G — Asset Management: Equities Internship"
-    },
-    {
-      "id": "trackr:6z9ln5e52v",
-      "label": "TP ICAP — Compliance Summer Internship 2027"
-    },
-    {
-      "id": "trackr:6zgtpdzitd",
-      "label": "Partners Group — 3-6 month Internship - Private Equity Directs, Industrial and Consumer"
     },
     {
       "id": "trackr:74et96nfyb",
@@ -3838,6 +3823,10 @@
     {
       "id": "trackr:7hcdw0f751",
       "label": "Nomura — 2027 - Global Markets (Sales, Trading, Structuring & Research) - Summer Internship"
+    },
+    {
+      "id": "trackr:7nd6blcclw",
+      "label": "Canaccord Genuity — IB Advisory Off-Cycle Internship Programme 2027"
     },
     {
       "id": "trackr:7ro5u80om7",
@@ -3874,6 +3863,10 @@
     {
       "id": "trackr:8vos1tu4sw",
       "label": "Morgan Stanley — 2027 Off-cycle Internship - Real Estate Investing"
+    },
+    {
+      "id": "trackr:971tbvetgg",
+      "label": "Control Risks — Summer 2027 Consulting Intern Programme"
     },
     {
       "id": "trackr:9jswczufz5",
@@ -3986,10 +3979,6 @@
     {
       "id": "trackr:ar4eph3ido",
       "label": "Arch Insurance International — IT Summer Internship - 2027"
-    },
-    {
-      "id": "trackr:arqa3vd0rc",
-      "label": "TP ICAP — Internal Audit Summer Internship 2027"
     },
     {
       "id": "trackr:asqixbxhe9",
@@ -4128,6 +4117,10 @@
       "label": "Aspect Capital — Quantitative Research Intern - Execution Research"
     },
     {
+      "id": "trackr:bnlrzgh5e5",
+      "label": "Morgan Stanley — 2027 Off-Cycle Internship - UK Institutional Sales"
+    },
+    {
       "id": "trackr:bnq8sc9w6e",
       "label": "Brevan Howard — 2027 Summer Internship Program - Systematic Trading"
     },
@@ -4137,7 +4130,7 @@
     },
     {
       "id": "trackr:bs46tqc01y",
-      "label": "D.E. Shaw — London Insight Programme 2027"
+      "label": "D.E. Shaw — Insight Programme 2027"
     },
     {
       "id": "trackr:bsebgwj6le",
@@ -4340,10 +4333,6 @@
       "label": "Morgan Stanley — 2027 Institutional Equities Trading Off-Cycle Internship"
     },
     {
-      "id": "trackr:d52bzj049j",
-      "label": "NatWest Markets — NatWest Markets - Quantitative Analytics - Internship"
-    },
-    {
       "id": "trackr:d5fnk02a2m",
       "label": "Aries Global — Software Engineer Intern"
     },
@@ -4370,10 +4359,6 @@
     {
       "id": "trackr:db0g8r2jb0",
       "label": "EY — Tax Technology & Transformation Summer Internship"
-    },
-    {
-      "id": "trackr:db6y4foxhc",
-      "label": "Morgan Stanley — 2027 Operations Summer Analyst Programme"
     },
     {
       "id": "trackr:dbp44xkmht",
@@ -4542,6 +4527,10 @@
     {
       "id": "trackr:ea0zz8tiuw",
       "label": "RBC Capital Markets — 2027 Summer Analyst - Corporate Banking"
+    },
+    {
+      "id": "trackr:ea1ueewuzr",
+      "label": "Bank of America — 2027 Spring Insight – Global Payments Solutions & Enterprise Credit"
     },
     {
       "id": "trackr:ebleh9fb9z",
@@ -5056,6 +5045,10 @@
       "label": "Aquatic Capital Management — Quantitative Researcher, Intern (Summer 2028)"
     },
     {
+      "id": "trackr:hh9xcx75g9",
+      "label": "Bank of America — 2027 Spring Insight - Operations, Technology & Finance (Chester)"
+    },
+    {
       "id": "trackr:hhn53i0160",
       "label": "Ripple — Software Engineer Intern (Summer)"
     },
@@ -5074,6 +5067,10 @@
     {
       "id": "trackr:hln9c2tzyo",
       "label": "Netcraft — Software Engineering - Student Application"
+    },
+    {
+      "id": "trackr:hmf4vbnsf5",
+      "label": "Ardian — Corporate Finance Intern - January 2027"
     },
     {
       "id": "trackr:hmgo9d61vo",
@@ -5102,6 +5099,10 @@
     {
       "id": "trackr:hugjzottfd",
       "label": "Coinbase — Software Engineer Intern"
+    },
+    {
+      "id": "trackr:hv4ul81g61",
+      "label": "Crédit Agricole — Industrial Placement Programme 2027 - Global Compliance Division"
     },
     {
       "id": "trackr:hv6xwln0l1",
@@ -5170,10 +5171,6 @@
     {
       "id": "trackr:ic7l70anjf",
       "label": "Alvine Capital — Summer Intern - London, UK"
-    },
-    {
-      "id": "trackr:icy6ukpknj",
-      "label": "Standard Chartered — Internship Programme 2027"
     },
     {
       "id": "trackr:if02szhqub",
@@ -5277,7 +5274,7 @@
     },
     {
       "id": "trackr:j7om55n2re",
-      "label": "Bank of America — Spring Insight Program 2027"
+      "label": "Bank of America — 2027 Spring Insight – Global Corporate & Investment Banking"
     },
     {
       "id": "trackr:j7ylsq5qy3",
@@ -5310,10 +5307,6 @@
     {
       "id": "trackr:jh8fwwxier",
       "label": "BNY Mellon — 2027 Summer Internship Program"
-    },
-    {
-      "id": "trackr:ji2eg5lisa",
-      "label": "Nordic Capital — Internship – Spring 2027"
     },
     {
       "id": "trackr:jj4ud8v1p5",
@@ -5362,6 +5355,10 @@
     {
       "id": "trackr:jwo6u2rgog",
       "label": "StoneX — Intern - Developer (Front Office Metals)"
+    },
+    {
+      "id": "trackr:jwst5gscw3",
+      "label": "Axon — 2027 Software Engineering Internship"
     },
     {
       "id": "trackr:jxd1fjff7o",
@@ -5468,10 +5465,6 @@
       "label": "Access Capital Partners — Internship - Buy-out Fund of Funds"
     },
     {
-      "id": "trackr:kj1m9pnp93",
-      "label": "IK Partners — Off-Cycle Analyst Intern"
-    },
-    {
       "id": "trackr:kk8tgbn1mu",
       "label": "Teza Technologies — 2027 Quantitative Research Internship"
     },
@@ -5544,10 +5537,6 @@
       "label": "Gleacher Shacklock — Investment Banking Summer Internship 2027"
     },
     {
-      "id": "trackr:kyyk2bh93t",
-      "label": "Rede Partners — Off-Cycle Intern"
-    },
-    {
       "id": "trackr:kzguf9vbjj",
       "label": "PGIM — Public and Private Fixed Income – Intern – 9 month placement"
     },
@@ -5566,6 +5555,10 @@
     {
       "id": "trackr:l11l8frxci",
       "label": "J.P. Morgan — Markets Economics Research – 12 Month Internship"
+    },
+    {
+      "id": "trackr:l15wgghori",
+      "label": "GSA Capital — GSA SPARK"
     },
     {
       "id": "trackr:l1ql8fb5mo",
@@ -5622,6 +5615,10 @@
     {
       "id": "trackr:lg0vtd9t6n",
       "label": "National Gas — Cyber Security Internship"
+    },
+    {
+      "id": "trackr:li06lij8u1",
+      "label": "Five Rings — QT Connect 2027"
     },
     {
       "id": "trackr:ljd473k4bg",
@@ -5718,6 +5715,10 @@
     {
       "id": "trackr:m2klxegu38",
       "label": "Tower Research Capital — Software Developer Intern (Summer 2027)"
+    },
+    {
+      "id": "trackr:m32qho65zd",
+      "label": "Morgan Stanley — 2027 Operations Off-Cycle Analyst Programme"
     },
     {
       "id": "trackr:m4i6m8yfi1",
@@ -5904,10 +5905,6 @@
       "label": "Squarepoint Capital — Intern Software Development - Summer 2027"
     },
     {
-      "id": "trackr:nhgwemeg2i",
-      "label": "Graviton — Quantitative Researcher - 2027 Summer Internship"
-    },
-    {
       "id": "trackr:nicq9bigfs",
       "label": "Allianz Global Investors — Intern - Global Private Credit"
     },
@@ -6008,10 +6005,6 @@
       "label": "Revaia — Private Equity Investment Intern, Technology, January 2027"
     },
     {
-      "id": "trackr:o1vkdelshm",
-      "label": "ICE — Summer Internship Program 2027"
-    },
-    {
       "id": "trackr:o24h39ciou",
       "label": "Charles River Associates — 2027 Summer Intern (Antitrust & Competition Economics Practice)"
     },
@@ -6037,7 +6030,7 @@
     },
     {
       "id": "trackr:o5zu39lwpj",
-      "label": "Bank of America — SWE Insight Programme 2027 - Dublin"
+      "label": "Bank of America — 2027 Spring Insight – Global Technology – Dublin"
     },
     {
       "id": "trackr:o75mg75ucl",
@@ -6140,6 +6133,10 @@
       "label": "Barclays — Sales, Trading and Structuring Off Cycle Internship Programme 2027"
     },
     {
+      "id": "trackr:orrb4p7g00",
+      "label": "Keyrock — DeFi Quant Trader Intern (Credit)"
+    },
+    {
       "id": "trackr:ot9fn8ilmy",
       "label": "Apple — Camera Software (Intern)"
     },
@@ -6192,6 +6189,10 @@
       "label": "Epic Games — Web Engineer Intern"
     },
     {
+      "id": "trackr:p4aekzayl1",
+      "label": "Bank of America — 2027 Spring Insight - Global Markets"
+    },
+    {
       "id": "trackr:p4q7g4q36f",
       "label": "PIMCO — PIMCO Prep 2027"
     },
@@ -6234,10 +6235,6 @@
     {
       "id": "trackr:pcef45k85e",
       "label": "TikTok — Intern, 2027 Summer"
-    },
-    {
-      "id": "trackr:pipmny14fu",
-      "label": "National Bank of Canada — Markets Internship"
     },
     {
       "id": "trackr:pisz7mu6x3",
@@ -6320,10 +6317,6 @@
       "label": "Linea Research — Software Developer Placement - Linea Research"
     },
     {
-      "id": "trackr:pxnwj4i6kt",
-      "label": "BNP Paribas — Long Term Internship 2027 – Global Markets"
-    },
-    {
       "id": "trackr:pxq146w78t",
       "label": "GSA Capital — Quantitative Reseacher - Intern"
     },
@@ -6338,10 +6331,6 @@
     {
       "id": "trackr:pzlu2l9mp3",
       "label": "Tikehau Capital — Internship - Private Debt - January 2027"
-    },
-    {
-      "id": "trackr:q1kvek4jei",
-      "label": "Midas Atlantic Partners — Private Equity Investment Intern"
     },
     {
       "id": "trackr:q1kycus4zg",
@@ -6361,7 +6350,7 @@
     },
     {
       "id": "trackr:q5m7usj0jo",
-      "label": "Crédit Agricole — 12 Month Internship"
+      "label": "Crédit Agricole — Industrial Placement Programme 2027 - Global Markets Division"
     },
     {
       "id": "trackr:q5ofgx13a4",
@@ -6398,10 +6387,6 @@
     {
       "id": "trackr:qbays9bkpm",
       "label": "UiPath — Software Engineer Intern"
-    },
-    {
-      "id": "trackr:qcevb788w3",
-      "label": "Jain Global — Commodities Intern"
     },
     {
       "id": "trackr:qe7ub8907g",
@@ -6560,10 +6545,6 @@
       "label": "Capital D — Growth Private Equity Internship - January 2027"
     },
     {
-      "id": "trackr:r4tbx8lzgp",
-      "label": "FT Partners — 2027 Internship - Private Capital Markets & Financial Sponsor Coverage"
-    },
-    {
       "id": "trackr:r5noscwdgi",
       "label": "CT: Accountants Advisers — Summer Placement Programme 2027"
     },
@@ -6574,10 +6555,6 @@
     {
       "id": "trackr:r6aaywic3g",
       "label": "Rede Partners — 2027 Industrial Placement Programme"
-    },
-    {
-      "id": "trackr:r6wb2p23az",
-      "label": "ADAS — Agricultural Consultant (Student Placement)"
     },
     {
       "id": "trackr:r797g7a68k",
@@ -6630,6 +6607,10 @@
     {
       "id": "trackr:rev290n0ei",
       "label": "M&G — Asset Management: Public Fixed Income Internship"
+    },
+    {
+      "id": "trackr:rf46zhw6xj",
+      "label": "Bank of America — 2027 Spring Insight – Operations, Technology & Finance – Chester"
     },
     {
       "id": "trackr:rfey4f7mgn",
@@ -6716,10 +6697,6 @@
       "label": "Parexel — AI Summer Intern "
     },
     {
-      "id": "trackr:s3thja8m91",
-      "label": "Blackstone — 2027 Blackstone Private Equity Off Cycle Internship"
-    },
-    {
       "id": "trackr:s46ayg7x94",
       "label": "Brevan Howard — 3-6 Month Off Cycle Internship"
     },
@@ -6738,6 +6715,10 @@
     {
       "id": "trackr:s8jl2hcb66",
       "label": "Altera — Internship – FPGA Software Design Engineer"
+    },
+    {
+      "id": "trackr:s8r8xs66sb",
+      "label": "Mediobanca — M&A FIG Internship | Fluent in French"
     },
     {
       "id": "trackr:s8s95z4rpy",
@@ -6774,6 +6755,10 @@
     {
       "id": "trackr:si17jqldqr",
       "label": "WTW — 2027 Actuarial Consultant Internship Programme"
+    },
+    {
+      "id": "trackr:sjyshzvoue",
+      "label": "Mediobanca — Markets Strategy Internship – European Rates"
     },
     {
       "id": "trackr:skjb6rl2at",
@@ -6984,10 +6969,6 @@
       "label": "Zeus Capital — Zeus Internship 2027"
     },
     {
-      "id": "trackr:twmm9yb454",
-      "label": "GP Bullhound — Investment Banking Internship"
-    },
-    {
       "id": "trackr:twwwd5dcrz",
       "label": "S&W — Internship Programme - July 2027"
     },
@@ -7046,10 +7027,6 @@
     {
       "id": "trackr:ubbv6p9tsy",
       "label": "Oxford Economics — 2027 UK Placement Programme"
-    },
-    {
-      "id": "trackr:ubsfed6zcw",
-      "label": "Cooper Parry — Audit Placement Year, September 2027"
     },
     {
       "id": "trackr:ucpqdsel9k",
@@ -7156,10 +7133,6 @@
       "label": "PKF Smith Cooper — Internship - Summer 2027"
     },
     {
-      "id": "trackr:utffmlmpkd",
-      "label": "Turner & Townsend — Year Placement 2027"
-    },
-    {
       "id": "trackr:uuvwcyzzj7",
       "label": "SparkLayer — Software Engineer Intern (12 months)"
     },
@@ -7264,10 +7237,6 @@
       "label": "State Street — eFX Summer Internship (10 Weeks)"
     },
     {
-      "id": "trackr:voyqktczs5",
-      "label": "Cambridge Associates — Investment Summer Analyst (Intern)"
-    },
-    {
       "id": "trackr:vp8jb2wqwn",
       "label": "Freshworks — Solution Engineering Intern"
     },
@@ -7356,10 +7325,6 @@
       "label": "Lendable — Credit Analyst Intern (June 2027)"
     },
     {
-      "id": "trackr:w52dg1zyt0",
-      "label": "Morgan Stanley — 2027 Summer Analyst Programme - Fixed Income"
-    },
-    {
       "id": "trackr:w8pmeulfop",
       "label": "XPS Group — Corporate Finance Placement Year 2027"
     },
@@ -7372,20 +7337,12 @@
       "label": "Hudson River Trading — Quant Research & Trading Internship - Summer 2027"
     },
     {
-      "id": "trackr:waunbgjkpo",
-      "label": "Bank of England — 2027 Industrial Placement Programme - Data"
-    },
-    {
       "id": "trackr:wbxnmhtv1b",
       "label": "McKinsey & Company — McKinsey Discover"
     },
     {
       "id": "trackr:wdu39d51uv",
       "label": "Bose — Audio Machine Learning Research Intern"
-    },
-    {
-      "id": "trackr:we02sc45ng",
-      "label": "MFS — Summer 2027 Global Client Service Intern"
     },
     {
       "id": "trackr:wejolky8ln",
@@ -7402,6 +7359,10 @@
     {
       "id": "trackr:wf9i2elf5e",
       "label": "Citi — Black Heritage Insight Programme 2027"
+    },
+    {
+      "id": "trackr:wf9xd2juz3",
+      "label": "CME Group — Data Analytics Summer Internship"
     },
     {
       "id": "trackr:wg3zqd994o",
@@ -7644,10 +7605,6 @@
       "label": "S&P Global — Data Engineer Summer Intern"
     },
     {
-      "id": "trackr:y1l5ey7ekq",
-      "label": "Liquidnet — Fixed Income Sales Summer Internship 2027"
-    },
-    {
       "id": "trackr:y36j86f68k",
       "label": "Bloomberg — 2027 Software Engineer"
     },
@@ -7686,10 +7643,6 @@
     {
       "id": "trackr:ya3jjwep6j",
       "label": "Motorola Solutions — Software Engineering Internship"
-    },
-    {
-      "id": "trackr:yayxb49x20",
-      "label": "Charles River Associates — 2027 Strategy Consulting Intern - Life Sciences"
     },
     {
       "id": "trackr:ybyhatn7gz",
@@ -7734,6 +7687,10 @@
     {
       "id": "trackr:ymc33li3ty",
       "label": "KKR — 2027 Off Cycle Intern - Private Equity - Global Impact"
+    },
+    {
+      "id": "trackr:ymu5cwti74",
+      "label": "AlphaSights — Insight Days, Client Service, 2027"
     },
     {
       "id": "trackr:yn8bxltkii",
@@ -7829,7 +7786,7 @@
     },
     {
       "id": "trackr:za5yorx57u",
-      "label": "Cadence — Intern - Software Engineering"
+      "label": "Cadence — Intern Software Engineer, Summer 2027"
     },
     {
       "id": "trackr:zaavtz8xtn",
@@ -7886,10 +7843,6 @@
     {
       "id": "trackr:znz3q7umpo",
       "label": "CITIC CLSA — 2027 CLSA Internship - Information Technology"
-    },
-    {
-      "id": "trackr:zo14nc37p9",
-      "label": "Citadel Securities — Trading & Quant Internship 2027"
     },
     {
       "id": "trackr:zobpz6my5d",
