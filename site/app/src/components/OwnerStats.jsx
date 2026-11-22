@@ -52,7 +52,7 @@ export default function OwnerStats() {
                 [s.people.tracking, "tracking applications"],
                 [s.people.activeThisWeek, "active this week"],
                 [s.people.weekly, "on weekly emails"],
-                [s.following.people, "following a programme"],
+                [s.following.people, "have followed a programme"],
                 [s.people.followsOnly, "only get what they follow"],
                 [s.people.emailsOff, "turned emails off"],
               ].map(([n, label], i) => (

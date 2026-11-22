@@ -409,7 +409,7 @@ async function stats(db, me) {
     db
       .prepare(
         `SELECT l.key, l.data, COUNT(*) AS n FROM progress p JOIN listings l ON l.key = p.key JOIN people pe ON pe.id = p.person_id
-         WHERE p.follow = 1 AND pe.active = 1 AND l.active = 1 GROUP BY l.key ORDER BY n DESC, l.key`,
+         WHERE p.follow = 1 AND pe.active = 1 AND l.active = 1 GROUP BY l.key ORDER BY n DESC, l.key LIMIT 200`,
       )
       .all(),
   ]);
