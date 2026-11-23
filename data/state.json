@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-11-22T05:52:47.410Z",
+  "updatedAt": "2026-11-23T05:51:54.484Z",
   "trackerIssue": null,
   "siteImported": true,
-  "lastDailyRun": "2026-11-22",
+  "lastDailyRun": "2026-11-23",
   "widened": [
     "efinancialcareers",
     "firm-boards",
@@ -689,10 +689,6 @@
   ],
   "entries": [
     {
-      "id": "efinancialcareers:051qkIsyBTnu88G9",
-      "label": "Nationwide — Customer Service & Excellence Industrial Placement - Mortgages (London)"
-    },
-    {
       "id": "efinancialcareers:0BaGTcOImITpZGcd",
       "label": "Lendable — Summer Intern 2027"
     },
@@ -833,10 +829,6 @@
       "label": "Handelsbanken — Summer Internship 2027"
     },
     {
-      "id": "efinancialcareers:Bw3rpXhyIVed4sTP",
-      "label": "Seasonal/Off-cycle Internship — 2027 | EMEA | London | Global Investment Research, Equity Research (via Goldman Sachs, Inc.)"
-    },
-    {
       "id": "efinancialcareers:bYcCaSDDkTqT11pn",
       "label": "MUFG Bank, Ltd. — 2027 MUFG UK Summer Analyst Programme: Global Corporate Investment Banking"
     },
@@ -930,7 +922,7 @@
     },
     {
       "id": "efinancialcareers:GRbE2iBQ6GUTtnvi",
-      "label": "Nationwide — Business Operations & Improvement Industrial Placement - People"
+      "label": "Nationwide — Business Operations & Improvement Industrial Placement - HR"
     },
     {
       "id": "efinancialcareers:GuXxEZccGOitWeDq",
@@ -965,16 +957,16 @@
       "label": "Citi — Banking, Investment Banking, Real Estate, Summer Analyst, London, United Kingdom 2027"
     },
     {
-      "id": "efinancialcareers:HsFIZjmUjVlEA6Z9",
-      "label": "Arch Capital Group — Actuarial Summer Internship - 2027"
-    },
-    {
       "id": "efinancialcareers:hTalznOHJ03i7mxv",
       "label": "M&G — Finance Internship (Edinburgh)"
     },
     {
       "id": "efinancialcareers:Hw8pBWuuony0NO2Q",
       "label": "Seasonal/Off-cycle Internship — 2027 | EMEA | London | Global Investment Research | Macro Research, Portfolio Strategy (via Goldman Sachs, Inc.)"
+    },
+    {
+      "id": "efinancialcareers:HyJlKrN7Tt5g6JYE",
+      "label": "Credit Agricole CIB — 12 Month Internship - Compliance Surveillance"
     },
     {
       "id": "efinancialcareers:IbKWe9lLFDYRQf71",
@@ -1111,10 +1103,6 @@
     {
       "id": "efinancialcareers:nYw9F5tZxdYTyDyh",
       "label": "Aon Corporation — London Work Insights Programme"
-    },
-    {
-      "id": "efinancialcareers:PlfJL5ZWbgiIDQfZ",
-      "label": "PIMCO — 2027 Summer Intern - Client Solutions & Analytics Quantitative Research Analyst (MFE), London"
     },
     {
       "id": "efinancialcareers:PxxyFmn7jfLeaG8f",
@@ -1753,10 +1741,6 @@
       "label": "Lloyds Banking Group — Wealth and Insurance Industrial Placement Scheme - Leeds"
     },
     {
-      "id": "higherin:44429",
-      "label": "Lloyds Banking Group — Accounting and Business Insights Industrial Placement Scheme - Edinburgh"
-    },
-    {
       "id": "higherin:44430",
       "label": "Lloyds Banking Group — Risk Industrial Placement Scheme - Bristol"
     },
@@ -1867,18 +1851,6 @@
     {
       "id": "higherin:44975",
       "label": "ACCA — Foundations in Accountancy (FIA)"
-    },
-    {
-      "id": "higherin:44995",
-      "label": "BDO Global — 2027 Audit Summer Internship Programme"
-    },
-    {
-      "id": "higherin:44996",
-      "label": "BDO Global — 2027 Audit Industrial Placement"
-    },
-    {
-      "id": "higherin:45015",
-      "label": "BDO Global — 2027 Tax Industrial Placement Programme 2027"
     },
     {
       "id": "higherin:45136",
@@ -3457,18 +3429,6 @@
       "label": "Knight Frank — 4-Week Internship – London - Register your interest"
     },
     {
-      "id": "targetjobs:job-258917",
-      "label": "BDO Global — 2027 Tax Industrial Placement Programme"
-    },
-    {
-      "id": "targetjobs:job-258919",
-      "label": "BDO Global — 2027 Audit Industrial Placement programme"
-    },
-    {
-      "id": "targetjobs:job-258921",
-      "label": "BDO Global — 2027 Audit Summer Internship Programme"
-    },
-    {
       "id": "targetjobs:job-258931",
       "label": "Fidelity International — 2027 Spring Insight Programme - London, UK"
     },
@@ -3739,10 +3699,6 @@
     {
       "id": "trackr:43q4iqsaw4",
       "label": "Nomura — 2027 - Women’s Immersion Programme - Global Markets & Investment Banking"
-    },
-    {
-      "id": "trackr:4jqckkshzi",
-      "label": "GKN Aerospace — Technology Intern - Digital and Simulation"
     },
     {
       "id": "trackr:4kg8x4x3nw",
@@ -6169,10 +6125,6 @@
       "label": "Schroders — 2027 Spring Insight Programme"
     },
     {
-      "id": "trackr:ozzxceu43r",
-      "label": "Blackstone — 2027 Blackstone Strategic Partners Off Cycle Intern"
-    },
-    {
       "id": "trackr:p07lehfj9a",
       "label": "Marshall Wace — Technology Placement Year"
     },
@@ -6427,10 +6379,6 @@
     {
       "id": "trackr:qm55gwho7c",
       "label": "Opus Corporate Finance — Industrial Placement Analyst – Energy Transition & Sustainable Economy"
-    },
-    {
-      "id": "trackr:qoc2g2b6n8",
-      "label": "FTI Consulting — 2027 Summer Internship, Data, Tech & Transformation, Corporate Finance"
     },
     {
       "id": "trackr:qodmk6xrfc",
@@ -7241,10 +7189,6 @@
       "label": "Freshworks — Solution Engineering Intern"
     },
     {
-      "id": "trackr:vpntjlhw90",
-      "label": "TD Securities — 2027 Summer Internship - Technology"
-    },
-    {
       "id": "trackr:vps2bitt32",
       "label": "RBC Capital Markets — 2027 Summer Analyst - Data Management Office"
     },
@@ -7259,10 +7203,6 @@
     {
       "id": "trackr:vscaes1pb4",
       "label": "Maven Securities — Trader Summer Internship 2027"
-    },
-    {
-      "id": "trackr:vsqdoor0sx",
-      "label": "TD Securities — 2027 Industrial Placement Global Transaction Banking - Corporate Sales"
     },
     {
       "id": "trackr:vt4roqzr11",
@@ -7503,10 +7443,6 @@
     {
       "id": "trackr:xfb4hs28th",
       "label": "Keysight — Software Development Placement"
-    },
-    {
-      "id": "trackr:xfyqgkgvqu",
-      "label": "Scotiabank — 2027 Summer Internship"
     },
     {
       "id": "trackr:xh3lfhvq7n",
