@@ -6,3 +6,4 @@ site/app/node_modules/
 site/dist/
 test-results/
 playwright-report/
+recordings/
