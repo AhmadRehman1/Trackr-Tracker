@@ -20,6 +20,8 @@ export function cleanUrl(url) {
     for (const [key, value] of [...u.searchParams]) {
       if (/^(utm_|_hs|hsa_|mc_[ce]id$|gclid$|fbclid$|_ga$)/i.test(key) || /trackr/i.test(value)) u.searchParams.delete(key);
     }
+    // A Workday job's ".../apply" starts the application form, not the job's page.
+    if (/\.myworkdayjobs\.com$/i.test(u.hostname)) u.pathname = u.pathname.replace(/\/(job|details)\/(.+)\/apply\/?$/, "/$1/$2");
     return u.toString();
   } catch {
     return null;

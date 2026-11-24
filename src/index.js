@@ -3,6 +3,7 @@ import firmBoards from "./sources/firm-boards.js";
 import higherin from "./sources/higherin.js";
 import targetjobs from "./sources/targetjobs.js";
 import efinancialcareers from "./sources/efinancialcareers.js";
+import { applyHandChecks } from "./hand-checked.js";
 import { cleanUrl, dropGonePostings, recheckOverdue, repairLinks, settleLinks } from "./links.js";
 import { companyKey, isKnownCompany } from "./filters.js";
 import { dropClosed, dropCrossSourceDuplicates, dropRemovedOnRequest, tidyEntry } from "./pipeline.js";
@@ -100,6 +101,8 @@ async function main() {
   }
 
   dropRemovedOnRequest(results);
+  // Checked by hand in a browser (src/hand-checked.js): again after the links are tidied below.
+  const handClosed = applyHandChecks(results);
   dropClosed(results);
   // Taken down before their closing date (or with none): the job board says so.
   const gone = await dropGonePostings(results);
@@ -115,6 +118,8 @@ async function main() {
   for (const e of results.flatMap((r) => r.entries ?? [])) e.url = cleanUrl(e.url) ?? e.url;
   const repaired = await repairLinks(results.flatMap((r) => r.entries ?? []));
   if (repaired > 0) console.log(`Fixed ${repaired} broken link${repaired === 1 ? "" : "s"}.`);
+  handClosed.push(...applyHandChecks(results));
+  if (handClosed.length > 0) console.log(`Dropped ${handClosed.length} listing${handClosed.length === 1 ? "" : "s"} found closed by hand (src/hand-checked.js).`);
 
   const sections = [];
   const floods = [];

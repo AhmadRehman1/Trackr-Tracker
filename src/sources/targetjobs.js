@@ -181,6 +181,23 @@ const PLATFORM_NAME = /^(talent ?brew|candidate experience site|workday|.+ caree
 
 function companyOf(doc) {
   const name = (doc.organisation?.title || doc.sourceOrganisationName || "Unknown company").trim();
-  if (!PLATFORM_NAME.test(name)) return name;
-  return companyAtLink(doc.applicationUrl) ?? name.replace(/ (careers|campus recruiting)$/i, "");
+  if (PLATFORM_NAME.test(name)) return companyAtLink(doc.applicationUrl) ?? name.replace(/ (careers|campus recruiting)$/i, "");
+  // Or a name made from the board's address ("Mgpru Mandgprudential" for
+  // mgpru.wd3.myworkdayjobs.com/mandgprudential, "Lloydsbankinggroup"):
+  // the firm's own name, where the watcher knows the board.
+  return (addressName(name, doc.applicationUrl) && companyAtLink(doc.applicationUrl)) || name;
+}
+
+function addressName(name, url) {
+  let u;
+  try {
+    u = new URL(url);
+  } catch {
+    return false;
+  }
+  const squash = (t) => t.toLowerCase().replace(/[^a-z0-9]/g, "");
+  // The board's host and site, not the job's own title (which names the firm).
+  const board = squash(`${u.hostname} ${u.pathname.split("/").filter((p) => p && !/^[a-z]{2}-[A-Z]{2}$/.test(p))[0] ?? ""}`);
+  const words = name.split(/\s+/);
+  return (words.length === 1 && name.length >= 12) || words.every((w) => squash(w).length > 2 && board.includes(squash(w)));
 }

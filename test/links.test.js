@@ -18,6 +18,11 @@ test("cleanUrl drops tracking parameters and rejects non-links", () => {
     cleanUrl("https://www.gresearch.com/early-careers/?_hsenc=abc&_hsmi=144698052&gclid=x&role=quant"),
     "https://www.gresearch.com/early-careers/?role=quant",
   );
+  // A Workday job's own page, not its application form.
+  assert.equal(
+    cleanUrl("https://citi.wd5.myworkdayjobs.com/2/job/London--United-Kingdom/Technology--Summer-Analyst-2027_261007037/apply"),
+    "https://citi.wd5.myworkdayjobs.com/2/job/London--United-Kingdom/Technology--Summer-Analyst-2027_261007037",
+  );
   assert.equal(cleanUrl(""), null);
   assert.equal(cleanUrl(null), null);
   assert.equal(cleanUrl("javascript:alert(1)"), null);

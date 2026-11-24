@@ -1,0 +1,100 @@
+// Listings checked by hand in a browser, where the watcher can't tell on its
+// own: Workday's job pages (its bot protection turns the watcher away) and
+// careers pages that don't say which programmes are open. Each names the
+// listing by its title and page (the link without its ?query), whichever
+// site lists it, and says what was found:
+//   closed: true   the firm has taken it down: it's dropped
+//   newUrl         the link went somewhere else: it's replaced
+//   company        the firm's real name (a site had it wrong)
+// Checks go stale (firms reopen programmes under the same title and page),
+// so they apply until HAND_CHECKED_UNTIL; check again before extending it.
+
+export const HAND_CHECKED_UNTIL = "2027-03-31";
+
+// Checked 24 Nov 2026, one page at a time in a browser.
+export const HAND_CHECKED = [
+  { firm: "Arch Insurance International", title: "Actuarial Summer Internship - 2027", url: "https://archgroup.wd1.myworkdayjobs.com/en-US/Careers/job/Actuarial-Summer-Internship---2027_R26_1214", closed: true },
+  { firm: "Barclays", title: "Summer Internship Programme 2027", url: "https://barclays.wd3.myworkdayjobs.com/External_Career_Site_Barclays?workerSubType=6139d325cdcc1001a72ceb63d5d60001&locations=1ab48a98eb7c1001633eb0711e740000&acm=8736272&alrpm=ALL&ascf=%5B%7B%22key%22%3A%22custom_fields.MultiValueField3%22%2C%22value%22%3A%22Internships+Investment+Banking%22%7D%5D", closed: true },
+  { firm: "Crowdstrike", title: "Intelligence Intern - Summer 2027", url: "https://crowdstrike.wd5.myworkdayjobs.com/en-US/crowdstrikecareers/details/Intelligence-Intern_R30591?locationCountry=29247e57dbaf46fb855b224e03170bc7&workerSubType=f79adfd173da01f3129fd137e373b210", closed: true },
+  { firm: "Mimecast", title: "Software Engineering Intern", url: "https://mimecast.wd5.myworkdayjobs.com/en-US/Mimecast-Careers", closed: true },
+  { firm: "Motorola Solutions", title: "Software Engineering Internship", url: "https://motorolasolutions.wd5.myworkdayjobs.com/Careers", closed: true },
+  { firm: "Northern Trust", title: "Summer Internship 2027", url: "https://ntrs.wd1.myworkdayjobs.com/en-US/northerntrust", closed: true },
+  { firm: "PIMCO", title: "2027 Summer Intern - Product Analyst", url: "https://pimco.wd1.myworkdayjobs.com/en-US/pimco-careers/jobs?jobFamilies=b27adc21fb8410010c147bdeecc60000&locationCountry=29247e57dbaf46fb855b224e03170bc7", closed: true },
+  { firm: "Sailpoint", title: "Software Engineer Intern - Platform Engines", url: "https://sailpoint.wd1.myworkdayjobs.com/en-US/SailPoint/job/Software-Engineer-Intern---Platform-Engines_R014164", closed: true },
+  { firm: "Salesforce", title: "Engineering Intern", url: "https://salesforce.wd12.myworkdayjobs.com/en-US/External_Career_Site/details/Engineering-Intern_JR367683?CF_-_REC_-_LRV_-_Job_Posting_Anchor_-_Country_from_Job_Posting_Location_Extended=29247e57dbaf46fb855b224e03170bc7&workerSubType=3a910852b2c31010f48d2cefdccd0000", closed: true },
+  { firm: "Triton", title: "Finance Intern", url: "https://tritonpartners.wd3.myworkdayjobs.com/External", closed: true },
+  { firm: "Talentbrew", title: "2027 Compliance Analyst Summer Internship Programme", url: "https://barclays.wd3.myworkdayjobs.com/External_Career_Site_Barclays/job/Glasgow-Campus/XMLNAME-2027-Compliance-Analyst-Summer-Internship-Programme-Glasgow_JR-0000129163", closed: true },
+  { firm: "Arch Capital Group", title: "Actuarial Summer Internship - 2027", url: "https://archgroup.wd1.myworkdayjobs.com/en-US/Careers/job/London-United-Kingdom/Actuarial-Summer-Internship---2027_R26_1214", closed: true },
+  { firm: "Acgl", title: "Actuarial Summer Internship - 2027", url: "https://archgroup.wd1.myworkdayjobs.com/Careers/job/London-United-Kingdom/Actuarial-Summer-Internship---2027_R26_1214", closed: true },
+  { firm: "Prudential", title: "PGIM Global Wealth | 2027 Summer Internship", url: "https://pru.wd5.myworkdayjobs.com/en-US/Careers/job/London-United-Kingdom/PGIM-Global-Wealth---2027-Summer-Internship_R-125068-1", closed: true },
+  { firm: "Talentbrew", title: "UK Corporate Banking Summer Internship Programme 2027", url: "https://barclays.wd3.myworkdayjobs.com/External_Career_Site_Barclays/job/Birmingham-One-Snow-Hill/UK-Corporate-Banking-Summer-Internship-Programme-2027-Birmingham_JR-0000124204", closed: true },
+  { firm: "Barclays", title: "2027 Compliance Analyst Summer Internship Programme - Glasgow", url: "https://barclays.wd3.myworkdayjobs.com/External_Career_Site_Barclays/job/Glasgow-Campus/XMLNAME-2027-Compliance-Analyst-Summer-Internship-Programme-Glasgow_JR-0000129163", closed: true },
+  { firm: "Barclays", title: "2027 Public Policy and Corporate Responsibility Analyst Summer Internship Programme - London", url: "https://barclays.wd3.myworkdayjobs.com/External_Career_Site_Barclays/job/Canary-Wharf-1-Churchill-Place/XMLNAME-2027-Public-Policy-and-Corporate-Responsibility-Analyst-Summer-Internship-Programme-London_JR-0000129126", closed: true },
+  { firm: "Barclays", title: "2027 Retail, Business and Customer Banking Summer Internship Programme - London", url: "https://barclays.wd3.myworkdayjobs.com/External_Career_Site_Barclays/job/Canary-Wharf-1-Churchill-Place/XMLNAME-2027-Retail--Business-and-Customer-Banking-Summer-Internship-Programme-London_JR-0000129194", closed: true },
+  { firm: "Barclays", title: "2027 Finance Analyst Summer Internship Programme - London", url: "https://barclays.wd3.myworkdayjobs.com/External_Career_Site_Barclays/job/Canary-Wharf-1-Churchill-Place/XMLNAME-2027-Finance-Analyst-Summer-Internship-Programme-London_JR-0000129135", closed: true },
+  { firm: "Barclays", title: "2027 Risk Analyst Summer Internship Programme - London", url: "https://barclays.wd3.myworkdayjobs.com/External_Career_Site_Barclays/job/Canary-Wharf-1-Churchill-Place/XMLNAME-2027-Risk-Analyst-Summer-Internship-Programme-London_JR-0000129108", closed: true },
+  { firm: "Barclays", title: "2027 Internal Audit Analyst Summer Internship Programme - London", url: "https://barclays.wd3.myworkdayjobs.com/External_Career_Site_Barclays/job/Canary-Wharf-1-Churchill-Place/XMLNAME-2027-Internal-Audit-Analyst-Summer-Internship-Programme-London_JR-0000129548", closed: true },
+  { firm: "Barclays", title: "2027 Risk Analyst Summer Internship Programme - Glasgow", url: "https://barclays.wd3.myworkdayjobs.com/External_Career_Site_Barclays/job/Glasgow-Campus/XMLNAME-2027-Risk-Analyst-Summer-Internship-Programme-Glasgow_JR-0000129109", closed: true },
+  { firm: "TD", title: "2027 Industrial Placement Global Transaction Banking - Corporate Sales", url: "https://td.wd3.myworkdayjobs.com/TD_Bank_Careers/job/London-United-Kingdom/XMLNAME-2027-Industrial-Placement-Global-Transaction-Banking---Corporate-Sales--12-Month-Placement-_R_1517968", closed: true },
+  { firm: "Triton Partners", title: "Private Equity Internship", url: "https://tritonpartners.wd3.myworkdayjobs.com/External/job/London/PE-Intern-LDN-Benelux-Q1-2027--Dutch-Speaking-_R1068", closed: true },
+  { firm: "Benefact Group", title: "Actuarial Undergraduate Placement", url: "https://careers.benefactgroup.com/jobs/8688072-actuarial-undergraduate-placement", closed: true },
+  { firm: "BMW", title: "Finance / Accounting Internship", url: "https://www.bmw.co.uk/en/footer/experience-bmw/careers/student-graduate-opportunities.html", closed: true },
+  { firm: "Chatham Financial", title: "Intern, Investment Management", url: "http://cf.com/careers", closed: true },
+  { firm: "Checkout.com", title: "Intern, Data Analytics", url: "https://www.checkout.com/jobs", closed: true },
+  { firm: "Government Economic Service", title: "Summer Placement Scheme", url: "https://www.gov.uk/guidance/how-to-apply-for-a-government-economic-service-summer-vacation-placement", closed: true },
+  { firm: "HDI Global", title: "Actuarial Internship", url: "https://ukcareers.hdi.global/", closed: true },
+  { firm: "Howdens", title: "IT Placement Programme", url: "https://careers.howdens.com/", closed: true },
+  { firm: "Interpath Advisory", title: "Intern Analyst", url: "http://interpath.com/", closed: true },
+  { firm: "Just", title: "Actuarial Summer Intern (July 2027)", url: "http://www.workatjust.co.uk/", closed: true },
+  { firm: "McKinsey & Company", title: "Future Black Leaders", url: "https://www.mckinsey.com/careers/students", closed: true },
+  { firm: "McKinsey & Company", title: "Future Talent Programme", url: "https://www.mckinsey.com/careers/students", closed: true },
+  { firm: "McKinsey & Company", title: "McKinsey Discover", url: "https://www.mckinsey.com/careers/students", closed: true },
+  { firm: "Meta", title: "Software Engineer Intern", url: "https://www.metacareers.com/careerprograms/students/", closed: true },
+  { firm: "Meta", title: "Security Engineer Intern", url: "https://www.metacareers.com/careerprograms/students/", closed: true },
+  { firm: "Morgan Stanley", title: "2027 Technology Summer Analyst Program", url: "https://morganstanley.tal.net/vx/lang-en-GB/mobile-0/brand-2/user-5764832/xf-854c2833f441/candidate/so/pm/1/pl/1/opp/21520-2027-Technology-Summer-Analyst-Programme-London/en-GB", closed: true },
+  { firm: "Oak Hill Advisors", title: "Summer Analyst 2027", url: "https://careers-oakhilladvisors.icims.com/", closed: true },
+  { firm: "Point72", title: "International Sector Analyst Internship", url: "https://point72.com/point72-academy/", closed: true },
+  { firm: "Point72", title: "2027 Cubist Quant Academy – Developers", url: "https://point72.com/point72-academy/", closed: true },
+  { firm: "Point72", title: "2027 Summer Internship – Data Engineer, Long/Short Equities", url: "https://point72.com/point72-academy/", closed: true },
+  { firm: "Rothschild & Co.", title: "2026 Discover Rothschild & Co Insight Day", url: "https://rothschildandco.tal.net/vx/lang-en-GB/mobile-0/appcentre-1/brand-4/candidate/so/pm/1/pl/1/opp/1050-2026-Discover-Rothschild-Co-Insight-Day/en-GB", closed: true },
+  { firm: "Silver 8 Capital", title: "Summer 2027 SWE Internship", url: "https://silver8capital.com/swe-intern-1", closed: true },
+  { firm: "Zebra Technologies", title: "2027 Year in Industry - UX Engineering", url: "http://careers.zebra.com/careers", closed: true },
+  { firm: "Grant Thornton", title: "Public Sector Audit 12 Month Placement Programme (Summer 2027) - Bristol", url: "https://www.grantthornton.co.uk/careers/early-careers-job-search/public-sector-audit-12-month-placement-programme-summer-2027---bristol_trn27_224/", closed: true },
+  { firm: "Antin Infrastructure Partners", title: "Investment | Internship", url: "https://antininfrastructurepartners-1655458195.teamtailor.com/jobs/8072275-investment-internship-london", closed: true },
+  { firm: "Morgan Stanley", title: "2027 Internal Audit Summer Analyst Programme", url: "https://morganstanley.tal.net/vx/candidate/so/pm/1/pl/1/opp/21493", closed: true },
+  { firm: "Morgan Stanley", title: "2027 Operations Summer Analyst Programme", url: "https://morganstanley.tal.net/vx/candidate/so/pm/1/pl/1/opp/21474", closed: true },
+  { firm: "Expedia", title: "Software Development Engineering Intern 2027", url: "https://expedia.wd108.myworkdayjobs.com/en-US/private/details/Applied-Science-Intern---Masters---2027---London_R-110540?workerSubType=c553432013ba103b0b56537ed4c71d12&locations=c553432013ba103bbc5cdb239b2d53be", newUrl: "https://expedia.wd108.myworkdayjobs.com/en-US/private/job/UK---London/Software-Development-Engineering-Intern---June-2027---London_R-110551" },
+  { firm: "M&G", title: "Technology Internship", url: "https://mgpru.wd3.myworkdayjobs.com/en-US/mandgprudential?q=Technology+Internship", newUrl: "https://mgpru.wd3.myworkdayjobs.com/en-US/mandgprudential/job/London/Technology-Internship--London-_R20891" },
+  { firm: "Cambridge Associates", title: "Cloud Software Engineering Internship (2027 start)", url: "https://www.cambridgeconsultants.com/jobs/cambridgeconsultantslimited/cloud-software-engineering-internship-2027-start/?gh_jid=4988184101", company: "Cambridge Consultants" },
+  { firm: "Cambridge Associates", title: "Software Engineering Internship (2027 start)", url: "https://www.cambridgeconsultants.com/jobs/cambridgeconsultantslimited/software-engineering-internship-2027-start/?gh_jid=4995733101", company: "Cambridge Consultants" },
+  { firm: "Cambridge Associates", title: "Software Test Engineering Internship (2027 start)", url: "https://www.cambridgeconsultants.com/jobs/cambridgeconsultantslimited/software-test-engineering-internship-2027-start/?gh_jid=4995787101", company: "Cambridge Consultants" },
+];
+
+const page = (url) => (url ?? "").split(/[?#]/)[0].replace(/\/$/, "").toLowerCase();
+const words = (title) => (title ?? "").toLowerCase().replace(/\s+/g, " ").trim();
+
+/**
+ * Applies HAND_CHECKED: drops the listings found closed, swaps moved links
+ * and corrects firms' names. Returns what was dropped. Nothing applies
+ * after HAND_CHECKED_UNTIL.
+ */
+export function applyHandChecks(results, { checks = HAND_CHECKED, until = HAND_CHECKED_UNTIL, now = new Date() } = {}) {
+  if (now.toISOString().slice(0, 10) > until) return [];
+  const find = (e) => checks.find((c) => words(c.title) === words(e.title) && page(c.url) === page(e.url));
+  const dropped = [];
+  for (const r of results) {
+    if (r.error) continue;
+    r.entries = r.entries.filter((e) => {
+      const check = find(e);
+      if (!check) return true;
+      if (check.closed) {
+        dropped.push(e);
+        return false;
+      }
+      if (check.newUrl) e.url = check.newUrl;
+      if (check.company) e.company = check.company;
+      return true;
+    });
+  }
+  return dropped;
+}

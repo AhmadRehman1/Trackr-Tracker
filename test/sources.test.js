@@ -312,10 +312,15 @@ test("targetjobs: a recruitment platform's name gives way to the firm whose boar
       { nid: 21, title: "Summer Internship 2027", path: "/o/21", sourceOrganisationName: "Mmc Careers", opportunityType: ["Internship"], applicationUrl: "https://mmc.wd1.myworkdayjobs.com/Careers/job/London/Summer_R1" },
       { nid: 22, title: "Placement 2027", path: "/o/22", sourceOrganisationName: "Alphasights Campus Recruiting", opportunityType: ["Placement"], applicationUrl: "https://job-boards.greenhouse.io/alphasightsresumedrop/jobs/1" },
       { nid: 23, title: "Summer Internship 2027", path: "/o/23", sourceOrganisationName: "Deloitte", opportunityType: ["Internship"], applicationUrl: "https://mmc.wd1.myworkdayjobs.com/Careers/job/London/Other_R2" },
+      // Names made from the board's address.
+      { nid: 24, title: "Equities Internship 2027", path: "/o/24", sourceOrganisationName: "Mgpru Mandgprudential", opportunityType: ["Internship"], applicationUrl: "https://mgpru.wd3.myworkdayjobs.com/mandgprudential/job/London/Equities_R20841" },
+      { nid: 25, title: "Consumer Internship 2027", path: "/o/25", sourceOrganisationName: "Lloydsbankinggroup", opportunityType: ["Internship"], applicationUrl: "https://lbg.wd3.myworkdayjobs.com/Undergraduate_careers/job/Leeds/Consumer_164873" },
+      // A business of the firm, named in the job's own title, keeps its name.
+      { nid: 26, title: "Data Summer Internship 2027", path: "/o/26", sourceOrganisationName: "Oliver Wyman", opportunityType: ["Internship"], applicationUrl: "https://mmc.wd1.myworkdayjobs.com/careers/job/Newcastle/Oliver-Wyman---Data_R_364984" },
     ],
   });
   const { entries } = await targetjobs.fetch();
-  assert.deepEqual(entries.map((e) => e.company), ["Barclays", "Marsh McLennan", "Alphasights", "Deloitte"]);
+  assert.deepEqual(entries.map((e) => e.company), ["Barclays", "Marsh McLennan", "Alphasights", "Deloitte", "M&G", "Lloyds Banking Group", "Oliver Wyman"]);
 });
 
 test("targetjobs: pages through results 100 at a time", async () => {
