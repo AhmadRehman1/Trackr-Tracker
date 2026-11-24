@@ -117,3 +117,22 @@ export async function fetchStatus(url, timeoutMs = 15_000) {
     return err?.name === "TimeoutError" ? "timeout" : null;
   }
 }
+
+/**
+ * Where a page ends up after its redirects, or null if the site doesn't
+ * answer. For job boards that send a taken-down job to an error page.
+ */
+export async function fetchFinalUrl(url, timeoutMs = 15_000) {
+  try {
+    const response = await fetch(url, {
+      headers: { "User-Agent": USER_AGENT, Accept: "text/html" },
+      redirect: "follow",
+      dispatcher: /^http:\/\/(localhost|127\.0\.0\.1)[:/]/.test(url) ? undefined : dispatcher,
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    response.body?.cancel().catch(() => {});
+    return response.url;
+  } catch {
+    return null;
+  }
+}

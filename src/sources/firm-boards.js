@@ -123,8 +123,12 @@ const BOARDS = [
 ];
 
 // Programmes a firm runs from a page of its own rather than a job board,
-// checked by hand. Listed until `until` (the end of that season) unless the
-// page is updated; the daily link check swaps the link if the page moves.
+// checked by hand. Listed until `until` (the end of that season), and only
+// while the page is there: firms take the page down when the programme
+// closes, so a page that's gone (404) drops the listing (dropGonePostings in
+// src/links.js) rather than having its link swapped for the careers page.
+// Goldman's Get Set page went in November 2026 and its programme pages no
+// longer mention it, so it's off the site until the page is back.
 export const PROGRAMMES = [
   {
     id: "goldman-get-set",
@@ -141,7 +145,7 @@ export const PROGRAMMES = [
 /** The hand-checked programme pages still in season. They aren't on The Trackr. */
 export function programmePages(now = new Date()) {
   const today = now.toISOString().slice(0, 10);
-  return PROGRAMMES.filter((p) => today <= p.until).map(({ until, ...p }) => ({ ...p, direct: true, deadline: null, notOnTrackr: true }));
+  return PROGRAMMES.filter((p) => today <= p.until).map(({ until, ...p }) => ({ ...p, direct: true, handKept: true, deadline: null, notOnTrackr: true }));
 }
 
 // Every firm's Workday site is served by Workday itself, which turns away a
