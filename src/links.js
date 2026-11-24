@@ -1,5 +1,5 @@
 import { daysUntil } from "./dates.js";
-import { fetchFinalUrl, fetchJson, fetchStatus, fetchText, mapWithConcurrency } from "./http.js";
+import { fetchFinalUrl, fetchJsonStatus, fetchStatus, fetchText, mapWithConcurrency } from "./http.js";
 import { companyKey, titleWords } from "./filters.js";
 
 // Making every listing link somewhere useful. The Trackr only has an
@@ -152,8 +152,11 @@ export function settleLinks(entries, now = new Date()) {
  * How to ask a job board whether the posting at `url` is still up: its
  * public API (`api`, read with `gone(body)`, a 404 meaning gone), or for
  * Greenhouse's EU boards, which have no public API, whether the page sends
- * you to the board's error page (`page`). Null for anything else: there,
- * a page that loads says nothing about whether the job is still open.
+ * you to the board's error page (`page`). `gone(body, status)` can also
+ * read an error answer: Workday answers 403 with error code S22 for a job
+ * it has taken down. Null for anything else: there, a page that loads
+ * (Workday's own job pages always do, and draw "page not found" with
+ * script) says nothing about whether the job is still open.
  */
 export function postingCheck(url) {
   let u;
@@ -185,6 +188,14 @@ export function postingCheck(url) {
   if (host === "apply.workable.com" && (m = /^\/([^/]+)\/j\/([A-Z0-9]+)/i.exec(path))) {
     return { api: `https://apply.workable.com/api/v2/accounts/${m[1]}/jobs/${m[2]}`, gone: (b) => typeof b?.state === "string" && b.state !== "published" };
   }
+  if (/^[^.]+\.wd\d+\.myworkdayjobs\.com$/.test(host) && (m = /^\/(?:[a-z]{2}-[A-Z]{2}\/)?([^/]+)\/(job\/.+)$/.exec(path))) {
+    const tenant = host.split(".")[0];
+    return {
+      api: `https://${host}/wday/cxs/${tenant}/${m[1]}/${m[2]}`,
+      workday: true,
+      gone: (b, status) => (status === 403 && b?.errorCode === "S22") || (status === 200 && !b?.jobPostingInfo),
+    };
+  }
   if (/\.oraclecloud\.com$/.test(host) && (m = /\/sites\/([^/]+)\/(?:job|requisitions\/preview)\/(\d+)/.exec(path))) {
     const finder = `ById;Id=%22${m[2]}%22,siteNumber=${m[1]}`;
     return {
@@ -202,10 +213,13 @@ export function postingCheck(url) {
  * programme's page down when it closes. Only a definite answer counts: a
  * site that's down, slow or turning us away today leaves the listing be.
  * Any other listing of the same page goes too. Returns what was
- * dropped. `ask(url)` is { status, body } from the API; `finalUrlOf` and
+ * dropped. `ask(url)` is { status, body } from the API (fetchJsonStatus); `finalUrlOf` and
  * `statusOf` are fetchFinalUrl and fetchStatus (src/http.js), or stand-ins.
  */
-export async function dropGonePostings(results, { ask = askApi, finalUrlOf = fetchFinalUrl, statusOf = fetchStatus, concurrency = 6 } = {}) {
+export async function dropGonePostings(
+  results,
+  { ask = fetchJsonStatus, finalUrlOf = fetchFinalUrl, statusOf = fetchStatus, concurrency = 6, workdayGapMs = 600, workdayGiveUpAfter = 3 } = {},
+) {
   const asked = new Map();
   const once = (key, fn) => {
     if (!asked.has(key)) asked.set(key, fn());
@@ -219,9 +233,25 @@ export async function dropGonePostings(results, { ask = askApi, finalUrlOf = fet
     const check = postingCheck(e.url);
     if (!check) return false;
     if (check.page) return check.gone(await once(`page ${check.page}`, () => finalUrlOf(check.page)));
-    const { status, body } = await once(`api ${check.api}`, () => ask(check.api));
+    const { status, body } = await once(`api ${check.api}`, () => (check.workday ? askWorkday(check.api) : ask(check.api)));
     if (status === 404 || status === 410) return true;
-    return status === 200 && check.gone(body);
+    return check.gone(body, status) && (status === 200 || check.workday === true);
+  };
+  // Workday turns away anyone who asks too often (see WORKDAY in
+  // src/sources/firm-boards.js): one question at a time with a pause
+  // between, and none left for today once it has said no three times running.
+  let workdayTurn = Promise.resolve();
+  let refusals = 0;
+  const askWorkday = (api) => {
+    const turn = workdayTurn.then(async () => {
+      if (refusals >= workdayGiveUpAfter) return { status: null, body: null };
+      await sleep(workdayGapMs);
+      const answer = await ask(api);
+      refusals = answer.status === 429 ? refusals + 1 : 0;
+      return answer;
+    });
+    workdayTurn = turn.catch(() => {});
+    return turn;
   };
   const entries = results.flatMap((r) => (r.error ? [] : r.entries.filter((e) => e.url)));
   const flags = await mapWithConcurrency(entries, concurrency, (e) => isGone(e).catch(() => false));
@@ -235,13 +265,7 @@ export async function dropGonePostings(results, { ask = askApi, finalUrlOf = fet
   return gone;
 }
 
-async function askApi(url) {
-  try {
-    return { status: 200, body: await fetchJson(url, { slowDownRetries: 0 }) };
-  } catch (err) {
-    return { status: err.status ?? null, body: null };
-  }
-}
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
  * Checks every listing's link and swaps a dead one (404/410, or the site

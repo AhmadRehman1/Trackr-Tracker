@@ -122,6 +122,32 @@ const BOARDS = [
   { ats: "goldman", slug: "gs", company: "Goldman Sachs" },
 ];
 
+/**
+ * The firm whose job board a link is on, from the boards above (Barclays
+ * for barclays.wd3.myworkdayjobs.com/...), or null. For aggregators that
+ * name the recruitment platform instead of the firm ("Talentbrew").
+ */
+export function companyAtLink(url) {
+  let u;
+  try {
+    u = new URL(url);
+  } catch {
+    return null;
+  }
+  const host = u.hostname.toLowerCase();
+  const first = u.pathname.split("/").filter(Boolean)[0]?.toLowerCase();
+  const board = BOARDS.find((b) => {
+    if (b.ats === "workday") return host === `${b.slug}.wd${b.wd}.myworkdayjobs.com`.toLowerCase();
+    if (b.ats === "oracle") return host === b.host;
+    if (b.ats === "greenhouse") return /(^|\.)greenhouse\.io$/.test(host) && first === b.slug.toLowerCase();
+    if (b.ats === "lever") return /(^|\.)lever\.co$/.test(host) && first === b.slug.toLowerCase();
+    if (b.ats === "ashby") return host === "jobs.ashbyhq.com" && first === b.slug.toLowerCase();
+    if (b.ats === "smartrecruiters") return host === "jobs.smartrecruiters.com" && first === b.slug.toLowerCase();
+    return false;
+  });
+  return board?.company ?? null;
+}
+
 // Programmes a firm runs from a page of its own rather than a job board,
 // checked by hand. Listed until `until` (the end of that season), and only
 // while the page is there: firms take the page down when the programme

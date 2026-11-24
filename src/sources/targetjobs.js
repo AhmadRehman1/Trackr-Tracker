@@ -3,6 +3,7 @@ import { cleanUrl } from "../links.js";
 import { isUkLocation, isUnwantedTitle, studentRoleKind } from "../filters.js";
 import { today, toIsoDate } from "../dates.js";
 import { fromText } from "../application.js";
+import { companyAtLink } from "./firm-boards.js";
 
 // TargetJobs' own search service, as called by its frontend. It returns empty
 // results unless the request carries the same Origin and x-host headers.
@@ -174,6 +175,12 @@ function linkOf(doc) {
   return direct ? { url: direct, direct: true } : { url: SITE + doc.path };
 }
 
+// Names TargetJobs sometimes gives for a job fed in from a firm's
+// recruitment platform: the platform's, or its careers site's, not the firm's.
+const PLATFORM_NAME = /^(talent ?brew|candidate experience site|workday|.+ careers|.+ campus recruiting)$/i;
+
 function companyOf(doc) {
-  return (doc.organisation?.title || doc.sourceOrganisationName || "Unknown company").trim();
+  const name = (doc.organisation?.title || doc.sourceOrganisationName || "Unknown company").trim();
+  if (!PLATFORM_NAME.test(name)) return name;
+  return companyAtLink(doc.applicationUrl) ?? name.replace(/ (careers|campus recruiting)$/i, "");
 }

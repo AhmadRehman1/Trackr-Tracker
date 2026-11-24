@@ -161,9 +161,14 @@ test("postingCheck asks each job board's own API, and nothing for other sites", 
   assert.equal(postingCheck("https://apply.workable.com/focusrite/j/BFA6731604").api, "https://apply.workable.com/api/v2/accounts/focusrite/jobs/BFA6731604");
   assert.match(postingCheck("https://ekbq.fa.em2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_2/requisitions/preview/1953").api, /finder=ById;Id=%221953%22,siteNumber=CX_2$/);
   assert.equal(postingCheck("https://job-boards.eu.greenhouse.io/baringa/jobs/5028472101").page, "https://job-boards.eu.greenhouse.io/baringa/jobs/5028472101");
-  // A careers page, or Workday (which turns away the daily run), says nothing for certain.
+  assert.equal(
+    postingCheck("https://barclays.wd3.myworkdayjobs.com/External_Career_Site_Barclays/job/Birmingham-One-Snow-Hill/UK-Corporate-Banking_JR-0000124204").api,
+    "https://barclays.wd3.myworkdayjobs.com/wday/cxs/barclays/External_Career_Site_Barclays/job/Birmingham-One-Snow-Hill/UK-Corporate-Banking_JR-0000124204",
+  );
+  assert.equal(postingCheck("https://mufgub.wd3.myworkdayjobs.com/en-US/MUFG-EarlyCareers/job/X_1-WD").api, "https://mufgub.wd3.myworkdayjobs.com/wday/cxs/mufgub/MUFG-EarlyCareers/job/X_1-WD");
+  // A careers page, or a Workday board's front page, says nothing for certain.
   assert.equal(postingCheck("https://www.goldmansachs.com/careers/students/programs/"), null);
-  assert.equal(postingCheck("https://mufgub.wd3.myworkdayjobs.com/en-US/MUFG-EarlyCareers/job/X_1-WD"), null);
+  assert.equal(postingCheck("https://mmc.wd1.myworkdayjobs.com/Careers"), null);
   assert.equal(postingCheck("not a link"), null);
 });
 
@@ -211,4 +216,36 @@ test("dropGonePostings drops what the job board says has gone, and only on a def
   assert.deepEqual(results[1].entries, [oracleUp]);
   // The same API is asked once, however many listings share it.
   assert.equal(asked.filter((u) => u.endsWith("/jobs/1")).length, 1);
+});
+
+test("dropGonePostings: Workday, asked one at a time, says a job has gone with error S22; three refusals in a row stop it for the day", async () => {
+  const wd = (n) => ({ company: "Barclays", title: `Internship ${n}`, url: `https://barclays.wd3.myworkdayjobs.com/External/job/London/Job_JR-${n}` });
+  const entries = [wd(1), wd(2), wd(3), wd(4), wd(5), wd(6), wd(7), wd(8)];
+  const answers = {
+    1: { status: 403, body: { errorCode: "S22", httpStatus: 403, message: "permission denied" } }, // taken down
+    2: { status: 200, body: { jobPostingInfo: { title: "Internship 2", canApply: true } } }, // live
+    3: { status: 404, body: { errorCode: "S21" } }, // never there
+    4: { status: 403, body: null }, // a bot wall, not Workday's answer
+    5: { status: 429, body: null },
+    6: { status: 429, body: null },
+    7: { status: 429, body: null },
+    8: { status: 403, body: { errorCode: "S22" } }, // not asked: Workday said no three times running
+  };
+  let inFlight = 0;
+  let most = 0;
+  const asked = [];
+  const ask = async (url) => {
+    const n = Number(url.match(/JR-(\d+)$/)[1]);
+    asked.push(n);
+    most = Math.max(most, ++inFlight);
+    await new Promise((r) => setTimeout(r, 5));
+    inFlight--;
+    return answers[n];
+  };
+  const results = [{ entries }];
+  const gone = await dropGonePostings(results, { ask, workdayGapMs: 0 });
+  assert.deepEqual(gone.map((e) => e.title), ["Internship 1", "Internship 3"]);
+  assert.deepEqual(results[0].entries.map((e) => e.title), ["Internship 2", "Internship 4", "Internship 5", "Internship 6", "Internship 7", "Internship 8"]);
+  assert.equal(most, 1);
+  assert.ok(!asked.includes(8));
 });
