@@ -136,3 +136,29 @@ export async function fetchFinalUrl(url, timeoutMs = 15_000) {
     return null;
   }
 }
+
+/**
+ * A JSON API's status and parsed body (or null), without throwing on an
+ * error status: some APIs say why in the body of a 403 or 404 (Workday's
+ * error codes). Status null if the site doesn't answer.
+ */
+export async function fetchJsonStatus(url, timeoutMs = 20_000) {
+  try {
+    const response = await fetch(url, {
+      headers: { "User-Agent": USER_AGENT, Accept: "application/json" },
+      redirect: "follow",
+      dispatcher: /^http:\/\/(localhost|127\.0\.0\.1)[:/]/.test(url) ? undefined : dispatcher,
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    const text = await response.text();
+    let body = null;
+    try {
+      body = JSON.parse(text);
+    } catch {
+      // not JSON (an error page)
+    }
+    return { status: response.status, body };
+  } catch {
+    return { status: null, body: null };
+  }
+}

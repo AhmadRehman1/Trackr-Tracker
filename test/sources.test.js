@@ -305,6 +305,19 @@ test("targetjobs: sends its site headers, prefers the firm's own link, and drops
   assert.equal(entries[2].details, "KPMG");
 });
 
+test("targetjobs: a recruitment platform's name gives way to the firm whose board the link is on", async () => {
+  fakeTargetjobs({
+    roles: [
+      { nid: 20, title: "UK Corporate Banking Summer Internship Programme 2027", path: "/o/20", sourceOrganisationName: "Talentbrew", opportunityType: ["Internship"], applicationUrl: "https://barclays.wd3.myworkdayjobs.com/External_Career_Site_Barclays/job/Birmingham/UK-Corporate-Banking_JR-1" },
+      { nid: 21, title: "Summer Internship 2027", path: "/o/21", sourceOrganisationName: "Mmc Careers", opportunityType: ["Internship"], applicationUrl: "https://mmc.wd1.myworkdayjobs.com/Careers/job/London/Summer_R1" },
+      { nid: 22, title: "Placement 2027", path: "/o/22", sourceOrganisationName: "Alphasights Campus Recruiting", opportunityType: ["Placement"], applicationUrl: "https://job-boards.greenhouse.io/alphasightsresumedrop/jobs/1" },
+      { nid: 23, title: "Summer Internship 2027", path: "/o/23", sourceOrganisationName: "Deloitte", opportunityType: ["Internship"], applicationUrl: "https://mmc.wd1.myworkdayjobs.com/Careers/job/London/Other_R2" },
+    ],
+  });
+  const { entries } = await targetjobs.fetch();
+  assert.deepEqual(entries.map((e) => e.company), ["Barclays", "Marsh McLennan", "Alphasights", "Deloitte"]);
+});
+
 test("targetjobs: pages through results 100 at a time", async () => {
   const opportunities = Array.from({ length: 150 }, (_, i) => ({ nid: i, title: `Insight ${i}`, path: `/o/${i}`, sourceOrganisationName: "Firm" }));
   const bodies = fakeTargetjobs({ opportunities });
