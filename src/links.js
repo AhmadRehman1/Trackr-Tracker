@@ -1,5 +1,5 @@
 import { daysUntil } from "./dates.js";
-import { fetchStatus, fetchText, mapWithConcurrency } from "./http.js";
+import { fetchFinalUrl, fetchJson, fetchStatus, fetchText, mapWithConcurrency } from "./http.js";
 import { companyKey, titleWords } from "./filters.js";
 
 // Making every listing link somewhere useful. The Trackr only has an
@@ -141,6 +141,106 @@ export function settleLinks(entries, now = new Date()) {
     delete e.takenFrom;
   }
   return notOpen;
+}
+
+// Jobs taken down before their closing date (filled, or closed early) and
+// jobs with no closing date at all are never dropped by date, and a dead
+// link would only be swapped for the firm's careers page. Where the job
+// board can say for certain that a posting has gone, the listing goes.
+
+/**
+ * How to ask a job board whether the posting at `url` is still up: its
+ * public API (`api`, read with `gone(body)`, a 404 meaning gone), or for
+ * Greenhouse's EU boards, which have no public API, whether the page sends
+ * you to the board's error page (`page`). Null for anything else: there,
+ * a page that loads says nothing about whether the job is still open.
+ */
+export function postingCheck(url) {
+  let u;
+  try {
+    u = new URL(url);
+  } catch {
+    return null;
+  }
+  const host = u.hostname;
+  const path = u.pathname;
+  let m;
+  if (/^(job-boards|boards)\.greenhouse\.io$/.test(host) && (m = /^\/([^/]+)\/jobs\/(\d+)/.exec(path))) {
+    return { api: `https://boards-api.greenhouse.io/v1/boards/${m[1]}/jobs/${m[2]}`, gone: () => false };
+  }
+  if (/^(job-boards|boards)\.eu\.greenhouse\.io$/.test(host) && /^\/[^/]+\/jobs\/\d+/.test(path)) {
+    return { page: url, gone: (finalUrl) => /[?&]error=true\b/.test(finalUrl ?? "") };
+  }
+  if (/^jobs\.(eu\.)?lever\.co$/.test(host) && (m = /^\/([^/]+)\/([0-9a-f-]{36})/.exec(path))) {
+    const api = host === "jobs.eu.lever.co" ? "api.eu.lever.co" : "api.lever.co";
+    return { api: `https://${api}/v0/postings/${m[1]}/${m[2]}`, gone: () => false };
+  }
+  if (host === "jobs.ashbyhq.com" && (m = /^\/([^/]+)\/([0-9a-f-]{36})/.exec(path))) {
+    const id = m[2];
+    return { api: `https://api.ashbyhq.com/posting-api/job-board/${m[1]}`, gone: (b) => Array.isArray(b?.jobs) && !b.jobs.some((j) => j.id === id) };
+  }
+  if (host === "jobs.smartrecruiters.com" && (m = /^\/([^/]+)\/(\d+)/.exec(path))) {
+    return { api: `https://api.smartrecruiters.com/v1/companies/${m[1]}/postings/${m[2]}`, gone: (b) => b?.active === false };
+  }
+  if (host === "apply.workable.com" && (m = /^\/([^/]+)\/j\/([A-Z0-9]+)/i.exec(path))) {
+    return { api: `https://apply.workable.com/api/v2/accounts/${m[1]}/jobs/${m[2]}`, gone: (b) => typeof b?.state === "string" && b.state !== "published" };
+  }
+  if (/\.oraclecloud\.com$/.test(host) && (m = /\/sites\/([^/]+)\/(?:job|requisitions\/preview)\/(\d+)/.exec(path))) {
+    const finder = `ById;Id=%22${m[2]}%22,siteNumber=${m[1]}`;
+    return {
+      api: `https://${host}/hcmRestApi/resources/latest/recruitingCEJobRequisitionDetails?expand=all&onlyData=true&finder=${finder}`,
+      gone: (b) => Array.isArray(b?.items) && !b.items.some((i) => i.Title),
+    };
+  }
+  return null;
+}
+
+/**
+ * Drops listings whose posting has gone: the job board's own API says so
+ * (see postingCheck), or it's a programme page kept by hand (`handKept`)
+ * that is no longer there (404/410), such as a firm taking its insight
+ * programme's page down when it closes. Only a definite answer counts: a
+ * site that's down, slow or turning us away today leaves the listing be.
+ * Any other listing of the same page goes too. Returns what was
+ * dropped. `ask(url)` is { status, body } from the API; `finalUrlOf` and
+ * `statusOf` are fetchFinalUrl and fetchStatus (src/http.js), or stand-ins.
+ */
+export async function dropGonePostings(results, { ask = askApi, finalUrlOf = fetchFinalUrl, statusOf = fetchStatus, concurrency = 6 } = {}) {
+  const asked = new Map();
+  const once = (key, fn) => {
+    if (!asked.has(key)) asked.set(key, fn());
+    return asked.get(key);
+  };
+  const isGone = async (e) => {
+    if (e.handKept) {
+      const status = await once(`status ${e.url}`, () => statusOf(e.url));
+      return status === 404 || status === 410;
+    }
+    const check = postingCheck(e.url);
+    if (!check) return false;
+    if (check.page) return check.gone(await once(`page ${check.page}`, () => finalUrlOf(check.page)));
+    const { status, body } = await once(`api ${check.api}`, () => ask(check.api));
+    if (status === 404 || status === 410) return true;
+    return status === 200 && check.gone(body);
+  };
+  const entries = results.flatMap((r) => (r.error ? [] : r.entries.filter((e) => e.url)));
+  const flags = await mapWithConcurrency(entries, concurrency, (e) => isGone(e).catch(() => false));
+  const gone = entries.filter((_, i) => flags[i]);
+  if (gone.length === 0) return [];
+  const goneUrls = new Set(gone.map((e) => e.url));
+  for (const r of results) {
+    if (r.error) continue;
+    r.entries = r.entries.filter((e) => !goneUrls.has(e.url));
+  }
+  return gone;
+}
+
+async function askApi(url) {
+  try {
+    return { status: 200, body: await fetchJson(url, { slowDownRetries: 0 }) };
+  } catch (err) {
+    return { status: err.status ?? null, body: null };
+  }
 }
 
 /**

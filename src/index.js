@@ -3,7 +3,7 @@ import firmBoards from "./sources/firm-boards.js";
 import higherin from "./sources/higherin.js";
 import targetjobs from "./sources/targetjobs.js";
 import efinancialcareers from "./sources/efinancialcareers.js";
-import { cleanUrl, recheckOverdue, repairLinks, settleLinks } from "./links.js";
+import { cleanUrl, dropGonePostings, recheckOverdue, repairLinks, settleLinks } from "./links.js";
 import { companyKey, isKnownCompany } from "./filters.js";
 import { dropClosed, dropCrossSourceDuplicates, dropRemovedOnRequest, tidyEntry } from "./pipeline.js";
 import { withFirmTests } from "./firm-tests.js";
@@ -101,6 +101,9 @@ async function main() {
 
   dropRemovedOnRequest(results);
   dropClosed(results);
+  // Taken down before their closing date (or with none): the job board says so.
+  const gone = await dropGonePostings(results);
+  if (gone.length > 0) console.log(`Dropped ${gone.length} listing${gone.length === 1 ? "" : "s"} taken down by the firm: ${gone.map((e) => `${e.company} (${e.title})`).join(", ")}.`);
   flagFirmsNotOnTrackr(results);
   dropCrossSourceDuplicates(results);
   // What each firm usually asks you to sit, with its own preparation pages.
