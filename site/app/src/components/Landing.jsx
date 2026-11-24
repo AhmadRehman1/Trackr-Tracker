@@ -94,7 +94,7 @@ function JoinForm() {
         <input id="join-email" name="email" ref={email} type="email" inputMode="email" autoComplete="email" placeholder="you@uni.ac.uk" required />
         {/* Hidden from people; bots fill it in. */}
         {/* Not "website": Safari's AutoFill fills that from your contact card, and real people looked like bots. */}
-        <input className="trap" name="trap" tabIndex={-1} autoComplete="off" aria-hidden="true" />
+        <input className="trap" name="trap" tabIndex={-1} autoComplete="off" aria-hidden="true" hidden />
         <button type="submit" id="join-button" className="lift" disabled={busy}>
           Get my tracker
         </button>

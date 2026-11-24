@@ -284,7 +284,8 @@ select {
   border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 16px;
 }
 .join-form .join-name { flex: 1 1 120px; }
-.trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+/* Bot-catching fields: hidden outright. Moved off-screen, browsers' autofill still filled them, and real people were turned away as bots. */
+.trap { display: none !important; }
 .join-note { margin: 10px 0 0; font-size: 13px; color: var(--muted); }
 .join-note.ok { color: var(--ok); font-weight: 600; }
 .join-note.error { color: var(--alert); font-weight: 600; }

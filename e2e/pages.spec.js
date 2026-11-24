@@ -148,3 +148,15 @@ test("sign-up links carry where the visit came from, for the owner's stats", asy
   await page.goto("/opportunities?utm_source=tsr");
   await expect(page.locator("a[data-start]").first()).toHaveAttribute("href", "/signup?from=%2Fopportunities&ref=tsr");
 });
+
+test("the bot-catching fields are fully hidden, so browsers' autofill leaves them alone", async ({ page }) => {
+  // Moved off-screen isn't enough: autofill filled them, and real people were turned away as bots.
+  for (const path of ["/", "/signup"]) {
+    await page.goto(path);
+    const traps = page.locator('input[name="trap"]');
+    await expect(traps.first()).toBeAttached();
+    for (const trap of await traps.all()) {
+      expect(await trap.evaluate((el) => getComputedStyle(el).display), path).toBe("none");
+    }
+  }
+});
