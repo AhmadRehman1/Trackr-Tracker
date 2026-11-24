@@ -1,6 +1,6 @@
 // Steps run on every source's listings together, before anything is reported:
 // dropping closed programmes and marking the same programme listed twice.
-import { companyKey, isForWomen, isSameProgramme, registerInterestTitle, titleWords } from "./filters.js";
+import { companyKey, isForWomen, isSameProgramme, jobPosting, registerInterestTitle, titleWords } from "./filters.js";
 import { daysUntil, singleDate, today } from "./dates.js";
 
 /** What every source's listings get on arrival: a women's tag, "Register interest", and an event's date out of its details. */
@@ -173,7 +173,10 @@ export function dropCrossSourceDuplicates(results) {
     for (const e of r.entries) {
       // Another site's copy, or the same site listing it twice (same page,
       // same closing date: "Spring Insight Event" and "... - EMEA").
+      // The same job on a firm's job board is the same listing, however a site spells the firm.
+      const job = jobPosting(e.url);
       e.duplicateOf =
+        (job && [...seen, ...here].find((s) => jobPosting(s.url) === job)) ??
         seen.find((s) => isSameProgramme(e, s)) ??
         here.find((s) => page(s.url) === page(e.url) && s.deadline === e.deadline && isSameProgramme(e, s, { strict: true }));
       e.duplicate = !!e.duplicateOf;

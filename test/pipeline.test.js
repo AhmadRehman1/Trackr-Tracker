@@ -140,3 +140,24 @@ test("dropRemovedOnRequest: a firm's takedown goes on every site, other programm
   dropRemovedOnRequest(results);
   assert.deepEqual(results.flatMap((r) => (r.entries ?? []).map((e) => e.key)), ["trackr:2", "higherin:2"]);
 });
+
+test("dropCrossSourceDuplicates: the same Workday job is one listing, however each site spells the firm or links to it", () => {
+  const job = (key, company, url) => ({ key, company, title: "Actuarial Summer Internship - 2027", url });
+  const results = [
+    { source: { id: "trackr" }, entries: [job("trackr:1", "Arch Insurance International", "https://archgroup.wd1.myworkdayjobs.com/en-US/Careers/job/Actuarial-Summer-Internship---2027_R26_1214")] },
+    {
+      source: { id: "targetjobs" },
+      entries: [
+        job("targetjobs:1", "Arch Capital Group", "https://archgroup.wd1.myworkdayjobs.com/en-US/Careers/job/London-United-Kingdom/Actuarial-Summer-Internship---2027_R26_1214"),
+        job("targetjobs:2", "Acgl", "https://archgroup.wd1.myworkdayjobs.com/Careers/job/London-United-Kingdom/Actuarial-Summer-Internship---2027_R26_1214?source=x"),
+        // A different job at the same firm, with the same title: not a copy.
+        job("targetjobs:3", "Acgl", "https://archgroup.wd1.myworkdayjobs.com/Careers/job/Bermuda/Actuarial-Summer-Internship---2027_R26_9999"),
+      ],
+    },
+  ];
+  dropCrossSourceDuplicates(results);
+  const dup = Object.fromEntries(results.flatMap((r) => r.entries).map((e) => [e.key, e.duplicateOf?.key ?? null]));
+  assert.equal(dup["targetjobs:1"], "trackr:1");
+  assert.equal(dup["targetjobs:2"], "trackr:1");
+  assert.equal(dup["targetjobs:3"], null);
+});

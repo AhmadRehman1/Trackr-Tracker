@@ -225,6 +225,30 @@ export function companyKey(name) {
  * filler are dropped ("2027 Spring Insight Event - EMEA" vs "Spring Insight
  * Event - EMEA 2027").
  */
+/**
+ * A job board's own job, the same whichever site links to it or how: for
+ * Workday, the tenant and the job's number (".../job/London/Actuarial-
+ * Summer-Internship---2027_R26_1214" with or without "/en-US", the
+ * location or a ?query is "archgroup R26_1214"). Null for anything else,
+ * where the same page can hold many programmes (a careers page).
+ */
+export function jobPosting(url) {
+  let u;
+  try {
+    u = new URL(url);
+  } catch {
+    return null;
+  }
+  const tenant = /^([^.]+)\.wd\d+\.myworkdayjobs\.com$/i.exec(u.hostname)?.[1];
+  if (!tenant) return null;
+  const parts = u.pathname.split("/").filter(Boolean);
+  if (parts.at(-1) === "apply") parts.pop();
+  const i = parts.findIndex((p) => p === "job" || p === "details");
+  const last = i >= 0 ? parts.at(-1) : null;
+  const id = last?.includes("_") ? last.slice(last.indexOf("_") + 1) : null;
+  return id ? `${tenant.toLowerCase()} ${id.toLowerCase()}` : null;
+}
+
 export function isSameProgramme(a, b, { strict = false } = {}) {
   if (!isKnownCompany(a.company, new Set([companyKey(b.company)]))) return false;
   // Different years are different programmes ("Spring Insight 2025" isn't "Spring Insight 2027").
