@@ -28,6 +28,21 @@ decoration. A real product, not a template. When in doubt, remove something.
 
 One accent colour. Red only for "closing soon", green only for offers.
 
+- Never a pure grey (red, green and blue equal). Paper (`--bg`, `--surface`,
+  `--border`) is a faintly warm off-white; ink (`--text`, `--muted`) is a
+  faintly blue near-black, on purpose, like ink on paper. The dark theme is
+  cool throughout. A new grey takes the temperature of the family it joins;
+  don't start a third.
+- A colour's shades (hover, pressed, its dark-theme value, tints mixed from it)
+  keep its hue within a few degrees in OKLCH; only lightness and chroma change.
+  Now: accent 265–268, alert 24, ok 156 in both themes.
+- In the dark theme, every colour keeps its hue and loses chroma (the accent goes
+  from 0.138 to 0.081). It's lighter so it reads as text on the dark page, and a
+  light colour at full chroma glows. Change it in the dark tokens, never per component.
+- Text and icons on a coloured fill are `--bg` (it flips with the theme) or a
+  deeper shade of that fill's own colour, at 4.5:1 for text and 3:1 for icons;
+  never `--muted` or black on a colour.
+
 ## Type
 - UI and headings: **Schibsted Grotesk** (self-hosted, `fonts/schibsted-grotesk.woff2`).
 - Body: Schibsted Grotesk too, 15.5px (one typeface for the whole site; only the wordmark differs).
@@ -43,10 +58,39 @@ One accent colour. Red only for "closing soon", green only for offers.
 - The front page headline runs the full width (up to 92px); the pitch and the product shot sit under it. Section titles up to 60px, page titles up to 72px.
 - Live numbers are large figures (up to 84px) in a band under a 2px ink rule. Firm names are in ink at up to 34px.
 - Labels: 12px small capitals, +0.06em, in a colour; never filled pills.
+- Line height tightens as the type grows: the biggest headlines 0.95–1.05,
+  stepping up to 1.2–1.3 for 20–28px headings, and a heading is never looser
+  than a smaller one. Body text and labels 1.5; long reading (FAQ answers, How
+  to apply) 1.6. A heading never inherits the body's line height.
+- Weight: body text, descriptions, hints and table cells are 400. 600–700 is
+  for headings, labels that name things (field labels, table headers, small
+  capitals, buttons) and at most one value per block, the one that matters
+  (an urgent closing date). Never bold a paragraph.
+- Alignment: left-align anything that runs past two lines. Centre only headings
+  and text of one or two lines (the closing band, a short empty state), and a
+  heading takes the alignment of the text it introduces.
+- Text of different sizes on one line (a figure and its unit, a stage name and
+  its count, a title and its date) aligns on the baseline (`align-items:
+  baseline`), never the centre. Text beside an icon, checkbox or toggle centres on it.
+- Stacked figure and label: start with a gap equal to the label's font size (a
+  13px label 13px under its figure). When the two sizes are within 1.25× of
+  each other, they're lines of one block at the larger line height, no gap.
 
 ## Space and shape
 - Spacing scale (px): 4, 8, 12, 16, 24, 32, 48, 64, 96.
 - Sections 96px apart on desktop, 64px on phones. Hero top padding 96 to 128px.
+- A heading sits much closer to what it introduces than to what's above it: at
+  least twice the space above as below (48px above and 8px below by default; a
+  section title has the section spacing above it). Zero the top margin of the
+  element after it (`h2 + p { margin-top: 0 }`) so the small gap survives margin
+  collapse. A heading at the top of a box uses the box's padding as its space above.
+- Buttons and fields: the text's line fills about half the control's height
+  (15px text, 10px top and bottom, about 44px with the border). Buttons, fields,
+  chips, tabs, menu items and the toast have twice as much padding at the sides
+  as at the top (`10px 20px`), 2–3px less on the side of a leading icon. Cards,
+  panels and bands never have less at the sides than at the top. On touch
+  screens a control under 44px keeps its look and gets a 44px hit area from a
+  pseudo-element.
 - Corners 6px. Something rounded inside a padded box: the box's radius is the
   inner radius plus the padding (the header dropdown 14px, the stage columns 18px),
   so the curves run parallel.
@@ -63,7 +107,8 @@ One accent colour. Red only for "closing soon", green only for offers.
   matter most (the numbers band, a list's first row, the list's section heads). No shadows.
 - One reversed-out band per page: the closing call to action, full width, in
   `--ink` with `--bg` type (so it flips in dark mode). Links and focus rings
-  inside it use `--bg`, never the accent.
+  inside it use `--bg`, never the accent. Its button is the normal size: the
+  band and its headline carry the emphasis, not an oversized button.
 - Visitor pages grow to 1760px wide, with side margins that scale (24px to 80px), so
   big monitors aren't two-thirds empty. On the front page from 1200px the headline
   and sign-up sit on the left and the product shot fills the right, together
@@ -75,6 +120,40 @@ One accent colour. Red only for "closing soon", green only for offers.
   columns. Phones stay one column.
 - The list's default sort is "Open first": "Taking applications", then
   "Opening later", each by closing date.
+
+## Words, forms and states
+- Sentence case for every UI string (buttons, labels, headings, menus, tabs,
+  table headers, toasts, email subjects): capitalise the first word, names and
+  acronyms, nothing else. "My applications", "Delete my tracker", never "My
+  Applications". Small-capital labels are written in sentence case and set in
+  capitals by CSS.
+- Buttons, and links styled as buttons, start with a verb and say what happens:
+  "Get my tracker", "Browse opportunities", "Save changes". Never a bare
+  Submit, OK, Continue, Yes or Confirm.
+- Every input, select and textarea has a visible label above it, tied with
+  `for`/`id` or by wrapping it; checkboxes, radios and switches have theirs
+  beside them. A placeholder is never the label: leave it empty or use it for
+  an example (you@uni.ac.uk). The one exception is a lone search box with a
+  visible magnifier, which still has an `aria-label`.
+- Destructive actions (Delete, Remove, Discard, Leave) never sit beside Save or
+  a confirm button and are never styled as the main button. In a row of
+  buttons the destructive one comes first in the markup and is pushed to the
+  far end with `margin-inline-end: auto` (never `order`, which breaks the tab
+  order). Delete my tracker sits apart in its own danger zone under a hairline,
+  behind a confirmation. When the confirm button is the destructive action
+  ("Delete your tracker?"), Cancel and Delete sit together and Cancel takes the focus.
+- Tables: columns of quantities people compare (counts, days left,
+  percentages) are right-aligned, header included, with tabular figures and
+  the same number of decimals down the column. Text, and numbers that are
+  names (IDs, phone numbers), stay left.
+- Every list, board, search and stats panel that can be empty shows three
+  things: what's empty in plain words, one line on what goes there, and one
+  button for the next step, chosen by why it's empty. Nothing there yet: it
+  starts the first one (My applications → "Browse opportunities"). A search or
+  filter found nothing: it clears it, and the text names the search. It failed
+  to load: "Try again". One message per cause, never a bare "No items found."
+- Not adopted, on purpose: layered drop shadows (there are no shadows) and an
+  oversized call-to-action button (see the reversed-out band).
 
 ## Motion
 The front page, live list and tracker are a small app (`site/app`): React
@@ -166,4 +245,13 @@ against a local copy of `site/public` with `/api/demo` stubbed:
 2. Check `document.documentElement.scrollWidth - innerWidth === 0` (no sideways scroll).
 3. No console errors; exactly one visible H1; fonts loaded (`document.fonts.check`).
 4. Keyboard: the header dropdowns open with Enter, close with Esc (focus returns), and Tab moves through them.
-5. Show before and after screenshots.
+5. Computed styles of what you changed: line-height ÷ font-size per text style
+   (headings never looser than a smaller heading), body and cell weight 400,
+   blocks of three or more lines left-aligned, controls' line ÷ height between
+   0.4 and 0.6 with side padding twice the top, and at least twice the space
+   above each heading as below it.
+6. Type into every field you touched: its label is still there. Empty the data
+   you touched (nothing tracked, a search with no results, a failed load): each
+   empty state shows its three parts and its button works.
+7. Search new strings for Title Case and for a bare Submit, OK, Continue, Yes or Confirm.
+8. Show before and after screenshots.
