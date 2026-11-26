@@ -126,7 +126,7 @@ h1 { margin: 0; font-size: 18px; line-height: 1.2; }
 .gear {
   flex: none; appearance: none; cursor: pointer;
   border: 1px solid var(--border); background: none; color: var(--text);
-  padding: 6px 10px; border-radius: var(--radius); font-size: 13px; font-weight: 600;
+  padding: 6px 12px; border-radius: var(--radius); font-size: 13px; font-weight: 600;
 }
 .gear[aria-expanded="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 
@@ -155,8 +155,10 @@ h1 { margin: 0; font-size: 18px; line-height: 1.2; }
 /* ---------------------------------------------------------- controls */
 
 .controls { display: grid; gap: 10px; padding: 14px 0 4px; }
+.search { display: grid; gap: 6px; }
+.search-label { font-size: 12px; font-weight: 700; line-height: 1.4; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .search input {
-  width: 100%; padding: 10px 12px; border-radius: var(--radius);
+  width: 100%; padding: 10px 20px; border-radius: var(--radius);
   border: 1px solid var(--border); background: var(--surface); color: var(--text);
   font-size: 16px; /* 16px stops iOS zooming in */
 }
@@ -172,7 +174,7 @@ h1 { margin: 0; font-size: 18px; line-height: 1.2; }
 .row label { display: flex; align-items: center; gap: 6px; }
 select {
   font-size: 14px; color: var(--text); background: var(--surface);
-  border: 1px solid var(--border); border-radius: var(--radius); padding: 5px 8px;
+  border: 1px solid var(--border); border-radius: var(--radius); padding: 6px 12px;
 }
 .summary { color: var(--muted); font-size: 13px; margin: 8px 0; }
 
@@ -220,7 +222,7 @@ select {
 .apply-body .hint { color: var(--faint); font-size: 12px; }
 
 .actions { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
-.status select { font-weight: 600; padding: 5px 8px; }
+.status select { font-weight: 600; padding: 6px 12px; }
 .status select[data-status="applied"],
 .status select[data-status="online_test"],
 .status select[data-status="interview"] { color: var(--accent); border-color: var(--accent); }
@@ -232,9 +234,10 @@ select {
   color: var(--muted); font-size: 13px; font-weight: 600;
 }
 .note-toggle:hover { color: var(--text); }
+.note-label { display: block; margin-top: 8px; font-size: 13px; font-weight: 600; line-height: 1.4; }
 .note textarea {
-  display: block; width: 100%; margin-top: 8px; resize: vertical; min-height: 44px;
-  padding: 8px 10px; border-radius: var(--radius); border: 1px solid var(--border);
+  display: block; width: 100%; margin-top: 6px; resize: vertical; min-height: 44px;
+  padding: 8px 16px; border-radius: var(--radius); border: 1px solid var(--border);
   background: var(--bg); color: var(--text); font-size: 16px;
 }
 
@@ -263,7 +266,7 @@ select {
 
 .button, .join-form button, .paste-row button, .primary {
   display: inline-block; appearance: none; border: 1px solid var(--accent); cursor: pointer; text-decoration: none;
-  padding: 10px 16px; border-radius: var(--radius); background: var(--accent); color: var(--bg);
+  padding: 10px 20px; border-radius: var(--radius); background: var(--accent); color: var(--bg);
   font-size: 15px; font-weight: 600; white-space: nowrap;
 }
 .button:hover, .join-form button:hover, .paste-row button:hover, .primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
@@ -274,13 +277,19 @@ select {
 .button.quiet:hover { background: var(--surface); color: var(--accent-hover); }
 .button-row { display: flex; flex-wrap: wrap; gap: 12px; }
 .secondary {
-  appearance: none; cursor: pointer; padding: 8px 14px; border-radius: var(--radius);
+  appearance: none; cursor: pointer; padding: 8px 16px; border-radius: var(--radius);
   border: 1px solid var(--alert); background: none; color: var(--alert); font-weight: 600;
 }
 
-.join-form { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+/* Rows 16px apart when they wrap, so each label sits with its own box, not the one above. */
+.join-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px 8px; margin-top: 12px; }
+.join-field { flex: 1 1 200px; min-width: 0; display: grid; gap: 6px; }
+.join-field label { font-size: 14px; font-weight: 600; line-height: 1.4; }
+.optional { font-weight: 400; color: var(--muted); }
+/* The boxes' line height, so the button beside them is exactly as tall. */
+.join-form button { line-height: 24px; }
 .join-form input {
-  flex: 1 1 200px; min-width: 0; padding: 10px 12px; border-radius: var(--radius);
+  width: 100%; min-width: 0; padding: 10px 20px; border-radius: var(--radius);
   border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 16px;
 }
 .join-form .join-name { flex: 1 1 120px; }
@@ -292,7 +301,7 @@ select {
 .paste-form { margin-top: 12px; font-size: 13px; color: var(--muted); }
 .paste-row { display: flex; gap: 8px; margin-top: 6px; }
 .paste-row input {
-  flex: 1; min-width: 0; padding: 8px 10px; border-radius: var(--radius);
+  flex: 1; min-width: 0; padding: 8px 16px; border-radius: var(--radius);
   border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 16px;
 }
 
@@ -305,7 +314,7 @@ select {
 .field legend { padding: 0; margin-bottom: 6px; font-weight: 700; }
 .field > label { display: flex; align-items: center; gap: 8px; }
 .field input[type="text"] {
-  padding: 9px 12px; border-radius: var(--radius); border: 1px solid var(--border);
+  padding: 9px 18px; border-radius: var(--radius); border: 1px solid var(--border);
   background: var(--surface); color: var(--text); font-size: 16px;
 }
 .field input[type="radio"], .field input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); }
@@ -337,9 +346,10 @@ select {
 /* --------------------------------------------------------- feedback */
 
 .feedback summary { cursor: pointer; color: var(--accent); font-weight: 600; }
-.feedback form { display: grid; gap: 8px; margin-top: 10px; }
+.feedback form { display: grid; gap: 16px; margin-top: 10px; }
+.feedback-field { display: grid; gap: 6px; font-size: 14px; font-weight: 600; line-height: 1.4; }
 .feedback textarea, .feedback input[type="email"] {
-  width: 100%; padding: 9px 12px; border-radius: var(--radius); border: 1px solid var(--border);
+  width: 100%; padding: 9px 18px; font-weight: 400; border-radius: var(--radius); border: 1px solid var(--border);
   background: var(--surface); color: var(--text); font-size: 16px;
 }
 .feedback .primary { justify-self: start; }
@@ -375,7 +385,7 @@ select {
 .guest .brand { padding: 16px 0; }
 .guest .top { border-bottom-color: transparent; }
 .nav-link {
-  appearance: none; border: 0; background: none; cursor: pointer; padding: 8px 12px; border-radius: var(--radius);
+  appearance: none; border: 0; background: none; cursor: pointer; padding: 8px 16px; border-radius: var(--radius);
   color: var(--text); font-family: var(--display); font-size: 15px; font-weight: 500; text-decoration: none; white-space: nowrap;
 }
 .nav-link:hover, .nav-trigger[aria-expanded="true"] { background: var(--surface-2); }
@@ -433,7 +443,7 @@ body.menu-open { overflow: hidden; }
 }
 .lede { margin: 24px 0 0; font-size: 19px; line-height: 1.55; color: var(--muted); max-width: 30em; }
 .hero .join-form { margin-top: 32px; max-width: 32em; }
-.hero .join-form input, .hero .join-form button { padding: 13px 14px; }
+.hero .join-form input, .hero .join-form button { padding: 12px 24px; }
 .hero .join-form button { font-family: var(--display); font-weight: 600; }
 .hero-stats { display: flex; flex-wrap: wrap; gap: 8px 40px; margin: 40px 0 0; padding: 20px 0 0; border-top: 1px solid var(--border); max-width: 32em; }
 .hero-stat { display: flex; flex-direction: column-reverse; }
@@ -553,7 +563,7 @@ body.menu-open { overflow: hidden; }
 }
 @media (max-width: 380px) {
   .guest .nav-link { padding: 8px 6px; }
-  .guest .button.small { padding: 6px 10px; margin-left: 2px; }
+  .guest .button.small { padding: 6px 12px; margin-left: 2px; }
   .guest .wordmark { font-size: 19px; }
   .hero-stats { gap: 8px 24px; }
 }
@@ -620,7 +630,7 @@ details > :not(summary) { animation: open 180ms var(--ease); }
   font-size: clamp(36px, 4.6vw, 52px); line-height: 1.05;
 }
 .signup-form { margin-top: 32px; max-width: 32em; }
-.signup-form input, .signup-form button { padding: 13px 14px; }
+.signup-form input, .signup-form button { padding: 12px 24px; }
 .signup-form button { font-family: var(--display); font-weight: 600; }
 .signup-have { margin: 24px 0 0; padding: 12px 16px; border: 1px solid var(--border); border-radius: var(--radius); font-size: 15px; }
 .signup-have a { font-weight: 600; }
@@ -653,7 +663,7 @@ details > :not(summary) { animation: open 180ms var(--ease); }
 
 .guest #app-title { display: none; }
 .skip {
-  position: absolute; left: 8px; top: -60px; z-index: 10; padding: 8px 12px;
+  position: absolute; left: 8px; top: -60px; z-index: 10; padding: 8px 16px;
   background: var(--ink); color: var(--bg); border-radius: var(--radius); font-weight: 600;
 }
 .skip:focus { top: 8px; }
@@ -661,12 +671,12 @@ details > :not(summary) { animation: open 180ms var(--ease); }
 .empty .link-button { margin-left: 4px; }
 .toast {
   position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 20;
-  max-width: calc(100% - 32px); padding: 12px 16px; border-radius: var(--radius);
+  max-width: calc(100% - 32px); padding: 12px 24px; border-radius: var(--radius);
   background: var(--ink); color: var(--bg); font-size: 14px;
 }
 .toast .link-button { color: var(--bg); margin-left: 8px; }
 .secondary-plain {
-  appearance: none; cursor: pointer; padding: 8px 14px; border-radius: var(--radius);
+  appearance: none; cursor: pointer; padding: 8px 16px; border-radius: var(--radius);
   border: 1px solid var(--border); background: none; color: var(--text); font-weight: 600;
 }
 #rotate-note { margin-left: 10px; font-size: 13px; color: var(--muted); }
@@ -674,7 +684,7 @@ details > :not(summary) { animation: open 180ms var(--ease); }
 .install .check input { width: 18px; height: 18px; accent-color: var(--accent); }
 #cal-count { color: var(--muted); }
 .cal-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 10px; }
-.cal-actions .primary { padding: 8px 14px; font-size: 14px; }
+.cal-actions .primary { padding: 8px 16px; font-size: 14px; }
 .cal-actions .secondary-plain { text-decoration: none; font-size: 14px; }
 
 /* Phones: comfortable tap targets, and filter chips that wrap rather than scroll. */
@@ -788,10 +798,10 @@ details > :not(summary) { animation: open 180ms var(--ease); }
   .browse .side-label { display: block; margin: 8px 0 -4px; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
   .uni-row { display: grid; gap: 4px; margin-top: 16px; }
   .uni-label { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
-  .uni-row select { width: 100%; padding: 7px 8px; }
+  .uni-row select { width: 100%; padding: 7px 14px; }
   .browse .row { flex-direction: column; align-items: stretch; gap: 12px; margin-top: 8px; }
   .browse .row label { display: grid; gap: 4px; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
-  .browse .row select { text-transform: none; letter-spacing: 0; font-weight: 400; width: 100%; padding: 7px 8px; }
+  .browse .row select { text-transform: none; letter-spacing: 0; font-weight: 400; width: 100%; padding: 7px 14px; }
   .browse-main { padding-top: 8px; min-width: 0; }
 
   /* Cards side by side. */
@@ -842,7 +852,7 @@ body.guest .save { display: none; }
 
 /* Filters: one button on phones and tablets; always open beside the list on wide screens. */
 .filters-toggle {
-  appearance: none; cursor: pointer; justify-self: start; padding: 7px 12px; border-radius: var(--radius);
+  appearance: none; cursor: pointer; justify-self: start; padding: 7px 14px; border-radius: var(--radius);
   border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 14px; font-weight: 600;
 }
 .filter-body { display: grid; gap: 10px; }
@@ -1026,7 +1036,7 @@ html { overflow-x: clip; }
   background: var(--ink); color: var(--bg);
 }
 .cta h2 { font-weight: 700; letter-spacing: -0.045em; line-height: 1; font-size: clamp(32px, 5.4vw, 68px); max-width: 16em; margin-bottom: 32px; text-wrap: balance; }
-.cta .button { background: var(--bg); border-color: var(--bg); color: var(--ink); padding: 14px 22px; font-size: 17px; }
+.cta .button { background: var(--bg); border-color: var(--bg); color: var(--ink); padding: 14px 28px; font-size: 17px; }
 .cta .button:hover { background: var(--surface); border-color: var(--surface); color: var(--ink); }
 .cta a:not(.button), .cta .cta-more a:not(.button) { color: var(--bg); }
 .cta :focus-visible { outline-color: var(--bg); }
@@ -1044,7 +1054,7 @@ html { overflow-x: clip; }
 .type-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 4px; }
 .type-tab {
   appearance: none; cursor: pointer; font: inherit; font-family: var(--display); font-weight: 600; font-size: 15px;
-  padding: 8px 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text);
+  padding: 8px 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text);
 }
 .type-tab .count { color: var(--muted); margin-left: 2px; font-weight: 600; }
 .type-tab[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
@@ -1072,7 +1082,7 @@ html { overflow-x: clip; }
 .row-main { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; }
 .row-title { flex: 1 1 260px; min-width: 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 10px; }
 .row-title .title { display: inline; margin: 0; }
-.row-main .status select { padding: 4px 6px; font-size: 13px; }
+.row-main .status select { padding: 6px 12px; font-size: 13px; }
 .row-more { appearance: none; border: 0; background: none; padding: 4px 0; cursor: pointer; font: inherit; font-size: 13px; font-weight: 600; color: var(--muted); }
 .row-more:hover { color: var(--text); }
 .row-details { padding: 4px 0 2px; }
@@ -1090,7 +1100,7 @@ html { overflow-x: clip; }
 
 @media (max-width: 560px) {
   .type-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 4px -16px; padding: 0 16px; }
-  .type-tab { flex: none; padding: 8px 12px; font-size: 14px; }
+  .type-tab { flex: none; padding: 8px 16px; font-size: 14px; }
   .card.compact { padding-left: 4px; }
   .row-title { flex-basis: 100%; }
   .firm-head .when { margin-left: 0; }

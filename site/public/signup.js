@@ -10,7 +10,7 @@
     $("signup-kicker").textContent = "Sign in";
     $("page-title").textContent = "Sign in";
     $("signup-lede").textContent = "Enter the email you signed up with and we'll send your private link again. There's no password.";
-    $("signup-name").hidden = true;
+    $("signup-name-field").hidden = true;
     $("signup-button").textContent = "Email me my link";
     $("signup-note").textContent = "We'll send your private link to this address.";
     // Already signed up: no pitch, no terms to agree to.

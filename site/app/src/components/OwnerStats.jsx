@@ -32,14 +32,24 @@ export default function OwnerStats() {
   const { call } = useApp();
   const [s, setS] = useState(null);
   const [failed, setFailed] = useState(false);
+  // Bumped by "Try again", which asks for the stats afresh.
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
+    setFailed(false);
     call("GET", "/api/stats").then(setS, () => setFailed(true));
-  }, [call]);
+  }, [call, attempt]);
   return (
     <section id="stats-panel" role="tabpanel" aria-labelledby="tab-stats">
       <div id="owner-stats">
         {failed ? (
-          <p className="empty">Couldn’t load stats.</p>
+          <div className="empty empty-start a-fade">
+            <p>
+              Couldn’t load stats. The server didn’t answer, or the connection dropped.
+            </p>
+            <button type="button" className="button" onClick={() => setAttempt((n) => n + 1)}>
+              Try again
+            </button>
+          </div>
         ) : !s ? (
           <p className="empty">Loading…</p>
         ) : (

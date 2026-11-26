@@ -159,14 +159,16 @@ function FeedbackForm({ open, token }) {
         }
       }}
     >
-      <label className="visually-hidden" htmlFor="feedback-message">
-        Your message
+      <label className="feedback-field">
+        What would make this better? Anything broken?
+        <textarea id="feedback-message" name="message" rows={3} maxLength={2000} />
       </label>
-      <textarea id="feedback-message" name="message" rows={3} maxLength={2000} placeholder="What would make this better? Anything broken?" />
-      <label className="visually-hidden" htmlFor="feedback-email">
-        Your email (optional)
+      <label className="feedback-field">
+        <span>
+          Your email <span className="optional">(optional, if you’d like a reply)</span>
+        </span>
+        <input id="feedback-email" name="email" type="email" autoComplete="email" placeholder="you@uni.ac.uk" />
       </label>
-      <input id="feedback-email" name="email" type="email" autoComplete="email" placeholder="Your email, if you'd like a reply (optional)" />
       <input className="trap" name="trap" tabIndex={-1} autoComplete="off" aria-hidden="true" hidden />
       <button type="submit" className="primary lift" disabled={sending}>
         Send

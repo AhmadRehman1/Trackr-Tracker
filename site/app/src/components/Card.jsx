@@ -204,7 +204,7 @@ function Card({ listing, progress, firstUpload, listStatus, saveProgress, showTo
         ))}
       </Reveal>
       <Reveal show={noteOpen} as="label" className="note">
-            <span className="visually-hidden">Notes</span>
+            <span className="note-label">Notes</span>
             <textarea
               id={`note-${listing.key}`}
               rows={2}
