@@ -243,7 +243,10 @@ Longer explanations belong on their own page.
 ## Product screenshots
 `node scripts/screenshots.mjs` rebuilds `site/public/shots/` (app on desktop
 and phone, the morning email; light and dark) from sample data. Re-run it
-after visible UI changes.
+after visible UI changes. The shots leave out the paper grain: it's the
+page's paper, not part of the screen, and noise makes each PNG about three
+times bigger (keep the four app shots near 450 KB in all). Commit only the
+images whose pixels changed; a re-run re-encodes untouched ones too.
 
 ## Before you ship: verify in a real browser
 Use Playwright (`/opt/node22/lib/node_modules/playwright`, or the repo's own)
