@@ -22,22 +22,27 @@ container (Chromium only: WebKit couldn't be downloaded there).
 ## Speed budgets (`e2e/perf.spec.js`)
 
 1,500 listings, an emulated Pixel 7 with its CPU slowed 4 times, a first
-visit each time. Each figure is the middle of several tries (3 for a first
-visit, 5 for a search), timed in the page.
+visit each time. Each figure is the middle of five tries (three in the
+earliest runs), timed in the page.
 
-| | This container | CI (two runs) | Budget |
+| | This container | CI (four runs) | Budget |
 |---|---|---|---|
-| First listing drawn, from the page's first byte | 1,300 and 1,393 ms | 1,542 and 1,934 ms | 2,500 ms |
-| Search narrowing the full list to one firm | 83 to 90 ms | 57 to 108 ms | 150 ms |
+| First listing drawn, from the page's first byte | 1,300 to 1,393 ms | 1,542 to 2,887 ms | 3,000 ms |
+| Search narrowing the full list to one firm | 69 to 90 ms | 57 to 108 ms | 150 ms |
 | `/opportunities`, gzipped | 73 KB (1,067 KB unzipped) | same | reported only |
 
 Each budget is the slowest middle figure, plus a quarter, rounded up
-(A4), and the first listing stays under the 3-second cap. The first
-listing is timed from the page's first byte: before it is the local test
-server building the page (10 to 20 ms), which says nothing about
-Cloudflare. CI machines vary: one first-listing run there ranged from
-1,662 to 2,593 ms. If the speed job fails once with no change to the app,
-re-run it; if it fails on a change, the change made the list slower.
+(A4). For the first listing that comes to about 3,600 ms, so the
+3-second cap applies. The first listing is timed from the page's first
+byte: before that, the local test server is building the page (10 to
+20 ms), which says nothing about Cloudflare.
+
+CI's machines vary a lot: single first-listing tries there ranged from
+1,449 to 3,796 ms, against 1,180 to 1,612 ms here. A 2,500 ms budget
+failed once on CI with no change to the app, which is why it's now the
+cap and the middle of five. If the speed job fails with no change to the
+app, re-run it once. If it fails on a change, the change made the list
+slower.
 
 The app's JavaScript budget (`test/bundle-size.test.js`) is 37,657 bytes
 gzipped, a tenth over the 34,234 measured.

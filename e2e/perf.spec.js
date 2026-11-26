@@ -16,13 +16,13 @@ import { COUNT } from "./seed-large.js";
 // PERF_BUDGET_FIRST and PERF_BUDGET_SEARCH override them (Infinity: report only).
 export const CPU_SLOWDOWN = Number(process.env.PERF_CPU_SLOWDOWN ?? 4);
 export const BUDGET_MS = {
-  // Slowest middle timing 1,934 ms (CI), plus a quarter: 2,418.
-  firstListing: Number(process.env.PERF_BUDGET_FIRST ?? 2500),
+  // Slowest middle timing 2,887 ms (CI), plus a quarter, is over the cap: 3,000.
+  firstListing: Number(process.env.PERF_BUDGET_FIRST ?? 3000),
   // Slowest middle timing 108 ms (CI), plus a quarter: 135.
   search: Number(process.env.PERF_BUDGET_SEARCH ?? 150),
 };
-// A first visit takes a couple of seconds, so 3; a search a tenth of one, so 5.
-const RUNS = { firstListing: 3, search: 5 };
+// Five of each: CI's machines vary, a first visit by up to half again.
+const RUNS = { firstListing: 5, search: 5 };
 
 // The first firm (folded) or listing the app draws: the plain HTML that
 // comes first for search engines is a different list (ul.seo-list).

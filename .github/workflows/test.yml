@@ -97,6 +97,15 @@ jobs:
 
       - run: npx playwright test --project ${{ matrix.project }}
 
+      # What the page looked like for every failed try, retried ones too, so
+      # a test that failed once can be read here without the report.
+      - name: Pages at each failed try
+        if: ${{ !cancelled() }}
+        run: |
+          for f in $(find test-results -name error-context.md 2>/dev/null); do
+            echo "::group::$f"; cat "$f"; echo "::endgroup::"
+          done
+
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
