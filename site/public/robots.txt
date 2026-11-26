@@ -2,5 +2,11 @@ User-agent: *
 Allow: /
 Disallow: /api/
 Disallow: /cal/
+# Copies of the sign-up and list pages, one for every firm (where the visit
+# came from, a programme to follow, a firm searched for). The pages
+# themselves (/signup, /opportunities) stay open; so do ?ref= and share links.
+Disallow: /signup?
+Disallow: /signin?
+Disallow: /opportunities?
 
 Sitemap: https://ahmadstrackr.me/sitemap.xml

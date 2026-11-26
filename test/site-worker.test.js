@@ -1053,6 +1053,15 @@ test("a firm page offers \"Tell me when it opens\" on what isn't open yet, and o
   assert.ok(html.includes('href="/signup?from=%2Ffirms%2Fgoldman-sachs&amp;follow=workday%3Ags2"'), "a sign-up link without JavaScript");
 });
 
+test("a firm page's links to copies of other pages (the list searched for it, sign-up to follow something) are nofollow", async () => {
+  const s = firmSite();
+  await s.listings(FIRM_LISTINGS);
+  const html = await (await s.get("/firms/goldman-sachs")).text();
+  const links = [...html.matchAll(/<a [^>]*href="(\/(?:opportunities\?|signup\?)[^"]*)"[^>]*>/g)].map((m) => m[0]);
+  assert.ok(links.length >= 2, "the list link and a follow link");
+  for (const link of links) assert.match(link, /rel="nofollow"/, link);
+});
+
 test("each firm has a page: its programmes by type, closing dates, its tests and a sign-up", async () => {
   const s = firmSite();
   await s.listings(FIRM_LISTINGS);

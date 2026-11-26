@@ -49,9 +49,10 @@
       const ref = q.get("ref") || q.get("utm_source") || (q.has("l") ? "share" : "");
       if (site) params.set("site", site);
       if (ref) params.set("ref", ref);
-      for (const a of document.querySelectorAll("[data-start]")) a.href = `/signup?${params}`;
+      // A copy of the sign-up page per visit isn't for search engines (robots.txt keeps them off too).
+      for (const a of document.querySelectorAll("[data-start]")) Object.assign(a, { href: `/signup?${params}`, rel: "nofollow" });
       // "Tell me when it opens" on a firm page: the same, plus the programme.
-      for (const a of document.querySelectorAll("a[data-follow]")) a.href = `/signup?${params}&follow=${encodeURIComponent(a.dataset.follow)}`;
+      for (const a of document.querySelectorAll("a[data-follow]")) Object.assign(a, { href: `/signup?${params}&follow=${encodeURIComponent(a.dataset.follow)}`, rel: "nofollow" });
     }
   }
 
