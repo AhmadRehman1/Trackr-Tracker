@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { gzipSync } from "node:zlib";
 import { AxeBuilder } from "@axe-core/playwright";
 import { COUNT } from "./seed-large.js";
 
@@ -52,8 +53,11 @@ function report(testInfo, name, value, budget, unit = "ms", runs = []) {
 
 test(`with ${COUNT} listings, the first one shows within budget`, async ({ page, browser }, testInfo) => {
   const res = await page.goto("/opportunities");
-  // The page carries the whole list (as plain HTML and as the app's data).
-  report(testInfo, "page size", (await res.body()).length / 1024, null, "KB");
+  // The page carries the whole list (as plain HTML and as the app's data);
+  // gzipped is about what a phone downloads.
+  const body = await res.body();
+  report(testInfo, "page size", body.length / 1024, null, "KB");
+  report(testInfo, "page size gzipped", gzipSync(body).length / 1024, null, "KB");
   await expect(page.locator("#type-chips").getByRole("button", { name: /^All\b/ })).toHaveText(new RegExp(`^All ${COUNT.toLocaleString("en-GB")}$|^All ${COUNT}$`));
   // Left, so it isn't still drawing (slowed) while the next ones are timed.
   await page.goto("about:blank");

@@ -19,3 +19,94 @@ container (Chromium only: WebKit couldn't be downloaded there).
 | A1: does the local site send the security headers? | Yes. `wrangler dev` serves `site/public/_headers`: the Content-Security-Policy is on `/`, `/opportunities`, `/faq`, `/firms` and `/styles.css`, so CSP checks can run in the normal browser tests |
 | Service worker files (`SHELL` in `site/public/sw.js`) | All 13 return 200 locally. But every page also loads `/vt.js`, which isn't in the list (see the issues below) |
 
+## Issues found
+
+Each one had a failing test before it was fixed.
+
+### 1. With no signal, every page tried to run the front page as a script (fixed)
+
+- **What was wrong:** the site keeps its own files on the phone so it
+  opens offline. Every page also loads a small script, `vt.js`, which
+  smooths the fade between pages and stops a cut-short fade being reported
+  as an error. It wasn't in the list of files kept. So offline, the site
+  handed out the front page's HTML in its place, which the browser refused
+  to run.
+- **Who it affected:** anyone opening the site with no signal, for example
+  from the home-screen icon on the Tube. The pages still showed, but every
+  page logged an error and the page-change handling was missing.
+- **What fixed it:** `vt.js` is now kept, and a file that wasn't kept
+  fails as it normally would offline instead of getting the front page.
+  The cache is renamed (`trackr-v8`), so phones that already have the site
+  fetch the new list.
+- **Tests:** `e2e/offline.spec.js`: the list and the FAQ open offline with
+  no errors, every kept file exists, and every file the kept pages load
+  is kept.
+
+### 2. On iPhones, opening the list with a tracker logged an error (fixed)
+
+- **What was wrong:** someone with a tracker who opens `/opportunities`
+  is sent straight on to their tracker at `/`. The app still started
+  setting up offline mode on the page it was leaving. Safari cancels that
+  when the page moves on, and reports it as an error.
+- **Who it affected:** iPhone users with a tracker who opened the list page,
+  for example from a firm's page or their email link. Nothing looked
+  wrong; Safari logged an error each time, and the set-up work was
+  wasted.
+- **What fixed it:** offline mode is only set up on a page that's staying
+  (`site/app/src/main.jsx`).
+- **Tests:** two iPhone (WebKit) tests that open `/opportunities#t=...`
+  failed with this error on the first CI run, and pass now.
+
+### 3. The Share tests couldn't run in Safari's engine (test-only, fixed)
+
+- **What was wrong:** the tests asked the browser for clipboard
+  permission, which Playwright's WebKit doesn't have. The site itself was
+  fine.
+- **What fixed it:** in WebKit the tests record what the site copies
+  instead of reading the clipboard. A new test covers what phones
+  actually do: the share sheet, with the listing's own link, from the app
+  and from a firm's page.
+
+### 4. A job site that quietly lists nothing went unnoticed (fixed)
+
+- **What was wrong:** if a job site changes its address or format, it can
+  answer normally with an empty list. The daily run only warned when a
+  site failed outright, so an empty answer looked like a quiet day and its
+  listings would have dropped out of the emails unannounced.
+- **Who it affected:** nobody yet. Every site had listings in every report
+  in the last fortnight, so this is a guard for next time.
+- **What fixed it:** a site that lists nothing without failing is named in
+  the owner's email ("found no listings today"). The run carries on, and
+  nothing about what's listed changes. A site that was only partly
+  checked isn't counted, since its own warning already says which pages
+  failed.
+- **Tests:** `test/daily-run.test.js`: a run where four sites answer
+  empty names each of them in the email, still emails, and saves as usual.
+
+## Checked and fine
+
+- **Security policy (CSP):** no page breaks it, on desktop or either
+  phone. Every browser test now fails if one does. A test inline script
+  planted in `faq.html` made its test fail, as it should, and was removed.
+- **Android at 360 px:** every test passed at the narrowest common
+  Android width, with Chrome's mobile user agent, touch and pixel density.
+- **iPhone (WebKit):** apart from issues 2 and 3, everything passed:
+  pages, accessibility in light and dark mode, sign-up, tracker, search
+  and the scroll-driven front page.
+- **Accessibility with the full list:** no WCAG 2.2 AA violations, and
+  no sideways scroll, with 1,500 listings, 80 firms drawn and one firm open.
+- **App size:** within budget (see below).
+
+## Held back (not fixed here)
+
+- **The list page is heavy with a full list.** With 1,500 listings,
+  `/opportunities` is about 1 MB of HTML, because the list goes in twice:
+  as plain HTML for search engines, and as the app's data. It still meets
+  the speed budget on a slowed phone. Halving it would mean changing what
+  search engines see, which is a bigger decision than this work.
+- **The empty-source warning only arrives on days an email goes out.**
+  On a quiet day (nothing new, nothing closing soon) it's only in the
+  run's log. Changing when the owner is emailed is a separate decision.
+- **Offline mode on a real iPhone isn't covered by the tests.**
+  Playwright's WebKit can't be taken offline with a service worker in
+  charge. The manual iPhone check below covers it.
