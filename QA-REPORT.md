@@ -1,0 +1,180 @@
+# QA report: filling the test gaps (November 2026)
+
+What was checked, what was found, and what was done about it. The
+"Issues found" section is written for anyone, not just developers.
+
+## Baseline (before any change)
+
+Measured on 26 November 2026, at `main` after PR #91, in a Linux cloud
+container (Chromium only: WebKit couldn't be downloaded there).
+
+| What | Result |
+|---|---|
+| Unit tests (`npm test`) | 294 pass, 0 fail, about 30 s |
+| Browser tests (`npm run test:e2e`) | 132 pass, 2 skipped (keyboard menus, desktop only), 0 fail, 1.7 min, Chromium: `desktop` 1280 px and `phone` (Desktop Chrome at 375 px) |
+| App JavaScript, gzipped (`site/dist/assets/*.js`) | 34,234 bytes (one file, `index-*.js`, 100,736 bytes before gzip) |
+| `/opportunities` with 1,500 listings | 1,067 KB of HTML: the list is in it twice, as plain HTML for search engines and as the app's data |
+| First listing drawn, 1,500 listings, Pixel 7, CPU slowed 4x | 1,459 to 1,763 ms over 6 runs (459 ms with no slowdown, so the slowdown works) |
+| Search narrowing all 1,500 to one firm, same phone | 84 to 165 ms over 6 runs |
+| A1: does the local site send the security headers? | Yes. `wrangler dev` serves `site/public/_headers`: the Content-Security-Policy is on `/`, `/opportunities`, `/faq`, `/firms` and `/styles.css`, so CSP checks can run in the normal browser tests |
+| Service worker files (`SHELL` in `site/public/sw.js`) | All 13 return 200 locally. But every page also loads `/vt.js`, which isn't in the list (see the issues below) |
+
+## Speed budgets (`e2e/perf.spec.js`)
+
+1,500 listings, an emulated Pixel 7 with its CPU slowed 4 times, a first
+visit each time. Each figure is the middle of five tries (three in the
+earliest runs), timed in the page.
+
+| | This container | CI (four runs) | Budget |
+|---|---|---|---|
+| First listing drawn, from the page's first byte | 1,300 to 1,393 ms | 1,542 to 2,887 ms | 3,000 ms |
+| Search narrowing the full list to one firm | 69 to 90 ms | 57 to 108 ms | 150 ms |
+| `/opportunities`, gzipped | 73 KB (1,067 KB unzipped) | same | reported only |
+
+Each budget is the slowest middle figure, plus a quarter, rounded up
+(A4). For the first listing that comes to about 3,600 ms, so the
+3-second cap applies. The first listing is timed from the page's first
+byte: before that, the local test server is building the page (10 to
+20 ms), which says nothing about Cloudflare.
+
+CI's machines vary a lot: single first-listing tries there ranged from
+1,449 to 3,796 ms, against 1,180 to 1,612 ms here. A 2,500 ms budget
+failed once on CI with no change to the app, which is why it's now the
+cap and the middle of five. If the speed job fails with no change to the
+app, re-run it once. If it fails on a change, the change made the list
+slower.
+
+The app's JavaScript budget (`test/bundle-size.test.js`) is 37,657 bytes
+gzipped, a tenth over the 34,234 measured.
+
+## Issues found
+
+Each one had a failing test before it was fixed.
+
+### 1. With no signal, every page tried to run the front page as a script (fixed)
+
+- **What was wrong:** the site keeps its own files on the phone so it
+  opens offline. Every page also loads a small script, `vt.js`, which
+  smooths the fade between pages and stops a cut-short fade being reported
+  as an error. It wasn't in the list of files kept. So offline, the site
+  handed out the front page's HTML in its place, which the browser refused
+  to run.
+- **Who it affected:** anyone opening the site with no signal, for example
+  from the home-screen icon on the Tube. The pages still showed, but every
+  page logged an error and the page-change handling was missing.
+- **What fixed it:** `vt.js` is now kept, and a file that wasn't kept
+  fails as it normally would offline instead of getting the front page.
+  The cache is renamed (`trackr-v8`), so phones that already have the site
+  fetch the new list.
+- **Tests:** `e2e/offline.spec.js`: the list and the FAQ open offline with
+  no errors, every kept file exists, and every file the kept pages load
+  is kept.
+
+### 2. The list page set up offline mode on its way out (fixed)
+
+- **What was wrong:** someone with a tracker who opens `/opportunities`
+  is sent straight on to their tracker at `/`. The app still started
+  setting up offline mode on the page it was leaving, which the browser
+  then cancelled. Safari logs that as an error.
+- **Who it affected:** nobody noticeably. People with a tracker who opened
+  the list page got a wasted request and, in Safari, a line in the
+  developer console. It showed up because Playwright's WebKit reports any
+  console error as a page error, so on the first iPhone CI run two tests
+  failed on it and only passed on a retry. (That run's two outright
+  failures were the Share tests, issue 3.) The fix is in the product rather than
+  the tests because it's harmless and saves the wasted work.
+- **What fixed it:** offline mode is only set up on a page that's staying
+  (`site/app/src/main.jsx`); the page they land on sets it up as usual.
+- **Tests:** `e2e/offline.spec.js` records which pages set up offline
+  mode, opens the list with a personal link, and expects only `/`. It
+  failed against the old `main.jsx` (it saw `/opportunities` too) and
+  passes now, in every browser.
+
+### 3. The Share tests couldn't run in Safari's engine (test-only, fixed)
+
+- **What was wrong:** the tests asked the browser for clipboard
+  permission, which Playwright's WebKit doesn't have. The site itself was
+  fine.
+- **What fixed it:** in WebKit the tests record what the site copies
+  instead of reading the clipboard. A new test covers what phones
+  actually do: the share sheet, with the listing's own link, from the app
+  and from a firm's page.
+
+### 4. A job site that quietly lists nothing went unnoticed (fixed)
+
+- **What was wrong:** if a job site changes its address or format, it can
+  answer normally with an empty list. The daily run only warned when a
+  site failed outright, so an empty answer looked like a quiet day and its
+  listings would have dropped out of the emails unannounced.
+- **Who it affected:** nobody yet. Every site had listings in every report
+  in the last fortnight, so this is a guard for next time.
+- **What fixed it:** a site that lists nothing without failing is named in
+  the owner's email ("found no listings today"). The run carries on, and
+  nothing about what's listed changes. A site that was only partly
+  checked isn't counted, since its own warning already says which pages
+  failed.
+- **Tests:** `test/daily-run.test.js`: a run where four sites answer
+  empty names each of them in the email, still emails, and saves as usual.
+
+## Checked and fine
+
+- **Security policy (CSP):** no page breaks it, on desktop or either
+  phone. Every browser test now fails if one does. A test inline script
+  planted in `faq.html` made its test fail, as it should, and was removed.
+- **Android at 360 px:** every test passed at the narrowest common
+  Android width, with Chrome's mobile user agent, touch and pixel density.
+- **iPhone (WebKit):** apart from issues 2 and 3, everything passed:
+  pages, accessibility in light and dark mode, sign-up, tracker, search
+  and the scroll-driven front page. WebKit runs about 2.5 times slower
+  than Chromium on CI's machines. Twice a test passed only on a retry
+  because it ran out of time: an accessibility scan over 5 seconds, and a
+  sign-up click at the 30-second limit. The scan now has 15 seconds and
+  the iPhone tests a minute each. If an iPhone test goes flaky again, the
+  CI log now shows the page as it was at each failed try.
+- **Accessibility with the full list:** no WCAG 2.2 AA violations, and
+  no sideways scroll, with 1,500 listings, 80 firms drawn and one firm open.
+- **App size:** within budget (see below).
+
+## Results at the end
+
+| Check | Result |
+|---|---|
+| Unit tests (`npm test`) | 296 pass (295 on CI, where the app-size test runs in `build-site` instead) |
+| Browser, `desktop` | 72 pass |
+| Browser, `android` (360 px) | 68 pass, 4 skipped (Chromium-only and desktop-only checks) |
+| Browser, `iphone` (WebKit) | 67 pass, 5 skipped (offline needs Chromium; keyboard menus are desktop only) |
+| Speed (CI) | first listing 1,782 ms (budget 3,000), search 57 ms (budget 150) |
+| App size (CI) | within 37,657 bytes gzipped |
+| Live site, ahmadstrackr.me | 16 of 16, every run on the pull request |
+
+No test passed only on a retry in the final CI run.
+
+## Held back (not fixed here)
+
+- **The list page is heavy with a full list.** With 1,500 listings,
+  `/opportunities` is about 1 MB of HTML, because the list goes in twice:
+  as plain HTML for search engines, and as the app's data. It still meets
+  the speed budget on a slowed phone. Halving it would mean changing what
+  search engines see, which is a bigger decision than this work.
+- **The empty-source warning only arrives on days an email goes out.**
+  On a quiet day (nothing new, nothing closing soon) it's only in the
+  run's log. Changing when the owner is emailed is a separate decision.
+- **Offline mode on a real iPhone isn't covered by the tests.**
+  Playwright's WebKit can't be taken offline with a service worker in
+  charge. The manual iPhone check below covers it.
+
+## For you: a five-minute check on your own iPhone
+
+The iPhone tests run Safari's engine (WebKit) on Linux, which is close to
+an iPhone but not the same, and can't test offline mode. Once this is
+live, on your iPhone in Safari:
+
+1. Open ahmadstrackr.me/opportunities and search for a firm.
+2. Mark a listing "Applied", and tap Share on another: the share sheet
+   should open with the listing's link.
+3. Add the site to your home screen (Share, then Add to Home Screen).
+4. Open it once from the home screen icon, then close it fully (swipe it
+   away in the app switcher). Turn on Airplane Mode and open it from the
+   icon again. The list should still show, as last seen.
+
+If any step doesn't work, say which and what you saw.

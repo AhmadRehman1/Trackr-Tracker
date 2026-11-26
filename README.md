@@ -462,7 +462,10 @@ Without the website, if `FRIENDS_EMAILS` is set, a test also sends you a
 ```bash
 npm install
 npm test            # unit tests, including the website's API (on node:sqlite)
-npm run test:e2e    # the website in a real browser (Playwright; first run: npx playwright install chromium)
+npm run test:e2e    # the website in real browsers (Playwright; first run: npx playwright install chromium webkit)
+npx playwright test --project android                    # just one browser: desktop, android or iphone
+npx playwright test -c playwright.perf.config.js         # speed with a full-size list (1,500 listings, slowed phone)
+SMOKE_URL=https://ahmadstrackr.me npx playwright test -c playwright.smoke.config.js   # read-only checks of the live site
 npm run check:dry   # fetch everything and print what would be emailed; doesn't email or touch data/
 npm run preview     # like check:dry, but treats everything as new; open email-preview.html to see the full email
 npm run check       # the real thing
@@ -471,8 +474,32 @@ npm run site:dev    # the tracker website, locally
 
 The browser tests (`e2e/`) start their own copy of the site with sample
 listings and a throwaway database (`e2e/server.sh`), then check every page,
-accessibility (WCAG 2.2 AA, light and dark), keyboard use and saving
-progress, at desktop and phone widths.
+accessibility (WCAG 2.2 AA, light and dark), keyboard use, saving
+progress, sharing, and opening with no signal. They run in three browsers:
+Chrome on a laptop (`desktop`), Chrome on an Android phone at 360 px
+(`android`) and Safari's engine on an iPhone (`iphone`, WebKit). Every page
+fails its test on an uncaught error or anything the Content-Security-Policy
+blocks.
+
+Three more checks, each with its own config:
+
+- **Speed** (`playwright.perf.config.js`): 1,500 listings
+  (`e2e/seed-large.js`) in their own database, on an emulated Pixel 7 with
+  its CPU slowed 4 times. The first listing and a search must stay within
+  the budgets in `e2e/perf.spec.js`; the full list must not scroll sideways
+  or have accessibility violations.
+- **App size** (`test/bundle-size.test.js`, in `npm test` once the app is
+  built): the app's JavaScript, gzipped, may grow by a tenth over its size
+  in November 2026.
+- **Live site** (`playwright.smoke.config.js`, `.github/workflows/smoke.yml`):
+  read-only checks of the real site after every deploy and at 09:23 UTC
+  each day. The main pages load with their security headers and one
+  heading, `/opportunities` has at least 200 listings, and nothing errors.
+  They never send a form or use the admin API, and block the analytics
+  script so they aren't counted as visitors.
+
+`QA-REPORT.md` has what these found when they were added, and the
+measurements the budgets come from.
 
 The Trackr season (e.g. `2027`) rolls over automatically each August. To
 override it, set `TRACKR_SEASON`.

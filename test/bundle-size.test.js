@@ -1,0 +1,38 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { gzipSync } from "node:zlib";
+
+// What a phone downloads to run the app: its JavaScript, gzipped, as built
+// by `npm run build` in site/app (into site/dist/assets). It may grow by a
+// tenth over its size when this check was added before it fails; then make
+// the new code smaller, or raise BASELINE here and say why in QA-REPORT.md.
+// Runs once the app is built (CI's build-site job, after the browser
+// tests locally); REQUIRE_BUILD=1 makes a missing build a failure.
+
+/** Bytes, gzipped, on 26 November 2026 (QA-REPORT.md, Baseline). */
+export const BASELINE = 34_234;
+export const BUDGET = Math.round(BASELINE * 1.1);
+
+const assets = new URL("../site/dist/assets/", import.meta.url);
+const built = existsSync(assets);
+
+/** Each built script's gzipped size. */
+export function gzippedScripts(dir = assets) {
+  return readdirSync(dir)
+    .filter((f) => f.endsWith(".js"))
+    .map((f) => ({ file: f, bytes: gzipSync(readFileSync(new URL(f, dir)), { level: 9 }).length }));
+}
+
+test(
+  `the app's JavaScript stays within ${BUDGET.toLocaleString("en-GB")} bytes gzipped (10% over ${BASELINE.toLocaleString("en-GB")})`,
+  { skip: !built && !process.env.REQUIRE_BUILD && "the app isn't built (npm run build in site/app)" },
+  () => {
+    assert.ok(built, "site/dist/assets is missing: build the app first (npm run build in site/app)");
+    const scripts = gzippedScripts();
+    assert.ok(scripts.length > 0, "no scripts in site/dist/assets");
+    const total = scripts.reduce((n, s) => n + s.bytes, 0);
+    const detail = scripts.map((s) => `${s.file} ${s.bytes}`).join(", ");
+    assert.ok(total <= BUDGET, `${total} bytes gzipped (${detail}), over the budget of ${BUDGET}`);
+  },
+);

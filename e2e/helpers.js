@@ -12,18 +12,33 @@ export const test = base.extend({
   /** Personal-link tokens of the people e2e/seed.js added, by name. */
   tokens: async ({}, use) => use(JSON.parse(process.env.E2E_TOKENS)),
 
-  /** Fails the test on any uncaught error in the page. */
+  /**
+   * Fails the test on any uncaught error in the page, and on anything the
+   * Content Security Policy (site/public/_headers) blocked: an inline script
+   * or style, or a file from another site, that works in development but
+   * not for visitors.
+   */
   page: async ({ page }, use) => {
     const errors = [];
+    const blocked = [];
     page.on("pageerror", (e) => errors.push(e.message));
+    // The browser's own report of each violation, from every page the test opens.
+    await page.exposeFunction("__cspViolation", (v) => blocked.push(v));
+    await page.addInitScript(() =>
+      addEventListener("securitypolicyviolation", (e) => window.__cspViolation(`${e.effectiveDirective} blocked ${e.blockedURI || "inline"} on ${location.pathname}`)),
+    );
+    // And the console's, in case the page was gone before the event arrived.
+    page.on("console", (m) => /Content Security Policy/i.test(m.text()) && blocked.push(m.text()));
     await use(page);
     expect(errors, "uncaught errors in the page").toEqual([]);
+    expect(blocked, "blocked by the Content Security Policy").toEqual([]);
   },
 
   /**
    * Accessibility violations (WCAG 2.2 AA) on the page as it is now. Retried
    * until the page settles, since a panel fading in has low contrast for a
-   * moment; a real problem still fails once the retries run out.
+   * moment; a real problem still fails once the retries run out. 15 seconds,
+   * as one scan in WebKit on CI's machines can take more than 5.
    */
   expectAccessible: async ({ page }, use) => {
     await use(async () => {
@@ -31,7 +46,7 @@ export const test = base.extend({
         .poll(async () => {
           const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
           return violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
-        }, { timeout: 5_000 })
+        }, { timeout: 15_000 })
         .toEqual([]);
     });
   },

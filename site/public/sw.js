@@ -2,8 +2,9 @@
 // the device and used when the network fails. Always tries the network
 // first, so a new version shows up as soon as you're online. Personal
 // data isn't cached here (the page keeps its own last copy).
-const CACHE = "trackr-v7";
-const SHELL = ["/", "/opportunities", "/how-it-works", "/faq", "/signup", "/styles.css", "/nav.js", "/signup.js", "/icon.svg", "/fonts/schibsted-grotesk.woff2", "/fonts/newsreader.woff2", "/fonts/newsreader-italic.woff2", "/manifest.webmanifest"];
+const CACHE = "trackr-v8";
+// Every file these pages load (e2e/offline.spec.js checks), else it's missing offline.
+const SHELL = ["/", "/opportunities", "/how-it-works", "/faq", "/signup", "/styles.css", "/nav.js", "/vt.js", "/signup.js", "/icon.svg", "/fonts/schibsted-grotesk.woff2", "/fonts/newsreader.woff2", "/fonts/newsreader-italic.woff2", "/manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -52,6 +53,9 @@ self.addEventListener("fetch", (event) => {
         }
         return res;
       })
-      .catch(() => caches.match(url.pathname === "/" ? "/" : url.pathname).then((hit) => hit ?? caches.match("/"))),
+      // Offline: the kept copy. A page that wasn't kept opens the front page;
+      // a file that wasn't kept fails as it would, rather than getting the
+      // front page's HTML (a script or image can't use it).
+      .catch(() => caches.match(url.pathname).then((hit) => hit ?? (event.request.mode === "navigate" ? caches.match("/") : Response.error()))),
   );
 });

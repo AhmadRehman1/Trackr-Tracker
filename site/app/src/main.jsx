@@ -62,5 +62,6 @@ if (state) {
   mark();
 }
 
-// Works offline and installs to the home screen.
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+// Works offline and installs to the home screen. Not on a page that's
+// moving on (state is null): Safari reports the cancelled registration as an error.
+if (state && "serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
