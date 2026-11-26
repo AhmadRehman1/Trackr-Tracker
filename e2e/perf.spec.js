@@ -9,14 +9,17 @@ import { COUNT } from "./seed-large.js";
 //
 // Each is timed several times and the middle one counts, so one slow moment on a
 // busy machine doesn't fail it. The budgets are the slowest of those middle
-// timings in the first runs here and on CI (QA-REPORT.md, Baseline), plus a
-// quarter, with the first listing capped at 3 seconds. A change that makes
-// the list noticeably slower fails here; raise a budget only for a slowdown
-// that's worth it, and say so in QA-REPORT.md.
+// timings in the first runs, locally and on CI (QA-REPORT.md, Speed budgets),
+// plus a quarter, rounded up, with the first listing capped at 3 seconds. A
+// change that makes the list noticeably slower fails here; raise a budget
+// only for a slowdown that's worth it, and say so in QA-REPORT.md.
+// PERF_BUDGET_FIRST and PERF_BUDGET_SEARCH override them (Infinity: report only).
 export const CPU_SLOWDOWN = Number(process.env.PERF_CPU_SLOWDOWN ?? 4);
 export const BUDGET_MS = {
-  firstListing: Number(process.env.PERF_BUDGET_FIRST ?? Infinity),
-  search: Number(process.env.PERF_BUDGET_SEARCH ?? Infinity),
+  // Slowest middle timing 1,934 ms (CI), plus a quarter: 2,418.
+  firstListing: Number(process.env.PERF_BUDGET_FIRST ?? 2500),
+  // Slowest middle timing 108 ms (CI), plus a quarter: 135.
+  search: Number(process.env.PERF_BUDGET_SEARCH ?? 150),
 };
 // A first visit takes a couple of seconds, so 3; a search a tenth of one, so 5.
 const RUNS = { firstListing: 3, search: 5 };

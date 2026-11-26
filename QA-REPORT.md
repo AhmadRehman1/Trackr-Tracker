@@ -19,6 +19,29 @@ container (Chromium only: WebKit couldn't be downloaded there).
 | A1: does the local site send the security headers? | Yes. `wrangler dev` serves `site/public/_headers`: the Content-Security-Policy is on `/`, `/opportunities`, `/faq`, `/firms` and `/styles.css`, so CSP checks can run in the normal browser tests |
 | Service worker files (`SHELL` in `site/public/sw.js`) | All 13 return 200 locally. But every page also loads `/vt.js`, which isn't in the list (see the issues below) |
 
+## Speed budgets (`e2e/perf.spec.js`)
+
+1,500 listings, an emulated Pixel 7 with its CPU slowed 4 times, a first
+visit each time. Each figure is the middle of several tries (3 for a first
+visit, 5 for a search), timed in the page.
+
+| | This container | CI (two runs) | Budget |
+|---|---|---|---|
+| First listing drawn, from the page's first byte | 1,300 and 1,393 ms | 1,542 and 1,934 ms | 2,500 ms |
+| Search narrowing the full list to one firm | 83 to 90 ms | 57 to 108 ms | 150 ms |
+| `/opportunities`, gzipped | 73 KB (1,067 KB unzipped) | same | reported only |
+
+Each budget is the slowest middle figure, plus a quarter, rounded up
+(A4), and the first listing stays under the 3-second cap. The first
+listing is timed from the page's first byte: before it is the local test
+server building the page (10 to 20 ms), which says nothing about
+Cloudflare. CI machines vary: one first-listing run there ranged from
+1,662 to 2,593 ms. If the speed job fails once with no change to the app,
+re-run it; if it fails on a change, the change made the list slower.
+
+The app's JavaScript budget (`test/bundle-size.test.js`) is 37,657 bytes
+gzipped, a tenth over the 34,234 measured.
+
 ## Issues found
 
 Each one had a failing test before it was fixed.
@@ -51,8 +74,9 @@ Each one had a failing test before it was fixed.
 - **Who it affected:** nobody noticeably. People with a tracker who opened
   the list page got a wasted request and, in Safari, a line in the
   developer console. It showed up because Playwright's WebKit reports any
-  console error as a page error, so two iPhone tests failed on it now and
-  then (they passed on a retry). The fix is in the product rather than
+  console error as a page error, so on the first iPhone CI run two tests
+  failed on it and only passed on a retry. (That run's two outright
+  failures were the Share tests, issue 3.) The fix is in the product rather than
   the tests because it's harmless and saves the wasted work.
 - **What fixed it:** offline mode is only set up on a page that's staying
   (`site/app/src/main.jsx`); the page they land on sets it up as usual.
