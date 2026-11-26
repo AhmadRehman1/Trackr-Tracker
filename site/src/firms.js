@@ -28,9 +28,6 @@ const ALIASES = {
   "aon-corporation": "Aon",
 };
 
-// Company names that are really a job title ("Summer Analyst"), from a job site's mix-up: no page.
-const NOT_A_FIRM = /\b(internships?|analysts?|placements?|programmes?|graduates?|off-cycle|seasonal|insights?|apprentices?)\b/i;
-
 // Legal endings that don't change which firm it is.
 const ENDING = /(,?\s+(ltd\.?|limited|plc|inc\.?|llp|llc|corporation|corp\.?))+\s*$/i;
 
@@ -81,10 +78,10 @@ export function firmsOf(listings) {
   for (const f of FIRMS) add(f.name, true);
   const now = today();
   for (const l of listings) {
-    // A board's number ("3173") or "Unknown company" is no firm: listed, but no page.
+    // A board's number ("3173"), a job title ("Summer Analyst") or "Unknown
+    // company" is no firm: listed, but no page (and no link to one, as the app agrees).
     if (!namesAFirm(l.company) || isPast(l, now)) continue;
     const name = firmName(l.company);
-    if (NOT_A_FIRM.test(name) && !firmTests(name)) continue;
     const firm = add(name, false);
     if (!firm) continue;
     firm.listings.push(l);

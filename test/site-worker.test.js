@@ -5,7 +5,8 @@ import assert from "node:assert/strict";
 import { fakeD1 } from "./helpers/fake-d1.js";
 import { fakeSmtp } from "./helpers/fake-smtp.js";
 import worker, { listingRow, listingText } from "../site/src/worker.js";
-import { firmPath } from "../site/app/src/lib/firms.js";
+import { firmPath, namesAFirm, slugOf } from "../site/app/src/lib/firms.js";
+import { FIRMS } from "../src/firm-tests.js";
 
 function site() {
   const env = { DB: fakeD1(), ADMIN_TOKEN: "admin-secret" };
@@ -1150,6 +1151,30 @@ test("a job board's number or \"Unknown company\" stays listed but gets no firm 
   assert.equal(firmPath("Unknown company", "targetjobs:event-1"), null);
   assert.equal(firmPath("10de0eb1-b9a4-4ca0-bac8-0d7dac53118f"), null);
   assert.equal(firmPath("3i Group"), "/firms/3i-group");
+});
+
+test("a company name that's really a job title stays listed but gets no link to a firm page, from the app or the plain HTML", async () => {
+  const s = firmSite();
+  await s.listings(FIRM_LISTINGS);
+  assert.equal((await s.get("/firms/summer-analyst")).status, 404);
+  for (const path of ["/", "/opportunities"]) {
+    const list = await (await s.get(path)).text();
+    assert.match(list, /<li><strong>Summer Analyst<\/strong>: Summer Analyst/, `${path}: still listed`);
+    assert.match(list, /<li><a href="\/firms\/goldman-sachs"><strong>Goldman Sachs<\/strong><\/a>/, `${path}: a real firm is still linked`);
+    assert.doesNotMatch(list, /href="\/firms\/summer-analyst"/, `${path}: no link to a page that isn't there`);
+  }
+  // The app's firm link and Share button (Card.jsx) and Browse's firm link agree.
+  assert.equal(firmPath("Summer Analyst"), null);
+  assert.equal(firmPath("Summer Analyst", "x:junk"), null);
+  assert.equal(firmPath("Seasonal/Off-cycle Internship"), null);
+  assert.equal(firmPath("Goldman Sachs", "trackr:gs1"), "/firms/goldman-sachs?l=trackr%3Ags1");
+});
+
+test("every researched firm's name names a firm, so its listings are on its page and the app links to it", () => {
+  for (const f of FIRMS) {
+    assert.ok(namesAFirm(f.name), `${f.name} looks like a job title or an ID: its listings would get no page`);
+    assert.equal(firmPath(f.name), `/firms/${slugOf(f.name)}`);
+  }
 });
 
 // The daily emails' SMTP mailbox (iCloud+), which sign-in emails now go through first.
