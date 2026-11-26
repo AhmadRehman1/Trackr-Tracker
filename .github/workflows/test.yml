@@ -53,6 +53,11 @@ jobs:
 
       - run: npm run build
 
+      # What a phone downloads to run the app stays within its budget (test/bundle-size.test.js).
+      - run: node --test ../../test/bundle-size.test.js
+        env:
+          REQUIRE_BUILD: "1"
+
   # The website in a real browser (e2e/): pages, accessibility, keyboard use
   # and saving progress, against a local copy of the site with sample data.
   # One job per browser (playwright.config.js projects), side by side: a

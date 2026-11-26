@@ -55,6 +55,8 @@ test(`with ${COUNT} listings, the first one shows within budget`, async ({ page,
   // The page carries the whole list (as plain HTML and as the app's data).
   report(testInfo, "page size", (await res.body()).length / 1024, null, "KB");
   await expect(page.locator("#type-chips").getByRole("button", { name: /^All\b/ })).toHaveText(new RegExp(`^All ${COUNT.toLocaleString("en-GB")}$|^All ${COUNT}$`));
+  // Left, so it isn't still drawing (slowed) while the next ones are timed.
+  await page.goto("about:blank");
   // A first visit each time: a new browser profile, nothing kept from before.
   const { viewport, userAgent, deviceScaleFactor, isMobile, hasTouch, baseURL } = testInfo.project.use;
   const runs = [];
