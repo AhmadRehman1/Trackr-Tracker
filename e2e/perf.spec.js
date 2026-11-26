@@ -6,24 +6,27 @@ import { COUNT } from "./seed-large.js";
 // emulated mid-range Android phone, its CPU slowed 4 times (about a
 // mid-range phone against a laptop). Run by playwright.perf.config.js.
 //
-// The budgets are the slower of this machine's and CI's first measurements
-// (QA-REPORT.md, Baseline), plus a quarter, with the first listing capped at
-// 3 seconds. A change that makes the list noticeably slower fails here;
-// raise a budget only for a slowdown that's worth it, and say so in QA-REPORT.md.
+// Each is timed 3 times and the middle one counts, so one slow moment on a
+// busy machine doesn't fail it. The budgets are the slowest of those middle
+// timings in the first runs here and on CI (QA-REPORT.md, Baseline), plus a
+// quarter, with the first listing capped at 3 seconds. A change that makes
+// the list noticeably slower fails here; raise a budget only for a slowdown
+// that's worth it, and say so in QA-REPORT.md.
 export const CPU_SLOWDOWN = Number(process.env.PERF_CPU_SLOWDOWN ?? 4);
 export const BUDGET_MS = {
   firstListing: Number(process.env.PERF_BUDGET_FIRST ?? Infinity),
   search: Number(process.env.PERF_BUDGET_SEARCH ?? Infinity),
 };
+const RUNS = 3;
 
 // The first firm (folded) or listing the app draws: the plain HTML that
 // comes first for search engines is a different list (ul.seo-list).
 const FIRST = "li.firm-group, li.card:not(.skeleton)";
 
-test.beforeEach(async ({ page }) => {
+/** A page on the slowed phone that notes when the app first draws a listing. */
+async function slowPage(page) {
   const cdp = await page.context().newCDPSession(page);
   await cdp.send("Emulation.setCPUThrottlingRate", { rate: CPU_SLOWDOWN });
-  // Notes when the app first draws a listing, from the very start of the page.
   await page.addInitScript((first) => {
     new MutationObserver((_, observer) => {
       if (!document.querySelector(first)) return;
@@ -34,21 +37,36 @@ test.beforeEach(async ({ page }) => {
   page.on("pageerror", (e) => {
     throw e;
   });
-});
+  return page;
+}
 
-function report(testInfo, name, value, budget, unit = "ms") {
-  const text = `${Math.round(value)} ${unit}${budget == null ? "" : ` (budget ${budget} ${unit})`}`;
+test.beforeEach(({ page }) => slowPage(page));
+
+const middle = (values) => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)];
+
+function report(testInfo, name, value, budget, unit = "ms", runs = []) {
+  const text = `${Math.round(value)} ${unit}${budget == null ? "" : ` (budget ${budget} ${unit})`}${runs.length ? `, runs: ${runs.map(Math.round).join(", ")}` : ""}`;
   testInfo.annotations.push({ type: name, description: text });
   console.log(`${name}: ${text}`);
 }
 
-test(`with ${COUNT} listings, the first one shows within budget`, async ({ page }, testInfo) => {
+test(`with ${COUNT} listings, the first one shows within budget`, async ({ page, browser }, testInfo) => {
   const res = await page.goto("/opportunities");
   // The page carries the whole list (as plain HTML and as the app's data).
   report(testInfo, "page size", (await res.body()).length / 1024, null, "KB");
   await expect(page.locator("#type-chips").getByRole("button", { name: /^All\b/ })).toHaveText(new RegExp(`^All ${COUNT.toLocaleString("en-GB")}$|^All ${COUNT}$`));
-  const ms = await page.waitForFunction(() => window.__firstListing).then((h) => h.jsonValue());
-  report(testInfo, "first listing", ms, BUDGET_MS.firstListing);
+  // A first visit each time: a new browser profile, nothing kept from before.
+  const { viewport, userAgent, deviceScaleFactor, isMobile, hasTouch, baseURL } = testInfo.project.use;
+  const runs = [];
+  for (let i = 0; i < RUNS; i++) {
+    const context = await browser.newContext({ viewport, userAgent, deviceScaleFactor, isMobile, hasTouch, baseURL });
+    const fresh = await slowPage(await context.newPage());
+    await fresh.goto("/opportunities");
+    runs.push(await fresh.waitForFunction(() => window.__firstListing).then((h) => h.jsonValue()));
+    await context.close();
+  }
+  const ms = middle(runs);
+  report(testInfo, "first listing", ms, BUDGET_MS.firstListing, "ms", runs);
   expect(ms).toBeLessThan(BUDGET_MS.firstListing);
 });
 
@@ -58,26 +76,33 @@ test(`with all ${COUNT} listings showing, search narrows the list within budget`
   // The whole list (a batch of 40 firms drawn), not the visitor's preview of a dozen.
   await page.getByRole("button", { name: /^Show all \d+ firms$/ }).click();
   await expect.poll(() => page.locator("li.firm-group").count()).toBeGreaterThanOrEqual(40);
-  const query = "Goldman Sachs";
-  // Typed in one go, timed in the page until only that firm is left in the list.
-  const ms = await page.evaluate(async (q) => {
-    const input = document.getElementById("q");
-    const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
-    const start = performance.now();
-    setValue.call(input, q);
-    input.dispatchEvent(new Event("input", { bubbles: true }));
-    await new Promise((done, fail) => {
-      const check = () => {
-        const firms = [...document.querySelectorAll("li.firm-group .firm")].map((f) => f.textContent);
-        if (firms.length && firms.every((f) => f.includes(q))) done();
-        else if (performance.now() - start > 20_000) fail(new Error(`still showing ${firms.length} firms`));
-        else requestAnimationFrame(check);
-      };
-      requestAnimationFrame(check);
-    });
-    return performance.now() - start;
-  }, query);
-  report(testInfo, "search", ms, BUDGET_MS.search);
+  // Typed in one go, timed in the page until only that firm is left in the
+  // list; then cleared (not timed) for the next go.
+  const search = (q) =>
+    page.evaluate(async (q) => {
+      const input = document.getElementById("q");
+      const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
+      const start = performance.now();
+      setValue.call(input, q);
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      await new Promise((done, fail) => {
+        const check = () => {
+          const firms = [...document.querySelectorAll("li.firm-group .firm")].map((f) => f.textContent);
+          if (q ? firms.length && firms.every((f) => f.includes(q)) : firms.length >= 40) done();
+          else if (performance.now() - start > 20_000) fail(new Error(`still showing ${firms.length} firms`));
+          else requestAnimationFrame(check);
+        };
+        requestAnimationFrame(check);
+      });
+      return performance.now() - start;
+    }, q);
+  const runs = [];
+  for (let i = 0; i < RUNS; i++) {
+    runs.push(await search("Goldman Sachs"));
+    await search("");
+  }
+  const ms = middle(runs);
+  report(testInfo, "search", ms, BUDGET_MS.search, "ms", runs);
   expect(ms).toBeLessThan(BUDGET_MS.search);
 });
 
