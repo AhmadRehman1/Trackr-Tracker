@@ -14,9 +14,20 @@ export function slugOf(name) {
     .replace(/^-|-$/g, "");
 }
 
+/**
+ * Whether a company name names a firm. A job site sometimes gives an ID
+ * instead: a careers board's number ("3173", from 3173.pinpointhq.com), so
+ * no letters at all, or a UUID. The watcher's own "Unknown company" names
+ * no firm either. None of these gets a firm page or a link to one.
+ */
+export function namesAFirm(name) {
+  const n = String(name ?? "").trim();
+  return /\p{L}/u.test(n) && !/^[0-9a-f]{8}(-?[0-9a-f]{4}){3}-?[0-9a-f]{12}$/i.test(n) && !/^unknown company$/i.test(n);
+}
+
 /** The firm's page, or a share link to one of its listings (`key`). */
 export function firmPath(company, key) {
-  const slug = slugOf(company);
+  const slug = namesAFirm(company) ? slugOf(company) : "";
   if (!slug) return null;
   return key ? `/firms/${slug}?l=${encodeURIComponent(key)}` : `/firms/${slug}`;
 }

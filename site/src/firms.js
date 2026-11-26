@@ -8,12 +8,12 @@
 // never differ). `?l=<key>` is a share link to one listing: the page shows
 // it first and the link preview names it.
 
-import { slugOf } from "../app/src/lib/firms.js";
+import { namesAFirm, slugOf } from "../app/src/lib/firms.js";
 import { FIRMS, firmTests } from "../../src/firm-tests.js";
 import { PROVIDERS } from "../../src/practice.js";
 import { day, esc, isOpen, isPast, nextDate, today } from "./seo.js";
 
-export { slugOf };
+export { namesAFirm, slugOf };
 
 // Other names the job sites use for a firm (by slug), so each firm has one page.
 const ALIASES = {
@@ -81,7 +81,8 @@ export function firmsOf(listings) {
   for (const f of FIRMS) add(f.name, true);
   const now = today();
   for (const l of listings) {
-    if (!l.company || isPast(l, now)) continue;
+    // A board's number ("3173") or "Unknown company" is no firm: listed, but no page.
+    if (!namesAFirm(l.company) || isPast(l, now)) continue;
     const name = firmName(l.company);
     if (NOT_A_FIRM.test(name) && !firmTests(name)) continue;
     const firm = add(name, false);
