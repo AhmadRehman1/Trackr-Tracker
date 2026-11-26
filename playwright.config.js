@@ -37,7 +37,8 @@ export default defineConfig({
     // scrolls sideways on a small phone.
     { name: "android", use: { ...devices["Pixel 7"], viewport: { width: 360, height: 780 }, screen: { width: 360, height: 800 }, launchOptions: chromium } },
     // Safari on an iPhone: Playwright's WebKit, the engine iOS Safari uses.
-    { name: "iphone", use: { ...devices["iPhone 13"] } },
+    // About 2.5 times slower than Chromium on CI's machines, so a minute a test.
+    { name: "iphone", use: { ...devices["iPhone 13"] }, timeout: 60_000 },
   ],
   webServer: [
     // Where the site's sign-in emails go (a stand-in for Resend), so tests can open them.

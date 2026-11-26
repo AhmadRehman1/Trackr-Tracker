@@ -37,7 +37,8 @@ export const test = base.extend({
   /**
    * Accessibility violations (WCAG 2.2 AA) on the page as it is now. Retried
    * until the page settles, since a panel fading in has low contrast for a
-   * moment; a real problem still fails once the retries run out.
+   * moment; a real problem still fails once the retries run out. 15 seconds,
+   * as one scan in WebKit on CI's machines can take more than 5.
    */
   expectAccessible: async ({ page }, use) => {
     await use(async () => {
@@ -45,7 +46,7 @@ export const test = base.extend({
         .poll(async () => {
           const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
           return violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
-        }, { timeout: 5_000 })
+        }, { timeout: 15_000 })
         .toEqual([]);
     });
   },
