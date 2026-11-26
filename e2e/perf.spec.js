@@ -7,7 +7,7 @@ import { COUNT } from "./seed-large.js";
 // emulated mid-range Android phone, its CPU slowed 4 times (about a
 // mid-range phone against a laptop). Run by playwright.perf.config.js.
 //
-// Each is timed 3 times and the middle one counts, so one slow moment on a
+// Each is timed several times and the middle one counts, so one slow moment on a
 // busy machine doesn't fail it. The budgets are the slowest of those middle
 // timings in the first runs here and on CI (QA-REPORT.md, Baseline), plus a
 // quarter, with the first listing capped at 3 seconds. A change that makes
@@ -18,7 +18,8 @@ export const BUDGET_MS = {
   firstListing: Number(process.env.PERF_BUDGET_FIRST ?? Infinity),
   search: Number(process.env.PERF_BUDGET_SEARCH ?? Infinity),
 };
-const RUNS = 3;
+// A first visit takes a couple of seconds, so 3; a search a tenth of one, so 5.
+const RUNS = { firstListing: 3, search: 5 };
 
 // The first firm (folded) or listing the app draws: the plain HTML that
 // comes first for search engines is a different list (ul.seo-list).
@@ -65,7 +66,7 @@ test(`with ${COUNT} listings, the first one shows within budget`, async ({ page,
   const { viewport, userAgent, deviceScaleFactor, isMobile, hasTouch, baseURL } = testInfo.project.use;
   const runs = [];
   const waits = [];
-  for (let i = 0; i < RUNS; i++) {
+  for (let i = 0; i < RUNS.firstListing; i++) {
     const context = await browser.newContext({ viewport, userAgent, deviceScaleFactor, isMobile, hasTouch, baseURL });
     const fresh = await slowPage(await context.newPage());
     await fresh.goto("/opportunities");
@@ -114,7 +115,7 @@ test(`with all ${COUNT} listings showing, search narrows the list within budget`
       return performance.now() - start;
     }, q);
   const runs = [];
-  for (let i = 0; i < RUNS; i++) {
+  for (let i = 0; i < RUNS.search; i++) {
     runs.push(await search("Goldman Sachs"));
     await search("");
   }
