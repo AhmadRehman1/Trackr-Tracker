@@ -8,12 +8,12 @@
 // never differ). `?l=<key>` is a share link to one listing: the page shows
 // it first and the link preview names it.
 
-import { slugOf } from "../app/src/lib/firms.js";
+import { namesAFirm, slugOf } from "../app/src/lib/firms.js";
 import { FIRMS, firmTests } from "../../src/firm-tests.js";
 import { PROVIDERS } from "../../src/practice.js";
 import { day, esc, isOpen, isPast, nextDate, today } from "./seo.js";
 
-export { slugOf };
+export { namesAFirm, slugOf };
 
 // Other names the job sites use for a firm (by slug), so each firm has one page.
 const ALIASES = {
@@ -81,7 +81,8 @@ export function firmsOf(listings) {
   for (const f of FIRMS) add(f.name, true);
   const now = today();
   for (const l of listings) {
-    if (!l.company || isPast(l, now)) continue;
+    // A board's number ("3173") or "Unknown company" is no firm: listed, but no page.
+    if (!namesAFirm(l.company) || isPast(l, now)) continue;
     const name = firmName(l.company);
     if (NOT_A_FIRM.test(name) && !firmTests(name)) continue;
     const firm = add(name, false);
@@ -133,7 +134,7 @@ function row(l, firm, now, shared) {
   // someone with a tracker on this device.
   const follow = open
     ? ""
-    : `<p class="follow-line"><a class="follow-toggle" href="/signup?from=${encodeURIComponent(`/firms/${firm.slug}`)}&amp;follow=${encodeURIComponent(l.key)}" data-follow="${esc(l.key)}">Tell me when it opens<span class="visually-hidden">: ${esc(titleOf(l))}</span></a></p>`;
+    : `<p class="follow-line"><a class="follow-toggle" href="/signup?from=${encodeURIComponent(`/firms/${firm.slug}`)}&amp;follow=${encodeURIComponent(l.key)}" rel="nofollow" data-follow="${esc(l.key)}">Tell me when it opens<span class="visually-hidden">: ${esc(titleOf(l))}</span></a></p>`;
   return `<li class="firm-row${shared ? " is-shared" : ""}" id="${anchor(l.key)}">
   <div class="firm-row-main">${title}<p class="meta">${details.map(esc).join(" · ")}</p>${follow}</div>
   ${when ? `<span class="when${when.urgent ? " urgent" : ""}">${esc(when.text)}</span>` : ""}
@@ -185,7 +186,7 @@ ${rows.map((l) => row(l, firm, now, l === shared)).join("\n")}
   <p class="kicker">Firm</p>
   <h1 id="page-title">${esc(firm.name)} ${esc(whatItHas(firm))} ${year}</h1>
   <p class="lede">${esc(counts)}</p>
-  <p class="button-row"><a href="/signup" class="button" data-start>Email me before they close</a> <a class="button quiet" href="/opportunities?q=${encodeURIComponent(firm.name)}">Track them in my list</a></p>
+  <p class="button-row"><a href="/signup" class="button" data-start>Email me before they close</a> <a class="button quiet" href="/opportunities?q=${encodeURIComponent(firm.name)}" rel="nofollow">Track them in my list</a></p>
 </section>
 <div class="firm-layout">
 <div class="firm-main">

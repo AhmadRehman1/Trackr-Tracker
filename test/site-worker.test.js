@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { fakeD1 } from "./helpers/fake-d1.js";
 import { fakeSmtp } from "./helpers/fake-smtp.js";
 import worker, { listingRow, listingText } from "../site/src/worker.js";
+import { firmPath } from "../site/app/src/lib/firms.js";
 
 function site() {
   const env = { DB: fakeD1(), ADMIN_TOKEN: "admin-secret" };
@@ -1053,6 +1054,15 @@ test("a firm page offers \"Tell me when it opens\" on what isn't open yet, and o
   assert.ok(html.includes('href="/signup?from=%2Ffirms%2Fgoldman-sachs&amp;follow=workday%3Ags2"'), "a sign-up link without JavaScript");
 });
 
+test("a firm page's links to copies of other pages (the list searched for it, sign-up to follow something) are nofollow", async () => {
+  const s = firmSite();
+  await s.listings(FIRM_LISTINGS);
+  const html = await (await s.get("/firms/goldman-sachs")).text();
+  const links = [...html.matchAll(/<a [^>]*href="(\/(?:opportunities\?|signup\?)[^"]*)"[^>]*>/g)].map((m) => m[0]);
+  assert.ok(links.length >= 2, "the list link and a follow link");
+  for (const link of links) assert.match(link, /rel="nofollow"/, link);
+});
+
 test("each firm has a page: its programmes by type, closing dates, its tests and a sign-up", async () => {
   const s = firmSite();
   await s.listings(FIRM_LISTINGS);
@@ -1113,6 +1123,33 @@ test("/firms lists every firm A to Z, and the sitemap has their pages", async ()
   const xml = await (await s.get("/sitemap.xml")).text();
   for (const path of ["/firms", "/firms/goldman-sachs", "/firms/jp-morgan", "/firms/morgan-stanley"]) assert.match(xml, new RegExp(`<loc>https://ahmadstrackr.me${path}</loc>`));
   assert.doesNotMatch(xml, /\/firms\/jpmc</);
+});
+
+test("a job board's number or \"Unknown company\" stays listed but gets no firm page, sitemap entry or link to one", async () => {
+  const s = firmSite();
+  await s.listings([
+    ...FIRM_LISTINGS,
+    { key: "targetjobs:job-259671", company: "3173", title: "Payroll & Treasury Placement", kind: "Placement", url: "https://3173.pinpointhq.com/postings/10de0eb1-b9a4-4ca0-bac8-0d7dac53118f", details: "Belfast" },
+    { key: "targetjobs:event-1", company: "Unknown company", title: "Insight Evening", kind: "Event", eventDate: "2099-01-01" },
+  ]);
+  assert.equal((await s.get("/firms/3173")).status, 404);
+  assert.equal((await s.get("/firms/unknown-company")).status, 404);
+  const az = await (await s.get("/firms")).text();
+  assert.match(az, /href="\/firms\/goldman-sachs"/);
+  assert.doesNotMatch(az, /href="\/firms\/(3173|unknown-company)"/);
+  const xml = await (await s.get("/sitemap.xml")).text();
+  assert.match(xml, /<loc>https:\/\/ahmadstrackr.me\/firms\/goldman-sachs<\/loc>/);
+  assert.doesNotMatch(xml, /\/firms\/(3173|unknown-company)</);
+  // Still in the list, under the name it came with, just not linked to a firm page.
+  const list = await (await s.get("/opportunities")).text();
+  assert.match(list, /<li><strong>3173<\/strong>: <a href="https:\/\/3173\.pinpointhq\.com\/postings\/10de0eb1-b9a4-4ca0-bac8-0d7dac53118f"/);
+  assert.match(list, /<li><a href="\/firms\/goldman-sachs"><strong>Goldman Sachs<\/strong><\/a>/);
+  assert.doesNotMatch(list, /href="\/firms\/(3173|unknown-company)"/);
+  // The app's cards and share links agree: no link for these, a link for a firm whose name has digits in it.
+  assert.equal(firmPath("3173"), null);
+  assert.equal(firmPath("Unknown company", "targetjobs:event-1"), null);
+  assert.equal(firmPath("10de0eb1-b9a4-4ca0-bac8-0d7dac53118f"), null);
+  assert.equal(firmPath("3i Group"), "/firms/3i-group");
 });
 
 // The daily emails' SMTP mailbox (iCloud+), which sign-in emails now go through first.

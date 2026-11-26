@@ -427,7 +427,7 @@ export default function App({ boot }) {
               <h2 id="cta-title" className="words-scroll">
                 <Words text="New programmes open most weeks between September and March." />
               </h2>
-              <a href={signupHref()} className="button lift" data-start="">
+              <a href={signupHref()} rel="nofollow" className="button lift" data-start="">
                 Get my tracker
               </a>
               <p className="cta-more">

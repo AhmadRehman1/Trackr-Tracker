@@ -80,7 +80,7 @@ function Card({ listing, progress, firstUpload, listStatus, saveProgress, showTo
   const followButton =
     opensLater &&
     (demo ? (
-      <a className="follow-toggle" href={`${signupHref()}&follow=${encodeURIComponent(listing.key)}`}>
+      <a className="follow-toggle" href={`${signupHref()}&follow=${encodeURIComponent(listing.key)}`} rel="nofollow">
         Tell me when it opens<span className="visually-hidden">: {displayTitle(listing)}</span>
       </a>
     ) : (
