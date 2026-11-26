@@ -19,14 +19,16 @@ on:
   workflow_dispatch:
   # A change to the checks themselves is tried against the live site before it's merged.
   pull_request:
-    paths: ["e2e/smoke/**", "playwright.smoke.config.js", ".github/workflows/smoke.yml"]
+    paths: ["e2e/smoke/**", "e2e/helpers.js", "e2e/seed.js", "playwright.smoke.config.js", "package-lock.json", ".github/workflows/smoke.yml"]
 
 permissions:
   contents: read
 
+# One at a time; a run that starts while another is going waits for it
+# (so the morning check can't cancel a post-deploy one).
 concurrency:
   group: smoke-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   live:
@@ -50,8 +52,17 @@ jobs:
       - run: npx playwright install --with-deps chromium
 
       - name: Check the live site
+        id: check
         run: npx playwright test -c playwright.smoke.config.js
 
+      # Only when the site failed its checks, not when setting up the job did.
       - name: Say what failed
-        if: failure()
-        run: echo "::error::The live site at $SMOKE_URL failed its checks three times in a row. Open it, and see this run's log for which page and why."
+        if: failure() && steps.check.outcome == 'failure'
+        run: echo "::error::The live site at $SMOKE_URL failed its checks three times in a row. Open it, and see this run's log (and its traces) for which page and why."
+
+      - uses: actions/upload-artifact@v7
+        if: failure() && steps.check.outcome == 'failure'
+        with:
+          name: live-site-traces
+          path: test-results/
+          retention-days: 14

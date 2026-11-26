@@ -64,14 +64,25 @@ test(`with ${COUNT} listings, the first one shows within budget`, async ({ page,
   // A first visit each time: a new browser profile, nothing kept from before.
   const { viewport, userAgent, deviceScaleFactor, isMobile, hasTouch, baseURL } = testInfo.project.use;
   const runs = [];
+  const waits = [];
   for (let i = 0; i < RUNS; i++) {
     const context = await browser.newContext({ viewport, userAgent, deviceScaleFactor, isMobile, hasTouch, baseURL });
     const fresh = await slowPage(await context.newPage());
     await fresh.goto("/opportunities");
-    runs.push(await fresh.waitForFunction(() => window.__firstListing).then((h) => h.jsonValue()));
+    await fresh.waitForFunction(() => window.__firstListing);
+    // From the page's first byte: the phone's own work (reading the page,
+    // starting the app, drawing). The wait before it is the local test
+    // server building the page, nothing like Cloudflare's, so it's only reported.
+    const { first, server } = await fresh.evaluate(() => {
+      const nav = performance.getEntriesByType("navigation")[0];
+      return { first: window.__firstListing - nav.responseStart, server: nav.responseStart };
+    });
+    runs.push(first);
+    waits.push(server);
     await context.close();
   }
   const ms = middle(runs);
+  report(testInfo, "test server's wait", middle(waits), null, "ms", waits);
   report(testInfo, "first listing", ms, BUDGET_MS.firstListing, "ms", runs);
   expect(ms).toBeLessThan(BUDGET_MS.firstListing);
 });

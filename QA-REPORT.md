@@ -42,20 +42,24 @@ Each one had a failing test before it was fixed.
   no errors, every kept file exists, and every file the kept pages load
   is kept.
 
-### 2. On iPhones, opening the list with a tracker logged an error (fixed)
+### 2. The list page set up offline mode on its way out (fixed)
 
 - **What was wrong:** someone with a tracker who opens `/opportunities`
   is sent straight on to their tracker at `/`. The app still started
-  setting up offline mode on the page it was leaving. Safari cancels that
-  when the page moves on, and reports it as an error.
-- **Who it affected:** iPhone users with a tracker who opened the list page,
-  for example from a firm's page or their email link. Nothing looked
-  wrong; Safari logged an error each time, and the set-up work was
-  wasted.
+  setting up offline mode on the page it was leaving, which the browser
+  then cancelled. Safari logs that as an error.
+- **Who it affected:** nobody noticeably. People with a tracker who opened
+  the list page got a wasted request and, in Safari, a line in the
+  developer console. It showed up because Playwright's WebKit reports any
+  console error as a page error, so two iPhone tests failed on it now and
+  then (they passed on a retry). The fix is in the product rather than
+  the tests because it's harmless and saves the wasted work.
 - **What fixed it:** offline mode is only set up on a page that's staying
-  (`site/app/src/main.jsx`).
-- **Tests:** two iPhone (WebKit) tests that open `/opportunities#t=...`
-  failed with this error on the first CI run, and pass now.
+  (`site/app/src/main.jsx`); the page they land on sets it up as usual.
+- **Tests:** `e2e/offline.spec.js` records which pages set up offline
+  mode, opens the list with a personal link, and expects only `/`. It
+  failed against the old `main.jsx` (it saw `/opportunities` too) and
+  passes now, in every browser.
 
 ### 3. The Share tests couldn't run in Safari's engine (test-only, fixed)
 

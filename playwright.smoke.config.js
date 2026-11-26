@@ -13,12 +13,19 @@ export default defineConfig({
   testDir: "./e2e/smoke",
   fullyParallel: true,
   forbidOnly: isCI,
-  // The site may be mid-deploy: two more tries before it counts as down.
+  // Two more tries before a page counts as down (a passing blip, or a deploy
+  // still reaching every Cloudflare location).
   retries: 2,
+  // A site that hangs fails within the job's 10 minutes, with its message,
+  // rather than being cut off: 16 checks, three tries each, two at a time.
+  timeout: 20_000,
+  globalTimeout: 7 * 60_000,
+  workers: 2,
   reporter: isCI ? [["github"], ["list"]] : [["list"]],
   use: {
     baseURL,
     trace: "retain-on-failure",
+    navigationTimeout: 15_000,
     // The service worker would keep copies and fetch around the checks' request blocking.
     serviceWorkers: "block",
   },

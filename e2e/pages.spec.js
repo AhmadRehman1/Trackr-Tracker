@@ -54,10 +54,17 @@ async function copies(page, context, browserName) {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     return () => page.evaluate(() => navigator.clipboard.readText());
   }
+  // Safari only copies straight after a tap, so the stand-in notes whether it still counted as one.
   await page.addInitScript(() =>
-    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async (text) => void (window.__copied = text) } }),
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText: async (text) => void ((window.__copied = text), (window.__copiedOnTap = navigator.userActivation ? navigator.userActivation.isActive : "unknown")) },
+    }),
   );
-  return () => page.evaluate(() => window.__copied);
+  return async () => {
+    expect(await page.evaluate(() => window.__copiedOnTap), "copied straight after the tap").not.toBe(false);
+    return page.evaluate(() => window.__copied);
+  };
 }
 
 test("a firm's page lists its programmes, and Share copies a link that opens on that listing", async ({ page, context, browserName }) => {
@@ -90,22 +97,30 @@ test("Share on a listing in the app copies its link", async ({ page, context, br
 // What phones (an iPhone's Safari, Chrome on Android) do: the share sheet,
 // with the listing's own link, from the app and from the firm's page.
 test("where there's a share sheet (phones), Share opens it with the listing's link", async ({ page }) => {
+  // Phones only open the share sheet straight after a tap: the stand-in notes whether it still counted as one.
   await page.addInitScript(() =>
-    Object.defineProperty(navigator, "share", { configurable: true, value: async (data) => void (window.__shared = data) }),
+    Object.defineProperty(navigator, "share", {
+      configurable: true,
+      value: async (data) => void (window.__shared = { ...data, onTap: navigator.userActivation ? navigator.userActivation.isActive : "unknown" }),
+    }),
   );
+  // The same from the app and from the firm's page (site/public/share.js).
+  const shared = {
+    title: "Goldman Sachs: Spring Week 2027",
+    text: expect.stringMatching(/^Goldman Sachs: Spring Week 2027 \(closes .+\)\. Found on Ahmad’s Trackr:$/),
+    url: expect.stringMatching(/\/firms\/goldman-sachs\?l=trackr%3A1$/),
+  };
+  const sharedOnTap = async () => {
+    await expect.poll(() => page.evaluate(() => window.__shared)).toMatchObject(shared);
+    expect(await page.evaluate(() => window.__shared.onTap), "shared straight after the tap").not.toBe(false);
+  };
   await page.goto("/opportunities");
   await page.getByRole("button", { name: /^Details about Spring Week 2027/ }).click();
   await page.getByRole("button", { name: /^Share Spring Week 2027/ }).click();
-  await expect
-    .poll(() => page.evaluate(() => window.__shared))
-    .toEqual({
-      title: "Goldman Sachs: Spring Week 2027",
-      text: expect.stringMatching(/^Goldman Sachs: Spring Week 2027 \(closes .+\)\. Found on Ahmad’s Trackr:$/),
-      url: expect.stringMatching(/\/firms\/goldman-sachs\?l=trackr%3A1$/),
-    });
+  await sharedOnTap();
   await page.goto("/firms/goldman-sachs");
   await page.getByRole("button", { name: /^Share Spring Week 2027/ }).click();
-  await expect.poll(() => page.evaluate(() => window.__shared?.url)).toMatch(/\/firms\/goldman-sachs\?l=trackr%3A1$/);
+  await sharedOnTap();
 });
 
 /** Scrolls so the front page's story is `p` of the way through (0 to 1). */

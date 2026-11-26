@@ -33,6 +33,27 @@ test.describe("offline", () => {
   });
 });
 
+// Someone with a tracker who opens the list is sent on to it at "/". The
+// page they're leaving shouldn't start setting up offline mode: the browser
+// cancels it as the page goes (Safari reports that as an error), and "/"
+// sets it up anyway.
+test("offline mode is set up on the page someone stays on, not one sending them on", async ({ page, tokens }) => {
+  // Every page in this tab notes where it asked for the service worker (kept across the move).
+  await page.addInitScript(() => {
+    const sw = navigator.serviceWorker;
+    if (!sw) return;
+    const register = sw.register.bind(sw);
+    sw.register = (...args) => {
+      sessionStorage.setItem("registered", JSON.stringify([...JSON.parse(sessionStorage.getItem("registered") ?? "[]"), location.pathname]));
+      return register(...args);
+    };
+  });
+  await page.goto(`/opportunities#t=${tokens.reader}`);
+  await expect(page).toHaveURL(/127\.0\.0\.1:\d+\/(#.*)?$/);
+  await expect(page.getByText(/^Hi Tester/)).toBeVisible();
+  await expect.poll(() => page.evaluate(() => JSON.parse(sessionStorage.getItem("registered") ?? "[]"))).toEqual(["/"]);
+});
+
 test.describe("the service worker's files", () => {
   // Plain requests, the same whatever the browser: once is enough.
   test.beforeEach(({}, testInfo) => test.skip(testInfo.project.name !== "desktop", "once, on desktop"));

@@ -30,10 +30,12 @@ export default defineConfig({
   // `npx playwright test --project android` runs one.
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 900 }, launchOptions: chromium } },
-    // Chrome on Android: its user agent, touch, pixel density and mobile
-    // viewport handling. At 360 px wide, the narrowest common Android screen
-    // (a Pixel 7 is 412), so anything that scrolls sideways shows up here.
-    { name: "android", use: { ...devices["Pixel 7"], viewport: { width: 360, height: 780 }, launchOptions: chromium } },
+    // Chrome on Android: a Pixel 7's user agent, touch, pixel density and
+    // mobile viewport handling, on a 360 px screen, the narrowest common
+    // Android width (a Pixel 7 is 412). That keeps the styles for screens
+    // under 380 px (site/public/styles.css) tested, and shows anything that
+    // scrolls sideways on a small phone.
+    { name: "android", use: { ...devices["Pixel 7"], viewport: { width: 360, height: 780 }, screen: { width: 360, height: 800 }, launchOptions: chromium } },
     // Safari on an iPhone: Playwright's WebKit, the engine iOS Safari uses.
     { name: "iphone", use: { ...devices["iPhone 13"] } },
   ],
