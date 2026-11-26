@@ -114,3 +114,19 @@ Each one had a failing test before it was fixed.
 - **Offline mode on a real iPhone isn't covered by the tests.**
   Playwright's WebKit can't be taken offline with a service worker in
   charge. The manual iPhone check below covers it.
+
+## For you: a five-minute check on your own iPhone
+
+The iPhone tests run Safari's engine (WebKit) on Linux, which is close to
+an iPhone but not the same, and can't test offline mode. Once this is
+live, on your iPhone in Safari:
+
+1. Open ahmadstrackr.me/opportunities and search for a firm.
+2. Mark a listing "Applied", and tap Share on another: the share sheet
+   should open with the listing's link.
+3. Add the site to your home screen (Share, then Add to Home Screen).
+4. Open it once from the home screen icon, then close it fully (swipe it
+   away in the app switcher). Turn on Airplane Mode and open it from the
+   icon again. The list should still show, as last seen.
+
+If any step doesn't work, say which and what you saw.
