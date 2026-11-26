@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-11-25T05:51:23.402Z",
+  "updatedAt": "2026-11-26T05:52:13.166Z",
   "trackerIssue": null,
   "siteImported": true,
-  "lastDailyRun": "2026-11-25",
+  "lastDailyRun": "2026-11-26",
   "widened": [
     "efinancialcareers",
     "firm-boards",
@@ -14,8 +14,6 @@
   "notOpen": [
     "higherin:42879",
     "higherin:42885",
-    "higherin:42901",
-    "higherin:42902",
     "higherin:42928",
     "higherin:42996",
     "higherin:43015",
@@ -703,10 +701,6 @@
       "label": "Rothschild & Co — Global Financing Solutions & Restructuring 2027 Summer Analyst Programme"
     },
     {
-      "id": "efinancialcareers:2n6dcdYtHIAfVCWR",
-      "label": "Citi — Banking, Corporate Banking, Summer Analyst, London - United Kingdom, 2027"
-    },
-    {
       "id": "efinancialcareers:31HOnbxYgZTJagwE",
       "label": "Balyasny Asset Management — Quantitative Analyst - Macro & Commodities Investment Teams (Summer Internship)"
     },
@@ -721,10 +715,6 @@
     {
       "id": "efinancialcareers:4I0BkFPygrnkVRq9",
       "label": "Wiser — Off Cycle Internship - Strategic, Defense and Shareholder Advisory (SDSA) London"
-    },
-    {
-      "id": "efinancialcareers:4Sj63M94jH14VrlJ",
-      "label": "M&G — Risk & Compliance Internship (London)"
     },
     {
       "id": "efinancialcareers:4SJeLnwP1m5j6aun",
@@ -759,6 +749,10 @@
       "label": "FCA — 2027 Data, Digital & Technology Summer Internship - Leeds"
     },
     {
+      "id": "efinancialcareers:6YDbMZJK4zGRplHm",
+      "label": "JPMorgan Chase & Co. — 2027 Machine Learning Center of Excellence - Time Series and Reinforcement Learning (TSRL) - Internship"
+    },
+    {
       "id": "efinancialcareers:7jBqeyjHzw5K5E7a",
       "label": "Roland Berger — Junior Consultant Summer Internship 2027"
     },
@@ -777,10 +771,6 @@
     {
       "id": "efinancialcareers:9DKXEF1aqyPjuMSd",
       "label": "Citi — Banking, Investment Banking, Summer Analyst, London - United Kingdom 2027"
-    },
-    {
-      "id": "efinancialcareers:a5kQ5G6TjnI1UlAa",
-      "label": "Kreston Reeves — Audit Industrial Placement Year Student"
     },
     {
       "id": "efinancialcareers:ABwBdUlWHfhm1hd3",
@@ -916,7 +906,7 @@
     },
     {
       "id": "efinancialcareers:Hf65QBFPJ11uc8Qh",
-      "label": "Nationwide — GC&C Digital Customer Experience, Communications & Marketing Industrial Placement"
+      "label": "Nationwide — Marketing & Communications Industrial Placement"
     },
     {
       "id": "efinancialcareers:hf8a5UrGICyKxyBO",
@@ -935,16 +925,8 @@
       "label": "Citi — Banking, Investment Banking, Real Estate, Summer Analyst, London, United Kingdom 2027"
     },
     {
-      "id": "efinancialcareers:hTalznOHJ03i7mxv",
-      "label": "M&G — Finance Internship (Edinburgh)"
-    },
-    {
       "id": "efinancialcareers:Hw8pBWuuony0NO2Q",
       "label": "Seasonal/Off-cycle Internship — 2027 | EMEA | London | Global Investment Research | Macro Research, Portfolio Strategy (via Goldman Sachs, Inc.)"
-    },
-    {
-      "id": "efinancialcareers:HyJlKrN7Tt5g6JYE",
-      "label": "Credit Agricole CIB — 12 Month Internship - Compliance Surveillance"
     },
     {
       "id": "efinancialcareers:IbKWe9lLFDYRQf71",
@@ -977,10 +959,6 @@
     {
       "id": "efinancialcareers:jPgbX9TGXj5zZeet",
       "label": "Rothschild & Co — 2027 UK Global Advisory Summer Analyst programme - Manchester"
-    },
-    {
-      "id": "efinancialcareers:JpjNjZJRgOo81qqn",
-      "label": "Marsh McLennan — Oliver Wyman - Data & Analytics Summer Internship 2027 - Newcastle"
     },
     {
       "id": "efinancialcareers:JpW3mfLt6hyAyHDo",
@@ -1079,10 +1057,6 @@
       "label": "Nationwide — Data & Analytics Industrial Placement - Retail"
     },
     {
-      "id": "efinancialcareers:nYw9F5tZxdYTyDyh",
-      "label": "Aon Corporation — London Work Insights Programme"
-    },
-    {
       "id": "efinancialcareers:OESMtvXkTBE0Ah5I",
       "label": "American International Group, Inc. — 2027 Underwriting Summer Internship - Lex London US Casualty Construction"
     },
@@ -1119,6 +1093,10 @@
       "label": "MUFG Bank, Ltd. — 2027 MUFG UK Summer Analyst Programme: Global Markets - Markets Engineering"
     },
     {
+      "id": "efinancialcareers:SFJFPpUWzTvnJGSD",
+      "label": "Citi — Banking, Financing, Equity Capital Markets, Placement Analyst, London - United Kingdom 2027"
+    },
+    {
       "id": "efinancialcareers:SLfH64Wk0aQm5Rhn",
       "label": "Citi — Banking, Financing, Summer Analyst, London - United Kingdom 2027"
     },
@@ -1129,10 +1107,6 @@
     {
       "id": "efinancialcareers:T2gNIhtH8hG36bZ1",
       "label": "Summer Analyst — 2027 | EMEA | London | The Core Quantitative Strats (via Goldman Sachs, Inc.)"
-    },
-    {
-      "id": "efinancialcareers:T4ujLPKbow0IbDXl",
-      "label": "Kreston Reeves — Audit Industrial Placement Year Student"
     },
     {
       "id": "efinancialcareers:tCjmALi0u9UD4mT4",
@@ -1173,10 +1147,6 @@
     {
       "id": "efinancialcareers:v30mmEF9HA5TCRYk",
       "label": "PA Consulting — 2027 Industrial Placement - Consulting (People & Change) - Belfast"
-    },
-    {
-      "id": "efinancialcareers:VH8obtVIIu3XVHKH",
-      "label": "PA Consulting — 2027 Summer Internship - Digital (Digital Trust & Cyber Security) - London"
     },
     {
       "id": "efinancialcareers:VHzY6Ab5ZArpcQrp",
@@ -1223,20 +1193,12 @@
       "label": "Aon Corporation — Aon Summer Internship Programme 2027- Strategic Consulting"
     },
     {
-      "id": "efinancialcareers:wZV5XZkzYR55LcUV",
-      "label": "Aon Corporation — Chelmsford Work Insights Programme"
-    },
-    {
       "id": "efinancialcareers:XAtlz4xYJqvEnZ3z",
       "label": "PIMCO — 2027 Summer Intern - Account Analyst, London"
     },
     {
       "id": "efinancialcareers:xct6Dx9i6NG1Uu0L",
       "label": "Nationwide — Change Industrial Placement"
-    },
-    {
-      "id": "efinancialcareers:XEpUIHpVSn2mXNIS",
-      "label": "M&G — Risk & Compliance Internship (Stirling)"
     },
     {
       "id": "efinancialcareers:XNGpqagInWl0mrjR",
@@ -1339,6 +1301,10 @@
       "label": "Goldman Sachs — 2027 | EMEA | London | Asset Management, Infrastructure Private Equity | Seasonal/Off-Cycle"
     },
     {
+      "id": "firm-boards:goldman-gs-189736_GS_CAMPUS",
+      "label": "Goldman Sachs — 2027 | EMEA | London | FICC & Equities (Structuring) | Seasonal/Off Cycle Internship"
+    },
+    {
       "id": "firm-boards:greenhouse-capstoneinvestmentadvisors-8828058002",
       "label": "Capstone Investment Advisors — Summer 2027 - Investment Internship LDN"
     },
@@ -1405,10 +1371,6 @@
     {
       "id": "firm-boards:greenhouse-jumptrading-7362318",
       "label": "Jump Trading — Campus Crypto Researcher (Intern)"
-    },
-    {
-      "id": "firm-boards:greenhouse-jumptrading-7974943",
-      "label": "Jump Trading — Campus UI Software Engineer (Intern)"
     },
     {
       "id": "firm-boards:greenhouse-jumptrading-8000323",
@@ -1589,14 +1551,6 @@
     {
       "id": "higherin:42885",
       "label": "BSH — Health, Safety and Wellbeing Placement 2027"
-    },
-    {
-      "id": "higherin:42901",
-      "label": "Griffin — Financial Accountant Industrial Placement 2027"
-    },
-    {
-      "id": "higherin:42902",
-      "label": "Griffin — Finance Data Analyst Industrial Placement 2027"
     },
     {
       "id": "higherin:42928",
@@ -2249,6 +2203,34 @@
     {
       "id": "higherin:47403",
       "label": "Cummins — Treasury Placement 2027 - Darlington"
+    },
+    {
+      "id": "higherin:47436",
+      "label": "G-Research — Infrastructure Software Engineering Internship 2027"
+    },
+    {
+      "id": "higherin:47465",
+      "label": "Honda Motor Europe — Undergraduate Corporate Audit Placement"
+    },
+    {
+      "id": "higherin:47475",
+      "label": "Honda Motor Europe — Undergraduate Parts Pricing Placement"
+    },
+    {
+      "id": "targetjobs:event-261415",
+      "label": "KPMG — Master the KPMG Application Process"
+    },
+    {
+      "id": "targetjobs:event-261417",
+      "label": "KPMG — Master the KPMG Application Process"
+    },
+    {
+      "id": "targetjobs:event-261419",
+      "label": "KPMG — Employability Booster: Interview Skills"
+    },
+    {
+      "id": "targetjobs:event-261421",
+      "label": "KPMG — Employability Booster: Personal Brand"
     },
     {
       "id": "targetjobs:job-224804",
@@ -3461,6 +3443,182 @@
     {
       "id": "targetjobs:job-260177",
       "label": "PwC — Black Talent in Business Programme 2027 - Audit, Accounting, Tax and Finance"
+    },
+    {
+      "id": "targetjobs:job-260355",
+      "label": "SLB — Early Careers - Operations Internship"
+    },
+    {
+      "id": "targetjobs:job-260411",
+      "label": "PRGX Global, Inc — Placement Analyst"
+    },
+    {
+      "id": "targetjobs:job-260437",
+      "label": "ICAP — Client Lifecycle Onboarding Analyst 1 - 10 Month Industrial Placement"
+    },
+    {
+      "id": "targetjobs:job-260439",
+      "label": "ICAP — ETD Operations Analyst - 10 Month Industrial Placement"
+    },
+    {
+      "id": "targetjobs:job-260441",
+      "label": "ICAP — Regulatory Reporting Analyst - 10 Month Industrial Placement"
+    },
+    {
+      "id": "targetjobs:job-260447",
+      "label": "Astorg — Private Equity Internship - Astorg (London) - MidCap Business Services"
+    },
+    {
+      "id": "targetjobs:job-260577",
+      "label": "BCI — Private Debt Off-Cycle Internship"
+    },
+    {
+      "id": "targetjobs:job-260625",
+      "label": "GSK ViiV — Medical Governance and Compliance (Multiple Roles) Industrial Placement"
+    },
+    {
+      "id": "targetjobs:job-260637",
+      "label": "Efficio — Business Development - Internship"
+    },
+    {
+      "id": "targetjobs:job-260643",
+      "label": "Broadstone Corporate Benefits — Summer Internship Programme (Actuarial)"
+    },
+    {
+      "id": "targetjobs:job-260647",
+      "label": "Simon-Kucher & Partners — Life Sciences Summer 2027 Internship"
+    },
+    {
+      "id": "targetjobs:job-260653",
+      "label": "GSK — Medical Governance and Compliance (Multiple Roles) Industrial Placement"
+    },
+    {
+      "id": "targetjobs:job-260845",
+      "label": "Cloudflare — People Team Internship"
+    },
+    {
+      "id": "targetjobs:job-260847",
+      "label": "Credit Agricole CIB — Industrial Placement Programme 2027 - Global Markets Division"
+    },
+    {
+      "id": "targetjobs:job-260929",
+      "label": "TPT Retirement Solutions — Investment Internship"
+    },
+    {
+      "id": "targetjobs:job-260961",
+      "label": "Mediobanca — M&A FIG Internship"
+    },
+    {
+      "id": "targetjobs:job-260977",
+      "label": "Credit Agricole CIB — Industrial Placement Programme 2027 - Global Compliance Division"
+    },
+    {
+      "id": "targetjobs:job-261003",
+      "label": "Mace — 2027 Industrial Placement Programme"
+    },
+    {
+      "id": "targetjobs:job-261127",
+      "label": "Method, A GlobalLogic Company — Residency Internship Program - Data Design"
+    },
+    {
+      "id": "targetjobs:job-261141",
+      "label": "Method, A GlobalLogic Company — Residency Internship Program - Product Management"
+    },
+    {
+      "id": "targetjobs:job-261147",
+      "label": "Credit Agricole CIB — 12 Month Internship - Compliance Surveillance"
+    },
+    {
+      "id": "targetjobs:job-261199",
+      "label": "Macintyre Hudson LLP — Audit Junior (Industrial Placement)"
+    },
+    {
+      "id": "targetjobs:job-261309",
+      "label": "PwC — Summer Internship Programme 2027 - Finance Consulting"
+    },
+    {
+      "id": "targetjobs:job-261311",
+      "label": "PwC — Summer Internship Programme 2027 - Business Application Consulting"
+    },
+    {
+      "id": "targetjobs:job-261313",
+      "label": "PwC — Summer Internship Programme 2027 - Customer Consulting"
+    },
+    {
+      "id": "targetjobs:job-261319",
+      "label": "PwC — Summer Internship Programme 2027 - Audit & Assurance"
+    },
+    {
+      "id": "targetjobs:job-261325",
+      "label": "PwC — Summer Internship Programme 2027 - Audit & Assurance - Bristol"
+    },
+    {
+      "id": "targetjobs:job-261327",
+      "label": "PwC — Summer Internship Programme 2027 - Audit & Assurance - Cambridge"
+    },
+    {
+      "id": "targetjobs:job-261329",
+      "label": "PwC — Summer Internship Programme 2027 - Audit & Assurance - Cardiff"
+    },
+    {
+      "id": "targetjobs:job-261333",
+      "label": "PwC — Summer Internship Programme 2027 - Audit & Assurance - Leeds"
+    },
+    {
+      "id": "targetjobs:job-261335",
+      "label": "PwC — Summer Internship Programme 2027 - Audit & Assurance - Newcastle"
+    },
+    {
+      "id": "targetjobs:job-261337",
+      "label": "PwC — Summer Internship Programme 2027 - Audit & Assurance - Reading"
+    },
+    {
+      "id": "targetjobs:job-261343",
+      "label": "PwC — Summer Internship Programme 2027 - Customer Consulting - Bristol"
+    },
+    {
+      "id": "targetjobs:job-261345",
+      "label": "PwC — Summer Internship Programme 2027 - Customer Consulting - Cardiff"
+    },
+    {
+      "id": "targetjobs:job-261347",
+      "label": "PwC — Summer Internship Programme 2027 - Strategy"
+    },
+    {
+      "id": "targetjobs:job-261349",
+      "label": "PwC — Women in Business Programme 2027 - Tax Services"
+    },
+    {
+      "id": "targetjobs:job-261351",
+      "label": "PwC — Women in Business Programme 2027 - Audit and Assurance"
+    },
+    {
+      "id": "targetjobs:job-261353",
+      "label": "PwC — Women in Business Programme 2027 - Actuarial Services"
+    },
+    {
+      "id": "targetjobs:job-261355",
+      "label": "PwC — Women in Business Programme 2027 - Risk and Compliance"
+    },
+    {
+      "id": "targetjobs:job-261357",
+      "label": "PwC — Women in Business Programme 2027 - Management Consulting"
+    },
+    {
+      "id": "targetjobs:job-261359",
+      "label": "PwC — Women in Business Programme 2027 - Technology Consulting"
+    },
+    {
+      "id": "targetjobs:job-261403",
+      "label": "BDO Global — 2027 Tax Industrial Placement Programme"
+    },
+    {
+      "id": "targetjobs:job-261405",
+      "label": "BDO Global — 2027 Audit Industrial Placement programme"
+    },
+    {
+      "id": "targetjobs:job-261407",
+      "label": "BDO Global — 2027 Audit Summer Internship Programme"
     },
     {
       "id": "trackr:01zy4m51hk",
@@ -6339,10 +6497,6 @@
       "label": "Isio — Internship Programme - Summer 2027"
     },
     {
-      "id": "trackr:rzqmz1a0ui",
-      "label": "Virtu Financial — Women's Winternship"
-    },
-    {
       "id": "trackr:s07a4s0rpi",
       "label": "Quadrature — Internship"
     },
@@ -6565,10 +6719,6 @@
     {
       "id": "trackr:tlib0nhq9e",
       "label": "Leonardo — Summer Placement Software Engineer"
-    },
-    {
-      "id": "trackr:tmlue1jlu5",
-      "label": "Virtu Financial — 2027 Internship - Quantitative Trading"
     },
     {
       "id": "trackr:tmwidvkzpt",
