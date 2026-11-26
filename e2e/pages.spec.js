@@ -141,12 +141,15 @@ test("sign-up links carry where the visit came from, for the owner's stats", asy
   // A share link, on a firm page drawn by the Worker (nav.js).
   await page.goto("/firms/goldman-sachs?l=trackr%3A1");
   await expect(page.locator("[data-start]").first()).toHaveAttribute("href", "/signup?from=%2Ffirms%2Fgoldman-sachs&ref=share");
+  // Copies of the sign-up page aren't for Google.
+  await expect(page.locator("[data-start]").first()).toHaveAttribute("rel", "nofollow");
   // A labelled link to a static page.
   await page.goto("/faq?ref=society");
   await expect(page.locator("[data-start]").first()).toHaveAttribute("href", "/signup?from=%2Ffaq&ref=society");
   // The app's own pages.
   await page.goto("/opportunities?utm_source=tsr");
   await expect(page.locator("a[data-start]").first()).toHaveAttribute("href", "/signup?from=%2Fopportunities&ref=tsr");
+  await expect(page.locator("a[data-start]").first()).toHaveAttribute("rel", "nofollow");
 });
 
 test("the bot-catching fields are fully hidden, so browsers' autofill leaves them alone", async ({ page }) => {

@@ -81,3 +81,12 @@ test("the halftone in the closing band is up to date with its script", async () 
   const { renderHalftone } = await import("../scripts/halftone.mjs");
   assert.equal(read("halftone.svg"), renderHalftone(), "run: node scripts/halftone.mjs");
 });
+
+test("robots.txt keeps Google off copies of the sign-up and list pages (one per firm), not the pages themselves", () => {
+  const robots = read("robots.txt");
+  const disallowed = [...robots.matchAll(/^Disallow: (.+)$/gm)].map((m) => m[1].trim());
+  // Google treats each rule as a prefix of the path and query.
+  const blocked = (path) => disallowed.some((rule) => path.startsWith(rule));
+  for (const copy of ["/signup?from=%2Ffirms%2Fripple&follow=trackr%3Ax", "/signin?follow=trackr%3Ax", "/opportunities?q=7IM"]) assert.ok(blocked(copy), copy);
+  for (const page of ["/", "/?ref=linkedin", "/signup", "/opportunities", "/firms/lloyds-banking-group", "/firms/goldman-sachs?l=trackr%3A1"]) assert.ok(!blocked(page), page);
+});

@@ -133,7 +133,7 @@ function row(l, firm, now, shared) {
   // someone with a tracker on this device.
   const follow = open
     ? ""
-    : `<p class="follow-line"><a class="follow-toggle" href="/signup?from=${encodeURIComponent(`/firms/${firm.slug}`)}&amp;follow=${encodeURIComponent(l.key)}" data-follow="${esc(l.key)}">Tell me when it opens<span class="visually-hidden">: ${esc(titleOf(l))}</span></a></p>`;
+    : `<p class="follow-line"><a class="follow-toggle" href="/signup?from=${encodeURIComponent(`/firms/${firm.slug}`)}&amp;follow=${encodeURIComponent(l.key)}" rel="nofollow" data-follow="${esc(l.key)}">Tell me when it opens<span class="visually-hidden">: ${esc(titleOf(l))}</span></a></p>`;
   return `<li class="firm-row${shared ? " is-shared" : ""}" id="${anchor(l.key)}">
   <div class="firm-row-main">${title}<p class="meta">${details.map(esc).join(" · ")}</p>${follow}</div>
   ${when ? `<span class="when${when.urgent ? " urgent" : ""}">${esc(when.text)}</span>` : ""}
@@ -185,7 +185,7 @@ ${rows.map((l) => row(l, firm, now, l === shared)).join("\n")}
   <p class="kicker">Firm</p>
   <h1 id="page-title">${esc(firm.name)} ${esc(whatItHas(firm))} ${year}</h1>
   <p class="lede">${esc(counts)}</p>
-  <p class="button-row"><a href="/signup" class="button" data-start>Email me before they close</a> <a class="button quiet" href="/opportunities?q=${encodeURIComponent(firm.name)}">Track them in my list</a></p>
+  <p class="button-row"><a href="/signup" class="button" data-start>Email me before they close</a> <a class="button quiet" href="/opportunities?q=${encodeURIComponent(firm.name)}" rel="nofollow">Track them in my list</a></p>
 </section>
 <div class="firm-layout">
 <div class="firm-main">

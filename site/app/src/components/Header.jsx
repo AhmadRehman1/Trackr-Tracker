@@ -145,7 +145,7 @@ function GuestNav({ sheet, setSheet }) {
         <a href="/signin" className="nav-link" id="sign-in">
           Sign in
         </a>
-        <a href={signupHref()} className="button small lift" data-start="">
+        <a href={signupHref()} rel="nofollow" className="button small lift" data-start="">
           Get started
         </a>
         <button type="button" className="nav-link menu-button" id="menu-button" aria-expanded={sheet} aria-controls="mobile-menu" onClick={() => setSheet(!sheet)}>
@@ -174,7 +174,7 @@ function MenuSheet({ open, close }) {
                 <LinkList links={links} onPick={close} stagger={g * links.length} />
               </div>
             ))}
-            <a href={signupHref()} className="button sheet-start" data-start="">
+            <a href={signupHref()} rel="nofollow" className="button sheet-start" data-start="">
               Get started
             </a>
             <a href="/signin" className="sheet-signin" onClick={close}>
