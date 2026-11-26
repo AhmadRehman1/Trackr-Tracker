@@ -84,14 +84,16 @@ function JoinForm() {
   return (
     <>
       <form className="join-form" id="join-form" noValidate onSubmit={onSubmit}>
-        <label className="visually-hidden" htmlFor="join-name">
-          First name (optional)
-        </label>
-        <input id="join-name" name="name" className="join-name" type="text" autoComplete="given-name" maxLength={40} placeholder="First name" />
-        <label className="visually-hidden" htmlFor="join-email">
-          Email
-        </label>
-        <input id="join-email" name="email" ref={email} type="email" inputMode="email" autoComplete="email" placeholder="you@uni.ac.uk" required />
+        <div className="join-field join-name">
+          <label htmlFor="join-name">
+            First name <span className="optional">(optional)</span>
+          </label>
+          <input id="join-name" name="name" type="text" autoComplete="given-name" maxLength={40} />
+        </div>
+        <div className="join-field">
+          <label htmlFor="join-email">Email</label>
+          <input id="join-email" name="email" ref={email} type="email" inputMode="email" autoComplete="email" placeholder="you@uni.ac.uk" required />
+        </div>
         {/* Hidden from people; bots fill it in. */}
         {/* Not "website": Safari's AutoFill fills that from your contact card, and real people looked like bots. */}
         <input className="trap" name="trap" tabIndex={-1} autoComplete="off" aria-hidden="true" hidden />

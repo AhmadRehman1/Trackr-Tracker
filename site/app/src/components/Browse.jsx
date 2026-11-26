@@ -59,8 +59,8 @@ export default function Browse() {
     <section id="browse" className="browse" role="tabpanel" aria-labelledby="tab-browse">
       <aside className={`controls${filtersOpen ? " open" : ""}`} aria-label="Filters">
         <label className="search">
-          <span className="visually-hidden">Search</span>
-          <input id="q" type="search" placeholder="Search listings" autoComplete="off" value={view.q} onChange={(e) => updateView({ q: e.target.value })} />
+          <span className="search-label">Search</span>
+          <input id="q" type="search" placeholder="e.g. Goldman Sachs" autoComplete="off" value={view.q} onChange={(e) => updateView({ q: e.target.value })} />
         </label>
         <button type="button" className="filters-toggle" aria-expanded={filtersOpen} aria-controls="filter-body" onClick={() => setFiltersOpen(!filtersOpen)}>
           {filtersOpen ? "Hide filters" : filterCount ? `Filters (${filterCount})` : "Filters and sort"}

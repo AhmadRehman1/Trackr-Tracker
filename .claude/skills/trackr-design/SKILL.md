@@ -90,7 +90,10 @@ One accent colour. Red only for "closing soon", green only for offers.
   as at the top (`10px 20px`), 2–3px less on the side of a leading icon. Cards,
   panels and bands never have less at the sides than at the top. On touch
   screens a control under 44px keeps its look and gets a 44px hit area from a
-  pseudo-element.
+  pseudo-element. Not boxed, so exempt: text-only buttons (Add note, Share,
+  How to apply), the underline tabs (the first lines up with the page edge)
+  and the phone Menu button (its text lines up with the page edge).
+  The sign-up button sets the boxes' 24px line height, so it's exactly as tall as them.
 - Corners 6px. Something rounded inside a padded box: the box's radius is the
   inner radius plus the padding (the header dropdown 14px, the stage columns 18px),
   so the curves run parallel.
@@ -134,7 +137,11 @@ One accent colour. Red only for "closing soon", green only for offers.
   `for`/`id` or by wrapping it; checkboxes, radios and switches have theirs
   beside them. A placeholder is never the label: leave it empty or use it for
   an example (you@uni.ac.uk). The one exception is a lone search box with a
-  visible magnifier, which still has an `aria-label`.
+  visible magnifier, which still has an `aria-label`. The list's search has a
+  visible "Search" label instead. A card's status select keeps a hidden
+  "Status" label: the chosen stage is always showing and names it.
+  When fields wrap onto rows, the rows are 16px apart, so each label sits
+  with its own box.
 - Destructive actions (Delete, Remove, Discard, Leave) never sit beside Save or
   a confirm button and are never styled as the main button. In a row of
   buttons the destructive one comes first in the markup and is pushed to the

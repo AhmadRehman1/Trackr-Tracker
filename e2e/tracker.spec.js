@@ -37,7 +37,7 @@ test("without a tracker, marking something applied is kept on this device", asyn
 test("search narrows the list", async ({ page }) => {
   await page.goto("/opportunities");
   await expect(page.getByRole("listitem").filter({ hasText: "Goldman Sachs" })).toHaveCount(1);
-  await page.getByPlaceholder("Search listings").fill("kpmg");
+  await page.getByLabel("Search", { exact: true }).fill("kpmg");
   await expect(card(page, "KPMG")).toHaveCount(1);
   await expect(page.getByRole("listitem").filter({ hasText: "Goldman Sachs" })).toHaveCount(0);
 });
