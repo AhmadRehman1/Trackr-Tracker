@@ -4,6 +4,7 @@ import { isUkLocation, isUnwantedTitle, studentRoleKind } from "../filters.js";
 import { today, toIsoDate } from "../dates.js";
 import { fromText } from "../application.js";
 import { companyAtLink } from "./firm-boards.js";
+import { namesAFirm } from "../../site/app/src/lib/firms.js";
 
 // TargetJobs' own search service, as called by its frontend. It returns empty
 // results unless the request carries the same Origin and x-host headers.
@@ -180,7 +181,12 @@ function linkOf(doc) {
 const PLATFORM_NAME = /^(talent ?brew|candidate experience site|workday|.+ careers|.+ campus recruiting)$/i;
 
 function companyOf(doc) {
-  const name = (doc.organisation?.title || doc.sourceOrganisationName || "Unknown company").trim();
+  // Its employer, else the name the job was fed in under. Either can be the
+  // board's number rather than a name ("3173", for a job on
+  // 3173.pinpointhq.com): then the firm whose board it is, where the watcher
+  // knows it, else no name, as when TargetJobs gives none.
+  const name = [doc.organisation?.title, doc.sourceOrganisationName].map((n) => n?.trim()).find(namesAFirm);
+  if (!name) return companyAtLink(doc.applicationUrl) ?? "Unknown company";
   if (PLATFORM_NAME.test(name)) return companyAtLink(doc.applicationUrl) ?? name.replace(/ (careers|campus recruiting)$/i, "");
   // Or a name made from the board's address ("Mgpru Mandgprudential" for
   // mgpru.wd3.myworkdayjobs.com/mandgprudential, "Lloydsbankinggroup"):

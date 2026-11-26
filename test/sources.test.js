@@ -323,6 +323,34 @@ test("targetjobs: a recruitment platform's name gives way to the firm whose boar
   assert.deepEqual(entries.map((e) => e.company), ["Barclays", "Marsh McLennan", "Alphasights", "Deloitte", "M&G", "Lloyds Banking Group", "Oliver Wyman"]);
 });
 
+test("targetjobs: a careers board's number is no firm's name: its other name, the firm whose board it is, else unknown", async () => {
+  fakeTargetjobs({
+    roles: [
+      // Fed in from a Pinpoint board named by number, with no other name.
+      { nid: 30, title: "Payroll & Treasury Placement", path: "/o/30", sourceOrganisationName: "3173", opportunityType: ["Placement"], location: "Belfast", applicationUrl: "https://3173.pinpointhq.com/postings/10de0eb1-b9a4-4ca0-bac8-0d7dac53118f" },
+      // The number as its employer, and the real name as the one it was fed in under.
+      { nid: 31, title: "Summer Internship 2027", path: "/o/31", organisation: { title: "3173" }, sourceOrganisationName: "Danske Bank", opportunityType: ["Internship"] },
+      // A number for a board the watcher knows.
+      { nid: 32, title: "Summer Internship 2027", path: "/o/32", sourceOrganisationName: "4410", opportunityType: ["Internship"], applicationUrl: "https://barclays.wd3.myworkdayjobs.com/External_Career_Site_Barclays/job/London/Summer_JR-2" },
+      // A UUID is an ID too.
+      { nid: 33, title: "Industrial Placement 2027", path: "/o/33", sourceOrganisationName: "10de0eb1-b9a4-4ca0-bac8-0d7dac53118f", opportunityType: ["Placement"] },
+    ],
+  });
+  const { entries } = await targetjobs.fetch();
+  assert.deepEqual(
+    entries.map((e) => [e.id, e.company]),
+    [
+      ["job-30", "Unknown company"],
+      ["job-31", "Danske Bank"],
+      ["job-32", "Barclays"],
+      ["job-33", "Unknown company"],
+    ],
+  );
+  // Still listed, with its own link.
+  assert.equal(entries[0].url, "https://3173.pinpointhq.com/postings/10de0eb1-b9a4-4ca0-bac8-0d7dac53118f");
+  assert.equal(entries[0].kind, "Placement");
+});
+
 test("targetjobs: pages through results 100 at a time", async () => {
   const opportunities = Array.from({ length: 150 }, (_, i) => ({ nid: i, title: `Insight ${i}`, path: `/o/${i}`, sourceOrganisationName: "Firm" }));
   const bodies = fakeTargetjobs({ opportunities });
