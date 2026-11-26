@@ -87,6 +87,12 @@ try {
       await page.goto(`${base}/#t=${TOKEN}`, { waitUntil: "networkidle" });
       await page.waitForSelector("#pipeline .card");
       await page.evaluate(() => document.fonts.ready);
+      // No paper grain in the shots: it's the page's paper, not part of the
+      // screen pictured on it, and noise doesn't compress (it makes each PNG
+      // about three times bigger).
+      await page.evaluate(() => {
+        document.body.style.backgroundImage = "none";
+      });
       // Headless Chromium shows date fields in US order whatever the locale;
       // show them as UK students see them on their own devices.
       await page.evaluate(() => {
