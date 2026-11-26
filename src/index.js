@@ -100,6 +100,13 @@ async function main() {
     return;
   }
 
+  // A source that answers but lists nothing has most likely changed how it
+  // lists them (a new address or format), as each lists dozens on a normal
+  // day: the run carries on with the others, and the owner is told which.
+  // The firms' pages always include the hand-checked programme pages, which
+  // aren't from the web, so they don't count.
+  const empty = results.filter((r) => !r.error && !r.entries.some((e) => !e.handKept));
+
   dropRemovedOnRequest(results);
   // Checked by hand in a browser (src/hand-checked.js): again after the links are tidied below.
   const handClosed = applyHandChecks(results);
@@ -159,6 +166,7 @@ async function main() {
   const warnings = [
     ...floods,
     ...failed.map((r) => `${r.source.name}: ${r.error.message}`),
+    ...empty.map((r) => `${r.source.name}: listed nothing today, without an error. Its site may have changed how it lists them (or it's out of season): check it still shows programmes.`),
     ...results.flatMap((r) => (r.warnings ?? []).map((w) => `${r.source.name}: ${w}`)),
   ];
   // GitHub's schedule is only the backup: if it's the run that sends today's
