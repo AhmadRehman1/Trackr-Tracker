@@ -44,31 +44,68 @@ test("the list opens on spring weeks, with a tab for each type and its count, an
   await expect(page.getByRole("link", { name: /Insight Evening/ })).toBeVisible();
 });
 
+/**
+ * What Share copies where there's no share sheet: Chromium's real clipboard.
+ * Playwright's WebKit can't be given clipboard access, so there the copy is
+ * recorded instead (the app's side is the same).
+ */
+async function copies(page, context, browserName) {
+  if (browserName === "chromium") {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    return () => page.evaluate(() => navigator.clipboard.readText());
+  }
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async (text) => void (window.__copied = text) } }),
+  );
+  return () => page.evaluate(() => window.__copied);
+}
+
 test("a firm's page lists its programmes, and Share copies a link that opens on that listing", async ({ page, context, browserName }) => {
+  const copied = await copies(page, context, browserName);
   await page.goto("/opportunities");
   await page.getByRole("link", { name: /Goldman Sachs: tests, dates and every programme/ }).click();
   await expect(page).toHaveURL(/\/firms\/goldman-sachs$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^Goldman Sachs spring weeks \d{4}$/);
   await expect(page.getByRole("link", { name: /Spring Week 2027/ })).toBeVisible();
   // Where there's no share sheet, the link is copied.
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.evaluate(() => Object.defineProperty(navigator, "share", { value: undefined }));
   await page.getByRole("button", { name: /^Share Spring Week 2027/ }).click();
   await expect(page.getByRole("button", { name: /^Link copied/ })).toBeVisible();
-  const copied = await page.evaluate(() => navigator.clipboard.readText());
-  expect(copied).toMatch(/^Goldman Sachs: Spring Week 2027 \(closes .+\)\. Found on Ahmad’s Trackr: http:\/\/127\.0\.0\.1:\d+\/firms\/goldman-sachs\?l=trackr%3A1$/);
-  await page.goto(copied.split(" ").at(-1));
+  const text = await copied();
+  expect(text).toMatch(/^Goldman Sachs: Spring Week 2027 \(closes .+\)\. Found on Ahmad’s Trackr: http:\/\/127\.0\.0\.1:\d+\/firms\/goldman-sachs\?l=trackr%3A1$/);
+  await page.goto(text.split(" ").at(-1));
   await expect(page.getByRole("heading", { name: "Shared with you" })).toBeVisible();
 });
 
-test("Share on a listing in the app copies its link", async ({ page, context }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+test("Share on a listing in the app copies its link", async ({ page, context, browserName }) => {
+  const copied = await copies(page, context, browserName);
   await page.addInitScript(() => Object.defineProperty(navigator, "share", { value: undefined }));
   await page.goto("/opportunities");
   await page.getByRole("button", { name: /^Details about Spring Week 2027/ }).click();
   await page.getByRole("button", { name: /^Share Spring Week 2027/ }).click();
   await expect(page.getByText("Link copied. Paste it into a group chat.")).toBeVisible();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/\/firms\/goldman-sachs\?l=trackr%3A1$/);
+  expect(await copied()).toMatch(/\/firms\/goldman-sachs\?l=trackr%3A1$/);
+});
+
+// What phones (an iPhone's Safari, Chrome on Android) do: the share sheet,
+// with the listing's own link, from the app and from the firm's page.
+test("where there's a share sheet (phones), Share opens it with the listing's link", async ({ page }) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, "share", { configurable: true, value: async (data) => void (window.__shared = data) }),
+  );
+  await page.goto("/opportunities");
+  await page.getByRole("button", { name: /^Details about Spring Week 2027/ }).click();
+  await page.getByRole("button", { name: /^Share Spring Week 2027/ }).click();
+  await expect
+    .poll(() => page.evaluate(() => window.__shared))
+    .toEqual({
+      title: "Goldman Sachs: Spring Week 2027",
+      text: expect.stringMatching(/^Goldman Sachs: Spring Week 2027 \(closes .+\)\. Found on Ahmad’s Trackr:$/),
+      url: expect.stringMatching(/\/firms\/goldman-sachs\?l=trackr%3A1$/),
+    });
+  await page.goto("/firms/goldman-sachs");
+  await page.getByRole("button", { name: /^Share Spring Week 2027/ }).click();
+  await expect.poll(() => page.evaluate(() => window.__shared?.url)).toMatch(/\/firms\/goldman-sachs\?l=trackr%3A1$/);
 });
 
 /** Scrolls so the front page's story is `p` of the way through (0 to 1). */
