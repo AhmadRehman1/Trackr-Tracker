@@ -118,6 +118,7 @@ const BOARDS = [
   { ats: "oracle", slug: "lazard", host: "icbpjb.fa.ocs.oraclecloud.com", site: "LazardProfessionalCareers", company: "Lazard" },
   { ats: "oracle", slug: "schroders", host: "ekbq.fa.em2.oraclecloud.com", site: "CX_2", company: "Schroders" },
   { ats: "oracle", slug: "bankofengland", host: "eoff.fa.em1.ukg.oraclecloud.com", site: "CX_1001", company: "Bank of England" },
+  { ats: "oracle", slug: "chubb", host: "fa-ewgu-saasfaprod1.fa.ocs.oraclecloud.com", site: "CX_2001", company: "Chubb" },
   // Goldman's own campus jobs site (higher.gs.com).
   { ats: "goldman", slug: "gs", company: "Goldman Sachs" },
 ];
