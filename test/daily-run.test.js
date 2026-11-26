@@ -192,11 +192,11 @@ test("a source that answers but lists nothing is named in a warning, and the run
   assert.equal(emails.length, 1, "the day's email still goes");
   // The firms' own pages count as empty too: the hand-checked programme pages they always include aren't from the web.
   for (const name of ["Higherin (RateMyPlacement)", "TargetJobs", "eFinancialCareers", "Firms' own careers pages"]) {
-    const warning = `${name}: listed nothing today, without an error`;
+    const warning = `${name}: found no listings today`;
     assert.ok(out.includes(`Warning: ${warning}`), `${name} in the run's log:\n${out}`);
     assert.ok(emails[0].text.includes(`- ${warning}`), `${name} in the email:\n${emails[0].text}`);
   }
-  assert.doesNotMatch(emails[0].text, /The Trackr: listed nothing/, "The Trackr listed two");
+  assert.doesNotMatch(emails[0].text, /The Trackr: found no listings/, "The Trackr listed two");
   // What did load is saved as usual.
   assert.deepEqual(ids(state), ["trackr:gs", "trackr:jpm"]);
   assert.equal(state.lastDailyRun, day(0));
