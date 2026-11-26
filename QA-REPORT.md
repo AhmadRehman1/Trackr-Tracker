@@ -125,10 +125,29 @@ Each one had a failing test before it was fixed.
   Android width, with Chrome's mobile user agent, touch and pixel density.
 - **iPhone (WebKit):** apart from issues 2 and 3, everything passed:
   pages, accessibility in light and dark mode, sign-up, tracker, search
-  and the scroll-driven front page.
+  and the scroll-driven front page. WebKit runs about 2.5 times slower
+  than Chromium on CI's machines. Twice a test passed only on a retry
+  because it ran out of time: an accessibility scan over 5 seconds, and a
+  sign-up click at the 30-second limit. The scan now has 15 seconds and
+  the iPhone tests a minute each. If an iPhone test goes flaky again, the
+  CI log now shows the page as it was at each failed try.
 - **Accessibility with the full list:** no WCAG 2.2 AA violations, and
   no sideways scroll, with 1,500 listings, 80 firms drawn and one firm open.
 - **App size:** within budget (see below).
+
+## Results at the end
+
+| Check | Result |
+|---|---|
+| Unit tests (`npm test`) | 296 pass (295 on CI, where the app-size test runs in `build-site` instead) |
+| Browser, `desktop` | 72 pass |
+| Browser, `android` (360 px) | 68 pass, 4 skipped (Chromium-only and desktop-only checks) |
+| Browser, `iphone` (WebKit) | 67 pass, 5 skipped (offline needs Chromium; keyboard menus are desktop only) |
+| Speed (CI) | first listing 1,782 ms (budget 3,000), search 57 ms (budget 150) |
+| App size (CI) | within 37,657 bytes gzipped |
+| Live site, ahmadstrackr.me | 16 of 16, every run on the pull request |
+
+No test passed only on a retry in the final CI run.
 
 ## Held back (not fixed here)
 
