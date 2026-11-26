@@ -1,4 +1,4 @@
-import { firmName, slugOf } from "./firms.js";
+import { firmName, namesAFirm, slugOf } from "./firms.js";
 // What search engines (and anyone without JavaScript) get for the two app
 // pages, / and /opportunities: the page's own title, description and
 // canonical link, and the listings themselves as plain HTML, filled into
@@ -54,7 +54,7 @@ function item(l) {
   const when = l.deadline ? `Closes ${day(l.deadline)}` : l.eventDate ? day(l.eventDate) : null;
   const meta = [l.kind, when, l.details].filter(Boolean).map(esc).join(" · ");
   const link = /^https?:\/\//i.test(l.url ?? "") ? `<a href="${esc(l.url)}" rel="noopener">${esc(title)}</a>` : esc(title);
-  const firm = slugOf(firmName(l.company));
+  const firm = namesAFirm(l.company) && slugOf(firmName(l.company));
   const company = firm ? `<a href="/firms/${firm}"><strong>${esc(l.company)}</strong></a>` : `<strong>${esc(l.company)}</strong>`;
   return `<li>${company}: ${link}${meta ? `<br><span>${meta}</span>` : ""}</li>`;
 }
