@@ -1,0 +1,57 @@
+name: Live site checks
+
+# Read-only checks of the live website (e2e/smoke/, playwright.smoke.config.js):
+# the main pages load with their security headers and one heading, the list
+# has its listings, the 404 page works, and nothing errors or is blocked by
+# the Content-Security-Policy. They never send a form or touch the admin API,
+# need no secrets, and block the analytics script so they aren't counted as
+# visitors. After every deploy, and each morning in case something changed
+# without one (the daily run uploads listings at 6am).
+
+on:
+  workflow_run:
+    workflows: ["Deploy tracker website"]
+    types: [completed]
+  schedule:
+    # 09:23 UTC: 09:23 in UK winter, 10:23 in summer. After the 6am emails
+    # and their 07:00 backup, and off the busy top of the hour.
+    - cron: "23 9 * * *"
+  workflow_dispatch:
+  # A change to the checks themselves is tried against the live site before it's merged.
+  pull_request:
+    paths: ["e2e/smoke/**", "playwright.smoke.config.js", ".github/workflows/smoke.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: smoke-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  live:
+    # After a deploy, only when it worked (a failed deploy has already said so).
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      # The live site; a repository variable SMOKE_URL points the checks elsewhere.
+      SMOKE_URL: ${{ vars.SMOKE_URL || 'https://ahmadstrackr.me' }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - run: npx playwright install --with-deps chromium
+
+      - name: Check the live site
+        run: npx playwright test -c playwright.smoke.config.js
+
+      - name: Say what failed
+        if: failure()
+        run: echo "::error::The live site at $SMOKE_URL failed its checks three times in a row. Open it, and see this run's log for which page and why."
