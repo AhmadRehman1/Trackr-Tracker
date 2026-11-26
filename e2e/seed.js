@@ -13,9 +13,14 @@ export const LISTINGS = [
   { key: "higherin:4", company: "Deloitte", title: "Audit Open Day", url: "https://example.com/deloitte", kind: "Insight programme", details: "Not open yet" },
 ];
 
-// One person per test that changes someone's tracker, so tests running in
-// parallel (and the two screen sizes) don't see each other's changes.
-export const PEOPLE = ["status-desktop", "status-phone", "note-desktop", "note-phone", "reader", "emails-desktop", "emails-phone", "follow-desktop", "follow-phone", "firm-follow-desktop", "firm-follow-phone"];
+// The browser projects in playwright.config.js.
+export const PROJECTS = ["desktop", "android", "iphone"];
+
+// One person per test that changes someone's tracker, and per browser
+// project, so tests running in parallel don't see each other's changes. The
+// first is the site's owner.
+const ROLES = ["status", "note", "emails", "follow", "firm-follow"];
+export const PEOPLE = [...ROLES.flatMap((role) => PROJECTS.map((p) => `${role}-${p}`)), "reader"];
 
 export async function admin(method, path, body) {
   const res = await fetch(base + path, {
