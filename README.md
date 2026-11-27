@@ -173,6 +173,60 @@ Until then, the box answers "Email sign-up isn't switched on yet".
   page. Messages are saved for your stats tab and emailed to you through
   Resend (when set up), with the sender's address as reply-to if they gave one.
 
+### Find programmes for you (suggestions from OpenAI)
+
+Above the list (on `/opportunities` and everyone's tracker) is a box where
+someone describes what they want in their own words ("M&A at a boutique in
+London, I'm a first year") and gets up to 8 listings from today's list that
+fit, each with a line on why. They're ordinary cards, so they can be marked
+straight away. Picks leave out anything already on their tracker, and use
+their university if they chose one. On phones the box folds behind a
+**Describe what you want** button, so the list stays near the top.
+
+The Worker (`site/src/suggest.js`) sends an OpenAI model today's listings of
+the kinds ticked (spring weeks, insight and events; internships;
+placements), numbered, and the model may only answer with those numbers, so
+it can't invent a programme or a date. The person's words are never stored;
+only the time, the network and the tracker are, for the limits below, and
+are deleted after two days.
+
+It's off until there's a key. To switch it on:
+
+1. Make an account at [platform.openai.com](https://platform.openai.com),
+   add some credit under **Billing**, and set a monthly budget under
+   **Limits** (e.g. $10), so a busy month can't cost more than that.
+2. **API keys → Create new secret key**. Copy it.
+3. GitHub: add the repository secret `OPENAI_API_KEY` with that key.
+4. Run **Deploy tracker website**. Its log says "Suggestions ("Find
+   programmes for you") are on". The box appears on the site.
+
+Optional repository variables (Settings → Secrets and variables → Actions →
+Variables), applied by the next deploy:
+- `OPENAI_MODEL`: the model, `gpt-5-mini` unless this says otherwise. Any
+  Chat Completions model that supports structured outputs works.
+- `SUGGEST_DAILY_LIMIT`: questions answered a day across everyone (300
+  unless this says otherwise). The others are fixed in `site/src/worker.js`:
+  20 an hour per tracker, and 40 an hour per network for visitors without
+  one. Failed questions don't count.
+
+What it costs: each question sends the list of the kinds ticked, about
+5,000 tokens for spring weeks, insight days and events, and about 50,000
+with internships and placements as well (they're most of the list). The
+list comes before the question, so OpenAI's prompt caching charges less for
+it when it's asked again the same day. At `gpt-5-mini`'s prices when this was
+written, that's well under a penny a question for spring weeks and around a
+penny with everything; check [OpenAI's pricing](https://openai.com/api/pricing/)
+for today's. The daily limit and OpenAI's budget cap the bill either way.
+
+To switch it off: delete the `OPENAI_API_KEY` secret on GitHub, then remove
+it from the Worker in Cloudflare (**Workers & Pages → first-year-tracker →
+Settings → Variables and Secrets**, delete `OPENAI_API_KEY`). The box
+disappears at once; removing the GitHub secret alone leaves it on.
+
+The privacy policy (section 8) lists OpenAI and what's sent: what someone
+wrote, their university and which listings they've already marked, never
+their name, email or notes.
+
 ### Emails at 6am sharp
 
 GitHub's own schedule often runs hours late, so Cloudflare's free scheduler
@@ -263,6 +317,8 @@ Everyone gets their own private link; there's no login. On it you can:
 - See **How to apply** for each listing, with **practice links** for its
   online test or video interview (see below). They're also shown right on
   the card while it's at the online test or interview stage.
+- Ask **Find programmes for you** for listings that fit what you describe
+  (see "Find programmes for you" above; on once there's an OpenAI key).
 - Set a **next step date** on anything you're tracking ("Test due 17 Oct",
   "Interview on 21 Oct"). Your email reminds you the day before and on the
   day, with the practice links, and tells you what you've got in progress.

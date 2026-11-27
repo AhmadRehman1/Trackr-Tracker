@@ -18,7 +18,7 @@ const openNotes = new Set();
  * apply, and your status, next-step date and note. In a list it glides to
  * its new place when the list changes, and between stages in My applications.
  */
-function Card({ listing, progress, firstUpload, listStatus, saveProgress, showToast, index = 0, leaving = false, compact = false, showKind = true, demo = false }) {
+function Card({ listing, progress, firstUpload, listStatus, saveProgress, showToast, index = 0, leaving = false, compact = false, showKind = true, demo = false, why = null }) {
   const status = progress?.status ?? "not_started";
   const when = describeWhen(listing);
   const [noteOpen, setNoteOpenState] = useState(() => !!progress?.note || openNotes.has(listing.key));
@@ -184,6 +184,13 @@ function Card({ listing, progress, firstUpload, listStatus, saveProgress, showTo
             {whenLabel}
           </div>
           {title}
+          {/* A suggestion's reason it fits what was asked ("Find programmes for you"). */}
+          {why && (
+            <p className="why">
+              <span className="why-label">Why it fits </span>
+              {why}
+            </p>
+          )}
           {meta}
           <Apply app={listing.apply} />
           <div className="actions">
@@ -223,7 +230,7 @@ function Card({ listing, progress, firstUpload, listStatus, saveProgress, showTo
 // only staggers a card's entrance, so a change to it alone is ignored.
 export default memo(
   Card,
-  (a, b) => a.listing === b.listing && a.progress === b.progress && a.firstUpload === b.firstUpload && a.listStatus === b.listStatus && a.leaving === b.leaving && a.compact === b.compact && a.showKind === b.showKind && a.saveProgress === b.saveProgress && a.showToast === b.showToast && a.demo === b.demo,
+  (a, b) => a.listing === b.listing && a.progress === b.progress && a.firstUpload === b.firstUpload && a.listStatus === b.listStatus && a.leaving === b.leaving && a.compact === b.compact && a.showKind === b.showKind && a.saveProgress === b.saveProgress && a.showToast === b.showToast && a.demo === b.demo && a.why === b.why,
 );
 
 /** "Next step" date for listings in progress: when the test is due or the interview is. */

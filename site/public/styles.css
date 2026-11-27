@@ -1098,6 +1098,46 @@ html { overflow-x: clip; }
 .applying .muted { color: var(--muted); }
 .empty-more { display: block; margin-top: 8px; }
 
+/* Find programmes for you (Suggest.jsx): what you want, in your own words,
+   and the picks from today's list as ordinary cards, each saying why it fits.
+   Set off like Settings, by an ink rule above and a hairline below. */
+.suggest { margin: 0 0 20px; padding: 16px 0 20px; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--border); }
+.suggest-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
+.suggest h2 { flex-basis: 100%; margin: 0; font-family: var(--display); font-size: 22px; font-weight: 700; line-height: 1.25; letter-spacing: -0.02em; text-wrap: balance; }
+.suggest-head .hint { flex: 1 1 240px; margin: 0; font-size: 14px; line-height: 1.5; text-wrap: pretty; }
+.suggest-toggle {
+  appearance: none; cursor: pointer; padding: 7px 14px; border-radius: var(--radius);
+  border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 14px; font-weight: 600;
+}
+.suggest-form { display: grid; gap: 8px; margin-top: 16px; }
+.suggest-field { display: grid; gap: 6px; font-size: 14px; font-weight: 600; line-height: 1.4; }
+.suggest-field textarea {
+  display: block; width: 100%; min-height: 68px; resize: vertical; padding: 10px 20px; border-radius: var(--radius);
+  border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 16px; font-weight: 400; line-height: 1.5;
+}
+.suggest-label { margin: 8px 0 0; font-size: 12px; font-weight: 700; line-height: 1.5; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.suggest .chips { flex-wrap: wrap; overflow: visible; margin: 0; padding: 0; -webkit-mask-image: none; mask-image: none; }
+.suggest-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 8px; }
+.suggest-actions .hint { margin: 0; font-size: 13px; }
+.suggest-privacy { margin: 0; font-size: 12px; line-height: 1.5; text-wrap: pretty; }
+.suggest-results:not(:empty) { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); display: grid; gap: 12px; }
+.suggest-summary p, .suggest-message p { margin: 0; max-width: 68ch; line-height: 1.5; text-wrap: pretty; }
+/* Figures only: in this typeface tabular figures widen commas too, and the question is echoed beside them. */
+.suggest-summary .num { font-variant-numeric: tabular-nums; }
+.suggest-summary .muted { color: var(--muted); }
+.suggest-summary .suggest-note { margin-top: 4px; }
+.suggest-summary .link-button { margin-top: 8px; font-size: 13px; min-height: 24px; }
+.suggest-message .button { margin-top: 12px; }
+.suggest-results > .hint { margin: 0; }
+.why { margin: 8px 0 0; font-size: 14px; line-height: 1.5; text-wrap: pretty; }
+.why-label { display: block; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+@media (max-width: 1023px) {
+  .suggest:not(.open) .suggest-form { display: none; }
+}
+@media (min-width: 1024px) {
+  .suggest-toggle { display: none; }
+}
+
 @media (max-width: 560px) {
   .type-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 4px -16px; padding: 0 16px; }
   .type-tab { flex: none; padding: 8px 16px; font-size: 14px; }

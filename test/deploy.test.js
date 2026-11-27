@@ -295,6 +295,30 @@ test("6am emails: a deploy that leaves a schedule missing fails, saying so", asy
   }
 });
 
+test("suggestions: the OpenAI key goes to the Worker as a secret, the model and daily limit as settings", async () => {
+  const cf = await fakeCloudflare();
+  try {
+    const r = await run(cf, { OPENAI_API_KEY: " sk-proj-abc\n", OPENAI_MODEL: "gpt-4.1-mini", SUGGEST_DAILY_LIMIT: "150" });
+    assert.equal(r.code, 0, r.out);
+    assert.ok(r.wrangler.includes("secret put OPENAI_API_KEY <<< sk-proj-abc"), r.wrangler.join("\n"));
+    assert.match(r.toml, /\n\[vars\]\nOPENAI_MODEL = "gpt-4\.1-mini"\nSUGGEST_DAILY_LIMIT = "150"\n$/);
+    assert.match(r.out, /Suggestions \("Find programmes for you"\) are on, with gpt-4\.1-mini/);
+
+    const off = await run(cf);
+    assert.ok(!off.wrangler.some((l) => l.includes("OPENAI")));
+    assert.match(off.out, /Suggestions are off/);
+
+    const bad = await run(cf, { OPENAI_MODEL: 'gpt"\n[x]' });
+    assert.notEqual(bad.code, 0);
+    assert.match(bad.out, /OPENAI_MODEL should be a model name/);
+    const badLimit = await run(cf, { SUGGEST_DAILY_LIMIT: "lots" });
+    assert.notEqual(badLimit.code, 0);
+    assert.match(badLimit.out, /SUGGEST_DAILY_LIMIT should be a whole number/);
+  } finally {
+    await cf.close();
+  }
+});
+
 test("sign-in emails: Resend's verdict on the sending domain is shown, loudly if it isn't verified", async () => {
   const env = { TRACKER_DOMAIN: "ahmadstrackr.me", RESEND_API_KEY: "re_abc" };
   const zones = [{ id: "zone-1", name: "ahmadstrackr.me", status: "active" }];
