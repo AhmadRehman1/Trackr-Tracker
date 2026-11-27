@@ -1,8 +1,8 @@
 import { test, expect } from "./helpers.js";
 
-// "Find programmes for you" on the live list, against the stand-in for
-// OpenAI (e2e/fake-openai.js), which picks the listings that share a word
-// with the question.
+// "Find programmes for you" on the live list. The local site has no Workers
+// AI (deploy.sh adds it), so it matches on the question's own words: the
+// model's side is tested in test/suggest.test.js.
 
 /** The panel, with its form open (on phones it folds behind a button). */
 async function openPanel(page) {
@@ -26,7 +26,7 @@ test("a visitor describes what they want and gets picks from the list, each sayi
   // Starts on the first-year programmes; the others are a tap away.
   await expect(panel.getByRole("button", { name: "Spring weeks, insight and events" })).toHaveAttribute("aria-pressed", "true");
   await expect(panel.getByRole("button", { name: "Internships" })).toHaveAttribute("aria-pressed", "false");
-  await expect(panel.getByText(/sent to OpenAI/)).toBeVisible();
+  await expect(panel.getByText(/An AI model on Cloudflare/)).toBeVisible();
 
   await box.fill("Something at Goldman, please");
   await panel.getByRole("button", { name: "Suggest programmes" }).click();
@@ -34,7 +34,7 @@ test("a visitor describes what they want and gets picks from the list, each sayi
   await expect(panel.getByText("from 4 programmes on today’s list")).toBeVisible();
   const pick = panel.getByRole("listitem").filter({ hasText: "Goldman Sachs" });
   await expect(pick.getByRole("link", { name: /Spring Week 2027/ })).toBeVisible();
-  await expect(pick.getByText("You asked about goldman, and this is one.")).toBeVisible();
+  await expect(pick.getByText("You asked about this firm.")).toBeVisible();
   await expect(pick.getByText("Why it fits")).toBeVisible();
   await expectAccessible();
 
@@ -57,17 +57,32 @@ test("nothing fits: it says so, and offers to try different words", async ({ pag
   await box.fill("nothing like this exists");
   await box.press("Enter");
   await expect(panel.getByText("Nothing on today’s list fits “nothing like this exists”.")).toBeVisible();
-  await expect(panel.getByText("Nothing on the list is close to that.")).toBeVisible();
+  await expect(panel.getByText(/Try a broader area/)).toBeVisible();
   await panel.getByRole("button", { name: "Try different words" }).click();
   await expect(box).toBeFocused();
 });
 
-test("when suggestions fail, the person is told and can try again", async ({ page }) => {
+test("when the site can't be reached, the person is told and can try again", async ({ page }) => {
   const panel = await openPanel(page);
-  await panel.getByLabel("What are you looking for?").fill("make it fail");
+  // The page's own fetch fails for this one request, as it does with no
+  // signal. (Playwright's request interception doesn't behave the same in
+  // WebKit: see offline.spec.js.)
+  await page.evaluate(() => {
+    const real = window.fetch;
+    window.fetch = (url, init) => {
+      if (String(url).includes("/api/suggest")) {
+        window.fetch = real;
+        return Promise.reject(new TypeError("Load failed"));
+      }
+      return real(url, init);
+    };
+  });
+  await panel.getByLabel("What are you looking for?").fill("Goldman");
   await panel.getByRole("button", { name: "Suggest programmes" }).click();
-  await expect(panel.getByText("Couldn’t get suggestions just now. Try again in a minute.")).toBeVisible();
-  await expect(panel.getByRole("button", { name: "Try again" })).toBeVisible();
+  await expect(panel.getByText("Couldn’t reach the site. Check your connection and try again.")).toBeVisible();
+  // Back online: asking again works.
+  await panel.getByRole("button", { name: "Try again" }).click();
+  await expect(panel.getByText(/^1 pick for “Goldman”/)).toBeVisible();
   // Asking with nothing written says what to write.
   await panel.getByLabel("What are you looking for?").fill("");
   await panel.getByRole("button", { name: "Suggest programmes" }).click();
