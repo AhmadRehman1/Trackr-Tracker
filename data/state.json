@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-11-26T05:52:13.166Z",
+  "updatedAt": "2026-11-27T05:51:46.149Z",
   "trackerIssue": null,
   "siteImported": true,
-  "lastDailyRun": "2026-11-26",
+  "lastDailyRun": "2026-11-27",
   "widened": [
     "efinancialcareers",
     "firm-boards",
@@ -33,7 +33,6 @@
     "higherin:46006",
     "higherin:46007",
     "higherin:46008",
-    "trackr:a4f0hws2s1",
     "trackr:a63e7uhmeo",
     "trackr:a73ml23s0t",
     "trackr:a90bl4qxwf",
@@ -149,7 +148,6 @@
     "trackr:esbb5g26se",
     "trackr:esor0x2azb",
     "trackr:etozall2s7",
-    "trackr:etpr8cn8rs",
     "trackr:eukawvuj14",
     "trackr:ev18mydsls",
     "trackr:evxovycg6h",
@@ -230,7 +228,6 @@
     "trackr:hw5m1cyb1a",
     "trackr:i5ftppy4ky",
     "trackr:i5ir6yuj3c",
-    "trackr:i6vyr5sh3x",
     "trackr:i8zjev9bg9",
     "trackr:ibag5bb3wf",
     "trackr:ic6ofdv115",
@@ -301,7 +298,6 @@
     "trackr:kzzn1duh3j",
     "trackr:l0e2dal5pi",
     "trackr:l11l8frxci",
-    "trackr:l1ql8fb5mo",
     "trackr:l28bp19oez",
     "trackr:l5ryzir56x",
     "trackr:l773lcjn4s",
@@ -328,7 +324,6 @@
     "trackr:m4lwofxtb4",
     "trackr:ma6dlwvi1w",
     "trackr:ma6o8gsa4g",
-    "trackr:maac6syegw",
     "trackr:mfemukjvju",
     "trackr:mg2m1uokyb",
     "trackr:mhky4jpuco",
@@ -376,7 +371,6 @@
     "trackr:of3qunva8u",
     "trackr:ofcx6obbkr",
     "trackr:ofoh3572lb",
-    "trackr:ofsc5sf9sj",
     "trackr:oh7y43zboi",
     "trackr:onmld5nvdg",
     "trackr:oq2ynsv0fl",
@@ -444,7 +438,6 @@
     "trackr:r8b8ayj04j",
     "trackr:r9xlru6l9u",
     "trackr:raxklkcbqb",
-    "trackr:rbluqt9mzu",
     "trackr:reoaohzgrc",
     "trackr:rfey4f7mgn",
     "trackr:rh0p6c84y7",
@@ -510,7 +503,6 @@
     "trackr:ua2s6zlfxd",
     "trackr:ucpqdsel9k",
     "trackr:udldh99my2",
-    "trackr:udlo9e02zq",
     "trackr:udpmv2ci7s",
     "trackr:udv0c0vqep",
     "trackr:ueb5zedcbt",
@@ -592,7 +584,6 @@
     "trackr:xakjokmg1n",
     "trackr:xd3t7dt2xx",
     "trackr:xdt1qjv0l9",
-    "trackr:xefxdf6yog",
     "trackr:xetcazb7wg",
     "trackr:xewo2zbjte",
     "trackr:xfb4hs28th",
@@ -617,7 +608,6 @@
     "trackr:y3j1tl8p6b",
     "trackr:y3w9g98r3u",
     "trackr:y523rz4m0h",
-    "trackr:y74myjyon4",
     "trackr:y8ot4o9ay1",
     "trackr:y9pu80zfum",
     "trackr:ye2myllwy5",
@@ -637,7 +627,6 @@
     "trackr:ywq6th5esp",
     "trackr:yx7y1cnitj",
     "trackr:yxtfxs3j3i",
-    "trackr:yytzcyyd29",
     "trackr:yyx3r7tvs3",
     "trackr:z0jzxtzhry",
     "trackr:z2ebhtzs9s",
@@ -646,7 +635,6 @@
     "trackr:z763rd43o8",
     "trackr:zaavtz8xtn",
     "trackr:zaoyuby5rh",
-    "trackr:zbyismcu8o",
     "trackr:zdngpioe4z",
     "trackr:zeb2byejm4",
     "trackr:ziif94hlfa",
@@ -706,7 +694,7 @@
     },
     {
       "id": "efinancialcareers:37T0KaLlv7m7MGey",
-      "label": "Seasonal/Off-cycle Internship — 2027 | EMEA | London | Global Investment Research | Macro Research, Economics (via Goldman Sachs, Inc.)"
+      "label": "Seasonal/Off Cycle Internship — 2027 | EMEA | London | Global Investment Research | Macro Research, Economics (via Goldman Sachs, Inc.)"
     },
     {
       "id": "efinancialcareers:42ZvS43f8lZDWthj",
@@ -781,12 +769,16 @@
       "label": "Scotiabank — 2027 UK Business Risk Management Summer Internship (London (UK), ENG, GB)"
     },
     {
-      "id": "efinancialcareers:AGQh6aN9wqAkwd8e",
-      "label": "PA Consulting — 2027 Industrial Placement - Consulting (Delivery) - London"
+      "id": "efinancialcareers:AGrFF6PQjDrhlbO3",
+      "label": "Aon Corporation — Chelmsford Work Insights Programme"
     },
     {
       "id": "efinancialcareers:ahZRkzOlo9QiYq4x",
       "label": "Scotiabank — 2027 UK Treasury Summer Internship (London (UK), ENG, GB)"
+    },
+    {
+      "id": "efinancialcareers:avDGlf9kEiG703iS",
+      "label": "Seasonal/Off Cycle Internship — 2027 | EMEA | London | FICC & Equities (Structuring) (via Goldman Sachs, Inc.)"
     },
     {
       "id": "efinancialcareers:B0wwzroQz5xTeCso",
@@ -833,16 +825,16 @@
       "label": "Rothschild & Co — 2027 UK Global Advisory Summer Analyst programme - Birmingham"
     },
     {
+      "id": "efinancialcareers:D7vNXL9zFeuR6e36",
+      "label": "Nationwide — Change Summer Internship 2027"
+    },
+    {
       "id": "efinancialcareers:DTJHu40nJ3LtKBbh",
-      "label": "Seasonal/Off-cycle Internship — 2027 | EMEA | London | Global Investment Research | Macro Research, Commodities (via Goldman Sachs, Inc.)"
+      "label": "Seasonal/Off Cycle Internship — 2027 | EMEA | London | Global Investment Research | Macro Research, Commodities (via Goldman Sachs, Inc.)"
     },
     {
       "id": "efinancialcareers:e0F7klOOm7dkXSf5",
       "label": "Acturis — Women in STEM Insight Day, London, November 2026"
-    },
-    {
-      "id": "efinancialcareers:E3ZtPtDPi0c7Dnwr",
-      "label": "PA Consulting — 2027 Industrial Placement - Consulting (Strategy & Economics) - Bristol"
     },
     {
       "id": "efinancialcareers:e45pW7PPJFkWYpGz",
@@ -926,11 +918,15 @@
     },
     {
       "id": "efinancialcareers:Hw8pBWuuony0NO2Q",
-      "label": "Seasonal/Off-cycle Internship — 2027 | EMEA | London | Global Investment Research | Macro Research, Portfolio Strategy (via Goldman Sachs, Inc.)"
+      "label": "Seasonal/Off Cycle Internship — 2027 | EMEA | London | Global Investment Research | Macro Research, Portfolio Strategy (via Goldman Sachs, Inc.)"
     },
     {
       "id": "efinancialcareers:IbKWe9lLFDYRQf71",
       "label": "Balyasny Asset Management — Quantitative Developer - Commodities Investment Team (Summer Internship)"
+    },
+    {
+      "id": "efinancialcareers:IOsETh16GD4y8lZh",
+      "label": "Aon Corporation — London Work Insights Programme"
     },
     {
       "id": "efinancialcareers:iOUz3UvvzduPZOcO",
@@ -1021,16 +1017,8 @@
       "label": "Citi — Client - Citi Research, Summer Analyst, London - United Kingdom, 2027"
     },
     {
-      "id": "efinancialcareers:mmiBwdTTYyVl7A8L",
-      "label": "PA Consulting — 2027 Industrial Placement - Consulting (Agile) - London"
-    },
-    {
       "id": "efinancialcareers:mpT790iwZbomMeSP",
       "label": "M&G — Asset Management: Private Markets Internship (London)"
-    },
-    {
-      "id": "efinancialcareers:mt0CbRjOc99Ozhqk",
-      "label": "Brevan Howard — 2027 Summer Internship Program - Trading, London"
     },
     {
       "id": "efinancialcareers:mTL4BFmcpMAVVqp1",
@@ -1061,6 +1049,10 @@
       "label": "American International Group, Inc. — 2027 Underwriting Summer Internship - Lex London US Casualty Construction"
     },
     {
+      "id": "efinancialcareers:PlfJL5ZWbgiIDQfZ",
+      "label": "PIMCO — 2027 Summer Intern - Client Solutions & Analytics Quantitative Research Analyst (MFE), London"
+    },
+    {
       "id": "efinancialcareers:PxxyFmn7jfLeaG8f",
       "label": "Blackstone — 2027 Blackstone Strategic Partners Off Cycle Intern (London)"
     },
@@ -1075,6 +1067,10 @@
     {
       "id": "efinancialcareers:qDHjAxCSoBoloijT",
       "label": "Summer Analyst — 2027 | EMEA | London | Engineering (via Goldman Sachs, Inc.)"
+    },
+    {
+      "id": "efinancialcareers:qECSOEjpfIClO0uy",
+      "label": "PA Consulting — 2027 Summer Internship - Digital (Digital Trust & Cyber Security) - London"
     },
     {
       "id": "efinancialcareers:QQn4KC8syQ2DM0oF",
@@ -1135,6 +1131,10 @@
     {
       "id": "efinancialcareers:ujDZfGqr3xk21DbC",
       "label": "Rothschild & Co — 2027 UK Rothschild & Co Redburn Sales Summer Intern programme - London"
+    },
+    {
+      "id": "efinancialcareers:UlTRd7Ev8qZh7Czj",
+      "label": "FCA — 2027 Change Summer Internship - Leeds"
     },
     {
       "id": "efinancialcareers:UUGgiIx8MrpKfuSZ",
@@ -1473,6 +1473,14 @@
       "label": "BNY — 2027 BNY Summer Internship Program - Audit (Manchester)"
     },
     {
+      "id": "firm-boards:oracle-bny-81302",
+      "label": "BNY — 2027 BNY Summer Internship Program - Office of the CFO (Manchester)"
+    },
+    {
+      "id": "firm-boards:oracle-bny-81305",
+      "label": "BNY — 2027 BNY Summer Internship Program - Office of the CFO (London)"
+    },
+    {
       "id": "firm-boards:oracle-bny-81307",
       "label": "BNY — 2027 BNY Internship Program - Risk and Compliance (Manchester)"
     },
@@ -1793,10 +1801,6 @@
       "label": "G-Research — Spring into Quant Finance Insight 2027"
     },
     {
-      "id": "higherin:45234",
-      "label": "Deloitte — Audit & Assurance Industrial Placement"
-    },
-    {
       "id": "higherin:45242",
       "label": "Deloitte — Assurance Placement - Pricing 2027"
     },
@@ -1917,44 +1921,16 @@
       "label": "Capgemini — Consulting or Technical Placement 2027"
     },
     {
-      "id": "higherin:46440",
-      "label": "SAP — Finance Associate Placement - SAP UK Intern (13 Months)"
-    },
-    {
-      "id": "higherin:46486",
-      "label": "EY — Discover EY – Black Heritage in Business (Assurance) – April 2027 intake"
-    },
-    {
       "id": "higherin:46493",
       "label": "EY — Financial Restructuring Summer Internship – July 2027 - London"
-    },
-    {
-      "id": "higherin:46495",
-      "label": "EY — US/UK Cross Border Tax Summer Internship – July 2027 - London"
     },
     {
       "id": "higherin:46499",
       "label": "EY — Audit Summer Internship – July 2027"
     },
     {
-      "id": "higherin:46500",
-      "label": "EY — Tax Summer Internship – July 2027"
-    },
-    {
-      "id": "higherin:46501",
-      "label": "EY — Actuarial Summer Internship – July 2027"
-    },
-    {
       "id": "higherin:46503",
       "label": "EY — Audit Summer Internship – July 2027"
-    },
-    {
-      "id": "higherin:46515",
-      "label": "EY — Tax Industrial Placement – July 2027"
-    },
-    {
-      "id": "higherin:46516",
-      "label": "EY — Extended Assurance Summer Internship – July 2027 - London"
     },
     {
       "id": "higherin:46532",
@@ -2183,18 +2159,6 @@
     {
       "id": "higherin:47177",
       "label": "Deloitte — IT Audit Placement 2027 - Edinburgh"
-    },
-    {
-      "id": "higherin:47190",
-      "label": "EY — Discover EY – Women in Business (EY-Parthenon) – April 2027"
-    },
-    {
-      "id": "higherin:47192",
-      "label": "EY — Discover EY – Social Mobility in Business (EY-Parthenon) – April 2027"
-    },
-    {
-      "id": "higherin:47198",
-      "label": "EY — Discover EY – Black Heritage in Business – April 2027"
     },
     {
       "id": "higherin:47256",
@@ -2765,10 +2729,6 @@
       "label": "Deloitte — Audit & Assurance (Assurance - Pricing) - Industrial Placement - London"
     },
     {
-      "id": "targetjobs:job-249753",
-      "label": "Acturis — Women in STEM Insight Day, London, November 2026"
-    },
-    {
       "id": "targetjobs:job-250051",
       "label": "Cambridge Consultants — RF Systems Engineering Internship, Telecommunications"
     },
@@ -3145,10 +3105,6 @@
       "label": "FCA — 2027 Regulatory Summer Internship"
     },
     {
-      "id": "targetjobs:job-257875",
-      "label": "Swissborg — Financial Controlling Internship"
-    },
-    {
       "id": "targetjobs:job-257925",
       "label": "Hasbro — 2027 Summer Internships - Finance"
     },
@@ -3310,7 +3266,7 @@
     },
     {
       "id": "targetjobs:job-259671",
-      "label": "3173 — Payroll & Treasury Placement"
+      "label": "Unknown company — Payroll & Treasury Placement"
     },
     {
       "id": "targetjobs:job-259823",
@@ -3477,10 +3433,6 @@
       "label": "GSK ViiV — Medical Governance and Compliance (Multiple Roles) Industrial Placement"
     },
     {
-      "id": "targetjobs:job-260637",
-      "label": "Efficio — Business Development - Internship"
-    },
-    {
       "id": "targetjobs:job-260643",
       "label": "Broadstone Corporate Benefits — Summer Internship Programme (Actuarial)"
     },
@@ -3621,6 +3573,10 @@
       "label": "BDO Global — 2027 Audit Summer Internship Programme"
     },
     {
+      "id": "targetjobs:job-261465",
+      "label": "M&G — Life Investment Office Internship (London)"
+    },
+    {
       "id": "trackr:01zy4m51hk",
       "label": "The Carlyle Group — Intern - CETP Benelux"
     },
@@ -3653,10 +3609,6 @@
       "label": "J.P. Morgan — 2027 Commercial & Investment Banking - Global Markets - Summer Internship"
     },
     {
-      "id": "trackr:10aippe44p",
-      "label": "Crédit Agricole — 2027 Summer Internship - Corporate and Leveraged Finance"
-    },
-    {
       "id": "trackr:1egyi9umd5",
       "label": "Institute of Fiscal Studies — Economic Research Summer Intern"
     },
@@ -3685,10 +3637,6 @@
       "label": "Nomura — 2027 - Summer Internship (Securitised Products and Private Credit Trading / Structuring)"
     },
     {
-      "id": "trackr:3etrakgbn9",
-      "label": "eBay — 2027 Industrial Placement Programme"
-    },
-    {
       "id": "trackr:3gdseub1z9",
       "label": "Graham Capital Management — 2027 Summer Internship"
     },
@@ -3713,6 +3661,10 @@
       "label": "Evercore — Off Cycle Internship - Strategic, Defense and Shareholder Advisory"
     },
     {
+      "id": "trackr:4peqfyxa43",
+      "label": "Mubadala Capital — Credit Investments Off-Cycle Internship (January 2027)"
+    },
+    {
       "id": "trackr:4sqpbsmz71",
       "label": "Natixis — Intern - SPG Sales"
     },
@@ -3725,6 +3677,10 @@
       "label": "ZS — Strategy Insights & Planning Associate Intern - London 2027"
     },
     {
+      "id": "trackr:50xbqfx8dy",
+      "label": "LCP — Investment Women's Talent Academy 2027"
+    },
+    {
       "id": "trackr:58tk74zd6o",
       "label": "Addepar — Data Intern - Summer 2027"
     },
@@ -3733,8 +3689,8 @@
       "label": "MUFG — 2027 Summer Analyst Programme: Structured Trading Group"
     },
     {
-      "id": "trackr:5bmokx59zp",
-      "label": "ICE — Summer Internship Program 2027"
+      "id": "trackr:5h1pssmfuf",
+      "label": "Bending Spoons — First Venture"
     },
     {
       "id": "trackr:5ixq8xtqbj",
@@ -3743,10 +3699,6 @@
     {
       "id": "trackr:5jf3p2wpft",
       "label": "AtkinsRéalis — Digital and Technology Industrial Year Placement"
-    },
-    {
-      "id": "trackr:5nft0bdspe",
-      "label": "Crédit Agricole — 2027 Summer Internship - Distribution & Asset Rotation"
     },
     {
       "id": "trackr:5o0vmb4u8m",
@@ -3762,11 +3714,7 @@
     },
     {
       "id": "trackr:65ygpeympp",
-      "label": "Citi — Investment Banking – Healthcare, Placement Analyst,"
-    },
-    {
-      "id": "trackr:68votkwlvu",
-      "label": "Tesco — Cyber Security Internship"
+      "label": "Citi — Investment Banking – Healthcare, Placement Analyst, 2027"
     },
     {
       "id": "trackr:6mbsldj6ti",
@@ -3847,6 +3795,10 @@
     {
       "id": "trackr:a3h8i35m23",
       "label": "Deloitte — Industrial Placement 2027 - Consulting"
+    },
+    {
+      "id": "trackr:a453f5b484",
+      "label": "BNP Paribas — Long Term Internship 2027 – Market Risk Intern"
     },
     {
       "id": "trackr:a4f0hws2s1",
@@ -3967,10 +3919,6 @@
     {
       "id": "trackr:azkakpq5av",
       "label": "Nuveen — Summer Intern 2027"
-    },
-    {
-      "id": "trackr:azmrl6mx3s",
-      "label": "Crédit Agricole — 2027 Summer Internship - Global Investment Banking"
     },
     {
       "id": "trackr:azo33qneu3",
@@ -4269,6 +4217,10 @@
       "label": "Morgan Stanley — 2027 Institutional Equities Trading Off-Cycle Internship"
     },
     {
+      "id": "trackr:d52bzj049j",
+      "label": "NatWest Markets — NatWest Markets - Quantitative Analytics - Internship"
+    },
+    {
       "id": "trackr:d5fnk02a2m",
       "label": "Aries Global — Software Engineer Intern"
     },
@@ -4303,10 +4255,6 @@
     {
       "id": "trackr:dbvo89sv3u",
       "label": "Sky — Black Heritage Insight Week"
-    },
-    {
-      "id": "trackr:dccz9u37e0",
-      "label": "Crédit Agricole — 2027 Summer Internship - Risk Department"
     },
     {
       "id": "trackr:dcglidzkau",
@@ -4487,10 +4435,6 @@
     {
       "id": "trackr:elk3a2xokt",
       "label": "G-Research — Security Operations Placement Year"
-    },
-    {
-      "id": "trackr:elwcpv8g95",
-      "label": "Crédit Agricole — 2027 Summer Internship - Global Markets Division"
     },
     {
       "id": "trackr:eo4gmrx8km",
@@ -4689,6 +4633,10 @@
       "label": "Tikehau Capital — Internship - Private Equity - January 2027"
     },
     {
+      "id": "trackr:fnkohmj14s",
+      "label": "Mace Construct — 2027 Data Analytics Industrial Placement"
+    },
+    {
       "id": "trackr:fnuqggaq90",
       "label": "Ciena — Network Engineer Intern (12 Months)"
     },
@@ -4801,6 +4749,10 @@
       "label": "Marriott International — Digital & Technology Transformation Programme Intern"
     },
     {
+      "id": "trackr:gbic6599ce",
+      "label": "DESNZ — Energy Statistics Placement Student"
+    },
+    {
       "id": "trackr:gc291odrg8",
       "label": "Leicestershire Police — Technical Services Internship (Undergraduate)"
     },
@@ -4861,10 +4813,6 @@
       "label": "Deliveroo — Machine Learning Intern"
     },
     {
-      "id": "trackr:gsis0vcbcc",
-      "label": "Houlihan Lokey — 2027 Spring Insight Week - Corporate Finance"
-    },
-    {
       "id": "trackr:gukocv68e5",
       "label": "EY — Industrial Placement 2027"
     },
@@ -4907,6 +4855,10 @@
     {
       "id": "trackr:h4z03e2km2",
       "label": "Helsing — Software Engineer - Intern"
+    },
+    {
+      "id": "trackr:h597a7yxw5",
+      "label": "LSE AIC — AIC Startup Competition"
     },
     {
       "id": "trackr:h8f69ersb1",
@@ -4955,10 +4907,6 @@
     {
       "id": "trackr:hkmxv6n33r",
       "label": "PA Consulting — 2027 PA Futures - Women in Consulting"
-    },
-    {
-      "id": "trackr:hkoedbx470",
-      "label": "Crédit Agricole — 2027 Summer Internship - International Trade and Transaction Banking"
     },
     {
       "id": "trackr:hlfo33pbr2",
@@ -5019,10 +4967,6 @@
     {
       "id": "trackr:hyt2ot2izo",
       "label": "Jefferies — 2027 Investment Banking Off Cycle Internship Programme London - Energy"
-    },
-    {
-      "id": "trackr:i1v438kgsw",
-      "label": "PwC — Summer Internship - Technology and AI"
     },
     {
       "id": "trackr:i3yr3idl7p",
@@ -5095,6 +5039,10 @@
     {
       "id": "trackr:ilqxy88jxy",
       "label": "IDBS — Intern Software Tester"
+    },
+    {
+      "id": "trackr:im2v7pj5y0",
+      "label": "Severn Trent — Summer Placement - Data Analyst"
     },
     {
       "id": "trackr:im5xmznnq7",
@@ -5317,6 +5265,10 @@
       "label": "Carter Jonas — 2027 Summer Internship"
     },
     {
+      "id": "trackr:kdpyk9asnr",
+      "label": "Capital One — Technology Summer Internship"
+    },
+    {
       "id": "trackr:ke3qhaarob",
       "label": "MediaTek — Software Development & AI Internship 2027"
     },
@@ -5371,10 +5323,6 @@
     {
       "id": "trackr:kmgvblsyus",
       "label": "MarketAxess — Quant Research Intern 2027"
-    },
-    {
-      "id": "trackr:kmqy9l04m7",
-      "label": "BNP Paribas — 2027 Spring Insight - Global Banking"
     },
     {
       "id": "trackr:kn50p7xii1",
@@ -5443,10 +5391,6 @@
     {
       "id": "trackr:l15wgghori",
       "label": "GSA Capital — GSA SPARK"
-    },
-    {
-      "id": "trackr:l1ql8fb5mo",
-      "label": "Runna — Data Engineer Intern"
     },
     {
       "id": "trackr:l28bp19oez",
@@ -5921,10 +5865,6 @@
       "label": "M&G — Asset Management: Client Group & Product Internship"
     },
     {
-      "id": "trackr:octn4iol9t",
-      "label": "Crédit Agricole — 2027 Summer Internship - Coverage"
-    },
-    {
       "id": "trackr:oew6bf55y1",
       "label": "Natrium Capital — Chemicals M&A Research Analyst Intern"
     },
@@ -6011,10 +5951,6 @@
     {
       "id": "trackr:ovz9c0vgx3",
       "label": "St James's Place — Technology Summer Internship Programme"
-    },
-    {
-      "id": "trackr:owofr2iqg3",
-      "label": "BNP Paribas — 2027 Spring Insight - Global Markets"
     },
     {
       "id": "trackr:oxhgvuijlq",
@@ -6147,10 +6083,6 @@
     {
       "id": "trackr:pvn1wcbw3l",
       "label": "Oxera — Intern"
-    },
-    {
-      "id": "trackr:pvngk3elgo",
-      "label": "Morgan Stanley — 2027 Technology Industrial Placement Programme"
     },
     {
       "id": "trackr:pw4qmcr7tx",
@@ -6422,7 +6354,7 @@
     },
     {
       "id": "trackr:rbluqt9mzu",
-      "label": "Financial Conduct Authority — 2027 Technology Summer Internship"
+      "label": "Financial Conduct Authority — 2027 Data, Digital & Technology Summer Internship"
     },
     {
       "id": "trackr:reoaohzgrc",
@@ -6471,6 +6403,10 @@
     {
       "id": "trackr:rov1vdocr2",
       "label": "Clairfield — 2027 Corporate Finance Analyst (12-Month Placement)"
+    },
+    {
+      "id": "trackr:rphr2xk51x",
+      "label": "Citi — Debt Capital Markets, Placement Analyst, 2027"
     },
     {
       "id": "trackr:rptns9082c",
@@ -6599,10 +6535,6 @@
     {
       "id": "trackr:sot5a54m4b",
       "label": "Baringa — UK 2027 Summer Internship"
-    },
-    {
-      "id": "trackr:sqj6bngrjn",
-      "label": "Bosch — IT Support Specialist Intern"
     },
     {
       "id": "trackr:sqxpak6xu0",
@@ -6777,6 +6709,10 @@
       "label": "NESO — Commercial Analyst Industrial Placement"
     },
     {
+      "id": "trackr:u3rrus2wp8",
+      "label": "Runna — Full Stack Engineer Intern, Growth"
+    },
+    {
       "id": "trackr:u4fjarbbww",
       "label": "Scotiabank — 2027 UK Treasury Summer Internship"
     },
@@ -6826,7 +6762,7 @@
     },
     {
       "id": "trackr:udlo9e02zq",
-      "label": "Runna — Software Engineering Intern, App"
+      "label": "Runna — Full Stack Engineer Intern, Core App"
     },
     {
       "id": "trackr:udpmv2ci7s",
@@ -6911,6 +6847,10 @@
     {
       "id": "trackr:urdgjr1kcw",
       "label": "Tide Insurance — 2027 Year in Industry Placement"
+    },
+    {
+      "id": "trackr:urdkthu5lh",
+      "label": "OakNorth — Intern - Ventures"
     },
     {
       "id": "trackr:usfmuvsk6w",
@@ -7133,10 +7073,6 @@
       "label": "Citi — Black Heritage Insight Programme 2027"
     },
     {
-      "id": "trackr:wf9xd2juz3",
-      "label": "CME Group — Data Analytics Summer Internship"
-    },
-    {
       "id": "trackr:wg3zqd994o",
       "label": "PGIM — Real Estate Intern (12 Months FTC)"
     },
@@ -7258,7 +7194,7 @@
     },
     {
       "id": "trackr:xefxdf6yog",
-      "label": "Severn Trent — Finance Summer Placement"
+      "label": "Severn Trent — Summer Placement - Finance"
     },
     {
       "id": "trackr:xetcazb7wg",
@@ -7386,7 +7322,7 @@
     },
     {
       "id": "trackr:y74myjyon4",
-      "label": "Severn Trent — Technology Summer Placement"
+      "label": "Severn Trent — Summer Placement - Cyber"
     },
     {
       "id": "trackr:y8ot4o9ay1",
@@ -7490,7 +7426,7 @@
     },
     {
       "id": "trackr:yytzcyyd29",
-      "label": "Nationwide — Analyst"
+      "label": "Nationwide — Technology Summer Internship 2027"
     },
     {
       "id": "trackr:yyx3r7tvs3",
