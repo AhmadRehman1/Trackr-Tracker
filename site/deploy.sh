@@ -96,20 +96,17 @@ if [ -n "$DISPATCH" ] && [ -n "$REPO" ]; then
   VARS="${VARS}GITHUB_REPO = \"$REPO\"\n"
   printf '\n[triggers]\ncrons = ["45 4 * * *", "45 5 * * *"]\n' >> wrangler.toml
 fi
-# "Find programmes for you" (site/src/suggest.js): the OpenAI model
-# (OPENAI_MODEL, a GitHub variable; the Worker's default otherwise) and how
-# many questions a day it answers in all (SUGGEST_DAILY_LIMIT).
-MODEL="$(printf '%s' "${OPENAI_MODEL:-}" | tr -d '[:space:]')"
+# "Find programmes for you" (site/src/suggest.js): another Workers AI model
+# than the Worker's default, from the AI_MODEL GitHub variable.
+MODEL="$(printf '%s' "${AI_MODEL:-}" | tr -d '[:space:]')"
 if [ -n "$MODEL" ]; then
-  [[ "$MODEL" =~ ^[A-Za-z0-9._:-]+$ ]] || fail "OPENAI_MODEL should be a model name such as gpt-5-mini, not \"$MODEL\"."
-  VARS="${VARS}OPENAI_MODEL = \"$MODEL\"\n"
-fi
-SUGGEST_LIMIT="$(printf '%s' "${SUGGEST_DAILY_LIMIT:-}" | tr -d '[:space:]')"
-if [ -n "$SUGGEST_LIMIT" ]; then
-  [[ "$SUGGEST_LIMIT" =~ ^[0-9]+$ ]] || fail "SUGGEST_DAILY_LIMIT should be a whole number of questions a day, not \"$SUGGEST_LIMIT\"."
-  VARS="${VARS}SUGGEST_DAILY_LIMIT = \"$SUGGEST_LIMIT\"\n"
+  [[ "$MODEL" =~ ^@cf/[A-Za-z0-9._/-]+$ ]] || fail "AI_MODEL should be a Workers AI model such as @cf/meta/llama-3.3-70b-instruct-fp8-fast, not \"$MODEL\"."
+  VARS="${VARS}AI_MODEL = \"$MODEL\"\n"
 fi
 [ -n "$VARS" ] && printf '\n[vars]\n%b' "$VARS" >> wrangler.toml
+# Cloudflare's Workers AI, for "Find programmes for you": free up to 10,000
+# neurons a day, which the Worker keeps within. No key or account needed.
+printf '\n[ai]\nbinding = "AI"\n' >> wrangler.toml
 
 echo "Finding the database..."
 res="$(cf GET "/accounts/$ACCOUNT/d1/database?name=$DB_NAME")"
@@ -129,7 +126,12 @@ echo "Applying database migrations..."
 $WRANGLER d1 migrations apply "$DB_NAME" --remote
 
 echo "Deploying..."
-$WRANGLER deploy
+if ! $WRANGLER deploy; then
+  # The site matters more than its AI: deploy without it, and say how to fix it.
+  echo "::warning::Deploying with Workers AI failed, so deploying without it. \"Find programmes for you\" will match on words only. If the error above is about permissions, edit the Cloudflare API token, add Account → Workers AI → Read, and run this again."
+  sed -i.bak '/^\[ai\]$/,/^binding = "AI"$/d' wrangler.toml && rm -f wrangler.toml.bak
+  $WRANGLER deploy
+fi
 
 # The daily watcher run works out the same token from the API token
 # (src/site.js, adminTokenFor), so there's no extra secret to manage.
@@ -193,18 +195,6 @@ if [ -n "$SMTP_H" ] && [ -n "$SMTP_U" ] && [ -n "$SMTP_P" ]; then
   SMTP_F="$(trim "${NOTIFY_EMAIL_FROM:-}")"
   if [ -n "$SMTP_F" ]; then printf '%s' "$SMTP_F" | $WRANGLER secret put SMTP_FROM; fi
   echo "Sign-in emails: ${RESEND_KEY:+Resend first, }SMTP${RESEND_KEY:+ as the backup}."
-fi
-
-# "Find programmes for you" asks OpenAI, with the OPENAI_API_KEY secret.
-# Without it the site doesn't show it. Removing the GitHub secret doesn't
-# take the key off the Worker: see the README for switching it off.
-OPENAI_KEY="$(printf '%s' "${OPENAI_API_KEY:-}" | tr -d '[:space:]')"
-if [ -n "$OPENAI_KEY" ]; then
-  echo "Setting the OpenAI key for suggestions..."
-  printf '%s' "$OPENAI_KEY" | $WRANGLER secret put OPENAI_API_KEY
-  echo "Suggestions (\"Find programmes for you\") are on, with ${MODEL:-the default model, gpt-5-mini}."
-else
-  echo "Suggestions are off (no OPENAI_API_KEY secret)."
 fi
 
 if [ -n "$DISPATCH" ] && [ -n "$REPO" ]; then

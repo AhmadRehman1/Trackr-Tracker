@@ -12,8 +12,7 @@ PERSIST="${E2E_PERSIST:-.wrangler/e2e}"
 rm -rf "$PERSIST"
 $WRANGLER d1 migrations apply first-year-tracker --local --persist-to "$PERSIST"
 # Sign-in emails go to the stand-in for Resend (e2e/fake-mail.js), where the
-# tests read them; "Find programmes for you" asks the stand-in for OpenAI
-# (e2e/fake-openai.js).
+# tests read them. There's no Workers AI here (deploy.sh adds it), so "Find
+# programmes for you" matches on the question's words.
 exec $WRANGLER dev --local --ip 127.0.0.1 --port "${E2E_PORT:-8788}" --persist-to "$PERSIST" --var ADMIN_TOKEN:e2e-admin \
-  --var RESEND_API_KEY:e2e --var MAIL_DOMAIN:ahmadstrackr.me --var "RESEND_API_URL:http://127.0.0.1:${E2E_MAIL_PORT:-8790}" \
-  --var OPENAI_API_KEY:e2e --var "OPENAI_API_URL:http://127.0.0.1:${E2E_OPENAI_PORT:-8791}/v1"
+  --var RESEND_API_KEY:e2e --var MAIL_DOMAIN:ahmadstrackr.me --var "RESEND_API_URL:http://127.0.0.1:${E2E_MAIL_PORT:-8790}"

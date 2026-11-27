@@ -68,7 +68,7 @@
 <ul>
   <li>We keep your email address, your first name if you give it, your university if you choose one, your settings, and what you mark and write in your tracker. That’s what the tracker needs to work.</li>
   <li>We use it only to run your tracker, send the emails you’ve asked for, keep the site safe and improve it. We never sell it, never use it for advertising, and never send marketing.</li>
-  <li>If you use Find programmes for you, what you write there is sent to OpenAI so it can choose listings for you. We don’t keep it.</li>
+  <li>If you use Find programmes for you, an AI model run by Cloudflare, which hosts the site, reads what you write there to search the list. We don’t keep it, and it isn’t sent to anyone else.</li>
   <li>There are no cookies and no advertising or cross-site tracking.</li>
   <li>You can stop the emails at any time, and delete everything yourself in Settings, under Delete my tracker.</li>
   <li>You have rights under UK data protection law. Email <a href="mailto:info@ahmadstrackr.me">info@ahmadstrackr.me</a> to use them.</li>
@@ -126,7 +126,7 @@
     <tr><td>Your tracker</td><td>The status you set for each listing (for example applied, online test, interview, offer, rejected or not interested), the dates of your next steps, any notes you write, and the programmes you’ve asked us to tell you about when they open.</td></tr>
     <tr><td>Your email settings</td><td>Whether you want emails daily, weekly, only about programmes you follow, or not at all, and which kinds of opportunity they should cover.</td></tr>
     <tr><td>Feedback</td><td>Anything you write in the feedback box, and anything you write when you email us.</td></tr>
-    <tr><td>Requests for suggestions</td><td>What you write in Find programmes for you, each time you use it. We send it to OpenAI to choose listings (see <a href="#sharing">section 8</a>) and don’t store it ourselves.</td></tr>
+    <tr><td>Requests for suggestions</td><td>What you write in Find programmes for you, each time you use it. An AI model run by Cloudflare reads it to search the list (see <a href="#sharing">section 8</a>). We don’t store it.</td></tr>
   </tbody>
 </table></div>
 <p>3.2 <strong>Information created when you use the service.</strong></p>
@@ -136,7 +136,7 @@
   <li><strong>Where you came from.</strong> When you sign up on the site, we note the website that sent you (for example Google, if it says), any label on the link you followed (such as a society’s), and which of our pages you signed up from. Nothing is stored on your device for this.</li>
   <li><strong>Sign-up requests.</strong> Each time someone asks for a sign-in link, we record the email address, the time, whether the email was sent, and the IP address the request came from.</li>
   <li><strong>Feedback records.</strong> The time a message was sent, the IP address it came from, and, if you were signed in, which tracker it came from.</li>
-  <li><strong>Suggestion records.</strong> Each time you use Find programmes for you, the time, the IP address it came from, and, if you were signed in, which tracker it came from. Not what you wrote. These are kept only to limit how often it can be used.</li>
+  <li><strong>Suggestion records.</strong> Each time the AI model answers a question for you in Find programmes for you, the time, the IP address it came from, if you were signed in which tracker it came from, and how much of our free daily AI allowance it used. Not what you wrote. These are kept only to share that allowance out fairly.</li>
 </ul>
 <p>3.3 <strong>Information collected automatically by our hosting provider.</strong> Cloudflare, which hosts the site, necessarily processes the IP address and browser information of every visitor to deliver pages and protect the site from attacks. Cloudflare Web Analytics gives us totals, such as how many visits each page had, which sites referred visitors and which browsers and countries they came from. It does not use cookies or identify individual visitors to us.</p>
 <p>3.4 <strong>Information we do not collect.</strong> We do not ask for or collect passwords, your date of birth, your address, your phone number, payment details, your CV, or any information from social networks. We do not buy data about you from anyone.</p>
@@ -151,7 +151,7 @@
     <tr><td>Showing, saving and syncing your tracker</td><td>Tracker contents, university, settings, private link</td><td>Contract (Article 6(1)(b)).</td></tr>
     <tr><td>Sending the daily or weekly emails you choose, with new listings, closing dates and your next steps</td><td>Email address, name, settings, university, tracker contents</td><td>Contract (Article 6(1)(b)).</td></tr>
     <tr><td>Providing your private calendar feed</td><td>Calendar link, the listings you track and their dates</td><td>Contract (Article 6(1)(b)).</td></tr>
-    <tr><td>Suggesting listings that fit what you describe in Find programmes for you</td><td>What you write, your university if you chose one, and which listings you’ve already marked, so they’re left out</td><td>Contract (Article 6(1)(b)): it is a feature you ask for each time you use it.</td></tr>
+    <tr><td>Suggesting listings that fit what you describe in Find programmes for you</td><td>What you write, and your university if you chose one. Which listings you’ve already marked is used only on your own device, to leave them out, and isn’t sent.</td><td>Contract (Article 6(1)(b)): it is a feature you ask for each time you use it.</td></tr>
     <tr><td>Preventing abuse, such as automated sign-ups, spam and attacks, and keeping the service secure</td><td>IP addresses, sign-up requests, feedback records, suggestion records</td><td>Legitimate interests (Article 6(1)(f)): keeping the service safe and available for everyone.</td></tr>
     <tr><td>Reading and replying to feedback and questions</td><td>Your message, and your email address if you give one</td><td>Legitimate interests (Article 6(1)(f)): responding to you and fixing problems.</td></tr>
     <tr><td>Understanding how the service is used, so it can be improved</td><td>Totals only, such as how many people have signed up, where sign-ups came from, how emails were turned off and which listings are tracked most. These are counted without showing who is who.</td><td>Legitimate interests (Article 6(1)(f)): improving the service.</td></tr>
@@ -203,10 +203,9 @@
 <div class="table-scroll"><table>
   <thead><tr><th scope="col">Provider</th><th scope="col">What they do</th><th scope="col">Data involved</th></tr></thead>
   <tbody>
-    <tr><td>Cloudflare, Inc.</td><td>Hosts the site and its database, protects it from attacks, and provides Web Analytics.</td><td>All of the data described in this policy, and visitors’ IP addresses.</td></tr>
+    <tr><td>Cloudflare, Inc.</td><td>Hosts the site and its database, runs the AI model for Find programmes for you (Workers AI), protects the site from attacks, and provides Web Analytics.</td><td>All of the data described in this policy, and visitors’ IP addresses.</td></tr>
     <tr><td>Resend (Plus Five Five, Inc.)</td><td>Sends our emails: sign-in links, the daily and weekly emails, and feedback forwarded to Ahmad.</td><td>Email address, name, and the content of each email.</td></tr>
     <tr><td>Apple (iCloud Mail)</td><td>Sends the daily and weekly emails as a backup if Resend is unavailable, and hosts Ahmad’s inbox, where forwarded feedback arrives.</td><td>Email address, name, the content of each email, and feedback.</td></tr>
-    <tr><td>OpenAI</td><td>Chooses listings for Find programmes for you, using an AI model.</td><td>What you write there, your university if you chose one, and which listings you’ve already marked. Not your name, email address, notes or private link. Under OpenAI’s terms for its API, it does not use this to train its models, and keeps it only for a limited time to detect abuse (up to 30 days when this was written), unless the law requires it to keep it longer.</td></tr>
     <tr><td>GitHub, Inc.</td><td>Runs the scheduled job that checks listings each morning and prepares and sends the emails.</td><td>Email address, name, settings, university and tracker contents. These are processed while the job runs and are not stored in the code repository. Email addresses are partly hidden in the job’s logs.</td></tr>
   </tbody>
 </table></div>

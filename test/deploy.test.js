@@ -83,7 +83,8 @@ function run(cf, env = {}) {
   const stub = join(dir, "wrangler-stub.sh");
   writeFileSync(
     stub,
-    `#!/usr/bin/env bash\nif [ "$1 $2" = "secret put" ]; then echo "$* <<< $(cat)" >> "${log}"; else echo "$*" >> "${log}"; fi\n`,
+    // FAIL_AI_DEPLOY: refuse to deploy while wrangler.toml binds Workers AI, as Cloudflare does for a token without its permission.
+    `#!/usr/bin/env bash\nif [ "$1" = "deploy" ] && [ -n "$FAIL_AI_DEPLOY" ] && grep -q '^\\[ai\\]$' wrangler.toml; then echo "$* (refused: AI)" >> "${log}"; exit 1; fi\nif [ "$1 $2" = "secret put" ]; then echo "$* <<< $(cat)" >> "${log}"; else echo "$*" >> "${log}"; fi\n`,
   );
   chmodSync(stub, 0o755);
   return new Promise((resolve) => {
@@ -248,7 +249,7 @@ test("sign-up emails: the Resend key and sending domain are set when both are gi
     const r = await run(cf, { TRACKER_DOMAIN: "ahmadstrackr.me", RESEND_API_KEY: " re_abc\n" });
     assert.equal(r.code, 0, r.out);
     assert.ok(r.wrangler.includes("secret put RESEND_API_KEY <<< re_abc"), r.wrangler.join("\n"));
-    assert.match(r.toml, /\n\[vars\]\nMAIL_DOMAIN = "ahmadstrackr\.me"\n$/);
+    assert.match(r.toml, /\n\[vars\]\nMAIL_DOMAIN = "ahmadstrackr\.me"\n\n\[ai\]\nbinding = "AI"\n$/);
     // Without a domain, the key alone doesn't switch sign-ups on.
     const noDomain = await run(cf, { RESEND_API_KEY: "re_abc" });
     assert.equal(noDomain.code, 0);
@@ -267,7 +268,7 @@ test("6am emails: with a dispatch token, the scheduler and repo are set up", asy
     assert.equal(r.code, 0, r.out);
     assert.ok(r.wrangler.includes("secret put DISPATCH_TOKEN <<< github_pat_x"), r.wrangler.join("\n"));
     assert.match(r.toml, /\n\[triggers\]\ncrons = \["45 4 \* \* \*", "45 5 \* \* \*"\]\n/);
-    assert.match(r.toml, /\n\[vars\]\nMAIL_DOMAIN = "ahmadstrackr\.me"\nGITHUB_REPO = "o\/r"\n$/);
+    assert.match(r.toml, /\n\[vars\]\nMAIL_DOMAIN = "ahmadstrackr\.me"\nGITHUB_REPO = "o\/r"\n/);
     const off = await run(cf, { GITHUB_REPOSITORY: "o/r" });
     assert.ok(!off.toml.includes("[triggers]"));
     assert.match(off.out, /6am scheduler is off/);
@@ -295,25 +296,36 @@ test("6am emails: a deploy that leaves a schedule missing fails, saying so", asy
   }
 });
 
-test("suggestions: the OpenAI key goes to the Worker as a secret, the model and daily limit as settings", async () => {
+test("suggestions: Cloudflare's free Workers AI is bound to the Worker, and another model can be chosen", async () => {
   const cf = await fakeCloudflare();
   try {
-    const r = await run(cf, { OPENAI_API_KEY: " sk-proj-abc\n", OPENAI_MODEL: "gpt-4.1-mini", SUGGEST_DAILY_LIMIT: "150" });
+    const r = await run(cf, { AI_MODEL: " @cf/meta/llama-3.1-8b-instruct-fp8\n" });
     assert.equal(r.code, 0, r.out);
-    assert.ok(r.wrangler.includes("secret put OPENAI_API_KEY <<< sk-proj-abc"), r.wrangler.join("\n"));
-    assert.match(r.toml, /\n\[vars\]\nOPENAI_MODEL = "gpt-4\.1-mini"\nSUGGEST_DAILY_LIMIT = "150"\n$/);
-    assert.match(r.out, /Suggestions \("Find programmes for you"\) are on, with gpt-4\.1-mini/);
+    assert.match(r.toml, /\n\[vars\]\nAI_MODEL = "@cf\/meta\/llama-3\.1-8b-instruct-fp8"\n/);
+    assert.match(r.toml, /\n\[ai\]\nbinding = "AI"\n$/);
+    assert.ok(!r.wrangler.some((l) => /OPENAI/.test(l)), "no keys: Workers AI needs none");
 
-    const off = await run(cf);
-    assert.ok(!off.wrangler.some((l) => l.includes("OPENAI")));
-    assert.match(off.out, /Suggestions are off/);
+    const plain = await run(cf);
+    assert.match(plain.toml, /\n\[ai\]\nbinding = "AI"\n$/);
+    assert.ok(!plain.toml.includes("AI_MODEL"));
 
-    const bad = await run(cf, { OPENAI_MODEL: 'gpt"\n[x]' });
+    const bad = await run(cf, { AI_MODEL: 'gpt"\n[x]' });
     assert.notEqual(bad.code, 0);
-    assert.match(bad.out, /OPENAI_MODEL should be a model name/);
-    const badLimit = await run(cf, { SUGGEST_DAILY_LIMIT: "lots" });
-    assert.notEqual(badLimit.code, 0);
-    assert.match(badLimit.out, /SUGGEST_DAILY_LIMIT should be a whole number/);
+    assert.match(bad.out, /AI_MODEL should be a Workers AI model/);
+  } finally {
+    await cf.close();
+  }
+});
+
+test("suggestions: if Cloudflare won't deploy with Workers AI, the site deploys without it and says how to fix it", async () => {
+  const cf = await fakeCloudflare();
+  try {
+    const r = await run(cf, { FAIL_AI_DEPLOY: "1" });
+    assert.equal(r.code, 0, r.out);
+    assert.deepEqual(r.wrangler.filter((l) => l.startsWith("deploy")), ["deploy (refused: AI)", "deploy"]);
+    assert.ok(!r.toml.includes("[ai]"));
+    assert.match(r.out, /Deploying with Workers AI failed, so deploying without it/);
+    assert.match(r.out, /Account → Workers AI → Read/);
   } finally {
     await cf.close();
   }

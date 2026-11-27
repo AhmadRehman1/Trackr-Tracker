@@ -14,7 +14,7 @@ import { calendarFeed } from "./calendar.js";
 import { sendSmtp } from "./smtp.js";
 import { isOpen, isPast, renderPage, sitemap, today } from "./seo.js";
 import { breadcrumbs, firmBody, firmMeta, firmsIndexBody, firmsOf, inTemplate, listedFirms } from "./firms.js";
-import { SuggestError, askModel, catalogOf, readRequest } from "./suggest.js";
+import { askModel, isAllowanceError, kindsOf, readRequest, wordsPlan } from "./suggest.js";
 
 export const STATUSES = ["not_started", "applied", "online_test", "interview", "offer", "rejected", "not_interested"];
 // Email settings: how often, and which types (the page's type filters).
@@ -48,14 +48,16 @@ const LOGIN_PER_EMAIL_MINUTES = 2;
 // network using up the whole day.
 const LOGIN_PER_IP_PER_HOUR = 100;
 
-// "Find programmes for you" (src/suggest.js) limits. Each question costs a
-// little at OpenAI (about a cent at most), so: per tracker an hour, per
-// network an hour for visitors without one (as with sign-ups, a hall of
-// residence shares one address), and a total a day, which caps the bill.
-// SUGGEST_DAILY_LIMIT overrides the total. Set a monthly budget at OpenAI too.
-const SUGGEST_PER_PERSON_PER_HOUR = 20;
-const SUGGEST_PER_IP_PER_HOUR = 40;
-const SUGGEST_DAILY_LIMIT = 300;
+// "Find programmes for you" (src/suggest.js) asks Cloudflare's Workers AI,
+// which is free up to 10,000 neurons a day (reset at midnight UTC). These
+// share that out: per tracker an hour, per network an hour for visitors
+// without one (as with sign-ups, a hall of residence shares one address),
+// and a budget a day just under the free allowance (AI_NEURONS_PER_DAY
+// overrides), so it never costs anything, even on a paid plan. Past any of
+// them, questions are answered from their words alone instead, which is free.
+const SUGGEST_AI_PER_PERSON_PER_HOUR = 20;
+const SUGGEST_AI_PER_IP_PER_HOUR = 40;
+const AI_NEURONS_PER_DAY = 9_000;
 
 export default {
   // Cloudflare's scheduler (crons in wrangler.toml): start the daily GitHub
@@ -529,15 +531,17 @@ async function sendFeedback(request, env, { message, email, trap }) {
 }
 
 /**
- * { ask, types?, skip?, university? } - "Find programmes for you": what
- * someone wants, in their own words, and the listings on today's list that
- * fit, from OpenAI (see suggest.js): { picks: [{ key, why }], note, looked },
- * where `looked` is how many listings it chose from. Only the time, the
- * network and the tracker (if any) are kept, for the limits, and only for
- * two days; what was asked isn't stored.
+ * { ask, types?, university? } - "Find programmes for you": what someone
+ * wants, in their own words, as a search of today's list (see suggest.js):
+ * { plan: { firms: [{ name, why }], words, openNow }, note, looked, how },
+ * where `looked` is how many programmes of those types there are and `how`
+ * is "ai" (the model made the search) or "words" (made from their words
+ * alone). The page picks the listings with it (site/app/src/lib/match.js).
+ * What was asked is never stored: a question the model answers keeps a row
+ * of when, the network, the tracker (if any) and the neurons it used, for
+ * two days.
  */
 async function suggest(request, env, input) {
-  if (!String(env.OPENAI_API_KEY ?? "").trim()) throw new HttpError(503, "Suggestions aren’t switched on yet");
   let ask;
   try {
     ask = readRequest(input);
@@ -545,48 +549,92 @@ async function suggest(request, env, input) {
     throw new HttpError(err.status ?? 400, err.message);
   }
   const db = env.DB;
-  const ip = request.headers.get("CF-Connecting-IP") ?? "";
-  const ago = (minutes) => new Date(Date.now() - minutes * 60_000).toISOString();
   const token = bearer(request);
   const me = token ? await db.prepare("SELECT id, university FROM people WHERE token = ?1 AND active = 1").bind(token).first() : null;
+  const day = today();
+  const list = await firmNames(db, ask.types, day);
+  const nothing = { firms: [], words: [], openNow: false };
+  if (list.count === 0) return { plan: nothing, note: "There’s nothing of those kinds on today’s list.", looked: 0, how: "words" };
+
+  const ai = await planWithModel(request, env, me, { ...ask, university: me?.university ?? ask.university }, list.firms, day);
+  const { firms, words, openNow } = ai.plan ?? wordsPlan(ask.ask, list.firms);
+  // Without the model, the note says why (if it was meant to be there).
+  return { plan: { firms, words, openNow }, note: ai.plan ? ai.plan.note : (ai.why ?? ""), looked: list.count, how: ai.plan ? "ai" : "words" };
+}
+
+/**
+ * The firms with programmes of these types on today's list (nothing past),
+ * in a fixed order, which is all the model reads, and how many programmes
+ * that is: { firms, count }. The database does the work, so the Worker
+ * never reads all the listings for it (that alone can pass the free plan's
+ * 10ms of CPU), and it's kept until the listings or the day change.
+ */
+const firmLists = new WeakMap();
+async function firmNames(db, types, day) {
+  const key = `${await snapshotStamp(db)}:${types.join(",")}:${day}`;
+  let lists = firmLists.get(db);
+  if (!lists?.has(key)) {
+    const { results } = await db
+      .prepare(
+        `SELECT json_extract(data, '$.company') AS company, COUNT(*) AS n FROM listings
+         WHERE active = 1 AND json_extract(data, '$.kind') IN (SELECT value FROM json_each(?1))
+           AND COALESCE(json_extract(data, '$.deadline'), json_extract(data, '$.eventDate'), '9999') >= ?2
+         GROUP BY company`,
+      )
+      .bind(JSON.stringify(kindsOf(types)), day)
+      .all();
+    const names = [...new Set(results.map((r) => String(r.company ?? "").replace(/[;\n]+/g, " ").trim()).filter(Boolean))];
+    // Plain code-point order: the same every time, and cheap.
+    names.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+    if (!lists || lists.size > 20) firmLists.set(db, (lists = new Map()));
+    lists.set(key, { firms: names, count: results.reduce((n, r) => n + r.n, 0) });
+  }
+  return lists.get(key);
+}
+
+/**
+ * The model's search, if it may be asked: { plan }, or { why } saying why
+ * not (nothing, when it simply isn't set up, as when running locally).
+ */
+async function planWithModel(request, env, me, ask, firms, day) {
+  if (!env.AI) return {};
+  const db = env.DB;
+  const ip = request.headers.get("CF-Connecting-IP") ?? "";
+  const ago = (minutes) => new Date(Date.now() - minutes * 60_000).toISOString();
   // Recorded first, then counted with the others, so questions sent at the
   // same moment can't all slip under the limits.
   const { id } = await db.prepare("INSERT INTO suggestions (person_id, ip, created_at) VALUES (?1, ?2, ?3) RETURNING id").bind(me?.id ?? null, ip, new Date().toISOString()).first();
   await db.prepare("DELETE FROM suggestions WHERE created_at < ?1").bind(ago(2 * 24 * 60)).run();
-  const [mine, total] = await Promise.all([
+  const [mine, spent] = await Promise.all([
     me
       ? db.prepare("SELECT COUNT(*) AS n FROM suggestions WHERE person_id = ?1 AND created_at > ?2 AND id <= ?3").bind(me.id, ago(60), id).first()
       : db.prepare("SELECT COUNT(*) AS n FROM suggestions WHERE person_id IS NULL AND ip = ?1 AND created_at > ?2 AND id <= ?3").bind(ip, ago(60), id).first(),
-    db.prepare("SELECT COUNT(*) AS n FROM suggestions WHERE created_at > ?1 AND id <= ?2").bind(ago(24 * 60), id).first(),
+    // Since midnight UTC, when Cloudflare's free allowance starts again.
+    db.prepare("SELECT COALESCE(SUM(neurons), 0) AS n FROM suggestions WHERE created_at >= ?1 AND id < ?2").bind(`${day}T00:00:00`, id).first(),
   ]);
-  // Only questions OpenAI answered count; refused or failed ones are taken back out.
   const unrecord = () => db.prepare("DELETE FROM suggestions WHERE id = ?1").bind(id).run();
-  if (mine.n > (me ? SUGGEST_PER_PERSON_PER_HOUR : SUGGEST_PER_IP_PER_HOUR)) {
+  if (mine.n > (me ? SUGGEST_AI_PER_PERSON_PER_HOUR : SUGGEST_AI_PER_IP_PER_HOUR)) {
     await unrecord();
-    throw new HttpError(429, "That’s a lot of questions! Try again in an hour, or search the list.");
+    return { why: "You’ve asked a lot this hour, so these are matched on your words alone." };
   }
-  if (total.n > Number(env.SUGGEST_DAILY_LIMIT || SUGGEST_DAILY_LIMIT)) {
+  const budget = Number(env.AI_NEURONS_PER_DAY || AI_NEURONS_PER_DAY);
+  if (spent.n >= budget) {
     await unrecord();
-    throw new HttpError(503, "Suggestions have had a busy day, so they’re off until tomorrow. Search the list in the meantime.");
-  }
-  const day = today();
-  // The numbered list for these types, made once a day (and when the listings change) and kept with them.
-  const { listings } = await openListings(db);
-  const memo = await openListingsText(db);
-  memo.catalogs ??= {};
-  const catalog = (memo.catalogs[`${ask.types.join(",")}:${day}`] ??= catalogOf(listings, ask.types, day));
-  if (catalog.keys.length === 0) {
-    await unrecord();
-    return { picks: [], note: "There’s nothing of those kinds on today’s list.", looked: 0 };
+    return { why: "Our free AI allowance is used up for today, so these are matched on your words alone. It’s back at midnight UTC." };
   }
   try {
-    const answer = await askModel(env, catalog, { ...ask, university: me?.university ?? ask.university }, day);
-    return { ...answer, looked: catalog.keys.length };
+    const { plan, neurons } = await askModel(env, firms, ask, day);
+    await db.prepare("UPDATE suggestions SET neurons = ?2 WHERE id = ?1").bind(id, neurons).run();
+    return { plan };
   } catch (err) {
+    console.error(`Suggestions: the model failed, so matching on words: ${err?.message ?? err}`);
+    if (isAllowanceError(err)) {
+      // Cloudflare says the day's allowance is gone: don't ask again until midnight UTC.
+      await db.prepare("UPDATE suggestions SET neurons = ?2 WHERE id = ?1").bind(id, budget).run();
+      return { why: "Our free AI allowance is used up for today, so these are matched on your words alone. It’s back at midnight UTC." };
+    }
     await unrecord();
-    if (!(err instanceof SuggestError)) throw err;
-    console.error(`Suggestions: ${err.detail}`);
-    throw new HttpError(err.status, err.message);
+    return { why: "The AI didn’t answer, so these are matched on your words alone." };
   }
 }
 
@@ -1330,8 +1378,6 @@ async function appPage(env, url, request, page) {
     console.error(err);
     headers.set("Cache-Control", "no-store");
   }
-  // "Find programmes for you" shows only when it's switched on (an OpenAI key). A new key is a new deploy, so cached pages follow.
-  if (String(env.OPENAI_API_KEY ?? "").trim()) body = body.replace("<body", '<body data-suggest="on"');
   return new Response(request.method === "HEAD" ? null : body, { status: 200, headers });
 }
 

@@ -173,59 +173,49 @@ Until then, the box answers "Email sign-up isn't switched on yet".
   page. Messages are saved for your stats tab and emailed to you through
   Resend (when set up), with the sender's address as reply-to if they gave one.
 
-### Find programmes for you (suggestions from OpenAI)
+### Find programmes for you (free AI suggestions)
 
 Above the list (on `/opportunities` and everyone's tracker) is a box where
 someone describes what they want in their own words ("M&A at a boutique in
 London, I'm a first year") and gets up to 8 listings from today's list that
 fit, each with a line on why. They're ordinary cards, so they can be marked
-straight away. Picks leave out anything already on their tracker, and use
-their university if they chose one. On phones the box folds behind a
-**Describe what you want** button, so the list stays near the top.
+straight away. Picks leave out anything already on their tracker, and campus
+events at other universities. On phones the box folds behind a **Describe
+what you want** button, so the list stays near the top.
 
-The Worker (`site/src/suggest.js`) sends an OpenAI model today's listings of
-the kinds ticked (spring weeks, insight and events; internships;
-placements), numbered, and the model may only answer with those numbers, so
-it can't invent a programme or a date. The person's words are never stored;
-only the time, the network and the tracker are, for the limits below, and
-are deleted after two days.
+It's free, and there's nothing to set up: it uses Cloudflare's **Workers
+AI**, on the same free account as the site (`deploy.sh` adds the binding).
+Workers AI is free up to 10,000 "neurons" a day, reset at midnight UTC.
+To make that go far, the model (Meta's Llama 3.3 70B) never reads the
+listings. It reads the question and the names of the firms on today's list
+(`site/src/suggest.js`), and answers with a short search: the firms that fit
+(with a line on why), words to look for in programme titles, and whether
+only open ones will do. The page, which already has every listing, then
+picks them (`site/app/src/lib/match.js`), so the model can't invent a
+programme or a date, the Worker stays well inside the free plan's CPU time,
+and what's on someone's tracker never leaves their device. By our estimate
+(token counts at Workers AI's published rates), a question costs about 60
+to 125 neurons, so the allowance covers roughly 70 to 140 questions a day.
 
-It's off until there's a key. To switch it on:
+The Worker keeps within the allowance itself, so it never costs anything,
+even on a paid Cloudflare plan: each answer records the neurons it used,
+and once the day's total reaches 9,000 (`AI_NEURONS_PER_DAY` on the Worker
+overrides), or someone asks more than 20 an hour (40 for a network without
+a tracker), questions are answered from their own words instead: firm names
+they typed, and words such as "M&A" or "markets" in programme titles. That
+also happens if the model fails, and on your own computer (`npm run
+site:dev` and the browser tests have no Workers AI). When a limit or a
+failure is the reason, the box says so.
 
-1. Make an account at [platform.openai.com](https://platform.openai.com),
-   add some credit under **Billing**, and set a monthly budget under
-   **Limits** (e.g. $10), so a busy month can't cost more than that.
-2. **API keys → Create new secret key**. Copy it.
-3. GitHub: add the repository secret `OPENAI_API_KEY` with that key.
-4. Run **Deploy tracker website**. Its log says "Suggestions ("Find
-   programmes for you") are on". The box appears on the site.
+What someone typed is never stored. A question the model answers keeps a
+row of the time, the network, the tracker (if any) and the neurons, for two
+days. The privacy policy (sections 3 and 8) says so.
 
-Optional repository variables (Settings → Secrets and variables → Actions →
-Variables), applied by the next deploy:
-- `OPENAI_MODEL`: the model, `gpt-5-mini` unless this says otherwise. Any
-  Chat Completions model that supports structured outputs works.
-- `SUGGEST_DAILY_LIMIT`: questions answered a day across everyone (300
-  unless this says otherwise). The others are fixed in `site/src/worker.js`:
-  20 an hour per tracker, and 40 an hour per network for visitors without
-  one. Failed questions don't count.
-
-What it costs: each question sends the list of the kinds ticked, about
-5,000 tokens for spring weeks, insight days and events, and about 50,000
-with internships and placements as well (they're most of the list). The
-list comes before the question, so OpenAI's prompt caching charges less for
-it when it's asked again the same day. At `gpt-5-mini`'s prices when this was
-written, that's well under a penny a question for spring weeks and around a
-penny with everything; check [OpenAI's pricing](https://openai.com/api/pricing/)
-for today's. The daily limit and OpenAI's budget cap the bill either way.
-
-To switch it off: delete the `OPENAI_API_KEY` secret on GitHub, then remove
-it from the Worker in Cloudflare (**Workers & Pages → first-year-tracker →
-Settings → Variables and Secrets**, delete `OPENAI_API_KEY`). The box
-disappears at once; removing the GitHub secret alone leaves it on.
-
-The privacy policy (section 8) lists OpenAI and what's sent: what someone
-wrote, their university and which listings they've already marked, never
-their name, email or notes.
+If a deploy can't add Workers AI (an API token without its permission), it
+deploys the site without it and warns: edit the token, add **Account →
+Workers AI → Read**, and deploy again. To use another Workers AI model, set
+the repository variable `AI_MODEL` (e.g. `@cf/meta/llama-3.1-8b-instruct-fp8`,
+cheaper and less knowing about firms).
 
 ### Emails at 6am sharp
 
@@ -318,7 +308,7 @@ Everyone gets their own private link; there's no login. On it you can:
   online test or video interview (see below). They're also shown right on
   the card while it's at the online test or interview stage.
 - Ask **Find programmes for you** for listings that fit what you describe
-  (see "Find programmes for you" above; on once there's an OpenAI key).
+  (see "Find programmes for you" above; free, with Cloudflare's Workers AI).
 - Set a **next step date** on anything you're tracking ("Test due 17 Oct",
   "Interview on 21 Oct"). Your email reminds you the day before and on the
   day, with the practice links, and tells you what you've got in progress.
