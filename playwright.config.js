@@ -5,6 +5,7 @@ import { defineConfig, devices } from "@playwright/test";
 const isCI = !!process.env.CI;
 const port = Number(process.env.E2E_PORT ?? 8788);
 const mailPort = Number(process.env.E2E_MAIL_PORT ?? 8790);
+const openaiPort = Number(process.env.E2E_OPENAI_PORT ?? 8791);
 const baseURL = `http://127.0.0.1:${port}`;
 // A Chromium already on the machine (e.g. a sandbox without Playwright's
 // own download); CI uses Playwright's.
@@ -48,10 +49,17 @@ export default defineConfig({
       env: { E2E_MAIL_PORT: String(mailPort) },
       reuseExistingServer: !isCI,
     },
+    // Where "Find programmes for you" gets its picks (a stand-in for OpenAI).
+    {
+      command: "node e2e/fake-openai.js",
+      url: `http://127.0.0.1:${openaiPort}/`,
+      env: { E2E_OPENAI_PORT: String(openaiPort) },
+      reuseExistingServer: !isCI,
+    },
     {
       command: "./e2e/server.sh",
       url: baseURL,
-      env: { E2E_PORT: String(port), E2E_MAIL_PORT: String(mailPort) },
+      env: { E2E_PORT: String(port), E2E_MAIL_PORT: String(mailPort), E2E_OPENAI_PORT: String(openaiPort) },
       reuseExistingServer: !isCI,
       timeout: 180_000,
     },

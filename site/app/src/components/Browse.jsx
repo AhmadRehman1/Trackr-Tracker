@@ -8,6 +8,7 @@ import UniversitySelect from "./UniversitySelect.jsx";
 import { useGlide, useLinger } from "../lib/motion.jsx";
 import Card, { SkeletonCard } from "./Card.jsx";
 import StatsBar from "./StatsBar.jsx";
+import Suggest, { suggestOn } from "./Suggest.jsx";
 
 /**
  * The Opportunities tab. Tabs by type across the top (spring weeks,
@@ -113,6 +114,7 @@ export default function Browse() {
       </aside>
       <div className="browse-main">
       <Applying />
+      {suggestOn() && <Suggest />}
       <div className="type-tabs" id="type-chips" role="group" aria-label="Type">
         {TYPES.filter((t) => t.id === type || t.id === "all" || !counts || counts[t.id] > 0).map((t) => (
           <button key={t.id} type="button" className="type-tab press" aria-pressed={type === t.id} data-type={t.id} onClick={() => updateView({ type: t.id })}>

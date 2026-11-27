@@ -71,4 +71,8 @@ jobs:
           SMTP_USER: ${{ secrets.SMTP_USER }}
           SMTP_PASS: ${{ secrets.SMTP_PASS }}
           NOTIFY_EMAIL_FROM: ${{ secrets.NOTIFY_EMAIL_FROM }}
+          # "Find programmes for you": suggestions from OpenAI (see the README).
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
+          SUGGEST_DAILY_LIMIT: ${{ vars.SUGGEST_DAILY_LIMIT }}
         run: ./deploy.sh

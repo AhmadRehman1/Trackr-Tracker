@@ -14,6 +14,7 @@ import { calendarFeed } from "./calendar.js";
 import { sendSmtp } from "./smtp.js";
 import { isOpen, isPast, renderPage, sitemap, today } from "./seo.js";
 import { breadcrumbs, firmBody, firmMeta, firmsIndexBody, firmsOf, inTemplate, listedFirms } from "./firms.js";
+import { SuggestError, askModel, catalogOf, readRequest } from "./suggest.js";
 
 export const STATUSES = ["not_started", "applied", "online_test", "interview", "offer", "rejected", "not_interested"];
 // Email settings: how often, and which types (the page's type filters).
@@ -46,6 +47,15 @@ const LOGIN_PER_EMAIL_MINUTES = 2;
 // limit and the hidden bot field are what stop abuse; this only stops one
 // network using up the whole day.
 const LOGIN_PER_IP_PER_HOUR = 100;
+
+// "Find programmes for you" (src/suggest.js) limits. Each question costs a
+// little at OpenAI (about a cent at most), so: per tracker an hour, per
+// network an hour for visitors without one (as with sign-ups, a hall of
+// residence shares one address), and a total a day, which caps the bill.
+// SUGGEST_DAILY_LIMIT overrides the total. Set a monthly budget at OpenAI too.
+const SUGGEST_PER_PERSON_PER_HOUR = 20;
+const SUGGEST_PER_IP_PER_HOUR = 40;
+const SUGGEST_DAILY_LIMIT = 300;
 
 export default {
   // Cloudflare's scheduler (crons in wrangler.toml): start the daily GitHub
@@ -142,6 +152,8 @@ async function route(request, env, url) {
   }
   if (method === "POST" && path === "/api/login") return json(await emailLink(request, env, url, await body(request)));
   if (method === "POST" && path === "/api/feedback") return json(await sendFeedback(request, env, await body(request)));
+  // With or without a personal link (the live list has it too).
+  if (method === "POST" && path === "/api/suggest") return json(await suggest(request, env, await body(request)));
 
   const me = await authenticate(request, db);
   if (method === "GET" && path === "/api/me") return new Response(await myTracker(db, me), { headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
@@ -364,6 +376,7 @@ async function deleteMe(db, me) {
   await db.batch([
     db.prepare("DELETE FROM progress WHERE person_id = ?1").bind(me.id),
     db.prepare("DELETE FROM feedback WHERE person_id = ?1").bind(me.id),
+    db.prepare("DELETE FROM suggestions WHERE person_id = ?1").bind(me.id),
     db.prepare("DELETE FROM link_requests WHERE email = ?1").bind(me.email),
     db.prepare("DELETE FROM people WHERE id = ?1").bind(me.id),
   ]);
@@ -513,6 +526,68 @@ async function sendFeedback(request, env, { message, email, trap }) {
     }).catch((err) => console.error("feedback email", err));
   }
   return thanks;
+}
+
+/**
+ * { ask, types?, skip?, university? } - "Find programmes for you": what
+ * someone wants, in their own words, and the listings on today's list that
+ * fit, from OpenAI (see suggest.js): { picks: [{ key, why }], note, looked },
+ * where `looked` is how many listings it chose from. Only the time, the
+ * network and the tracker (if any) are kept, for the limits, and only for
+ * two days; what was asked isn't stored.
+ */
+async function suggest(request, env, input) {
+  if (!String(env.OPENAI_API_KEY ?? "").trim()) throw new HttpError(503, "Suggestions aren’t switched on yet");
+  let ask;
+  try {
+    ask = readRequest(input);
+  } catch (err) {
+    throw new HttpError(err.status ?? 400, err.message);
+  }
+  const db = env.DB;
+  const ip = request.headers.get("CF-Connecting-IP") ?? "";
+  const ago = (minutes) => new Date(Date.now() - minutes * 60_000).toISOString();
+  const token = bearer(request);
+  const me = token ? await db.prepare("SELECT id, university FROM people WHERE token = ?1 AND active = 1").bind(token).first() : null;
+  // Recorded first, then counted with the others, so questions sent at the
+  // same moment can't all slip under the limits.
+  const { id } = await db.prepare("INSERT INTO suggestions (person_id, ip, created_at) VALUES (?1, ?2, ?3) RETURNING id").bind(me?.id ?? null, ip, new Date().toISOString()).first();
+  await db.prepare("DELETE FROM suggestions WHERE created_at < ?1").bind(ago(2 * 24 * 60)).run();
+  const [mine, total] = await Promise.all([
+    me
+      ? db.prepare("SELECT COUNT(*) AS n FROM suggestions WHERE person_id = ?1 AND created_at > ?2 AND id <= ?3").bind(me.id, ago(60), id).first()
+      : db.prepare("SELECT COUNT(*) AS n FROM suggestions WHERE person_id IS NULL AND ip = ?1 AND created_at > ?2 AND id <= ?3").bind(ip, ago(60), id).first(),
+    db.prepare("SELECT COUNT(*) AS n FROM suggestions WHERE created_at > ?1 AND id <= ?2").bind(ago(24 * 60), id).first(),
+  ]);
+  // Only questions OpenAI answered count; refused or failed ones are taken back out.
+  const unrecord = () => db.prepare("DELETE FROM suggestions WHERE id = ?1").bind(id).run();
+  if (mine.n > (me ? SUGGEST_PER_PERSON_PER_HOUR : SUGGEST_PER_IP_PER_HOUR)) {
+    await unrecord();
+    throw new HttpError(429, "That’s a lot of questions! Try again in an hour, or search the list.");
+  }
+  if (total.n > Number(env.SUGGEST_DAILY_LIMIT || SUGGEST_DAILY_LIMIT)) {
+    await unrecord();
+    throw new HttpError(503, "Suggestions have had a busy day, so they’re off until tomorrow. Search the list in the meantime.");
+  }
+  const day = today();
+  // The numbered list for these types, made once a day (and when the listings change) and kept with them.
+  const { listings } = await openListings(db);
+  const memo = await openListingsText(db);
+  memo.catalogs ??= {};
+  const catalog = (memo.catalogs[`${ask.types.join(",")}:${day}`] ??= catalogOf(listings, ask.types, day));
+  if (catalog.keys.length === 0) {
+    await unrecord();
+    return { picks: [], note: "There’s nothing of those kinds on today’s list.", looked: 0 };
+  }
+  try {
+    const answer = await askModel(env, catalog, { ...ask, university: me?.university ?? ask.university }, day);
+    return { ...answer, looked: catalog.keys.length };
+  } catch (err) {
+    await unrecord();
+    if (!(err instanceof SuggestError)) throw err;
+    console.error(`Suggestions: ${err.detail}`);
+    throw new HttpError(err.status, err.message);
+  }
 }
 
 /**
@@ -1255,6 +1330,8 @@ async function appPage(env, url, request, page) {
     console.error(err);
     headers.set("Cache-Control", "no-store");
   }
+  // "Find programmes for you" shows only when it's switched on (an OpenAI key). A new key is a new deploy, so cached pages follow.
+  if (String(env.OPENAI_API_KEY ?? "").trim()) body = body.replace("<body", '<body data-suggest="on"');
   return new Response(request.method === "HEAD" ? null : body, { status: 200, headers });
 }
 

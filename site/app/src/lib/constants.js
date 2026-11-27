@@ -22,16 +22,8 @@ export const FINISHED = ["offer", "rejected"];
 // "My applications" order: furthest along first.
 export const PIPELINE = ["offer", "interview", "online_test", "applied", "rejected", "not_interested"];
 
-// The list's tabs, in order; "All" comes last.
-export const TYPES = [
-  { id: "spring", label: "Spring weeks", kinds: ["Spring week"] },
-  { id: "insight", label: "Insight", kinds: ["Insight day", "Insight programme", "Programme"] },
-  { id: "internships", label: "Internships", kinds: ["Summer internship", "Off-cycle internship", "Internship"] },
-  { id: "placements", label: "Placements", kinds: ["Placement"] },
-  { id: "work", label: "Work experience", kinds: ["Work experience"] },
-  { id: "events", label: "Events", kinds: ["Event"] },
-  { id: "all", label: "All" },
-];
+// The list's tabs, in order; "All" comes last (in types.js, which the Worker shares).
+export { TYPES } from "./types.js";
 
 // "What are you applying for?": three answers, each a set of the types above
 // (the same ids as the email types).
