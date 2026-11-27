@@ -64,11 +64,23 @@ test("nothing fits: it says so, and offers to try different words", async ({ pag
 
 test("when the site can't be reached, the person is told and can try again", async ({ page }) => {
   const panel = await openPanel(page);
-  await page.route("**/api/suggest", (route) => route.abort("internetdisconnected"));
+  // The page's own fetch fails for this one request, as it does with no
+  // signal. (Playwright's request interception doesn't behave the same in
+  // WebKit: see offline.spec.js.)
+  await page.evaluate(() => {
+    const real = window.fetch;
+    window.fetch = (url, init) => {
+      if (String(url).includes("/api/suggest")) {
+        window.fetch = real;
+        return Promise.reject(new TypeError("Load failed"));
+      }
+      return real(url, init);
+    };
+  });
   await panel.getByLabel("What are you looking for?").fill("Goldman");
   await panel.getByRole("button", { name: "Suggest programmes" }).click();
   await expect(panel.getByText("Couldn’t reach the site. Check your connection and try again.")).toBeVisible();
-  await page.unroute("**/api/suggest");
+  // Back online: asking again works.
   await panel.getByRole("button", { name: "Try again" }).click();
   await expect(panel.getByText(/^1 pick for “Goldman”/)).toBeVisible();
   // Asking with nothing written says what to write.
