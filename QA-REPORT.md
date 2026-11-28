@@ -47,6 +47,20 @@ slower.
 The app's JavaScript budget (`test/bundle-size.test.js`) is 37,657 bytes
 gzipped, a tenth over the 34,234 measured.
 
+### App size: baseline raised on 28 November 2026
+
+Two features have been added since the baseline: referral links (about
+1,100 bytes gzipped) and "Find programmes for you", the AI suggestions (the
+question form, the corner button that opens it as a panel or a phone sheet,
+and their motion; about 2,600 bytes). Together they took the app to 37,938
+bytes, over the 37,657 budget. Removing code the panel no longer needs
+(it stays mounted when closed, so it doesn't have to hold its state
+elsewhere) brought it to 37,831. What's left is the feature itself, so the
+baseline is now 37,831 bytes, and the budget a tenth over that, 41,614.
+Splitting the panel into a chunk loaded on first open would cut what a
+phone downloads up front, but the check counts every chunk, so it wouldn't
+change this number.
+
 ## Issues found
 
 Each one had a failing test before it was fixed.

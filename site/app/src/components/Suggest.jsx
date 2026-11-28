@@ -25,41 +25,24 @@ const GROUPS = [
   { id: "placements", label: "Placements", types: ["placements"] },
 ];
 
-// The last question and answer, kept while the page is open, so closing the
-// panel (or switching tabs) doesn't lose them. `pending`: a question is on its
-// way; `shown`: the open panel's own setter, so an answer that arrives after
-// the panel was closed and opened again lands in it.
-let kept = null;
-let pending = false;
-let shown = null;
-
 /**
  * `onStatus({ busy })` and `onStatus({ count })` tell the corner button
  * what's happening; `open` is whether the panel is open (the answer's
- * heading takes focus when it lands in an open panel).
+ * heading takes focus when it lands in an open panel). It stays mounted
+ * while the panel is closed (Assistant.jsx), so its question and answer,
+ * and one on its way, are kept.
  */
 export default function Suggest({ onStatus = () => {}, open = true }) {
   const { data, demo, token, saveProgress, showToast } = useApp();
-  const [ask, setAsk] = useState(kept?.ask ?? "");
+  const [ask, setAsk] = useState("");
   // Starts on what you're applying for.
-  const [groups, setGroups] = useState(() => kept?.groups ?? GROUPS.filter((g) => g.types.some((t) => (data?.me?.types ?? DEFAULT_TYPES).includes(t))).map((g) => g.id));
+  const [groups, setGroups] = useState(() => GROUPS.filter((g) => g.types.some((t) => (data?.me?.types ?? DEFAULT_TYPES).includes(t))).map((g) => g.id));
   // null, { busy }, { error, retry }, or the answer: { asked, picks, note, looked }.
-  const [result, setResultState] = useState(pending ? { busy: true } : (kept?.result ?? null));
+  const [result, setResult] = useState(null);
   const field = useRef(null);
   const results = useRef(null);
   const [step, setStep] = useState(0);
   const busy = !!result?.busy;
-  const setResult = (r) => {
-    pending = !!r?.busy;
-    kept = { ask, groups, result: r?.busy ? null : r };
-    (shown ?? setResultState)(r);
-  };
-  useEffect(() => {
-    shown = setResultState;
-    return () => {
-      if (shown === setResultState) shown = null;
-    };
-  }, []);
   // While it works, the status moves on a step at a time, and stops at the last.
   useEffect(() => {
     if (!busy) return;
@@ -107,14 +90,10 @@ export default function Suggest({ onStatus = () => {}, open = true }) {
       onStatus({ count: picks.length });
     } catch {
       setResult({ error: "Couldn’t reach the site. Check your connection and try again.", retry: true });
-    } finally {
-      // Said here as well, in case the panel was closed (and this unmounted) while it worked.
-      onStatus({ busy: false });
     }
   };
   const clear = () => {
-    kept = null;
-    setResultState(null);
+    setResult(null);
     setAsk("");
     onStatus({ count: null });
     field.current?.focus();
