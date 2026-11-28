@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-11-27T05:51:46.149Z",
+  "updatedAt": "2026-11-28T05:51:23.071Z",
   "trackerIssue": null,
   "siteImported": true,
-  "lastDailyRun": "2026-11-27",
+  "lastDailyRun": "2026-11-28",
   "widened": [
     "efinancialcareers",
     "firm-boards",
@@ -232,6 +232,7 @@
     "trackr:ibag5bb3wf",
     "trackr:ic6ofdv115",
     "trackr:ic7l70anjf",
+    "trackr:if02szhqub",
     "trackr:ifa4g777x0",
     "trackr:ihi3cnwshc",
     "trackr:ihrc1ep631",
@@ -813,6 +814,10 @@
       "label": "PA Consulting — 2027 Industrial Placement - Consulting (Business Design & Transformation) - Bristol"
     },
     {
+      "id": "efinancialcareers:Cs0Ha0O3txSPsbRr",
+      "label": "Nationwide — Mortgages Summer Internship 2027"
+    },
+    {
       "id": "efinancialcareers:CUgEGQxBKL9HhWrc",
       "label": "Blackstone — 2027 Blackstone Credit and Insurance, Private Credit Strategies Summer Analyst (London)"
     },
@@ -829,12 +834,12 @@
       "label": "Nationwide — Change Summer Internship 2027"
     },
     {
-      "id": "efinancialcareers:DTJHu40nJ3LtKBbh",
-      "label": "Seasonal/Off Cycle Internship — 2027 | EMEA | London | Global Investment Research | Macro Research, Commodities (via Goldman Sachs, Inc.)"
+      "id": "efinancialcareers:dckRmrfar8EDZ2kT",
+      "label": "Nationwide — Human Resources Summer Internship 2027"
     },
     {
-      "id": "efinancialcareers:e0F7klOOm7dkXSf5",
-      "label": "Acturis — Women in STEM Insight Day, London, November 2026"
+      "id": "efinancialcareers:DTJHu40nJ3LtKBbh",
+      "label": "Seasonal/Off Cycle Internship — 2027 | EMEA | London | Global Investment Research | Macro Research, Commodities (via Goldman Sachs, Inc.)"
     },
     {
       "id": "efinancialcareers:e45pW7PPJFkWYpGz",
@@ -859,10 +864,6 @@
     {
       "id": "efinancialcareers:FIFGITSxwgczS6Tk",
       "label": "Rothschild & Co — 2027 UK Arrowpoint Advisory Summer Analyst Programme - London"
-    },
-    {
-      "id": "efinancialcareers:fxGSMYmev6BibveL",
-      "label": "Blackstone — 2027 Blackstone Credit and Insurance, Quant and Portfolio Analytics Summer Analyst (London)"
     },
     {
       "id": "efinancialcareers:FyMExbYaEH6ddpU2",
@@ -941,6 +942,10 @@
       "label": "FCA — 2027 Regulatory Summer Internship - London"
     },
     {
+      "id": "efinancialcareers:J8aJG2MMaRSUYm8I",
+      "label": "Nationwide — Technology Summer Internship 2027"
+    },
+    {
       "id": "efinancialcareers:j8caefS69W1iClF8",
       "label": "FCA — 2027 Data, Digital & Technology Summer Internship - London"
     },
@@ -955,10 +960,6 @@
     {
       "id": "efinancialcareers:jPgbX9TGXj5zZeet",
       "label": "Rothschild & Co — 2027 UK Global Advisory Summer Analyst programme - Manchester"
-    },
-    {
-      "id": "efinancialcareers:JpW3mfLt6hyAyHDo",
-      "label": "Citi — Banking, Financing, Debt Capital Markets, Placement Analyst, London - United Kingdom 2027"
     },
     {
       "id": "efinancialcareers:k3slzu62fGI83yqk",
@@ -1007,10 +1008,6 @@
     {
       "id": "efinancialcareers:LNaNF64GTaAzICyr",
       "label": "JPMorgan Chase & Co. — 2027 Commercial & Investment Banking - Sales - Off-cycle Internship - London"
-    },
-    {
-      "id": "efinancialcareers:LPm4FObLQyqas0zF",
-      "label": "CME Group — Data Analytics Summer Internship"
     },
     {
       "id": "efinancialcareers:meR1vnZ4heqgEX1P",
@@ -1073,6 +1070,10 @@
       "label": "PA Consulting — 2027 Summer Internship - Digital (Digital Trust & Cyber Security) - London"
     },
     {
+      "id": "efinancialcareers:QGmJxjVRrswqnkC3",
+      "label": "Marsh McLennan — Marsh Global Investments 2027 Summer Internship Programme"
+    },
+    {
       "id": "efinancialcareers:QQn4KC8syQ2DM0oF",
       "label": "TD Bank Group — 2027 Summer Internship - Technology"
     },
@@ -1087,6 +1088,10 @@
     {
       "id": "efinancialcareers:rmKyVKrz811hFZI1",
       "label": "MUFG Bank, Ltd. — 2027 MUFG UK Summer Analyst Programme: Global Markets - Markets Engineering"
+    },
+    {
+      "id": "efinancialcareers:S7yJYOfTQ9UrBWwT",
+      "label": "Nationwide — Customer Experience Summer Internship 2027"
     },
     {
       "id": "efinancialcareers:SFJFPpUWzTvnJGSD",
@@ -1181,6 +1186,10 @@
       "label": "FCA — 2027 Regulatory Summer Internship - Edinburgh"
     },
     {
+      "id": "efinancialcareers:wn4Il2nFKSA96l4P",
+      "label": "Nationwide — Risk Summer Internship 2027"
+    },
+    {
       "id": "efinancialcareers:Ws2rd7XEF2JYyKBi",
       "label": "Burns & McDonnell — Environmental Services Intern, Summer 2027 (London, UK)"
     },
@@ -1227,6 +1236,10 @@
     {
       "id": "efinancialcareers:ZRNCtMMnJguAAkUx",
       "label": "Scotiabank — 2027 UK Audit Summer Internship (London (UK), ENG, GB)"
+    },
+    {
+      "id": "efinancialcareers:zTleqx5vHan0DdX1",
+      "label": "Nationwide — Finance Summer Internship 2027"
     },
     {
       "id": "efinancialcareers:zxcrRVC8gyn6IIC0",
@@ -1409,6 +1422,10 @@
       "label": "Qube Research & Technologies — 2027 - Internship, Software Engineering and Quantitative Development"
     },
     {
+      "id": "firm-boards:greenhouse-quberesearchandtechnologies-8773447002",
+      "label": "Qube Research & Technologies — 2027 – Internship, Infrastructure Engineer"
+    },
+    {
       "id": "firm-boards:greenhouse-quberesearchandtechnologies-8777760002",
       "label": "Qube Research & Technologies — 2027 Internship – Security Engineer"
     },
@@ -1467,6 +1484,10 @@
     {
       "id": "firm-boards:greenhouse-xantium-4371217009",
       "label": "Xantium — Quantitative Researcher Intern"
+    },
+    {
+      "id": "firm-boards:oracle-bny-81296",
+      "label": "BNY — 2027 BNY Summer Internship Program – Office of the COO (Manchester)"
     },
     {
       "id": "firm-boards:oracle-bny-81297",
@@ -1803,10 +1824,6 @@
     {
       "id": "higherin:45242",
       "label": "Deloitte — Assurance Placement - Pricing 2027"
-    },
-    {
-      "id": "higherin:45252",
-      "label": "RWE Supply & Trading — Energy Trading Operations Placement Programme 2027"
     },
     {
       "id": "higherin:45257",
@@ -2181,6 +2198,22 @@
       "label": "Honda Motor Europe — Undergraduate Parts Pricing Placement"
     },
     {
+      "id": "higherin:47595",
+      "label": "MUFG — 2027 MUFG UK Summer Analyst Programme - Japanese Speaking - Corporate Banking"
+    },
+    {
+      "id": "higherin:47602",
+      "label": "Financial Conduct Authority (FCA) — Data, Digital &amp; Technology, Data Science Summer Internship - London - 2027"
+    },
+    {
+      "id": "higherin:47603",
+      "label": "Financial Conduct Authority (FCA) — Change Summer Internship - Leeds - 2027"
+    },
+    {
+      "id": "higherin:47605",
+      "label": "Financial Conduct Authority (FCA) — Economics Summer Internship - London - 2027"
+    },
+    {
       "id": "targetjobs:event-261415",
       "label": "KPMG — Master the KPMG Application Process"
     },
@@ -2399,10 +2432,6 @@
     {
       "id": "targetjobs:job-240823",
       "label": "Jpmorganchase — 2027 Commercial & Investment Bank - Securities Services Leadership Programme - Summer Internship"
-    },
-    {
-      "id": "targetjobs:job-241433",
-      "label": "Marsh McLennan — Oliver Wyman - Data & Analytics Summer Internship 2027"
     },
     {
       "id": "targetjobs:job-241469",
@@ -3077,28 +3106,12 @@
       "label": "Lloyds Banking Group — Business & Commercial Banking Internship"
     },
     {
-      "id": "targetjobs:job-257507",
-      "label": "Lloyds Banking Group — Consumer Internship"
-    },
-    {
-      "id": "targetjobs:job-257509",
-      "label": "Lloyds Banking Group — Corporate Banking & Markets Internship"
-    },
-    {
       "id": "targetjobs:job-257559",
       "label": "Pinnacle Pet UK — Actuarial Undergraduate Internship (3 Months – Starting June 2027)"
     },
     {
-      "id": "targetjobs:job-257595",
-      "label": "Sw Group — Internship Programme, Forensics"
-    },
-    {
       "id": "targetjobs:job-257599",
       "label": "Sw Group — 12-Month Placement Programme, Audit"
-    },
-    {
-      "id": "targetjobs:job-257601",
-      "label": "Sw Group — Internship Programme, Restructuring & Recovery Services"
     },
     {
       "id": "targetjobs:job-257631",
@@ -5099,10 +5112,6 @@
     {
       "id": "trackr:j4g9gzdd1a",
       "label": "Virgin Media O2 — Finance Intern"
-    },
-    {
-      "id": "trackr:j53vy4vnlx",
-      "label": "iwoca — M&A Intern"
     },
     {
       "id": "trackr:j6wakqno99",
