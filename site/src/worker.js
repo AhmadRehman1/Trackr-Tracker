@@ -14,7 +14,7 @@ import { calendarFeed } from "./calendar.js";
 import { sendSmtp } from "./smtp.js";
 import { isOpen, isPast, renderPage, sitemap, today } from "./seo.js";
 import { breadcrumbs, firmBody, firmMeta, firmsIndexBody, firmsOf, inTemplate, listedFirms } from "./firms.js";
-import { askModel, isAllowanceError, kindsOf, readRequest, wordsPlan } from "./suggest.js";
+import { MAX_PICKS, askModel, isAllowanceError, kindsOf, pickInput, readPicks, readRequest, readSearch, searchInput, shortlist, wordsPlan } from "./suggest.js";
 
 export const STATUSES = ["not_started", "applied", "online_test", "interview", "offer", "rejected", "not_interested"];
 // Email settings: how often, and which types (the page's type filters).
@@ -532,14 +532,14 @@ async function sendFeedback(request, env, { message, email, trap }) {
 
 /**
  * { ask, types?, university? } - "Find programmes for you": what someone
- * wants, in their own words, as a search of today's list (see suggest.js):
- * { plan: { firms: [{ name, why }], words, openNow }, note, looked, how },
- * where `looked` is how many programmes of those types there are and `how`
- * is "ai" (the model made the search) or "words" (made from their words
- * alone). The page picks the listings with it (site/app/src/lib/match.js).
- * What was asked is never stored: a question the model answers keeps a row
- * of when, the network, the tracker (if any) and the neurons it used, for
- * two days.
+ * wants, in their own words, and the listings on today's list that fit
+ * (see suggest.js): { picks: [{ key, why }], note, looked, how }. Up to
+ * MAX_PICKS picks; the page leaves out any already on the tracker (which
+ * never leaves the device) and shows 8. `looked` is how many programmes of
+ * those types there are; `how` is "ai" (the model made the search) or
+ * "words" (made from their words alone). What was asked is never stored: a
+ * question the model answers keeps a row of when, the network, the tracker
+ * (if any) and the neurons it used, for two days.
  */
 async function suggest(request, env, input) {
   let ask;
@@ -551,15 +551,67 @@ async function suggest(request, env, input) {
   const db = env.DB;
   const token = bearer(request);
   const me = token ? await db.prepare("SELECT id, university FROM people WHERE token = ?1 AND active = 1").bind(token).first() : null;
+  const request_ = { ...ask, university: me?.university ?? ask.university };
   const day = today();
   const list = await firmNames(db, ask.types, day);
-  const nothing = { firms: [], words: [], openNow: false };
-  if (list.count === 0) return { plan: nothing, note: "There’s nothing of those kinds on today’s list.", looked: 0, how: "words" };
+  if (list.count === 0) return { picks: [], note: "There’s nothing of those kinds on today’s list.", looked: 0, how: "words" };
 
-  const ai = await planWithModel(request, env, me, { ...ask, university: me?.university ?? ask.university }, list.firms, day);
-  const { firms, words, openNow } = ai.plan ?? wordsPlan(ask.ask, list.firms);
-  // Without the model, the note says why (if it was meant to be there).
-  return { plan: { firms, words, openNow }, note: ai.plan ? ai.plan.note : (ai.why ?? ""), looked: list.count, how: ai.plan ? "ai" : "words" };
+  // 1. The search: the model's, or else from their words.
+  const gate = await modelGate(request, env, me, day);
+  let search = null;
+  let why = gate.why ?? "";
+  if (gate.open) {
+    try {
+      const { value, neurons } = await askModel(env, searchInput(list.firms, request_, day), (answer) => readSearch(answer, list.firms));
+      await gate.spend(neurons);
+      search = value;
+    } catch (err) {
+      why = await gate.failed(err);
+    }
+  }
+  const plan = search ?? wordsPlan(ask.ask, list.firms);
+
+  // The database finds the candidates, so the Worker only reads a few hundred listings.
+  const short = shortlist(await candidates(db, ask.types, day, plan), plan, { university: request_.university, today: day });
+  let picks = short.slice(0, MAX_PICKS).map((s) => ({ key: s.listing.key, why: s.why }));
+  let note = search ? "" : why;
+
+  // 2. The picks: the model chooses from the shortlist and says why each fits.
+  if (search && short.length > 0 && gate.canSpend()) {
+    try {
+      const { value, neurons } = await askModel(env, pickInput(short, request_, day), (answer) => readPicks(answer, short));
+      await gate.spend(neurons);
+      ({ picks, note } = value);
+    } catch (err) {
+      await gate.failed(err);
+    }
+  }
+  return { picks, note, looked: list.count, how: search ? "ai" : "words" };
+}
+
+/**
+ * The listings of these types on today's list (nothing past) whose firm is
+ * one the search named, or whose title or details use one of its words:
+ * the database does the looking. At most 250 come back, the named firms'
+ * first, so a broad word ("banking") can't crowd them out.
+ */
+async function candidates(db, types, day, plan) {
+  const like = plan.words.map((w) => w.toLowerCase().replace(/[\\%_]/g, "\\$&")).filter(Boolean);
+  if (plan.firms.length === 0 && like.length === 0) return [];
+  const { results } = await db
+    .prepare(
+      `SELECT key, data, first_seen, active FROM listings
+       WHERE active = 1 AND json_extract(data, '$.kind') IN (SELECT value FROM json_each(?1))
+         AND COALESCE(json_extract(data, '$.deadline'), json_extract(data, '$.eventDate'), '9999') >= ?2
+         AND (json_extract(data, '$.company') IN (SELECT value FROM json_each(?3))
+           OR EXISTS (SELECT 1 FROM json_each(?4) AS w
+             WHERE lower(COALESCE(json_extract(data, '$.title'), '') || ' ' || COALESCE(json_extract(data, '$.details'), '')) LIKE '%' || w.value || '%' ESCAPE '\\'))
+       ORDER BY json_extract(data, '$.company') IN (SELECT value FROM json_each(?3)) DESC
+       LIMIT 250`,
+    )
+    .bind(JSON.stringify(kindsOf(types)), day, JSON.stringify(plan.firms.map((f) => f.name)), JSON.stringify(like))
+    .all();
+  return results.map(listingRow);
 }
 
 /**
@@ -593,11 +645,14 @@ async function firmNames(db, types, day) {
 }
 
 /**
- * The model's search, if it may be asked: { plan }, or { why } saying why
- * not (nothing, when it simply isn't set up, as when running locally).
+ * Whether the model may be asked for this question, and its accounting:
+ * { open, why, spend(neurons), canSpend(), failed(err) }. Closed (with
+ * `why`, saying so to the person) past an hourly limit or the day's
+ * budget; closed without a word when there's no model (running locally).
+ * One row per question holds the neurons both calls spent.
  */
-async function planWithModel(request, env, me, ask, firms, day) {
-  if (!env.AI) return {};
+async function modelGate(request, env, me, day) {
+  if (!env.AI) return { open: false };
   const db = env.DB;
   const ip = request.headers.get("CF-Connecting-IP") ?? "";
   const ago = (minutes) => new Date(Date.now() - minutes * 60_000).toISOString();
@@ -613,29 +668,39 @@ async function planWithModel(request, env, me, ask, firms, day) {
     db.prepare("SELECT COALESCE(SUM(neurons), 0) AS n FROM suggestions WHERE created_at >= ?1 AND id < ?2").bind(`${day}T00:00:00`, id).first(),
   ]);
   const unrecord = () => db.prepare("DELETE FROM suggestions WHERE id = ?1").bind(id).run();
+  const busy = "Our free AI allowance is used up for today, so these are matched on your words alone. It’s back at midnight UTC.";
   if (mine.n > (me ? SUGGEST_AI_PER_PERSON_PER_HOUR : SUGGEST_AI_PER_IP_PER_HOUR)) {
     await unrecord();
-    return { why: "You’ve asked a lot this hour, so these are matched on your words alone." };
+    return { open: false, why: "You’ve asked a lot this hour, so these are matched on your words alone." };
   }
   const budget = Number(env.AI_NEURONS_PER_DAY || AI_NEURONS_PER_DAY);
   if (spent.n >= budget) {
     await unrecord();
-    return { why: "Our free AI allowance is used up for today, so these are matched on your words alone. It’s back at midnight UTC." };
+    return { open: false, why: busy };
   }
-  try {
-    const { plan, neurons } = await askModel(env, firms, ask, day);
-    await db.prepare("UPDATE suggestions SET neurons = ?2 WHERE id = ?1").bind(id, neurons).run();
-    return { plan };
-  } catch (err) {
-    console.error(`Suggestions: the model failed, so matching on words: ${err?.message ?? err}`);
-    if (isAllowanceError(err)) {
-      // Cloudflare says the day's allowance is gone: don't ask again until midnight UTC.
-      await db.prepare("UPDATE suggestions SET neurons = ?2 WHERE id = ?1").bind(id, budget).run();
-      return { why: "Our free AI allowance is used up for today, so these are matched on your words alone. It’s back at midnight UTC." };
-    }
-    await unrecord();
-    return { why: "The AI didn’t answer, so these are matched on your words alone." };
-  }
+  let used = 0;
+  return {
+    open: true,
+    async spend(neurons) {
+      used += neurons;
+      await db.prepare("UPDATE suggestions SET neurons = ?2 WHERE id = ?1").bind(id, used).run();
+    },
+    canSpend: () => spent.n + used < budget,
+    /** Notes a failed call (what it spent is kept), and says why the answer is from their words. */
+    async failed(err) {
+      console.error(`Suggestions: the model failed, so matching on words: ${err?.message ?? err}`);
+      used += err?.neurons ?? 0;
+      if (isAllowanceError(err)) {
+        // Cloudflare says the day's allowance is gone: don't ask again until midnight UTC.
+        await db.prepare("UPDATE suggestions SET neurons = ?2 WHERE id = ?1").bind(id, Math.max(budget, used)).run();
+        return busy;
+      }
+      // Nothing spent: it doesn't count.
+      if (used === 0) await unrecord();
+      else await db.prepare("UPDATE suggestions SET neurons = ?2 WHERE id = ?1").bind(id, used).run();
+      return "The AI didn’t answer, so these are matched on your words alone.";
+    },
+  };
 }
 
 /**

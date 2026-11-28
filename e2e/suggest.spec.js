@@ -34,7 +34,7 @@ test("a visitor describes what they want and gets picks from the list, each sayi
   await expect(panel.getByText("from 4 programmes on today’s list")).toBeVisible();
   const pick = panel.getByRole("listitem").filter({ hasText: "Goldman Sachs" });
   await expect(pick.getByRole("link", { name: /Spring Week 2027/ })).toBeVisible();
-  await expect(pick.getByText("You asked about this firm.")).toBeVisible();
+  await expect(pick.getByText("You asked about Goldman Sachs.")).toBeVisible();
   await expect(pick.getByText("Why it fits")).toBeVisible();
   await expectAccessible();
 

@@ -1,17 +1,21 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useApp } from "../App.jsx";
-import { DEFAULT_TYPES, TYPES } from "../lib/constants.js";
+import { DEFAULT_TYPES } from "../lib/constants.js";
 import { post } from "../lib/api.js";
-import { isOpenNow } from "../lib/dates.js";
-import { choose } from "../lib/match.js";
+import { reducedMotion } from "../lib/motion.jsx";
 import Card, { SkeletonCard } from "./Card.jsx";
 
 // "Find programmes for you", above the list: someone describes what they
-// want in their own words; the Worker (POST /api/suggest; see
-// site/src/suggest.js, which asks Cloudflare's free Workers AI) turns it
-// into a search, and this picks today's listings that fit, each with a line
-// on why (choose, in lib/match.js). What's on your tracker never leaves the
-// device. The picks are ordinary cards, so they can be marked straight away.
+// want in their own words, and the Worker (POST /api/suggest; see
+// site/src/suggest.js, which asks Cloudflare's free Workers AI) picks
+// today's listings that fit, each with a line on why. Ones already on your
+// tracker are left out here, so that list never leaves the device. The
+// picks are ordinary cards, so they can be marked straight away.
+
+// Shown while it works, one after another (the last stays until the answer).
+const STEPS = ["Reading what you asked", "Choosing the firms that fit", "Finding their programmes on today’s list", "Writing why each one fits"];
+const STEP_MS = 1400;
+const SHOWN = 8;
 
 // What to look through: the three answers to "What are you applying for?", in short.
 const GROUPS = [
@@ -33,10 +37,26 @@ export default function Suggest() {
   // On phones the form folds away until asked for; on wide screens it's always open.
   const [open, setOpen] = useState(!!kept?.result);
   const field = useRef(null);
+  const results = useRef(null);
+  const [step, setStep] = useState(0);
+  const busy = !!result?.busy;
   const setResult = (r) => {
     kept = r?.busy ? kept : { ask, groups, result: r };
     setResultState(r);
   };
+  // While it works, the status moves on a step at a time, and stops at the last.
+  useEffect(() => {
+    if (!busy) return;
+    setStep(0);
+    const timer = setInterval(() => setStep((n) => Math.min(n + 1, STEPS.length - 1)), STEP_MS);
+    return () => clearInterval(timer);
+  }, [busy]);
+  // On a phone the answer can start below the screen: bring it up.
+  useEffect(() => {
+    const el = results.current;
+    if (!result?.picks || !el || typeof el.scrollIntoView !== "function") return;
+    if (el.getBoundingClientRect().top > innerHeight * 0.6) el.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" });
+  }, [result]);
   if (!data) return null;
 
   const run = async (e) => {
@@ -51,14 +71,12 @@ export default function Suggest() {
     setResult({ busy: true });
     try {
       const res = await post("/api/suggest", { ask: text, types, ...(data.me?.university ? { university: data.me.university } : {}) }, demo ? null : token);
-      if (!res.ok || !res.data.plan) return setResult({ error: res.data.error ?? "Couldn’t get suggestions just now. Try again in a minute.", retry: true });
-      // Picked once, here: marking a pick afterwards doesn't take it off the list.
-      const today = new Date().toLocaleDateString("en-CA");
-      const kinds = new Set(TYPES.filter((t) => t.kinds && types.includes(t.id)).flatMap((t) => t.kinds));
-      const pool = data.listings.filter((l) => l.active && kinds.has(l.kind) && (l.deadline ?? l.eventDate ?? "9999") >= today);
-      const skip = Object.keys(data.progress).filter((key) => (data.progress[key].status ?? "not_started") !== "not_started");
-      const picks = choose(pool, res.data.plan, { skip, university: data.me?.university, isOpen: isOpenNow, today });
-      setResult({ asked: text, picks: picks.map((p) => ({ key: p.listing.key, why: p.why })), note: res.data.note ?? "", looked: pool.length });
+      if (!res.ok || !Array.isArray(res.data.picks)) return setResult({ error: res.data.error ?? "Couldn’t get suggestions just now. Try again in a minute.", retry: true });
+      // Leaving out what's already on your tracker, here, once: marking a pick afterwards doesn't take it off the list.
+      const tracked = (key) => (data.progress[key]?.status ?? "not_started") !== "not_started";
+      const listed = new Set(data.listings.map((l) => l.key));
+      const picks = res.data.picks.filter((p) => listed.has(p.key) && !tracked(p.key)).slice(0, SHOWN);
+      setResult({ asked: text, picks, note: res.data.note ?? "", looked: res.data.looked ?? 0 });
     } catch {
       setResult({ error: "Couldn’t reach the site. Check your connection and try again.", retry: true });
     }
@@ -72,7 +90,6 @@ export default function Suggest() {
 
   const byKey = new Map(data.listings.map((l) => [l.key, l]));
   const picks = result?.picks?.filter((p) => byKey.has(p.key)) ?? null;
-  const busy = !!result?.busy;
 
   return (
     <section className={`suggest${open ? " open" : ""}`} id="suggest" aria-labelledby="suggest-title">
@@ -119,7 +136,9 @@ export default function Suggest() {
         </div>
         <div className="suggest-actions">
           <button type="submit" className="primary lift" disabled={busy || groups.length === 0}>
-            {busy ? "Finding programmes…" : "Suggest programmes"}
+            <span key={busy ? "busy" : "idle"} className="a-swap">
+              {busy ? "Finding programmes…" : "Suggest programmes"}
+            </span>
           </button>
           {groups.length === 0 && <span className="hint">Choose at least one kind to look through.</span>}
         </div>
@@ -127,13 +146,23 @@ export default function Suggest() {
           An AI model on Cloudflare, which runs this site, reads what you write to search the list. We don’t keep it. Leave out your name and contact details. <a href="/privacy#sharing">Privacy policy</a>
         </p>
       </form>
-      <div className="suggest-results" aria-live="polite" aria-busy={busy}>
+      <div className="suggest-results" ref={results} aria-live="polite" aria-busy={busy}>
         {busy ? (
-          <ol className="cards" aria-hidden="true">
-            {[0, 1, 2].map((i) => (
-              <SkeletonCard key={i} />
-            ))}
-          </ol>
+          <>
+            <div className="suggest-working a-fade">
+              <p className="suggest-status">
+                <span key={step} className="a-swap">
+                  {STEPS[step]}…
+                </span>
+              </p>
+              <span className="suggest-rail" aria-hidden="true" style={{ "--p": (step + 1) / STEPS.length }} />
+            </div>
+            <ol className="cards suggest-cards" aria-hidden="true">
+              {[0, 1, 2].map((i) => (
+                <SkeletonCard key={i} />
+              ))}
+            </ol>
+          </>
         ) : result?.error ? (
           <div className="suggest-message a-fade">
             <p>{result.error}</p>
@@ -161,7 +190,7 @@ export default function Suggest() {
           </div>
         ) : picks ? (
           <>
-            <div className="suggest-summary a-fade">
+            <div className="suggest-summary a-rise">
               <p>
                 <strong>
                   <span className="num">{picks.length}</span> {picks.length === 1 ? "pick" : "picks"} for “{result.asked}”

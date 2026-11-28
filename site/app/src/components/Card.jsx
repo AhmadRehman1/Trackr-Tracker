@@ -3,7 +3,7 @@ import { NEXT_STEP_LABELS, STATUS_LABELS } from "../lib/constants.js";
 import { daysUntil, describeWhen, displayTitle, isOpenNow, isRegisterInterest, relativeDay } from "../lib/dates.js";
 import { isNew, statusMatches } from "../lib/listings.js";
 import { firmPath } from "../lib/firms.js";
-import { flash, Reveal, stagger } from "../lib/motion.jsx";
+import { flash, Reveal, stagger, Words } from "../lib/motion.jsx";
 import { signupHref } from "../lib/arrival.js";
 
 // Which rows have their details or note box open, kept outside the cards: a
@@ -188,7 +188,8 @@ function Card({ listing, progress, firstUpload, listStatus, saveProgress, showTo
           {why && (
             <p className="why">
               <span className="why-label">Why it fits </span>
-              {why}
+              {/* Each word rises into place in turn, as if being written (styles.css, .why .w). */}
+              <Words text={why} />
             </p>
           )}
           {meta}
