@@ -186,24 +186,37 @@ what you want** button, so the list stays near the top.
 It's free, and there's nothing to set up: it uses Cloudflare's **Workers
 AI**, on the same free account as the site (`deploy.sh` adds the binding).
 Workers AI is free up to 10,000 "neurons" a day, reset at midnight UTC.
-To make that go far, the model (Meta's Llama 3.3 70B) never reads the
-listings. It reads the question and the names of the firms on today's list
-(`site/src/suggest.js`), and answers with a short search: the firms that fit
-(with a line on why), words to look for in programme titles, and whether
-only open ones will do. The page, which already has every listing, then
-picks them (`site/app/src/lib/match.js`), so the model can't invent a
-programme or a date, the Worker stays well inside the free plan's CPU time,
-and what's on someone's tracker never leaves their device. By our estimate
-(token counts at Workers AI's published rates), a question costs about 60
-to 125 neurons, so the allowance covers roughly 70 to 140 questions a day.
+To make that go far, the model (Meta's Llama 3.3 70B) never reads the whole
+list (`site/src/suggest.js`). It's asked twice, briefly:
+
+1. **The search.** It reads the question and the names of the firms on
+   today's list, and answers with the firms that fit, words that titles in
+   that area use ("investment banking", "M&A"), and whether only open ones
+   will do. The database then finds the programmes that match, and the
+   Worker ranks a shortlist of at most 20.
+2. **The picks.** It reads that shortlist and the question, leaves out
+   programmes in the wrong area (a technology or equity research week for
+   someone after investment banking), and gives each pick its own reason.
+
+So it can only ever choose real programmes from today's list. The page
+leaves out anything already on someone's tracker, so that never leaves
+their device. By our estimate (token counts at Workers AI's published
+rates), a question costs about 115 to 175 neurons, so the allowance covers
+roughly 50 to 80 AI answers a day. If Workers AI can't hold the model to
+the JSON shape, it's asked once more without it before giving up.
+
+While it works, the box says what it's doing a step at a time over a rail
+that fills; the picks then rise in one after another, and each reason
+writes itself in word by word (the site's own motion; nothing moves with
+reduced motion).
 
 The Worker keeps within the allowance itself, so it never costs anything,
 even on a paid Cloudflare plan: each answer records the neurons it used,
 and once the day's total reaches 9,000 (`AI_NEURONS_PER_DAY` on the Worker
 overrides), or someone asks more than 20 an hour (40 for a network without
 a tracker), questions are answered from their own words instead: firm names
-they typed, and words such as "M&A" or "markets" in programme titles. That
-also happens if the model fails, and on your own computer (`npm run
+they typed, and words such as "M&A" or "markets" in programme titles, with
+plainer reasons. That also happens if the model fails, and on your own computer (`npm run
 site:dev` and the browser tests have no Workers AI). When a limit or a
 failure is the reason, the box says so.
 

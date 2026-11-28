@@ -1131,6 +1131,25 @@ html { overflow-x: clip; }
 .suggest-results > .hint { margin: 0; }
 .why { margin: 8px 0 0; font-size: 14px; line-height: 1.5; text-wrap: pretty; }
 .why-label { display: block; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+.suggest-results { scroll-margin-top: 88px; }
+/* Working: what it's doing, a step at a time (the text blurs in as it
+   changes), over a rail that fills as the steps go by. It stops at the
+   last step rather than looping. */
+.suggest-working { display: grid; gap: 8px; max-width: 420px; }
+.suggest-status { margin: 0; min-height: 21px; font-size: 14px; font-weight: 600; line-height: 1.5; }
+.suggest-rail { display: block; height: 2px; overflow: hidden; border-radius: 1px; background: var(--border); }
+.suggest-rail::after {
+  content: ""; display: block; height: 100%; background: var(--accent); transform-origin: left;
+  scale: var(--p, 0) 1; transition: scale 700ms var(--ease-out); animation: rail-in 700ms var(--ease-out) both;
+}
+@keyframes rail-in { from { scale: 0 1; } }
+/* Once the swapped text has sharpened, drop the filter: kept at blur(0),
+   Chrome draws the text on a softer layer of its own. */
+.suggest .a-swap { animation-fill-mode: backwards; }
+/* The answer: the summary rises, then the cards one after another, and
+   each reason writes itself in, word by word, once its card has landed. */
+.suggest-cards > .a-card { animation-delay: calc(120ms + var(--i, 0) * 90ms); }
+.suggest-cards .why .w > span { animation: w-in 550ms var(--ease-emph) both; animation-delay: calc(420ms + var(--i, 0) * 90ms + var(--wi, 0) * 35ms); }
 @media (max-width: 1023px) {
   .suggest:not(.open) .suggest-form { display: none; }
 }
