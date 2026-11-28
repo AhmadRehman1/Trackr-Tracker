@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useApp } from "../App.jsx";
 import { STATUS_LABELS } from "../lib/constants.js";
 import { stagger } from "../lib/motion.jsx";
+import Referrals from "./Referrals.jsx";
 
 // How someone turned their emails off (what the Worker records), in words.
 const OFF_HOW = {
@@ -72,6 +73,7 @@ export default function OwnerStats() {
                 </div>
               ))}
             </div>
+            <Referrals />
             <h2>New people each week</h2>
             <ol className="owner-list owner-weeks">
               {[...s.newByWeek].reverse().map((w, i) => (

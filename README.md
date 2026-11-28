@@ -146,6 +146,29 @@ them on:
 
 Until then, the box answers "Email sign-up isn't switched on yet".
 
+### Referral links for friends
+
+To see which friends are bringing people in, give each one their own link.
+On your tracker, open **Stats → Referral links**, type the friend's name and
+press **Make a link**. You get a link like `https://ahmadstrackr.me/?ref=k7qm2xpa`:
+the code is 8 random characters (lower case and digits, without the
+look-alikes 0/o and 1/l/i), so nothing in it says whose it is. The name is
+only shown to you.
+
+- Someone who signs up after arriving on that link counts for that friend,
+  whether they use the front page's form or **Get started** in the header.
+  The code travels in the address, not on their device, so it's lost if
+  they go to another page before signing up.
+- They **count once they've opened the link we email them**, so made-up
+  addresses don't. People who signed up but haven't opened it yet are shown
+  underneath. Someone who already had a tracker and signs in again doesn't
+  count.
+- Links are listed most people brought in first, against a goal of 50
+  (`REFERRAL_GOAL` in `site/src/worker.js`). "Where sign-ups came from"
+  shows them as "Sam's referral link".
+- **Remove** stops a link counting anyone new. The people it brought in
+  keep their trackers.
+
 ### Settings, the app, stats and feedback
 
 - **Settings** (⚙ on your tracker): your first name, emails **daily**,
