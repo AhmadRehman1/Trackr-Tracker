@@ -26,6 +26,14 @@ export const TYPE_IDS = ["spring", "insight", "work", "events", "internships", "
 // are for people who ask for them.
 export const DEFAULT_TYPE_IDS = ["spring", "insight", "work", "events"];
 const MAX_NAME = 40;
+// Referral links (the owner's Stats tab): a random code per friend, and the
+// number of people each friend is aiming for.
+const REFERRAL_GOAL = 50;
+const REFERRAL_CODE_LENGTH = 8;
+// Lower case and digits without the ones that look alike (0/o, 1/l/i), so a
+// code survives being read out or retyped. 31^8 is about 850 billion codes.
+const REFERRAL_ALPHABET = "abcdefghjkmnpqrstuvwxyz23456789";
+const MAX_REFERRAL_LINKS = 500;
 const MAX_UNIVERSITY = 80;
 const MAX_FEEDBACK = 2000;
 const FEEDBACK_PER_IP_PER_HOUR = 5;
@@ -170,6 +178,11 @@ async function route(request, env, url) {
   // A new private link; the old one stops working.
   if (method === "POST" && path === "/api/me/rotate") return json({ token: (await rotateToken(db, me.id)).token });
   if (method === "GET" && path === "/api/stats") return json(await stats(db, me));
+  // Referral links, for the owner's Stats tab.
+  if (method === "GET" && path === "/api/referrals") return json(await referralLinks(db, me, url));
+  if (method === "POST" && path === "/api/referrals") return json(await addReferralLink(db, me, url, await body(request)));
+  const referral = /^\/api\/referrals\/([a-z0-9]{1,20})$/.exec(path);
+  if (method === "DELETE" && referral) return json(await removeReferralLink(db, me, referral[1]));
   if (method === "POST" && path === "/api/me/calendar") return json(await calendarLink(db, me, url));
   const progress = /^\/api\/progress\/(.+)$/.exec(path);
   if (method === "PUT" && progress) {
@@ -393,7 +406,7 @@ async function stats(db, me) {
   const now = new Date();
   const monday = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - ((now.getUTCDay() + 6) % 7));
   const weekStarts = Array.from({ length: 8 }, (_, i) => new Date(monday - (7 - i) * 7 * 86_400_000).toISOString());
-  const [people, signupsThisWeek, tracking, statuses, top, feedback, activeThisWeek, recent, offs, following, topFollowed] = await Promise.all([
+  const [people, signupsThisWeek, tracking, statuses, top, feedback, activeThisWeek, recent, offs, following, topFollowed, referrals] = await Promise.all([
     db
       .prepare(
         `SELECT COUNT(*) AS total, SUM(active) AS active, SUM(source = 'signup') AS signups,
@@ -427,7 +440,10 @@ async function stats(db, me) {
          WHERE p.follow = 1 AND pe.active = 1 AND l.active = 1 GROUP BY l.key ORDER BY n DESC, l.key LIMIT 200`,
       )
       .all(),
+    // Whose each referral code is, so a sign-up from one is labelled with the friend's name.
+    db.prepare("SELECT code, name FROM referral_links").all(),
   ]);
+  const referrers = new Map(referrals.results.map((r) => [r.code, r.name]));
   const newByWeek = weekStarts.map((start, i) => ({
     weekStart: start.slice(0, 10),
     count: recent.results.filter((p) => p.created_at >= start && (i === 7 || p.created_at < weekStarts[i + 1])).length,
@@ -462,7 +478,7 @@ async function stats(db, me) {
         .map((l) => ({ key: l.key, company: l.company, title: l.title, count: l.count })),
     },
     // Where the last eight weeks' sign-ups first came from, and the page they landed on.
-    sources: tally(signups.map((p) => sourceLabel(p.signup_from))),
+    sources: tally(signups.map((p) => sourceLabel(p.signup_from, referrers))),
     landings: tally(signups.map((p) => landingOf(p.signup_from)).filter(Boolean)).slice(0, 8),
     people: {
       total: people.total ?? 0,
@@ -483,6 +499,71 @@ async function stats(db, me) {
     }),
     feedback: feedback.results.map((f) => ({ email: f.email, message: f.message, at: f.created_at })),
   };
+}
+
+// ---------------------------------------------------------- referral links
+
+/**
+ * The owner's referral links, most people brought in first (then newest),
+ * each with how many people it brought in: `joined` counts those who opened
+ * the link we emailed them (so a made-up address doesn't count towards the
+ * goal), `waiting` those who haven't yet. Deleted trackers drop out of both.
+ */
+async function referralLinks(db, me, url) {
+  if (me.is_owner !== 1) throw new HttpError(403, "Only the owner can see referral links");
+  const { results } = await db
+    .prepare(
+      `SELECT r.code, r.name, r.created_at,
+              COUNT(p.id) FILTER (WHERE p.confirmed_at IS NOT NULL) AS joined,
+              COUNT(p.id) FILTER (WHERE p.confirmed_at IS NULL) AS waiting
+       FROM referral_links r LEFT JOIN people p ON p.referred_by = r.code AND p.active = 1
+       GROUP BY r.code ORDER BY joined DESC, waiting DESC, r.created_at DESC, r.rowid DESC`,
+    )
+    .all();
+  return { goal: REFERRAL_GOAL, links: results.map((r) => referralOut(r, url)) };
+}
+
+function referralOut(r, url) {
+  return { code: r.code, name: r.name, link: `${url.origin}/?ref=${r.code}`, createdAt: r.created_at, joined: r.joined ?? 0, waiting: r.waiting ?? 0 };
+}
+
+/** { name } - a new referral link for a friend, with a fresh random code. */
+async function addReferralLink(db, me, url, { name } = {}) {
+  if (me.is_owner !== 1) throw new HttpError(403, "Only the owner can make referral links");
+  const who = typeof name === "string" ? name.trim().replace(/\s+/g, " ").slice(0, MAX_NAME) : "";
+  if (!who) throw new HttpError(400, "Enter your friend’s name");
+  const { n } = await db.prepare("SELECT COUNT(*) AS n FROM referral_links").first();
+  if (n >= MAX_REFERRAL_LINKS) throw new HttpError(409, `That’s ${MAX_REFERRAL_LINKS} links already: remove some you don’t need`);
+  const createdAt = new Date().toISOString();
+  // A clash is about one in a billion, but try again rather than fail.
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const code = referralCode();
+    const { meta } = await db.prepare("INSERT INTO referral_links (code, name, created_at) VALUES (?1, ?2, ?3) ON CONFLICT (code) DO NOTHING").bind(code, who, createdAt).run();
+    if (meta.changes) return referralOut({ code, name: who, created_at: createdAt, joined: 0, waiting: 0 }, url);
+  }
+  throw new HttpError(500, "Couldn’t make a link just now. Try again.");
+}
+
+/** Stops counting a referral link. People it brought in keep their trackers. */
+async function removeReferralLink(db, me, code) {
+  if (me.is_owner !== 1) throw new HttpError(403, "Only the owner can remove referral links");
+  const { meta } = await db.prepare("DELETE FROM referral_links WHERE code = ?1").bind(code).run();
+  if (!meta.changes) throw new HttpError(404, "That link has already been removed");
+  return { removed: true };
+}
+
+/** A random referral code: nothing in it says whose link it is. */
+export function referralCode() {
+  const size = REFERRAL_ALPHABET.length;
+  // Bytes from the top of the range would favour the first few letters, so they're skipped.
+  const limit = 256 - (256 % size);
+  let code = "";
+  while (code.length < REFERRAL_CODE_LENGTH) {
+    for (const b of crypto.getRandomValues(new Uint8Array(16))) {
+      if (b < limit && code.length < REFERRAL_CODE_LENGTH) code += REFERRAL_ALPHABET[b % size];
+    }
+  }
+  return code;
 }
 
 /**
@@ -1120,12 +1201,14 @@ async function emailLink(request, env, url, { email, name, trap, from, follow })
   // the friends list) is switched back on, since they've asked to be in.
   await db
     .prepare(
-      `INSERT INTO people (email, name, token, source, active, created_at, welcomed_at, signup_from) VALUES (?1, ?4, ?2, 'signup', 1, ?3, ?3, ?5)
+      `INSERT INTO people (email, name, token, source, active, created_at, welcomed_at, signup_from, referred_by)
+       VALUES (?1, ?4, ?2, 'signup', 1, ?3, ?3, ?5, (SELECT code FROM referral_links WHERE code = ?6))
        ON CONFLICT (email) DO UPDATE SET active = 1, name = COALESCE(name, excluded.name),
          confirmed_at = CASE WHEN active = 0 THEN NULL ELSE confirmed_at END,
          source = CASE WHEN active = 0 THEN 'signup' ELSE source END`,
     )
-    .bind(address, newToken(), now, firstName, signupFrom(from))
+    // A friend's referral code counts only for someone new: signing in again doesn't move them.
+    .bind(address, newToken(), now, firstName, signupFrom(from), referralOf(from))
     .run();
   const person = await db.prepare("SELECT token, name FROM people WHERE email = ?1").bind(address).first();
 
@@ -1157,6 +1240,12 @@ export function signupFrom(from) {
   return out.ref || out.site || out.page ? JSON.stringify(out) : null;
 }
 
+/** The ?ref= a sign-up arrived with, if it could be one of the owner's referral codes. */
+function referralOf(from) {
+  const ref = typeof from?.ref === "string" ? from.ref.trim().toLowerCase() : "";
+  return ref.length === REFERRAL_CODE_LENGTH && [...ref].every((c) => REFERRAL_ALPHABET.includes(c)) ? ref : null;
+}
+
 const SITES = [
   [/(^|\.)google\./, "Google"],
   [/(^|\.)bing\.com$/, "Bing"],
@@ -1182,8 +1271,8 @@ function landingOf(json) {
   }
 }
 
-/** A sign-up's source in a word or two, for the stats page. */
-export function sourceLabel(json) {
+/** A sign-up's source in a word or two, for the stats page (`referrers`: referral code to friend's name). */
+export function sourceLabel(json, referrers = new Map()) {
   let from;
   try {
     from = JSON.parse(json ?? "null");
@@ -1191,7 +1280,11 @@ export function sourceLabel(json) {
     from = null;
   }
   if (!from) return "Before this was recorded";
-  if (from.ref) return from.ref === "share" ? "A shared link" : `Link marked “${from.ref}”`;
+  if (from.ref) {
+    if (from.ref === "share") return "A shared link";
+    const friend = referrers.get(from.ref.toLowerCase());
+    return friend ? `${friend}’s referral link` : `Link marked “${from.ref}”`;
+  }
   if (from.site) return SITES.find(([re]) => re.test(from.site))?.[1] ?? from.site;
   // No referrer: typed in, a bookmark, or an app that doesn't pass one on (WhatsApp, iMessage, email).
   return "Direct (group chats, apps, typed in)";

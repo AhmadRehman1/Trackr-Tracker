@@ -342,6 +342,33 @@ select {
 .owner-weeks li { display: flex; justify-content: space-between; gap: 16px; }
 .owner-weeks strong { font-variant-numeric: tabular-nums; }
 #owner-stats h2 { font-family: var(--display); font-size: 20px; font-weight: 600; margin: 22px 0 8px; }
+/* Referral links (Referrals.jsx): each friend's link, and their count towards the goal. */
+#referrals { max-width: 640px; }
+#referrals h2 + p { margin-top: 0; }
+.ref-intro { margin-bottom: 12px; font-size: 14px; }
+.ref-list li { display: grid; gap: 6px; padding: 12px 0; }
+.ref-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+.ref-name { font-weight: 600; overflow-wrap: anywhere; }
+.ref-count { color: var(--muted); font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ref-count strong { color: var(--text); font-family: var(--display); font-size: 20px; font-weight: 600; }
+.ref-meter { height: 4px; border-radius: 2px; background: var(--surface-2); overflow: hidden; }
+.ref-meter span { display: block; height: 100%; background: var(--accent); }
+.ref-list .muted { margin-top: 0; }
+.ref-link { font-family: inherit; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.ref-actions { display: flex; flex-wrap: wrap; align-items: baseline; gap: 16px; font-size: 13px; }
+/* Remove comes first in the markup and sits at the start; Copy link is pushed to the end. */
+.ref-actions .danger { margin-inline-end: auto; }
+.ref-confirm .danger { margin-inline-end: 0; }
+.ref-confirm span { margin-inline-end: auto; color: var(--text); }
+.link-button.danger { color: var(--alert); }
+.ref-empty { color: var(--muted); font-size: 14px; }
+.ref-form { margin-top: 16px; font-size: 14px; }
+.ref-form label { display: block; font-weight: 700; }
+.ref-form .paste-row { max-width: 440px; }
+.ref-form button:disabled { opacity: 0.6; cursor: default; }
+.ref-note { min-height: 18px; margin-top: 8px; font-size: 13px; }
+.ref-note.error { color: var(--alert); font-weight: 600; }
+.ref-note .ref-link { color: var(--text); }
 
 /* --------------------------------------------------------- feedback */
 

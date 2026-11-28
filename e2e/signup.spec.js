@@ -135,3 +135,42 @@ test("on a firm page: a visitor's \"Tell me when it opens\" goes to sign-up; som
   await page.reload();
   await expect(page.getByRole("button", { name: /^We’ll email you when it opens/ })).toHaveAttribute("aria-pressed", "true");
 });
+
+test("the owner makes a friend's referral link, and someone who joins through it counts for that friend", async ({ page, browser, request, tokens }, testInfo) => {
+  // The owner's Stats tab: a link for this friend (named per run, as the browsers share the owner).
+  const friend = `Friend ${testInfo.project.name} ${Date.now()}`;
+  await page.goto(`/#t=${tokens["status-desktop"]}`);
+  await page.getByRole("tab", { name: "Stats" }).click();
+  await page.getByLabel("Friend’s name").fill(friend);
+  await page.getByRole("button", { name: "Make a link" }).click();
+  await expect(page.locator(".ref-note")).toContainText(`${friend}’s link is ready`);
+  const link = await page.locator(".ref-note .ref-link").textContent();
+  // A random code: nothing in it says whose link it is.
+  expect(link).toMatch(/\/\?ref=[a-z2-9]{8}$/);
+  expect(link.toLowerCase()).not.toContain("friend");
+
+  // Someone opens it and signs up from the front page, in their own browser.
+  const visitor = await browser.newContext();
+  const theirs = await visitor.newPage();
+  const address = newAddress("referred", testInfo);
+  await theirs.goto(new URL(link).pathname + new URL(link).search);
+  await theirs.locator("#join-form").getByLabel("Email").fill(address);
+  await theirs.locator("#join-form").getByRole("button", { name: "Get my tracker" }).click();
+  await expect(theirs.locator("#join-note")).toContainText(`we've emailed a link to ${address}`);
+
+  // Signed up but not opened yet: waiting, not counted.
+  const row = page.locator(".ref-list li", { hasText: friend });
+  await page.reload();
+  await page.getByRole("tab", { name: "Stats" }).click();
+  await expect(row.locator(".ref-count")).toHaveText("0 of 50");
+  await expect(row).toContainText("1 more signed up but hasn’t opened their email yet");
+
+  // Opening the emailed link counts them.
+  await theirs.goto(linkIn(await emailTo(request, address)));
+  await expect(theirs.getByRole("tab", { name: /My applications/ })).toBeVisible();
+  await visitor.close();
+  await page.reload();
+  await page.getByRole("tab", { name: "Stats" }).click();
+  await expect(row.locator(".ref-count")).toHaveText("1 of 50");
+  await expect(row).not.toContainText("opened their email yet");
+});

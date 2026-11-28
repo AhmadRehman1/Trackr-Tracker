@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { fakeD1 } from "./helpers/fake-d1.js";
 import { fakeSmtp } from "./helpers/fake-smtp.js";
-import worker, { listingRow, listingText } from "../site/src/worker.js";
+import worker, { listingRow, listingText, referralCode } from "../site/src/worker.js";
 import { firmPath, namesAFirm, slugOf } from "../site/app/src/lib/firms.js";
 import { FIRMS } from "../src/firm-tests.js";
 
@@ -443,6 +443,85 @@ test("sign-ups note where they came from, and the stats page sums it up", async 
       [`${"x".repeat(80)}`]: 1,
     });
     assert.deepEqual(data.landings[0], ["/", 3]);
+  } finally {
+    await resend.close();
+  }
+});
+
+test("referral codes are random, never a name, and use only easy-to-read characters", () => {
+  const codes = new Set(Array.from({ length: 2000 }, () => referralCode()));
+  assert.equal(codes.size, 2000, "no repeats");
+  for (const code of codes) assert.match(code, /^[a-hjkmnp-z2-9]{8}$/);
+  // Every character turns up: none is left out by the way bytes are turned into letters.
+  assert.equal(new Set([...codes].join("")).size, 31);
+});
+
+test("the owner makes a referral link per friend, and sees how many people each brought in", async () => {
+  const resend = await fakeResend();
+  try {
+    const s = signupSite(resend);
+    await s.admin("POST", "/api/admin/people", { people: [{ email: "owner@x.com", owner: true }, { email: "sam@x.com", name: "Sam" }] });
+    const people = (await s.admin("GET", "/api/admin/people")).data.people;
+    const owner = people.find((p) => p.email === "owner@x.com");
+    const sam = people.find((p) => p.email === "sam@x.com");
+
+    // Only the owner can make, see or remove them.
+    assert.equal((await s.call("GET", "/api/referrals", { token: sam.token })).status, 403);
+    assert.equal((await s.call("POST", "/api/referrals", { token: sam.token, body: { name: "Sam" } })).status, 403);
+    assert.equal((await s.call("GET", "/api/referrals")).status, 401);
+    assert.equal((await s.call("POST", "/api/referrals", { token: owner.token, body: { name: "   " } })).status, 400);
+
+    const make = async (name) => (await s.call("POST", "/api/referrals", { token: owner.token, body: { name } })).data;
+    const ali = await make("  Ali  ");
+    const bea = await make("Bea");
+    assert.equal(ali.name, "Ali");
+    assert.match(ali.code, /^[a-z2-9]{8}$/);
+    assert.notEqual(ali.code, bea.code);
+    assert.equal(ali.link, `https://ahmadstrackr.me/?ref=${ali.code}`);
+    assert.ok(!ali.link.toLowerCase().includes("ali"), "the link doesn't give the name away");
+
+    // People arrive on each friend's link; only new trackers count.
+    const join = (email, ref) => s.call("POST", "/api/login", { body: { email, from: { ref, page: "/" } }, ip: email });
+    await join("a1@gmail.com", ali.code);
+    await join("a2@gmail.com", ali.code.toUpperCase()); // retyped in capitals: still Ali's
+    await join("a3@gmail.com", ali.code);
+    await join("b1@gmail.com", bea.code);
+    await join("x1@gmail.com", "zzzzzzzz"); // the right shape, but no one's code
+    await join("sam@x.com", ali.code); // already had a tracker: signing in again isn't a referral
+
+    // Someone counts once they've opened the link we emailed them.
+    const tokens = Object.fromEntries((await s.admin("GET", "/api/admin/people")).data.people.map((p) => [p.email, p.token]));
+    for (const email of ["a1@gmail.com", "a2@gmail.com", "b1@gmail.com"]) await s.call("GET", "/api/me", { token: tokens[email] });
+
+    const list = async () => (await s.call("GET", "/api/referrals", { token: owner.token })).data;
+    let data = await list();
+    assert.equal(data.goal, 50);
+    // Most people brought in first.
+    assert.deepEqual(
+      data.links.map((l) => [l.name, l.joined, l.waiting]),
+      [
+        ["Ali", 2, 1],
+        ["Bea", 1, 0],
+      ],
+    );
+
+    // The stats page names the friend instead of the code.
+    const sources = Object.fromEntries((await s.call("GET", "/api/stats", { token: owner.token })).data.sources);
+    assert.equal(sources["Ali’s referral link"], 3);
+    assert.equal(sources["Bea’s referral link"], 1);
+    assert.equal(sources["Link marked “zzzzzzzz”"], 1);
+
+    // Someone who deletes their tracker stops counting.
+    await s.call("DELETE", "/api/me", { token: tokens["a1@gmail.com"] });
+    assert.deepEqual((await list()).links[0], { ...data.links[0], joined: 1 });
+
+    // Removing a link stops it counting; the people it brought in keep their trackers.
+    assert.equal((await s.call("DELETE", `/api/referrals/${bea.code}`, { token: sam.token })).status, 403);
+    assert.equal((await s.call("DELETE", `/api/referrals/${bea.code}`, { token: owner.token })).status, 200);
+    assert.equal((await s.call("DELETE", `/api/referrals/${bea.code}`, { token: owner.token })).status, 404);
+    data = await list();
+    assert.deepEqual(data.links.map((l) => l.name), ["Ali"]);
+    assert.equal((await s.call("GET", "/api/me", { token: tokens["b1@gmail.com"] })).status, 200);
   } finally {
     await resend.close();
   }
