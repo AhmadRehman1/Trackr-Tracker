@@ -198,13 +198,26 @@ only shown to you.
 
 ### Find programmes for you (free AI suggestions)
 
-Above the list (on `/opportunities` and everyone's tracker) is a box where
-someone describes what they want in their own words ("M&A at a boutique in
-London, I'm a first year") and gets up to 8 listings from today's list that
-fit, each with a line on why. They're ordinary cards, so they can be marked
-straight away. Picks leave out anything already on their tracker, and campus
-events at other universities. On phones the box folds behind a **Describe
-what you want** button, so the list stays near the top.
+A **Find programmes** button sits in the bottom-right corner of the app's
+pages (the front page, `/opportunities` and everyone's tracker). It opens a
+panel in its place (`site/app/src/components/Assistant.jsx`) where someone
+describes what they want in their own words ("M&A at a boutique in London,
+I'm a first year") and gets up to 8 listings from today's list that fit,
+each with a line on why. They're ordinary cards, so they can be marked
+straight away. Picks leave out anything already on their tracker, and
+campus events at other universities.
+
+The panel is a native `<dialog>`: on wide screens a panel beside the list
+(non-modal, so the list stays usable), and below 768px a sheet from the
+bottom over a dimmed page that stays still behind it (modal). Esc, Close or
+a tap on the dimmed page puts it away, and focus goes back to the button.
+Closing it keeps the question and answer, and an answer still on its way:
+the button says "Finding programmes…" with a rail filling along its foot,
+then "See 3 picks" when they're in. The page scrolls a focused listing clear
+of the button, and toasts and the footer leave it room. The layout and the
+accessibility choices follow a research brief (desktop non-modal, phone
+modal sheet, two status announcements for screen readers, focus to the
+answer's heading).
 
 It's free, and there's nothing to set up: it uses Cloudflare's **Workers
 AI**, on the same free account as the site (`deploy.sh` adds the binding).
@@ -228,10 +241,12 @@ rates), a question costs about 115 to 175 neurons, so the allowance covers
 roughly 50 to 80 AI answers a day. If Workers AI can't hold the model to
 the JSON shape, it's asked once more without it before giving up.
 
-While it works, the box says what it's doing a step at a time over a rail
-that fills; the picks then rise in one after another, and each reason
-writes itself in word by word (the site's own motion; nothing moves with
-reduced motion).
+Motion (the site's own; nothing moves with reduced motion): the button
+rises into place as the page arrives; the panel grows from its corner and
+shrinks back into it (the sheet slides up and down); its contents settle in
+one after another; while it works it says what it's doing a step at a time
+over a rail that fills in one slow run; the picks rise in one after another
+and each reason writes itself in word by word.
 
 The Worker keeps within the allowance itself, so it never costs anything,
 even on a paid Cloudflare plan: each answer records the neurons it used,
