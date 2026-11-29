@@ -1773,12 +1773,10 @@ a.firm:hover { text-decoration: underline; }
   .hero-mark::after { animation: rule-draw 800ms var(--ease-emph) 1000ms both; }
 }
 
-/* A real listing that opened this week, resting on the product shot's lower
-   edge: a small card in the page's own style, rising in after the shot. */
-/* The frame lets the card overhang it (the screenshot keeps its own rounded corners). */
-.hero-shot { position: relative; overflow: visible; }
+/* "New this week", under the sign-up box: real listings that opened this
+   week, one after another, in a card in the page's own style. */
 .just-in {
-  position: absolute; left: clamp(-48px, -3vw, -16px); bottom: -28px; z-index: 1; width: min(300px, 70%);
+  position: relative; margin-top: 40px; max-width: 32em;
   display: grid; gap: 8px; padding: 14px 16px 16px; overflow: hidden; border-radius: calc(var(--radius) + 4px);
   background: var(--surface); border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
   color: var(--text); text-decoration: none;
@@ -1791,7 +1789,7 @@ a.firm:hover { text-decoration: underline; }
 .just-in-label { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ok); }
 .just-in-count { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 /* Each listing rises in from just below as the last one makes way. */
-.just-in-body { display: grid; gap: 2px; min-height: 84px; align-content: start; animation: just-in-next 550ms var(--ease-emph) both; }
+.just-in-body { display: grid; gap: 2px; min-height: 72px; align-content: start; animation: just-in-next 550ms var(--ease-emph) both; }
 @keyframes just-in-next { from { opacity: 0; translate: 0 14px; } }
 .just-in strong { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.25; }
 .just-in-title { font-size: 14px; line-height: 1.4; color: var(--muted); }
@@ -1801,7 +1799,6 @@ a.firm:hover { text-decoration: underline; }
 .just-in-rail { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--ok); transform-origin: left center; scale: 0 1; opacity: 0; }
 .just-in.is-turning .just-in-rail { opacity: 0.7; animation: just-in-fill var(--ms, 4000ms) linear both; }
 @keyframes just-in-fill { to { scale: 1 1; } }
-@media (max-width: 959px) { .just-in { display: none; } }
 
 /* The live numbers: each figure rises into place from behind its line as it counts up (CountUp). */
 .hero-stat dd { overflow: clip; padding-bottom: 0.06em; }
