@@ -41,6 +41,7 @@ export default function Landing() {
             <JoinForm />
             <PasteForm />
           </div>
+          <JustIn fresh={fresh} />
         </div>
         <figure className="shot hero-shot a-hero-shot">
           <picture>
@@ -49,7 +50,6 @@ export default function Landing() {
             <source srcSet="/shots/app-desktop-dark.png" media="(prefers-color-scheme: dark)" />
             <img src="/shots/app-desktop-light.png" width="720" height="530" alt="The tracker on a laptop: listings with deadlines, and applications marked as applied, online test and interview." />
           </picture>
-          <JustIn fresh={fresh} />
         </figure>
         <HeroStats open={open} />
       </section>
@@ -64,8 +64,8 @@ export default function Landing() {
 const JUST_IN_MS = 4000;
 
 /**
- * Real listings that opened this week, on a card resting on the product
- * shot's edge: the list is live, not a picture. It goes through up to six
+ * Real listings that opened this week, on a card under the sign-up box:
+ * the list is live, not a picture. It goes through up to six
  * (well-known firms first, taking applications, closing soonest), each
  * rising in, with a rail along its foot filling until the next. It holds
  * still while the pointer or focus is on it, while it's off the screen or
