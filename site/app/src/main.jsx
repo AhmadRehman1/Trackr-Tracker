@@ -31,7 +31,7 @@ function boot() {
   const tab = ["mine", "browse", "stats"].includes(hash.get("tab")) ? hash.get("tab") : null;
   // Your tracker lives at "/" (keeping "#tab=mine" and the like).
   if (token && PAGE === "opportunities") {
-    location.replace(`/${tab ? `#tab=${tab}` : ""}`);
+    location.replace(`/${tab ? `#tab=${tab}` : hash.has("find") ? "#find" : ""}`);
     return null;
   }
   const flags = {
@@ -40,6 +40,8 @@ function boot() {
     follow: (hash.get("t") && hash.get("follow")) || null,
     feedback: hash.has("feedback"),
     deleted: hash.has("deleted"),
+    // "Find programmes for you" in the site menu: open its panel (Assistant.jsx).
+    find: hash.has("find"),
   };
   if (location.hash) history.replaceState(null, "", location.pathname + location.search);
   if (PAGE === "opportunities") document.title = "Opportunities: Ahmad's Trackr";

@@ -6,6 +6,7 @@ import { firmPath } from "../lib/firms.js";
 import { byFirm, campusOf, filtersOn, isNew, matchingListings, openRank, resolveType, tagCounts, typeCounts } from "../lib/listings.js";
 import { TAG_GROUPS, TAGS } from "../lib/tags.js";
 import UniversitySelect from "./UniversitySelect.jsx";
+import { Launcher } from "./Assistant.jsx";
 import { useGlide, useLinger } from "../lib/motion.jsx";
 import Card, { SkeletonCard } from "./Card.jsx";
 import StatsBar from "./StatsBar.jsx";
@@ -59,14 +60,73 @@ export default function Browse() {
   const isOpen = (company) => toggled[company] ?? openAll;
   const list = useRef(null);
   useGlide(list);
+  // "/" anywhere on the list (not while typing) jumps to the search, as on most sites.
+  const search = useRef(null);
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.target.closest?.("input, textarea, select, [contenteditable], dialog")) return;
+      e.preventDefault();
+      search.current?.focus();
+    };
+    addEventListener("keydown", onKey);
+    return () => removeEventListener("keydown", onKey);
+  }, []);
 
   return (
     <section id="browse" className="browse" role="tabpanel" aria-labelledby="tab-browse">
       <aside className={`controls${filtersOpen ? " open" : ""}`} aria-label="Filters">
-        <label className="search">
-          <span className="search-label">Search</span>
-          <input id="q" type="search" placeholder="e.g. Goldman Sachs" autoComplete="off" value={view.q} onChange={(e) => updateView({ q: e.target.value })} />
-        </label>
+        <div className="search">
+          <label className="search-label" htmlFor="q">
+            Search
+          </label>
+          <div className={`search-box${q ? " has-text" : ""}`}>
+            <svg className="search-icon" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+              <circle cx="8.5" cy="8.5" r="5.75" />
+              <path d="m13 13 4.25 4.25" />
+            </svg>
+            <input
+              id="q"
+              ref={search}
+              type="search"
+              placeholder="Firm or programme"
+              autoComplete="off"
+              enterKeyHint="search"
+              value={view.q}
+              onChange={(e) => updateView({ q: e.target.value })}
+              onKeyDown={(e) => {
+                if (e.key === "Escape" && view.q) {
+                  e.preventDefault();
+                  updateView({ q: "" });
+                }
+              }}
+            />
+            {q ? (
+              <button
+                type="button"
+                className="search-clear a-fade"
+                onClick={() => {
+                  updateView({ q: "" });
+                  search.current?.focus();
+                }}
+              >
+                Clear<span className="visually-hidden"> search</span>
+              </button>
+            ) : (
+              <kbd className="search-key" aria-hidden="true" title="Press / to search">
+                /
+              </kbd>
+            )}
+          </div>
+          <p className="search-count" aria-live="polite">
+            {q && matches ? (
+              <span key={matches.length} className="a-swap">
+                {matches.length === 0 ? "No matches" : `${matches.length} ${matches.length === 1 ? "match" : "matches"}`}
+              </span>
+            ) : null}
+          </p>
+          <Launcher />
+        </div>
         <button type="button" className="filters-toggle" aria-expanded={filtersOpen} aria-controls="filter-body" onClick={() => setFiltersOpen(!filtersOpen)}>
           {filtersOpen ? "Hide filters" : filterCount ? `Filters (${filterCount})` : "Filters and sort"}
         </button>

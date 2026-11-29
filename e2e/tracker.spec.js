@@ -40,6 +40,31 @@ test("search narrows the list", async ({ page }) => {
   await page.getByLabel("Search", { exact: true }).fill("kpmg");
   await expect(card(page, "KPMG")).toHaveCount(1);
   await expect(page.getByRole("listitem").filter({ hasText: "Goldman Sachs" })).toHaveCount(0);
+  await expect(page.locator(".search-count")).toHaveText("1 match");
+  // Clear puts the whole list back and leaves you in the box.
+  await page.getByRole("button", { name: "Clear search" }).click();
+  const box = page.getByLabel("Search", { exact: true });
+  await expect(box).toHaveValue("");
+  await expect(box).toBeFocused();
+  await expect(page.getByRole("listitem").filter({ hasText: "Goldman Sachs" })).toHaveCount(1);
+  // Esc clears it too.
+  await box.fill("nothing like this");
+  await expect(page.locator(".search-count")).toHaveText("No matches");
+  await box.press("Escape");
+  await expect(box).toHaveValue("");
+});
+
+test("\"/\" jumps to the search, but not while typing somewhere else", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop", "a keyboard shortcut");
+  await page.goto("/opportunities");
+  await expect(page.locator(".search-key")).toBeVisible();
+  await page.locator("body").press("/");
+  const box = page.getByLabel("Search", { exact: true });
+  await expect(box).toBeFocused();
+  await expect(box).toHaveValue("");
+  // Typing "/" in the search itself is just a character.
+  await box.press("/");
+  await expect(box).toHaveValue("/");
 });
 
 test("a wrong personal link shows nobody's tracker", async ({ page }) => {

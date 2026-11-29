@@ -251,12 +251,12 @@ export function flash(el) {
  * Only position moves (never opacity), so the text's contrast never dips,
  * and the words and spaces read as one heading.
  */
-export function Words({ text }) {
+export function Words({ text, start = 0 }) {
   const words = text.split(" ");
   return words.map((w, i) => (
     <Fragment key={i}>
       <span className="w">
-        <span style={{ "--wi": i }}>{w}</span>
+        <span style={{ "--wi": start + i }}>{w}</span>
       </span>
       {i < words.length - 1 ? " " : null}
     </Fragment>

@@ -3,7 +3,7 @@ import { useApp } from "../App.jsx";
 import { FAMOUS } from "../lib/constants.js";
 import { describeWhen, displayTitle, isOpenNow, nextDateOf } from "../lib/dates.js";
 import { post } from "../lib/api.js";
-import { campusOf } from "../lib/listings.js";
+import { campusOf, isNew } from "../lib/listings.js";
 import { firmPath } from "../lib/firms.js";
 import { CountUp, InView, stagger, Words } from "../lib/motion.jsx";
 import Story from "./Story.jsx";
@@ -15,21 +15,28 @@ const fame = (name) => (FAMOUS.test(name) ? 1 : 0);
 export default function Landing() {
   const { data } = useApp();
   const open = data ? data.listings.filter((l) => l.active) : null;
+  // New this week, from campus events nowhere (as in the numbers below).
+  const fresh = open?.filter((l) => !campusOf(l) && isNew(l, data.firstUpload)) ?? null;
   return (
     <div className="landing" id="landing">
       <section className="hero" id="hero" aria-labelledby="hero-title">
         <div className="hero-head">
-          <p className="kicker a-rise" style={stagger(0)}>
-            For UK university students. Free.
+          <p className="kicker live-line a-rise" style={stagger(0)}>
+            <span>Free for UK students</span>
+            {fresh?.length ? (
+              <span key="fresh" className="live-new a-fade">
+                <CountUp to={fresh.length} /> new this week
+              </span>
+            ) : null}
           </p>
           <h1 id="hero-title" className="words-in">
-            <Words text="Spring weeks, internships and placements, in one place." />
+            <Words text="Spring weeks, internships and placements," />{" "}
+            <span className="hero-mark">
+              <Words text="in one place." start={5} />
+            </span>
           </h1>
         </div>
         <div className="hero-copy">
-          <p className="lede a-rise" style={stagger(3)}>
-            Ahmad’s Trackr gathers listings from The Trackr, TargetJobs, Higherin and over 100 firms’ own careers sites, checked every morning. Keep track of what you’ve applied to, and get an email before anything closes.
-          </p>
           <div className="a-rise" style={stagger(4.5)}>
             <JoinForm />
             <PasteForm />
@@ -42,12 +49,34 @@ export default function Landing() {
             <source srcSet="/shots/app-desktop-dark.png" media="(prefers-color-scheme: dark)" />
             <img src="/shots/app-desktop-light.png" width="720" height="530" alt="The tracker on a laptop: listings with deadlines, and applications marked as applied, online test and interview." />
           </picture>
+          <JustIn fresh={fresh} />
         </figure>
         <HeroStats open={open} />
       </section>
       <Firms open={open} />
       <Story />
       <ComingUp open={open} />
+    </div>
+  );
+}
+
+/**
+ * One real listing that opened this week, on a card resting on the
+ * product shot's edge: the list is live, not a picture. A well-known firm
+ * if there is one, taking applications, closing soonest.
+ */
+function JustIn({ fresh }) {
+  const pick = fresh
+    ?.filter((l) => isOpenNow(l) && l.deadline)
+    .sort((a, b) => fame(b.company) - fame(a.company) || a.deadline.localeCompare(b.deadline))[0];
+  if (!pick) return null;
+  const when = describeWhen(pick);
+  return (
+    <div className="just-in">
+      <span className="just-in-label">New this week</span>
+      <strong>{pick.company}</strong>
+      <span className="just-in-title">{displayTitle(pick)}</span>
+      {when && <span className={`just-in-when${when.urgent ? " urgent" : ""}`}>{when.label}</span>}
     </div>
   );
 }
@@ -80,7 +109,7 @@ function JoinForm() {
       setBusy(false);
     }
   };
-  const note = joinNote ?? { text: "No password. We email you a private link. Signed up before? Use the same box.", tone: "" };
+  const note = joinNote ?? { text: "No password: we email you a link. Signed up before? Use the same box.", tone: "" };
   return (
     <>
       <form className="join-form" id="join-form" noValidate onSubmit={onSubmit}>
@@ -99,7 +128,7 @@ function JoinForm() {
         {note.text}
       </p>
       <p className="hint signup-legal">
-        By signing up you agree to the <a href="/terms">terms</a>. The <a href="/privacy">privacy policy</a> explains what’s kept and how to delete it.
+        By signing up you agree to our <a href="/terms">terms</a> and <a href="/privacy">privacy policy</a>.
       </p>
     </>
   );
@@ -208,7 +237,7 @@ function ComingUp({ open }) {
         <h2 className="section-title words-scroll" id="closing-title">
           <Words text="What’s coming up" />
         </h2>
-        <p>The next closing dates, live. Each one links to the firm’s own page.</p>
+        <p>The next closing dates, live.</p>
       </InView>
       <div className="closing">
         <InView as="ol" key={upcoming ? "list" : "loading"} id="preview-list" className="preview-list a-view-list">
