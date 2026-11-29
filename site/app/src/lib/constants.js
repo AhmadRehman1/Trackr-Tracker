@@ -28,7 +28,7 @@ export { TYPES } from "./types.js";
 // "What are you applying for?": three answers, each a set of the types above
 // (the same ids as the email types).
 export const APPLYING = [
-  { id: "early", label: "Spring weeks, insight days and events", note: "Mostly for first years", types: ["spring", "insight", "work", "events"] },
+  { id: "early", label: "Spring weeks, insight days and events", note: "For first years, with internships that take them", types: ["spring", "insight", "work", "events"] },
   { id: "internships", label: "Summer and off-cycle internships", note: "Mostly for penultimate years", types: ["internships"] },
   { id: "placements", label: "Placement years", note: "A year in industry", types: ["placements"] },
 ];

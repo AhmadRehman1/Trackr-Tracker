@@ -177,6 +177,22 @@ export function shareYears(entries) {
   }
 }
 
+/**
+ * The internships and placements first years can apply to, by key, with
+ * the day each was first found to (YYYY-MM-DD): `known` is the last run's.
+ * First years' emails announce the ones found today (or this week, in a
+ * weekly roundup) that were already listed (src/personal.js), since most
+ * are only found to take first years once their page has been read.
+ */
+export function firstYearsSince(entries, known = {}, day) {
+  const since = {};
+  for (const e of entries) {
+    if (e.duplicate || !e.firstYearsWhy || e.firstYears !== "yes") continue;
+    since[e.key] = Object.hasOwn(known, e.key) ? known[e.key] : day;
+  }
+  return since;
+}
+
 // ------------------------------------------------------------ the pages
 
 // Pages read each run at most, and how long an answer is kept.

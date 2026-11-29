@@ -352,6 +352,16 @@ site, **Open to first years** shows those alongside every spring week,
 insight day and event. "Find programmes for you" leaves out internships
 first years can't apply to when someone says they're a first year.
 
+**First years' emails** include them too. Anyone whose emails cover spring
+weeks, insight days, work experience or events (everyone who hasn't said
+otherwise) also gets the internships and placements that take first years,
+even without choosing internships: new ones with the rest of what's new,
+and, in their own "Internships that take first years" group, ones already
+listed that were found to take first years that day (that week, in a
+weekly roundup), since most are only found once their page has been read.
+`data/state.json` keeps the day each was found (`firstYearsOpen`), so each
+is announced once. Without the website everyone's email gets them.
+
 #### Links
 
 Every listing links to the programme itself where possible. The Trackr only

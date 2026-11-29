@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 delete process.env.HTTPS_PROXY;
 delete process.env.https_proxy;
 const { MockAgent, setGlobalDispatcher, getGlobalDispatcher } = await import("undici");
-const { firstYearsOf, fromRelevantFor, listingText, pageWords, readYears, readYearsFromPages, shareYears } = await import("../src/years.js");
+const { firstYearsOf, firstYearsSince, fromRelevantFor, listingText, pageWords, readYears, readYearsFromPages, shareYears } = await import("../src/years.js");
 
 const original = getGlobalDispatcher();
 after(() => setGlobalDispatcher(original));
@@ -116,6 +116,13 @@ test("shareYears: a listing shown under another site's copy passes on what it sa
   shareYears([trackr, board, said, other]);
   assert.equal(trackr.years.first, true);
   assert.equal(said.years.first, false, "the copy shown keeps what it said itself");
+});
+
+test("firstYearsSince: the day each internship was first found to take first years", () => {
+  const e = (key, firstYears, extra = {}) => ({ key, kind: "Summer internship", firstYears, firstYearsWhy: "Why.", ...extra });
+  const entries = [e("a", "yes"), e("b", "yes"), e("c", "no"), e("d", "yes", { duplicate: true }), { key: "s", kind: "Spring week", firstYears: "yes", firstYearsWhy: null }];
+  assert.deepEqual(firstYearsSince(entries, { a: "2026-11-01", gone: "2026-11-02" }, "2026-11-29"), { a: "2026-11-01", b: "2026-11-29" });
+  assert.deepEqual(firstYearsSince(entries, undefined, "2026-11-29"), { a: "2026-11-29", b: "2026-11-29" });
 });
 
 test("readYearsFromPages: each internship's page is read once, and remembered", async () => {

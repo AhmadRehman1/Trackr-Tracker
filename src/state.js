@@ -20,16 +20,18 @@ const LEGACY_SOURCE_ID = "trackr";
  *   years: { [key]: { at, first, quote } }: what each internship's or
  *          placement's own page said about first years (src/years.js), so
  *          each page is read once
+ *   firstYearsOpen: { [key]: YYYY-MM-DD }: internships and placements first
+ *          years can apply to, and the day each was found to (src/years.js)
  */
 export async function loadState() {
   let raw;
   try {
     raw = await readFile(STATE_PATH, "utf8");
   } catch (err) {
-    if (err.code === "ENOENT") return { entries: null, done: new Set(), trackerIssue: null, siteImported: false, lastDailyRun: null, notOpen: new Set(), widened: null, years: {} }; // first run: nothing to hold back
+    if (err.code === "ENOENT") return { entries: null, done: new Set(), trackerIssue: null, siteImported: false, lastDailyRun: null, notOpen: new Set(), widened: null, years: {}, firstYearsOpen: {} }; // first run: nothing to hold back
     throw err;
   }
-  const { entries, done = [], trackerIssue = null, siteImported = false, lastDailyRun = null, notOpen = [], widened = [], years = {} } = JSON.parse(raw);
+  const { entries, done = [], trackerIssue = null, siteImported = false, lastDailyRun = null, notOpen = [], widened = [], years = {}, firstYearsOpen = {} } = JSON.parse(raw);
   return {
     entries: new Map(entries.map((e) => [e.id.includes(":") ? e.id : `${LEGACY_SOURCE_ID}:${e.id}`, e.label])),
     done: new Set(done),
@@ -40,11 +42,14 @@ export async function loadState() {
     // Saved as `true` when only The Trackr's were listed.
     widened: new Set(widened === true ? ["trackr"] : Array.isArray(widened) ? widened : []),
     years: years && typeof years === "object" && !Array.isArray(years) ? years : {},
+    firstYearsOpen: firstYearsOpen && typeof firstYearsOpen === "object" && !Array.isArray(firstYearsOpen) ? firstYearsOpen : {},
   };
 }
 
+const sortedKeys = (object) => Object.fromEntries(Object.entries(object).sort(([a], [b]) => a.localeCompare(b)));
+
 /** Saves state, sorted so the committed file diffs cleanly. */
-export async function saveState({ entries, done, trackerIssue, siteImported, lastDailyRun, notOpen = [], widened = [], years = {} }) {
+export async function saveState({ entries, done, trackerIssue, siteImported, lastDailyRun, notOpen = [], widened = [], years = {}, firstYearsOpen = {} }) {
   await mkdir(dirname(STATE_PATH), { recursive: true });
   const payload = {
     updatedAt: new Date().toISOString(),
@@ -55,7 +60,8 @@ export async function saveState({ entries, done, trackerIssue, siteImported, las
     done: [...done].sort(),
     ...(notOpen.length > 0 ? { notOpen: [...notOpen].sort() } : {}),
     entries: [...entries].sort((a, b) => a.id.localeCompare(b.id)),
-    ...(Object.keys(years).length > 0 ? { years: Object.fromEntries(Object.entries(years).sort(([a], [b]) => a.localeCompare(b))) } : {}),
+    ...(Object.keys(years).length > 0 ? { years: sortedKeys(years) } : {}),
+    ...(Object.keys(firstYearsOpen).length > 0 ? { firstYearsOpen: sortedKeys(firstYearsOpen) } : {}),
   };
   await writeFile(STATE_PATH, JSON.stringify(payload, null, 2) + "\n", "utf8");
 }

@@ -136,3 +136,40 @@ test("no alert for something they've since marked not interested", () => {
   const plan = emailFor(person({ progress: { "trackr:gs": { status: "not_interested", follow: true } } }), { ...withOpened, now: TUESDAY });
   assert.ok(!keysIn(plan).some(([id]) => id === "followed"));
 });
+
+test("first years also get the internships that take first years, and hear when one already listed is found to", () => {
+  const yes = L("trackr:yes", "Summer internship", { deadline: "2026-12-10", firstYears: "yes", firstYearsWhy: "The listing says: “Any year.”" });
+  const no = L("trackr:no", "Summer internship", { deadline: "2026-12-11", firstYears: "no", firstYearsWhy: "Penultimate only." });
+  const found = L("trackr:found", "Off-cycle internship", { deadline: "2026-12-12", firstYears: "yes", firstYearsWhy: "The listing says: “First years welcome.”" });
+  const older = L("trackr:older", "Placement", { deadline: "2026-12-13", firstYears: "yes", firstYearsWhy: "Higherin: “For 1st and 2nd years”." });
+  const all = [...current, yes, no, found, older];
+  const input = {
+    ...base,
+    current: all,
+    listings: new Map(all.map((e) => [e.key, e])),
+    sections: [...sections, { name: "The Trackr", sourceId: "trackr", firstScan: false, entries: [yes, no] }],
+    freshKeys: new Set([...base.freshKeys, "trackr:yes", "trackr:no"]),
+    // Found today: already listed (in yesterday's run), so it's news; the placement was found last week.
+    firstYearsOpen: { "trackr:yes": "2026-10-20", "trackr:found": "2026-10-20", "trackr:older": "2026-10-14" },
+    now: TUESDAY,
+  };
+  const keys = (plan) => plan.sections.map((s) => [s.sourceId, s.entries.map((e) => e.key)]);
+
+  // The usual first-year choice: the new internship that takes them, and the one just found to.
+  const first = emailFor(person(), input);
+  assert.deepEqual(keys(first), [["trackr", ["trackr:s"]], ["targetjobs", ["targetjobs:e"]], ["trackr", ["trackr:yes"]], ["first-years", ["trackr:found"]]]);
+  assert.ok(first.outstanding.some((e) => e.key === "trackr:older"), "found earlier: with the rest of the list");
+  assert.ok(!first.outstanding.some((e) => e.key === "trackr:no" || e.key === "trackr:found"));
+  // Something to say even when nothing else is new for them.
+  assert.equal(emailFor(person({ types: ["work"] }), input).send, true);
+  // Marked as not interested: not news.
+  assert.deepEqual(keys(emailFor(person({ types: ["work"], progress: { "trackr:found": { status: "not_interested" } } }), input)), [["trackr", ["trackr:yes"]]]);
+
+  // Applying for internships only: every internship as usual, no first-years section.
+  const penultimate = emailFor(person({ types: ["internships"] }), input);
+  assert.deepEqual(keys(penultimate), [["trackr", ["trackr:yes", "trackr:no"]]]);
+
+  // Weekly, on a Monday: anything found to take first years in the last 7 days.
+  const weekly = emailFor(person({ frequency: "weekly" }), { ...input, now: new Date("2026-10-26T06:00:00Z"), firstSeen: { firstUpload: "2026-10-01T06:00:00Z", firstSeen: {} } });
+  assert.deepEqual(keys(weekly), [["first-years", ["trackr:yes", "trackr:found"]]]);
+});

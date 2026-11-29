@@ -9,7 +9,7 @@ import { companyKey, isKnownCompany } from "./filters.js";
 import { dropClosed, dropCrossSourceDuplicates, dropRemovedOnRequest, tidyEntry } from "./pipeline.js";
 import { withFirmTests } from "./firm-tests.js";
 import { tagsFor } from "./tags.js";
-import { firstYearsOf, readYearsFromPages, shareYears } from "./years.js";
+import { firstYearsOf, firstYearsSince, readYearsFromPages, shareYears } from "./years.js";
 import { writeFile } from "node:fs/promises";
 import { loadState, saveState } from "./state.js";
 import { daysUntil, today } from "./dates.js";
@@ -193,7 +193,17 @@ async function main() {
   // Everything currently listed (once each), and what's still to do: open,
   // not new this run, and not ticked off in the tracker issue.
   const current = results.flatMap((r) => (r.error ? [] : r.entries.filter((e) => !e.duplicate)));
+  // The internships first years can apply to, and the day each was found to: first years' emails announce the new finds.
+  const firstYearsOpen = firstYearsSince(current, state.firstYearsOpen, today());
   const freshKeys = new Set(sections.flatMap((s) => s.entries.map((e) => e.key)));
+  // Without the website everyone gets the same email, from a first year's
+  // point of view: it also has the internships already listed that were
+  // found today to take first years (on the website, src/personal.js does
+  // this for each first year).
+  const firstYearNews = current.filter((e) => firstYearsOpen[e.key] === today() && !freshKeys.has(e.key));
+  const plain = firstYearNews.length
+    ? { sections: [...sections, { name: "Now open to first years", sourceId: "first-years", firstScan: false, entries: firstYearNews }], freshKeys: new Set([...freshKeys, ...firstYearNews.map((e) => e.key)]) }
+    : { sections, freshKeys };
   // The GitHub checklist is only read until its ticks have moved to the site.
   const tracker = state.siteImported ? { cfg: null, issue: null } : await readTracker(state, warnings);
   const done = new Set(state.done);
@@ -203,13 +213,13 @@ async function main() {
   }
 
   if (DRY_RUN) {
-    const outstanding = current.filter((e) => !freshKeys.has(e.key) && !done.has(e.key));
+    const outstanding = current.filter((e) => !plain.freshKeys.has(e.key) && !done.has(e.key));
     const closingSoon = outstanding.filter((e) => e.deadline && daysUntil(e.deadline) <= REMIND_DAYS);
-    if ((sections.length === 0 && closingSoon.length === 0) || current.length === 0) {
+    if ((plain.sections.length === 0 && closingSoon.length === 0) || current.length === 0) {
       console.log("\n[dry run] Nothing new.");
       return;
     }
-    const email = renderEmail({ sections, outstanding, trackerUrl: tracker.issue?.html_url, warnings, reportUrl: reportUrl() });
+    const email = renderEmail({ sections: plain.sections, outstanding, trackerUrl: tracker.issue?.html_url, warnings, reportUrl: reportUrl() });
     await writeFile(PREVIEW_PATH, email.html, "utf8");
     console.log(`\n[dry run] Would email "${email.subject}" (HTML version written to email-preview.html):\n`);
     console.log(email.text);
@@ -241,6 +251,7 @@ async function main() {
         // A listing now shown under another site's copy: its progress moves there.
         merges: results.flatMap((r) => (r.error ? [] : r.entries.filter((e) => e.duplicateOf).map((e) => [e.key, e.duplicateOf.key]))),
         previous,
+        firstYearsOpen,
       });
       sentViaSite = true;
       siteImported = true;
@@ -260,7 +271,7 @@ async function main() {
       console.warn(`Warning: couldn't close the old checklist issue: ${err.message}`);
     }
   }
-  if (!sentViaSite && !REFRESH_ONLY) await emailWithoutSite({ current, sections, freshKeys, warnings, done, tracker });
+  if (!sentViaSite && !REFRESH_ONLY) await emailWithoutSite({ current, sections: plain.sections, freshKeys: plain.freshKeys, warnings, done, tracker });
   if (!siteConfigured() && process.env.SEND_LINK_TO?.trim()) {
     console.warn("Warning: new tracker links need the website set up first (see the README's Morning setup).");
   }
@@ -293,6 +304,10 @@ async function main() {
       ...Object.fromEntries(Object.entries(state.years).filter(([key]) => failedIds.has(key.split(":")[0]) || partial.some((p) => key.startsWith(p)))),
       ...yearsRead,
     },
+    firstYearsOpen: {
+      ...Object.fromEntries(Object.entries(state.firstYearsOpen).filter(([key]) => failedIds.has(key.split(":")[0]) || partial.some((p) => key.startsWith(p)))),
+      ...firstYearsOpen,
+    },
   });
   await writeReport(
     results.map((r) => ({ ...r, entries: (r.entries ?? []).filter((e) => !e.duplicate) })),
@@ -305,7 +320,7 @@ async function main() {
  * own progress, with their own link. Throws (before emailing anyone) if the
  * site can't be reached; a failed email to one person only warns.
  */
-async function emailFromSite({ current, sections, freshKeys, warnings, done, state, sourceNames, loaded, previous, uploadOnlyKnown, merges }) {
+async function emailFromSite({ current, sections, freshKeys, warnings, done, state, sourceNames, loaded, previous, uploadOnlyKnown, merges, firstYearsOpen }) {
   const site = await siteConfig();
   const owner = parseRecipients(process.env.NOTIFY_EMAIL_TO)[0];
   if (!owner) throw new Error("NOTIFY_EMAIL_TO isn't set");
@@ -403,6 +418,7 @@ async function emailFromSite({ current, sections, freshKeys, warnings, done, sta
       firstSeen,
       sourceNames,
       remindDays: REMIND_DAYS,
+      firstYearsOpen,
       test: TEST_EMAIL,
     });
     if (!plan.send) return;

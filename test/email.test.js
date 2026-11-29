@@ -362,3 +362,15 @@ test("an alerts-only email with only a reminder doesn't say something opened; th
   const three = renderEmail({ sections: [{ name: "Opened, as you asked", sourceId: "followed", entries: ["PwC", "EY", "KPMG"].map(entry) }], outstanding: [], alertsOnly: true, now: NOW });
   assert.equal(three.subject, "PwC, EY and 1 more you follow just opened");
 });
+
+test("internships just found to take first years have a group of their own, saying so", () => {
+  const found = { key: "trackr:f", company: "Houlihan Lokey", title: "2027 Summer Analyst Programme", url: "https://x.test/hl", kind: "Summer internship", deadline: "2026-11-20", firstYears: "yes", firstYearsWhy: "The listing says: “Any year.”" };
+  const { subject, text, html } = renderEmail({ sections: [{ name: "Now open to first years", sourceId: "first-years", firstScan: false, entries: [found] }], now: NOW });
+  assert.match(subject, /^1 new opportunity/);
+  assert.match(text, /INTERNSHIPS THAT TAKE FIRST YEARS \(1\)/);
+  assert.match(text, /Already listed; we’ve just found that first years can apply/);
+  assert.match(text, /Houlihan Lokey[\s\S]*Open to first years/);
+  assert.doesNotMatch(text, /NEW SUMMER/);
+  assert.doesNotMatch(text, /via Now open/);
+  assert.match(html, /Internships that take first years/);
+});

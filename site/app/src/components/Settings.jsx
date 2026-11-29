@@ -82,7 +82,7 @@ export default function Settings() {
           </fieldset>
           <fieldset className="field">
             <legend>What you’re applying for</legend>
-            <p className="hint">Your list opens on these, and your emails only cover them.</p>
+            <p className="hint">Your list opens on these, and your emails only cover them. With spring weeks, insight days, work experience or events, they also bring internships that take first years.</p>
             {TYPE_OPTIONS.map(([value, label]) => (
               <label key={value}>
                 <input type="checkbox" name="types" value={value} defaultChecked={(me.types ?? []).includes(value)} /> {label}
