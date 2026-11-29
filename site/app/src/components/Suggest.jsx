@@ -18,7 +18,7 @@ const STEPS = ["Reading what you asked", "Choosing the firms that fit", "Finding
 const STEP_MS = 1400;
 const SHOWN = 8;
 
-// What to look through: the three answers to "What are you applying for?", in short.
+// What to look through: the kinds of programme, in three groups.
 const GROUPS = [
   { id: "early", label: "Spring weeks, insight and events", types: ["spring", "insight", "work", "events"] },
   { id: "internships", label: "Internships", types: ["internships"] },

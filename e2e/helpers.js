@@ -57,6 +57,16 @@ export function card(page, company) {
   return page.getByRole("listitem").filter({ has: page.getByText(company, { exact: true }) });
 }
 
+/**
+ * Someone new, opening their link for the first time: setting up asks their
+ * year first; this skips it, onto their tracker.
+ */
+export async function skipSetup(page) {
+  await expect(page.getByRole("heading", { name: /What year are you in\?/ })).toBeVisible();
+  await page.getByRole("button", { name: "Skip for now" }).click();
+  await expect(page.getByRole("tab", { name: /My applications/ })).toBeVisible();
+}
+
 /** The tracker the server has saved for someone, as /api/me returns it. */
 export async function savedTracker(request, token) {
   const res = await request.get("/api/me", { headers: { Authorization: `Bearer ${token}` } });

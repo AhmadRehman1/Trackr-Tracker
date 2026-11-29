@@ -15,6 +15,7 @@ import { sendSmtp } from "./smtp.js";
 import { isOpen, isPast, renderPage, sitemap, today } from "./seo.js";
 import { breadcrumbs, firmBody, firmMeta, firmsIndexBody, firmsOf, inTemplate, listedFirms } from "./firms.js";
 import { MAX_PICKS, askModel, asksAsFirstYear, isAllowanceError, kindsOf, pickInput, readPicks, readRequest, readSearch, searchInput, shortlist, wordsPlan } from "./suggest.js";
+import { YEARS } from "../app/src/lib/types.js";
 
 export const STATUSES = ["not_started", "applied", "online_test", "interview", "offer", "rejected", "not_interested"];
 // Email settings: how often, and which types (the page's type filters).
@@ -25,6 +26,8 @@ export const TYPE_IDS = ["spring", "insight", "work", "events", "internships", "
 // first-year programmes the site started with. Internships and placements
 // are for people who ask for them.
 export const DEFAULT_TYPE_IDS = ["spring", "insight", "work", "events"];
+// The year someone's in (first, second, ...), from setting up or Settings.
+export const YEAR_IDS = YEARS.map((y) => y.id);
 const MAX_NAME = 40;
 // Referral links (the owner's Stats tab): a random code per friend, and the
 // number of people each friend is aiming for.
@@ -204,7 +207,7 @@ async function authenticate(request, db) {
   if (!token) throw new HttpError(401, "Missing link token");
   const person = await db
     .prepare(
-      "SELECT id, name, email, emails_off, email_frequency, email_types, is_owner, source, confirmed_at, university FROM people WHERE token = ?1 AND active = 1",
+      "SELECT id, name, email, emails_off, email_frequency, email_types, is_owner, source, confirmed_at, university, year_of_study FROM people WHERE token = ?1 AND active = 1",
     )
     .bind(token)
     .first();
@@ -319,20 +322,22 @@ function settingsOf(p) {
     emailsOn: p.emails_off !== 1,
     frequency: p.email_frequency ?? "daily",
     types: p.email_types ? JSON.parse(p.email_types) : DEFAULT_TYPE_IDS,
-    // Whether they've said what they're applying for (the page asks once).
+    // Whether they've said what they're applying for (setting up asks, the first time they open their link).
     chosen: !!p.email_types,
     university: p.university ?? null,
+    year: p.year_of_study ?? null,
     owner: p.is_owner === 1,
   };
 }
 
 /**
- * { name?, emailsOn?, frequency?, types?, university? } - any of them.
+ * { name?, emailsOn?, frequency?, types?, university?, year? } - any of them.
  * `types` is the list of type ids to hear about (and what the list opens
  * on); never given means the first-year types. `university` is a name, or null/"" to clear it.
+ * `year` is one of YEAR_IDS, or null/"" to clear it.
  */
 async function saveSettings(db, me, input) {
-  const { name, emailsOn, frequency, types, university, via } = input;
+  const { name, emailsOn, frequency, types, university, year, via } = input;
   if (university !== undefined && university !== null && (typeof university !== "string" || university.trim().length > MAX_UNIVERSITY)) {
     throw new HttpError(400, `University names can be up to ${MAX_UNIVERSITY} characters`);
   }
@@ -345,6 +350,7 @@ async function saveSettings(db, me, input) {
   if (types !== undefined && (!Array.isArray(types) || types.length === 0 || !types.every((t) => TYPE_IDS.includes(t)))) {
     throw new HttpError(400, "Pick at least one type");
   }
+  if (year !== undefined && year !== null && year !== "" && !YEAR_IDS.includes(year)) throw new HttpError(400, "Pick a year from the list");
   await db
     .prepare(
       `UPDATE people SET
@@ -354,7 +360,8 @@ async function saveSettings(db, me, input) {
          emails_off = COALESCE(?4, emails_off),
          email_frequency = COALESCE(?5, email_frequency),
          email_types = CASE WHEN ?6 = 1 THEN ?7 ELSE email_types END,
-         university = CASE WHEN ?8 = 1 THEN ?9 ELSE university END
+         university = CASE WHEN ?8 = 1 THEN ?9 ELSE university END,
+         year_of_study = CASE WHEN ?12 = 1 THEN ?13 ELSE year_of_study END
        WHERE id = ?1`,
     )
     .bind(
@@ -369,10 +376,12 @@ async function saveSettings(db, me, input) {
       university?.trim() || null,
       new Date().toISOString(),
       via ?? "settings",
+      year === undefined ? 0 : 1,
+      year || null,
     )
     .run();
   const fresh = await db
-    .prepare("SELECT name, emails_off, email_frequency, email_types, is_owner, university FROM people WHERE id = ?1")
+    .prepare("SELECT name, emails_off, email_frequency, email_types, is_owner, university, year_of_study FROM people WHERE id = ?1")
     .bind(me.id)
     .first();
   return settingsOf(fresh);
@@ -406,7 +415,7 @@ async function stats(db, me) {
   const now = new Date();
   const monday = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - ((now.getUTCDay() + 6) % 7));
   const weekStarts = Array.from({ length: 8 }, (_, i) => new Date(monday - (7 - i) * 7 * 86_400_000).toISOString());
-  const [people, signupsThisWeek, tracking, statuses, top, feedback, activeThisWeek, recent, offs, following, topFollowed, referrals] = await Promise.all([
+  const [people, signupsThisWeek, tracking, statuses, top, feedback, activeThisWeek, recent, offs, following, topFollowed, referrals, years] = await Promise.all([
     db
       .prepare(
         `SELECT COUNT(*) AS total, SUM(active) AS active, SUM(source = 'signup') AS signups,
@@ -442,6 +451,8 @@ async function stats(db, me) {
       .all(),
     // Whose each referral code is, so a sign-up from one is labelled with the friend's name.
     db.prepare("SELECT code, name FROM referral_links").all(),
+    // The year people said they're in when they set up (or in Settings).
+    db.prepare("SELECT year_of_study AS year, COUNT(*) AS n FROM people WHERE active = 1 GROUP BY year_of_study").all(),
   ]);
   const referrers = new Map(referrals.results.map((r) => [r.code, r.name]));
   const newByWeek = weekStarts.map((start, i) => ({
@@ -480,6 +491,11 @@ async function stats(db, me) {
     // Where the last eight weeks' sign-ups first came from, and the page they landed on.
     sources: tally(signups.map((p) => sourceLabel(p.signup_from, referrers))),
     landings: tally(signups.map((p) => landingOf(p.signup_from)).filter(Boolean)).slice(0, 8),
+    // Everyone with a tracker, by the year they're in, in the order of YEARS; "not said" last.
+    years: [
+      ...YEARS.map((y) => [y.label, years.results.find((r) => r.year === y.id)?.n ?? 0]),
+      ["Not said yet", years.results.filter((r) => !YEAR_IDS.includes(r.year)).reduce((n, r) => n + r.n, 0)],
+    ].filter(([, n]) => n > 0),
     people: {
       total: people.total ?? 0,
       active: people.active ?? 0,
@@ -1027,7 +1043,7 @@ async function setEmails(db, me, { on }) {
  * mail app, the unsubscribe page, the link at the bottom of an email (which
  * opens the tracker and asks), or Settings.
  */
-const OFF_VIAS = ["mail app button", "unsubscribe page", "email link", "settings"];
+const OFF_VIAS = ["mail app button", "unsubscribe page", "email link", "settings", "setup"];
 
 /** Emails off (or back on, with on = true), noting when and how they went off. */
 async function turnEmailsOff(db, id, via, on = false) {
@@ -1641,7 +1657,7 @@ async function allPeople(db) {
   const [people, progress] = await Promise.all([
     db
       .prepare(
-        "SELECT id, email, name, token, unsubscribe_key, is_owner, active, welcomed_at, source, emails_off, email_frequency, email_types, confirmed_at, university FROM people ORDER BY id",
+        "SELECT id, email, name, token, unsubscribe_key, is_owner, active, welcomed_at, source, emails_off, email_frequency, email_types, confirmed_at, university, year_of_study FROM people ORDER BY id",
       )
       .all(),
     db.prepare("SELECT person_id, key, status, note, next_step, follow FROM progress").all(),
@@ -1662,6 +1678,7 @@ async function allPeople(db) {
       frequency: p.email_frequency ?? "daily",
       types: p.email_types ? JSON.parse(p.email_types) : null,
       university: p.university ?? null,
+      year: p.year_of_study ?? null,
       progress: Object.fromEntries(
         progress.results.filter((r) => r.person_id === p.id).map((r) => [r.key, { status: r.status, note: r.note, nextStep: r.next_step, ...(r.follow === 1 ? { follow: true } : {}) }]),
       ),

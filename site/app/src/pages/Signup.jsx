@@ -17,7 +17,6 @@ export default function Signup() {
           <p className="lede" id="signup-lede">Spring weeks, internships and placements, your applications in one place, and an email before anything closes.</p>
           <p className="signup-have" id="signup-have" hidden>You already have a tracker on this device. <a href="/">Open my tracker</a></p>
           <form className="join-form signup-form" id="signup-form" noValidate>
-            <div className="join-field join-name" id="signup-name-field"><label htmlFor="signup-name">First name <span className="optional">(optional)</span></label> <input id="signup-name" type="text" autoComplete="given-name" maxLength={40} /></div>
             <div className="join-field"><label htmlFor="signup-email">Email address</label> <input id="signup-email" type="email" inputMode="email" autoComplete="email" placeholder="you@uni.ac.uk" required /></div>
             <input className="trap" name="trap" id="signup-trap" tabIndex={-1} autoComplete="off" aria-hidden="true" hidden />
             {" "}

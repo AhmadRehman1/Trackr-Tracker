@@ -303,7 +303,6 @@ button.tag:hover { color: var(--accent); text-decoration-color: currentColor; }
   width: 100%; min-width: 0; padding: 10px 20px; border-radius: var(--radius);
   border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 16px;
 }
-.join-form .join-name { flex: 1 1 120px; }
 /* Bot-catching fields: hidden outright. Moved off-screen, browsers' autofill still filled them, and real people were turned away as bots. */
 .trap { display: none !important; }
 .join-note { margin: 10px 0 0; font-size: 13px; color: var(--muted); }
@@ -574,7 +573,6 @@ body.menu-open { overflow: hidden; }
 @media (min-width: 960px) {
   .hero { grid-template-columns: 1fr 1fr; gap: 64px; padding-top: 96px; }
   .hero .join-form { flex-wrap: nowrap; }
-  .hero .join-form .join-name { flex: 0 1 150px; }
   .upcoming { grid-template-columns: 0.8fr 1.2fr; gap: 64px; }
   .feature-list { grid-template-columns: 1fr 1fr 1fr; }
   .email-section { grid-template-columns: 1fr 1fr; gap: 64px; }
@@ -686,7 +684,6 @@ details > :not(summary) { animation: open 180ms var(--ease); }
   .signup { grid-template-columns: 1.1fr 0.9fr; gap: 96px; padding-top: 96px; }
   .signup.single { grid-template-columns: minmax(0, 640px); }
   .signup-form { flex-wrap: nowrap; }
-  .signup-form .join-name { flex: 0 1 150px; }
 }
 
 @media (max-width: 560px) {
@@ -959,6 +956,7 @@ body.guest .save { display: none; }
 @keyframes a-item { from { opacity: 0; transform: translateY(10px); } }
 @keyframes a-tick { from { opacity: 0; transform: translateY(-8px) scale(0.8); } }
 @keyframes a-slide { from { opacity: 0; transform: translateX(24px); } }
+@keyframes a-slide-back { from { opacity: 0; transform: translateX(-24px); } }
 @keyframes a-toast { from { opacity: 0; transform: translateY(24px) scale(0.95); } }
 @keyframes a-shot { from { opacity: 0; transform: translateX(40px); } }
 .a-fade { animation: a-fade 200ms var(--ease-out) both; }
@@ -977,6 +975,8 @@ body.guest .save { display: none; }
 .a-item { animation: a-item 200ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 30ms); }
 .a-tick { display: inline-block; white-space: pre; animation: a-tick 550ms var(--ease-out) both; }
 .a-slide { animation: a-slide 550ms var(--ease-out) both; }
+/* Going back a step: in from the other side. */
+.a-slide-back { animation: a-slide-back 550ms var(--ease-out) both; }
 .toast-wrap .a-toast { animation: a-toast 550ms var(--ease-out) both; }
 .a-hero-shot { animation: a-shot 700ms var(--ease-out) 250ms both; }
 /* Sections further down rise as they scroll into view (InView adds `in`). */
@@ -1128,12 +1128,51 @@ html { overflow-x: clip; }
 .card.compact > .note, .card.compact > .next-row, .card.compact > .practice-quick { margin-left: 0; }
 @media (hover: hover) { .card.compact:hover { translate: none; border-color: var(--border); } }
 
-/* What are you applying for? (asked once) */
-.applying { margin: 0 0 20px; padding: 20px; border: 2px solid var(--ink); border-radius: var(--radius); background: var(--surface); }
-.applying h2 { margin: 0 0 4px; font-family: var(--display); font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
-.applying .hint { margin: 0 0 12px; }
-.applying-options { display: grid; gap: 8px; margin-bottom: 16px; }
-.applying .muted { color: var(--muted); }
+/* Setting up (Onboarding.jsx): the first time someone opens their link, one
+   question at a time under a three-part rail, like the front page's story. */
+.onboarding { max-width: 760px; padding: 64px 0 32px; }
+.onb-count { margin: 0 0 12px; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-variant-numeric: tabular-nums; }
+.onb-rail { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; max-width: 360px; }
+.onb-rail li { height: 2px; background: var(--border); overflow: hidden; }
+.onb-rail span { display: block; height: 100%; background: var(--ink); transform-origin: 0 50%; scale: 0 1; transition: scale 300ms var(--ease-out); }
+.onb-rail .is-on span { scale: 1 1; }
+.onb-step { margin-top: 48px; }
+.onb-step h2 { margin: 0; font-size: clamp(32px, 5vw, 56px); font-weight: 700; letter-spacing: -0.04em; line-height: 1.02; text-wrap: balance; }
+/* The heading takes the focus so screen readers start there; it isn't something to press. */
+.onb-step h2:focus { outline: none; }
+.onb-step h2 + .onb-lede { margin-top: 12px; }
+.onb-lede { margin: 0; max-width: 34em; font-size: 17px; line-height: 1.5; color: var(--muted); }
+.onb-options { display: grid; gap: 8px; margin: 32px 0 0; }
+@media (min-width: 640px) { .onb-options.two { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.onb-option {
+  display: flex; align-items: center; gap: 12px; padding: 12px 16px; min-height: 48px; cursor: pointer;
+  border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface);
+  transition: border-color 120ms var(--ease), background-color 120ms var(--ease);
+}
+@media (hover: hover) { .onb-option:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); } }
+.onb-option:has(input:checked) { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 6%, var(--surface)); }
+.onb-option input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+.onb-text { display: grid; gap: 2px; min-width: 0; }
+.onb-text strong { font-size: 15.5px; font-weight: 600; line-height: 1.35; }
+.onb-text span { font-size: 13px; line-height: 1.4; color: var(--muted); }
+.onb-name { display: grid; gap: 6px; margin-top: 32px; max-width: 22em; }
+.onb-name label { font-size: 14px; font-weight: 600; line-height: 1.4; }
+.onb-name input {
+  width: 100%; min-width: 0; padding: 10px 20px; border-radius: var(--radius);
+  border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 16px;
+}
+.onb-name .hint { margin: 0; font-size: 13px; }
+.onb-error { margin: 16px 0 0; font-size: 14px; font-weight: 600; color: var(--alert); }
+.onb-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 32px; }
+.onb-actions .secondary-plain { padding: 10px 20px; font-size: 15px; }
+.onb-skip { margin-inline-start: auto; min-height: 24px; font-size: 14px; color: var(--muted); }
+.onb-skip:hover { color: var(--text); }
+@media (max-width: 560px) {
+  .onboarding { padding-top: 32px; }
+  .onb-step { margin-top: 32px; }
+  .onb-actions .primary { flex: 1 1 100%; }
+  .onb-skip { margin-inline-start: 0; }
+}
 .empty-more { display: block; margin-top: 8px; }
 
 /* Find programmes for you (Suggest.jsx): what you want, in your own words,

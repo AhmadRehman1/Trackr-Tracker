@@ -59,6 +59,12 @@ it doesn't hold its state elsewhere) was removed first. Splitting the panel
 into a chunk loaded on first open would cut what a phone downloads up
 front, but the check counts every chunk, so it wouldn't change this number.
 
+Setting up after sign-up (`Onboarding.jsx`: the year someone's in, what to
+email them about and how often, asked once they first open their link, in
+place of the "What are you applying for?" box) adds 1,129 bytes the same
+day: the app with it is 40,600 bytes, against 39,471 without it. So the
+baseline is 37,641 and the budget 41,405.
+
 ## Issues found
 
 Each one had a failing test before it was fixed.

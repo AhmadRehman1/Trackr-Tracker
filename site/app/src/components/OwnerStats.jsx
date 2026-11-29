@@ -10,6 +10,7 @@ const OFF_HOW = {
   "unsubscribe page": "The unsubscribe page",
   "email link": "The link at the bottom of an email",
   settings: "Settings",
+  setup: "Setting up, after signing up",
   "before this was recorded": "Before this was recorded",
 };
 
@@ -83,6 +84,9 @@ export default function OwnerStats() {
                 </li>
               ))}
             </ol>
+            <h2>What year they’re in</h2>
+            <p className="muted">Everyone with a tracker, as they said when setting up (or in Settings).</p>
+            <Counts rows={s.years ?? []} empty="No one yet." />
             <h2>Where sign-ups came from</h2>
             <p className="muted">The last eight weeks: the site that sent them, or the link they used.</p>
             <Counts rows={s.sources} empty="No sign-ups yet." />

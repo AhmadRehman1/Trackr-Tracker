@@ -10,7 +10,6 @@
     $("signup-kicker").textContent = "Sign in";
     $("page-title").textContent = "Sign in";
     $("signup-lede").textContent = "Enter the email you signed up with and we'll send your private link again. There's no password.";
-    $("signup-name-field").hidden = true;
     $("signup-button").textContent = "Email me my link";
     $("signup-note").textContent = "We'll send your private link to this address.";
     // Already signed up: no pitch, no terms to agree to.
@@ -85,7 +84,7 @@
     fetch("/api/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, name: (!signIn && $("signup-name").value.trim()) || undefined, trap: $("signup-trap").value, from: arrival(), follow: follow || undefined }),
+      body: JSON.stringify({ email, trap: $("signup-trap").value, from: arrival(), follow: follow || undefined }),
     }).then(async (res) => ({ ok: res.ok, data: await res.json().catch(() => ({})) }));
 
   form.addEventListener("submit", async (e) => {
@@ -109,7 +108,7 @@
       lastEmail = email;
       $("signup-sent-text").textContent = data.repeat
         ? data.message
-        : `We’ve emailed a link to ${email.toLowerCase()}. It usually arrives within a minute. Open it to confirm it’s you: that starts your morning emails.`;
+        : `We’ve emailed a link to ${email.toLowerCase()}. It usually arrives within a minute. Open it to confirm it’s you, then choose what we email you about.`;
       // University inboxes are the usual reason it's slow or missing.
       $("signup-uni-tip").hidden = !/\.(ac\.uk|edu)$/i.test(email);
       form.hidden = true;

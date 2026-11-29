@@ -45,7 +45,7 @@ export default function Faq() {
         </details>
         <details>
           <summary>What do you keep about me?</summary>
-          <p>Your email, your first name if you give it, your university if you choose one, what you’ve marked and your notes. Nothing is sold or shared for marketing. Every email has a link to stop them, and you can delete your tracker in Settings. The <a href="/privacy">privacy policy</a> has the details.</p>
+          <p>Your email, your first name if you give it, your university and year if you choose them, what you’ve marked and your notes. Nothing is sold or shared for marketing. Every email has a link to stop them, and you can delete your tracker in Settings. The <a href="/privacy">privacy policy</a> has the details.</p>
         </details>
         <details>
           <summary>Who made this?</summary>
