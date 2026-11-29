@@ -38,4 +38,16 @@ export default async function seed() {
     people: PEOPLE.map((name, i) => ({ email: `${name}@example.com`, name: `Tester ${name}`, owner: i === 0 })),
   });
   process.env.E2E_TOKENS = JSON.stringify(Object.fromEntries(people.map((p) => [p.email.split("@")[0], p.token])));
+  // They've set up already (their year, what to email them about), so their
+  // trackers open on the list; e2e/signup.spec.js sets up someone new.
+  await Promise.all(
+    people.map(async (p) => {
+      const res = await fetch(`${base}/api/me/settings`, {
+        method: "PUT",
+        headers: { Authorization: `Bearer ${p.token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ year: "first", types: ["spring", "insight", "work", "events"] }),
+      });
+      if (!res.ok) throw new Error(`Setting up ${p.email}: ${res.status} ${await res.text()}`);
+    }),
+  );
 }

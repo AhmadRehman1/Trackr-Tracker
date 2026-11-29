@@ -44,8 +44,13 @@ cap and the middle of five. If the speed job fails with no change to the
 app, re-run it once. If it fails on a change, the change made the list
 slower.
 
-The app's JavaScript budget (`test/bundle-size.test.js`) is 37,657 bytes
-gzipped, a tenth over the 34,234 measured.
+The app's JavaScript budget (`test/bundle-size.test.js`) is a tenth over
+its baseline. It started at 34,234 bytes gzipped. By 29 November 2026 the
+referral links and the other features since had brought the app to 37,128,
+just under the 37,657 budget. Setting up after sign-up (`Onboarding.jsx`:
+year, what to email about, how often, asked once someone opens their link,
+in place of the "What are you applying for?" box) adds 1,155 bytes, so the
+baseline is now 38,283 and the budget 42,111.
 
 ## Issues found
 

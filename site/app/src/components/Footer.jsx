@@ -5,7 +5,7 @@ import { Reveal } from "../lib/motion.jsx";
 
 /** Your email setting, feedback, the disclaimer and links to the other pages. */
 export default function Footer() {
-  const { demo, data, call, setData, setSave, feedbackOpen, setFeedbackOpen, tokenRef } = useApp();
+  const { demo, data, call, setData, setSave, feedbackOpen, setFeedbackOpen, tokenRef, onboarding } = useApp();
   const me = !demo && data?.me;
   const on = me && me.emailsOn !== false;
   const box = useRef(null);
@@ -42,7 +42,8 @@ export default function Footer() {
 
   return (
     <footer className="foot" id="foot">
-      {me && (
+      {/* Not while setting up, which asks how often itself. */}
+      {me && !onboarding && (
         <p id="emails-line">
           <span id="emails-state">{on ? `${me.frequency === "weekly" ? "Weekly" : "Daily"} emails are on.` : "Emails are off."}</span>{" "}
           <button type="button" className="link-button" id="emails-toggle" onClick={() => setEmails(!on)}>

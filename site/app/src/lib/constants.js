@@ -23,16 +23,29 @@ export const FINISHED = ["offer", "rejected"];
 export const PIPELINE = ["offer", "interview", "online_test", "applied", "rejected", "not_interested"];
 
 // The list's tabs, in order; "All" comes last (in types.js, which the Worker shares).
-export { TYPES } from "./types.js";
+// YEARS: "What year are you in?", asked when someone first opens their link.
+export { TYPES, YEARS } from "./types.js";
 
-// "What are you applying for?": three answers, each a set of the types above
-// (the same ids as the email types).
-export const APPLYING = [
-  { id: "early", label: "Spring weeks, insight days and events", note: "Mostly for first years", types: ["spring", "insight", "work", "events"] },
-  { id: "internships", label: "Summer and off-cycle internships", note: "Mostly for penultimate years", types: ["internships"] },
-  { id: "placements", label: "Placement years", note: "A year in industry", types: ["placements"] },
+// What someone can hear about (setting up, and Settings): the same ids as
+// the list's tabs. The list opens on these, and the emails only cover them.
+export const EMAIL_TYPES = [
+  { id: "spring", label: "Spring weeks", note: "A week inside a firm, mostly for first years" },
+  { id: "insight", label: "Insight days and programmes", note: "A day or a few, often online" },
+  { id: "work", label: "Work experience and first-year internships", note: "Paid or unpaid, a few weeks" },
+  { id: "events", label: "Events", note: "Talks, networking and campus visits" },
+  { id: "internships", label: "Summer and off-cycle internships", note: "Mostly for penultimate years" },
+  { id: "placements", label: "Placement years", note: "A year in industry" },
 ];
-export const DEFAULT_TYPES = APPLYING[0].types;
+// Until someone says, they get the first-year types (as the Worker does).
+export const DEFAULT_TYPES = ["spring", "insight", "work", "events"];
+
+// How often to email (setting up, and Settings). "off" is emailsOn: false.
+export const FREQUENCY_OPTIONS = [
+  { id: "daily", label: "Every morning", note: "What’s new and what’s closing, at 6am" },
+  { id: "weekly", label: "Once a week", note: "A roundup every Monday" },
+  { id: "follows", label: "Only what I follow", note: "When a programme you follow opens, and your own dates" },
+  { id: "off", label: "No emails", note: "Just the tracker. Turn them on any time in Settings" },
+];
 
 export const TOGGLES = [
   { id: "smaller", label: "Not on The Trackr" },

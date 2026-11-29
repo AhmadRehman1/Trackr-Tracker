@@ -1,4 +1,4 @@
-import { test, expect, card, savedTracker } from "./helpers.js";
+import { test, expect, card, savedTracker, skipSetup } from "./helpers.js";
 
 // The whole way in for someone new, as a post on LinkedIn or a group chat
 // brings them: the sign-up form, the email with their link (sent to the
@@ -27,11 +27,12 @@ async function stats(request, tokens) {
   return res.json();
 }
 
-test("someone from a LinkedIn post signs up on the front page and lands in their own tracker", async ({ page, request, tokens }, testInfo) => {
+test("someone from a LinkedIn post signs up on the front page, sets up their emails, and lands in their own tracker", async ({ page, request, tokens, expectAccessible }, testInfo) => {
   const address = newAddress("priya", testInfo);
   await page.goto("/?ref=linkedin");
   const form = page.locator("#join-form");
-  await form.getByLabel("First name (optional)").fill("Priya");
+  // Only an email to sign up: the rest is asked once they're in.
+  await expect(form.getByRole("textbox")).toHaveCount(1);
   await form.getByLabel("Email").fill(address);
   await form.getByRole("button", { name: "Get my tracker" }).click();
   await expect(page.locator("#join-note")).toContainText(`we've emailed a link to ${address}`);
@@ -43,15 +44,51 @@ test("someone from a LinkedIn post signs up on the front page and lands in their
   expect(link, "the email has their personal link").toBeTruthy();
   expect(email.html).toContain(link);
 
-  // Their link opens their own tracker, greeting them by name.
+  // Their link opens setting up: one question at a time, starting with their year.
   await page.goto(link);
+  await expect(page.getByRole("heading", { name: "Step 1 of 3: What year are you in?" })).toBeVisible();
+  await expect(page.getByRole("tab", { name: /My applications/ })).toHaveCount(0);
+  await expectAccessible();
+  await page.getByRole("button", { name: "Choose topics" }).click();
+  await expect(page.getByRole("alert")).toHaveText("Pick the year you’re in.");
+  await page.getByRole("radio", { name: "Second year" }).check();
+  await page.getByLabel("First name (optional)").fill("Priya");
+  await page.getByRole("button", { name: "Choose topics" }).click();
+
+  // What to email them about: ticked for a second year, and theirs to change.
+  await expect(page.getByRole("heading", { name: /What do you want emails about\?/ })).toBeVisible();
+  await expect(page.getByText("We’ve ticked what second years usually apply for.")).toBeVisible();
+  await expect(page.getByRole("checkbox", { name: /^Summer and off-cycle internships/ })).toBeChecked();
+  await expect(page.getByRole("checkbox", { name: /^Spring weeks/ })).not.toBeChecked();
+  await page.getByRole("checkbox", { name: /^Spring weeks/ }).check();
+  // Going back keeps the answers.
+  await page.getByRole("button", { name: "Go back" }).click();
+  await expect(page.getByRole("radio", { name: "Second year" })).toBeChecked();
+  await expect(page.getByLabel("First name (optional)")).toHaveValue("Priya");
+  await page.getByRole("button", { name: "Choose topics" }).click();
+  await expect(page.getByRole("checkbox", { name: /^Spring weeks/ })).toBeChecked();
+  await page.getByRole("button", { name: "Choose how often" }).click();
+
+  // How often, then their tracker, greeting them by name.
+  await expect(page.getByRole("heading", { name: /How often should we email you\?/ })).toBeVisible();
+  await expect(page.getByRole("radio", { name: /^Every morning/ })).toBeChecked();
+  await expectAccessible();
+  await page.getByRole("radio", { name: /^Once a week/ }).check();
+  await page.getByRole("button", { name: "Open my tracker" }).click();
+  await expect(page.getByText("You’re all set. Your roundup comes on Mondays.")).toBeVisible();
   await expect(page.getByText("Hi Priya")).toBeVisible();
+  await expect(page.getByRole("tab", { name: /My applications/ })).toBeVisible();
   const token = link.split("#t=")[1];
+  expect((await savedTracker(request, token)).me).toMatchObject({ year: "second", frequency: "weekly", types: ["spring", "insight", "events", "internships", "placements"], chosen: true });
   await card(page, "Goldman Sachs").getByLabel("Status").selectOption("applied");
   await expect.poll(async () => (await savedTracker(request, token)).progress["trackr:1"]?.status).toBe("applied");
   // Opening it confirmed the address, so the morning emails can start.
   const people = await request.get("/api/admin/people", { headers: { Authorization: "Bearer e2e-admin" } });
-  expect((await people.json()).people.find((p) => p.email === address)).toMatchObject({ confirmed: true, name: "Priya" });
+  expect((await people.json()).people.find((p) => p.email === address)).toMatchObject({ confirmed: true, name: "Priya", year: "second" });
+  // Set up once: opening the link again goes straight to the tracker.
+  await page.reload();
+  await expect(page.getByRole("tab", { name: /My applications/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /What year are you in\?/ })).toHaveCount(0);
 
   // The owner's stats count where they came from.
   const { sources } = await stats(request, tokens);
@@ -72,7 +109,8 @@ test("someone opening a shared link to a firm signs up on the sign-up page, and 
 
   const link = linkIn(await emailTo(request, address));
   await page.goto(link);
-  await expect(page.getByRole("tab", { name: /My applications/ })).toBeVisible();
+  await skipSetup(page);
+  await expect(page.getByText("Set up your emails any time in Settings.")).toBeVisible();
 
   const { sources, landings } = await stats(request, tokens);
   expect(Object.fromEntries(sources)["A shared link"]).toBeGreaterThanOrEqual(1);
@@ -89,7 +127,7 @@ test("asking again for a link sends the same tracker's link, not a second tracke
   expect(repeat.repeat).toBe(true);
   expect(repeat.message).toMatch(/Junk/);
   await page.goto(first);
-  await expect(page.getByRole("tab", { name: /My applications/ })).toBeVisible();
+  await skipSetup(page);
 });
 
 test("a visitor taps \"Tell me when it opens\", signs up, and is following it once they open their link", async ({ page, request }, testInfo) => {
@@ -112,6 +150,8 @@ test("a visitor taps \"Tell me when it opens\", signs up, and is following it on
   await expect(page.getByText("We’ll email you the morning Deloitte opens.")).toBeVisible();
   const token = link.match(/#t=([\w-]+)/)[1];
   await expect.poll(async () => (await savedTracker(request, token)).progress["higherin:4"]?.follow).toBe(true);
+  await skipSetup(page);
+  await page.getByRole("button", { name: /^All\b/ }).click();
   await expect(card(page, "Deloitte").getByRole("button", { name: /^We’ll email you when it opens/ })).toHaveAttribute("aria-pressed", "true");
 });
 
@@ -167,7 +207,7 @@ test("the owner makes a friend's referral link, and someone who joins through it
 
   // Opening the emailed link counts them.
   await theirs.goto(linkIn(await emailTo(request, address)));
-  await expect(theirs.getByRole("tab", { name: /My applications/ })).toBeVisible();
+  await skipSetup(theirs);
   await visitor.close();
   await page.reload();
   await page.getByRole("tab", { name: "Stats" }).click();

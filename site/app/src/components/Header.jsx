@@ -6,7 +6,7 @@ import { signupHref } from "../lib/arrival.js";
 
 /** The header: wordmark, greeting, save status, settings, and (for visitors) the site menus. */
 export default function Header({ tabs }) {
-  const { guest, demo, data, save, settingsOpen, setSettingsOpen } = useApp();
+  const { guest, demo, data, save, settingsOpen, setSettingsOpen, onboarding } = useApp();
   // Visitors get the same header as every other page (no line under the name).
   const hello = guest ? null : data?.me?.name ? `Hi ${data.me.name}` : "Your spring weeks, insights and events";
   const [sheet, setSheet] = useState(false);
@@ -33,7 +33,7 @@ export default function Header({ tabs }) {
               </span>
             )}
           </span>
-          {!guest && !demo && data && (
+          {!guest && !demo && data && !onboarding && (
             <button
               type="button"
               id="gear"

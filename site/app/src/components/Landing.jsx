@@ -68,7 +68,7 @@ function JoinForm() {
     setBusy(true);
     setJoinNote({ text: "Sending…", tone: "" });
     try {
-      const { ok, data } = await post("/api/login", { email: address, name: form.name.value.trim() || undefined, trap: form.trap.value, from: arrival() });
+      const { ok, data } = await post("/api/login", { email: address, trap: form.trap.value, from: arrival() });
       setJoinNote(
         ok
           ? { text: data.repeat ? data.message : `${data.message ?? "Check your inbox."} ${sentTip(address)}`, tone: "ok" }
@@ -84,12 +84,6 @@ function JoinForm() {
   return (
     <>
       <form className="join-form" id="join-form" noValidate onSubmit={onSubmit}>
-        <div className="join-field join-name">
-          <label htmlFor="join-name">
-            First name <span className="optional">(optional)</span>
-          </label>
-          <input id="join-name" name="name" type="text" autoComplete="given-name" maxLength={40} />
-        </div>
         <div className="join-field">
           <label htmlFor="join-email">Email</label>
           <input id="join-email" name="email" ref={email} type="email" inputMode="email" autoComplete="email" placeholder="you@uni.ac.uk" required />

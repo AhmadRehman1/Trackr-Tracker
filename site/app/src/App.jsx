@@ -14,6 +14,7 @@ import Pipeline from "./components/Pipeline.jsx";
 import OwnerStats from "./components/OwnerStats.jsx";
 import Settings from "./components/Settings.jsx";
 import EmailChoice from "./components/EmailChoice.jsx";
+import Onboarding from "./components/Onboarding.jsx";
 import Footer from "./components/Footer.jsx";
 import Toast from "./components/Toast.jsx";
 
@@ -107,6 +108,9 @@ export default function App({ boot }) {
   const [settingsOpen, setSettingsOpen] = useState(false);
   // "Fewer emails?" (the link at the bottom of every email): asked, never done on opening.
   const [emailChoice, setEmailChoice] = useState(false);
+  // Setting up (their year, what to email them about, how often): asked the
+  // first time someone opens their link, until they finish or skip it.
+  const [onboarding, setOnboarding] = useState(false);
   // Signed up from "Tell me when it opens": followed once their tracker has loaded.
   const pendingFollow = useRef(boot.follow);
   const [toast, setToast] = useState(null);
@@ -186,6 +190,8 @@ export default function App({ boot }) {
         setSave("");
         if (carried) setToast({ id: Date.now(), text: `Added ${carried} ${carried === 1 ? "application" : "applications"} you marked before signing up` });
         if (stopEmails && res.me.emailsOn) setEmailChoice(true);
+        // Not set up yet. Not when they came to stop the emails: that's what they asked for.
+        setOnboarding(res.me.chosen === false && !stopEmails);
       } catch (err) {
         setSave("");
         const copy = storeJson("tracker-copy", null);
@@ -356,6 +362,7 @@ export default function App({ boot }) {
     settingsOpen,
     setSettingsOpen,
     setEmailChoice,
+    onboarding,
     showToast,
     feedbackOpen,
     setFeedbackOpen,
@@ -374,9 +381,9 @@ export default function App({ boot }) {
   return (
     <AppContext.Provider value={ctx}>
       <a className="skip" id="skip" href={home ? "#hero" : guest ? "#tracker" : "#panel"}>
-        Skip to {home ? "sign-up" : "listings"}
+        Skip to {home ? "sign-up" : onboarding && !guest ? "setting up" : "listings"}
       </a>
-      <Header tabs={guest ? null : <Tabs tab={tab} owner={owner} />} />
+      <Header tabs={guest || onboarding ? null : <Tabs tab={tab} owner={owner} />} />
       <main className="wrap">
         {!guest && (
           <h1 className="visually-hidden" id="app-title">
@@ -397,6 +404,10 @@ export default function App({ boot }) {
           <div className="message a-fade" id="message">
             <h2>{message.title}</h2>
             <p>{message.text}</p>
+          </div>
+        ) : onboarding && !guest ? (
+          <div id="panel">
+            <Onboarding onDone={() => setOnboarding(false)} />
           </div>
         ) : (
           !home && (

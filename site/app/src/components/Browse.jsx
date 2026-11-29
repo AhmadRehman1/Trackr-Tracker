@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useApp } from "../App.jsx";
-import { APPLYING, DEFAULT_TYPES, FIRM_BATCH, PREVIEW_COUNT, TOGGLES, TYPES } from "../lib/constants.js";
+import { FIRM_BATCH, PREVIEW_COUNT, TOGGLES, TYPES } from "../lib/constants.js";
 import { describeWhen } from "../lib/dates.js";
 import { firmPath } from "../lib/firms.js";
 import { byFirm, campusOf, filtersOn, isNew, matchingListings, openRank, resolveType, typeCounts } from "../lib/listings.js";
@@ -113,7 +113,6 @@ export default function Browse() {
         </div>
       </aside>
       <div className="browse-main">
-      <Applying />
       <Suggest />
       <div className="type-tabs" id="type-chips" role="group" aria-label="Type">
         {TYPES.filter((t) => t.id === type || t.id === "all" || !counts || counts[t.id] > 0).map((t) => (
@@ -257,50 +256,6 @@ function Firm({ firm, open, onToggle, showKind, data, listStatus, saveProgress, 
         </p>
       )}
     </li>
-  );
-}
-
-/**
- * Asked once, above the list: what you're applying for. It sets the tab the
- * list opens on and what your emails cover (Settings has the finer choices).
- */
-function Applying() {
-  const { data, setData, call, demo, updateView, setSave } = useApp();
-  const [picked, setPicked] = useState(["early"]);
-  const [busy, setBusy] = useState(false);
-  if (demo || !data?.me || data.me.chosen !== false) return null;
-  const save = async () => {
-    const types = APPLYING.filter((a) => picked.includes(a.id)).flatMap((a) => a.types);
-    setBusy(true);
-    try {
-      const me = await call("PUT", "/api/me/settings", { types: types.length ? types : DEFAULT_TYPES });
-      setData((d) => ({ ...d, me }));
-      updateView({ type: "auto" });
-      setSave("Saved");
-    } catch {
-      setSave("Couldn't save that", true);
-    } finally {
-      setBusy(false);
-    }
-  };
-  return (
-    <section className="applying a-fade" id="applying" aria-labelledby="applying-title">
-      <h2 id="applying-title">What are you applying for?</h2>
-      <p className="hint">Your list opens on this, and your emails only cover it. Change it any time in Settings.</p>
-      <div className="applying-options">
-        {APPLYING.map((a) => (
-          <label key={a.id} className="check">
-            <input type="checkbox" checked={picked.includes(a.id)} onChange={(e) => setPicked((p) => (e.target.checked ? [...p, a.id] : p.filter((x) => x !== a.id)))} />{" "}
-            <span>
-              {a.label} <span className="muted">({a.note.toLowerCase()})</span>
-            </span>
-          </label>
-        ))}
-      </div>
-      <button type="button" className="primary lift" disabled={busy || picked.length === 0} onClick={save}>
-        Save
-      </button>
-    </section>
   );
 }
 

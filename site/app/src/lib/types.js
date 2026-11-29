@@ -11,3 +11,17 @@ export const TYPES = [
   { id: "events", label: "Events", kinds: ["Event"] },
   { id: "all", label: "All" },
 ];
+
+// "What year are you in?": the first question when someone opens their link
+// for the first time (Onboarding.jsx). Each answer ticks the types that year
+// usually applies for (`who`, in "what first years usually apply for"), as a
+// starting point. The Worker checks the id.
+const EARLY = ["spring", "insight", "work", "events"];
+export const YEARS = [
+  { id: "first", label: "First year", who: "first years", types: EARLY },
+  { id: "second", label: "Second year", who: "second years", types: ["insight", "events", "internships", "placements"] },
+  { id: "third", label: "Third year", who: "third years", types: ["insight", "events", "internships"] },
+  { id: "fourth", label: "Fourth year or above", who: "fourth years", types: ["events", "internships"] },
+  { id: "masters", label: "Master’s", who: "master’s students", types: ["events", "internships"] },
+  { id: "school", label: "Not at university yet", who: "first years", types: EARLY },
+];

@@ -2,18 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import { useApp } from "../App.jsx";
 import { store } from "../lib/storage.js";
 import { daysUntil } from "../lib/dates.js";
+import { EMAIL_TYPES, FREQUENCY_OPTIONS, YEARS } from "../lib/constants.js";
 import UniversitySelect from "./UniversitySelect.jsx";
 
-const TYPE_OPTIONS = [
-  ["spring", "Spring weeks"],
-  ["insight", "Insight days & programmes"],
-  ["work", "Work experience & first-year internships"],
-  ["events", "Events"],
-  ["internships", "Summer & off-cycle internships"],
-  ["placements", "Placement years"],
-];
-
-/** Settings: your name, university and emails, the app, your calendar, a new link, and deleting your tracker. */
+/** Settings: your name, university, year and emails, the app, your calendar, a new link, and deleting your tracker. */
 export default function Settings() {
   const { data, setData, call } = useApp();
   const me = data?.me;
@@ -24,7 +16,7 @@ export default function Settings() {
   const [version, setVersion] = useState(0);
   const savedHere = useRef(false);
   const frequency = me?.emailsOn === false ? "off" : me?.frequency;
-  const shape = `${me?.name}|${frequency}|${(me?.types ?? []).join()}|${me?.university}`;
+  const shape = `${me?.name}|${frequency}|${(me?.types ?? []).join()}|${me?.university}|${me?.year}`;
   useEffect(() => {
     if (savedHere.current) savedHere.current = false;
     else setVersion((v) => v + 1);
@@ -40,7 +32,7 @@ export default function Settings() {
       setNote({ text: "Pick at least one type.", error: true });
       return;
     }
-    const body = { name: form.name.value.trim(), types, emailsOn: chosen !== "off", university: form.university.value || null };
+    const body = { name: form.name.value.trim(), types, emailsOn: chosen !== "off", university: form.university.value || null, year: form.year.value || null };
     if (chosen !== "off") body.frequency = chosen;
     try {
       const updated = await call("PUT", "/api/me/settings", body);
@@ -66,16 +58,22 @@ export default function Settings() {
             <UniversitySelect id="set-university" name="university" defaultValue={me.university ?? ""} />
             <span className="hint">Campus events (like &quot;Meet PwC at Durham University&quot;) only show for your university, on the site and in your emails.</span>
           </label>
+          <label className="field">
+            Your year
+            <select id="set-year" name="year" defaultValue={me.year ?? ""}>
+              <option value="">Not chosen</option>
+              {YEARS.map((y) => (
+                <option key={y.id} value={y.id}>
+                  {y.label}
+                </option>
+              ))}
+            </select>
+          </label>
           <fieldset className="field">
             <legend>Emails</legend>
-            {[
-              ["daily", "Daily: what's new and what's closing"],
-              ["weekly", "Weekly: a roundup every Monday"],
-              ["follows", "Only programmes I follow opening (and my own dates)"],
-              ["off", "Off"],
-            ].map(([value, label]) => (
-              <label key={value}>
-                <input type="radio" name="frequency" value={value} defaultChecked={frequency === value} /> {label}
+            {FREQUENCY_OPTIONS.map((o) => (
+              <label key={o.id}>
+                <input type="radio" name="frequency" value={o.id} defaultChecked={frequency === o.id} /> {o.label}
               </label>
             ))}
             <p className="hint">Reminders for your own test and interview dates come whichever you pick (unless off).</p>
@@ -83,9 +81,9 @@ export default function Settings() {
           <fieldset className="field">
             <legend>What you’re applying for</legend>
             <p className="hint">Your list opens on these, and your emails only cover them.</p>
-            {TYPE_OPTIONS.map(([value, label]) => (
-              <label key={value}>
-                <input type="checkbox" name="types" value={value} defaultChecked={(me.types ?? []).includes(value)} /> {label}
+            {EMAIL_TYPES.map((t) => (
+              <label key={t.id}>
+                <input type="checkbox" name="types" value={t.id} defaultChecked={(me.types ?? []).includes(t.id)} /> {t.label}
               </label>
             ))}
           </fieldset>
