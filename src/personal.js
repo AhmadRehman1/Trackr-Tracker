@@ -21,11 +21,18 @@ const DEFAULT_TYPES = ["spring", "insight", "work", "events"];
  * whatever their types or university, since they asked. A weekly person
  * between Mondays, and someone on "follows" (only what they follow), gets
  * just those (and their own dates): alertsOnly.
+ * First years (anyone who wants spring weeks, insight days, work experience
+ * or events) also get the internships and placements that say first years
+ * can apply, and, in a section of their own ("first-years"), the ones
+ * already listed that were found to today (this week, weekly): from
+ * `firstYearsOpen`, { key: the day it was found } (src/years.js).
  * Returns { send, weekly, alertsOnly, sections, outstanding, applications }.
  */
-export function emailFor(person, { sections, current, freshKeys, listings, firstSeen, sourceNames, remindDays, now = new Date(), test = false }) {
+export function emailFor(person, { sections, current, freshKeys, listings, firstSeen, sourceNames, remindDays, firstYearsOpen = {}, now = new Date(), test = false }) {
   const types = person.types ?? DEFAULT_TYPES;
-  const ofType = (e) => types.includes(typeGroupOf(e).id);
+  const firstYear = types.some((t) => DEFAULT_TYPES.includes(t));
+  const forFirstYears = (e) => firstYear && e.firstYears === "yes" && !!e.firstYearsWhy;
+  const ofType = (e) => types.includes(typeGroupOf(e).id) || forFirstYears(e);
   const wanted = (e) => ofType(e) && campusAllowed(e, person.university);
   const done = doneKeys(person);
   const keep = (e) => wanted(e) && !done.has(e.key);
@@ -65,6 +72,19 @@ export function emailFor(person, { sections, current, freshKeys, listings, first
     newKeys = freshKeys;
   }
   if (weekly) mySections = mySections.map((s) => ({ ...s, entries: s.entries.filter(notAlert) })).filter((s) => s.entries.length > 0);
+
+  // Already listed, and found today (this week) to take first years.
+  const foundLately = (e) => {
+    const since = firstYearsOpen[e.key];
+    if (!since) return false;
+    const days = daysUntil(since, now);
+    return weekly ? days > -7 && days <= 0 : days === 0;
+  };
+  const firstYearNews = firstYear ? current.filter((e) => forFirstYears(e) && foundLately(e) && !newKeys.has(e.key) && keep(e) && notAlert(e)) : [];
+  if (firstYearNews.length > 0) {
+    mySections = [...mySections, { name: "Now open to first years", sourceId: "first-years", firstScan: false, entries: firstYearNews }];
+    newKeys = new Set([...newKeys, ...firstYearNews.map((e) => e.key)]);
+  }
 
   const outstanding = current.filter((e) => !newKeys.has(e.key) && keep(e) && notAlert(e));
   // Weekly roundups look a week ahead, so a deadline before next Monday counts.

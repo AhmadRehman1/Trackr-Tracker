@@ -17,6 +17,7 @@ import EmailChoice from "./components/EmailChoice.jsx";
 import Onboarding from "./components/Onboarding.jsx";
 import Footer from "./components/Footer.jsx";
 import Toast from "./components/Toast.jsx";
+import Assistant from "./components/Assistant.jsx";
 
 // The front page, the live list (/opportunities) and everyone's own tracker
 // (a personal link, /#t=...). Listing text comes from other websites, so it
@@ -450,6 +451,9 @@ export default function App({ boot }) {
         <Footer />
       </main>
       <Toast toast={toast} onDone={hideToast} />
+      {/* "Find programmes for you": the button in the bottom corner, on every page of the app. */}
+      {/* Not while setting up: it opens on what they pick there. */}
+      {!message && !(onboarding && !guest) && <Assistant />}
     </AppContext.Provider>
   );
 }

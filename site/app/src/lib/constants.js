@@ -28,6 +28,7 @@ export { TYPES, YEARS } from "./types.js";
 
 // What someone can hear about (setting up, and Settings): the same ids as
 // the list's tabs. The list opens on these, and the emails only cover them.
+// Any of the first four also brings internships that take first years (src/years.js).
 export const EMAIL_TYPES = [
   { id: "spring", label: "Spring weeks", note: "A week inside a firm, mostly for first years" },
   { id: "insight", label: "Insight days and programmes", note: "A day or a few, often online" },
@@ -48,6 +49,8 @@ export const FREQUENCY_OPTIONS = [
 ];
 
 export const TOGGLES = [
+  // Everything but internships and placements is for first years; those say per listing (src/years.js).
+  { id: "firstYears", label: "Open to first years" },
   { id: "smaller", label: "Not on The Trackr" },
   { id: "openNow", label: "Open now" },
   { id: "soon", label: "Closing within 7 days" },
@@ -70,7 +73,8 @@ export const NEXT_STEP_LABELS = {
 };
 
 // type "auto": the tab for what you're applying for (see resolveType).
-export const DEFAULT_VIEW = { tab: "browse", q: "", type: "auto", smaller: false, openNow: false, soon: false, fresh: false, status: "todo", sort: "open", allCampuses: false, myCampus: false };
+// area and firm: a tag from TAG_GROUPS (lib/tags.js), or "" for any.
+export const DEFAULT_VIEW = { tab: "browse", q: "", type: "auto", firstYears: false, area: "", firm: "", smaller: false, openNow: false, soon: false, fresh: false, status: "todo", sort: "open", allCampuses: false, myCampus: false };
 
 // Visitors: "/" is the front page, "/opportunities" the live list. With a personal link, "/" is your tracker.
 export const PAGE = location.pathname.replace(/\/+$/, "") === "/opportunities" ? "opportunities" : "home";

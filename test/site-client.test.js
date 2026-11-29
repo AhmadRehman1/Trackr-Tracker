@@ -89,6 +89,11 @@ test("toListing keeps what the page shows, including practice links", () => {
   assert.equal(l.apply.applyWith, "CV");
   assert.deepEqual(l.apply.practice.map((p) => [p.label, p.named]), [["SHL practice tests", true]]);
   assert.equal(toListing(ENTRIES[1]).via, null);
+  // Tags, and for internships and placements whether first years can apply; nothing extra for the rest.
+  assert.equal("tags" in l, false);
+  assert.equal("firstYears" in l, false);
+  const internship = toListing({ ...ENTRIES[1], kind: "Summer internship", tags: ["Investment banking"], firstYears: "yes", firstYearsWhy: "The listing says: “Any year.”" });
+  assert.deepEqual([internship.tags, internship.firstYears, internship.firstYearsWhy], [["Investment banking"], "yes", "The listing says: “Any year.”"]);
 });
 
 test("the watcher uploads listings in chunks, syncs people and reads their progress", async () => {

@@ -44,6 +44,39 @@ test("the list opens on spring weeks, with a tab for each type and its count, an
   await expect(page.getByRole("link", { name: /Insight Evening/ })).toBeVisible();
 });
 
+test("internships say whether first years can apply, and the list narrows by that, area and kind of firm", async ({ page, viewport }) => {
+  await page.goto("/opportunities");
+  await page.locator("#type-chips").getByRole("button", { name: /^Internships 2$/ }).click();
+  await expect(page.locator("li.card").filter({ hasText: "2027 Summer Analyst Programme" }).getByText("Open to first years")).toBeVisible();
+  await expect(page.locator("li.card").filter({ hasText: "2027 Summer Internship" }).getByText("Open to first years")).toHaveCount(0);
+  // Details say how we know, and show the tags.
+  const lazard = page.locator("li.card").filter({ hasText: "2027 Summer Internship" });
+  await lazard.getByRole("button", { name: /^Details/ }).click();
+  await expect(lazard.locator(".first-years")).toHaveText("First years can’t apply. The Trackr’s note says: “Open to penultimate-year students.”");
+  await expect(lazard.getByRole("button", { name: /^Boutique bank/ })).toBeVisible();
+
+  if (viewport.width < 1024) await page.getByRole("button", { name: /Filters and sort/ }).click();
+  await page.getByRole("button", { name: "Open to first years" }).click();
+  await expect(page.getByRole("link", { name: /2027 Summer Analyst Programme/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /2027 Summer Internship/ })).toHaveCount(0);
+  await page.getByRole("button", { name: "Open to first years" }).click();
+
+  // Area and firm type, each with its count.
+  await expect(page.locator("#area-filter").locator("option", { hasText: "Investment banking (2)" })).toHaveCount(1);
+  await page.locator("#firm-filter").selectOption("Bank");
+  await expect(page.locator("#summary")).toHaveText("0 listings");
+  await page.locator("#firm-filter").selectOption("");
+  await page.locator("#area-filter").selectOption("Investment banking");
+  await expect(page.locator("#summary")).toHaveText("2 listings at 2 firms");
+  await page.getByRole("button", { name: "Clear filters" }).click();
+  await expect(page.locator("#area-filter")).toHaveValue("");
+
+  // A search finds tags by their other names.
+  await page.locator("#q").fill("M&A");
+  await expect(page.getByRole("link", { name: /2027 Summer Analyst Programme/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Insight Evening/ })).toHaveCount(0);
+});
+
 /**
  * What Share copies where there's no share sheet: Chromium's real clipboard.
  * Playwright's WebKit can't be given clipboard access, so there the copy is

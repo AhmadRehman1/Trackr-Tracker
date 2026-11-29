@@ -14,7 +14,7 @@ import { calendarFeed } from "./calendar.js";
 import { sendSmtp } from "./smtp.js";
 import { isOpen, isPast, renderPage, sitemap, today } from "./seo.js";
 import { breadcrumbs, firmBody, firmMeta, firmsIndexBody, firmsOf, inTemplate, listedFirms } from "./firms.js";
-import { MAX_PICKS, askModel, isAllowanceError, kindsOf, pickInput, readPicks, readRequest, readSearch, searchInput, shortlist, wordsPlan } from "./suggest.js";
+import { MAX_PICKS, askModel, asksAsFirstYear, isAllowanceError, kindsOf, pickInput, readPicks, readRequest, readSearch, searchInput, shortlist, wordsPlan } from "./suggest.js";
 import { YEARS } from "../app/src/lib/types.js";
 
 export const STATUSES = ["not_started", "applied", "online_test", "interview", "offer", "rejected", "not_interested"];
@@ -669,7 +669,7 @@ async function suggest(request, env, input) {
   const plan = search ?? wordsPlan(ask.ask, list.firms);
 
   // The database finds the candidates, so the Worker only reads a few hundred listings.
-  const short = shortlist(await candidates(db, ask.types, day, plan), plan, { university: request_.university, today: day });
+  const short = shortlist(await candidates(db, ask.types, day, plan), plan, { university: request_.university, today: day, firstYear: asksAsFirstYear(ask.ask) });
   let picks = short.slice(0, MAX_PICKS).map((s) => ({ key: s.listing.key, why: s.why }));
   let note = search ? "" : why;
 
@@ -702,7 +702,7 @@ async function candidates(db, types, day, plan) {
          AND COALESCE(json_extract(data, '$.deadline'), json_extract(data, '$.eventDate'), '9999') >= ?2
          AND (json_extract(data, '$.company') IN (SELECT value FROM json_each(?3))
            OR EXISTS (SELECT 1 FROM json_each(?4) AS w
-             WHERE lower(COALESCE(json_extract(data, '$.title'), '') || ' ' || COALESCE(json_extract(data, '$.details'), '')) LIKE '%' || w.value || '%' ESCAPE '\\'))
+             WHERE lower(COALESCE(json_extract(data, '$.title'), '') || ' ' || COALESCE(json_extract(data, '$.details'), '') || ' ' || COALESCE(json_extract(data, '$.tags'), '')) LIKE '%' || w.value || '%' ESCAPE '\\'))
        ORDER BY json_extract(data, '$.company') IN (SELECT value FROM json_each(?3)) DESC
        LIMIT 250`,
     )

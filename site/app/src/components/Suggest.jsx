@@ -5,7 +5,8 @@ import { post } from "../lib/api.js";
 import { reducedMotion } from "../lib/motion.jsx";
 import Card, { SkeletonCard } from "./Card.jsx";
 
-// "Find programmes for you", above the list: someone describes what they
+// "Find programmes for you", in the panel the corner button opens
+// (Assistant.jsx): someone describes what they
 // want in their own words, and the Worker (POST /api/suggest; see
 // site/src/suggest.js, which asks Cloudflare's free Workers AI) picks
 // today's listings that fit, each with a line on why. Ones already on your
@@ -24,26 +25,24 @@ const GROUPS = [
   { id: "placements", label: "Placements", types: ["placements"] },
 ];
 
-// The last answer, kept while the page is open, so switching tabs and back doesn't lose it.
-let kept = null;
-
-export default function Suggest() {
+/**
+ * `onStatus({ busy })` and `onStatus({ count })` tell the corner button
+ * what's happening; `open` is whether the panel is open (the answer's
+ * heading takes focus when it lands in an open panel). It stays mounted
+ * while the panel is closed (Assistant.jsx), so its question and answer,
+ * and one on its way, are kept.
+ */
+export default function Suggest({ onStatus = () => {}, open = true }) {
   const { data, demo, token, saveProgress, showToast } = useApp();
-  const [ask, setAsk] = useState(kept?.ask ?? "");
+  const [ask, setAsk] = useState("");
   // Starts on what you're applying for.
-  const [groups, setGroups] = useState(() => kept?.groups ?? GROUPS.filter((g) => g.types.some((t) => (data?.me?.types ?? DEFAULT_TYPES).includes(t))).map((g) => g.id));
+  const [groups, setGroups] = useState(() => GROUPS.filter((g) => g.types.some((t) => (data?.me?.types ?? DEFAULT_TYPES).includes(t))).map((g) => g.id));
   // null, { busy }, { error, retry }, or the answer: { asked, picks, note, looked }.
-  const [result, setResultState] = useState(kept?.result ?? null);
-  // On phones the form folds away until asked for; on wide screens it's always open.
-  const [open, setOpen] = useState(!!kept?.result);
+  const [result, setResult] = useState(null);
   const field = useRef(null);
   const results = useRef(null);
   const [step, setStep] = useState(0);
   const busy = !!result?.busy;
-  const setResult = (r) => {
-    kept = r?.busy ? kept : { ask, groups, result: r };
-    setResultState(r);
-  };
   // While it works, the status moves on a step at a time, and stops at the last.
   useEffect(() => {
     if (!busy) return;
@@ -51,16 +50,25 @@ export default function Suggest() {
     const timer = setInterval(() => setStep((n) => Math.min(n + 1, STEPS.length - 1)), STEP_MS);
     return () => clearInterval(timer);
   }, [busy]);
-  // On a phone the answer can start below the screen: bring it up.
+  useEffect(() => onStatus({ busy }), [busy, onStatus]);
+  const openRef = useRef(open);
+  openRef.current = open;
+  // The answer can start below what the panel shows: scroll the panel to it,
+  // and (in an open panel) put focus on its heading, so a screen reader starts there.
   useEffect(() => {
     const el = results.current;
-    if (!result?.picks || !el || typeof el.scrollIntoView !== "function") return;
-    if (el.getBoundingClientRect().top > innerHeight * 0.6) el.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" });
+    const box = el?.closest(".assistant-body");
+    if (!result?.picks || !el || !box || !openRef.current) return;
+    const below = el.getBoundingClientRect().top - box.getBoundingClientRect().top;
+    if (below > box.clientHeight * 0.5) box.scrollTo({ top: box.scrollTop + below - 12, behavior: reducedMotion() ? "auto" : "smooth" });
+    document.getElementById("suggest-found")?.focus({ preventScroll: true });
   }, [result]);
   if (!data) return null;
 
   const run = async (e) => {
     e?.preventDefault();
+    // The button stays focusable while it works (aria-disabled), so a second press does nothing.
+    if (busy || groups.length === 0) return;
     const text = ask.trim();
     if (text.length < 3) {
       setResult({ error: "Say what you’re looking for first: the area, the kind of firm, where, and your year." });
@@ -68,6 +76,8 @@ export default function Suggest() {
       return;
     }
     const types = GROUPS.filter((g) => groups.includes(g.id)).flatMap((g) => g.types);
+    // Focus stays in the panel, on the button (on a phone that also puts the keyboard away).
+    if (document.activeElement === field.current) e?.currentTarget?.querySelector?.("button[type=submit]")?.focus();
     setResult({ busy: true });
     try {
       const res = await post("/api/suggest", { ask: text, types, ...(data.me?.university ? { university: data.me.university } : {}) }, demo ? null : token);
@@ -77,14 +87,15 @@ export default function Suggest() {
       const listed = new Set(data.listings.map((l) => l.key));
       const picks = res.data.picks.filter((p) => listed.has(p.key) && !tracked(p.key)).slice(0, SHOWN);
       setResult({ asked: text, picks, note: res.data.note ?? "", looked: res.data.looked ?? 0 });
+      onStatus({ count: picks.length });
     } catch {
       setResult({ error: "Couldn’t reach the site. Check your connection and try again.", retry: true });
     }
   };
   const clear = () => {
-    kept = null;
-    setResultState(null);
+    setResult(null);
     setAsk("");
+    onStatus({ count: null });
     field.current?.focus();
   };
 
@@ -92,14 +103,8 @@ export default function Suggest() {
   const picks = result?.picks?.filter((p) => byKey.has(p.key)) ?? null;
 
   return (
-    <section className={`suggest${open ? " open" : ""}`} id="suggest" aria-labelledby="suggest-title">
-      <div className="suggest-head">
-        <h2 id="suggest-title">Find programmes for you</h2>
-        <p className="hint">Say what you want in your own words, and we’ll pick from today’s list.</p>
-        <button type="button" className="suggest-toggle" aria-expanded={open} aria-controls="suggest-form" onClick={() => setOpen(!open)}>
-          {open ? "Hide" : "Describe what you want"}
-        </button>
-      </div>
+    <div className="suggest" id="suggest">
+      <p className="hint suggest-intro">Say what you want in your own words, and we’ll pick from today’s list.</p>
       <form className="suggest-form" id="suggest-form" onSubmit={run}>
         <label className="suggest-field">
           <span>What are you looking for?</span>
@@ -135,7 +140,7 @@ export default function Suggest() {
           ))}
         </div>
         <div className="suggest-actions">
-          <button type="submit" className="primary lift" disabled={busy || groups.length === 0}>
+          <button type="submit" className="primary lift" aria-disabled={busy || groups.length === 0}>
             <span key={busy ? "busy" : "idle"} className="a-swap">
               {busy ? "Finding programmes…" : "Suggest programmes"}
             </span>
@@ -146,7 +151,11 @@ export default function Suggest() {
           An AI model on Cloudflare, which runs this site, reads what you write to search the list. We don’t keep it. Leave out your name and contact details. <a href="/privacy#sharing">Privacy policy</a>
         </p>
       </form>
-      <div className="suggest-results" ref={results} aria-live="polite" aria-busy={busy}>
+      {/* What a screen reader hears: that it's looking, then what it found (not every card). */}
+      <p className="visually-hidden" role="status">
+        {busy ? "Finding programmes…" : picks ? `${picks.length} ${picks.length === 1 ? "programme" : "programmes"} found` : ""}
+      </p>
+      <div className="suggest-results" ref={results}>
         {busy ? (
           <>
             <div className="suggest-working a-fade">
@@ -155,7 +164,7 @@ export default function Suggest() {
                   {STEPS[step]}…
                 </span>
               </p>
-              <span className="suggest-rail" aria-hidden="true" style={{ "--p": (step + 1) / STEPS.length }} />
+              <span className="suggest-rail" aria-hidden="true" />
             </div>
             <ol className="cards suggest-cards" aria-hidden="true">
               {[0, 1, 2].map((i) => (
@@ -180,10 +189,7 @@ export default function Suggest() {
             <button
               type="button"
               className="button"
-              onClick={() => {
-                setOpen(true);
-                requestAnimationFrame(() => field.current?.select());
-              }}
+              onClick={() => field.current?.select()}
             >
               Try different words
             </button>
@@ -191,14 +197,12 @@ export default function Suggest() {
         ) : picks ? (
           <>
             <div className="suggest-summary a-rise">
-              <p>
-                <strong>
-                  <span className="num">{picks.length}</span> {picks.length === 1 ? "pick" : "picks"} for “{result.asked}”
-                </strong>{" "}
+              <h3 id="suggest-found" tabIndex={-1}>
+                <span className="num">{picks.length}</span> {picks.length === 1 ? "pick" : "picks"} for “{result.asked}”{" "}
                 <span className="muted">
                   from <span className="num">{result.looked}</span> programmes on today’s list
                 </span>
-              </p>
+              </h3>
               {result.note && <p className="suggest-note">{result.note}</p>}
               <button type="button" className="link-button" onClick={clear}>
                 Clear suggestions
@@ -223,6 +227,6 @@ export default function Suggest() {
           </>
         ) : null}
       </div>
-    </section>
+    </div>
   );
 }
