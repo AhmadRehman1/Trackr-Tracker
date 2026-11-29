@@ -1779,16 +1779,35 @@ a.firm:hover { text-decoration: underline; }
 .hero-shot { position: relative; overflow: visible; }
 .just-in {
   position: absolute; left: clamp(-48px, -3vw, -16px); bottom: -28px; z-index: 1; width: min(300px, 70%);
-  display: grid; gap: 2px; padding: 14px 16px 16px; border-radius: calc(var(--radius) + 4px);
+  display: grid; gap: 8px; padding: 14px 16px 16px; overflow: hidden; border-radius: calc(var(--radius) + 4px);
   background: var(--surface); border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
+  color: var(--text); text-decoration: none;
   animation: a-rise 700ms var(--ease-emph) 1300ms both;
+  transition: border-color 200ms var(--ease-out), translate 200ms var(--ease-out);
 }
-.just-in-label { margin-bottom: 6px; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ok); }
+.just-in:hover { border-color: var(--accent); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .just-in:hover { translate: 0 -3px; } }
+.just-in-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.just-in-label { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ok); }
+.just-in-count { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+/* Each listing rises in from just below as the last one makes way. */
+.just-in-body { display: grid; gap: 2px; min-height: 84px; align-content: start; animation: just-in-next 550ms var(--ease-emph) both; }
+@keyframes just-in-next { from { opacity: 0; translate: 0 14px; } }
 .just-in strong { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.25; }
 .just-in-title { font-size: 14px; line-height: 1.4; color: var(--muted); }
-.just-in-when { margin-top: 8px; font-size: 13px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+.just-in-when { margin-top: 6px; font-size: 13px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
 .just-in-when.urgent { color: var(--alert); }
+/* The rail along its foot: fills until the next one, and stops while it holds still. */
+.just-in-rail { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--ok); transform-origin: left center; scale: 0 1; opacity: 0; }
+.just-in.is-turning .just-in-rail { opacity: 0.7; animation: just-in-fill var(--ms, 4000ms) linear both; }
+@keyframes just-in-fill { to { scale: 1 1; } }
 @media (max-width: 959px) { .just-in { display: none; } }
+
+/* The live numbers: each figure rises into place from behind its line as it counts up (CountUp). */
+.hero-stat dd { overflow: clip; padding-bottom: 0.06em; }
+.hero-stat dd > span { display: inline-block; }
+.hero-stat dd > .is-counting { animation: count-rise 900ms var(--ease-emph) both; }
+@keyframes count-rise { from { translate: 0 70%; opacity: 0; } }
 
 /* ---- More motion with the scroll, on every page ----
    The same rules as the front page's: small moves (16 to 24px), ease-out,

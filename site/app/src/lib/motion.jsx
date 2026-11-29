@@ -215,21 +215,33 @@ export function CountUp({ to }) {
     const el = ref.current;
     if (!el || reducedMotion() || typeof IntersectionObserver !== "function") return;
     let frame = 0;
+    let wait = 0;
     el.textContent = "0";
-    const io = new IntersectionObserver((entries) => {
-      if (!entries.some((e) => e.isIntersecting)) return;
-      io.disconnect();
-      const start = performance.now();
-      const tick = (t) => {
-        const p = Math.min((t - start) / 1600, 1);
-        el.textContent = String(Math.round(to * (1 - (1 - p) ** 4)));
-        if (p < 1) frame = requestAnimationFrame(tick);
-      };
-      frame = requestAnimationFrame(tick);
-    });
+    // Once it's well in view (not a sliver at the foot of the screen), and
+    // not before the page's own entrance has played, so it's seen: the
+    // figure rises into place (styles.css: .is-counting) as it counts.
+    const loaded = performance.now();
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        io.disconnect();
+        wait = setTimeout(() => {
+          el.classList.add("is-counting");
+          const start = performance.now();
+          const tick = (t) => {
+            const p = Math.min((t - start) / 1600, 1);
+            el.textContent = String(Math.round(to * (1 - (1 - p) ** 4)));
+            if (p < 1) frame = requestAnimationFrame(tick);
+          };
+          frame = requestAnimationFrame(tick);
+        }, Math.max(0, 900 - (performance.now() - loaded)));
+      },
+      { threshold: 0.6 },
+    );
     io.observe(el);
     return () => {
       io.disconnect();
+      clearTimeout(wait);
       cancelAnimationFrame(frame);
       el.textContent = String(to);
     };

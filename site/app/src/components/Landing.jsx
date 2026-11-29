@@ -1,11 +1,11 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useApp } from "../App.jsx";
 import { FAMOUS } from "../lib/constants.js";
 import { describeWhen, displayTitle, isOpenNow, nextDateOf } from "../lib/dates.js";
 import { post } from "../lib/api.js";
 import { campusOf, isNew } from "../lib/listings.js";
 import { firmPath } from "../lib/firms.js";
-import { CountUp, InView, stagger, Words } from "../lib/motion.jsx";
+import { CountUp, InView, reducedMotion, stagger, Words } from "../lib/motion.jsx";
 import Story from "./Story.jsx";
 import { arrival } from "../lib/arrival.js";
 
@@ -60,24 +60,68 @@ export default function Landing() {
   );
 }
 
+// How long each listing shows on the "New this week" card.
+const JUST_IN_MS = 4000;
+
 /**
- * One real listing that opened this week, on a card resting on the
- * product shot's edge: the list is live, not a picture. A well-known firm
- * if there is one, taking applications, closing soonest.
+ * Real listings that opened this week, on a card resting on the product
+ * shot's edge: the list is live, not a picture. It goes through up to six
+ * (well-known firms first, taking applications, closing soonest), each
+ * rising in, with a rail along its foot filling until the next. It holds
+ * still while the pointer or focus is on it, while it's off the screen or
+ * the tab is hidden, and always with reduced motion. Each links to that
+ * firm on the list.
  */
 function JustIn({ fresh }) {
-  const pick = fresh
-    ?.filter((l) => isOpenNow(l) && l.deadline)
-    .sort((a, b) => fame(b.company) - fame(a.company) || a.deadline.localeCompare(b.deadline))[0];
-  if (!pick) return null;
+  const picks =
+    fresh
+      ?.filter((l) => isOpenNow(l) && l.deadline)
+      .sort((a, b) => fame(b.company) - fame(a.company) || a.deadline.localeCompare(b.deadline))
+      .filter((l, i, all) => all.findIndex((o) => o.company === l.company) === i)
+      .slice(0, 6) ?? [];
+  const [at, setAt] = useState(0);
+  const [held, setHeld] = useState(false);
+  const [seen, setSeen] = useState(true);
+  const box = useRef(null);
+  const turning = picks.length > 1 && !held && seen && !reducedMotion();
+  useEffect(() => {
+    const el = box.current;
+    if (!el || typeof IntersectionObserver !== "function") return;
+    const io = new IntersectionObserver(([e]) => setSeen(e.isIntersecting && !document.hidden));
+    io.observe(el);
+    const onHide = () => setSeen(!document.hidden);
+    document.addEventListener("visibilitychange", onHide);
+    return () => {
+      io.disconnect();
+      document.removeEventListener("visibilitychange", onHide);
+    };
+  }, [picks.length > 0]);
+  useEffect(() => {
+    if (!turning) return;
+    const t = setTimeout(() => setAt((i) => (i + 1) % picks.length), JUST_IN_MS);
+    return () => clearTimeout(t);
+  }, [turning, at, picks.length]);
+  if (!picks.length) return null;
+  const pick = picks[at % picks.length];
   const when = describeWhen(pick);
+  const hold = { onMouseEnter: () => setHeld(true), onMouseLeave: () => setHeld(false), onFocus: () => setHeld(true), onBlur: () => setHeld(false) };
   return (
-    <div className="just-in">
-      <span className="just-in-label">New this week</span>
-      <strong>{pick.company}</strong>
-      <span className="just-in-title">{displayTitle(pick)}</span>
-      {when && <span className={`just-in-when${when.urgent ? " urgent" : ""}`}>{when.label}</span>}
-    </div>
+    <a ref={box} className={`just-in${turning ? " is-turning" : ""}`} href={`/opportunities?q=${encodeURIComponent(pick.company)}`} {...hold}>
+      <span className="just-in-head">
+        <span className="just-in-label">New this week</span>
+        {picks.length > 1 && (
+          <span className="just-in-count" aria-hidden="true">
+            {(at % picks.length) + 1} of {picks.length}
+          </span>
+        )}
+      </span>
+      <span key={pick.key} className="just-in-body">
+        <strong>{pick.company}</strong>
+        <span className="just-in-title">{displayTitle(pick)}</span>
+        {when && <span className={`just-in-when${when.urgent ? " urgent" : ""}`}>{when.label}</span>}
+      </span>
+      <span key={`rail-${at}`} className="just-in-rail" style={{ "--ms": `${JUST_IN_MS}ms` }} aria-hidden="true" />
+    </a>
   );
 }
 
