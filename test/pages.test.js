@@ -5,9 +5,10 @@ import { PRODUCT, RESOURCES } from "../site/app/src/lib/nav.js";
 import { slugOf } from "../site/app/src/lib/firms.js";
 import { FIRMS } from "../src/firm-tests.js";
 
-// The website's pages: the static ones (site/public) and the app's
-// page (site/app/index.html, the front page, live list and tracker). One
-// site menu on all of them, and no links to pages that don't exist.
+// The website's pages: the static ones (site/public, rendered from
+// site/app/src/pages) and the app's page (site/app/index.html, the front
+// page, live list and tracker). One site menu on all of them, and no links
+// to pages that don't exist.
 const DIR = new URL("../site/public/", import.meta.url);
 const APP = new URL("../site/app/index.html", import.meta.url);
 const PAGES = readdirSync(DIR).filter((f) => f.endsWith(".html"));
@@ -72,9 +73,16 @@ test("no page shows a personal email address: contact is info@ the site's domain
   assert.match(read("privacy.html"), /mailto:info@ahmadstrackr\.me/);
 });
 
-test("the test preparation page is up to date with the firms' tests", async () => {
-  const { renderTestPrepPage } = await import("../scripts/test-prep-page.mjs");
-  assert.equal(read("test-prep.html"), renderTestPrepPage(), "run: node scripts/test-prep-page.mjs");
+// The static pages are written in JSX (site/app/src/pages), the test
+// preparation page from the firms' tests (src/firm-tests.js), and rendered
+// into site/public by `npm run pages` in site/app. This needs site/app's
+// packages; CI's build-site job checks the same with `npm run pages -- --check`.
+const appPackages = existsSync(new URL("../site/app/node_modules/preact-render-to-string/", import.meta.url));
+test("every static page is up to date with its JSX", { skip: !appPackages && "site/app's packages aren't installed (npm ci in site/app)" }, async () => {
+  const { renderPages } = await import("../site/app/prerender.mjs");
+  const pages = await renderPages();
+  assert.deepEqual(Object.keys(pages).sort(), [...PAGES].sort(), "every page in site/public is in site/app/src/pages/index.js, and the other way round");
+  for (const [file, html] of Object.entries(pages)) assert.equal(read(file), html, `${file} is out of date: run npm run pages in site/app`);
 });
 
 test("the halftone in the closing band is up to date with its script", async () => {

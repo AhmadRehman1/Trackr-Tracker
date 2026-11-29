@@ -323,13 +323,19 @@ database, no subscription). Its pages:
 Every page shares one header (`site/public/nav.js` runs its menus; a test
 checks the menus match and that links between pages all exist).
 
-The front page, the live list and the tracker are a small app (`site/app`)
-written as React components but built with Preact, a much smaller library
-with the same API, and animated with plain CSS, so the whole script is about
-27 KB compressed (it was 135 KB with React and Framer Motion). The other pages are plain files in
-`site/public`. The deploy builds the app (`cd site/app && npm ci && npm run
-build`) into `site/dist`, together with everything in `site/public`, and
-Cloudflare serves that folder.
+The whole website is written in JSX, in `site/app`. The front page, the
+live list and the tracker are a small app written as React components but
+built with Preact, a much smaller library with the same API, and animated
+with plain CSS, so the whole script is about 27 KB compressed (it was 135 KB
+with React and Framer Motion). The other pages (`/how-it-works`, `/faq`,
+`/signup`, `/test-prep`, `/privacy`, `/terms`, `/accessibility` and the 404
+page) are components in `site/app/src/pages`, sharing one header, closing
+band and footer (`site/app/src/components/Page.jsx`). `npm run pages` in
+`site/app` renders them to plain HTML in `site/public`, so they load fast
+and read without JavaScript; edit the JSX, not the HTML (a test and CI fail
+if the two differ). The deploy builds the app (`cd site/app && npm ci && npm
+run build`, which renders the pages first) into `site/dist`, together with
+everything in `site/public`, and Cloudflare serves that folder.
 
 Everyone gets their own private link; there's no login. On it you can:
 - **Browse** every open listing, with search, type filters (spring weeks,

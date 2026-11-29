@@ -1,5 +1,5 @@
-// The site menu's links, the same as the header on the static pages
-// (site/public/*.html; test/pages.test.js checks they match).
+// The site menu's links: the app's header (Header.jsx) and the static
+// pages' (Page.jsx) are both drawn from these.
 export const PRODUCT = [
   ["/opportunities", "Opportunities", "Spring weeks, internships, placements and insight days, updated each morning."],
   ["/opportunities#tab=mine", "Application tracker", "Applied, online test, interview, offer, with dates and notes."],
