@@ -96,6 +96,10 @@ export function toListing(e, sourceNames = {}) {
     notOnTrackr: !!e.notOnTrackr,
     via: sourceId === "trackr" ? null : (sourceNames[sourceId] ?? null),
     apply: describeApplication(e.application),
+    // Area, kind of firm and who it's for (src/tags.js).
+    ...(e.tags?.length ? { tags: e.tags } : {}),
+    // Internships and placements only: whether first years can apply, and how we know (src/years.js).
+    ...(e.firstYearsWhy ? { firstYears: e.firstYears, firstYearsWhy: e.firstYearsWhy } : {}),
   };
 }
 

@@ -39,3 +39,27 @@ test("campus events show only at your university, unless you ask for every unive
   assert.deepEqual(keys("University of Exeter", { myCampus: true }), ["f"]);
   assert.deepEqual(keys("University of Exeter", { allCampuses: true }), ["a", "b", "c", "d", "e", "f"]);
 });
+
+test("the list filters by area, kind of firm and whether first years can apply, and finds tags by their other names", () => {
+  const l = (key, title, kind, over = {}) => ({ key, company: "Firm", title, kind, details: "", url: "https://example.com/", deadline: null, eventDate: null, active: true, ...over });
+  const listings = [
+    l("spring", "Spring Week", "Spring week", { tags: ["Investment banking", "Bank"] }),
+    l("ib-yes", "Summer Analyst", "Summer internship", { tags: ["Investment banking", "Boutique bank"], firstYears: "yes", firstYearsWhy: "The listing says: “Any year.”" }),
+    l("ib-no", "Summer Analyst (penultimate)", "Summer internship", { tags: ["Investment banking", "Bank"], firstYears: "no", firstYearsWhy: "Its title says so." }),
+    l("tech", "Software Intern", "Summer internship", { tags: ["Technology"], firstYears: "unclear", firstYearsWhy: "Not stated." }),
+    // Uploaded before the daily run said: counted by its kind.
+    l("old", "Placement Year", "Placement"),
+  ];
+  const keys = (view) =>
+    matchingListings({ listings, progress: {}, firstUpload: null, me: null }, { ...DEFAULT_VIEW, type: "all", sort: "firm", ...view })
+      .map((x) => x.key)
+      .sort();
+  assert.deepEqual(keys({ firstYears: true }), ["ib-yes", "spring"]);
+  assert.deepEqual(keys({ area: "Investment banking" }), ["ib-no", "ib-yes", "spring"]);
+  assert.deepEqual(keys({ area: "Investment banking", firm: "Boutique bank" }), ["ib-yes"]);
+  assert.deepEqual(keys({ q: "IB" }), ["ib-no", "ib-yes", "spring"]);
+  // "M&A" is one word, not the letters m and a.
+  assert.deepEqual(keys({ q: "M&A" }), ["ib-no", "ib-yes", "spring"]);
+  assert.deepEqual(keys({ q: "open to first years" }), ["ib-yes", "spring"]);
+  assert.deepEqual(keys({ q: "software" }), ["tech"]);
+});

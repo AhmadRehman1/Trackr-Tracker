@@ -10,8 +10,13 @@ import { gzipSync } from "node:zlib";
 // Runs once the app is built (CI's build-site job, after the browser
 // tests locally); REQUIRE_BUILD=1 makes a missing build a failure.
 
-/** Bytes, gzipped, on 26 November 2026 (QA-REPORT.md, Baseline). */
-export const BASELINE = 34_234;
+/**
+ * Bytes, gzipped: 34,234 on 26 November 2026 (QA-REPORT.md, Baseline),
+ * plus 1,549 on 29 November 2026 for tags and first years, and 729 the
+ * same day for the "Find programmes for you" corner button and its panel
+ * (QA-REPORT.md, Speed budgets).
+ */
+export const BASELINE = 34_234 + 1_549 + 729;
 export const BUDGET = Math.round(BASELINE * 1.1);
 
 const assets = new URL("../site/dist/assets/", import.meta.url);

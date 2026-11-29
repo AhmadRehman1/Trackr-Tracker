@@ -5,6 +5,7 @@ import { isNew, statusMatches } from "../lib/listings.js";
 import { firmPath } from "../lib/firms.js";
 import { flash, Reveal, stagger, Words } from "../lib/motion.jsx";
 import { signupHref } from "../lib/arrival.js";
+import { firstYearsOf, WIDE_KINDS } from "../lib/tags.js";
 
 // Which rows have their details or note box open, kept outside the cards: a
 // row drawn again from scratch (the list regrouping, a tab switch, an update
@@ -18,7 +19,7 @@ const openNotes = new Set();
  * apply, and your status, next-step date and note. In a list it glides to
  * its new place when the list changes, and between stages in My applications.
  */
-function Card({ listing, progress, firstUpload, listStatus, saveProgress, showToast, index = 0, leaving = false, compact = false, showKind = true, demo = false, why = null }) {
+function Card({ listing, progress, firstUpload, listStatus, saveProgress, showToast, index = 0, leaving = false, compact = false, showKind = true, demo = false, why = null, onTag = null }) {
   const status = progress?.status ?? "not_started";
   const when = describeWhen(listing);
   const [noteOpen, setNoteOpenState] = useState(() => !!progress?.note || openNotes.has(listing.key));
@@ -93,8 +94,12 @@ function Card({ listing, progress, firstUpload, listStatus, saveProgress, showTo
   const link = /^https?:\/\//i.test(listing.url ?? "") ? { href: listing.url } : {};
   const classes = ["card", "a-card", listing.notOnTrackr && "star-card", (status === "not_interested" || status === "rejected") && "is-done", leaving && "is-leaving"].filter(Boolean).join(" ");
 
+  // Internships and placements say whether first years can apply; everything else on the list is for them.
+  const wide = WIDE_KINDS.includes(listing.kind);
+  const firstYears = firstYearsOf(listing);
   const badges = (
     <>
+      {wide && firstYears === "yes" && <span className="badge first">Open to first years</span>}
       {listing.notOnTrackr && <span className="badge star">Not on The Trackr</span>}
       {isRegisterInterest(listing) && <span className="badge register">Register interest</span>}
       {listing.active && isNew(listing, firstUpload) && <span className="badge new">New</span>}
@@ -115,6 +120,29 @@ function Card({ listing, progress, firstUpload, listStatus, saveProgress, showTo
         <span key={part}>{part}</span>
       ))}
     </div>
+  );
+  const yearsLine = wide && (
+    <p className="first-years">
+      <strong>{FIRST_YEARS[firstYears]}</strong>
+      {listing.firstYearsWhy && <span className="why-years"> {listing.firstYearsWhy}</span>}
+    </p>
+  );
+  const tagsLine = listing.tags?.length > 0 && (
+    <p className="tags">
+      <span className="visually-hidden">Tags: </span>
+      {listing.tags.map((t) =>
+        onTag ? (
+          <button key={t} type="button" className="tag" onClick={() => onTag(t)}>
+            {t}
+            <span className="visually-hidden">: show only these</span>
+          </button>
+        ) : (
+          <span key={t} className="tag">
+            {t}
+          </span>
+        ),
+      )}
+    </p>
   );
   const statusSelect = (
     <label className="status">
@@ -161,6 +189,8 @@ function Card({ listing, progress, firstUpload, listStatus, saveProgress, showTo
           </div>
           <Reveal show={more} className="row-details">
             {meta}
+            {yearsLine}
+            {tagsLine}
             <Apply app={listing.apply} />
             <div className="actions">
               {addNote}
@@ -193,6 +223,8 @@ function Card({ listing, progress, firstUpload, listStatus, saveProgress, showTo
             </p>
           )}
           {meta}
+          {yearsLine}
+          {tagsLine}
           <Apply app={listing.apply} />
           <div className="actions">
             {statusSelect}
@@ -231,8 +263,11 @@ function Card({ listing, progress, firstUpload, listStatus, saveProgress, showTo
 // only staggers a card's entrance, so a change to it alone is ignored.
 export default memo(
   Card,
-  (a, b) => a.listing === b.listing && a.progress === b.progress && a.firstUpload === b.firstUpload && a.listStatus === b.listStatus && a.leaving === b.leaving && a.compact === b.compact && a.showKind === b.showKind && a.saveProgress === b.saveProgress && a.showToast === b.showToast && a.demo === b.demo && a.why === b.why,
+  (a, b) => a.listing === b.listing && a.progress === b.progress && a.firstUpload === b.firstUpload && a.listStatus === b.listStatus && a.leaving === b.leaving && a.compact === b.compact && a.showKind === b.showKind && a.saveProgress === b.saveProgress && a.showToast === b.showToast && a.demo === b.demo && a.why === b.why && a.onTag === b.onTag,
 );
+
+// What a card says about first years applying to an internship or placement.
+const FIRST_YEARS = { yes: "First years can apply.", no: "First years can’t apply.", unclear: "Not stated whether first years can apply." };
 
 /** "Next step" date for listings in progress: when the test is due or the interview is. */
 function NextStep({ listing, status, nextStep, saveProgress }) {

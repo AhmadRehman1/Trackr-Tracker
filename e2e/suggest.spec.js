@@ -1,36 +1,50 @@
 import { test, expect } from "./helpers.js";
 
-// "Find programmes for you" on the live list. The local site has no Workers
-// AI (deploy.sh adds it), so it matches on the question's own words: the
-// model's side is tested in test/suggest.test.js.
+// "Find programmes for you": the button in the bottom corner and the panel
+// it opens (a sheet on phones). The local site has no Workers AI (deploy.sh
+// adds it), so answers come from the question's own words: the model's side
+// is tested in test/suggest.test.js.
 
-/** The panel, with its form open (on phones it folds behind a button). */
-async function openPanel(page) {
-  await page.goto("/opportunities");
-  const panel = page.locator("#suggest");
-  await expect(panel.getByRole("heading", { name: "Find programmes for you" })).toBeVisible();
-  const toggle = panel.locator("button[aria-controls='suggest-form']");
-  if (await toggle.isVisible()) {
-    await expect(toggle).toHaveText("Describe what you want");
-    await toggle.click();
-    await expect(toggle).toHaveText("Hide");
-    await expect(toggle).toHaveAttribute("aria-expanded", "true");
-  }
+const launcherOf = (page) => page.getByRole("button", { name: "Find programmes", exact: true });
+
+/** The panel, opened from the corner button, with focus in its question box. */
+async function openPanel(page, path = "/opportunities") {
+  await page.goto(path);
+  await launcherOf(page).click();
+  const panel = page.getByRole("dialog", { name: "Find programmes for you" });
+  await expect(panel).toBeVisible();
+  await expect(panel.getByLabel("What are you looking for?")).toBeFocused();
   return panel;
 }
 
+test("the corner button opens the panel; Esc and Close put it away and focus goes back", async ({ page }) => {
+  const panel = await openPanel(page);
+  // The panel takes the button's place.
+  await expect(launcherOf(page)).toBeHidden();
+  await page.keyboard.press("Escape");
+  await expect(panel).toBeHidden();
+  await expect(launcherOf(page)).toBeFocused();
+  await launcherOf(page).click();
+  await expect(panel).toBeVisible();
+  await panel.getByRole("button", { name: /^Close/ }).click();
+  await expect(panel).toBeHidden();
+  await expect(launcherOf(page)).toBeFocused();
+});
+
 test("a visitor describes what they want and gets picks from the list, each saying why", async ({ page, expectAccessible }) => {
   const panel = await openPanel(page);
-  const box = panel.getByLabel("What are you looking for?");
-  await expect(box).toBeVisible();
   // Starts on the first-year programmes; the others are a tap away.
   await expect(panel.getByRole("button", { name: "Spring weeks, insight and events" })).toHaveAttribute("aria-pressed", "true");
   await expect(panel.getByRole("button", { name: "Internships" })).toHaveAttribute("aria-pressed", "false");
   await expect(panel.getByText(/An AI model on Cloudflare/)).toBeVisible();
 
-  await box.fill("Something at Goldman, please");
+  await panel.getByLabel("What are you looking for?").fill("Something at Goldman, please");
   await panel.getByRole("button", { name: "Suggest programmes" }).click();
-  await expect(panel.getByText(/^1 pick for “Something at Goldman, please”/)).toBeVisible();
+  const found = panel.getByRole("heading", { name: /^1 pick for “Something at Goldman, please”/ });
+  await expect(found).toBeVisible();
+  // The answer's heading takes focus, and a screen reader hears one line about it.
+  await expect(found).toBeFocused();
+  await expect(panel.getByRole("status")).toHaveText("1 programme found");
   await expect(panel.getByText("from 4 programmes on today’s list")).toBeVisible();
   const pick = panel.getByRole("listitem").filter({ hasText: "Goldman Sachs" });
   await expect(pick.getByRole("link", { name: /Spring Week 2027/ })).toBeVisible();
@@ -40,14 +54,14 @@ test("a visitor describes what they want and gets picks from the list, each sayi
 
   // It's an ordinary card: mark it, and it's on your applications.
   await pick.getByLabel("Status").selectOption("applied");
+  await page.keyboard.press("Escape");
   await expect(page.getByRole("tab", { name: /My applications\s*1/ })).toBeVisible();
 
-  // Switching tabs and back keeps the picks; Clear takes them away.
-  await page.getByRole("tab", { name: /My applications/ }).click();
-  await page.getByRole("tab", { name: /Opportunities/ }).click();
-  await expect(panel.getByText(/^1 pick for/)).toBeVisible();
+  // Closing keeps the answer; Clear takes it away.
+  await launcherOf(page).click();
+  await expect(panel.getByRole("heading", { name: /^1 pick for/ })).toBeVisible();
   await panel.getByRole("button", { name: "Clear suggestions" }).click();
-  await expect(panel.getByText(/^1 pick for/)).toHaveCount(0);
+  await expect(panel.getByRole("heading", { name: /^1 pick for/ })).toHaveCount(0);
   await expect(panel.getByLabel("What are you looking for?")).toHaveValue("");
 });
 
@@ -82,9 +96,17 @@ test("when the site can't be reached, the person is told and can try again", asy
   await expect(panel.getByText("Couldn’t reach the site. Check your connection and try again.")).toBeVisible();
   // Back online: asking again works.
   await panel.getByRole("button", { name: "Try again" }).click();
-  await expect(panel.getByText(/^1 pick for “Goldman”/)).toBeVisible();
+  await expect(panel.getByRole("heading", { name: /^1 pick for “Goldman”/ })).toBeVisible();
   // Asking with nothing written says what to write.
   await panel.getByLabel("What are you looking for?").fill("");
   await panel.getByRole("button", { name: "Suggest programmes" }).click();
   await expect(panel.getByText(/Say what you’re looking for first/)).toBeVisible();
+});
+
+test("the corner button is on the front page and your tracker too", async ({ page, tokens }) => {
+  await page.goto("/");
+  await expect(launcherOf(page)).toBeVisible();
+  await page.goto(`/#t=${tokens.reader}`);
+  await expect(page.getByText(/^Hi Tester/)).toBeVisible();
+  await expect(launcherOf(page)).toBeVisible();
 });

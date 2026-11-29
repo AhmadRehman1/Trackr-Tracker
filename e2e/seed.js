@@ -7,10 +7,33 @@ const base = `http://127.0.0.1:${port}`;
 export const day = (days) => new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
 
 export const LISTINGS = [
-  { key: "trackr:1", company: "Goldman Sachs", title: "Spring Week 2027", url: "https://example.com/gs", kind: "Spring week", deadline: day(2), details: "London" },
-  { key: "trackr:2", company: "J.P. Morgan", title: "Markets Spring Insight", url: "https://example.com/jpm", kind: "Spring week", deadline: day(25), details: "Women" },
+  { key: "trackr:1", company: "Goldman Sachs", title: "Spring Week 2027", url: "https://example.com/gs", kind: "Spring week", deadline: day(2), details: "London", tags: ["Bank"] },
+  { key: "trackr:2", company: "J.P. Morgan", title: "Markets Spring Insight", url: "https://example.com/jpm", kind: "Spring week", deadline: day(25), details: "Women", tags: ["Markets and trading", "Bank", "Women"] },
   { key: "targetjobs:event-3", company: "KPMG", title: "Insight Evening", url: "https://example.com/kpmg", kind: "Event", eventDate: day(5), details: "Canada Square" },
   { key: "higherin:4", company: "Deloitte", title: "Audit Open Day", url: "https://example.com/deloitte", kind: "Insight programme", details: "Not open yet" },
+  // Internships say whether first years can apply (src/years.js).
+  {
+    key: "trackr:5",
+    company: "Houlihan Lokey",
+    title: "2027 Summer Analyst Programme",
+    url: "https://example.com/hl",
+    kind: "Summer internship",
+    deadline: day(20),
+    tags: ["Investment banking", "Boutique bank"],
+    firstYears: "yes",
+    firstYearsWhy: "The listing says: “We welcome applications from first and second year students.”",
+  },
+  {
+    key: "trackr:6",
+    company: "Lazard",
+    title: "2027 Summer Internship",
+    url: "https://example.com/lazard",
+    kind: "Summer internship",
+    deadline: day(30),
+    tags: ["Investment banking", "Boutique bank"],
+    firstYears: "no",
+    firstYearsWhy: "The Trackr’s note says: “Open to penultimate-year students.”",
+  },
 ];
 
 // The browser projects in playwright.config.js.
