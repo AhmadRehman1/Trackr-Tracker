@@ -81,6 +81,7 @@ function JustIn({ fresh }) {
       .slice(0, 6) ?? [];
   const [at, setAt] = useState(0);
   const [held, setHeld] = useState(false);
+  const touch = useRef(null);
   const [seen, setSeen] = useState(true);
   const box = useRef(null);
   const turning = picks.length > 1 && !held && seen && !reducedMotion();
@@ -102,26 +103,60 @@ function JustIn({ fresh }) {
     return () => clearTimeout(t);
   }, [turning, at, picks.length]);
   if (!picks.length) return null;
-  const pick = picks[at % picks.length];
+  const n = picks.length;
+  const pick = picks[at % n];
   const when = describeWhen(pick);
+  const go = (step) => setAt((i) => (i + step + n) % n);
   const hold = { onMouseEnter: () => setHeld(true), onMouseLeave: () => setHeld(false), onFocus: () => setHeld(true), onBlur: () => setHeld(false) };
+  // A swipe sideways on a phone moves through them too.
+  const swipe = {
+    onTouchStart: (e) => (touch.current = e.touches[0].clientX),
+    onTouchEnd: (e) => {
+      const dx = e.changedTouches[0].clientX - (touch.current ?? e.changedTouches[0].clientX);
+      if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1);
+      touch.current = null;
+    },
+  };
   return (
-    <a ref={box} className={`just-in${turning ? " is-turning" : ""}`} href={`/opportunities?q=${encodeURIComponent(pick.company)}`} {...hold}>
-      <span className="just-in-head">
+    <section
+      ref={box}
+      className={`just-in${turning ? " is-turning" : ""}`}
+      aria-roledescription="carousel"
+      aria-label="New this week"
+      onKeyDown={(e) => {
+        if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+          e.preventDefault();
+          go(e.key === "ArrowRight" ? 1 : -1);
+        }
+      }}
+      {...hold}
+      {...swipe}
+    >
+      <div className="just-in-head">
         <span className="just-in-label">New this week</span>
-        {picks.length > 1 && (
-          <span className="just-in-count" aria-hidden="true">
-            {(at % picks.length) + 1} of {picks.length}
+        {n > 1 && (
+          <span className="just-in-nav">
+            <button type="button" className="just-in-step press" onClick={() => go(-1)}>
+              <span aria-hidden="true">‹</span>
+              <span className="visually-hidden">Previous</span>
+            </button>
+            <span className="just-in-count" aria-live="polite">
+              {(at % n) + 1} of {n}
+            </span>
+            <button type="button" className="just-in-step press" onClick={() => go(1)}>
+              <span aria-hidden="true">›</span>
+              <span className="visually-hidden">Next</span>
+            </button>
           </span>
         )}
-      </span>
-      <span key={pick.key} className="just-in-body">
+      </div>
+      <a key={pick.key} className="just-in-body" href={`/opportunities?q=${encodeURIComponent(pick.company)}`}>
         <strong>{pick.company}</strong>
         <span className="just-in-title">{displayTitle(pick)}</span>
         {when && <span className={`just-in-when${when.urgent ? " urgent" : ""}`}>{when.label}</span>}
-      </span>
+      </a>
       <span key={`rail-${at}`} className="just-in-rail" style={{ "--ms": `${JUST_IN_MS}ms` }} aria-hidden="true" />
-    </a>
+    </section>
   );
 }
 
