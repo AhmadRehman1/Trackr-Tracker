@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-11-28T05:51:23.071Z",
+  "updatedAt": "2026-11-29T05:51:33.104Z",
   "trackerIssue": null,
   "siteImported": true,
-  "lastDailyRun": "2026-11-28",
+  "lastDailyRun": "2026-11-29",
   "widened": [
     "efinancialcareers",
     "firm-boards",
@@ -702,6 +702,10 @@
       "label": "Credit Agricole CIB — Industrial Placement Programme 2027 - Global Compliance Division"
     },
     {
+      "id": "efinancialcareers:4GyJtYDaPuRKcjgk",
+      "label": "BBVA — Engineering & AI Operations Off-Cycle Internship"
+    },
+    {
       "id": "efinancialcareers:4I0BkFPygrnkVRq9",
       "label": "Wiser — Off Cycle Internship - Strategic, Defense and Shareholder Advisory (SDSA) London"
     },
@@ -756,10 +760,6 @@
     {
       "id": "efinancialcareers:8zToLzYNCBOZq3Lc",
       "label": "INDEFI GROUP — Strategy Consultant Intern - Corporate Strategy - London"
-    },
-    {
-      "id": "efinancialcareers:9DKXEF1aqyPjuMSd",
-      "label": "Citi — Banking, Investment Banking, Summer Analyst, London - United Kingdom 2027"
     },
     {
       "id": "efinancialcareers:ABwBdUlWHfhm1hd3",
@@ -1018,6 +1018,10 @@
       "label": "M&G — Asset Management: Private Markets Internship (London)"
     },
     {
+      "id": "efinancialcareers:mqmeKrPYiotLHOeA",
+      "label": "Rothschild & Co — Leveraged Finance 2027 Summer Analyst Programme"
+    },
+    {
       "id": "efinancialcareers:mTL4BFmcpMAVVqp1",
       "label": "Scotiabank — 2027 UK Global Transaction Banking Summer Internship (London (UK), ENG, GB)"
     },
@@ -1048,10 +1052,6 @@
     {
       "id": "efinancialcareers:PlfJL5ZWbgiIDQfZ",
       "label": "PIMCO — 2027 Summer Intern - Client Solutions & Analytics Quantitative Research Analyst (MFE), London"
-    },
-    {
-      "id": "efinancialcareers:PxxyFmn7jfLeaG8f",
-      "label": "Blackstone — 2027 Blackstone Strategic Partners Off Cycle Intern (London)"
     },
     {
       "id": "efinancialcareers:q0OQkMLphIUQQVUa",
@@ -3466,10 +3466,6 @@
       "label": "Credit Agricole CIB — Industrial Placement Programme 2027 - Global Markets Division"
     },
     {
-      "id": "targetjobs:job-260929",
-      "label": "TPT Retirement Solutions — Investment Internship"
-    },
-    {
       "id": "targetjobs:job-260961",
       "label": "Mediobanca — M&A FIG Internship"
     },
@@ -3710,10 +3706,6 @@
       "label": "Graphcore — Cloud Platform Summer Intern 2027"
     },
     {
-      "id": "trackr:5jf3p2wpft",
-      "label": "AtkinsRéalis — Digital and Technology Industrial Year Placement"
-    },
-    {
       "id": "trackr:5o0vmb4u8m",
       "label": "EY — Technology Consulting Summer Internship - 2027"
     },
@@ -3728,10 +3720,6 @@
     {
       "id": "trackr:65ygpeympp",
       "label": "Citi — Investment Banking – Healthcare, Placement Analyst, 2027"
-    },
-    {
-      "id": "trackr:6mbsldj6ti",
-      "label": "UBS — 2027 Off-Cycle Internship - Global Banking DCM"
     },
     {
       "id": "trackr:6xgkcen2h8",
