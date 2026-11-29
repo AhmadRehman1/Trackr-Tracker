@@ -12,6 +12,7 @@ import {
 } from "../filters.js";
 import { monthRangeIsOver, monthYearIsOver, parseDayMonthYear, singleDate, spellMonthYear, toIsoDate } from "../dates.js";
 import { fromTrackr } from "../application.js";
+import { readYears } from "../years.js";
 import { TRACKR_PAGE, cleanUrl } from "../links.js";
 
 const API_URL = "https://api.the-trackr.com/programmes";
@@ -116,6 +117,8 @@ export default {
           // Unparsed event dates are ranges like "Sep - Nov"; still worth showing.
           details: [eligibilityLabel(p), !eventDate && spellMonthYear(p.eventDate), formatLabel(p.format)].filter(Boolean).join(" · "),
           application: fromTrackr(p),
+          // Who can apply, when its eligibility or notes say ("Class of 2028", "Open to first-year students").
+          years: readYears([p.eligibility, p.notes].filter(Boolean).join(". "), new Date(), "trackr"),
         });
       }
     }

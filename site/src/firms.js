@@ -9,6 +9,7 @@
 // it first and the link preview names it.
 
 import { namesAFirm, slugOf } from "../app/src/lib/firms.js";
+import { firstYearsOf, WIDE_KINDS } from "../app/src/lib/tags.js";
 import { FIRMS, firmTests } from "../../src/firm-tests.js";
 import { PROVIDERS } from "../../src/practice.js";
 import { day, esc, isOpen, isPast, nextDate, today } from "./seo.js";
@@ -123,7 +124,9 @@ function whenOf(l, now) {
 function row(l, firm, now, shared) {
   const when = whenOf(l, now);
   const open = isOpen(l, now);
-  const details = [l.kind, (l.details ?? "").replace(/^Register interest( · )?/, ""), open ? null : "Opening later"].filter(Boolean);
+  // An internship or placement says whether first years can apply (src/years.js), when it's known.
+  const years = WIDE_KINDS.includes(l.kind) ? { yes: "Open to first years", no: "Not for first years" }[firstYearsOf(l)] : null;
+  const details = [l.kind, years, (l.details ?? "").replace(/^Register interest( · )?/, ""), open ? null : "Opening later"].filter(Boolean);
   const title = external(l.url) ? `<a class="title" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(titleOf(l))}<span class="visually-hidden"> (opens in a new tab)</span></a>` : `<span class="title">${esc(titleOf(l))}</span>`;
   const share = `/firms/${firm.slug}?l=${encodeURIComponent(l.key)}`;
   // "Tell me when it opens": a link to sign up that follows it (nav.js adds

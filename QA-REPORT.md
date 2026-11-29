@@ -44,22 +44,20 @@ cap and the middle of five. If the speed job fails with no change to the
 app, re-run it once. If it fails on a change, the change made the list
 slower.
 
-The app's JavaScript budget (`test/bundle-size.test.js`) is 37,657 bytes
-gzipped, a tenth over the 34,234 measured.
-
-### App size: baseline raised on 28 November 2026
-
-Two features have been added since the baseline: referral links (about
-1,100 bytes gzipped) and "Find programmes for you", the AI suggestions (the
-question form, the corner button that opens it as a panel or a phone sheet,
-and their motion; about 2,600 bytes). Together they took the app to 37,938
-bytes, over the 37,657 budget. Removing code the panel no longer needs
-(it stays mounted when closed, so it doesn't have to hold its state
-elsewhere) brought it to 37,831. What's left is the feature itself, so the
-baseline is now 37,831 bytes, and the budget a tenth over that, 41,614.
-Splitting the panel into a chunk loaded on first open would cut what a
-phone downloads up front, but the check counts every chunk, so it wouldn't
-change this number.
+The app's JavaScript budget (`test/bundle-size.test.js`) is a tenth over
+its baseline: 34,234 bytes gzipped as measured, plus 1,549 bytes added on
+29 November 2026 for tags and first years (the Area and Firm type menus,
+the "Open to first years" filter, the tags and first-year line on each
+card, and the list of tags with the words people search for them by), and
+729 bytes added the same day for the "Find programmes for you" corner
+button (the button, the panel or phone sheet it opens, and their motion;
+measured as the app with it, 39,471 bytes, less the app without it,
+38,742), so 36,512 and a budget of 40,163. The app was already 37,128
+bytes, within 529 of the old budget, and this is new code, not growth in
+old code. Code the panel no longer needs (it stays mounted when closed, so
+it doesn't hold its state elsewhere) was removed first. Splitting the panel
+into a chunk loaded on first open would cut what a phone downloads up
+front, but the check counts every chunk, so it wouldn't change this number.
 
 ## Issues found
 

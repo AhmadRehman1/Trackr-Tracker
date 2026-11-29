@@ -8,6 +8,7 @@ import {
   PICK_RULES,
   SEARCH_RULES,
   askModel,
+  asksAsFirstYear,
   neuronsUsed,
   normalise,
   pickInput,
@@ -142,6 +143,21 @@ test("2. the picks: the model reads the shortlist, numbered, and the question", 
   assert.match(PICK_RULES, /Never give two programmes the same reason/);
   assert.match(input.messages[1].content, /^Shortlist \(number \| firm \| programme/);
   assert.equal(input.messages[2].content, `Today is ${TODAY}.\nWhat they want: """I'm a first year trying to go IB"""`);
+});
+
+test("the shortlist reads tags, and leaves out internships first years can't apply to when they say they're one", () => {
+  const listings = [
+    { key: "a", company: "Lazard", title: "Summer Analyst", kind: "Summer internship", deadline: "2099-12-01", tags: ["Investment banking", "Boutique bank"], firstYears: "no", firstYearsWhy: "Penultimate only." },
+    { key: "b", company: "Houlihan Lokey", title: "Summer Analyst", kind: "Summer internship", deadline: "2099-12-02", tags: ["Investment banking", "Boutique bank"], firstYears: "yes", firstYearsWhy: "Any year." },
+    { key: "c", company: "Arma Partners", title: "Summer Analyst", kind: "Summer internship", deadline: "2099-12-03", tags: ["Investment banking", "Boutique bank"], firstYears: "unclear", firstYearsWhy: "Not stated." },
+  ];
+  const plan = { firms: [], words: ["investment banking"], openNow: false };
+  assert.deepEqual(shortlist(listings, plan, { today: TODAY }).map((s) => s.listing.key), ["a", "b", "c"], "the tag counts as a word in the title");
+  assert.deepEqual(shortlist(listings, plan, { today: TODAY, firstYear: true }).map((s) => s.listing.key), ["b", "c"], "first years: the one they can apply to first");
+  assert.match(shortlistText(shortlist(listings, plan, { today: TODAY }), TODAY).split("\n")[1], /\| first years can apply \| Investment banking, Boutique bank$/);
+  assert.match(PICK_RULES, /If they say they're a first year, never pick an internship or placement marked "not for first years"/);
+  for (const ask of ["I'm a first year", "1st-year student after M&A", "fresher looking for trading"]) assert.ok(asksAsFirstYear(ask), ask);
+  for (const ask of ["Penultimate year, IB", "first-class degree"]) assert.ok(!asksAsFirstYear(ask), ask);
 });
 
 test("2. the model's picks: only numbers on the shortlist, each once, a reason each, at most ten", () => {

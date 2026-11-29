@@ -169,6 +169,56 @@ test("internships and placements are added quietly the first time, and announced
   assert.match(next.emails[0].text, /Summer & off-cycle internships/i);
 });
 
+test("each internship's own page is read for whether first years can apply, once, and the report says", async (t) => {
+  const page = "https://example.com/jobs/12345-summer-internship";
+  const OPEN = { ...programme("open", "Houlihan Lokey", "2027 Summer Analyst Programme", 40), url: page };
+  const QUIET = { ...programme("quiet", "Lazard", "2027 Summer Internship", 45), url: "https://example.com/jobs/23456-summer-internship" };
+  const PLACEMENT = programme("pl", "Barclays", "Industrial Placement 2027/28", 50);
+  const web = { trackr: { "spring-weeks": [GS], "summer-internships": [OPEN, QUIET], "industrial-placements": [PLACEMENT] }, pages: { [page]: "<p>We welcome applications from first and second year students.</p>" } };
+  const dir = await project({ lastDailyRun: day(-1), widened: ["trackr"], entries: [{ id: "trackr:gs", label: "Goldman Sachs — Spring Week" }] });
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const { code, out, emails, state, report } = await run(dir, { web });
+
+  assert.equal(code, 0, out);
+  assert.match(out, /First years: 1 internships and placements say first years can apply, 1 say or imply they can't, 1 don't say \(2 listing pages read today\)/);
+  assert.deepEqual(state.years, {
+    "trackr:open": { at: day(0), first: true, quote: "We welcome applications from first and second year students." },
+    "trackr:quiet": { at: day(0), first: null },
+  });
+  const row = (name) => report.split("\n").find((line) => line.includes(name));
+  assert.match(row("Houlihan Lokey"), /\| Summer internship \| Yes \|.*\| Investment banking, Boutique bank \|$/);
+  assert.match(row("Lazard"), /\| Summer internship \| Not stated \|/);
+  assert.match(row("Barclays"), /\| Placement \| No \|.*\| Bank \|$/);
+  assert.match(row("Goldman Sachs"), /\| Spring week \|  \|.*\| Bank \|$/);
+  // The email says so too.
+  assert.match(emails[0].text, /Houlihan Lokey[\s\S]*Open to first years/);
+});
+
+test("an internship already listed that's found to take first years is news to first years, once", async (t) => {
+  const page = "https://example.com/jobs/34567-summer-internship";
+  const FOUND = { ...programme("found", "Evercore", "2027 Summer Analyst Programme", 40), url: page };
+  const web = { trackr: { "spring-weeks": [GS], "summer-internships": [FOUND] }, pages: { [page]: "<p>Open to students in any year of study.</p>" } };
+  const seen = [{ id: "trackr:gs", label: "Goldman Sachs — Spring Week" }, { id: "trackr:found", label: "Evercore — 2027 Summer Analyst Programme" }];
+  const dir = await project({ lastDailyRun: day(-1), widened: ["trackr"], entries: seen });
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const { code, out, emails, state } = await run(dir, { web });
+
+  assert.equal(code, 0, out);
+  assert.deepEqual(state.firstYearsOpen, { "trackr:found": day(0) });
+  // Nothing else is new, but the owner (who hasn't said what they're applying for: a first year) hears about it.
+  assert.equal(emails.length, 1);
+  assert.match(emails[0].subject, /^1 new opportunity\b/);
+  assert.match(emails[0].text, /INTERNSHIPS THAT TAKE FIRST YEARS \(1\)[\s\S]*Evercore/);
+
+  // Found yesterday: no email about it again, and the day it was found is kept.
+  const next = await project({ ...state, lastDailyRun: day(-1), entries: seen, firstYearsOpen: { "trackr:found": day(-1) } });
+  t.after(() => rm(next, { recursive: true, force: true }));
+  const again = await run(next, { web });
+  assert.equal(again.code, 0, again.out);
+  assert.equal(again.emails.length, 0);
+  assert.deepEqual(again.state.firstYearsOpen, { "trackr:found": day(-1) });
+});
+
 test("a flood of new listings from one source is added without emailing anyone, and the owner is told", async (t) => {
   const dir = await project({ lastDailyRun: day(-1), widened: ["trackr"], entries: [{ id: "trackr:gs", label: "Goldman Sachs — Spring Week" }] });
   t.after(() => rm(dir, { recursive: true, force: true }));

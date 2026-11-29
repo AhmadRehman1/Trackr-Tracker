@@ -2,6 +2,7 @@ import { fetchJson } from "../http.js";
 import { isFirstYearTitle, isUkLocation, kindFromTitle, studentRoleKind } from "../filters.js";
 import { formatDate } from "../dates.js";
 import { fromText } from "../application.js";
+import { readYears } from "../years.js";
 
 // eFinancialCareers' public job-search API (used by its own site). Its search
 // is relevance-ranked and fuzzy - "spring week" also returns Java developer
@@ -50,6 +51,8 @@ export default {
           url: SITE + job.detailsPageUrl,
           ...(firstYear ? { kind: kindFromTitle(job.title) } : { kind: wideKind, wide: true }),
           application: fromText(job.description),
+          years: readYears(job.description),
+          described: !!job.description,
           // No usable deadline: eFC's expirationDate is a far-future placeholder.
           details: [
             job.jobLocation?.city || location,

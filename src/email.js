@@ -85,9 +85,11 @@ export function renderEmail({
   const fresh = sections.flatMap((s) =>
     s.entries.map((e) => ({
       ...e,
-      sourceName: ["trackr", "opened", "followed"].includes(s.sourceId) ? null : s.name,
+      sourceName: ["trackr", "opened", "followed", "first-years"].includes(s.sourceId) ? null : s.name,
       // "Tell me when it opens": the person asked about these.
       ...(s.sourceId === "followed" ? { followed: true } : {}),
+      // Already listed, and just found to take first years (src/personal.js).
+      ...(s.sourceId === "first-years" ? { firstYearNews: true } : {}),
     })),
   );
   const followed = fresh.filter((e) => e.followed);
@@ -207,7 +209,12 @@ function groupNew(all) {
   if (followed.length > 0) {
     groups.push({ title: "Opened, as you asked", highlight: true, entries: followed });
   }
-  const fresh = all.filter((e) => !e.followed);
+  // Internships already listed that we've just found take first years: news to a first year.
+  const firstYears = all.filter((e) => e.firstYearNews && !e.followed).sort(byDate);
+  if (firstYears.length > 0) {
+    groups.push({ title: "Internships that take first years", note: "Already listed; we’ve just found that first years can apply", highlight: true, entries: firstYears, limit: MAX_WIDE_GROUP });
+  }
+  const fresh = all.filter((e) => !e.followed && !e.firstYearNews);
   const flagged = fresh.filter((e) => e.notOnTrackr).sort(byDate);
   if (flagged.length > 0) {
     groups.push({
@@ -257,7 +264,9 @@ function singular(title) {
 }
 
 function metaParts(entry) {
-  return [entry.details, entry.sourceName && `via ${entry.sourceName}`].filter(Boolean);
+  // An internship or placement that first years can apply to says so (src/years.js).
+  const firstYears = entry.firstYearsWhy && entry.firstYears === "yes" ? "Open to first years" : null;
+  return [firstYears, entry.details, entry.sourceName && `via ${entry.sourceName}`].filter(Boolean);
 }
 
 /**

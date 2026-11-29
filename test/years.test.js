@@ -1,0 +1,213 @@
+import { test, after } from "node:test";
+import assert from "node:assert/strict";
+
+// http.js picks its proxy when it's first imported.
+delete process.env.HTTPS_PROXY;
+delete process.env.https_proxy;
+const { MockAgent, setGlobalDispatcher, getGlobalDispatcher } = await import("undici");
+const { firstYearsOf, firstYearsSince, fromRelevantFor, listingText, pageWords, readYears, readYearsFromPages, shareYears } = await import("../src/years.js");
+
+const original = getGlobalDispatcher();
+after(() => setGlobalDispatcher(original));
+
+// Current first years started in September 2026, so they graduate in 2029 (or 2030).
+const NOW = new Date("2026-11-29T12:00:00Z");
+const says = (text) => readYears(text, NOW)?.first ?? null;
+
+test("readYears: first years let in, in so many words", () => {
+  for (const text of [
+    "Open to first and second year students.",
+    "This internship is open to students in any year of study.",
+    "We welcome applications from first-year undergraduates.",
+    "No experience needed; open to students of all years",
+    "No prior experience required, and first year students are welcome.",
+    // "Insight into" isn't another programme.
+    "This internship is open to first-year students and offers insight into trading.",
+    "Students in their first year at a UK university can apply.",
+    "We are looking for students in their first or second year of an undergraduate degree",
+    "<p>This is a summer internship for students currently in their <strong>1st year</strong> of university.</p>",
+    "Rising sophomores and juniors",
+    "Explicitly open for first-year students",
+    // Graduating in 2029 or later: a first year.
+    "Open to students graduating in 2028 or 2029.",
+    "Class of 2029 and 2030 students may apply.",
+  ]) {
+    assert.equal(says(text), true, text);
+  }
+});
+
+test("readYears: first years ruled out, or sent to another programme", () => {
+  for (const text of [
+    "You must be in your penultimate year of study.",
+    "This programme is for penultimate year students. First years should apply to our Spring Week instead.",
+    "Unfortunately we cannot accept applications from first year students.",
+    "First year students are not eligible for this programme.",
+    "Candidates graduating in 2028.",
+    "2028 graduates only",
+    "You'll be a penultimate year student or in the first year of a two-year masters.",
+    // A year after graduating is later than graduating.
+    "Interns may join our 2029 Graduate Programme. Upon graduation in 2028, offers are made.",
+    "MSc students only.",
+    "Requires MSc or PhD",
+    "You should be entering your final year of university in September 2027.",
+    "Apply via email; open to final-year students",
+  ]) {
+    assert.equal(says(text), false, text);
+  }
+});
+
+test("readYears: nothing either way, and the sentence that said it", () => {
+  for (const text of [
+    "During your first year at Goldman Sachs you will rotate across desks.",
+    "In the second year of the programme you will lead projects.",
+    "You will gain first-hand experience of the markets.",
+    "The internship runs for 10 weeks in summer 2027.",
+    "",
+    null,
+  ]) {
+    assert.equal(says(text), null, String(text));
+  }
+  // A sentence letting them in wins over one that doesn't.
+  assert.deepEqual(readYears("Most interns are in their penultimate year. We also welcome first year students on four-year courses.", NOW), {
+    first: true,
+    quote: "We also welcome first year students on four-year courses.",
+    from: "listing",
+  });
+  assert.equal(readYears("x. ".repeat(10) + "Open to penultimate year students. " + "word ".repeat(60), NOW, "trackr").from, "trackr");
+  assert.ok(readYears(`Open to first year students ${"and more words ".repeat(30)}`, NOW).quote.length <= 180);
+});
+
+test("Higherin's year groups are the employer's own", () => {
+  assert.deepEqual(fromRelevantFor("1st-year and 2nd-year"), { first: true, says: "For 1st and 2nd years", from: "higherin" });
+  assert.equal(fromRelevantFor("2nd-year and final-year").first, false);
+  assert.equal(fromRelevantFor(null), null);
+});
+
+test("firstYearsOf: internships say why; everything else on the list is for first years", () => {
+  const internship = { kind: "Summer internship", title: "2027 Summer Internship" };
+  assert.deepEqual(firstYearsOf({ kind: "Spring week", title: "Spring Week" }, NOW), { firstYears: "yes", firstYearsWhy: null });
+  assert.equal(firstYearsOf(internship, NOW).firstYears, "unclear");
+  assert.match(firstYearsOf(internship, NOW).firstYearsWhy, /doesn’t say which years/);
+  assert.deepEqual(firstYearsOf({ ...internship, years: { first: true, quote: "Open to all years.", from: "listing" } }, NOW), {
+    firstYears: "yes",
+    firstYearsWhy: "The listing says: “Open to all years.”",
+  });
+  assert.deepEqual(firstYearsOf({ ...internship, years: { first: false, quote: "Final-year students only", from: "trackr" } }, NOW), {
+    firstYears: "no",
+    firstYearsWhy: "The Trackr’s note says: “Final-year students only”",
+  });
+  assert.deepEqual(firstYearsOf({ ...internship, years: fromRelevantFor("1st-year and 2nd-year") }, NOW), {
+    firstYears: "yes",
+    firstYearsWhy: "Higherin, where the firm lists it: “For 1st and 2nd years”.",
+  });
+  // The title wins.
+  const penultimate = { kind: "Summer internship", title: "Insight Penultimate Year Talent", years: { first: true, quote: "x", from: "listing" } };
+  assert.deepEqual(firstYearsOf(penultimate, NOW), { firstYears: "no", firstYearsWhy: "Its title says “Insight Penultimate Year Talent”." });
+  // A placement year comes after second year, unless the listing says otherwise.
+  assert.equal(firstYearsOf({ kind: "Placement", title: "Industrial Placement 2027" }, NOW).firstYears, "no");
+  assert.equal(firstYearsOf({ kind: "Placement", title: "Industrial Placement 2027", years: fromRelevantFor("1st-year") }, NOW).firstYears, "yes");
+});
+
+test("shareYears: a listing shown under another site's copy passes on what it said", () => {
+  const trackr = { key: "trackr:1", kind: "Summer internship" };
+  const board = { key: "firm-boards:1", kind: "Summer internship", duplicate: true, duplicateOf: trackr, years: { first: true, quote: "Any year.", from: "listing" } };
+  const said = { key: "trackr:2", kind: "Summer internship", years: { first: false, quote: "Penultimate only.", from: "trackr" } };
+  const other = { key: "higherin:2", duplicate: true, duplicateOf: said, years: { first: true, quote: "x", from: "listing" } };
+  shareYears([trackr, board, said, other]);
+  assert.equal(trackr.years.first, true);
+  assert.equal(said.years.first, false, "the copy shown keeps what it said itself");
+});
+
+test("firstYearsSince: the day each internship was first found to take first years", () => {
+  const e = (key, firstYears, extra = {}) => ({ key, kind: "Summer internship", firstYears, firstYearsWhy: "Why.", ...extra });
+  const entries = [e("a", "yes"), e("b", "yes"), e("c", "no"), e("d", "yes", { duplicate: true }), { key: "s", kind: "Spring week", firstYears: "yes", firstYearsWhy: null }];
+  assert.deepEqual(firstYearsSince(entries, { a: "2026-11-01", gone: "2026-11-02" }, "2026-11-29"), { a: "2026-11-01", b: "2026-11-29" });
+  assert.deepEqual(firstYearsSince(entries, undefined, "2026-11-29"), { a: "2026-11-29", b: "2026-11-29" });
+});
+
+test("readYearsFromPages: each internship's page is read once, and remembered", async () => {
+  const pages = {
+    "https://firm.example/jobs/1234-summer-internship": "<p>Open to first and second year students.</p>",
+    "https://firm.example/jobs/2345-off-cycle": "<p>A ten-week programme.</p>",
+    "https://firm.example/jobs/3456-placement": "<p>Penultimate year students only.</p>",
+  };
+  const read = [];
+  const pageOf = async (url) => {
+    read.push(url);
+    if (!(url in pages)) throw new Error("down");
+    return pages[url];
+  };
+  const entries = () => [
+    { key: "trackr:a", kind: "Summer internship", url: "https://firm.example/jobs/1234-summer-internship" },
+    { key: "trackr:b", kind: "Off-cycle internship", url: "https://firm.example/jobs/2345-off-cycle" },
+    { key: "trackr:c", kind: "Placement", url: "https://firm.example/jobs/3456-placement" },
+    // Not read: a spring week, a site's copy, one a site described, one already known, a careers home page, search results.
+    { key: "trackr:d", kind: "Spring week", url: "https://firm.example/jobs/4567-spring" },
+    { key: "higherin:e", kind: "Summer internship", duplicate: true, url: "https://firm.example/jobs/5678-copy" },
+    { key: "targetjobs:f", kind: "Summer internship", described: true, url: "https://firm.example/jobs/6789-described" },
+    { key: "trackr:g", kind: "Summer internship", url: "https://firm.example/jobs/7890-known", years: { first: false, quote: "x", from: "trackr" } },
+    { key: "trackr:h", kind: "Summer internship", url: "https://firm.example/careers" },
+    { key: "trackr:i", kind: "Summer internship", url: "https://firm.example/jobs?keyword=intern" },
+    { key: "trackr:j", kind: "Summer internship", url: "https://firm.example/jobs/9012-down" },
+  ];
+  const first = entries();
+  const memory = await readYearsFromPages(first, {}, { pageOf, now: NOW });
+  assert.deepEqual(read.sort(), [
+    "https://firm.example/jobs/1234-summer-internship",
+    "https://firm.example/jobs/2345-off-cycle",
+    "https://firm.example/jobs/3456-placement",
+    "https://firm.example/jobs/9012-down",
+  ]);
+  assert.deepEqual(first[0].years, { first: true, quote: "Open to first and second year students.", from: "page" });
+  assert.equal(first[1].years, undefined);
+  assert.equal(first[2].years.first, false);
+  assert.deepEqual(memory, {
+    "trackr:a": { at: "2026-11-29", first: true, quote: "Open to first and second year students." },
+    "trackr:b": { at: "2026-11-29", first: null },
+    "trackr:c": { at: "2026-11-29", first: false, quote: "Penultimate year students only." },
+  });
+
+  // The next day: what was found is used without reading again; only the page that was down is tried.
+  read.length = 0;
+  const second = entries();
+  const next = await readYearsFromPages(second, memory, { pageOf, now: new Date("2026-11-30T12:00:00Z") });
+  assert.deepEqual(read, ["https://firm.example/jobs/9012-down"]);
+  assert.equal(second[0].years.first, true);
+  assert.deepEqual(next, memory);
+
+  // A page that said nothing is read again after 30 days; listings gone from the list are forgotten.
+  read.length = 0;
+  const later = await readYearsFromPages(entries().slice(0, 2), memory, { pageOf, now: new Date("2027-01-05T12:00:00Z") });
+  assert.deepEqual(read, ["https://firm.example/jobs/2345-off-cycle"]);
+  assert.deepEqual(Object.keys(later).sort(), ["trackr:a", "trackr:b"]);
+
+  // At most `limit` pages a run.
+  read.length = 0;
+  await readYearsFromPages(entries(), {}, { pageOf, now: NOW, limit: 2 });
+  assert.equal(read.length, 2);
+});
+
+test("listingText reads a job board's own API, else the page's JobPosting or its text", async () => {
+  const agent = new MockAgent();
+  agent.disableNetConnect();
+  setGlobalDispatcher(agent);
+  agent
+    .get("https://acme.wd3.myworkdayjobs.com")
+    .intercept({ path: "/wday/cxs/acme/Early_Careers/job/London/Summer-Internship_R123", method: "GET" })
+    .reply(200, { jobPostingInfo: { jobDescription: "<p>Open to all years.</p>" } }, { headers: { "content-type": "application/json" } });
+  agent
+    .get("https://boards-api.greenhouse.io")
+    .intercept({ path: "/v1/boards/acme/jobs/987", method: "GET" })
+    .reply(200, { content: "First year students welcome." }, { headers: { "content-type": "application/json" } });
+  agent
+    .get("https://acme.tal.net")
+    .intercept({ path: "/opp/55-summer-internship", method: "GET" })
+    .reply(200, '<html><script type="application/ld+json">{"@type":"JobPosting","description":"Penultimate year students."}</script><body>Other words</body></html>');
+  assert.equal(await listingText("https://acme.wd3.myworkdayjobs.com/en-GB/Early_Careers/job/London/Summer-Internship_R123"), "<p>Open to all years.</p>");
+  assert.equal(await listingText("https://job-boards.greenhouse.io/acme/jobs/987"), "First year students welcome.");
+  assert.equal(await listingText("https://acme.tal.net/opp/55-summer-internship"), "Penultimate year students.");
+  // No JobPosting: the page's words, without its scripts and menus.
+  const words = pageWords("<html><nav>Menu for first years</nav><script>var x='first year'</script><main><p>Open to second years.</p></main></html>");
+  assert.doesNotMatch(words, /Menu|var x/);
+  assert.equal(readYears(words, NOW).first, false);
+});

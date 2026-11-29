@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useApp } from "../App.jsx";
 import { APPLYING, DEFAULT_TYPES, FIRM_BATCH, PREVIEW_COUNT, TOGGLES, TYPES } from "../lib/constants.js";
 import { describeWhen } from "../lib/dates.js";
 import { firmPath } from "../lib/firms.js";
-import { byFirm, campusOf, filtersOn, isNew, matchingListings, openRank, resolveType, typeCounts } from "../lib/listings.js";
+import { byFirm, campusOf, filtersOn, isNew, matchingListings, openRank, resolveType, tagCounts, typeCounts } from "../lib/listings.js";
+import { TAG_GROUPS, TAGS } from "../lib/tags.js";
 import UniversitySelect from "./UniversitySelect.jsx";
 import { useGlide, useLinger } from "../lib/motion.jsx";
 import Card, { SkeletonCard } from "./Card.jsx";
@@ -22,7 +23,7 @@ export default function Browse() {
   const shownView = useMemo(() => ({ ...view, type }), [view, type]);
   // A long list is drawn a batch of firms at a time, the next as you scroll towards its end.
   const [limit, setLimit] = useState(FIRM_BATCH);
-  const narrowing = [view.q, type, view.status, view.sort, view.smaller, view.openNow, view.soon, view.fresh, view.allCampuses, view.myCampus].join("|");
+  const narrowing = [view.q, type, view.status, view.sort, view.firstYears, view.area, view.firm, view.smaller, view.openNow, view.soon, view.fresh, view.allCampuses, view.myCampus].join("|");
   useEffect(() => setLimit(FIRM_BATCH), [narrowing]);
   // On phones the filters fold away behind one button, so listings start near the top.
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -34,10 +35,14 @@ export default function Browse() {
   const searchIsWhy = useMemo(() => !!(q && data && matches?.length === 0 && matchingListings(data, { ...shownView, q: "" }).length > 0), [q, data, shownView, matches]);
   const elsewhere = counts && matches?.length === 0 ? TYPES.filter((t) => t.kinds && counts[t.id] > 0) : [];
   const emptyText = searchIsWhy ? `Nothing matches "${q}".` : filtered ? "Nothing matches these filters." : "Nothing here yet.";
-  const filterCount = [!!view.allCampuses, !!view.myCampus, view.smaller, view.openNow, view.soon, view.fresh, view.status !== "todo"].filter(Boolean).length;
+  const filterCount = [!!view.allCampuses, !!view.myCampus, view.firstYears, !!view.area, !!view.firm, view.smaller, view.openNow, view.soon, view.fresh, view.status !== "todo"].filter(Boolean).length;
+  // The tags on today's list, with how many listings have each, for the Area and Firm type menus.
+  const tags = useMemo(() => (data ? tagCounts(data.listings.filter((l) => l.active)) : new Map()), [data]);
+  // A tag on a card narrows the list to it.
+  const onTag = useCallback((tag) => updateView(TAGS.find((t) => t.tag === tag)?.group === "firm" ? { firm: tag } : { area: tag }), [updateView]);
   const smallerShown = data?.listings.some((l) => l.active && l.notOnTrackr);
   const campusCount = useMemo(() => (data ? data.listings.filter((l) => l.active && campusOf(l)).length : 0), [data]);
-  const clear = () => updateView({ q: "", allCampuses: false, myCampus: false, smaller: false, openNow: false, soon: false, fresh: false, status: "todo" });
+  const clear = () => updateView({ q: "", allCampuses: false, myCampus: false, firstYears: false, area: "", firm: "", smaller: false, openNow: false, soon: false, fresh: false, status: "todo" });
   // A listing that has just left (marked applied, say) fades out where it was.
   const rows = useLinger(matches, (l) => l.key)?.map((r) => (r.item ? r : { item: r, leaving: false })) ?? null;
   const firms = useMemo(() => (rows ? byFirm(rows) : null), [rows]);
@@ -89,6 +94,8 @@ export default function Browse() {
           )}
         </div>
         <div className="row">
+          <TagSelect id="area-filter" label="Area" any="Any area" groups={TAG_GROUPS.filter((g) => g.id !== "firm")} counts={tags} value={view.area} onChange={(area) => updateView({ area })} />
+          <TagSelect id="firm-filter" label="Firm type" any="Any kind of firm" groups={TAG_GROUPS.filter((g) => g.id === "firm")} counts={tags} value={view.firm} onChange={(firm) => updateView({ firm })} />
           <label>
             Show{" "}
             <select id="status-filter" value={view.status} onChange={(e) => updateView({ status: e.target.value })}>
@@ -184,6 +191,7 @@ export default function Browse() {
                     showToast={showToast}
                     index={i % FIRM_BATCH}
                     demo={demo}
+                    onTag={onTag}
                   />,
                 ];
               })
@@ -213,7 +221,7 @@ const OPEN_ALL_UP_TO = 8;
  * One firm: its name, how many programmes and the soonest date, opening to
  * the programmes themselves as compact rows.
  */
-function Firm({ firm, open, onToggle, showKind, data, listStatus, saveProgress, showToast, index, demo }) {
+function Firm({ firm, open, onToggle, showKind, data, listStatus, saveProgress, showToast, index, demo, onTag }) {
   const live = firm.rows.filter((r) => !r.leaving);
   const n = live.length;
   // The soonest date among them (they're already in the list's order).
@@ -245,7 +253,7 @@ function Firm({ firm, open, onToggle, showKind, data, listStatus, saveProgress, 
       {open && (
         <ol className="rows" id={id}>
           {firm.rows.map(({ item: l, leaving }, i) => (
-            <Card key={l.key} compact showKind={showKind} listing={l} progress={data.progress[l.key]} firstUpload={data.firstUpload} listStatus={listStatus} saveProgress={saveProgress} showToast={showToast} index={i} leaving={leaving} demo={demo} />
+            <Card key={l.key} compact showKind={showKind} listing={l} progress={data.progress[l.key]} firstUpload={data.firstUpload} listStatus={listStatus} saveProgress={saveProgress} showToast={showToast} index={i} leaving={leaving} demo={demo} onTag={onTag} />
           ))}
         </ol>
       )}
@@ -317,6 +325,36 @@ function More({ left, onMore }) {
         Show {Math.min(left, FIRM_BATCH)} more firms
       </button>
     </li>
+  );
+}
+
+/**
+ * A menu of tags (Area, or Firm type), each with how many listings have it.
+ * Only tags on today's list are offered, plus the chosen one if it's gone.
+ */
+function TagSelect({ id, label, any, groups, counts, value, onChange }) {
+  const offered = groups.map((g) => ({ ...g, tags: g.tags.filter((t) => counts.has(t.tag) || t.tag === value) })).filter((g) => g.tags.length > 0);
+  if (offered.length === 0) return null;
+  const options = (g) =>
+    g.tags.map((t) => (
+      <option key={t.tag} value={t.tag}>
+        {t.tag} ({counts.get(t.tag) ?? 0})
+      </option>
+    ));
+  return (
+    <label htmlFor={id}>
+      {label}{" "}
+      <select id={id} value={value} onChange={(e) => onChange(e.target.value)}>
+        <option value="">{any}</option>
+        {offered.length === 1
+          ? options(offered[0])
+          : offered.map((g) => (
+              <optgroup key={g.id} label={g.id === "group" ? "Programmes for" : g.label}>
+                {options(g)}
+              </optgroup>
+            ))}
+      </select>
+    </label>
   );
 }
 

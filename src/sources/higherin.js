@@ -2,6 +2,7 @@ import { fetchJson, fetchText, mapWithConcurrency } from "../http.js";
 import { isFirstYearTitle, isUnwantedTitle, kindFromTitle, studentRoleKind } from "../filters.js";
 import { parseDayMonthYear } from "../dates.js";
 import { fromText } from "../application.js";
+import { fromRelevantFor, readYears } from "../years.js";
 
 // Higherin (formerly RateMyPlacement). Its search pages return JSON when
 // requested as XHR, which is what the site's own Vue frontend does.
@@ -72,6 +73,8 @@ export default {
                 ]
                   .filter(Boolean)
                   .join(" · "),
+                // Which years it's for, when the employer says (else its description, below).
+                years: fromRelevantFor(job.relevantFor),
               });
             }
           }
@@ -87,7 +90,10 @@ export default {
     const list = [...entries.values()];
     await mapWithConcurrency(list, 4, async (entry) => {
       try {
-        entry.application = fromText(jobPostingDescription(await fetchText(entry.url)));
+        const description = jobPostingDescription(await fetchText(entry.url));
+        entry.application = fromText(description);
+        entry.years ??= readYears(description);
+        entry.described = !!description;
       } catch {
         entry.application = null;
       }
