@@ -51,6 +51,10 @@ jobs:
 
       - run: npm ci
 
+      # The static pages in site/public are rendered from their JSX
+      # (site/app/src/pages); this fails if one was changed without the other.
+      - run: npm run pages -- --check
+
       - run: npm run build
 
       # What a phone downloads to run the app stays within its budget (test/bundle-size.test.js).

@@ -47,7 +47,8 @@ jobs:
           fi
 
       # The front page, live list and tracker are a React app (site/app),
-      # built into site/dist together with the static pages in site/public.
+      # built into site/dist together with the static pages in site/public
+      # (rendered from their JSX in site/app/src/pages first).
       - name: Build the website
         if: steps.secrets.outputs.ready == 'true'
         working-directory: site/app

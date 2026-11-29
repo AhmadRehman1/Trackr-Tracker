@@ -1,0 +1,23 @@
+// The static pages, written in JSX and rendered to plain HTML in
+// site/public by `npm run pages` (prerender.mjs). The front page, the live
+// list and the tracker aren't here: they're the app (index.html, main.jsx).
+import Accessibility from "./Accessibility.jsx";
+import Faq from "./Faq.jsx";
+import HowItWorks from "./HowItWorks.jsx";
+import NotFound from "./NotFound.jsx";
+import Privacy from "./Privacy.jsx";
+import Signup from "./Signup.jsx";
+import Terms from "./Terms.jsx";
+import TestPrep from "./TestPrep.jsx";
+
+/** Each page's file in site/public, and its component. */
+export const PAGES = {
+  "404.html": NotFound,
+  "accessibility.html": Accessibility,
+  "faq.html": Faq,
+  "how-it-works.html": HowItWorks,
+  "privacy.html": Privacy,
+  "signup.html": Signup,
+  "terms.html": Terms,
+  "test-prep.html": TestPrep,
+};
