@@ -1,0 +1,57 @@
+import Page from "../components/Page.jsx";
+
+/** /faq: questions, answered. The Worker draws the firm pages inside this page's frame (site/src/firms.js). */
+export default function Faq() {
+  return (
+    <Page
+      title="Questions"
+      description="Questions about Ahmad's Trackr: cost, where listings come from, privacy, and how it differs from The Trackr."
+      path="/faq"
+      closing
+    >
+      <section className="page-head" aria-labelledby="page-title">
+        <p className="kicker">Questions</p>
+        <h1 id="page-title">Questions, answered.</h1>
+        <p className="lede">Something not covered here? Email <a href="mailto:info@ahmadstrackr.me">info@ahmadstrackr.me</a> or <a href="/#feedback">send feedback</a>, and we’ll reply.</p>
+      </section>
+      <section className="faq" aria-label="Questions">
+        <details>
+          <summary>Is it free?</summary>
+          <p>Yes. There are no adverts, no paid version and no card details. It runs on free hosting.</p>
+        </details>
+        <details>
+          <summary>Who is it for?</summary>
+          <p>Any UK university student. First years (and second years on a four-year course) get spring weeks, insight days and events, and the internships that take first years: every internship and placement says whether first years can apply, and why. Second and penultimate years get summer and off-cycle internships and placement years as well. Each listing says what it is, and you can filter the list and your emails to the types you want. The firm’s own page always has the final word on who can apply.</p>
+        </details>
+        <details>
+          <summary>How is this different from The Trackr?</summary>
+          <p>It includes The Trackr’s spring weeks and events, plus programmes from TargetJobs, Higherin, eFinancialCareers and over 100 firms’ own careers sites, including smaller firms The Trackr doesn’t list. You also get your own application tracker, a morning email and your dates in your calendar.</p>
+        </details>
+        <details>
+          <summary>Where do the listings come from, and how fresh are they?</summary>
+          <p>They’re checked every morning before 6am. Listings that close or disappear are removed, and links go to the programme’s own page where we can find it, and to the firm’s careers page until applications open.</p>
+        </details>
+        <details>
+          <summary>Is this The Trackr?</summary>
+          <p>No. It’s an independent student project and isn’t affiliated with The Trackr or any employer. It includes listings from The Trackr alongside other sites, and every link goes to the original source.</p>
+        </details>
+        <details>
+          <summary>Do I need a password?</summary>
+          <p>No. Your tracker lives at a private link we email you. Open it on your phone and laptop, or add it to your home screen. Lost it? <a href="/signin">Enter your email</a> and we’ll send it again.</p>
+        </details>
+        <details>
+          <summary>Can I put my deadlines in my calendar?</summary>
+          <p>Yes. In Settings on your tracker, choose Apple Calendar or Google Calendar, or copy the link into Outlook. Your test and interview dates appear with a reminder the evening before, and you can add closing dates too.</p>
+        </details>
+        <details>
+          <summary>What do you keep about me?</summary>
+          <p>Your email, your first name if you give it, your university and year if you choose them, what you’ve marked and your notes. Nothing is sold or shared for marketing. Every email has a link to stop them, and you can delete your tracker in Settings. The <a href="/privacy">privacy policy</a> has the details.</p>
+        </details>
+        <details>
+          <summary>Who made this?</summary>
+          <p>Ahmad, a student, built it for friends and coursemates going through spring week season. Ideas and bug reports are welcome: <a href="/#feedback">send feedback</a>.</p>
+        </details>
+      </section>
+    </Page>
+  );
+}

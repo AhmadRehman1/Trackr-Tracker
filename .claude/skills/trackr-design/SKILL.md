@@ -163,9 +163,11 @@ One accent colour. Red only for "closing soon", green only for offers.
   oversized call-to-action button (see the reversed-out band).
 
 ## Motion
-The front page, live list and tracker are a small app (`site/app`): React
-components built with Preact (the build points `react` at it), with no
-animation library. Entrances are CSS animations, the `a-*` classes at the end
+The site is written in JSX (`site/app`): React components built with
+Preact (the build points `react` at it), with no animation library. The
+front page, live list and tracker run as an app; the other pages are
+rendered to static HTML, so they animate with the CSS classes alone.
+Entrances are CSS animations, the `a-*` classes at the end
 of `site/public/styles.css` (`--i` staggers a list; `stagger(i)` in
 `site/app/src/lib/motion.jsx` sets it). That file also has the few helpers CSS
 can't do alone: `Reveal` (a panel opening from its own height), `InView`
@@ -201,12 +203,16 @@ loaders and real product screenshots.
 `/` (front page; your tracker with a personal link), `/opportunities` (the
 live list, the same file as `/`), `/signup` (and `/signin`, the same file),
 `/how-it-works`, `/test-prep` (built from src/firm-tests.js and
-src/practice.js by `node scripts/test-prep-page.mjs`), `/faq`, `/privacy`,
-`/terms`, `404.html`. `/` and `/opportunities` are the app
-(`site/app`); the rest are static files in `site/public`. Every static page
-uses the same header markup (copy it from faq.html) and loads `/nav.js`; the
-app's menu links live in `site/app/src/lib/nav.js`. `test/pages.test.js`
-fails if any of them differ.
+src/practice.js), `/faq`, `/privacy`, `/terms`, `/accessibility`,
+`404.html`. `/` and `/opportunities` are the app (`site/app`). The rest are
+JSX components in `site/app/src/pages`, rendered to static HTML in
+`site/public` by `npm run pages` (in site/app): edit the JSX, never the
+HTML, and commit both. They share one frame (`components/Page.jsx`: head,
+header, closing band, footer), the footer is the same component as the
+app's (`FooterLinks.jsx`), and both headers draw their menus from
+`site/app/src/lib/nav.js`. They load `/nav.js` for the menus. A rendered page
+can't carry `style` props (the CSP); `npm run pages` fails if one does.
+`test/pages.test.js` fails if a page is out of date with its JSX.
 Firm pages (`/firms/<slug>`) and the A to Z (`/firms`) are drawn by the
 Worker (site/src/firms.js) inside faq.html's header, closing band and footer,
 so they never drift from the static pages. On wide screens a firm's

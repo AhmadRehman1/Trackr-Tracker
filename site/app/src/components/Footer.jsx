@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { useApp } from "../App.jsx";
 import { post } from "../lib/api.js";
 import { Reveal } from "../lib/motion.jsx";
+import { FootBase, FootMain } from "./FooterLinks.jsx";
 
-/** Your email setting, feedback, the disclaimer and links to the other pages. */
+/** Your email setting and feedback, then the footer every page has (FooterLinks.jsx). */
 export default function Footer() {
   const { demo, data, call, setData, setSave, feedbackOpen, setFeedbackOpen, tokenRef, onboarding } = useApp();
   const me = !demo && data?.me;
@@ -60,70 +61,8 @@ export default function Footer() {
         </button>
         <FeedbackForm open={feedbackOpen} token={tokenRef.current} />
       </div>
-      <div className="foot-main">
-        <div className="foot-brand">
-          <p className="wordmark">
-            <a href="/" className="wordmark-link">
-              Ahmad’s <span className="struck">Trackr</span>
-            </a>
-          </p>
-          <p>Spring weeks, internships and placements for UK students, checked every morning.</p>
-        </div>
-        <nav className="foot-cols" aria-label="Site">
-          <div className="foot-col">
-            <p className="foot-title">Product</p>
-            <ul>
-              <li>
-                <a href="/opportunities">Opportunities</a>
-              </li>
-              <li>
-                <a href="/firms">Firms A to Z</a>
-              </li>
-              <li>
-                <a href="/opportunities#tab=mine">Application tracker</a>
-              </li>
-              <li>
-                <a href="/how-it-works">How it works</a>
-              </li>
-              <li>
-                <a href="/test-prep">Test preparation</a>
-              </li>
-            </ul>
-          </div>
-          <div className="foot-col">
-            <p className="foot-title">Help</p>
-            <ul>
-              <li>
-                <a href="/faq">Questions</a>
-              </li>
-              <li>
-                <a href="/#feedback">Send feedback</a>
-              </li>
-              <li>
-                <a href="/signin">Sign in</a>
-              </li>
-            </ul>
-          </div>
-          <div className="foot-col">
-            <p className="foot-title">Legal</p>
-            <ul>
-              <li>
-                <a href="/privacy">Privacy</a>
-              </li>
-              <li>
-                <a href="/terms">Terms</a>
-              </li>
-              <li>
-                <a href="/accessibility">Accessibility</a>
-              </li>
-            </ul>
-          </div>
-        </nav>
-      </div>
-      <div className="foot-base">
-        <p className="disclaimer">Not affiliated with The Trackr or any employer. Listings come from public job sites and can change, so check the firm’s own page before you apply.</p>
-        <p>© 2026 Ahmad’s Trackr</p>
-      </div>
+      <FootMain />
+      <FootBase />
     </footer>
   );
 }

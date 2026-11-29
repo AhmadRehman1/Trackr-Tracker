@@ -148,7 +148,7 @@ function applySection(firm) {
   const tests = info.tests.filter((t) => t !== "own");
   const practice = PROVIDERS.filter((p) => tests.includes(p.name) && p.url);
   const links = [...info.prep, ...practice].map((p) => `<li><a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">${esc(p.label)}</a></li>`).join("");
-  // The test preparation page's own anchor for the firm (scripts/test-prep-page.mjs).
+  // The test preparation page's own anchor for the firm (site/app/src/pages/TestPrep.jsx).
   const prepId = info.name.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   return `<section class="firm-section firm-apply" aria-labelledby="apply-title">
   <h2 class="section-title" id="apply-title">What the application involves</h2>

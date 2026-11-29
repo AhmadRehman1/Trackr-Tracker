@@ -2,13 +2,15 @@
   "name": "trackr-site-app",
   "private": true,
   "type": "module",
-  "description": "The tracker website's front page, live list and personal tracker, in Preact (written as React components; the build points \"react\" at Preact). Builds into ../dist with the static pages in ../public.",
+  "description": "The tracker website in JSX: the front page, live list and personal tracker (an app in Preact, written as React components; the build points \"react\" at Preact), and the other pages (src/pages), rendered to plain HTML in ../public. Builds into ../dist with everything in ../public.",
   "scripts": {
-    "build": "vite build",
+    "build": "node prerender.mjs && vite build",
+    "pages": "node prerender.mjs",
     "dev": "vite"
   },
   "devDependencies": {
     "@preact/preset-vite": "2.10.6",
+    "preact-render-to-string": "6.8.3",
     "vite": "8.3.4"
   },
   "dependencies": {
