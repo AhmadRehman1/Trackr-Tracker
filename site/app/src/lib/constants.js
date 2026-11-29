@@ -79,5 +79,6 @@ export const DEFAULT_VIEW = { tab: "browse", q: "", type: "auto", firstYears: fa
 // Visitors: "/" is the front page, "/opportunities" the live list. With a personal link, "/" is your tracker.
 export const PAGE = location.pathname.replace(/\/+$/, "") === "/opportunities" ? "opportunities" : "home";
 
+// Whole words only: "ey" is EY, not the end of "Houlihan Lokey".
 export const FAMOUS =
-  /goldman|j\.?p\.? ?morgan|morgan stanley|barclays|citi\b|hsbc|ubs|deutsche|bank of america|blackrock|nomura|jane street|citadel|lazard|rothschild|evercore|bnp|mckinsey|bcg|pwc|deloitte|ey\b|kpmg|man group|point72|millennium|optiver|blackstone|macquarie|santander|natwest|lloyds|marsh/i;
+  /\b(?:goldman|j\.?p\.? ?morgan|morgan stanley|barclays|citi|hsbc|ubs|deutsche|bank of america|blackrock|nomura|jane street|citadel|lazard|rothschild|evercore|bnp|mckinsey|bcg|pwc|deloitte|ey|kpmg|man group|point72|millennium|optiver|blackstone|macquarie|santander|natwest|lloyds|marsh)\b/i;

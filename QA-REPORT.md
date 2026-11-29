@@ -65,6 +65,14 @@ place of the "What are you applying for?" box) adds 1,129 bytes the same
 day: the app with it is 40,600 bytes, against 39,471 without it. So the
 baseline is 37,641 and the budget 41,405.
 
+The livelier hero, the search box and the finder moved under it (#104)
+added 754 bytes (41,382 against 40,628), which went in without the
+baseline being raised, leaving 23 bytes of room. The hero's "New this
+week" card going through this week's listings, and the figures rising as
+they count, add 344 more (41,726). The baseline is now 38,739 and the
+budget 42,613. Six raises in a week: the next growth should be paid for by
+trimming something.
+
 ## Issues found
 
 Each one had a failing test before it was fixed.
