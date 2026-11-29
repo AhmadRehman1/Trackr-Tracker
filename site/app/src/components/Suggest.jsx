@@ -148,7 +148,7 @@ export default function Suggest({ onStatus = () => {}, open = true }) {
           {groups.length === 0 && <span className="hint">Choose at least one kind to look through.</span>}
         </div>
         <p className="hint suggest-privacy">
-          An AI model on Cloudflare, which runs this site, reads what you write to search the list. We don’t keep it. Leave out your name and contact details. <a href="/privacy#sharing">Privacy policy</a>
+          <a href="/privacy#sharing">Privacy policy</a>
         </p>
       </form>
       {/* What a screen reader hears: that it's looking, then what it found (not every card). */}

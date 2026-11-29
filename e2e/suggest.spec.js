@@ -36,7 +36,7 @@ test("a visitor describes what they want and gets picks from the list, each sayi
   // Starts on the first-year programmes; the others are a tap away.
   await expect(panel.getByRole("button", { name: "Spring weeks, insight and events" })).toHaveAttribute("aria-pressed", "true");
   await expect(panel.getByRole("button", { name: "Internships" })).toHaveAttribute("aria-pressed", "false");
-  await expect(panel.getByText(/An AI model on Cloudflare/)).toBeVisible();
+  await expect(panel.getByRole("link", { name: "Privacy policy" })).toHaveAttribute("href", "/privacy#sharing");
 
   await panel.getByLabel("What are you looking for?").fill("Something at Goldman, please");
   await panel.getByRole("button", { name: "Suggest programmes" }).click();
