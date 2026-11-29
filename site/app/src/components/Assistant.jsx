@@ -3,16 +3,17 @@ import { useApp } from "../App.jsx";
 import { reducedMotion } from "../lib/motion.jsx";
 import Suggest from "./Suggest.jsx";
 
-// "Find programmes for you", out of the way: a button in the bottom corner
-// that opens a panel in its place. It's a native <dialog>: on wide screens
-// a non-modal panel (show()), so the list stays usable beside it; on phones
-// a modal sheet from the bottom (showModal()), with the page behind it dimmed,
-// still and out of reach. The panel grows from the corner and shrinks back
-// into it; the sheet slides up and back down. The panel stays in the page
-// when closed, so a question, its answer, or one still on its way are kept.
-// While an answer is on its way with the panel closed, the button says so
-// with a rail filling along its foot, then says how many picks are ready
-// (one pulse, no loop).
+// "Find programmes for you": a button under the list's search (Launcher,
+// below) opens a panel. It's a native <dialog>: on wide screens a non-modal
+// panel down the right-hand side (show()), so the list stays usable beside
+// it; on phones a modal sheet from the bottom (showModal()), with the page
+// behind it dimmed, still and out of reach. The panel slides in from the
+// right edge and back out; the sheet slides up and back down. The panel
+// stays in the page when closed (App.jsx keeps it), so a question, its
+// answer, or one still on its way are kept, whichever tab is showing. While
+// an answer is on its way with the panel closed, the button says so with a
+// rail filling along its foot, then says how many picks are ready (one
+// pulse, no loop). /opportunities#find opens it (the site menu links there).
 
 // Below this width it's a sheet over the whole page.
 const PHONE = "(max-width: 767px)";
@@ -21,17 +22,13 @@ const isPhone = () => typeof matchMedia === "function" && matchMedia(PHONE).matc
 const CLOSE_MS = 240;
 
 export default function Assistant() {
-  const { data } = useApp();
-  const [open, setOpen] = useState(false);
-  const [closing, setClosing] = useState(false);
-  // What the panel is doing, for the button: { busy, count }.
-  const [status, setStatus] = useState({ busy: false, count: null });
-  // An answer that came while the panel was closed: the button offers it.
-  const [ready, setReady] = useState(false);
+  const { data, assistant, setAssistant, assistantApi, findOnLoad } = useApp();
+  const { open, closing } = assistant;
+  const setOpen = (v) => setAssistant((a) => ({ ...a, open: v }));
+  const setClosing = (v) => setAssistant((a) => ({ ...a, closing: v }));
   // The bar under the title gets its hairline once the panel's content scrolls under it.
   const [scrolled, setScrolled] = useState(false);
   const dialog = useRef(null);
-  const button = useRef(null);
   const openRef = useRef(false);
   openRef.current = open && !closing;
   // Focus goes back to the button once it's shown again (after the close has re-rendered it).
@@ -39,17 +36,36 @@ export default function Assistant() {
   useEffect(() => {
     if (open || !refocus.current) return;
     refocus.current = false;
-    button.current?.focus();
+    document.getElementById("assistant-launcher")?.focus();
   }, [open]);
 
-  const onStatus = useCallback((s) => {
-    setStatus((was) => ({ ...was, ...s }));
-    if (s.count !== undefined && s.count !== null && !openRef.current) setReady(true);
-  }, []);
+  const onStatus = useCallback(
+    (s) =>
+      setAssistant((a) => ({
+        ...a,
+        busy: s.busy ?? a.busy,
+        count: s.count !== undefined ? s.count : a.count,
+        // An answer that came while the panel was closed: the button offers it.
+        ready: a.ready || (s.count !== undefined && s.count !== null && !openRef.current),
+      })),
+    [setAssistant],
+  );
+
+  // The close in progress, so pressing the button again during it keeps the panel open.
+  const closeTimer = useRef(null);
 
   const show = () => {
     const d = dialog.current;
-    if (!d || d.open) return;
+    if (!d) return;
+    if (d.open) {
+      if (!closeTimer.current) return;
+      clearTimeout(closeTimer.current);
+      closeTimer.current = null;
+      d.classList.remove("is-closing");
+      refocus.current = false;
+      setClosing(false);
+      return;
+    }
     const sheet = isPhone();
     d.classList.toggle("is-sheet", sheet);
     if (sheet) {
@@ -58,8 +74,7 @@ export default function Assistant() {
     } else {
       d.show();
     }
-    setOpen(true);
-    setReady(false);
+    setAssistant((a) => ({ ...a, open: true, ready: false }));
     // Focus goes in: to the answer's heading if there is one, else the question box
     // (on phones once the sheet has risen, so the keyboard doesn't fight it).
     const into = () => (document.getElementById("suggest-found") ?? document.getElementById("suggest-ask"))?.focus({ preventScroll: true });
@@ -81,17 +96,34 @@ export default function Assistant() {
     if (reducedMotion()) return done();
     setClosing(true);
     d.classList.add("is-closing");
-    setTimeout(done, CLOSE_MS);
+    closeTimer.current = setTimeout(() => {
+      closeTimer.current = null;
+      done();
+    }, CLOSE_MS);
   }, []);
 
-  // There's a button in the corner: the page scrolls clear of it, and toasts and the footer leave it room.
+  // The button anywhere on the page opens it; so does a link to /opportunities#find.
+  assistantApi.current = { show };
   useEffect(() => {
-    document.documentElement.classList.add("has-assistant");
-    return () => document.documentElement.classList.remove("has-assistant", "assistant-locked");
-  }, []);
+    if (!data) return;
+    if (findOnLoad.current) {
+      findOnLoad.current = false;
+      requestAnimationFrame(() => assistantApi.current?.show());
+    }
+    // The menu's link followed while already on the list.
+    const fromHash = () => {
+      if (location.hash !== "#find") return;
+      history.replaceState(null, "", location.pathname + location.search);
+      requestAnimationFrame(() => assistantApi.current?.show());
+    };
+    addEventListener("hashchange", fromHash);
+    return () => {
+      removeEventListener("hashchange", fromHash);
+      document.documentElement.classList.remove("assistant-locked");
+    };
+  }, [!data]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!data) return null;
-  const label = status.busy ? "Finding programmes…" : ready && status.count ? `See ${status.count} ${status.count === 1 ? "pick" : "picks"}` : "Find programmes";
   return (
     <>
       <dialog
@@ -127,20 +159,32 @@ export default function Assistant() {
           <Suggest onStatus={onStatus} open={open && !closing} />
         </div>
       </dialog>
-      <button
-        ref={button}
-        type="button"
-        className={`assistant-launcher lift${open ? " is-open" : ""}${status.busy ? " is-busy" : ""}`}
-        aria-expanded={open && !closing}
-        aria-controls="assistant"
-        aria-hidden={open && !closing ? "true" : undefined}
-        tabIndex={open && !closing ? -1 : 0}
-        onClick={show}
-      >
-        <span key={label} className={`a-swap${ready && !status.busy ? " a-pulse" : ""}`}>
-          {label}
-        </span>
-      </button>
     </>
+  );
+}
+
+/**
+ * The button that opens the panel, under the list's search: what it's for,
+ * and while an answer is on its way or waiting, that instead.
+ */
+export function Launcher() {
+  const { assistant, assistantApi } = useApp();
+  const { open, closing, busy, count, ready } = assistant;
+  const shown = open && !closing;
+  const label = busy ? "Finding programmes…" : ready && count ? `See ${count} ${count === 1 ? "pick" : "picks"}` : "Find programmes for you";
+  return (
+    <button
+      type="button"
+      id="assistant-launcher"
+      className={`assistant-launcher press${busy ? " is-busy" : ""}`}
+      aria-expanded={shown}
+      aria-controls="assistant"
+      onClick={() => assistantApi.current?.show()}
+    >
+      <span key={label} className={`launcher-label a-swap${ready && !busy ? " a-pulse" : ""}`}>
+        {label}
+      </span>
+      <span className="launcher-hint">Describe what you want in your own words</span>
+    </button>
   );
 }

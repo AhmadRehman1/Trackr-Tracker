@@ -34,7 +34,7 @@ export default function Signup() {
             <button type="button" className="link-button" id="signup-again">Use a different email</button>
           </div>
           <p className="signup-switch" id="signup-switch">Already signed up? <a href="/signin">Sign in</a></p>
-          <p className="hint signup-legal">By signing up you agree to the <a href="/terms">terms</a>. The <a href="/privacy">privacy policy</a> explains what’s kept and how to delete it.</p>
+          <p className="hint signup-legal">By signing up you agree to our <a href="/terms">terms</a> and <a href="/privacy">privacy policy</a>.</p>
         </div>
         <aside className="signup-side" aria-labelledby="side-title">
           <h2 id="side-title" className="side-title">What you get</h2>

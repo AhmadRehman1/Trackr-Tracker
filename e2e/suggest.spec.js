@@ -1,13 +1,13 @@
 import { test, expect } from "./helpers.js";
 
-// "Find programmes for you": the button in the bottom corner and the panel
-// it opens (a sheet on phones). The local site has no Workers AI (deploy.sh
+// "Find programmes for you": the button under the list's search and the
+// panel it opens down the right-hand side (a sheet on phones). The local site has no Workers AI (deploy.sh
 // adds it), so answers come from the question's own words: the model's side
 // is tested in test/suggest.test.js.
 
-const launcherOf = (page) => page.getByRole("button", { name: "Find programmes", exact: true });
+const launcherOf = (page) => page.locator("#assistant-launcher");
 
-/** The panel, opened from the corner button, with focus in its question box. */
+/** The panel, opened from the button under the search, with focus in its question box. */
 async function openPanel(page, path = "/opportunities") {
   await page.goto(path);
   await launcherOf(page).click();
@@ -17,10 +17,11 @@ async function openPanel(page, path = "/opportunities") {
   return panel;
 }
 
-test("the corner button opens the panel; Esc and Close put it away and focus goes back", async ({ page }) => {
+test("the button under the search opens the panel; Esc and Close put it away and focus goes back", async ({ page }) => {
+  await page.goto("/opportunities");
+  await expect(launcherOf(page)).toHaveAccessibleName(/^Find programmes for you/);
   const panel = await openPanel(page);
-  // The panel takes the button's place.
-  await expect(launcherOf(page)).toBeHidden();
+  await expect(launcherOf(page)).toHaveAttribute("aria-expanded", "true");
   await page.keyboard.press("Escape");
   await expect(panel).toBeHidden();
   await expect(launcherOf(page)).toBeFocused();
@@ -103,9 +104,15 @@ test("when the site can't be reached, the person is told and can try again", asy
   await expect(panel.getByText(/Say what you’re looking for first/)).toBeVisible();
 });
 
-test("the corner button is on the front page and your tracker too", async ({ page, tokens }) => {
+test("the button is on the list and in your tracker, not floating over the front page; the menu's link opens the panel", async ({ page, tokens }) => {
   await page.goto("/");
-  await expect(launcherOf(page)).toBeVisible();
+  await expect(page.locator("#hero-title")).toBeVisible();
+  await expect(launcherOf(page)).toHaveCount(0);
+  await expect(page.getByRole("dialog", { name: "Find programmes for you" })).toHaveCount(0);
+  // Product → Find programmes for you: the list, with the panel open.
+  await page.goto("/opportunities#find");
+  await expect(page.getByRole("dialog", { name: "Find programmes for you" })).toBeVisible();
+  await expect(page).toHaveURL(/\/opportunities$/);
   await page.goto(`/#t=${tokens.reader}`);
   await expect(page.getByText(/^Hi Tester/)).toBeVisible();
   await expect(launcherOf(page)).toBeVisible();

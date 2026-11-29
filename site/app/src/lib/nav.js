@@ -2,6 +2,7 @@
 // pages' (Page.jsx) are both drawn from these.
 export const PRODUCT = [
   ["/opportunities", "Opportunities", "Spring weeks, internships, placements and insight days, updated each morning."],
+  ["/opportunities#find", "Find programmes for you", "Say what you want in your own words, and get picks from today’s list."],
   ["/opportunities#tab=mine", "Application tracker", "Applied, online test, interview, offer, with dates and notes."],
   ["/how-it-works#email", "Morning email", "New openings and closing dates at 6am, daily or weekly."],
   ["/how-it-works#calendar", "Calendar", "Your test and interview dates in Apple or Google Calendar, with reminders."],

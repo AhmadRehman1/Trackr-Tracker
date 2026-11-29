@@ -157,11 +157,39 @@ h1 { margin: 0; font-size: 18px; line-height: 1.2; }
 .controls { display: grid; gap: 10px; padding: 14px 0 4px; }
 .search { display: grid; gap: 6px; }
 .search-label { font-size: 12px; font-weight: 700; line-height: 1.4; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+/* The box: a magnifier on the left, "/" (or Clear, once there's text) on the right.
+   The border warms to the accent while it has the focus. */
+.search-box { position: relative; display: flex; align-items: center; }
+.search-icon {
+  position: absolute; left: 14px; pointer-events: none; fill: none; stroke: var(--muted); stroke-width: 1.75; stroke-linecap: round;
+  transition: stroke 200ms var(--ease-out), translate 200ms var(--ease-out);
+}
+.search-box:focus-within .search-icon { stroke: var(--accent); }
 .search input {
-  width: 100%; padding: 10px 20px; border-radius: var(--radius);
+  width: 100%; padding: 10px 64px 10px 38px; border-radius: var(--radius);
   border: 1px solid var(--border); background: var(--surface); color: var(--text);
   font-size: 16px; /* 16px stops iOS zooming in */
+  transition: border-color 200ms var(--ease-out), background-color 200ms var(--ease-out);
 }
+.search input:hover { border-color: color-mix(in srgb, var(--ink) 22%, transparent); }
+.search input:focus { border-color: var(--accent); }
+/* The browser's own clear cross: there's a Clear button. */
+.search input::-webkit-search-cancel-button { appearance: none; display: none; }
+.search-key {
+  position: absolute; right: 10px; display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px;
+  border: 1px solid var(--border); border-radius: 4px; background: var(--bg);
+  font: inherit; font-size: 12px; font-weight: 600; color: var(--muted); pointer-events: none;
+  transition: opacity 160ms var(--ease-out);
+}
+.search-box:focus-within .search-key { opacity: 0; }
+@media (hover: none) { .search-key { display: none; } }
+.search-clear {
+  position: absolute; right: 6px; appearance: none; border: 0; background: none; cursor: pointer;
+  padding: 6px 8px; min-height: 32px; font: inherit; font-size: 13px; font-weight: 600; color: var(--muted); border-radius: 4px;
+}
+.search-clear:hover { color: var(--text); background: var(--surface-2); }
+.search-count { margin: 0; min-height: 18px; font-size: 13px; line-height: 18px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.search-count:empty { display: none; }
 .chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; }
 .chips::-webkit-scrollbar { display: none; }
 .chip {
@@ -1226,51 +1254,47 @@ html { overflow-x: clip; }
 .suggest-cards > .a-card { animation-delay: calc(120ms + var(--i, 0) * 90ms); }
 .suggest-cards .why .w > span { animation: w-in 550ms var(--ease-emph) both; animation-delay: calc(420ms + var(--i, 0) * 90ms + var(--wi, 0) * 35ms); }
 
-/* ---- The corner button and its panel (Assistant.jsx) ----
-   The button: the accent, the size of the site's other main buttons, in
-   the bottom-right corner clear of the phone's home bar. It rises into
-   place as the page arrives. While an answer is on its way, a rail fills
-   along its foot in one slow run (it never cycles); when the answer is in
-   with the panel closed, its label says so and pulses once. It fades away
-   while the panel is open in its place, and back when it closes. */
+/* ---- "Find programmes for you" (Assistant.jsx) ----
+   The button sits under the list's search: a quiet outlined block, its
+   name in the accent and one line on what it does. While an answer is on
+   its way, a rail fills along its foot in one slow run (it never cycles);
+   when the answer is in with the panel closed, its label says so and
+   pulses once. */
 .assistant-launcher {
-  position: fixed; z-index: 25; overflow: hidden;
-  right: max(16px, env(safe-area-inset-right)); bottom: calc(16px + env(safe-area-inset-bottom));
-  appearance: none; cursor: pointer; min-height: 44px; padding: 10px 20px; border-radius: var(--radius);
-  border: 1px solid var(--accent); background: var(--accent); color: var(--bg);
-  font: inherit; font-size: 15px; font-weight: 600; line-height: 24px; white-space: nowrap;
-  animation: assistant-in 550ms var(--ease-out) 150ms both;
-  transition: opacity 200ms var(--ease-out), visibility 0s, background-color 120ms var(--ease-out), border-color 120ms var(--ease-out);
+  position: relative; overflow: hidden; display: grid; gap: 2px; width: 100%; margin-top: 6px; text-align: left;
+  appearance: none; cursor: pointer; padding: 10px 14px 11px; border-radius: var(--radius);
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border)); background: color-mix(in srgb, var(--accent) 5%, var(--surface)); color: var(--accent);
+  font: inherit; transition: border-color 200ms var(--ease-out), background-color 200ms var(--ease-out);
 }
-.assistant-launcher:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
-.assistant-launcher.is-open { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 160ms var(--ease-out), visibility 0s 160ms; }
+.assistant-launcher:hover { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 9%, var(--surface)); }
+.assistant-launcher[aria-expanded="true"] { border-color: var(--accent); }
+.launcher-label { font-size: 15px; font-weight: 600; line-height: 1.35; }
+.launcher-hint { font-size: 13px; line-height: 1.4; color: var(--muted); }
 .assistant-launcher::after {
-  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--bg);
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--accent);
   transform-origin: left; scale: 0 1; opacity: 0; transition: opacity 160ms var(--ease-out);
 }
-.assistant-launcher.is-busy::after { opacity: 0.8; animation: rail-run 6000ms var(--ease-out) both; }
+.assistant-launcher.is-busy::after { opacity: 1; animation: rail-run 6000ms var(--ease-out) both; }
 .assistant-launcher .a-swap { animation-fill-mode: backwards; }
 .assistant-launcher .a-swap.a-pulse { animation: a-swap 200ms var(--ease-out) backwards, a-pulse 360ms var(--ease-out) 200ms; }
-@keyframes assistant-in { from { opacity: 0; transform: translateY(16px); } }
 @keyframes rail-run { from { scale: 0 1; } to { scale: 0.9 1; } }
 
-/* The panel, a native <dialog> in the button's corner: grows from that
-   corner (scale 0.95, the emphasis curve) and shrinks back into it, 20%
+/* The panel, a native <dialog> down the right-hand side, under the header:
+   slides in 32px from the right edge (the emphasis curve) and back out, 20%
    quicker. Its contents settle in one after another as it opens. No shadow:
    a firmer hairline sets it off the page. Rounded to the cards inside it
    plus its padding. */
 .assistant-panel {
-  position: fixed; z-index: 26; inset: auto max(16px, env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) auto;
-  margin: 0; padding: 0; width: min(480px, calc(100vw - 32px)); max-width: none;
-  max-height: calc(100vh - 104px); max-height: calc(100dvh - 104px);
+  position: fixed; z-index: 26; inset: 88px max(16px, env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) auto;
+  margin: 0; padding: 0; width: min(480px, calc(100vw - 32px)); max-width: none; height: auto; max-height: none;
   border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent); border-radius: calc(var(--radius) + 16px);
   background: var(--bg); color: var(--text); overflow: hidden;
-  transform-origin: bottom right; animation: assistant-open 300ms var(--ease-emph) both;
+  animation: assistant-open 300ms var(--ease-emph) both;
 }
 .assistant-panel[open] { display: flex; flex-direction: column; }
 .assistant-panel.is-closing { animation: assistant-shut 240ms var(--ease-out) both; pointer-events: none; }
-@keyframes assistant-open { from { opacity: 0; transform: scale(0.95); } }
-@keyframes assistant-shut { to { opacity: 0; transform: scale(0.95); } }
+@keyframes assistant-open { from { opacity: 0; transform: translateX(32px); } }
+@keyframes assistant-shut { to { opacity: 0; transform: translateX(32px); } }
 /* The title and Close stay put; what's under them scrolls, and a hairline
    appears under the bar once it does. */
 .assistant-bar {
@@ -1313,13 +1337,6 @@ html { overflow-x: clip; }
 @keyframes assistant-dim-out { to { opacity: 0; } }
 html.assistant-locked { overflow: hidden; }
 
-/* Room for the button: a focused listing scrolls clear of it (WCAG 2.4.11),
-   toasts sit above it on phones, and the footer ends above it. */
-html.has-assistant { scroll-padding-bottom: 76px; }
-html.has-assistant .foot { padding-bottom: 64px; }
-@media (max-width: 767px) {
-  html.has-assistant .toast-wrap { bottom: calc(16px + 44px + 12px + env(safe-area-inset-bottom)); }
-}
 
 @media (max-width: 560px) {
   .type-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 4px -16px; padding: 0 16px; }
@@ -1706,4 +1723,110 @@ a.firm:hover { text-decoration: underline; }
   @view-transition { navigation: auto; }
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 220ms; animation-timing-function: var(--ease-out); }
   .top { view-transition-name: site-header; }
+}
+
+/* ---- The top of the site: more alive, still calm ----
+   The wordmark's strike draws across on the front page; the menu links get
+   an underline that grows from the middle; and a thin accent line along the
+   header's foot shows how far down the page you are (where the browser has
+   scroll timelines). The header keeps its height: shrinking it would jolt
+   the page below. */
+@keyframes strike-draw { from { scale: 0 1; } }
+@keyframes rule-draw { from { scale: 0 1; } }
+@keyframes progress-fill { from { scale: 0 1; } to { scale: 1 1; } }
+.struck::after { transform-origin: left center; }
+@media (hover: hover) and (min-width: 768px) {
+  .guest-nav > .nav-link, .guest-nav .nav-trigger { position: relative; }
+  .guest-nav > .nav-link:hover, .guest-nav .nav-trigger:hover, .guest-nav .nav-trigger[aria-expanded="true"] { background: none; }
+  .guest-nav > .nav-link::after, .guest-nav .nav-trigger::after {
+    content: ""; position: absolute; left: 16px; right: 16px; bottom: 4px; height: 2px; border-radius: 1px; background: var(--ink);
+    scale: 0 1; transition: scale 200ms var(--ease-out);
+  }
+  .guest-nav > .nav-link:hover::after, .guest-nav .nav-trigger:hover::after, .guest-nav .nav-trigger[aria-expanded="true"]::after { scale: 1 1; }
+  .guest-nav .menu-button::after { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:has(.landing) .top .struck::after { animation: strike-draw 700ms var(--ease-emph) 350ms both; }
+}
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .guest .top::after {
+      content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--accent);
+      transform-origin: left center; scale: 0 1; pointer-events: none;
+      animation: progress-fill linear both; animation-timeline: scroll(root);
+    }
+  }
+}
+
+/* The hero's first line: free, and how many opened this week (counting up). */
+.live-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; }
+.live-new { display: inline-flex; align-items: baseline; gap: 0.35em; color: var(--ok); font-variant-numeric: tabular-nums; }
+.live-new::before { content: ""; align-self: center; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+/* "in one place.": an accent rule draws under it once its words have risen. */
+.hero-mark { position: relative; display: inline-block; }
+.hero-mark::after {
+  content: ""; position: absolute; left: 0.02em; right: 0.06em; bottom: 0.06em; height: 0.06em; min-height: 3px;
+  background: var(--accent); border-radius: 0.04em; transform-origin: left center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-mark::after { animation: rule-draw 800ms var(--ease-emph) 1000ms both; }
+}
+
+/* A real listing that opened this week, resting on the product shot's lower
+   edge: a small card in the page's own style, rising in after the shot. */
+/* The frame lets the card overhang it (the screenshot keeps its own rounded corners). */
+.hero-shot { position: relative; overflow: visible; }
+.just-in {
+  position: absolute; left: clamp(-48px, -3vw, -16px); bottom: -28px; z-index: 1; width: min(300px, 70%);
+  display: grid; gap: 2px; padding: 14px 16px 16px; border-radius: calc(var(--radius) + 4px);
+  background: var(--surface); border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
+  animation: a-rise 700ms var(--ease-emph) 1300ms both;
+}
+.just-in-label { margin-bottom: 6px; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ok); }
+.just-in strong { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.25; }
+.just-in-title { font-size: 14px; line-height: 1.4; color: var(--muted); }
+.just-in-when { margin-top: 8px; font-size: 13px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+.just-in-when.urgent { color: var(--alert); }
+@media (max-width: 959px) { .just-in { display: none; } }
+
+/* ---- More motion with the scroll, on every page ----
+   The same rules as the front page's: small moves (16 to 24px), ease-out,
+   everything settled before it's a third of the way up the screen, and
+   nothing at all with reduced motion. Browsers without scroll timelines
+   simply show everything in place. */
+@keyframes sd-open { from { clip-path: inset(0 clamp(16px, 5vw, 96px) round calc(var(--radius) + 18px)); } to { clip-path: inset(0 0 round 0); } }
+@keyframes sd-shrink { to { translate: 0 -32px; scale: 0.96; opacity: 0.6; } }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* The front page: the product shot drifts up and settles back as you leave the hero. */
+    .landing .hero-shot { animation: sd-shrink var(--ease-out) both; animation-timeline: scroll(root); animation-range: 0 90vh; transform-origin: 50% 0; }
+    /* The closing band opens out from an inset card to the full width as it comes up. */
+    .landing-end .cta, .content-page .cta { animation: sd-open var(--ease-out) both; animation-timeline: view(); animation-range: entry 0% cover 40%; }
+
+    /* Not the list itself: it's a tool, and a row still rising at the foot
+       of the screen would look faded and take a tap a little off. Its rows
+       arrive with the list instead (a-card). */
+
+    /* The other pages: their sections, steps, questions and test groups rise in. */
+    .content-page main :is(.how .steps > li, .faq details, .calendar-section, .prep-group, .feature-list > div, .doc h2, .firm-section, .az-group) {
+      animation: sd-rise var(--ease-out) both; animation-timeline: view(); animation-range: entry 5% cover 25%;
+    }
+
+    /* The footer, wherever it is: the brand, then each column, rise in. */
+    .foot { view-timeline: --foot block; }
+    .foot :is(.foot-brand, .foot-col) { animation: sd-rise var(--ease-out) both; animation-timeline: --foot; animation-range: entry 0% entry 80%; }
+    .foot .foot-col:nth-child(2) { animation-range: entry 8% entry 88%; }
+    .foot .foot-col:nth-child(3) { animation-range: entry 16% entry 96%; }
+  }
+}
+
+/* Questions open and close smoothly to their own height, where the browser can. */
+@supports (interpolate-size: allow-keywords) {
+  @media (prefers-reduced-motion: no-preference) {
+    :root { interpolate-size: allow-keywords; }
+    .faq details::details-content { height: 0; overflow: clip; transition: height 300ms var(--ease-out), content-visibility 300ms allow-discrete; }
+    .faq details[open]::details-content { height: auto; }
+    .faq details summary::after { transition: transform 300ms var(--ease-out); }
+  }
 }

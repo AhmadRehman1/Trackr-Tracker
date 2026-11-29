@@ -112,6 +112,11 @@ export default function App({ boot }) {
   // Setting up (their year, what to email them about, how often): asked the
   // first time someone opens their link, until they finish or skip it.
   const [onboarding, setOnboarding] = useState(false);
+  // "Find programmes for you" (Assistant.jsx): the panel's state, for the button under the search.
+  const [assistant, setAssistant] = useState({ open: false, closing: false, busy: false, count: null, ready: false });
+  const assistantApi = useRef(null);
+  // Arrived from the menu's "Find programmes for you" (/opportunities#find): opened once the list is in.
+  const findOnLoad = useRef(boot.find);
   // Signed up from "Tell me when it opens": followed once their tracker has loaded.
   const pendingFollow = useRef(boot.follow);
   const [toast, setToast] = useState(null);
@@ -364,6 +369,10 @@ export default function App({ boot }) {
     setSettingsOpen,
     setEmailChoice,
     onboarding,
+    assistant,
+    setAssistant,
+    assistantApi,
+    findOnLoad,
     showToast,
     feedbackOpen,
     setFeedbackOpen,
@@ -418,7 +427,7 @@ export default function App({ boot }) {
                   <h1 className="section-title a-rise">
                     {tab === "mine" ? "Your applications, saved on this device" : listCount === null ? "Every opportunity, live" : `All ${listCount} opportunities, live`}
                   </h1>
-                  <p>Try it now: mark anything as applied and it’s saved on this device. Get your free tracker to keep it everywhere and get the emails.</p>
+                  <p>Mark anything as applied and it’s saved on this device. Get your free tracker to keep it everywhere.</p>
                   <div className="tracker-tabs">
                     <Tabs tab={tab} owner={false} />
                   </div>
@@ -452,8 +461,8 @@ export default function App({ boot }) {
       </main>
       <Toast toast={toast} onDone={hideToast} />
       {/* "Find programmes for you": the button in the bottom corner, on every page of the app. */}
-      {/* Not while setting up: it opens on what they pick there. */}
-      {!message && !(onboarding && !guest) && <Assistant />}
+      {/* The list's, not the front page's; not while setting up: it opens on what they pick there. */}
+      {!message && !home && !(onboarding && !guest) && <Assistant />}
     </AppContext.Provider>
   );
 }
