@@ -291,6 +291,77 @@ rendered pages. Shared filtering lives in `src/filters.js`:
 - Programmes for particular groups (women, Black Heritage) are kept and labelled in their details, so people can find them.
 - Graduation-year eligibility, worked out from today's date.
 
+#### Tags and first years
+
+Every listing gets **tags** (`src/tags.js`), worked out each run from its
+title, its firm's name and its details, never from a description (which
+names every division a firm has):
+
+- **Area**: investment banking, markets and trading, quant, asset
+  management, hedge funds, private equity, venture capital, wealth
+  management, corporate banking, research and economics, risk and
+  compliance, audit and accounting, tax, deals, consulting, actuarial,
+  insurance, technology, data and AI, operations, real estate,
+  sustainability, marketing, engineering. When the title doesn't say, the
+  firm's kind does: a boutique's "Summer Analyst" is investment banking.
+- **Firm type**, from the firm's name: bank, boutique bank, trading firm,
+  hedge fund, asset manager, private equity or VC, Big Four, accountancy
+  firm, consultancy, insurer, fintech, tech company, exchange or data firm,
+  public sector. The more particular one wins (the Bank of England is
+  public sector, not a bank).
+- **For**: women, Black heritage, ethnic minorities, social mobility,
+  disability, LGBTQ+, from the title or The Trackr's eligibility.
+
+The list (`site/app/src/lib/tags.js` has every tag) filters by them, the
+search finds them by their other names too ("IB", "M&A", "PE", "S&T"), each
+card shows its tags (tapping one narrows the list to it), and "Find
+programmes for you" searches them. `data/opportunities.md` has a Tags
+column. To tag a firm the rules miss, add its name to the right list in
+`src/tags.js`.
+
+**Whether first years can apply** is worked out for every internship and
+placement (`src/years.js`); everything else on the list is for first years
+already. Each one is "yes", "no" or "not stated", with the reason shown
+on its card ("The listing says: “Open to first and second year
+students.”"). In order:
+
+1. Its title ("Penultimate Year Summer Internship").
+2. What the site said: The Trackr's eligibility and notes ("Only open for
+   first-year students"), Higherin's year groups (filled in by the
+   employer), or the description TargetJobs, eFinancialCareers or the
+   firm's own board sends. Phrases like "first and second year students",
+   "any year of study" or "graduating in 2029" (a current first year's
+   year, worked out from today's date) let first years in; "penultimate
+   year", "final year", "graduating in 2028", "MSc students only", or
+   "first years should apply to our Spring Week instead" rule them out.
+3. Another site's copy of the same programme, if it said and this one didn't.
+4. The listing's **own page**, for those no site described (most of The
+   Trackr's): read through the job board's API where there is one (Workday,
+   Oracle, Greenhouse, Lever, SmartRecruiters), else the page's job data
+   or text. Each page is read once and the answer kept in
+   `data/state.json` (`years`); a page that said nothing is read again
+   after 30 days. At most 150 pages a run, so the first few runs catch up
+   on the backlog.
+
+With nothing said, a placement year counts as "no" (it's taken after
+second year, so first years apply next year) and an internship as "not
+stated" (most are for penultimate-year students). The run's log says how
+many are which, the report has a First years column, the emails say "Open
+to first years" on internships that are, and so do the firm pages. On the
+site, **Open to first years** shows those alongside every spring week,
+insight day and event. "Find programmes for you" leaves out internships
+first years can't apply to when someone says they're a first year.
+
+**First years' emails** include them too. Anyone whose emails cover spring
+weeks, insight days, work experience or events (everyone who hasn't said
+otherwise) also gets the internships and placements that take first years,
+even without choosing internships: new ones with the rest of what's new,
+and, in their own "Internships that take first years" group, ones already
+listed that were found to take first years that day (that week, in a
+weekly roundup), since most are only found once their page has been read.
+`data/state.json` keeps the day each was found (`firstYearsOpen`), so each
+is announced once. Without the website everyone's email gets them.
+
 #### Links
 
 Every listing links to the programme itself where possible. The Trackr only
@@ -333,8 +404,10 @@ Cloudflare serves that folder.
 
 Everyone gets their own private link; there's no login. On it you can:
 - **Browse** every open listing, with search, type filters (spring weeks,
-  insight, work experience, events), ★ not on The Trackr, closing within
-  7 days and new this week, sorted by deadline, newest or firm.
+  insight, work experience, events), **Open to first years**, ★ not on The
+  Trackr, closing within 7 days and new this week, **Area** and **Firm
+  type** menus (see "Tags and first years" below), sorted by deadline,
+  newest or firm.
 - **Track stages**: set each listing to To do, Applied, Online test,
   Interview, Offer, Rejected or Not interested. **My applications** groups
   everything you're tracking by stage, including listings that have since

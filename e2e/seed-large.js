@@ -5,6 +5,7 @@
 // so timings compare from one run to the next. It goes into the perf run's
 // own database, never the main tests' (they count what's in each tab).
 import { FIRMS } from "../src/firm-tests.js";
+import { tagsFor } from "../src/tags.js";
 
 export const COUNT = 1500;
 const port = Number(process.env.PERF_PORT ?? 8798);
@@ -89,6 +90,24 @@ export function largeListings() {
             }
           : null,
     });
+  }
+  // Tags as the daily run gives them, and for internships and placements
+  // whether first years can apply, with a reason as long as a real one. Their
+  // own random numbers, so the list above stays the same as before they were added.
+  const more = random(2028);
+  const WIDE = ["Summer internship", "Off-cycle internship", "Placement"];
+  for (const l of listings) {
+    const tags = tagsFor(l);
+    if (tags.length) l.tags = tags;
+    if (!WIDE.includes(l.kind)) continue;
+    const r = more();
+    l.firstYears = r < 0.15 ? "yes" : r < 0.6 ? "no" : "unclear";
+    l.firstYearsWhy =
+      l.firstYears === "yes"
+        ? "The listing says: “We welcome applications from first and second year students on any degree course.”"
+        : l.firstYears === "no"
+          ? "The listing says: “You should be in the penultimate year of an undergraduate degree, graduating in 2028.”"
+          : "The listing doesn’t say which years can apply. Most summer and off-cycle internships are for penultimate-year students, so check with the firm.";
   }
   return listings;
 }

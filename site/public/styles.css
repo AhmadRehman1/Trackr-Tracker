@@ -199,6 +199,8 @@ select {
 .badge.new { color: var(--ok); }
 .badge.closed { color: var(--faint); }
 .badge.register { color: var(--muted); }
+/* An internship or placement first years can apply to (src/years.js). */
+.badge.first { color: var(--accent); }
 .when { flex: none; font-size: 13px; color: var(--muted); white-space: nowrap; }
 .when.urgent { color: var(--alert); font-weight: 700; }
 .when.soon { color: var(--text); font-weight: 700; }
@@ -208,6 +210,15 @@ select {
 }
 .title:hover { text-decoration: underline; }
 .meta { margin-top: 5px; font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 2px 12px; }
+/* Internships and placements: whether first years can apply, and how we know. */
+.first-years { margin: 6px 0 0; font-size: 13px; line-height: 1.5; text-wrap: pretty; }
+.first-years strong { font-weight: 600; }
+.first-years .why-years { color: var(--muted); }
+/* A listing's tags (src/tags.js): small capitals, each narrowing the list to it. */
+.tags { margin: 4px 0 0; display: flex; flex-wrap: wrap; gap: 0 14px; }
+.tag { display: inline-flex; align-items: center; min-height: 24px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+button.tag { appearance: none; border: 0; background: none; padding: 0; cursor: pointer; font-family: inherit; text-decoration: underline 1px transparent; text-underline-offset: 0.2em; transition: color 120ms var(--ease), text-decoration-color 120ms var(--ease); }
+button.tag:hover { color: var(--accent); text-decoration-color: currentColor; }
 .kind { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text); align-self: center; }
 
 .apply { margin-top: 8px; font-size: 13px; }

@@ -128,6 +128,7 @@ test("trackr: summer and off-cycle internships and placements are listed, apart 
     "spring-weeks": [programme({ id: "sw" })],
     "summer-internships": [
       programme({ id: "si", name: "2027 Investment Banking Summer Internship (Penultimate Year)", cv: true }),
+      programme({ id: "si-any", name: "Markets Summer Internship 2027", company: { name: "Jefferies" }, notes: "Open to first-year students - confirmed by HR" }),
       programme({ id: "si-spring", name: "Trading Spring Week", company: { name: "Maven Securities" } }),
       programme({ id: "si-closed", name: "Markets Summer Internship", closingDate: `${day(-2)}T00:00:00Z` }),
       programme({ id: "si-law", name: "Legal Summer Internship" }),
@@ -145,7 +146,10 @@ test("trackr: summer and off-cycle internships and placements are listed, apart 
   });
   const { entries, warnings } = await trackr.fetch();
   const byId = Object.fromEntries(entries.map((e) => [e.id, e]));
-  assert.deepEqual(Object.keys(byId).sort(), ["oc", "pl", "si", "si-spring", "sw", "tsi"]);
+  assert.deepEqual(Object.keys(byId).sort(), ["oc", "pl", "si", "si-any", "si-spring", "sw", "tsi"]);
+  // Who can apply, from The Trackr's note; nothing said is left for the listing's own page.
+  assert.deepEqual(byId["si-any"].years, { first: true, quote: "Open to first-year students - confirmed by HR", from: "trackr" });
+  assert.equal(byId.oc.years, null);
   assert.deepEqual([byId.si.kind, byId.oc.kind, byId.pl.kind, byId.tsi.kind], ["Summer internship", "Off-cycle internship", "Placement", "Summer internship"]);
   assert.deepEqual([byId.si.wide, byId.pl.wide, byId.tsi.wide], [true, true, true]);
   // A spring week filed under internships is still a spring week, announced as before.
@@ -449,6 +453,8 @@ test("higherin: an internship open to first years is still an internship, and th
   agent.get("https://higherin.com").intercept({ path: (p) => p.startsWith("/job/"), method: "GET" }).reply(200, "<html></html>").persist();
   const { entries } = await higherin.fetch();
   assert.deepEqual(entries.map((e) => [e.id, e.kind, e.wide ?? false]).sort(), [["20", "Placement", true], ["21", "Spring week", false]]);
+  // The employer's year groups say first years can apply.
+  assert.deepEqual(entries.find((e) => e.id === "20").years, { first: true, says: "For 1st and 2nd years", from: "higherin" });
   assert.ok(paths.includes("/search-jobs/insights/business"), "insights still covers business");
   assert.ok(!paths.some((p) => /^\/search-jobs\/(internships|placements)\/business/.test(p)), "internships and placements don't");
 });
