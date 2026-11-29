@@ -1,6 +1,7 @@
 import { DEFAULT_TYPES, FINISHED, IN_PROGRESS, NEW_DAYS, SOON_DAYS, TYPES } from "./constants.js";
 import { closesWithin, dateOf, isOpenNow, nextDateOf } from "./dates.js";
 import { campusAllowed, campusOf, sameUniversity } from "./universities.js";
+import { firstYearsOf, tagWords } from "./tags.js";
 
 export { campusOf };
 
@@ -25,7 +26,9 @@ export function normalise(text) {
 }
 
 export function searchWords(query) {
-  return normalise(query)
+  // "M&A" and "S&T" are one thing each, not the letters m and a.
+  const whole = String(query ?? "").replace(/\bm\s*&\s*a\b/gi, " mergers ").replace(/\bs\s*&\s*t\b/gi, " trading ");
+  return normalise(whole)
     .split(" ")
     .filter(Boolean)
     .map((w) => ALIASES[w] ?? w);
@@ -75,7 +78,30 @@ export function kindsFor(types = DEFAULT_TYPES) {
 
 /** True when anything narrows the list beyond the defaults (your own tab, to do). */
 export function filtersOn(v) {
-  return !!(v.q.trim() || v.allCampuses || v.myCampus || v.smaller || v.openNow || v.soon || v.fresh || v.status !== "todo");
+  return !!(v.q.trim() || v.allCampuses || v.myCampus || v.firstYears || v.area || v.firm || v.smaller || v.openNow || v.soon || v.fresh || v.status !== "todo");
+}
+
+/** Each tag's count among these listings (open ones, and closed ones being tracked): Map<tag, n>. */
+export function tagCounts(listings) {
+  const counts = new Map();
+  for (const l of listings) for (const t of l.tags ?? []) counts.set(t, (counts.get(t) ?? 0) + 1);
+  return counts;
+}
+
+/**
+ * The words a listing is found by: its own, its tags' and, when first years
+ * can apply, that; then your note on it. Worked out once per listing (a
+ * listing is replaced, not changed, when it updates), so typing stays quick.
+ */
+const hays = new WeakMap();
+function haystack(l, note) {
+  let hay = hays.get(l);
+  if (hay === undefined) {
+    const firstYears = firstYearsOf(l) === "yes" ? "open to first years first year" : "";
+    hay = normalise([l.company, l.title, l.kind, l.details, l.via, tagWords(l.tags), firstYears].join(" "));
+    hays.set(l, hay);
+  }
+  return note ? `${hay} ${normalise(note)}` : hay;
 }
 
 /** How many listings each tab would show with the other filters as they are. */
@@ -104,6 +130,9 @@ export function matchingListings(data, view) {
     .filter((l) => {
       if (!l.active && statusOf(l.key) === "not_started") return false;
       if (type.kinds && !type.kinds.includes(l.kind)) return false;
+      if (view.firstYears && firstYearsOf(l) !== "yes") return false;
+      if (view.area && !l.tags?.includes(view.area)) return false;
+      if (view.firm && !l.tags?.includes(view.firm)) return false;
       if (view.smaller && !l.notOnTrackr) return false;
       if (view.openNow && !isOpenNow(l)) return false;
       if (view.soon && !closesWithin(l, SOON_DAYS)) return false;
@@ -114,7 +143,7 @@ export function matchingListings(data, view) {
       if (view.myCampus && !(campusOf(l) && sameUniversity(campusOf(l), uni))) return false;
       if (!statusMatches(statusOf(l.key), view.status)) return false;
       if (words.length) {
-        const hay = normalise([l.company, l.title, l.kind, l.details, l.via, data.progress[l.key]?.note ?? ""].join(" "));
+        const hay = haystack(l, data.progress[l.key]?.note ?? "");
         const squashed = hay.replace(/ /g, "");
         if (!words.every((w) => hay.includes(w) || squashed.includes(w.replace(/ /g, "")))) return false;
       }

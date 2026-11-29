@@ -8,6 +8,8 @@ import { cleanUrl, dropGonePostings, recheckOverdue, repairLinks, settleLinks } 
 import { companyKey, isKnownCompany } from "./filters.js";
 import { dropClosed, dropCrossSourceDuplicates, dropRemovedOnRequest, tidyEntry } from "./pipeline.js";
 import { withFirmTests } from "./firm-tests.js";
+import { tagsFor } from "./tags.js";
+import { firstYearsOf, readYearsFromPages, shareYears } from "./years.js";
 import { writeFile } from "node:fs/promises";
 import { loadState, saveState } from "./state.js";
 import { daysUntil, today } from "./dates.js";
@@ -128,6 +130,17 @@ async function main() {
   if (repaired > 0) console.log(`Fixed ${repaired} broken link${repaired === 1 ? "" : "s"}.`);
   handClosed.push(...applyHandChecks(results));
   if (handClosed.length > 0) console.log(`Dropped ${handClosed.length} listing${handClosed.length === 1 ? "" : "s"} found closed by hand (src/hand-checked.js).`);
+  // Whether first years can apply to each internship and placement: from
+  // what the sites said, another site's copy, or the listing's own page
+  // (read once and remembered). Then each listing's tags, for the search.
+  const everything = results.flatMap((r) => r.entries ?? []);
+  shareYears(everything);
+  const yearsRead = await readYearsFromPages(everything, state.years);
+  for (const e of everything) {
+    Object.assign(e, firstYearsOf(e));
+    e.tags = tagsFor(e);
+  }
+  logFirstYears(everything, yearsRead);
 
   const sections = [];
   const floods = [];
@@ -275,6 +288,11 @@ async function main() {
     widened: [...new Set([...(state.widened ?? []), ...results.filter((r) => !r.error).map((r) => r.source.id)])],
     // Not open yet, kept for a source that failed this run.
     notOpen: [...notOpen, ...[...state.notOpen].filter((key) => failedIds.has(key.split(":")[0]) || partial.some((p) => key.startsWith(p)))],
+    // What listings' pages said about first years, kept the same way.
+    years: {
+      ...Object.fromEntries(Object.entries(state.years).filter(([key]) => failedIds.has(key.split(":")[0]) || partial.some((p) => key.startsWith(p)))),
+      ...yearsRead,
+    },
   });
   await writeReport(
     results.map((r) => ({ ...r, entries: (r.entries ?? []).filter((e) => !e.duplicate) })),
@@ -563,6 +581,17 @@ async function runSource(source) {
   } catch (err) {
     return { source, error: err };
   }
+}
+
+/** One line in the log: how many internships and placements first years can apply to, and how many pages were read for it. */
+function logFirstYears(entries, memory) {
+  const wide = entries.filter((e) => !e.duplicate && e.firstYearsWhy);
+  const count = (v) => wide.filter((e) => e.firstYears === v).length;
+  const read = Object.values(memory).filter((m) => m.at === today()).length;
+  console.log(
+    `First years: ${count("yes")} internships and placements say first years can apply, ${count("no")} say or imply they can't, ${count("unclear")} don't say` +
+      (read > 0 ? ` (${read} listing page${read === 1 ? "" : "s"} read today).` : "."),
+  );
 }
 
 function flagFirmsNotOnTrackr(results) {

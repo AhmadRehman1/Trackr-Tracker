@@ -1,6 +1,7 @@
 import { fetchJson as plainFetchJson, mapWithConcurrency } from "../http.js";
 import { isFirstYearTitle, isUkLocation, kindFromTitle, studentRoleKind } from "../filters.js";
 import { fromText } from "../application.js";
+import { readYears } from "../years.js";
 import { deadlineFromText } from "../dates.js";
 
 // Smaller trading firms, hedge funds and boutiques often post spring/insight
@@ -412,6 +413,8 @@ export default {
               deadline: j.deadline ?? plausibleDeadline(more?.ExternalPostedEndDate) ?? deadlineFromText(description),
               details: j.location ?? "",
               application: fromText(description ?? null),
+              years: readYears(description ?? null),
+              described: !!description,
             };
           }),
         );

@@ -1,7 +1,9 @@
 // Loaded with `node --import` before src/index.js in test/daily-run.test.js:
 // fakes every website a daily run reads, with undici's MockAgent. FAKE_WEB
-// (JSON) says what The Trackr lists, by type, and which sources fail:
-//   { "trackr": { "spring-weeks": [programme, ...] }, "failing": ["higherin"] }
+// (JSON) says what The Trackr lists, by type, which sources fail, and what
+// listings' own pages say (by address):
+//   { "trackr": { "spring-weeks": [programme, ...] }, "failing": ["higherin"],
+//     "pages": { "https://firm.example/jobs/123": "<p>...</p>" } }
 // Everything else answers with an empty list, and the listings' own pages
 // load. Local addresses (the test's fake Resend) are left alone.
 import { MockAgent, setGlobalDispatcher } from "undici";
@@ -12,7 +14,7 @@ delete process.env.https_proxy;
 // No pause between Workday requests (src/sources/firm-boards.js): the fakes don't need it.
 process.env.WORKDAY_GAP_MS = "0";
 
-const { trackr = {}, failing = [] } = JSON.parse(process.env.FAKE_WEB ?? "{}");
+const { trackr = {}, failing = [], pages = {} } = JSON.parse(process.env.FAKE_WEB ?? "{}");
 
 const SOURCES = [
   ["trackr", /api\.the-trackr\.com/],
@@ -47,8 +49,8 @@ function answer(origin, path) {
       if (origin.includes("gs.com")) return json({ data: { roleSearch: { items: [] } } });
       return json({ items: [{ requisitionList: [] }] });
     default:
-      // A listing's own page, checked by the link repair.
-      return { statusCode: 200, data: "<html><body>Apply now</body></html>", responseOptions: {} };
+      // A listing's own page, checked by the link repair and read for who can apply.
+      return { statusCode: 200, data: pages[`${origin}${path}`] ?? "<html><body>Apply now</body></html>", responseOptions: {} };
   }
 }
 

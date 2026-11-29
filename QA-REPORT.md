@@ -44,8 +44,13 @@ cap and the middle of five. If the speed job fails with no change to the
 app, re-run it once. If it fails on a change, the change made the list
 slower.
 
-The app's JavaScript budget (`test/bundle-size.test.js`) is 37,657 bytes
-gzipped, a tenth over the 34,234 measured.
+The app's JavaScript budget (`test/bundle-size.test.js`) is a tenth over
+its baseline: 34,234 bytes gzipped as measured, plus 1,549 bytes added on
+29 November 2026 for tags and first years (the Area and Firm type menus,
+the "Open to first years" filter, the tags and first-year line on each
+card, and the list of tags with the words people search for them by), so
+35,783 and a budget of 39,361. The app was already 37,128 bytes, within
+529 of the old budget, and this is new code, not growth in old code.
 
 ## Issues found
 

@@ -20,6 +20,7 @@ export async function writeReport(results) {
     `Everything the watcher currently sees, regenerated on every run (last run: ${now} UTC).`,
     "★ = the firm isn't listed anywhere on The Trackr, so it's likely a smaller firm worth a look.",
     "Listings that appear on more than one site are only shown under the first source.",
+    "First years: for internships and placements, whether first years can apply (from the listing's own words where it says; see src/years.js).",
     "",
   ];
 
@@ -38,14 +39,14 @@ export async function writeReport(results) {
     // ★ firms first, then soonest deadline/event first.
     const sorted = [...entries].sort((a, b) => Number(b.notOnTrackr) - Number(a.notOnTrackr) || byDate(a, b));
     lines.push(
-      "| | Firm | Opportunity | Type | When | How to apply | Details |",
-      "|---|---|---|---|---|---|---|",
+      "| | Firm | Opportunity | Type | First years | When | How to apply | Details | Tags |",
+      "|---|---|---|---|---|---|---|---|---|",
     );
     for (const e of sorted) {
       const link = `[${cell(e.title)}](<${e.url.replace(/[<>\s]/g, encodeURIComponent)}>)`;
       const when = describeWhen(e)?.label;
       lines.push(
-        `| ${e.notOnTrackr ? "★" : ""} | ${cell(e.company)} | ${link} | ${cell(e.kind)} | ${cell(when)} | ${cell([summariseApplication(e.application), e.application?.note && `Note: ${e.application.note}`].filter(Boolean).join(" | "))} | ${cell(e.details)} |`,
+        `| ${e.notOnTrackr ? "★" : ""} | ${cell(e.company)} | ${link} | ${cell(e.kind)} | ${cell(e.firstYearsWhy ? FIRST_YEARS[e.firstYears] : "")} | ${cell(when)} | ${cell([summariseApplication(e.application), e.application?.note && `Note: ${e.application.note}`].filter(Boolean).join(" | "))} | ${cell(e.details)} | ${cell((e.tags ?? []).join(", "))} |`,
       );
     }
     lines.push("");
@@ -54,6 +55,8 @@ export async function writeReport(results) {
   await mkdir(dirname(REPORT_PATH), { recursive: true });
   await writeFile(REPORT_PATH, lines.join("\n"), "utf8");
 }
+
+const FIRST_YEARS = { yes: "Yes", no: "No", unclear: "Not stated" };
 
 function cell(text) {
   return (text ?? "").replace(/\|/g, "\\|").replace(/[[\]]/g, "\\$&").replace(/\s+/g, " ").trim();

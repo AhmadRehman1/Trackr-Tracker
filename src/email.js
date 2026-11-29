@@ -257,7 +257,9 @@ function singular(title) {
 }
 
 function metaParts(entry) {
-  return [entry.details, entry.sourceName && `via ${entry.sourceName}`].filter(Boolean);
+  // An internship or placement that first years can apply to says so (src/years.js).
+  const firstYears = entry.firstYearsWhy && entry.firstYears === "yes" ? "Open to first years" : null;
+  return [firstYears, entry.details, entry.sourceName && `via ${entry.sourceName}`].filter(Boolean);
 }
 
 /**

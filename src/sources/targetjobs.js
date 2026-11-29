@@ -3,6 +3,7 @@ import { cleanUrl } from "../links.js";
 import { isUkLocation, isUnwantedTitle, studentRoleKind } from "../filters.js";
 import { today, toIsoDate } from "../dates.js";
 import { fromText } from "../application.js";
+import { readYears } from "../years.js";
 import { companyAtLink } from "./firm-boards.js";
 import { namesAFirm } from "../../site/app/src/lib/firms.js";
 
@@ -106,6 +107,8 @@ export default {
           kind,
           wide: true,
           application: fromText(doc.body),
+          years: readYears(doc.body),
+          described: !!doc.body,
           deadline: toIsoDate(doc.applicationDeadline),
           details: doc.location ?? "",
         });
