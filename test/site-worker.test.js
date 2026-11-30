@@ -987,6 +987,8 @@ test("/ and /opportunities come with their listings in the HTML, for search engi
   assert.match(all, /<meta name="description" content="All 3 UK spring weeks, internships/);
   assert.doesNotMatch(all, /application\/ld\+json/, "the site's description is on the front page only");
   assert.match(all, /href="https:\/\/ahmadstrackr.me\/opportunities"/);
+  const searched = await (await get("/opportunities?q=Natrium%20Capital")).text();
+  assert.match(searched, /<link rel="canonical" href="https:\/\/ahmadstrackr.me\/opportunities">/, "a firm searched for names the list as the page to index");
   assert.match(all, /<strong>Dare<\/strong>/);
 });
 
