@@ -1,6 +1,6 @@
 import { memo, useRef, useState } from "react";
 import { NEXT_STEP_LABELS, STATUS_LABELS } from "../lib/constants.js";
-import { daysUntil, describeWhen, displayTitle, isOpenNow, isRegisterInterest, relativeDay } from "../lib/dates.js";
+import { checkedLabel, daysUntil, describeWhen, displayTitle, isOpenNow, isRegisterInterest, relativeDay } from "../lib/dates.js";
 import { isNew, statusMatches } from "../lib/listings.js";
 import { firmPath } from "../lib/firms.js";
 import { flash, Reveal, stagger, Words } from "../lib/motion.jsx";
@@ -69,6 +69,13 @@ function Card({ listing, progress, firstUpload, listStatus, saveProgress, showTo
     </button>
   );
 
+  // A wrong date, a dead link, a closed programme: sent with the listing named (Footer.jsx opens the form).
+  const reportButton = (
+    <button type="button" className="share-toggle" onClick={() => dispatchEvent(new CustomEvent("trackr:report", { detail: { key: listing.key, company: listing.company, title: displayTitle(listing) } }))}>
+      Report a problem<span className="visually-hidden"> with {displayTitle(listing)}</span>
+    </button>
+  );
+
   // "Tell me when it opens": on anything not taking applications yet. Without
   // a tracker it's the way in: sign up, and the emailed link follows it.
   const following = !!progress?.follow;
@@ -113,12 +120,30 @@ function Card({ listing, progress, firstUpload, listStatus, saveProgress, showTo
       <span className="visually-hidden"> (opens in a new tab)</span>
     </a>
   );
+  const checked = checkedLabel(listing);
+  // The same programme on other sites: one row, with their links.
+  const alsoOn = (listing.alsoOn ?? []).filter((c) => c?.via && c.via !== listing.via && /^https?:\/\//i.test(c.url ?? ""));
   const meta = (
     <div className="meta">
       {listing.kind && !(compact && showKind) && <span className="kind">{listing.kind}</span>}
       {[(listing.details ?? "").replace(/^Register interest( · )?/, ""), listing.via && `via ${listing.via}`].filter(Boolean).map((part) => (
         <span key={part}>{part}</span>
       ))}
+      {alsoOn.length > 0 && (
+        <span className="also-on">
+          Also on{" "}
+          {alsoOn.map((c, i) => (
+            <span key={c.via}>
+              {i > 0 && ", "}
+              <a href={c.url} target="_blank" rel="noopener noreferrer">
+                {c.via}
+                <span className="visually-hidden"> (opens in a new tab)</span>
+              </a>
+            </span>
+          ))}
+        </span>
+      )}
+      {checked && <span className="checked">{checked}</span>}
     </div>
   );
   const yearsLine = wide && (
@@ -195,6 +220,7 @@ function Card({ listing, progress, firstUpload, listStatus, saveProgress, showTo
             <div className="actions">
               {addNote}
               {shareButton}
+              {reportButton}
             </div>
           </Reveal>
         </>
@@ -231,6 +257,7 @@ function Card({ listing, progress, firstUpload, listStatus, saveProgress, showTo
             {followButton}
             {addNote}
             {shareButton}
+            {reportButton}
           </div>
         </>
       )}

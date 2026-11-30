@@ -50,6 +50,19 @@ function dayMonth(iso) {
   return new Date(`${iso.slice(0, 10)}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
 }
 
+/**
+ * When a programme not open yet should open (YYYY-MM-DD), or null: its own
+ * opening date when one is ahead, else a year on from last year's.
+ */
+export function expectedOpening(opening, now = new Date()) {
+  if (!opening || opening.register) return null;
+  if (opening.opens && daysUntil(opening.opens, now) >= 0) return opening.opens.slice(0, 10);
+  if (!opening.lastYear) return null;
+  const yearOn = new Date(`${opening.lastYear.slice(0, 10)}T00:00:00Z`);
+  yearOn.setUTCFullYear(yearOn.getUTCFullYear() + 1);
+  return yearOn.toISOString().slice(0, 10);
+}
+
 /** True once a year has passed since last year's opening date: it's due, so worth looking for. */
 export function isOverdue(opening, now = new Date()) {
   if (!opening?.lastYear || (opening.opens && daysUntil(opening.opens, now) > 0)) return false;

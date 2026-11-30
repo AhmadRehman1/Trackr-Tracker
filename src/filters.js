@@ -209,7 +209,7 @@ export function isUkLocation(location) {
  * "J.P. Morgan" or "Rothschild & Co" and "Rothschild & Co." line up.
  */
 export function companyKey(name) {
-  return (name ?? "")
+  const key = (name ?? "")
     .toLowerCase()
     .normalize("NFKD")
     .replace(/[\u0300-\u036f]/g, "")
@@ -217,7 +217,16 @@ export function companyKey(name) {
     .replace(/\b(the|and|co|company|group|plc|llp|llc|ltd|limited|inc|lp|holdings)\b/g, " ")
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
+  return SAME_FIRM[key] ?? key;
 }
+
+// Other spellings sites use for the same firm, as companyKey reduces them,
+// so they're one firm: listed under one name, and their copies of the same
+// programme found.
+const SAME_FIRM = {
+  "financial conduct authority": "fca",
+  "financial conduct authority fca": "fca",
+};
 
 /**
  * True if two listings look like the same programme, as posted on different
@@ -239,13 +248,21 @@ export function jobPosting(url) {
   } catch {
     return null;
   }
+  const host = u.hostname.toLowerCase();
+  // Goldman Sachs: higher.gs.com/roles/170901 is its Oracle board's .../job/170901.
+  const gs = host === "higher.gs.com" ? /^\/roles\/(\d+)/.exec(u.pathname) : /^hdpc\.fa\.[^.]+\.oraclecloud\.com$/.test(host) ? /\/job\/(\d+)/.exec(u.pathname) : null;
+  if (gs) return `goldman ${gs[1]}`;
+  // Marsh McLennan's own careers site, in front of its Workday board ("mmc"): .../job/R_363208/NERA-Summer-Intern-2027-London.
+  const mmc = host === "careers.marsh.com" ? /\/job\/(R_\d+)/i.exec(u.pathname) : null;
+  if (mmc) return `mmc ${mmc[1].toLowerCase()}`;
   const tenant = /^([^.]+)\.wd\d+\.myworkdayjobs\.com$/i.exec(u.hostname)?.[1];
   if (!tenant) return null;
   const parts = u.pathname.split("/").filter(Boolean);
   if (parts.at(-1) === "apply") parts.pop();
   const i = parts.findIndex((p) => p === "job" || p === "details");
   const last = i >= 0 ? parts.at(-1) : null;
-  const id = last?.includes("_") ? last.slice(last.indexOf("_") + 1) : null;
+  // "..._R_363208-2" is the same job posted again (another office, the same programme).
+  const id = last?.includes("_") ? last.slice(last.indexOf("_") + 1).replace(/-\d{1,2}$/, "") : null;
   return id ? `${tenant.toLowerCase()} ${id.toLowerCase()}` : null;
 }
 

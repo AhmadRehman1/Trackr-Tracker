@@ -1,14 +1,13 @@
 import { useApp } from "../App.jsx";
-import { SOON_DAYS, STAT_LABELS } from "../lib/constants.js";
-import { closesWithin } from "../lib/dates.js";
-import { kindsFor } from "../lib/listings.js";
+import { STAT_LABELS } from "../lib/constants.js";
+import { kindsFor, matchingListings, resolveType } from "../lib/listings.js";
 
 /** "154 to do · 1 closing this week · 2 applied …": counts that tick when they change. */
 export default function StatsBar() {
-  const { data, demo } = useApp();
+  const { data, demo, view } = useApp();
   if (!data) return <div id="stats" className="stats" aria-label="Summary" />;
   const statusOf = (key) => data.progress[key]?.status ?? "not_started";
-  // "To do" and "closing this week" count what you're applying for, not every internship on the site.
+  // "To do" counts what you're applying for, not every internship on the site.
   const mine = kindsFor(data.me?.types);
   const counts = {};
   for (const l of data.listings) {
@@ -16,7 +15,9 @@ export default function StatsBar() {
     if (s === "not_started" && (!l.active || !mine.has(l.kind))) continue;
     counts[s] = (counts[s] ?? 0) + 1;
   }
-  const soon = data.listings.filter((l) => l.active && mine.has(l.kind) && statusOf(l.key) === "not_started" && closesWithin(l, SOON_DAYS)).length;
+  // "Closing this week" is what the "Closing within 7 days" filter would show
+  // on the list as it is now (its tab and search), still to do.
+  const soon = matchingListings(data, { ...view, type: resolveType(view, data.me), soon: true, status: "todo" }).length;
   const items = [
     ...(demo ? [] : [["todo", counts.not_started ?? 0, "to do"]]),
     ...(soon ? [["soon", soon, "closing this week", "alert"]] : []),

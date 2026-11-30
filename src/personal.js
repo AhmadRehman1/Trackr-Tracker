@@ -2,6 +2,10 @@ import { typeGroupOf } from "./email.js";
 import { daysUntil } from "./dates.js";
 import { applicationsFor, doneKeys } from "./site.js";
 import { campusAllowed } from "../site/app/src/lib/universities.js";
+import { expectedOpening } from "./links.js";
+
+// The weekly roundup's "Expected to open in the next 2 weeks".
+const OPENING_SOON_DAYS = 14;
 
 // What each person's email holds today, from their own settings: which
 // types they want, daily or weekly (Mondays), and what they've already done.
@@ -84,6 +88,23 @@ export function emailFor(person, { sections, current, freshKeys, listings, first
   if (firstYearNews.length > 0) {
     mySections = [...mySections, { name: "Now open to first years", sourceId: "first-years", firstScan: false, entries: firstYearNews }];
     newKeys = new Set([...newKeys, ...firstYearNews.map((e) => e.key)]);
+  }
+
+  // Weekly: what last year's dates say opens in the next two weeks, so it's
+  // ready before it opens (and "Tell me when it opens" is one tap away).
+  if (weekly) {
+    const due = (e) => {
+      const at = expectedOpening(e.opening, now);
+      const days = at === null ? -1 : daysUntil(at, now);
+      return days >= 0 && days <= OPENING_SOON_DAYS;
+    };
+    const openingSoon = current
+      .filter((e) => due(e) && !newKeys.has(e.key) && keep(e) && notAlert(e))
+      .sort((a, b) => expectedOpening(a.opening, now).localeCompare(expectedOpening(b.opening, now)) || a.company.localeCompare(b.company));
+    if (openingSoon.length > 0) {
+      mySections = [...mySections, { name: "Expected to open in the next 2 weeks", sourceId: "opening-soon", firstScan: false, entries: openingSoon }];
+      newKeys = new Set([...newKeys, ...openingSoon.map((e) => e.key)]);
+    }
   }
 
   const outstanding = current.filter((e) => !newKeys.has(e.key) && keep(e) && notAlert(e));

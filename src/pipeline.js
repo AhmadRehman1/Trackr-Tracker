@@ -5,7 +5,26 @@ import { daysUntil, singleDate, today } from "./dates.js";
 
 /** What every source's listings get on arrival: a women's tag, "Register interest", and an event's date out of its details. */
 export function tidyEntry(e) {
-  return withDateFromDetails(withRegisterInterest({ ...e, details: withWomenTag(e) }));
+  const decoded = { ...e, company: decodeEntities(e.company), title: decodeEntities(e.title), details: decodeEntities(e.details) };
+  return withDateFromDetails(withRegisterInterest({ ...decoded, details: withWomenTag(decoded) }));
+}
+
+const ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", ndash: "–", mdash: "—", rsquo: "’", lsquo: "‘" };
+
+/** "Data, Digital &amp; Technology" -> "Data, Digital & Technology": some sites send their titles still HTML-escaped (sometimes twice). */
+export function decodeEntities(text) {
+  if (typeof text !== "string" || !text.includes("&")) return text;
+  let out = text;
+  for (let i = 0; i < 3 && /&(#x?[0-9a-f]+|[a-z]+);/i.test(out); i++) {
+    out = out.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, name) => {
+      if (name[0] === "#") {
+        const code = name[1].toLowerCase() === "x" ? parseInt(name.slice(2), 16) : parseInt(name.slice(1), 10);
+        return code > 0 && code < 0x110000 ? String.fromCodePoint(code) : m;
+      }
+      return ENTITIES[name.toLowerCase()] ?? m;
+    });
+  }
+  return out;
 }
 
 /** An event with its one date only in its details ("In person · 20 Oct 26"): the date moves to eventDate, so it sorts and reaches calendars. */
@@ -186,6 +205,7 @@ export function dropCrossSourceDuplicates(results) {
   }
   dropCopiesNamedInLinks(results);
   dropPlaceholders(results);
+  noteCopies(results);
   // One spelling per firm: other sites' names follow the first source's
   // ("Rothschild & Co" -> "Rothschild & Co.", "BDO" -> "BDO Global").
   const names = new Map();
@@ -201,4 +221,101 @@ export function dropCrossSourceDuplicates(results) {
       else names.set(key, e.company);
     }
   }
+}
+
+/**
+ * Each listing kept gets `alsoOn`: the other sites listing the same
+ * programme, as [{ source, url }] (source ids, one each, not its own), so
+ * the site shows one row saying "Also on TargetJobs" instead of two.
+ */
+export function noteCopies(results) {
+  const sourceOf = (e) => String(e.key).split(":")[0];
+  for (const r of results) {
+    if (r.error) continue;
+    for (const e of r.entries) {
+      if (!e.duplicateOf) continue;
+      let root = e.duplicateOf;
+      for (let hops = 0; root.duplicateOf && hops < 10; hops++) root = root.duplicateOf;
+      if (sourceOf(e) === sourceOf(root)) continue;
+      root.alsoOn ??= [];
+      if (!root.alsoOn.some((c) => c.source === sourceOf(e))) root.alsoOn.push({ source: sourceOf(e), url: e.url });
+    }
+  }
+}
+
+/**
+ * The morning's checks on everything about to go live, after every other
+ * step. What's safe to fix is fixed here: a closing date (or, with none, an
+ * event date) already past is dropped, and HTML codes left in a name or
+ * title ("&amp;") are decoded. What needs a person is returned as warnings
+ * for the owner's email: a firm under more than one name, the same job
+ * listed twice, and a name that is a job title. Returns { fixed, warnings }.
+ */
+export function checkListings(results, now = new Date()) {
+  const day = today(now);
+  const fixed = { past: [], decoded: [] };
+  const warnings = [];
+  const listed = () => results.flatMap((r) => (r.error ? [] : r.entries.filter((e) => !e.duplicate)));
+  for (const r of results) {
+    if (r.error) continue;
+    r.entries = r.entries.filter((e) => {
+      const last = e.deadline ?? e.eventDate;
+      if (!e.duplicate && last && last < day) {
+        fixed.past.push(e);
+        return false;
+      }
+      return true;
+    });
+    for (const e of r.entries) {
+      for (const field of ["company", "title", "details"]) {
+        const clean = decodeEntities(e[field]);
+        if (clean !== e[field]) {
+          e[field] = clean;
+          fixed.decoded.push(e);
+        }
+      }
+    }
+  }
+  const examples = (list, show) => list.slice(0, 5).map(show).join("; ") + (list.length > 5 ? `; and ${list.length - 5} more` : "");
+  const label = (e) => `${e.company}: ${e.title}`;
+  if (fixed.past.length) warnings.push(`Check: ${fixed.past.length} listing${fixed.past.length === 1 ? "" : "s"} still up past ${fixed.past.length === 1 ? "its" : "their"} date, left out (${examples(fixed.past, label)}).`);
+  if (fixed.decoded.length) warnings.push(`Check: ${fixed.decoded.length} name${fixed.decoded.length === 1 ? "" : "s"} or title${fixed.decoded.length === 1 ? "" : "s"} had HTML codes like "&amp;", decoded (${examples([...new Set(fixed.decoded)], label)}).`);
+
+  const live = listed();
+  // One firm, several names: the same firm by companyKey (and src/filters.js's SAME_FIRM), spelled differently.
+  const names = new Map();
+  for (const e of live) {
+    const key = companyKey(e.company);
+    if (!key) continue;
+    if (!names.has(key)) names.set(key, new Map());
+    names.get(key).set(e.company, (names.get(key).get(e.company) ?? 0) + 1);
+  }
+  const split = [...names.values()].filter((m) => m.size > 1);
+  if (split.length) warnings.push(`Check: ${split.length} firm${split.length === 1 ? " is" : "s are"} listed under more than one name (${examples(split, (m) => [...m].map(([n, c]) => `"${n}" (${c})`).join(" / "))}). Add the spellings to SAME_FIRM in src/filters.js.`);
+
+  // Likely duplicates the de-duplication didn't catch: the same job's page, or near-identical titles with the same date.
+  const pairs = [];
+  const byFirm = new Map();
+  for (const e of live) {
+    const key = companyKey(e.company);
+    if (!byFirm.has(key)) byFirm.set(key, []);
+    byFirm.get(key).push(e);
+  }
+  for (const group of byFirm.values()) {
+    for (let i = 0; i < group.length; i++) {
+      for (let j = i + 1; j < group.length; j++) {
+        const [a, b] = [group[i], group[j]];
+        const job = jobPosting(a.url);
+        const sameJob = !!job && job === jobPosting(b.url);
+        const sameDates = (a.deadline ?? null) === (b.deadline ?? null) && (a.eventDate ?? null) === (b.eventDate ?? null);
+        if (sameJob || (a.kind === b.kind && sameDates && isSameProgramme(a, b, { strict: true }))) pairs.push([a, b]);
+      }
+    }
+  }
+  if (pairs.length) warnings.push(`Check: ${pairs.length} likely duplicate${pairs.length === 1 ? "" : "s"} still listed twice (${examples(pairs, ([a, b]) => `${label(a)} [${a.key}] and [${b.key}]`)}).`);
+
+  // A job title where the firm's name should be ("Seasonal/Off Cycle Internship"): no firm page, and it hides a duplicate.
+  const noFirm = live.filter((e) => /\b(internships?|analysts?|placements?|programmes?|graduates?|off-cycle|seasonal)\b/i.test(e.company ?? ""));
+  if (noFirm.length) warnings.push(`Check: ${noFirm.length} listing${noFirm.length === 1 ? " has" : "s have"} a job title as the firm's name (${examples(noFirm, label)}).`);
+  return { fixed, warnings };
 }

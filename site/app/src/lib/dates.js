@@ -52,6 +52,12 @@ export function closesWithin(l, days) {
   return !!l.deadline && daysUntil(l.deadline) <= days && daysUntil(l.deadline) >= 0;
 }
 
+/** Closed (its closing date has passed) or, with no closing date, its event has happened, on this device's calendar. */
+export function isOver(l) {
+  const last = l.deadline ?? l.eventDate;
+  return !!last && daysUntil(last) < 0;
+}
+
 /** The listing's next date still ahead (closing date, else event date), or null. */
 export function nextDateOf(l) {
   return [l.deadline, l.eventDate].find((d) => d && daysUntil(d) >= 0) ?? null;
@@ -73,4 +79,71 @@ export function displayTitle(l) {
 export function isOpenNow(l) {
   if (l.deadline && daysUntil(l.deadline) < 0) return false;
   return !/^(Not open yet|Opens \d)/.test(l.details ?? "") && !isRegisterInterest(l);
+}
+
+/** "Checked today", "Checked yesterday" or "Checked 3 days ago": when the morning update last found the listing still up. */
+export function checkedLabel(l) {
+  if (!l.active || !l.lastSeen) return null;
+  const days = -daysUntil(String(l.lastSeen).slice(0, 10));
+  if (days <= 0) return "Checked today";
+  return days === 1 ? "Checked yesterday" : `Checked ${days} days ago`;
+}
+
+const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+
+/** The next YYYY-MM-DD on or after today for a day and month ("14", "Oct"), or null. */
+function nextOccurrence(day, month) {
+  const m = MONTHS.indexOf(month.slice(0, 3).toLowerCase());
+  if (m < 0) return null;
+  const now = new Date();
+  for (const y of [now.getFullYear(), now.getFullYear() + 1]) {
+    const iso = new Date(Date.UTC(y, m, Number(day))).toISOString().slice(0, 10);
+    if (daysUntil(iso) >= 0) return iso;
+  }
+  return null;
+}
+
+/**
+ * When a programme not open yet is expected to open (YYYY-MM-DD), or null:
+ * its own opening date when it has one, else a year on from last year's.
+ * From the listing's `opening` ({ opens, lastYear }), or for older uploads
+ * its details ("Opens 3 Nov", "last year it opened 14 Oct").
+ */
+export function expectedOpening(l) {
+  if (isOpenNow(l) || isOver(l)) return null;
+  const { opens, lastYear } = l.opening ?? {};
+  if (opens && daysUntil(opens) >= 0) return opens;
+  if (lastYear) {
+    const [y, m, d] = lastYear.slice(0, 10).split("-").map(Number);
+    return new Date(Date.UTC(y + 1, m - 1, d)).toISOString().slice(0, 10);
+  }
+  const said = /\bOpens (\d{1,2}) ([A-Za-z]{3,})/.exec(l.details ?? "") ?? /last year it opened (\d{1,2}) ([A-Za-z]{3,})/.exec(l.details ?? "");
+  return said ? nextOccurrence(said[1], said[2]) : null;
+}
+
+/** Expected to open within `days` days from today (not one already overdue). */
+export function opensWithin(l, days) {
+  const at = expectedOpening(l);
+  return !!at && daysUntil(at) >= 0 && daysUntil(at) <= days;
+}
+
+/** Rolling: applications are read as they arrive, so it's worth applying early. */
+export const isRolling = (l) => !!l.apply?.flags?.some((f) => f.tone === "rolling");
+
+// Places listings name, in their title or details, for the Location menu.
+export const CITIES = ["London", "Edinburgh", "Glasgow", "Manchester", "Birmingham", "Leeds", "Bristol", "Belfast", "Cardiff", "Newcastle", "Nottingham", "Reading", "Sheffield", "Liverpool", "Cambridge", "Oxford", "Bournemouth", "Leicester", "Brighton"];
+const CITY_WORDS = new RegExp(`\\b(${CITIES.join("|")})\\b`, "gi");
+const ONLINE = /\b(online|virtual|remote)\b/i;
+const cities = new WeakMap();
+
+/** The cities a listing names ("London", "Leeds"), plus "Online" for virtual ones. */
+export function citiesOf(l) {
+  let found = cities.get(l);
+  if (!found) {
+    const text = `${l.title ?? ""} ${l.details ?? ""}`;
+    found = [...new Set([...text.matchAll(CITY_WORDS)].map((m) => CITIES.find((c) => c.toLowerCase() === m[1].toLowerCase())))];
+    if (ONLINE.test(text)) found.push("Online");
+    cities.set(l, found);
+  }
+  return found;
 }

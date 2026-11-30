@@ -3,6 +3,7 @@ import { isFirstYearTitle, isUkLocation, kindFromTitle, studentRoleKind } from "
 import { formatDate } from "../dates.js";
 import { fromText } from "../application.js";
 import { readYears } from "../years.js";
+import { namesAFirm } from "../../site/app/src/lib/firms.js";
 
 // eFinancialCareers' public job-search API (used by its own site). Its search
 // is relevance-ranked and fuzzy - "spring week" also returns Java developer
@@ -73,7 +74,8 @@ export default {
 function companyAndTitle(job) {
   const poster = job.companyName || job.clientBrandName || "Unknown company";
   const m = /^(.+?)\s*\|\s*([^|]+)$/.exec(job.title);
-  if (m && m[2].trim().toLowerCase() !== poster.toLowerCase()) {
+  // Not when the last part is the job itself: Goldman's "2027 | EMEA | London | ... | Seasonal/Off Cycle Internship".
+  if (m && m[2].trim().toLowerCase() !== poster.toLowerCase() && namesAFirm(m[2])) {
     return { company: m[2].trim(), title: `${m[1]} (via ${poster})` };
   }
   return { company: poster, title: job.title };

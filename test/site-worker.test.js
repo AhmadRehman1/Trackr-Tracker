@@ -178,6 +178,15 @@ test("retiring only touches websites that loaded this run", async () => {
   assert.equal((await admin("POST", "/api/admin/listings/retire", { seenAt: "x", sources: "trackr" })).status, 400);
 });
 
+test("retiring closes anything past its date, even from a website that didn't load", async () => {
+  const { call, admin, me } = await setUp();
+  // The Trackr is down on the 21st, the day after Blackstone's closing date.
+  const { data } = await admin("POST", "/api/admin/listings/retire", { seenAt: "2026-10-21T06:00:00Z", sources: ["higherin"] });
+  assert.equal(data.retired, 2, "Blackstone (closed) and Dare (not seen today) both retire");
+  const keys = (await call("GET", "/api/me", { token: me.token })).data.listings.map((l) => [l.key, l.active]).sort();
+  assert.deepEqual(keys, []);
+});
+
 // A stand-in for Resend's API that records what it was asked to send.
 async function fakeResend(status = 200, { lastEvent = "delivered", readStatus = 200 } = {}) {
   const sent = [];
@@ -1485,14 +1494,14 @@ test("the queries every page runs use an index, not a read of every listing ever
     return (sql.includes("?") ? stmt.all(1) : stmt.all()).map((r) => r.detail).join(" | ");
   };
   const hot = [
-    "SELECT key, data, first_seen, active FROM listings WHERE active = 1",
+    "SELECT key, data, first_seen, last_seen, active FROM listings WHERE active = 1",
     "SELECT MIN(first_seen) AS at FROM listings",
     "SELECT MAX(last_seen) AS at FROM listings",
   ];
   for (const sql of hot) assert.doesNotMatch(plan(sql), /SCAN listings(?! USING)/, `${sql}\n${plan(sql)}`);
   const worker = read(new URL("../site/src/worker.js", import.meta.url), "utf8");
   // The closed listings you're tracking (the open ones come from the snapshot).
-  const closed = /`(SELECT key, data, first_seen, active FROM listings\s+WHERE active = 0 AND key IN[\s\S]*?)`/.exec(worker)[1];
+  const closed = /`(SELECT key, data, first_seen, last_seen, active FROM listings\s+WHERE active = 0 AND key IN[\s\S]*?)`/.exec(worker)[1];
   assert.doesNotMatch(plan(closed.replace(/\?1/g, "?")), /SCAN listings(?! USING)/, plan(closed));
 });
 
@@ -1544,7 +1553,7 @@ test("a snapshot in the older format is made again, not misread", async () => {
   const res = await fresh.default.fetch(new Request("https://tracker.test/api/demo"), env);
   const data = await res.json();
   assert.deepEqual(data.listings.map((l) => l.key).sort(), ["higherin:b", "trackr:a"]);
-  assert.equal(JSON.parse((await env.DB.prepare("SELECT data FROM snapshot WHERE part = 0").first()).data).v, 2);
+  assert.equal(JSON.parse((await env.DB.prepare("SELECT data FROM snapshot WHERE part = 0").first()).data).v, 3);
 });
 
 test("every 5 minutes a worker checks the snapshot's stamp: the same listings are kept, changed ones read again", async (t) => {

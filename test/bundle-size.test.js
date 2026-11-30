@@ -16,9 +16,12 @@ import { gzipSync } from "node:zlib";
  * day for the "Find programmes for you" corner button and its panel, and
  * 1,129 the same day for setting up after sign-up, 754 for the hero, search
  * and finder changes, and 344 for the hero's live card and counting
- * figures (QA-REPORT.md, Speed budgets).
+ * figures (QA-REPORT.md, Speed budgets). Plus 1,344 on 30 November 2026
+ * for the "Programmes for", Location, "Apply early" and "Opening in 2
+ * weeks" filters and each listing's "Also on", "Checked" and "Report a
+ * problem" (QA-REPORT.md, Listings you can trust).
  */
-export const BASELINE = 34_234 + 1_549 + 729 + 1_129 + 754 + 344;
+export const BASELINE = 34_234 + 1_549 + 729 + 1_129 + 754 + 344 + 1_344;
 export const BUDGET = Math.round(BASELINE * 1.1);
 
 const assets = new URL("../site/dist/assets/", import.meta.url);
