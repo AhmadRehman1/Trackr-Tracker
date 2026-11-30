@@ -13,7 +13,7 @@
 import { calendarFeed } from "./calendar.js";
 import { sendSmtp } from "./smtp.js";
 import { isOpen, isPast, renderPage, sitemap, today } from "./seo.js";
-import { breadcrumbs, firmBody, firmMeta, firmsIndexBody, firmsOf, inTemplate, listedFirms } from "./firms.js";
+import { breadcrumbs, firmBody, firmMeta, firmsIndexBody, firmsOf, hasPage, inTemplate, listedFirms } from "./firms.js";
 import { MAX_PICKS, askModel, asksAsFirstYear, isAllowanceError, kindsOf, pickInput, readPicks, readRequest, readSearch, searchInput, shortlist, wordsPlan } from "./suggest.js";
 import { YEARS } from "../app/src/lib/types.js";
 
@@ -1565,21 +1565,14 @@ async function firmPage(env, url, request, slug) {
   if (!asset.ok) return asset;
   const html = await asset.text();
   // Grouped by firm once and kept with the listings in memory (until midnight, when what's past changes).
-  const listings = (await openListings(env.DB)).listings;
-  const memo = await openListingsText(env.DB);
-  const day = today();
-  if (memo.firmsDay !== day) {
-    memo.firms = firmsOf(listings);
-    memo.firmsDay = day;
-  }
-  const { firms, aliases } = memo.firms;
+  const { firms, aliases } = await firmsToday(env.DB);
   if (slug && !firms.has(slug) && aliases.has(slug)) {
     const next = new URL(`/firms/${aliases.get(slug)}`, url);
     next.search = url.search;
     return Response.redirect(next.toString(), 301);
   }
   const firm = slug ? firms.get(slug) : null;
-  if (slug && !(firm && (firm.listings.length || firm.known))) return notFoundPage(env, url);
+  if (slug && !hasPage(firm)) return notFoundPage(env, url);
   const sharedKey = url.searchParams.get("l");
   const page = firm
     ? { ...firmMeta(firm, { sharedKey }), url: `${url.origin}/firms/${firm.slug}`, body: firmBody(firm, { sharedKey }), ld: breadcrumbs(url.origin, firm) }
@@ -1641,12 +1634,35 @@ async function unsubscribe(request, db, key) {
   ]);
 }
 
+/**
+ * Every firm with a page, grouped once and kept with the listings in memory
+ * (until midnight, when what's past changes). Includes every company ever
+ * listed, so a firm's page doesn't go missing when its last listing closes.
+ */
+async function firmsToday(db) {
+  const listings = (await openListings(db)).listings;
+  const memo = await openListingsText(db);
+  const day = today();
+  if (memo.firmsDay !== day) {
+    // If this fails, today's firms are used for now and it's tried again next time.
+    const past = await db
+      .prepare("SELECT DISTINCT json_extract(data, '$.company') AS company FROM listings WHERE json_valid(data)")
+      .all()
+      .then(({ results }) => results.map((r) => r.company).filter((c) => typeof c === "string"))
+      .catch((err) => (console.error(err), null));
+    if (!past) return firmsOf(listings);
+    memo.firms = firmsOf(listings, past);
+    memo.firmsDay = day;
+  }
+  return memo.firms;
+}
+
 async function sitemapResponse(db, url) {
-  const [row, data] = await Promise.all([db.prepare("SELECT MAX(last_seen) AS at FROM listings").first().catch(() => null), openListings(db).catch(() => null)]);
-  const slugs = data ? listedFirms(firmsOf(data.listings).firms).map((f) => f.slug) : [];
+  const [row, firms] = await Promise.all([db.prepare("SELECT MAX(last_seen) AS at FROM listings").first().catch(() => null), firmsToday(db).catch(() => null)]);
+  const slugs = firms ? listedFirms(firms.firms).map((f) => f.slug) : [];
   return new Response(sitemap(url.origin, row?.at ?? null, slugs), {
     // Without the listings (the database failing) it's the bare pages, so not kept anywhere.
-    headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": data ? "public, max-age=3600" : "no-store" },
+    headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": firms ? "public, max-age=3600" : "no-store" },
   });
 }
 

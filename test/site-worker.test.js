@@ -1188,12 +1188,25 @@ test("other spellings of a firm go to its one page; job titles and unknown firms
   assert.equal(jpmc.headers.get("Location"), "https://ahmadstrackr.me/firms/jp-morgan?l=x%3Ajpm", "keeps the shared listing");
   assert.match(await (await s.get("/firms/jp-morgan")).text(), /Markets Spring Week/);
   assert.equal((await s.get("/firms/summer-analyst")).status, 404);
-  assert.equal((await s.get("/firms/gone")).status, 404, "nothing current and not a researched firm");
+  assert.equal((await s.get("/firms/never-listed")).status, 404, "never listed and not a researched firm");
   assert.equal((await s.get("/firms/nobody-at-all")).status, 404);
   // A researched firm with nothing listed still has a page, saying when to look out.
   const quiet = await s.get("/firms/morgan-stanley");
   assert.equal(quiet.status, 200);
   assert.match(await quiet.text(), /Nothing from Morgan Stanley is listed right now/);
+});
+
+test("a firm keeps its page after its last listing closes, so a page Google has doesn't go missing", async () => {
+  const s = firmSite();
+  await s.listings(FIRM_LISTINGS);
+  const gone = await s.get("/firms/gone");
+  assert.equal(gone.status, 200, "Gone Ltd's only listing closed in 2020");
+  const html = await gone.text();
+  assert.match(html, /Nothing from Gone is listed right now/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/ahmadstrackr.me\/firms\/gone">/);
+  assert.doesNotMatch(html, /Closed/, "the closed listing isn't shown");
+  assert.match(await (await s.get("/sitemap.xml")).text(), /\/firms\/gone</, "still in the sitemap");
+  assert.match(await (await s.get("/firms")).text(), /href="\/firms\/gone"/, "still in the A to Z");
 });
 
 test("a share link shows that listing first, and the link preview names it", async () => {
