@@ -2,11 +2,10 @@ User-agent: *
 Allow: /
 Disallow: /api/
 Disallow: /cal/
-# Copies of the sign-up and list pages, one for every firm (where the visit
-# came from, a programme to follow, a firm searched for). The pages
-# themselves (/signup, /opportunities) stay open; so do ?ref= and share links.
-Disallow: /signup?
-Disallow: /signin?
-Disallow: /opportunities?
+# Copies of the sign-up and list pages, one for every firm (?q=, ?from=,
+# ?follow=), are left open on purpose: each names its page as the one to
+# list (rel="canonical"), and Google can only see that if it may crawl them.
+# Blocking them here left them stuck as "Duplicate without user-selected
+# canonical" in Search Console.
 
 Sitemap: https://ahmadstrackr.me/sitemap.xml
