@@ -3,7 +3,7 @@ import { useApp } from "../App.jsx";
 import { FIRM_BATCH, PREVIEW_COUNT, TOGGLES, TYPES } from "../lib/constants.js";
 import { describeWhen } from "../lib/dates.js";
 import { firmPath } from "../lib/firms.js";
-import { byFirm, campusOf, filtersOn, isNew, matchingListings, openRank, resolveType, tagCounts, typeCounts } from "../lib/listings.js";
+import { byFirm, campusOf, soonestOf, filtersOn, isNew, matchingListings, openRank, resolveType, tagCounts, typeCounts } from "../lib/listings.js";
 import { TAG_GROUPS, TAGS } from "../lib/tags.js";
 import UniversitySelect from "./UniversitySelect.jsx";
 import { Launcher } from "./Assistant.jsx";
@@ -283,8 +283,8 @@ const OPEN_ALL_UP_TO = 8;
 function Firm({ firm, open, onToggle, showKind, data, listStatus, saveProgress, showToast, index, demo, onTag }) {
   const live = firm.rows.filter((r) => !r.leaving);
   const n = live.length;
-  // The soonest date among them (they're already in the list's order).
-  const when = live.map((r) => describeWhen(r.item)).find(Boolean);
+  // The soonest date among them (whatever order the list is sorted in).
+  const when = describeWhen(soonestOf(live.map((r) => r.item))) ?? live.map((r) => describeWhen(r.item)).find(Boolean);
   const fresh = live.some((r) => r.item.active && isNew(r.item, data.firstUpload));
   const id = `firm-${firm.rows[0].item.key.replace(/[^A-Za-z0-9]/g, "_")}`;
   return (

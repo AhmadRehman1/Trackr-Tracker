@@ -1,5 +1,5 @@
 import { DEFAULT_TYPES, FINISHED, IN_PROGRESS, NEW_DAYS, SOON_DAYS, TYPES } from "./constants.js";
-import { closesWithin, dateOf, isOpenNow, nextDateOf } from "./dates.js";
+import { closesWithin, dateOf, isOpenNow, isOver, nextDateOf } from "./dates.js";
 import { campusAllowed, campusOf, sameUniversity } from "./universities.js";
 import { firstYearsOf, tagWords } from "./tags.js";
 
@@ -42,16 +42,37 @@ export function statusMatches(status, filter) {
   return status === filter;
 }
 
+/**
+ * The listings with any that have closed since the morning's update marked
+ * closed (`active: false`): many close the day before, and the update runs
+ * once a day. Closed ones then show only if you're tracking them, under
+ * "Closed". The same listing objects when nothing has changed.
+ */
+export function closeExpired(listings) {
+  return listings.map((l) => (l.active && isOver(l) ? { ...l, active: false } : l));
+}
+
 /** Taking applications now (0), opening later (1), or closed (2: shown only if you're tracking it). */
 export const openRank = (l) => (!l.active ? 2 : isOpenNow(l) ? 0 : 1);
 
 export const SORTS = {
   // Default: open ones first, each group by its next date (closing soonest first), undated last.
   open: (a, b) => openRank(a) - openRank(b) || (nextDateOf(a) ?? "9999").localeCompare(nextDateOf(b) ?? "9999") || a.company.localeCompare(b.company),
-  date: (a, b) => (dateOf(a) ?? "9999").localeCompare(dateOf(b) ?? "9999") || a.company.localeCompare(b.company),
+  // Closed ones (shown only when you're tracking them) after everything still open.
+  date: (a, b) => Number(!a.active) - Number(!b.active) || (dateOf(a) ?? "9999").localeCompare(dateOf(b) ?? "9999") || a.company.localeCompare(b.company),
   new: (a, b) => (b.firstSeen ?? "").localeCompare(a.firstSeen ?? "") || SORTS.date(a, b),
   firm: (a, b) => a.company.localeCompare(b.company, "en", { sensitivity: "base" }) || SORTS.date(a, b),
 };
+
+/** The listing with the soonest date still ahead (else the first one), for a firm's folded row. */
+export function soonestOf(listings) {
+  let best = null;
+  for (const l of listings) {
+    const next = nextDateOf(l);
+    if (next && (!best || next < nextDateOf(best))) best = l;
+  }
+  return best ?? listings[0] ?? null;
+}
 
 /** Listed in the last week, and not part of the very first upload (when everything was "first seen"). */
 export function isNew(l, firstUpload) {
@@ -126,7 +147,7 @@ export function matchingListings(data, view) {
   const statusOf = (key) => data.progress[key]?.status ?? "not_started";
   const type = TYPES.find((t) => t.id === view.type) ?? TYPES.at(-1);
   const words = searchWords(view.q);
-  return data.listings
+  const found = data.listings
     .filter((l) => {
       if (!l.active && statusOf(l.key) === "not_started") return false;
       if (type.kinds && !type.kinds.includes(l.kind)) return false;
@@ -142,12 +163,38 @@ export function matchingListings(data, view) {
       if (!view.allCampuses && !campusAllowed(l, uni)) return false;
       if (view.myCampus && !(campusOf(l) && sameUniversity(campusOf(l), uni))) return false;
       if (!statusMatches(statusOf(l.key), view.status)) return false;
-      if (words.length) {
-        const hay = haystack(l, data.progress[l.key]?.note ?? "");
-        const squashed = hay.replace(/ /g, "");
-        if (!words.every((w) => hay.includes(w) || squashed.includes(w.replace(/ /g, "")))) return false;
-      }
+      if (words.length && !words.every(wordMatcher(haystack(l, data.progress[l.key]?.note ?? "")))) return false;
       return true;
-    })
-    .sort(SORTS[view.sort] ?? SORTS.date);
+    });
+  const sort = SORTS[view.sort] ?? SORTS.date;
+  if (!words.length) return found.sort(sort);
+  // A search for a firm puts that firm first ("ey": EY before Keyrock and
+  // BDO); sorted "Open first", within each of its groups, so they stay together.
+  const rel = new Map(found.map((l) => [l, relevance(l, words)]));
+  const byRel = (a, b) => rel.get(a) - rel.get(b);
+  return found.sort(view.sort === "open" ? (a, b) => openRank(a) - openRank(b) || byRel(a, b) || sort(a, b) : (a, b) => byRel(a, b) || sort(a, b));
+}
+
+// Up to this long, a search word matches only the start of a word ("ey"
+// finds EY, not Keyrock or "money"); longer ones match anywhere ("morgan"
+// finds JPMorgan).
+const SHORT_WORD = 3;
+
+/** Whether a search word is in this normalised text. */
+function wordMatcher(hay) {
+  const spaced = ` ${hay}`;
+  let squashed;
+  return (w) => {
+    if (w.length <= SHORT_WORD && !w.includes(" ")) return spaced.includes(` ${w}`);
+    squashed ??= hay.replace(/ /g, "");
+    return hay.includes(w) || squashed.includes(w.replace(/ /g, ""));
+  };
+}
+
+/** 0: the search is the firm's name; 1: every word is in the firm's name; 2: found elsewhere. */
+function relevance(l, words) {
+  const firm = normalise(l.company ?? "");
+  const query = words.join(" ");
+  if (firm === query || firm.replace(/ /g, "") === query.replace(/ /g, "")) return 0;
+  return words.every(wordMatcher(firm)) ? 1 : 2;
 }

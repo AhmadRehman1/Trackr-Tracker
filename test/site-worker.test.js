@@ -178,6 +178,15 @@ test("retiring only touches websites that loaded this run", async () => {
   assert.equal((await admin("POST", "/api/admin/listings/retire", { seenAt: "x", sources: "trackr" })).status, 400);
 });
 
+test("retiring closes anything past its date, even from a website that didn't load", async () => {
+  const { call, admin, me } = await setUp();
+  // The Trackr is down on the 21st, the day after Blackstone's closing date.
+  const { data } = await admin("POST", "/api/admin/listings/retire", { seenAt: "2026-10-21T06:00:00Z", sources: ["higherin"] });
+  assert.equal(data.retired, 2, "Blackstone (closed) and Dare (not seen today) both retire");
+  const keys = (await call("GET", "/api/me", { token: me.token })).data.listings.map((l) => [l.key, l.active]).sort();
+  assert.deepEqual(keys, []);
+});
+
 // A stand-in for Resend's API that records what it was asked to send.
 async function fakeResend(status = 200, { lastEvent = "delivered", readStatus = 200 } = {}) {
   const sent = [];

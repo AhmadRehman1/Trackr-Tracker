@@ -52,6 +52,12 @@ export function closesWithin(l, days) {
   return !!l.deadline && daysUntil(l.deadline) <= days && daysUntil(l.deadline) >= 0;
 }
 
+/** Closed (its closing date has passed) or, with no closing date, its event has happened, on this device's calendar. */
+export function isOver(l) {
+  const last = l.deadline ?? l.eventDate;
+  return !!last && daysUntil(last) < 0;
+}
+
 /** The listing's next date still ahead (closing date, else event date), or null. */
 export function nextDateOf(l) {
   return [l.deadline, l.eventDate].find((d) => d && daysUntil(d) >= 0) ?? null;

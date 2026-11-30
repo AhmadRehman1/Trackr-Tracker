@@ -5,7 +5,26 @@ import { daysUntil, singleDate, today } from "./dates.js";
 
 /** What every source's listings get on arrival: a women's tag, "Register interest", and an event's date out of its details. */
 export function tidyEntry(e) {
-  return withDateFromDetails(withRegisterInterest({ ...e, details: withWomenTag(e) }));
+  const decoded = { ...e, company: decodeEntities(e.company), title: decodeEntities(e.title), details: decodeEntities(e.details) };
+  return withDateFromDetails(withRegisterInterest({ ...decoded, details: withWomenTag(decoded) }));
+}
+
+const ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", ndash: "–", mdash: "—", rsquo: "’", lsquo: "‘" };
+
+/** "Data, Digital &amp; Technology" -> "Data, Digital & Technology": some sites send their titles still HTML-escaped (sometimes twice). */
+export function decodeEntities(text) {
+  if (typeof text !== "string" || !text.includes("&")) return text;
+  let out = text;
+  for (let i = 0; i < 3 && /&(#x?[0-9a-f]+|[a-z]+);/i.test(out); i++) {
+    out = out.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, name) => {
+      if (name[0] === "#") {
+        const code = name[1].toLowerCase() === "x" ? parseInt(name.slice(2), 16) : parseInt(name.slice(1), 10);
+        return code > 0 && code < 0x110000 ? String.fromCodePoint(code) : m;
+      }
+      return ENTITIES[name.toLowerCase()] ?? m;
+    });
+  }
+  return out;
 }
 
 /** An event with its one date only in its details ("In person · 20 Oct 26"): the date moves to eventDate, so it sorts and reaches calendars. */

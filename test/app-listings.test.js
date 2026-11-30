@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 
 // The app's modules read the page address when they load.
 globalThis.location ??= new URL("https://ahmadstrackr.me/opportunities");
-const { matchingListings } = await import("../site/app/src/lib/listings.js");
+const { closeExpired, matchingListings, soonestOf } = await import("../site/app/src/lib/listings.js");
 const { DEFAULT_VIEW } = await import("../site/app/src/lib/constants.js");
 const { campusOf, campusAllowed, sameUniversity, UNIVERSITIES } = await import("../site/app/src/lib/universities.js");
 
@@ -62,4 +62,48 @@ test("the list filters by area, kind of firm and whether first years can apply, 
   assert.deepEqual(keys({ q: "M&A" }), ["ib-no", "ib-yes", "spring"]);
   assert.deepEqual(keys({ q: "open to first years" }), ["ib-yes", "spring"]);
   assert.deepEqual(keys({ q: "software" }), ["tech"]);
+});
+
+// Dates relative to today on this machine, as the app works them out.
+const dayFrom = (days) => {
+  const t = new Date();
+  return new Date(Date.UTC(t.getFullYear(), t.getMonth(), t.getDate() + days)).toISOString().slice(0, 10);
+};
+const firm = (key, company, extra = {}) => ({ key, company, title: "Spring Week", kind: "Spring week", details: "", url: "https://example.com/", deadline: null, eventDate: null, active: true, ...extra });
+const list = (listings, view = {}, progress = {}) => matchingListings({ listings, progress, firstUpload: null, me: { university: null } }, { ...DEFAULT_VIEW, type: "all", status: "all", ...view });
+
+test("a listing that closed since the morning's update shows as closed, only when tracked", () => {
+  const listings = closeExpired([
+    firm("closed", "Jefferies", { deadline: dayFrom(-1) }),
+    firm("today", "Lazard", { deadline: dayFrom(0) }),
+    firm("event", "G-Research", { kind: "Event", eventDate: dayFrom(-2) }),
+    firm("open", "Deutsche Bank", { deadline: dayFrom(10), eventDate: dayFrom(-1) }),
+  ]);
+  assert.deepEqual(listings.map((l) => l.active), [false, true, false, true]);
+  assert.deepEqual(list(listings, { sort: "open" }).map((l) => l.key), ["today", "open"]);
+  // Tracked: shown, but after everything still open, whichever sort.
+  const progress = { closed: { status: "applied" } };
+  assert.deepEqual(list(listings, { sort: "open" }, progress).map((l) => l.key), ["today", "open", "closed"]);
+  assert.deepEqual(list(listings, { sort: "date" }, progress).map((l) => l.key), ["today", "open", "closed"]);
+});
+
+test("a firm's folded row shows its soonest date, however the list is sorted", () => {
+  const rows = [firm("b", "Morgan Stanley", { deadline: dayFrom(30) }), firm("a", "Morgan Stanley", { deadline: dayFrom(20) }), firm("c", "Morgan Stanley")];
+  assert.equal(soonestOf(rows).key, "a");
+  assert.equal(soonestOf([firm("x", "A")]).key, "x");
+});
+
+test("a short search matches the start of words, and the firm it names comes first", () => {
+  const listings = [
+    firm("keyrock", "Keyrock"),
+    firm("bdo", "BDO", { title: "Money Markets Spring Week" }),
+    firm("ey", "EY"),
+    firm("parthenon", "EY Parthenon"),
+    firm("jpm", "J.P. Morgan"),
+  ];
+  assert.deepEqual(list(listings, { q: "ey", sort: "firm" }).map((l) => l.key), ["ey", "parthenon"]);
+  assert.deepEqual(list(listings, { q: "EY", sort: "open" }).map((l) => l.key), ["ey", "parthenon"]);
+  // Longer words still match inside names.
+  assert.deepEqual(list(listings, { q: "morgan" }).map((l) => l.key), ["jpm"]);
+  assert.deepEqual(list(listings, { q: "rock" }).map((l) => l.key), ["keyrock"]);
 });

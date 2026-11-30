@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { dropClosed, dropCrossSourceDuplicates, dropRemovedOnRequest } from "../src/pipeline.js";
+import { decodeEntities, dropClosed, dropCrossSourceDuplicates, dropRemovedOnRequest, tidyEntry } from "../src/pipeline.js";
 
 const NOW = new Date("2026-10-14T05:00:00Z");
 const L = (key, company, title, extra = {}) => ({ key, company, title, url: `https://x.example/${key}`, deadline: null, eventDate: null, ...extra });
@@ -160,4 +160,26 @@ test("dropCrossSourceDuplicates: the same Workday job is one listing, however ea
   assert.equal(dup["targetjobs:1"], "trackr:1");
   assert.equal(dup["targetjobs:2"], "trackr:1");
   assert.equal(dup["targetjobs:3"], null);
+});
+
+test("titles sent still HTML-escaped are decoded on arrival", () => {
+  assert.equal(decodeEntities("Data, Digital &amp; Technology"), "Data, Digital & Technology");
+  assert.equal(decodeEntities("M&amp;amp;A"), "M&A", "escaped twice");
+  assert.equal(decodeEntities("Women&#39;s &#x2019; &unknown;"), "Women's ’ &unknown;");
+  assert.equal(decodeEntities("Mergers & Acquisitions"), "Mergers & Acquisitions");
+  assert.equal(decodeEntities(null), null);
+  const e = tidyEntry(L("higherin:1", "Financial Conduct Authority (FCA)", "Data, Digital &amp; Technology, Data Science Summer Internship"));
+  assert.equal(e.title, "Data, Digital & Technology, Data Science Summer Internship");
+});
+
+test("the FCA's three spellings are one firm, and its programme listed on two sites is one listing", () => {
+  const results = [
+    { source: { id: "firm-boards" }, entries: [L("firm-boards:1", "Financial Conduct Authority", "2027 Summer Internship", { deadline: "2027-01-31" })] },
+    { source: { id: "higherin" }, entries: [L("higherin:1", "Financial Conduct Authority (FCA)", "Economics Summer Internship - London - 2027", { deadline: "2027-02-01" })] },
+    { source: { id: "efc" }, entries: [L("efc:1", "FCA", "2027 Economics Summer Internship - London")] },
+  ];
+  dropCrossSourceDuplicates(results);
+  const all = results.flatMap((r) => r.entries);
+  assert.deepEqual([...new Set(all.map((e) => e.company))], ["Financial Conduct Authority"]);
+  assert.equal(all.find((e) => e.key === "efc:1").duplicateOf?.key, "higherin:1");
 });

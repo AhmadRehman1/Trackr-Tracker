@@ -24,6 +24,7 @@ const ALIASES = {
   "mgpru-mandgprudential": "M&G",
   "qube-rt": "Qube Research & Technologies",
   "financial-conduct-authority-fca": "FCA",
+  "financial-conduct-authority": "FCA",
   "credit-agricole-cib": "Crédit Agricole",
   "mufg-bank-ltd": "MUFG",
   "aon-corporation": "Aon",

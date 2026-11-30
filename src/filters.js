@@ -209,7 +209,7 @@ export function isUkLocation(location) {
  * "J.P. Morgan" or "Rothschild & Co" and "Rothschild & Co." line up.
  */
 export function companyKey(name) {
-  return (name ?? "")
+  const key = (name ?? "")
     .toLowerCase()
     .normalize("NFKD")
     .replace(/[\u0300-\u036f]/g, "")
@@ -217,7 +217,16 @@ export function companyKey(name) {
     .replace(/\b(the|and|co|company|group|plc|llp|llc|ltd|limited|inc|lp|holdings)\b/g, " ")
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
+  return SAME_FIRM[key] ?? key;
 }
+
+// Other spellings sites use for the same firm, as companyKey reduces them,
+// so they're one firm: listed under one name, and their copies of the same
+// programme found.
+const SAME_FIRM = {
+  "financial conduct authority": "fca",
+  "financial conduct authority fca": "fca",
+};
 
 /**
  * True if two listings look like the same programme, as posted on different

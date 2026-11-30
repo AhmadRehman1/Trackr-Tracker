@@ -1422,6 +1422,8 @@ async function upsertListings(db, { listings, seenAt }) {
  * They're kept, but hidden unless tracked. With `sources` (the websites that
  * loaded this run, e.g. ["trackr", "higherin"]), only their listings are
  * retired, so a site that's down for a day doesn't make its listings vanish.
+ * Any listing whose closing date (or, with none, event date) is before
+ * `seenAt`'s day is retired too, whichever site it came from.
  */
 /**
  * { pairs: [[fromKey, toKey]] } - a listing now shown under another site's
@@ -1468,8 +1470,10 @@ async function retireListings(db, { seenAt, sources }) {
   }
   const result = await db
     .prepare(
-      `UPDATE listings SET active = 0 WHERE active = 1 AND last_seen < ?1
-       AND (?2 IS NULL OR substr(key, 1, instr(key, ':') - 1) IN (SELECT value FROM json_each(?2)))`,
+      `UPDATE listings SET active = 0 WHERE active = 1 AND (
+         (last_seen < ?1 AND (?2 IS NULL OR substr(key, 1, instr(key, ':') - 1) IN (SELECT value FROM json_each(?2))))
+         -- Closed, or the event has happened, whichever site it's from (even one that didn't load today).
+         OR COALESCE(json_extract(data, '$.deadline'), json_extract(data, '$.eventDate')) < substr(?1, 1, 10))`,
     )
     .bind(seenAt, sources === undefined ? null : JSON.stringify(sources))
     .run();

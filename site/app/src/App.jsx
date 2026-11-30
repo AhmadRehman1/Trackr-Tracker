@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { DEFAULT_VIEW, PAGE } from "./lib/constants.js";
 import { api } from "./lib/api.js";
 import { campusAllowed } from "./lib/universities.js";
+import { closeExpired } from "./lib/listings.js";
 import { store, storeJson } from "./lib/storage.js";
 import { createSaver } from "./lib/saver.js";
 import { InView, Reveal, Words } from "./lib/motion.jsx";
@@ -74,7 +75,8 @@ function carryGuestProgress(res, saver) {
   return added;
 }
 
-function withOutbox(data, token) {
+function withOutbox(fetched, token) {
+  const data = { ...fetched, listings: closeExpired(fetched.listings ?? []) };
   const saved = storeJson("tracker-outbox", null);
   if (!saved || saved.token !== token) return data;
   const progress = { ...data.progress };
@@ -158,7 +160,7 @@ export default function App({ boot }) {
       // keep showing them from the copy saved when you marked them.
       const live = new Set(res.listings.map((l) => l.key));
       const kept = Object.values(storeJson("demo-listings", {})).filter((l) => progress[l.key] && !live.has(l.key));
-      setData({ me: { name: null, university: store("my-university") || null }, statuses: res.statuses, firstUpload: res.firstUpload, listings: [...res.listings, ...kept.map((l) => ({ ...l, active: false }))], progress });
+      setData({ me: { name: null, university: store("my-university") || null }, statuses: res.statuses, firstUpload: res.firstUpload, listings: closeExpired([...res.listings, ...kept.map((l) => ({ ...l, active: false }))]), progress });
       setSave("");
     } catch {
       setSave("");
