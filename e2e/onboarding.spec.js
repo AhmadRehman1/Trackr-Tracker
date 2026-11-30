@@ -41,11 +41,12 @@ test("setting up with the keyboard alone", async ({ page, request }, testInfo) =
   await page.keyboard.press("Enter");
   await expect(page.getByRole("heading", { name: /Step 3 of 3/ })).toBeFocused();
   await page.keyboard.press("Tab");
-  await page.keyboard.press("ArrowDown");
-  await expect(page.getByRole("radio", { name: /^Once a week/ })).toBeChecked();
+  // New sign-ups start on weekly; up is every morning.
+  await page.keyboard.press("ArrowUp");
+  await expect(page.getByRole("radio", { name: /^Every morning/ })).toBeChecked();
   await page.keyboard.press("Enter");
   await expect(page.getByText("Hi Kai")).toBeVisible();
-  expect((await savedTracker(request, token)).me).toMatchObject({ year: "second", frequency: "weekly", chosen: true });
+  expect((await savedTracker(request, token)).me).toMatchObject({ year: "second", frequency: "daily", chosen: true });
   expect((await savedTracker(request, token)).me.types).toContain("spring");
 });
 
@@ -65,7 +66,7 @@ test("skipping halfway keeps what was picked; leaving before that asks again nex
   await page.getByRole("button", { name: "Skip for now" }).click();
   await expect(page.getByText("Set up your emails any time in Settings.")).toBeVisible();
   // What they'd picked so far is kept; how often stays as it was.
-  expect((await savedTracker(request, token)).me).toMatchObject({ year: "second", types: ["insight", "events", "internships"], frequency: "daily", emailsOn: true, chosen: true });
+  expect((await savedTracker(request, token)).me).toMatchObject({ year: "second", types: ["insight", "events", "internships"], frequency: "weekly", emailsOn: true, chosen: true });
   // The list opens on the first of them.
   await expect(page.locator(".type-tab[aria-pressed='true']")).toHaveAttribute("data-type", "insight");
 });
@@ -101,6 +102,7 @@ test("a save that fails says so, keeps the answers, and works when tried again",
 test("someone who came from \"Fewer emails?\" gets that question, not setting up", async ({ page, request }, testInfo) => {
   const { token } = await newPerson(request, "fewer", testInfo);
   await page.goto(`/#t=${token}&stop=1`);
-  await expect(page.getByRole("heading", { name: "Fewer emails?" })).toBeVisible();
+  // New sign-ups are weekly, so it offers to stop them.
+  await expect(page.getByRole("heading", { name: "Stop the emails?" })).toBeVisible();
   await expect(page.getByRole("heading", { name: /What year are you in/ })).toHaveCount(0);
 });

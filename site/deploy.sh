@@ -87,6 +87,10 @@ fi
 VARS=""
 # Sign-up emails come from noreply@<domain>.
 [ -n "$DOMAIN" ] && VARS="${VARS}MAIL_DOMAIN = \"$DOMAIN\"\n"
+# Amazon SES, the last email fallback: off unless the SES_ENABLED GitHub variable is "true".
+SES_ON="$(printf '%s' "${SES_ENABLED:-}" | tr -d '[:space:]' | tr 'A-Z' 'a-z')"
+[ "$SES_ON" = true ] || SES_ON=false
+VARS="${VARS}SES_ENABLED = \"$SES_ON\"\n"
 # 6am emails: with a DISPATCH_TOKEN (a GitHub token that can start
 # workflows), Cloudflare's scheduler starts the daily run at 05:45 London
 # time (two crons, 04:45 and 05:45 UTC; the Worker picks the right one).
@@ -174,28 +178,33 @@ if [ -n "$RESEND_KEY" ] && [ -n "$DOMAIN" ]; then
 elif [ -n "$RESEND_KEY" ]; then
   echo "::warning::RESEND_API_KEY is set but TRACKER_DOMAIN isn't, so sign-up emails stay off (they're sent from noreply@your-domain)."
 else
-  echo "Sign-up emails are off (no RESEND_API_KEY secret). The site works as a demo plus personal links."
+  echo "No RESEND_API_KEY secret: sign-in links go through Brevo (or SES) if set up."
 fi
 
-# The iCloud+ mailbox the daily emails come from, for the website's emails
-# too: the backup for sign-in emails if Resend fails (or the first route,
-# with a SIGN_IN_EMAIL_VIA=smtp variable on the Worker), and the first for
-# feedback emails to the owner.
+# The backup email providers (site/src/mail.js): Brevo, first for the
+# morning emails and next after Resend for sign-in links, then Amazon SES.
 trim() { sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' <<<"$1"; }
-SMTP_H="$(trim "${SMTP_HOST:-}")"
-SMTP_U="$(trim "${SMTP_USER:-}")"
-SMTP_P="$(trim "${SMTP_PASS:-}")"
-if [ -n "$SMTP_H" ] && [ -n "$SMTP_U" ] && [ -n "$SMTP_P" ]; then
-  echo "Setting the SMTP account for sign-in emails..."
-  printf '%s' "$SMTP_H" | $WRANGLER secret put SMTP_HOST
-  printf '%s' "$SMTP_U" | $WRANGLER secret put SMTP_USER
-  printf '%s' "$SMTP_P" | $WRANGLER secret put SMTP_PASS
-  SMTP_PT="$(trim "${SMTP_PORT:-}")"
-  if [ -n "$SMTP_PT" ]; then printf '%s' "$SMTP_PT" | $WRANGLER secret put SMTP_PORT; fi
-  SMTP_F="$(trim "${NOTIFY_EMAIL_FROM:-}")"
-  if [ -n "$SMTP_F" ]; then printf '%s' "$SMTP_F" | $WRANGLER secret put SMTP_FROM; fi
-  echo "Sign-in emails: ${RESEND_KEY:+Resend first, }SMTP${RESEND_KEY:+ as the backup}."
+BREVO_KEY="$(trim "${BREVO_API_KEY:-}")"
+if [ -n "$BREVO_KEY" ]; then
+  echo "Setting the Brevo key..."
+  printf '%s' "$BREVO_KEY" | $WRANGLER secret put BREVO_API_KEY
 fi
+AWS_ID="$(trim "${AWS_ACCESS_KEY_ID:-}")"
+AWS_SECRET="$(trim "${AWS_SECRET_ACCESS_KEY:-}")"
+AWS_REG="$(trim "${AWS_REGION:-}")"
+if [ -n "$AWS_ID" ] && [ -n "$AWS_SECRET" ] && [ -n "$AWS_REG" ]; then
+  echo "Setting the Amazon SES keys..."
+  printf '%s' "$AWS_ID" | $WRANGLER secret put AWS_ACCESS_KEY_ID
+  printf '%s' "$AWS_SECRET" | $WRANGLER secret put AWS_SECRET_ACCESS_KEY
+  printf '%s' "$AWS_REG" | $WRANGLER secret put AWS_REGION
+elif [ -n "$AWS_ID$AWS_SECRET$AWS_REG" ]; then
+  echo "::warning::SES needs all three of AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY and AWS_REGION; it stays off."
+fi
+ORDER=""
+[ -n "$RESEND_KEY" ] && ORDER="Resend"
+[ -n "$BREVO_KEY" ] && ORDER="${ORDER:+$ORDER, then }Brevo"
+[ "$SES_ON" = true ] && [ -n "$AWS_ID" ] && ORDER="${ORDER:+$ORDER, then }SES"
+echo "Sign-in emails: ${ORDER:-no provider set up}. Morning emails: Brevo, then SES when SES_ENABLED is true."
 
 if [ -n "$DISPATCH" ] && [ -n "$REPO" ]; then
   echo "Setting the GitHub token for 6am emails..."

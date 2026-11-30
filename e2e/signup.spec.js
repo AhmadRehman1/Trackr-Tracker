@@ -71,9 +71,9 @@ test("someone from a LinkedIn post signs up on the front page, sets up their ema
 
   // How often, then their tracker, greeting them by name.
   await expect(page.getByRole("heading", { name: /How often should we email you\?/ })).toBeVisible();
-  await expect(page.getByRole("radio", { name: /^Every morning/ })).toBeChecked();
+  // New sign-ups start on weekly.
+  await expect(page.getByRole("radio", { name: /^Once a week/ })).toBeChecked();
   await expectAccessible();
-  await page.getByRole("radio", { name: /^Once a week/ }).check();
   await page.getByRole("button", { name: "Open my tracker" }).click();
   await expect(page.getByText("You’re all set. Your roundup comes on Mondays.")).toBeVisible();
   await expect(page.getByText("Hi Priya")).toBeVisible();

@@ -139,7 +139,7 @@ test("the day's sign-in emails are summed up for the run log, with a warning for
   const mask = (a) => `${a[0]}***@${a.split("@")[1]}`;
   const fine = describeSignIns([{ at: "2026-11-21T19:00:00Z", email: "amy@gmail.com", outcome: "sent", via: "resend", detail: "Resend id e0", delivery: "delivered" }], mask, now);
   assert.deepEqual(fine.lines, [
-    "Sign-in emails, last 24 hours: 1 sent through Resend, 0 through the iCloud mailbox (SMTP), 0 couldn't be sent.",
+    "Sign-in emails, last 24 hours: 1 sent through Resend, 0 through Brevo, 0 through SES, 0 couldn't be sent.",
     "  19:00 a***@gmail.com: sent by resend, delivered (Resend id e0)",
   ]);
   assert.equal(fine.warning, null);
@@ -149,21 +149,21 @@ test("the day's sign-in emails are summed up for the run log, with a warning for
       { at: "2026-11-21T19:59:30Z", email: "new@gmail.com", outcome: "pending", via: null, detail: null }, // still going
       { at: "2026-11-21T19:40:00Z", email: "uni@exeter.ac.uk", outcome: "sent", via: "resend", detail: "Resend id e2", delivery: "bounced" },
       { at: "2026-11-21T19:30:00Z", email: "ben@gmail.com", outcome: "pending", via: null, detail: null },
-      { at: "2026-11-21T19:20:00Z", email: "cat@gmail.com", outcome: "not sent", via: null, detail: "Resend 500: nope; SMTP: RCPT TO:<cat@gmail.com> got 550 no" },
+      { at: "2026-11-21T19:20:00Z", email: "cat@gmail.com", outcome: "not sent", via: null, detail: "Resend 500: nope; Brevo 400: invalid email cat@gmail.com" },
       { at: "2026-11-21T19:10:00Z", email: "dan@gmail.com", outcome: "not sent", via: null, detail: "Not sent again: one went to this address in the last 2 minutes" },
-      { at: "2026-11-21T19:00:00Z", email: "eve@gmail.com", outcome: "sent", via: "smtp", detail: "250 2.0.0 Ok: queued as 1; Resend failed first: Resend 429: daily quota" },
-      { at: "2026-11-20T10:00:00Z", email: "old@gmail.com", outcome: "sent", via: "smtp", detail: "250" }, // over a day ago
+      { at: "2026-11-21T19:00:00Z", email: "eve@gmail.com", outcome: "sent", via: "brevo", detail: "Brevo id <b1>; Resend failed first: Resend 429: daily quota" },
+      { at: "2026-11-20T10:00:00Z", email: "old@gmail.com", outcome: "sent", via: "brevo", detail: "Brevo id <b0>" }, // over a day ago
     ],
     mask,
     now,
   );
-  assert.equal(bad.lines[0], "Sign-in emails, last 24 hours: 1 sent through Resend, 1 through the iCloud mailbox (SMTP), 1 couldn't be sent, 1 stopped part way.");
+  assert.equal(bad.lines[0], "Sign-in emails, last 24 hours: 1 sent through Resend, 1 through Brevo, 0 through SES, 1 couldn't be sent, 1 stopped part way.");
   assert.equal(bad.lines.length, 7);
   assert.equal(bad.lines[2], "  19:40 u***@exeter.ac.uk: sent by resend, bounced (Resend id e2)");
   assert.ok(!bad.lines.join("\n").includes("cat@gmail.com"), "addresses in what the server said are masked too");
   assert.equal(
     bad.warning,
-    "Sign-in emails in the last day: Resend says 1 was not delivered (u***@exeter.ac.uk: bounced); Resend's dashboard (Emails) has the receiving server's reason. Resend failed for 1, so the iCloud mailbox sent it instead: Resend 429: daily quota. 1 couldn't be sent at all: Resend 500: nope; SMTP: RCPT TO:<c***@gmail.com> got 550 no. 1 stopped part way, before sending (Cloudflare may have cut the request off). Details are in the run log.",
+    "Sign-in emails in the last day: Resend says 1 was not delivered (u***@exeter.ac.uk: bounced); Resend's dashboard (Emails) has the receiving server's reason. Resend was full or down for 1, so Brevo sent it instead: Resend 429: daily quota. 1 couldn't be sent at all: Resend 500: nope; Brevo 400: invalid email c***@gmail.com. 1 stopped part way, before sending (Cloudflare may have cut the request off). Details are in the run log.",
   );
 });
 
@@ -174,6 +174,6 @@ test("sign-in requests caught as bots are counted on their own, so a real person
     mask,
     new Date("2026-11-21T20:00:00Z"),
   );
-  assert.equal(lines[0], "Sign-in emails, last 24 hours: 0 sent through Resend, 0 through the iCloud mailbox (SMTP), 0 couldn't be sent, 1 treated as bots.");
+  assert.equal(lines[0], "Sign-in emails, last 24 hours: 0 sent through Resend, 0 through Brevo, 0 through SES, 0 couldn't be sent, 1 treated as bots.");
   assert.match(warning, /1 treated as bots and not sent \(the hidden field was filled in: a\*\*\*@icloud\.com\)/);
 });

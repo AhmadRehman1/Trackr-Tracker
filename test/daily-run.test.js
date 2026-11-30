@@ -5,13 +5,12 @@ import { createServer } from "node:http";
 import { cp, mkdtemp, mkdir, readFile, rm, symlink, writeFile, copyFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { fakeSmtp } from "./helpers/fake-mail.js";
 import { join } from "node:path";
 
 // The daily run (src/index.js) end to end: run as `npm run check` would,
 // from a copy of the project in a temporary folder (it saves state in
-// data/), with every website faked (test/helpers/fake-web.js) and Resend
-// faked here, so what it emails and saves can be checked.
+// data/), with every website faked (test/helpers/fake-web.js) and the
+// email providers faked here, so what it emails and saves can be checked.
 
 const { programmePages } = await import("../src/sources/firm-boards.js");
 
@@ -20,28 +19,35 @@ const FAKE_WEB = new URL("./helpers/fake-web.js", import.meta.url).pathname;
 
 const day = (offset) => new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
 
-let resend;
+// Brevo and Resend on one fake server. `emails` are those accepted, in one
+// shape whichever API took them; `paths` says which API was asked.
+let mail;
 before(async () => {
   const emails = [];
+  const paths = [];
   let status = 200;
   const server = createServer((req, res) => {
     let raw = "";
     req.on("data", (c) => (raw += c));
     req.on("end", () => {
-      if (status === 200) emails.push(JSON.parse(raw));
-      res.writeHead(status, { "Content-Type": "application/json" }).end(status === 200 ? '{"id":"x"}' : '{"message":"down"}');
+      paths.push(req.url);
+      const b = JSON.parse(raw);
+      const email = b.sender ? { to: b.to.map((t) => t.email), subject: b.subject, text: b.textContent, html: b.htmlContent, headers: b.headers } : b;
+      if (status === 200) emails.push(email);
+      res.writeHead(status, { "Content-Type": "application/json" }).end(status === 200 ? '{"id":"x","messageId":"x"}' : '{"message":"down"}');
     });
   });
   await new Promise((r) => server.listen(0, "127.0.0.1", r));
-  resend = {
+  mail = {
     url: `http://127.0.0.1:${server.address().port}`,
     emails,
+    paths,
     failWith: (s) => (status = s),
-    reset: () => ((emails.length = 0), (status = 200)),
+    reset: () => ((emails.length = 0), (paths.length = 0), (status = 200)),
     close: () => new Promise((r) => server.close(r)),
   };
 });
-after(() => resend.close());
+after(() => mail.close());
 
 // The hand-checked programme pages are listed every run while in season;
 // saved runs have already seen them.
@@ -53,6 +59,8 @@ async function project(state) {
   await cp(join(ROOT, "src"), join(dir, "src"), { recursive: true });
   // src/personal.js shares the website's university list.
   await cp(join(ROOT, "site/app/src/lib"), join(dir, "site/app/src/lib"), { recursive: true });
+  // src/notify.js sends through the website's site/src/mail.js.
+  await cp(join(ROOT, "site/src/mail.js"), join(dir, "site/src/mail.js"));
   await copyFile(join(ROOT, "package.json"), join(dir, "package.json"));
   await symlink(join(ROOT, "node_modules"), join(dir, "node_modules"), "dir");
   await mkdir(join(dir, "data"));
@@ -65,7 +73,8 @@ async function project(state) {
 
 /** Runs the daily check in `dir`; resolves with its exit code, output, emails and saved files. */
 async function run(dir, { args = [], web = {}, env: extra = {} } = {}) {
-  resend.emails.length = 0;
+  mail.emails.length = 0;
+  mail.paths.length = 0;
   // Only what the run needs: none of this machine's secrets or proxy.
   const env = {
     PATH: process.env.PATH,
@@ -74,7 +83,9 @@ async function run(dir, { args = [], web = {}, env: extra = {} } = {}) {
     FAKE_WEB: JSON.stringify(web),
     TRACKR_SEASON: "2027",
     RESEND_API_KEY: "re_test",
-    RESEND_API_URL: resend.url,
+    RESEND_API_URL: mail.url,
+    BREVO_API_KEY: "br_test",
+    BREVO_API_URL: mail.url,
     TRACKER_DOMAIN: "ahmadstrackr.me",
     NOTIFY_EMAIL_TO: "me@example.com",
     ...extra,
@@ -86,7 +97,7 @@ async function run(dir, { args = [], web = {}, env: extra = {} } = {}) {
   const code = await new Promise((r) => child.on("close", r));
   const read = async (path) => (existsSync(join(dir, path)) ? readFile(join(dir, path), "utf8") : null);
   const stateText = await read("data/state.json");
-  return { code, out, emails: [...resend.emails], state: stateText && JSON.parse(stateText), stateText, report: await read("data/opportunities.md"), preview: await read("email-preview.html") };
+  return { code, out, emails: [...mail.emails], paths: [...mail.paths], state: stateText && JSON.parse(stateText), stateText, report: await read("data/opportunities.md"), preview: await read("email-preview.html") };
 }
 
 const programme = (id, company, name, deadlineDays) => ({
@@ -306,12 +317,12 @@ test("if the email can't be sent, nothing is marked as seen, so tomorrow sends i
   const dir = await project({ lastDailyRun: day(-1), entries: [] });
   t.after(() => rm(dir, { recursive: true, force: true }));
   const before = await readFile(join(dir, "data/state.json"), "utf8");
-  resend.failWith(500);
-  t.after(() => resend.reset());
+  mail.failWith(500);
+  t.after(() => mail.reset());
   const { code, out, emails, stateText } = await run(dir, { web: withTrackr(GS) });
 
   assert.equal(code, 1, out);
-  assert.match(out, /Resend 500/);
+  assert.match(out, /Brevo 500/);
   assert.equal(emails.length, 0);
   assert.equal(stateText, before);
 });
@@ -330,21 +341,14 @@ test("a dry run emails nobody and leaves data/ alone, but writes the preview", a
   assert.match(preview, /Goldman Sachs/);
 });
 
-test("with MORNING_EMAIL_VIA=smtp, the email goes by SMTP and the run still finishes", async (t) => {
-  const smtp = await fakeSmtp();
+test("the morning email goes through Brevo, never Resend", async (t) => {
   const dir = await project({ lastDailyRun: day(-1), entries: [] });
-  t.after(async () => {
-    await smtp.close();
-    await rm(dir, { recursive: true, force: true });
-  });
-  const smtpEnv = { MORNING_EMAIL_VIA: "smtp", SMTP_HOST: "127.0.0.1", SMTP_PORT: String(smtp.port), SMTP_USER: "me@icloud.com", SMTP_PASS: "p" };
-  // A run that left its SMTP connection open would never exit.
-  const { code, out, emails } = await Promise.race([
-    run(dir, { web: withTrackr(GS), env: smtpEnv }),
-    new Promise((_, reject) => setTimeout(() => reject(new Error("the run didn't finish")), 20_000)),
-  ]);
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  // MAIL_ONLY is for test emails: a real run ignores it.
+  const { code, out, emails, paths } = await run(dir, { web: withTrackr(GS), env: { MAIL_ONLY: "resend" } });
 
   assert.equal(code, 0, out);
-  assert.deepEqual(smtp.delivered, [["me@example.com"]]);
-  assert.equal(emails.length, 0, "Resend not used");
+  assert.deepEqual(emails.map((e) => e.to), [["me@example.com"]]);
+  assert.deepEqual(paths, ["/v3/smtp/email"]);
+  assert.match(out, /mail type=digest to=m\*\*\*@example\.com via=brevo/);
 });

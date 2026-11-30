@@ -1,7 +1,7 @@
-# Sends one test sign-in email down each route the website uses (Resend, the
-# iCloud mailbox, and the overflow from one to the other when Resend's 100 a
-# day are used up) and prints what each mail server said. Run it from the
-# Actions tab: "Test the website's emails" → Run workflow. The emails go to
+# Sends one test sign-in email through each provider the website uses
+# (Resend, Brevo, Amazon SES, and the overflow from Resend to Brevo when
+# Resend's 100 a day are used up) and prints what each provider said. Run
+# it from the Actions tab: "Test the website's emails" → Run workflow. The emails go to
 # the owner (NOTIFY_EMAIL_TO) unless you give another address, and don't
 # count against the day's sign-ups. See scripts/check-site-emails.mjs.
 name: Test the website's emails

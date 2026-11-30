@@ -127,8 +127,8 @@ export async function fetchCronRuns(cfg) {
 }
 
 /**
- * Sends one test of the website's sign-in emails ("resend", "smtp" or
- * "overflow", see testEmail in site/src/worker.js) to the owner, or `to`.
+ * Sends one test of the website's sign-in emails ("resend", "brevo", "ses"
+ * or "overflow", see testEmail in site/src/worker.js) to the owner, or `to`.
  * Resolves to { ok, route, to, via, detail } or { ok: false, route, to, error }.
  */
 export async function testSiteEmail(cfg, route, to = undefined) {
@@ -140,30 +140,33 @@ export async function fetchLinkRequests(cfg) {
   return (await admin(cfg, "GET", "/api/admin/link-requests")).requests;
 }
 
+const FELL_BACK = /(Resend|Brevo|SES) failed first: ([^;]*)/;
+const NAMES = { resend: "Resend", brevo: "Brevo", ses: "SES" };
+
 const hide = (text, mask) => String(text ?? "").replace(/[^\s<>@:;,()]+@[^\s<>@:;,()]+/g, (a) => mask(a));
 
 /**
  * The last day's sign-in emails, for the run log ({ lines }, addresses
  * masked) and the owner's email ({ warning }, or null when all went the
- * usual way): which went through Resend and which through the iCloud mailbox
- * (SMTP), which only because the other route failed, what Resend says became
- * of them (delivered, bounced...), and which couldn't be sent at all.
+ * usual way): how many each provider sent, which only because an earlier
+ * one was full or down, what Resend says became of them (delivered,
+ * bounced...), and which couldn't be sent at all.
  */
 export function describeSignIns(requests, mask, now = new Date()) {
   const dayAgo = new Date(now.getTime() - 24 * 60 * 60_000).toISOString();
   const minuteAgo = new Date(now.getTime() - 60_000).toISOString();
   const day = requests.filter((r) => r.at > dayAgo);
   const sent = day.filter((r) => r.outcome === "sent");
-  const smtp = sent.filter((r) => r.via === "smtp");
-  const resend = sent.filter((r) => r.via === "resend");
-  const fellBack = sent.filter((r) => /(SMTP|Resend) failed first: /.test(r.detail ?? ""));
+  const by = (via) => sent.filter((r) => r.via === via);
+  const resend = by("resend");
+  const fellBack = sent.filter((r) => FELL_BACK.test(r.detail ?? ""));
   const bots = day.filter((r) => r.outcome === "not sent" && /^Treated as a bot/.test(r.detail ?? ""));
   const failed = day.filter((r) => r.outcome === "not sent" && !/^(Not sent again|Treated as a bot)/.test(r.detail ?? ""));
   // Still "pending" a minute on: the request stopped part way (e.g. Cloudflare cut it off).
   const stuck = day.filter((r) => r.outcome === "pending" && r.at < minuteAgo);
   const undelivered = resend.filter((r) => /^(bounced|complained|failed|suppressed)/.test(r.delivery ?? ""));
   const lines = [
-    `Sign-in emails, last 24 hours: ${resend.length} sent through Resend, ${smtp.length} through the iCloud mailbox (SMTP), ${failed.length} couldn't be sent${stuck.length ? `, ${stuck.length} stopped part way` : ""}${bots.length ? `, ${bots.length} treated as bots` : ""}.`,
+    `Sign-in emails, last 24 hours: ${resend.length} sent through Resend, ${by("brevo").length} through Brevo, ${by("ses").length} through SES, ${failed.length} couldn't be sent${stuck.length ? `, ${stuck.length} stopped part way` : ""}${bots.length ? `, ${bots.length} treated as bots` : ""}.`,
     ...day.map(
       (r) =>
         `  ${r.at.slice(11, 16)} ${mask(r.email)}: ${r.outcome}${r.via ? ` by ${r.via}` : ""}${r.delivery ? `, ${r.delivery}` : ""}${r.detail ? ` (${hide(r.detail, mask)})` : ""}`,
@@ -176,9 +179,9 @@ export function describeSignIns(requests, mask, now = new Date()) {
     );
   }
   if (fellBack.length) {
-    const [, route, why] = fellBack[0].detail.match(/(SMTP|Resend) failed first: (.*)$/);
-    const other = route === "SMTP" ? "Resend" : "the iCloud mailbox";
-    problems.push(`${route} failed for ${fellBack.length}, so ${other} sent ${fellBack.length === 1 ? "it" : "them"} instead: ${hide(why, mask)}`);
+    const [, route, why] = fellBack[0].detail.match(FELL_BACK);
+    const others = [...new Set(fellBack.map((r) => NAMES[r.via] ?? r.via))].join(" and ");
+    problems.push(`${route} was full or down for ${fellBack.length}, so ${others} sent ${fellBack.length === 1 ? "it" : "them"} instead: ${hide(why, mask)}`);
   }
   if (failed.length) problems.push(`${failed.length} couldn't be sent at all: ${hide(failed[0].detail, mask)}`);
   if (stuck.length) problems.push(`${stuck.length} stopped part way, before sending (Cloudflare may have cut the request off)`);

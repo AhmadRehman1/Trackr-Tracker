@@ -22,7 +22,7 @@ import {
   writeTrackerIssue,
 } from "./tracker.js";
 import { renderEmail, renderLinkEmail } from "./email.js";
-import { closeSmtp, friendAddresses, maskAddress, parseRecipients, sendEmail, unsubscribeHeaders } from "./notify.js";
+import { friendAddresses, maskAddress, parseRecipients, sendEmail, unsubscribeHeaders } from "./notify.js";
 import { emailFor } from "./personal.js";
 import {
   fetchFirstSeen,
@@ -59,8 +59,8 @@ const SOURCES = [trackr, firmBoards, higherin, targetjobs, efinancialcareers];
 const DRY_RUN = process.argv.includes("--dry-run");
 const TEST_EMAIL = process.argv.includes("--test-email");
 const REFRESH_ONLY = process.argv.includes("--refresh-listings");
-// Checking the backup sender is for test emails only, never everyone's.
-if (!TEST_EMAIL) delete process.env.FORCE_SMTP;
+// Sending through one provider is for test emails only, never everyone's.
+if (!TEST_EMAIL) delete process.env.MAIL_ONLY;
 const FRESH = DRY_RUN && process.argv.includes("--fresh");
 const PREVIEW_PATH = new URL("../email-preview.html", import.meta.url).pathname;
 
@@ -279,7 +279,7 @@ async function main() {
     console.warn("Warning: new tracker links need the website set up first (see the README's Morning setup).");
   }
   if (TEST_EMAIL || REFRESH_ONLY) return; // leave saved state alone, so real runs are unaffected
-  // Everyone due an email and not one went out (Resend and SMTP both down):
+  // Everyone due an email and not one went out (every provider down or full):
   // don't mark today's listings as seen, so the next run emails them.
   if (delivery.due > 0 && delivery.sent === 0) {
     console.error(`None of the ${delivery.due} emails could be sent, so today's listings stay unseen for the next run.`);
@@ -464,13 +464,14 @@ async function emailFromSite({ current, sections, freshKeys, warnings, done, sta
   }
 }
 
-/** Sends one email, trying twice more (after 5s, then 20s) if the mail server refuses or drops it. */
+/** Sends one email, trying twice more (after 5s, then 20s) if every provider was full or down. */
 async function sendWithRetry(email, to, waits = [5_000, 20_000]) {
   for (let attempt = 0; ; attempt++) {
     try {
       return await sendEmail(email, { to });
     } catch (err) {
-      if (attempt >= waits.length) throw err;
+      // A refused email (e.g. a bad address) won't go on a retry either.
+      if (err.rejected || attempt >= waits.length) throw err;
       console.warn(`Retrying ${maskAddress(to)} (${err.message})`);
       await new Promise((resolve) => setTimeout(resolve, waits[attempt]));
     }
@@ -491,7 +492,7 @@ async function sendNewLink(site, people, warnings) {
   }
   try {
     person.token = await rotateLink(site, person);
-    await sendEmail(renderLinkEmail({ link: personLink(site, person), name: person.name }), { to: person.email });
+    await sendEmail(renderLinkEmail({ link: personLink(site, person), name: person.name }), { to: person.email, type: "auth" });
     console.log(`Sent a new link to ${maskAddress(person.email)}.`);
   } catch (err) {
     warnings.push(`New link for ${maskAddress(resend)}: ${err.message}`);
@@ -654,9 +655,7 @@ function reportUrl() {
   return `${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/blob/${GITHUB_REF_NAME || "main"}/data/opportunities.md`;
 }
 
-main()
-  .catch((err) => {
-    console.error("Opportunity check failed:", err);
-    process.exitCode = 1;
-  })
-  .finally(closeSmtp);
+main().catch((err) => {
+  console.error("Opportunity check failed:", err);
+  process.exitCode = 1;
+});

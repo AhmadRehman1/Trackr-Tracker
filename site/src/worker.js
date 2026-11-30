@@ -4,14 +4,14 @@
 //
 // Three kinds of caller:
 // - anyone: the demo (open listings, no personal data) and "email me my
-//   link", which sends a personal link through Resend;
+//   link", which emails a personal link (src/mail.js);
 // - people, with the token from their personal link (Authorization: Bearer);
 // - the daily watcher run, with ADMIN_TOKEN, which uploads listings, keeps
 //   the list of people in sync and reads everyone's progress for the emails.
 // Calendar apps fetch /cal/<calendar token>.ics (src/calendar.js).
 
 import { calendarFeed } from "./calendar.js";
-import { sendSmtp } from "./smtp.js";
+import { canSend, send } from "./mail.js";
 import { isOpen, isPast, renderPage, sitemap, today } from "./seo.js";
 import { breadcrumbs, firmBody, firmMeta, firmsIndexBody, firmsOf, hasPage, inTemplate, listedFirms } from "./firms.js";
 import { MAX_PICKS, askModel, asksAsFirstYear, isAllowanceError, kindsOf, pickInput, readPicks, readRequest, readSearch, searchInput, shortlist, wordsPlan } from "./suggest.js";
@@ -44,11 +44,9 @@ const MAX_NOTE = 2000;
 // Listing uploads come in chunks of 50 (src/site.js); anything far bigger is a bug.
 const MAX_BODY = 1_000_000;
 
-// "Email me my link" limits. Resend's free plan sends 100 emails a day;
-// after that it refuses, and the iCloud mailbox (about 1,000 a day, shared
-// with the daily emails) sends the rest. So a busy day (a post that takes
-// off) can bring up to 300 sign-ups, and still leave the mailbox room for
-// everyone's morning email. LOGIN_DAILY_LIMIT overrides.
+// "Email me my link" limits. Sign-in emails go through Resend (100 a day
+// free), then Brevo (300 a day, shared with the morning emails, which go
+// out first), then SES when it's on (src/mail.js). LOGIN_DAILY_LIMIT overrides.
 const LOGIN_DAILY_LIMIT = 300;
 // Long enough to stop repeats flooding an inbox, short enough to "send it again" if one goes missing.
 const LOGIN_PER_EMAIL_MINUTES = 2;
@@ -585,7 +583,7 @@ export function referralCode() {
 /**
  * { message, email?, trap? } - from the "suggest something" box, with or
  * without a personal link. Stored for the stats page, and emailed to the
- * owner through Resend when that's set up. Bots fill in `trap` (not
+ * owner (src/mail.js) when email is set up. Bots fill in `trap` (not
  * "website", which Safari's AutoFill fills for real people).
  */
 async function sendFeedback(request, env, { message, email, trap }) {
@@ -615,9 +613,9 @@ async function sendFeedback(request, env, { message, email, trap }) {
   }
 
   const owner = await db.prepare("SELECT email FROM people WHERE is_owner = 1 AND active = 1 LIMIT 1").first();
-  if (owner && canEmail(env)) {
+  if (owner && canSend(env, "owner")) {
     // Best effort: it's saved for the stats page either way.
-    await sendMail(env, {
+    await send(env, "owner", {
       to: owner.email,
       ...(replyTo ? { reply_to: replyTo } : {}),
       subject: `Trackr feedback${replyTo ? ` from ${replyTo}` : ""}`,
@@ -800,100 +798,17 @@ async function modelGate(request, env, me, day) {
   };
 }
 
-/**
- * Sends an email through the two routes in turn: SMTP (SMTP_HOST, SMTP_USER,
- * SMTP_PASS and the From address, NOTIFY_EMAIL_FROM: the iCloud+ mailbox
- * the daily emails come from) and Resend. `first` picks which is tried
- * first; the other is the backup. Resolves to { via: "smtp" | "resend",
- * detail } (what the server said, and why the first route was passed over
- * if it was); throws only if every route failed.
- */
-async function sendMail(env, message, { first = "smtp", only = null, resendFull = false } = {}) {
-  const routes = {
-    smtp: smtpReady(env) && {
-      name: "SMTP",
-      async send() {
-        // Cloudflare's TCP sockets (the tests pass a pretend server instead).
-        const connect = env.SMTP_CONNECT ?? (await import("cloudflare:sockets")).connect;
-        return sendSmtp(message, smtpSettings(env), connect);
-      },
-    },
-    resend: !!(env.RESEND_API_KEY && env.MAIL_DOMAIN) && {
-      name: "Resend",
-      async send() {
-        // The overflow test: Resend answering as it does once the day's 100 are used.
-        if (resendFull) throw new Error('Resend 429: {"name":"daily_quota_exceeded"} (pretend, for the test)');
-        return `Resend id ${await sendWithResend(env, message)}`;
-      },
-    },
-  };
-  const order = only ? [only] : first === "resend" ? ["resend", "smtp"] : ["smtp", "resend"];
-  if (only && !routes[only]) throw new Error(`${only === "smtp" ? "SMTP" : "Resend"} isn't set up on the website`);
-  const failures = [];
-  for (const via of order) {
-    const route = routes[via];
-    if (!route) continue;
-    try {
-      const said = await route.send();
-      console.log(`Sent to ${message.to} by ${route.name}: ${said}`);
-      return { via, detail: clip([said, ...failures.map((f) => `${f.name} failed first: ${f.message}`)].join("; ")) };
-    } catch (err) {
-      console.error(`${route.name} couldn't send to ${message.to}: ${err.message}`);
-      failures.push({ name: route.name, message: err.message });
-    }
-  }
-  throw new Error(failures.map((f) => f.message).join("; ") || "No way to send email is set up");
-}
-
-/**
- * Which route sign-in emails try first: Resend, unless SIGN_IN_EMAIL_VIA is
- * "smtp". Resend says afterwards whether each one was delivered or bounced
- * (see linkRequests); the iCloud mailbox only says it has queued it.
- */
-const signInFirst = (env) => (String(env.SIGN_IN_EMAIL_VIA ?? "").trim().toLowerCase() === "smtp" ? "smtp" : "resend");
-
 const clip = (text) => (text == null ? null : String(text).replace(/\s+/g, " ").trim().slice(0, 500));
 
-/** Whether the Worker has any way to send email. */
-const canEmail = (env) => smtpReady(env) || !!(env.RESEND_API_KEY && env.MAIL_DOMAIN);
-const smtpReady = (env) => !!(env.SMTP_HOST && env.SMTP_USER && env.SMTP_PASS && (env.SMTP_FROM || env.SMTP_USER));
-
-function smtpSettings(env) {
-  return {
-    host: env.SMTP_HOST,
-    port: env.SMTP_PORT || 587,
-    user: env.SMTP_USER,
-    pass: env.SMTP_PASS,
-    from: env.SMTP_FROM || env.SMTP_USER,
-    replyTo: env.MAIL_DOMAIN ? `info@${env.MAIL_DOMAIN}` : null,
-    domain: env.MAIL_DOMAIN || "localhost",
-  };
-}
-
-async function sendWithResend(env, message) {
-  const res = await fetch(`${env.RESEND_API_URL || "https://api.resend.com"}/emails`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${env.RESEND_API_KEY}`,
-      "Content-Type": "application/json",
-      "User-Agent": "ahmads-trackr",
-    },
-    // Replies (and questions) go to info@, an inbox; noreply@ only sends.
-    body: JSON.stringify({ from: `Ahmad's Trackr <noreply@${env.MAIL_DOMAIN}>`, reply_to: `info@${env.MAIL_DOMAIN}`, ...message, to: [message.to] }),
-  });
-  if (!res.ok) throw new Error(`Resend ${res.status}: ${await res.text()}`);
-  return (await res.json().catch(() => ({}))).id ?? "unknown";
-}
-
 /**
- * Tells the owner (through Resend) when the 6am run couldn't be started, e.g.
+ * Tells the owner when the 6am run couldn't be started, e.g.
  * the GitHub token has expired. GitHub's own schedule still runs it later.
  */
 export async function alertIfNotStarted(env, result) {
-  if (result.started || result.reason === "not set up" || !canEmail(env)) return;
+  if (result.started || result.reason === "not set up" || !canSend(env, "owner")) return;
   const owner = await env.DB.prepare("SELECT email FROM people WHERE is_owner = 1 AND active = 1 LIMIT 1").first();
   if (!owner) return;
-  await sendMail(env, {
+  await send(env, "owner", {
     to: owner.email,
     subject: "Trackr: the 6am run didn't start",
     text: `Cloudflare couldn't start today's daily run (${result.reason}). GitHub's backup schedule will still send the emails, just later.\n\nIf it says 401 or 403, the DISPATCH_TOKEN has expired or lost access: make a new fine-grained token (Actions: read and write) and update the DISPATCH_TOKEN secret, then run "Deploy tracker website".\n`,
@@ -917,17 +832,18 @@ export async function onSchedule(env, date) {
 
 /** The last 20 scheduler firings, newest first. */
 /**
- * A test of the sign-in emails' routes, from "Test the website's emails" in
- * GitHub Actions: { route: "resend" | "smtp" | "overflow" }. "overflow" has
- * Resend refuse as it does once its 100 a day are used, so the iCloud
- * mailbox has to send it. It goes to the owner (or `to`), looks like a
+ * A test of the email providers, from "Test the website's emails" in GitHub
+ * Actions: { route: "resend" | "brevo" | "ses" | "overflow" }. "overflow"
+ * has Resend act full for the day, so Brevo has to send it. "ses" works
+ * before SES_ENABLED is on. It goes to the owner (or `to`), looks like a
  * sign-in email but links to the front page, and isn't counted against the
  * day's sign-ups. Answers { ok, via, detail } or { ok: false, error }.
  */
 const TEST_ROUTES = {
   resend: { label: "through Resend, the usual way", options: { only: "resend" } },
-  smtp: { label: "through the iCloud mailbox, the backup", options: { only: "smtp" } },
-  overflow: { label: "Resend full for the day, so the iCloud mailbox sent it", options: { first: "resend", resendFull: true } },
+  brevo: { label: "through Brevo, the first backup", options: { only: "brevo" } },
+  ses: { label: "through Amazon SES, the last backup", options: { only: "ses" } },
+  overflow: { label: "Resend full for the day, so the next provider sent it", options: { pretendFull: "resend" } },
 };
 
 async function testEmail(db, env, url, { route, to } = {}) {
@@ -946,7 +862,7 @@ async function testEmail(db, env, url, { route, to } = {}) {
     html: email.html.replace(/(<body[^>]*>)/, `$1<p style="margin:0 auto 12px;max-width:560px;font-size:13px;color:#5d616b;">${note}</p>`),
   };
   try {
-    const { via, detail } = await sendMail(env, message, test.options);
+    const { via, detail } = await send(env, "auth", message, test.options);
     return { ok: true, route, to: address, via, detail };
   } catch (err) {
     return { ok: false, route, to: address, error: err.message };
@@ -1238,7 +1154,7 @@ async function emailLink(request, env, url, { email, name, trap, from, follow })
   const firstName = typeof name === "string" ? name.trim().slice(0, MAX_NAME) || null : null;
   if (address.length > 254 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(address)) throw new HttpError(400, "Enter a valid email address");
   const sent = { ok: true, message: `Check your inbox: we've emailed a link to ${address}.` };
-  if (!canEmail(env)) throw new HttpError(503, "Email sign-up isn't switched on yet");
+  if (!canSend(env, "auth")) throw new HttpError(503, "Email sign-up isn't switched on yet");
 
   const db = env.DB;
   const ip = request.headers.get("CF-Connecting-IP") ?? "";
@@ -1282,8 +1198,8 @@ async function emailLink(request, env, url, { email, name, trap, from, follow })
   // the friends list) is switched back on, since they've asked to be in.
   await db
     .prepare(
-      `INSERT INTO people (email, name, token, source, active, created_at, welcomed_at, signup_from, referred_by)
-       VALUES (?1, ?4, ?2, 'signup', 1, ?3, ?3, ?5, (SELECT code FROM referral_links WHERE code = ?6))
+      `INSERT INTO people (email, name, token, source, active, created_at, welcomed_at, signup_from, referred_by, email_frequency)
+       VALUES (?1, ?4, ?2, 'signup', 1, ?3, ?3, ?5, (SELECT code FROM referral_links WHERE code = ?6), 'weekly')
        ON CONFLICT (email) DO UPDATE SET active = 1, name = COALESCE(name, excluded.name),
          confirmed_at = CASE WHEN active = 0 THEN NULL ELSE confirmed_at END,
          source = CASE WHEN active = 0 THEN 'signup' ELSE source END`,
@@ -1299,13 +1215,14 @@ async function emailLink(request, env, url, { email, name, trap, from, follow })
   const link = `${url.origin}/#t=${person.token}${following ? `&follow=${encodeURIComponent(following.key)}` : ""}`;
   let how;
   try {
-    how = await sendMail(env, { to: address, ...linkEmail(link, person.name) }, { first: signInFirst(env) });
+    how = await send(env, "auth", { to: address, ...linkEmail(link, person.name) });
   } catch (err) {
-    console.error(err);
-    throw await refuse(502, "Couldn't send the email just now. Try again in a minute.", err.message);
+    // Refused by a provider (e.g. no such mailbox), or every provider full or down.
+    if (err.rejected) throw await refuse(400, "We couldn't send to that address. Check it and try again.", err.message);
+    throw await refuse(503, "We couldn't send your link right now. Try again in a few minutes.", err.message);
   }
   // How it went (and what the server said), for GET /api/admin/link-requests.
-  await db.prepare("UPDATE link_requests SET sent = 1, via = ?2, detail = ?3 WHERE id = ?1").bind(requestId, how.via, how.detail).run();
+  await db.prepare("UPDATE link_requests SET sent = 1, via = ?2, detail = ?3 WHERE id = ?1").bind(requestId, how.via, clip(how.detail)).run();
   return sent;
 }
 
