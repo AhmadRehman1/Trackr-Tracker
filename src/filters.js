@@ -248,13 +248,21 @@ export function jobPosting(url) {
   } catch {
     return null;
   }
+  const host = u.hostname.toLowerCase();
+  // Goldman Sachs: higher.gs.com/roles/170901 is its Oracle board's .../job/170901.
+  const gs = host === "higher.gs.com" ? /^\/roles\/(\d+)/.exec(u.pathname) : /^hdpc\.fa\.[^.]+\.oraclecloud\.com$/.test(host) ? /\/job\/(\d+)/.exec(u.pathname) : null;
+  if (gs) return `goldman ${gs[1]}`;
+  // Marsh McLennan's own careers site, in front of its Workday board ("mmc"): .../job/R_363208/NERA-Summer-Intern-2027-London.
+  const mmc = host === "careers.marsh.com" ? /\/job\/(R_\d+)/i.exec(u.pathname) : null;
+  if (mmc) return `mmc ${mmc[1].toLowerCase()}`;
   const tenant = /^([^.]+)\.wd\d+\.myworkdayjobs\.com$/i.exec(u.hostname)?.[1];
   if (!tenant) return null;
   const parts = u.pathname.split("/").filter(Boolean);
   if (parts.at(-1) === "apply") parts.pop();
   const i = parts.findIndex((p) => p === "job" || p === "details");
   const last = i >= 0 ? parts.at(-1) : null;
-  const id = last?.includes("_") ? last.slice(last.indexOf("_") + 1) : null;
+  // "..._R_363208-2" is the same job posted again (another office, the same programme).
+  const id = last?.includes("_") ? last.slice(last.indexOf("_") + 1).replace(/-\d{1,2}$/, "") : null;
   return id ? `${tenant.toLowerCase()} ${id.toLowerCase()}` : null;
 }
 

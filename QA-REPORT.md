@@ -175,6 +175,36 @@ Each one had a failing test before it was fixed.
 
 No test passed only on a retry in the final CI run.
 
+## Listings you can trust (30 November 2026)
+
+After a check of the live site on 30 November 2026 found closed roles still
+listed, the FCA under three names and duplicates:
+
+- **Checks on every morning update** (`checkListings` in src/pipeline.js),
+  after every other step and before the upload. It fixes what's safe: a
+  listing past its closing date (or, with none, its event date) is left out,
+  and HTML codes ("&amp;") in names and titles are decoded. It warns the
+  owner, in the owner's email under "To look at", about a firm under more than one
+  name, the same job listed twice, and a job title used as the firm's name.
+- **One row per programme.** The same job on a firm's careers site and its
+  job board now counts as one (Goldman's higher.gs.com and Oracle board,
+  Marsh McLennan's careers site and Workday, Workday reposts like
+  `R_363208-2`). The row kept says which other sites list it ("Also on
+  TargetJobs"). `SAME_FIRM` in src/filters.js lists other spellings of a
+  firm ("Financial Conduct Authority (FCA)" is "FCA").
+- **Each listing** says when the morning update last found it ("Checked
+  today") and has "Report a problem", which opens the feedback form with
+  the listing named.
+- **Filters:** "Programmes for" (Women, Black heritage, Social mobility and
+  the other group tags, which used to be hidden inside the Area menu), Location,
+  "Apply early (rolling)" and "Opening in 2 weeks" (from last year's opening
+  date). Links can set them: `/opportunities?for=Women`, `?city=Leeds`,
+  `?opening=1`, `?early=1`.
+- **Weekly roundups** have "Expected to open in the next 2 weeks".
+
+The app's JavaScript grew by 1,344 bytes gzipped for these (42,237 to
+43,581), added to the baseline in test/bundle-size.test.js.
+
 ## Held back (not fixed here)
 
 - **The list page is heavy with a full list.** With 1,500 listings,

@@ -85,15 +85,18 @@ export function renderEmail({
   const fresh = sections.flatMap((s) =>
     s.entries.map((e) => ({
       ...e,
-      sourceName: ["trackr", "opened", "followed", "first-years"].includes(s.sourceId) ? null : s.name,
+      sourceName: ["trackr", "opened", "followed", "first-years", "opening-soon"].includes(s.sourceId) ? null : s.name,
       // "Tell me when it opens": the person asked about these.
       ...(s.sourceId === "followed" ? { followed: true } : {}),
       // Already listed, and just found to take first years (src/personal.js).
       ...(s.sourceId === "first-years" ? { firstYearNews: true } : {}),
+      // Not open yet, and due to open within two weeks (weekly roundups, src/personal.js).
+      ...(s.sourceId === "opening-soon" ? { openingSoon: true } : {}),
     })),
   );
   const followed = fresh.filter((e) => e.followed);
-  const others = fresh.length - followed.length;
+  const openingSoon = fresh.filter((e) => e.openingSoon).length;
+  const others = fresh.length - followed.length - openingSoon;
   const groups = groupNew(fresh);
   const comingUp = outstanding.filter((e) => isComingUp(e, now)).sort(byDate);
   const later = outstanding.filter((e) => !isComingUp(e, now));
@@ -111,8 +114,10 @@ export function renderEmail({
         ? `${firmsFollowed[0]} and ${firmsFollowed[1]} just opened`
         : firmsFollowed.length > 2
           ? `${firmsFollowed[0]}, ${firmsFollowed[1]} and ${firmsFollowed.length - 2} more you follow just opened`
-        : fresh.length > 0
-      ? `${plural(fresh.length, "new opportunity", "new opportunities")}`
+        : fresh.length - openingSoon > 0
+      ? `${plural(fresh.length - openingSoon, "new opportunity", "new opportunities")}`
+        : openingSoon > 0
+      ? `${plural(openingSoon, "programme", "programmes")} expected to open in the next 2 weeks`
       : reminders.length === 1
         ? `${reminderLabel(reminders[0])}: ${reminders[0].company}`
         : reminders.length > 1
@@ -122,6 +127,7 @@ export function renderEmail({
         : `${plural(later.length, "opportunity", "opportunities")} still to do`;
   const highlights = [
     followed.length > 0 && others > 0 && plural(others, "new opportunity", "new opportunities"),
+    openingSoon > 0 && fresh.length > openingSoon && `${openingSoon} expected to open soon`,
     fresh.length > 0 && reminders.length > 0 && plural(reminders.length, "next step due", "next steps due"),
     fresh.length > 0 && comingUp.length > 0 && `${comingUp.length} coming up`,
     flagged > 0 && `${flagged} not on The Trackr`,
@@ -214,7 +220,9 @@ function groupNew(all) {
   if (firstYears.length > 0) {
     groups.push({ title: "Internships that take first years", note: "Already listed; we’ve just found that first years can apply", highlight: true, entries: firstYears, limit: MAX_WIDE_GROUP });
   }
-  const fresh = all.filter((e) => !e.followed && !e.firstYearNews);
+  // Weekly: not open yet, but last year's dates say within two weeks. Get ready, or follow it.
+  const soon = all.filter((e) => e.openingSoon && !e.followed);
+  const fresh = all.filter((e) => !e.followed && !e.firstYearNews && !e.openingSoon);
   const flagged = fresh.filter((e) => e.notOnTrackr).sort(byDate);
   if (flagged.length > 0) {
     groups.push({
@@ -228,6 +236,9 @@ function groupNew(all) {
   for (const type of TYPE_GROUPS) {
     const entries = samePlacesOnce(fresh.filter((e) => !e.notOnTrackr && typeGroupOf(e) === type).sort(byDate));
     if (entries.length > 0) groups.push({ title: `New ${type.title.toLowerCase()}`, entries, limit: WIDE_TYPES.includes(type.id) ? MAX_WIDE_GROUP : MAX_GROUP });
+  }
+  if (soon.length > 0) {
+    groups.push({ title: "Expected to open in the next 2 weeks", note: "Not open yet; going by when they opened last year", entries: soon, limit: MAX_GROUP });
   }
   return groups;
 }
@@ -366,7 +377,7 @@ function renderText({ groups, comingUp, later, trackerUrl, words, headline, high
   out.push("", "");
   if (trackerUrl) out.push(`${words.footer}: ${trackerUrl}`);
   if (reportUrl) out.push(`Every open opportunity: ${reportUrl}`);
-  if (warnings.length > 0) out.push("", "Couldn't check this time:", ...warnings.map((w) => `- ${w}`));
+  if (warnings.length > 0) out.push("", "To look at (only you see this):", ...warnings.map((w) => `- ${w}`));
   if (!personal) out.push("", whyNote ?? FRIEND_NOTE);
   out.push("Questions? Reply to this email.");
   if (stopUrl) out.push(`${stopText}: ${stopUrl}`);
@@ -508,7 +519,7 @@ function renderHtml({ groups, comingUp, later, trackerUrl, words, headline, high
     reportUrl &&
       `<p style="margin:0 0 12px;"><a href="${esc(reportUrl)}" style="color:#1e3a8a;font-weight:600;text-decoration:none;">See every open opportunity</a></p>`,
     warnings.length > 0 &&
-      `<p style="margin:0 0 4px;color:#a1262b;">Couldn't check this time:</p><ul style="margin:0 0 12px;padding-left:18px;color:#a1262b;">${warnings.map((w) => `<li>${esc(w)}</li>`).join("")}</ul>`,
+      `<p style="margin:0 0 4px;color:#a1262b;">To look at (only you see this):</p><ul style="margin:0 0 12px;padding-left:18px;color:#a1262b;">${warnings.map((w) => `<li>${esc(w)}</li>`).join("")}</ul>`,
     `<p style="margin:0;">Sources: The Trackr, firms' own careers pages, Higherin, TargetJobs and eFinancialCareers.</p>`,
     `<p style="margin:8px 0 0;">Questions? Reply to this email.</p>`,
     !personal && `<p style="margin:12px 0 0;">${esc(whyNote ?? FRIEND_NOTE)}</p>`,

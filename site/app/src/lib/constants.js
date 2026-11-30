@@ -55,11 +55,15 @@ export const TOGGLES = [
   { id: "openNow", label: "Open now" },
   { id: "soon", label: "Closing within 7 days" },
   { id: "fresh", label: "New this week" },
+  { id: "early", label: "Apply early (rolling)" },
+  { id: "opening", label: "Opening in 2 weeks" },
   { id: "myCampus", label: "Events at my university" },
 ];
 
 export const NEW_DAYS = 7;
 export const SOON_DAYS = 7;
+// "Opening in 2 weeks": expected to open (from last year's date) within this many days.
+export const OPENING_DAYS = 14;
 // Listings shown on the live list before "Show all".
 export const PREVIEW_COUNT = 12;
 // Firms drawn at a time in the list; the next batch comes as you scroll.
@@ -74,7 +78,7 @@ export const NEXT_STEP_LABELS = {
 
 // type "auto": the tab for what you're applying for (see resolveType).
 // area and firm: a tag from TAG_GROUPS (lib/tags.js), or "" for any.
-export const DEFAULT_VIEW = { tab: "browse", q: "", type: "auto", firstYears: false, area: "", firm: "", smaller: false, openNow: false, soon: false, fresh: false, status: "todo", sort: "open", allCampuses: false, myCampus: false };
+export const DEFAULT_VIEW = { tab: "browse", q: "", type: "auto", firstYears: false, area: "", firm: "", group: "", city: "", early: false, opening: false, smaller: false, openNow: false, soon: false, fresh: false, status: "todo", sort: "open", allCampuses: false, myCampus: false };
 
 // Visitors: "/" is the front page, "/opportunities" the live list. With a personal link, "/" is your tracker.
 export const PAGE = location.pathname.replace(/\/+$/, "") === "/opportunities" ? "opportunities" : "home";

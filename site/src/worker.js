@@ -224,7 +224,7 @@ async function myTracker(db, me) {
     openListingsText(db),
     db
       .prepare(
-        `SELECT key, data, first_seen, active FROM listings
+        `SELECT key, data, first_seen, last_seen, active FROM listings
          WHERE active = 0 AND key IN (SELECT key FROM progress WHERE person_id = ?1 AND (status != 'not_started' OR note != '' OR next_step IS NOT NULL))`,
       )
       .bind(me.id)
@@ -293,7 +293,7 @@ async function calendar(db, url, token) {
   // Calendar apps fetch this every few minutes: the listings you're tracking,
   // plus (with closing dates) the open ones from the snapshot, a few rows.
   const [tracked, open, progress] = await Promise.all([
-    db.prepare("SELECT key, data, first_seen, active FROM listings WHERE key IN (SELECT key FROM progress WHERE person_id = ?1)").bind(person.id).all(),
+    db.prepare("SELECT key, data, first_seen, last_seen, active FROM listings WHERE key IN (SELECT key FROM progress WHERE person_id = ?1)").bind(person.id).all(),
     all ? openListings(db) : null,
     db.prepare("SELECT key, status, next_step FROM progress WHERE person_id = ?1").bind(person.id).all(),
   ]);
@@ -697,7 +697,7 @@ async function candidates(db, types, day, plan) {
   if (plan.firms.length === 0 && like.length === 0) return [];
   const { results } = await db
     .prepare(
-      `SELECT key, data, first_seen, active FROM listings
+      `SELECT key, data, first_seen, last_seen, active FROM listings
        WHERE active = 1 AND json_extract(data, '$.kind') IN (SELECT value FROM json_each(?1))
          AND COALESCE(json_extract(data, '$.deadline'), json_extract(data, '$.eventDate'), '9999') >= ?2
          AND (json_extract(data, '$.company') IN (SELECT value FROM json_each(?3))
@@ -1079,7 +1079,7 @@ async function turnEmailsOff(db, id, via, on = false) {
 //    under row 0's stamp, so most visits and crawls don't run any of this
 //    and a new snapshot is never hidden behind an old page.
 const SNAPSHOT_PART = 400_000;
-const SNAPSHOT_VERSION = 2;
+const SNAPSHOT_VERSION = 3;
 const MEMO_MS = 5 * 60_000;
 const memos = new WeakMap();
 // The latest stamp each Worker has seen, for a Worker that has no listings in memory.
@@ -1087,14 +1087,14 @@ const stamps = new WeakMap();
 
 /** A listings row as the JSON text of the listing the app gets (no parsing): its data plus key, firstSeen and active. */
 export function listingText(row) {
-  const extra = `"key":${JSON.stringify(row.key)},"firstSeen":${JSON.stringify(row.first_seen)},"active":${row.active === 1}`;
+  const extra = `"key":${JSON.stringify(row.key)},"firstSeen":${JSON.stringify(row.first_seen)},"lastSeen":${JSON.stringify(row.last_seen ?? null)},"active":${row.active === 1}`;
   const data = String(row.data).trim();
   return data === "{}" ? `{${extra}}` : `${data.slice(0, -1)},${extra}}`;
 }
 
 async function writeSnapshot(db) {
   const [rows, first] = await Promise.all([
-    db.prepare("SELECT key, data, first_seen, active FROM listings WHERE active = 1").all(),
+    db.prepare("SELECT key, data, first_seen, last_seen, active FROM listings WHERE active = 1").all(),
     db.prepare("SELECT MIN(first_seen) AS at FROM listings").first(),
   ]);
   const meta = { v: SNAPSHOT_VERSION, made: crypto.randomUUID(), statuses: STATUSES, firstUpload: first?.at ?? null };
@@ -1773,7 +1773,7 @@ function personalManifest(url) {
 // ----------------------------------------------------------------- helpers
 
 export function listingRow(row) {
-  return { ...JSON.parse(row.data), key: row.key, firstSeen: row.first_seen, active: row.active === 1 };
+  return { ...JSON.parse(row.data), key: row.key, firstSeen: row.first_seen, lastSeen: row.last_seen ?? null, active: row.active === 1 };
 }
 
 function bearer(request) {

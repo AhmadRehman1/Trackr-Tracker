@@ -173,3 +173,21 @@ test("first years also get the internships that take first years, and hear when 
   const weekly = emailFor(person({ frequency: "weekly" }), { ...input, now: new Date("2026-10-26T06:00:00Z"), firstSeen: { firstUpload: "2026-10-01T06:00:00Z", firstSeen: {} } });
   assert.deepEqual(keys(weekly), [["first-years", ["trackr:yes", "trackr:found"]]]);
 });
+
+test("weekly: what opened this time last year (or says it opens) within 2 weeks gets its own section", async () => {
+  const { renderEmail } = await import("../src/email.js");
+  const due = L("trackr:due", "Spring week", { details: "Not open yet", opening: { opens: null, lastYear: "2025-10-27" } });
+  const opens = L("trackr:opens", "Spring week", { details: "Opens 25 Oct", opening: { opens: "2026-10-25", lastYear: null } });
+  const later = L("trackr:later", "Spring week", { details: "Not open yet", opening: { opens: null, lastYear: "2025-12-20" } });
+  const overdue = L("trackr:overdue", "Spring week", { details: "Not open yet", opening: { opens: null, lastYear: "2025-10-01" } });
+  const all = [...current, due, opens, later, overdue];
+  const plan = emailFor(person({ frequency: "weekly" }), { ...base, current: all, listings: new Map(all.map((e) => [e.key, e])), now: MONDAY });
+  const soon = plan.sections.find((s) => s.sourceId === "opening-soon");
+  assert.deepEqual(soon.entries.map((e) => e.key), ["trackr:opens", "trackr:due"]);
+  assert.ok(!plan.outstanding.some((e) => soon.entries.includes(e)), "not repeated under what's still to do");
+  // Daily emails don't have it.
+  assert.equal(emailFor(person(), { ...base, current: all, now: TUESDAY }).sections.some((s) => s.sourceId === "opening-soon"), false);
+  const email = renderEmail({ sections: plan.sections, outstanding: plan.outstanding, weekly: true, now: MONDAY });
+  assert.match(email.text, /expected to open in the next 2 weeks \(2\)/i);
+  assert.match(email.subject, /1 new opportunity/, "the headline counts only what's new");
+});

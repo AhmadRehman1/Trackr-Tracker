@@ -107,3 +107,33 @@ test("a short search matches the start of words, and the firm it names comes fir
   assert.deepEqual(list(listings, { q: "morgan" }).map((l) => l.key), ["jpm"]);
   assert.deepEqual(list(listings, { q: "rock" }).map((l) => l.key), ["keyrock"]);
 });
+
+test("filters: programmes for a group, a city, rolling ones, and what's expected to open within 2 weeks", async () => {
+  const { citiesOf, checkedLabel, expectedOpening } = await import("../site/app/src/lib/dates.js");
+  const rolling = { flags: [{ text: "Rolling: reviewed as they arrive, so apply early", tone: "rolling" }] };
+  const lastYear = (days) => {
+    const [y, m, d] = dayFrom(days).split("-").map(Number);
+    return `${y - 1}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+  };
+  const listings = [
+    firm("women", "Goldman Sachs", { tags: ["Women"], details: "For 1st years · London", deadline: dayFrom(20) }),
+    firm("leeds", "FCA", { title: "Regulatory Summer Internship - Leeds", apply: rolling, deadline: dayFrom(40) }),
+    firm("soon", "Barclays", { details: "Not open yet", opening: { opens: null, lastYear: lastYear(5) } }),
+    firm("later", "UBS", { details: "Not open yet", opening: { opens: null, lastYear: lastYear(60) } }),
+    firm("opens", "HSBC", { details: "Opens 3 Dec", opening: { opens: dayFrom(3), lastYear: null } }),
+    firm("online", "Citi", { details: "Online", deadline: dayFrom(10) }),
+  ];
+  const keys = (view) => list(listings, { sort: "firm", ...view }).map((l) => l.key);
+  assert.deepEqual(keys({ group: "Women" }), ["women"]);
+  assert.deepEqual(keys({ city: "Leeds" }), ["leeds"]);
+  assert.deepEqual(keys({ city: "Online" }), ["online"]);
+  assert.deepEqual(keys({ early: true }), ["leeds"]);
+  assert.deepEqual(keys({ opening: true }), ["soon", "opens"], "Barclays (a year on from last year's), HSBC (its own date); not UBS, in two months");
+  assert.deepEqual(citiesOf(listings[0]), ["London"]);
+  assert.equal(expectedOpening(listings[3]), dayFrom(60));
+  // Older uploads without `opening`: from the details.
+  assert.ok(expectedOpening(firm("old", "X", { details: "Not open yet (last year it opened 14 Oct)" })));
+  assert.equal(checkedLabel({ active: true, lastSeen: `${dayFrom(0)}T06:00:00Z` }), "Checked today");
+  assert.equal(checkedLabel({ active: true, lastSeen: `${dayFrom(-3)}T06:00:00Z` }), "Checked 3 days ago");
+  assert.equal(checkedLabel({ active: false, lastSeen: `${dayFrom(0)}T06:00:00Z` }), null);
+});

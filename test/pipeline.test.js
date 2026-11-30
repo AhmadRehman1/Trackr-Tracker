@@ -183,3 +183,79 @@ test("the FCA's three spellings are one firm, and its programme listed on two si
   assert.deepEqual([...new Set(all.map((e) => e.company))], ["Financial Conduct Authority"]);
   assert.equal(all.find((e) => e.key === "efc:1").duplicateOf?.key, "higherin:1");
 });
+
+test("the same job on a firm's careers site and its job board is one listing, however each names the firm", () => {
+  const results = [
+    {
+      source: { id: "trackr" },
+      entries: [
+        L("trackr:nera", "NERA", "Summer Internship 2027", { url: "https://careers.marsh.com/global/en/job/R_363208/NERA-Summer-Intern-2027-London" }),
+        L("trackr:gs", "Goldman Sachs", "2027 | EMEA | London | Global Investment Research, Equity Research | Seasonal/Off-cycle Internship", { url: "https://higher.gs.com/roles/170901" }),
+      ],
+    },
+    {
+      source: { id: "firm-boards" },
+      entries: [
+        L("firm-boards:1", "Marsh McLennan", "NERA Summer Internship 2027", { url: "https://mmc.wd1.myworkdayjobs.com/careers/job/London---St-Botolph/NERA-Summer-Intern-2027---London_R_363208-2" }),
+        L("firm-boards:2", "Marsh McLennan", "NERA Summer Internship 2027", { url: "https://mmc.wd1.myworkdayjobs.com/MMC/job/London---St-Botolph/NERA-Summer-Intern-2027---London_R_363208" }),
+        L("firm-boards:3", "Goldman Sachs", "2027 | EMEA | London | Global Investment Research, Equity Research | Seasonal/Off-cycle Internship", { url: "https://hdpc.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/LateralHiring/job/170901" }),
+      ],
+    },
+  ];
+  dropCrossSourceDuplicates(results);
+  const dup = Object.fromEntries(results.flatMap((r) => r.entries).map((e) => [e.key, e.duplicateOf?.key ?? null]));
+  assert.deepEqual(dup, { "trackr:nera": null, "trackr:gs": null, "firm-boards:1": "trackr:nera", "firm-boards:2": "trackr:nera", "firm-boards:3": "trackr:gs" });
+});
+
+test("the morning's checks fix past dates and HTML codes, and flag split firm names, duplicates and job titles as firms", async () => {
+  const { checkListings } = await import("../src/pipeline.js");
+  const now = new Date("2026-11-30T06:00:00Z");
+  const results = [
+    {
+      source: { id: "trackr" },
+      entries: [
+        L("trackr:a", "Lazard", "Spring Insight", { deadline: "2026-11-15", handKept: true }),
+        L("trackr:b", "FCA", "Data, Digital &amp; Technology Internship", { deadline: "2027-02-01" }),
+        L("trackr:c", "Rothschild & Co", "2027 Spring Insight Programme", { deadline: "2027-01-10" }),
+        L("trackr:d", "Rothschild & Co", "Spring Insight Programme 2027", { deadline: "2027-01-10" }),
+      ],
+    },
+    {
+      source: { id: "efinancialcareers" },
+      entries: [
+        L("efinancialcareers:1", "Rothschild and Co.", "Wealth Management Spring Week", { deadline: "2027-02-10" }),
+        L("efinancialcareers:2", "Seasonal/Off Cycle Internship", "2027 | EMEA | London | Research (via Goldman Sachs, Inc.)"),
+      ],
+    },
+  ];
+  const { fixed, warnings } = checkListings(results, now);
+  const keys = results.flatMap((r) => r.entries.map((e) => e.key));
+  assert.ok(!keys.includes("trackr:a"), "past its date: left out");
+  assert.deepEqual(fixed.past.map((e) => e.key), ["trackr:a"]);
+  assert.equal(results[0].entries.find((e) => e.key === "trackr:b").title, "Data, Digital & Technology Internship");
+  const text = warnings.join("\n");
+  assert.match(text, /1 listing still up past its date/);
+  assert.match(text, /HTML codes/);
+  assert.match(text, /"Rothschild & Co" \(2\) \/ "Rothschild and Co\." \(1\)/);
+  assert.match(text, /1 likely duplicate .*trackr:c.*trackr:d/);
+  assert.match(text, /job title as the firm's name \(Seasonal\/Off Cycle Internship/);
+  // Nothing to say on a clean day.
+  assert.deepEqual(checkListings([{ source: { id: "x" }, entries: [L("x:1", "EY", "Spring Week", { deadline: "2027-01-01" })] }], now).warnings, []);
+});
+
+test("the listing kept says which other sites list it, and its opening dates go up with it", async () => {
+  const { toListing } = await import("../src/site.js");
+  const results = [
+    { source: { id: "trackr" }, entries: [L("trackr:a", "BlackRock", "2027 Spring Insight Event - EMEA", { deadline: "2026-12-04", opening: { opens: null, lastYear: "2025-10-20" } })] },
+    { source: { id: "targetjobs" }, entries: [L("targetjobs:1", "Blackrock", "Spring Insight Event 2027 - EMEA", { deadline: "2026-12-04" })] },
+    { source: { id: "higherin" }, entries: [L("higherin:1", "BlackRock", "2027 Spring Insight Event EMEA", { deadline: "2026-12-04" })] },
+  ];
+  dropCrossSourceDuplicates(results);
+  const kept = results[0].entries[0];
+  const listing = toListing(kept, { trackr: "The Trackr", targetjobs: "TargetJobs", higherin: "Higherin" });
+  assert.deepEqual(listing.alsoOn, [
+    { via: "TargetJobs", url: "https://x.example/targetjobs:1" },
+    { via: "Higherin", url: "https://x.example/higherin:1" },
+  ]);
+  assert.deepEqual(listing.opening, { opens: null, lastYear: "2025-10-20" });
+});

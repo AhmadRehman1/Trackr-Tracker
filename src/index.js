@@ -6,7 +6,7 @@ import efinancialcareers from "./sources/efinancialcareers.js";
 import { applyHandChecks } from "./hand-checked.js";
 import { cleanUrl, dropGonePostings, recheckOverdue, repairLinks, settleLinks } from "./links.js";
 import { companyKey, isKnownCompany } from "./filters.js";
-import { dropClosed, dropCrossSourceDuplicates, dropRemovedOnRequest, tidyEntry } from "./pipeline.js";
+import { checkListings, dropClosed, dropCrossSourceDuplicates, dropRemovedOnRequest, tidyEntry } from "./pipeline.js";
 import { withFirmTests } from "./firm-tests.js";
 import { tagsFor } from "./tags.js";
 import { firstYearsOf, firstYearsSince, readYearsFromPages, shareYears } from "./years.js";
@@ -141,6 +141,8 @@ async function main() {
     e.tags = tagsFor(e);
   }
   logFirstYears(everything, yearsRead);
+  // Before anything goes live: past dates, HTML codes, one firm under several names, duplicates.
+  const checks = checkListings(results);
 
   const sections = [];
   const floods = [];
@@ -182,6 +184,7 @@ async function main() {
     ...failed.map((r) => `${r.source.name}: ${r.error.message}`),
     ...empty.map((r) => `${r.source.name}: found no listings today. Its site may have changed (or it's out of season): check it still lists programmes.`),
     ...results.flatMap((r) => (r.warnings ?? []).map((w) => `${r.source.name}: ${w}`)),
+    ...checks.warnings,
   ];
   // GitHub's schedule is only the backup: if it's the run that sends today's
   // emails, the 6am start from the website didn't happen.

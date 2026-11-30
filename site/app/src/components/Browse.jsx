@@ -3,7 +3,7 @@ import { useApp } from "../App.jsx";
 import { FIRM_BATCH, PREVIEW_COUNT, TOGGLES, TYPES } from "../lib/constants.js";
 import { describeWhen } from "../lib/dates.js";
 import { firmPath } from "../lib/firms.js";
-import { byFirm, campusOf, soonestOf, filtersOn, isNew, matchingListings, openRank, resolveType, tagCounts, typeCounts } from "../lib/listings.js";
+import { byFirm, campusOf, cityCounts, soonestOf, filtersOn, isNew, matchingListings, openRank, resolveType, tagCounts, typeCounts } from "../lib/listings.js";
 import { TAG_GROUPS, TAGS } from "../lib/tags.js";
 import UniversitySelect from "./UniversitySelect.jsx";
 import { Launcher } from "./Assistant.jsx";
@@ -24,7 +24,7 @@ export default function Browse() {
   const shownView = useMemo(() => ({ ...view, type }), [view, type]);
   // A long list is drawn a batch of firms at a time, the next as you scroll towards its end.
   const [limit, setLimit] = useState(FIRM_BATCH);
-  const narrowing = [view.q, type, view.status, view.sort, view.firstYears, view.area, view.firm, view.smaller, view.openNow, view.soon, view.fresh, view.allCampuses, view.myCampus].join("|");
+  const narrowing = [view.q, type, view.status, view.sort, view.firstYears, view.area, view.firm, view.group, view.city, view.early, view.opening, view.smaller, view.openNow, view.soon, view.fresh, view.allCampuses, view.myCampus].join("|");
   useEffect(() => setLimit(FIRM_BATCH), [narrowing]);
   // On phones the filters fold away behind one button, so listings start near the top.
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -36,14 +36,21 @@ export default function Browse() {
   const searchIsWhy = useMemo(() => !!(q && data && matches?.length === 0 && matchingListings(data, { ...shownView, q: "" }).length > 0), [q, data, shownView, matches]);
   const elsewhere = counts && matches?.length === 0 ? TYPES.filter((t) => t.kinds && counts[t.id] > 0) : [];
   const emptyText = searchIsWhy ? `Nothing matches "${q}".` : filtered ? "Nothing matches these filters." : "Nothing here yet.";
-  const filterCount = [!!view.allCampuses, !!view.myCampus, view.firstYears, !!view.area, !!view.firm, view.smaller, view.openNow, view.soon, view.fresh, view.status !== "todo"].filter(Boolean).length;
+  const filterCount = [!!view.allCampuses, !!view.myCampus, view.firstYears, !!view.area, !!view.firm, !!view.group, !!view.city, view.early, view.opening, view.smaller, view.openNow, view.soon, view.fresh, view.status !== "todo"].filter(Boolean).length;
   // The tags on today's list, with how many listings have each, for the Area and Firm type menus.
   const tags = useMemo(() => (data ? tagCounts(data.listings.filter((l) => l.active)) : new Map()), [data]);
   // A tag on a card narrows the list to it.
-  const onTag = useCallback((tag) => updateView(TAGS.find((t) => t.tag === tag)?.group === "firm" ? { firm: tag } : { area: tag }), [updateView]);
+  const onTag = useCallback(
+    (tag) => {
+      const group = TAGS.find((t) => t.tag === tag)?.group;
+      updateView(group === "firm" ? { firm: tag } : group === "group" ? { group: tag } : { area: tag });
+    },
+    [updateView],
+  );
   const smallerShown = data?.listings.some((l) => l.active && l.notOnTrackr);
   const campusCount = useMemo(() => (data ? data.listings.filter((l) => l.active && campusOf(l)).length : 0), [data]);
-  const clear = () => updateView({ q: "", allCampuses: false, myCampus: false, firstYears: false, area: "", firm: "", smaller: false, openNow: false, soon: false, fresh: false, status: "todo" });
+  const places = useMemo(() => (data ? cityCounts(data.listings.filter((l) => l.active)) : new Map()), [data]);
+  const clear = () => updateView({ q: "", allCampuses: false, myCampus: false, firstYears: false, area: "", firm: "", group: "", city: "", early: false, opening: false, smaller: false, openNow: false, soon: false, fresh: false, status: "todo" });
   // A listing that has just left (marked applied, say) fades out where it was.
   const rows = useLinger(matches, (l) => l.key)?.map((r) => (r.item ? r : { item: r, leaving: false })) ?? null;
   const firms = useMemo(() => (rows ? byFirm(rows) : null), [rows]);
@@ -154,8 +161,23 @@ export default function Browse() {
           )}
         </div>
         <div className="row">
-          <TagSelect id="area-filter" label="Area" any="Any area" groups={TAG_GROUPS.filter((g) => g.id !== "firm")} counts={tags} value={view.area} onChange={(area) => updateView({ area })} />
+          <TagSelect id="area-filter" label="Area" any="Any area" groups={TAG_GROUPS.filter((g) => g.id === "area")} counts={tags} value={view.area} onChange={(area) => updateView({ area })} />
           <TagSelect id="firm-filter" label="Firm type" any="Any kind of firm" groups={TAG_GROUPS.filter((g) => g.id === "firm")} counts={tags} value={view.firm} onChange={(firm) => updateView({ firm })} />
+          {/* Programmes for women, Black heritage, social mobility and more: many first-year spring weeks are. */}
+          <TagSelect id="group-filter" label="Programmes for" any="Everyone" groups={TAG_GROUPS.filter((g) => g.id === "group")} counts={tags} value={view.group} onChange={(group) => updateView({ group })} />
+          {places.size > 0 && (
+            <label htmlFor="city-filter">
+              Location{" "}
+              <select id="city-filter" value={view.city} onChange={(e) => updateView({ city: e.target.value })}>
+                <option value="">Anywhere</option>
+                {[...places].map(([city, n]) => (
+                  <option key={city} value={city}>
+                    {city} ({n})
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           <label>
             Show{" "}
             <select id="status-filter" value={view.status} onChange={(e) => updateView({ status: e.target.value })}>
@@ -284,7 +306,8 @@ function Firm({ firm, open, onToggle, showKind, data, listStatus, saveProgress, 
   const live = firm.rows.filter((r) => !r.leaving);
   const n = live.length;
   // The soonest date among them (whatever order the list is sorted in).
-  const when = describeWhen(soonestOf(live.map((r) => r.item))) ?? live.map((r) => describeWhen(r.item)).find(Boolean);
+  const soonest = soonestOf(live.map((r) => r.item));
+  const when = (soonest && describeWhen(soonest)) ?? live.map((r) => describeWhen(r.item)).find(Boolean);
   const fresh = live.some((r) => r.item.active && isNew(r.item, data.firstUpload));
   const id = `firm-${firm.rows[0].item.key.replace(/[^A-Za-z0-9]/g, "_")}`;
   return (

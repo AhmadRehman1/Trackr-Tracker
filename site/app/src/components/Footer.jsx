@@ -23,6 +23,24 @@ export default function Footer() {
     return () => removeEventListener("hashchange", onHash);
   }, [setFeedbackOpen]);
 
+  // "Report a problem" on a listing: the form opens with the listing named.
+  const [draft, setDraft] = useState("");
+  useEffect(() => {
+    const onReport = (e) => {
+      const { key, company, title } = e.detail ?? {};
+      setDraft(`Problem with ${company}: ${title} [${key}]\nWhat's wrong: `);
+      setFeedbackOpen(true);
+      requestAnimationFrame(() => {
+        box.current?.scrollIntoView({ block: "center", behavior: "smooth" });
+        const field = document.getElementById("feedback-message");
+        field?.focus({ preventScroll: true });
+        field?.setSelectionRange(field.value.length, field.value.length);
+      });
+    };
+    addEventListener("trackr:report", onReport);
+    return () => removeEventListener("trackr:report", onReport);
+  }, [setFeedbackOpen]);
+
   useEffect(() => {
     if (!feedbackOpen) return;
     requestAnimationFrame(() => {
@@ -59,7 +77,7 @@ export default function Footer() {
           </span>
           Suggest something or report a problem
         </button>
-        <FeedbackForm open={feedbackOpen} token={tokenRef.current} />
+        <FeedbackForm open={feedbackOpen} token={tokenRef.current} draft={draft} />
       </div>
       <FootMain />
       <FootBase />
@@ -67,7 +85,7 @@ export default function Footer() {
   );
 }
 
-function FeedbackForm({ open, token }) {
+function FeedbackForm({ open, token, draft = "" }) {
   const [note, setNote] = useState("");
   // One send at a time, so a double tap doesn't send it twice.
   const [sending, setSending] = useState(false);
@@ -101,7 +119,7 @@ function FeedbackForm({ open, token }) {
     >
       <label className="feedback-field">
         What would make this better? Anything broken?
-        <textarea id="feedback-message" name="message" rows={3} maxLength={2000} />
+        <textarea key={draft} id="feedback-message" name="message" rows={3} maxLength={2000} defaultValue={draft} />
       </label>
       <label className="feedback-field">
         <span>

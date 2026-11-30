@@ -1,5 +1,5 @@
-import { DEFAULT_TYPES, FINISHED, IN_PROGRESS, NEW_DAYS, SOON_DAYS, TYPES } from "./constants.js";
-import { closesWithin, dateOf, isOpenNow, isOver, nextDateOf } from "./dates.js";
+import { DEFAULT_TYPES, FINISHED, IN_PROGRESS, NEW_DAYS, OPENING_DAYS, SOON_DAYS, TYPES } from "./constants.js";
+import { citiesOf, closesWithin, dateOf, isOpenNow, isOver, isRolling, nextDateOf, opensWithin } from "./dates.js";
 import { campusAllowed, campusOf, sameUniversity } from "./universities.js";
 import { firstYearsOf, tagWords } from "./tags.js";
 
@@ -74,6 +74,13 @@ export function soonestOf(listings) {
   return best ?? listings[0] ?? null;
 }
 
+/** How many listings name each city (Map<city, n>), most first. */
+export function cityCounts(listings) {
+  const counts = new Map();
+  for (const l of listings) for (const c of citiesOf(l)) counts.set(c, (counts.get(c) ?? 0) + 1);
+  return new Map([...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])));
+}
+
 /** Listed in the last week, and not part of the very first upload (when everything was "first seen"). */
 export function isNew(l, firstUpload) {
   if (!l.firstSeen || l.firstSeen === firstUpload) return false;
@@ -99,7 +106,7 @@ export function kindsFor(types = DEFAULT_TYPES) {
 
 /** True when anything narrows the list beyond the defaults (your own tab, to do). */
 export function filtersOn(v) {
-  return !!(v.q.trim() || v.allCampuses || v.myCampus || v.firstYears || v.area || v.firm || v.smaller || v.openNow || v.soon || v.fresh || v.status !== "todo");
+  return !!(v.q.trim() || v.allCampuses || v.myCampus || v.firstYears || v.area || v.firm || v.group || v.city || v.early || v.opening || v.smaller || v.openNow || v.soon || v.fresh || v.status !== "todo");
 }
 
 /** Each tag's count among these listings (open ones, and closed ones being tracked): Map<tag, n>. */
@@ -154,6 +161,10 @@ export function matchingListings(data, view) {
       if (view.firstYears && firstYearsOf(l) !== "yes") return false;
       if (view.area && !l.tags?.includes(view.area)) return false;
       if (view.firm && !l.tags?.includes(view.firm)) return false;
+      if (view.group && !l.tags?.includes(view.group)) return false;
+      if (view.city && !citiesOf(l).includes(view.city)) return false;
+      if (view.early && !isRolling(l)) return false;
+      if (view.opening && !opensWithin(l, OPENING_DAYS)) return false;
       if (view.smaller && !l.notOnTrackr) return false;
       if (view.openNow && !isOpenNow(l)) return false;
       if (view.soon && !closesWithin(l, SOON_DAYS)) return false;
