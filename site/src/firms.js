@@ -64,10 +64,13 @@ export function cycleYear(now = new Date()) {
 /**
  * Every firm with a page: { slug, name, listings, known } by slug, plus
  * `aliases` (another spelling's slug -> the page's slug). Firms with open or
- * upcoming listings, and the firms whose tests we've researched even when
- * nothing is listed (their pages say when to look out).
+ * upcoming listings, the firms whose tests we've researched even when
+ * nothing is listed (their pages say when to look out), and every firm
+ * listed before (`everListed`, company names): once Google has a firm's
+ * page it stays, saying nothing is open, rather than going missing when the
+ * last listing closes, since most firms open again the next year.
  */
-export function firmsOf(listings) {
+export function firmsOf(listings, everListed = []) {
   const firms = new Map();
   const aliases = new Map();
   const add = (name, known) => {
@@ -77,6 +80,11 @@ export function firmsOf(listings) {
     return firms.get(slug);
   };
   for (const f of FIRMS) add(f.name, true);
+  for (const company of everListed) {
+    if (!namesAFirm(company)) continue;
+    const firm = add(firmName(company), false);
+    if (firm) firm.past = true;
+  }
   const now = today();
   for (const l of listings) {
     // A board's number ("3173"), a job title ("Summer Analyst") or "Unknown
@@ -100,7 +108,10 @@ export function firmsOf(listings) {
 }
 
 /** The firms the A to Z and the sitemap list: everything with a page. */
-export const listedFirms = (firms) => [...firms.values()].filter((f) => f.listings.length || f.known).sort((a, b) => a.name.localeCompare(b.name, "en", { sensitivity: "base" }));
+/** Whether a firm gets a page: listings now, researched, or listed before. */
+export const hasPage = (f) => !!(f && (f.listings.length || f.known || f.past));
+
+export const listedFirms = (firms) => [...firms.values()].filter(hasPage).sort((a, b) => a.name.localeCompare(b.name, "en", { sensitivity: "base" }));
 
 const typeOf = (l) => TYPES.find((t) => t.kinds?.includes(l.kind)) ?? null;
 const anchor = (key) => `l-${String(key).replace(/[^A-Za-z0-9_-]/g, "-")}`;
