@@ -103,9 +103,10 @@ test("firstYearsOf: internships say why; everything else on the list is for firs
   // The title wins.
   const penultimate = { kind: "Summer internship", title: "Insight Penultimate Year Talent", years: { first: true, quote: "x", from: "listing" } };
   assert.deepEqual(firstYearsOf(penultimate, NOW), { firstYears: "no", firstYearsWhy: "Its title says “Insight Penultimate Year Talent”." });
-  // A placement year comes after second year, unless the listing says otherwise.
+  // A placement year comes after second year: never for first years, whatever the listing says.
   assert.equal(firstYearsOf({ kind: "Placement", title: "Industrial Placement 2027" }, NOW).firstYears, "no");
-  assert.equal(firstYearsOf({ kind: "Placement", title: "Industrial Placement 2027", years: fromRelevantFor("1st-year") }, NOW).firstYears, "yes");
+  assert.equal(firstYearsOf({ kind: "Placement", title: "Industrial Placement 2027", years: fromRelevantFor("1st-year") }, NOW).firstYears, "no");
+  assert.equal(firstYearsOf({ kind: "Placement", title: "2027 - Risk - Industrial Placement", years: { first: true, quote: "Open to all years of study.", from: "page" } }, NOW).firstYears, "no");
 });
 
 test("shareYears: a listing shown under another site's copy passes on what it said", () => {
