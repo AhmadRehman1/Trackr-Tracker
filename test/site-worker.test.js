@@ -986,7 +986,7 @@ test("/ and /opportunities come with their listings in the HTML, for search engi
   assert.equal(site.name, "Ahmad's Trackr");
   assert.ok(site.alternateName.includes("Ahmads Trackr"));
   assert.equal(site.url, "https://ahmadstrackr.me/");
-  assert.match(html, /<h1>Spring weeks, internships and placements/);
+  assert.match(html, /<h1 id="hero-title">Spring weeks, internships and placements/);
   assert.match(html, /<strong>Blackstone<\/strong>/);
   assert.doesNotMatch(html, /<strong>Gone Ltd/, "closed listings are left out");
   assert.doesNotMatch(html, /class="boot"/, "the skeleton is replaced");
@@ -1533,7 +1533,7 @@ test("a snapshot in the older format is made again, not misread", async () => {
   const res = await fresh.default.fetch(new Request("https://tracker.test/api/demo"), env);
   const data = await res.json();
   assert.deepEqual(data.listings.map((l) => l.key).sort(), ["higherin:b", "trackr:a"]);
-  assert.equal(JSON.parse((await env.DB.prepare("SELECT data FROM snapshot WHERE part = 0").first()).data).v, 3);
+  assert.equal(JSON.parse((await env.DB.prepare("SELECT data FROM snapshot WHERE part = 0").first()).data).v, 4);
 });
 
 test("every 5 minutes a worker checks the snapshot's stamp: the same listings are kept, changed ones read again", async (t) => {
@@ -1584,7 +1584,7 @@ test("public pages are kept in Cloudflare's cache: a second visit doesn't run th
     const kept = [...store.keys()];
     assert.equal(kept.length, 1);
     // Filed under the deploy, the listings' stamp and the day.
-    assert.match(kept[0], /^https:\/\/ahmadstrackr\.me\/firms\/goldman-sachs\?_edge=v1\.[0-9a-f-]{36}\.\d{4}-\d{2}-\d{2}$/);
+    assert.match(kept[0], /^https:\/\/ahmadstrackr\.me\/firms\/goldman-sachs\?_edge=v1\.[0-9a-f-]{36}\.\d{4}-\d{2}-\d{2}\.\d{4}-\d{2}-\d{2}$/);
     assert.equal(store.get(kept[0]).headers.get("Cache-Control"), "public, max-age=3600");
     // The second visit comes from the cache: the database isn't asked at all.
     const prepare = env.DB.prepare;

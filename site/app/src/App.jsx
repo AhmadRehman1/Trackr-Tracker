@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { DEFAULT_VIEW, PAGE } from "./lib/constants.js";
 import { api } from "./lib/api.js";
 import { campusAllowed } from "./lib/universities.js";
@@ -29,9 +29,13 @@ import Assistant from "./components/Assistant.jsx";
 const AppContext = createContext(null);
 export const useApp = () => useContext(AppContext);
 
-/** The listings the Worker put in the page (src/seo.js), used once: later loads fetch fresh ones. */
-function bootData() {
-  const el = document.getElementById("boot-data");
+/**
+ * The listings the Worker put in the page (src/seo.js), read once as the app
+ * starts, so its first render already has the real numbers the page was
+ * sent with. Later loads fetch fresh ones.
+ */
+function readBootData() {
+  const el = typeof document === "undefined" ? null : document.getElementById("boot-data");
   if (!el) return null;
   el.remove();
   try {
@@ -39,6 +43,29 @@ function bootData() {
   } catch {
     return null;
   }
+}
+let booted = readBootData();
+const bootData = () => {
+  const data = booted;
+  booted = null;
+  return data;
+};
+
+/** A visitor's data from the public listings (/api/demo, or what the page was sent with): what they marked on this device laid over them. */
+function demoData(res) {
+  const progress = storeJson("demo-progress", {});
+  // Listings you marked that have since closed aren't in the live list:
+  // keep showing them from the copy saved when you marked them.
+  const live = new Set(res.listings.map((l) => l.key));
+  const kept = Object.values(storeJson("demo-listings", {})).filter((l) => progress[l.key] && !live.has(l.key));
+  return {
+    me: { name: null, university: store("my-university") || null },
+    statuses: res.statuses,
+    firstUpload: res.firstUpload,
+    lastChecked: res.lastChecked ?? null,
+    listings: closeExpired([...res.listings, ...kept.map((l) => ({ ...l, active: false }))]),
+    progress,
+  };
 }
 
 /** Remembered between visits: the tab, type, list and sort (not the filters). */
@@ -99,7 +126,12 @@ export default function App({ boot }) {
     store("tracker-token", t);
   }, []);
   const [demo, setDemo] = useState(!boot.token);
-  const [data, setData] = useState(null);
+  // A visitor's first render has the listings the page was sent with (no flash of empty numbers).
+  const [data, setData] = useState(() => {
+    if (boot.token) return null;
+    const res = bootData();
+    return res ? demoData(res) : null;
+  });
   const [view, setView] = useState(() => {
     // A link straight to a firm's listings: /opportunities?q=Goldman Sachs.
     const params = new URLSearchParams(location.search);
@@ -162,12 +194,7 @@ export default function App({ boot }) {
           if (!r.ok) throw new Error(`HTTP ${r.status}`);
           return r.json();
         }));
-      const progress = storeJson("demo-progress", {});
-      // Listings you marked that have since closed aren't in the live list:
-      // keep showing them from the copy saved when you marked them.
-      const live = new Set(res.listings.map((l) => l.key));
-      const kept = Object.values(storeJson("demo-listings", {})).filter((l) => progress[l.key] && !live.has(l.key));
-      setData({ me: { name: null, university: store("my-university") || null }, statuses: res.statuses, firstUpload: res.firstUpload, listings: closeExpired([...res.listings, ...kept.map((l) => ({ ...l, active: false }))]), progress });
+      setData(demoData(res));
       setSave("");
     } catch {
       setSave("");
@@ -244,7 +271,8 @@ export default function App({ boot }) {
 
   useEffect(() => {
     if (boot.token) load(boot.stopEmails);
-    else loadDemo();
+    // A visitor with the listings the page was sent with already has them.
+    else if (!data) loadDemo();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Progress is kept on this device too: the demo's only copy, or the tracker's offline copy.
@@ -266,7 +294,8 @@ export default function App({ boot }) {
     if (link) link.href = token ? `/app.webmanifest?t=${encodeURIComponent(token)}` : "/manifest.webmanifest";
   }, [token]);
 
-  useEffect(() => {
+  // Before the first paint: index.html starts as a visitor's page (body.guest), which a tracker isn't.
+  useLayoutEffect(() => {
     document.body.classList.toggle("guest", guest);
     document.body.classList.toggle("list-page", guest && !home);
   }, [guest, home]);

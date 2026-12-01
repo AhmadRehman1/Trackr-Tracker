@@ -213,9 +213,14 @@ look-alikes 0/o and 1/l/i), so nothing in it says whose it is. The name is
 only shown to you.
 
 - Someone who signs up after arriving on that link counts for that friend,
-  whether they use the front page's form or **Get started** in the header.
-  The code travels in the address, not on their device, so it's lost if
-  they go to another page before signing up.
+  whichever sign-up form they use, even after looking around other pages:
+  the code travels in the address from page to page (every link to our own
+  pages carries it; employers' links don't), not on their device. The first
+  label wins, so a later link with another `?ref=` doesn't replace it. It's
+  lost only if they leave and come back later, from a bookmark say.
+- Any other `?ref=` (a society's post, `?ref=li-dec` on an ad) is carried
+  the same way and shows under sign-up sources in Stats as "Link marked
+  “li-dec”"; only generated 8-character codes count here.
 - They **count once they've opened the link we email them**, so made-up
   addresses don't. People who signed up but haven't opened it yet are shown
   underneath. Someone who already had a tracker and signs in again doesn't

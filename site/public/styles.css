@@ -334,6 +334,12 @@ button.tag:hover { color: var(--accent); text-decoration-color: currentColor; }
 /* Bot-catching fields: hidden outright. Moved off-screen, browsers' autofill still filled them, and real people were turned away as bots. */
 .trap { display: none !important; }
 .join-note { margin: 10px 0 0; font-size: 13px; color: var(--muted); }
+/* "Any email address works", between the label and the box. */
+.join-field .hint { margin: 0; font-size: 13px; }
+/* The proof under the sign-up button: the live count and when it was checked (the Worker fills it in). */
+/* Not tabular figures: the number doesn't change while it's on screen, and the font's tabular comma leaves a gap before ", checked". */
+.join-proof { margin: 10px 0 0; font-size: 13px; color: var(--muted); }
+.join-proof:empty { display: none; }
 .join-note.ok { color: var(--ok); font-weight: 600; }
 .join-note.error { color: var(--alert); font-weight: 600; }
 .paste-form { margin-top: 12px; font-size: 13px; color: var(--muted); }
@@ -817,6 +823,10 @@ details > :not(summary) { animation: open 180ms var(--ease); }
 @media (max-width: 560px) { .boot-body { padding-top: 48px; } }
 /* The page as the Worker sends it (src/seo.js): what search engines and
    people without JavaScript see, until the app replaces it. */
+/* Someone with a tracker on this device (or opening their link): the
+   visitors' front page the Worker sends isn't for them, so it stays out of
+   sight until the app draws their tracker (vt.js sets has-tracker). */
+html.has-tracker #root > .ssr { visibility: hidden; }
 .seo-nav { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 15px; }
 @media (max-width: 560px) { .brand:has(> .seo-nav) { flex-wrap: wrap; } .seo-nav { flex-basis: 100%; } }
 .seo-page { padding-top: 64px; }
@@ -986,7 +996,6 @@ body.guest .save { display: none; }
 @keyframes a-slide { from { opacity: 0; transform: translateX(24px); } }
 @keyframes a-slide-back { from { opacity: 0; transform: translateX(-24px); } }
 @keyframes a-toast { from { opacity: 0; transform: translateY(24px) scale(0.95); } }
-@keyframes a-shot { from { opacity: 0; transform: translateX(40px); } }
 .a-fade { animation: a-fade 200ms var(--ease-out) both; }
 .a-rise { animation: a-rise 550ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 70ms); }
 /* List rows arrive 30ms apart. */
@@ -1006,7 +1015,6 @@ body.guest .save { display: none; }
 /* Going back a step: in from the other side. */
 .a-slide-back { animation: a-slide-back 550ms var(--ease-out) both; }
 .toast-wrap .a-toast { animation: a-toast 550ms var(--ease-out) both; }
-.a-hero-shot { animation: a-shot 700ms var(--ease-out) 250ms both; }
 /* Sections further down rise as they scroll into view (InView adds `in`). */
 .a-view { opacity: 0; translate: 0 32px; transition: opacity 700ms var(--ease-out), translate 700ms var(--ease-out); }
 .a-view.in { opacity: 1; translate: 0 0; }
@@ -1701,13 +1709,11 @@ a.firm:hover { text-decoration: underline; }
 /* Headlines whose words rise into view from behind a clean edge, one after
    another (Words in motion.jsx). Each word sits in a clipped box with room
    below for descenders; only its position moves, never its opacity, so the
-   text's contrast never dips. `words-in` plays on load (the hero);
-   `words-scroll` plays with the scroll, where the browser can, and is simply
+   text's contrast never dips. `words-scroll` plays with the scroll, where the browser can, and is simply
    there elsewhere. */
 .w { display: inline-block; overflow: clip; padding-bottom: 0.14em; margin-bottom: -0.14em; vertical-align: bottom; }
 .w > span { display: inline-block; }
 @keyframes w-in { from { translate: 0 110%; } }
-.words-in .w > span { animation: w-in 900ms var(--ease-emph) both; animation-delay: calc(80ms + var(--wi, 0) * 45ms); }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     .words-scroll { view-timeline: --words block; }
@@ -1760,7 +1766,7 @@ a.firm:hover { text-decoration: underline; }
   }
 }
 
-/* The hero's first line: free, and how many opened this week (counting up). */
+/* The hero's first line: free, and how many opened this week (the real number, from the first paint). */
 .live-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; }
 .live-new { display: inline-flex; align-items: baseline; gap: 0.35em; color: var(--ok); font-variant-numeric: tabular-nums; }
 .live-new::before { content: ""; align-self: center; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
@@ -1782,7 +1788,6 @@ a.firm:hover { text-decoration: underline; }
   display: grid; gap: 8px; padding: 14px 16px 16px; overflow: hidden; border-radius: calc(var(--radius) + 4px);
   background: var(--surface); border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
   color: var(--text);
-  animation: a-rise 700ms var(--ease-emph) 1300ms both;
   transition: border-color 200ms var(--ease-out), translate 200ms var(--ease-out);
 }
 .just-in:hover { border-color: color-mix(in srgb, var(--accent) 50%, var(--border)); }
@@ -1796,8 +1801,10 @@ a.firm:hover { text-decoration: underline; }
 }
 .just-in-step:hover { color: var(--text); background: var(--surface-2); }
 @media (pointer: coarse) { .just-in-step::after { content: ""; position: absolute; inset: -8px -4px; } }
-/* Each listing rises in from just below as the last one makes way. */
-.just-in-body { display: grid; gap: 2px; min-height: 72px; align-content: start; color: inherit; text-decoration: none; border-radius: 4px; animation: just-in-next 550ms var(--ease-emph) both; }
+/* Each listing after the first rises in from just below as the last one
+   makes way. The first is there at first paint (the Worker sends it). */
+.just-in-body { display: grid; gap: 2px; min-height: 72px; align-content: start; color: inherit; text-decoration: none; border-radius: 4px; }
+.just-in-body.is-next { animation: just-in-next 550ms var(--ease-emph) both; }
 .just-in-body:hover strong { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
 .just-in { touch-action: pan-y; }
 @keyframes just-in-next { from { opacity: 0; translate: 0 14px; } }
@@ -1810,11 +1817,6 @@ a.firm:hover { text-decoration: underline; }
 .just-in.is-turning .just-in-rail { opacity: 0.7; animation: just-in-fill var(--ms, 4000ms) linear both; }
 @keyframes just-in-fill { to { scale: 1 1; } }
 
-/* The live numbers: each figure rises into place from behind its line as it counts up (CountUp). */
-.hero-stat dd { overflow: clip; padding-bottom: 0.06em; }
-.hero-stat dd > span { display: inline-block; }
-.hero-stat dd > .is-counting { animation: count-rise 900ms var(--ease-emph) both; }
-@keyframes count-rise { from { translate: 0 70%; opacity: 0; } }
 
 /* ---- More motion with the scroll, on every page ----
    The same rules as the front page's: small moves (16 to 24px), ease-out,

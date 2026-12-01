@@ -8,3 +8,12 @@ const quiet = (t) => {
 };
 addEventListener("pageswap", (e) => quiet(e.viewTransition));
 addEventListener("pagereveal", (e) => quiet(e.viewTransition));
+
+// Someone with a tracker on this device, or opening their personal link
+// (#t=...): the front page the Worker sends is the visitors' one, so it's
+// kept out of sight until the app draws their tracker (styles.css: has-tracker).
+try {
+  if (localStorage.getItem("tracker-token") || /(^#|&)t=/.test(location.hash)) document.documentElement.classList.add("has-tracker");
+} catch {
+  // storage blocked: a visitor
+}

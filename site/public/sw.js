@@ -2,9 +2,9 @@
 // the device and used when the network fails. Always tries the network
 // first, so a new version shows up as soon as you're online. Personal
 // data isn't cached here (the page keeps its own last copy).
-const CACHE = "trackr-v8";
+const CACHE = "trackr-v9";
 // Every file these pages load (e2e/offline.spec.js checks), else it's missing offline.
-const SHELL = ["/", "/opportunities", "/how-it-works", "/faq", "/signup", "/styles.css", "/nav.js", "/vt.js", "/signup.js", "/icon.svg", "/fonts/schibsted-grotesk.woff2", "/fonts/newsreader.woff2", "/fonts/newsreader-italic.woff2", "/manifest.webmanifest"];
+const SHELL = ["/", "/opportunities", "/how-it-works", "/faq", "/signup", "/styles.css", "/nav.js", "/carry.js", "/vt.js", "/signup.js", "/icon.svg", "/fonts/schibsted-grotesk.woff2", "/fonts/newsreader.woff2", "/fonts/newsreader-italic.woff2", "/manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -37,7 +37,10 @@ self.addEventListener("fetch", (event) => {
     fetch(event.request)
       .then((res) => {
         // The app's own scripts (/assets/, named by their contents) are kept as they load.
-        if (res.ok && (SHELL.includes(url.pathname) || url.pathname.startsWith("/assets/"))) {
+        // A page opened with a ?ref= or utm_source has that label in its links:
+        // it isn't kept, so a later visit offline doesn't carry someone else's label.
+        const labelled = url.searchParams.has("ref") || url.searchParams.has("utm_source");
+        if (res.ok && !labelled && (SHELL.includes(url.pathname) || url.pathname.startsWith("/assets/"))) {
           const copy = res.clone();
           caches.open(CACHE).then(async (cache) => {
             await cache.put(url.pathname, copy.clone());

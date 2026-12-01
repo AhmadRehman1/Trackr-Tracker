@@ -1,4 +1,5 @@
 import Page from "../components/Page.jsx";
+import { MAIL_FROM, MAIL_REPLIES } from "../lib/constants.js";
 
 /** /signup (and /signin, the same page): get your tracker. /signup.js runs the form. */
 export default function Signup() {
@@ -17,18 +18,29 @@ export default function Signup() {
           <p className="lede" id="signup-lede">Spring weeks, internships and placements, your applications in one place, and an email before anything closes.</p>
           <p className="signup-have" id="signup-have" hidden>You already have a tracker on this device. <a href="/">Open my tracker</a></p>
           <form className="join-form signup-form" id="signup-form" noValidate>
-            <div className="join-field"><label htmlFor="signup-email">Email address</label> <input id="signup-email" type="email" inputMode="email" autoComplete="email" placeholder="you@uni.ac.uk" required /></div>
+            <div className="join-field">
+              <label htmlFor="signup-email">Email address</label>
+              <p className="hint" id="signup-email-hint">Any email address works</p>
+              <input id="signup-email" type="email" inputMode="email" autoComplete="email" placeholder="name@example.com" aria-describedby="signup-email-hint" required />
+            </div>
             <input className="trap" name="trap" id="signup-trap" tabIndex={-1} autoComplete="off" aria-hidden="true" hidden />
             {" "}
             <button type="submit" id="signup-button">Get my tracker</button>
           </form>
-          <p className="join-note" id="signup-note" role="status" aria-live="polite">No password. We email you a private link.</p>
+          {/* The live count and when it was checked: the Worker fills it in (site/src/worker.js, staticPage). */}
+          <p className="join-proof" id="signup-proof"></p>
+          <p className="join-note" id="signup-note" role="status" aria-live="polite">
+            No password. We email you a private link from {MAIL_FROM}. Check your spam folder if it’s not there in a minute.
+          </p>
           <div className="signup-sent" id="signup-sent" tabIndex={-1} hidden>
             <h2>Check your inbox</h2>
             <p id="signup-sent-text"></p>
             <ul className="sent-tips">
-              <li>Not there yet? Check <strong>Junk</strong> or <strong>Spam</strong>, and <strong>Promotions</strong> in Gmail. It’s from Ahmad’s Trackr, at ahmadstrackr.me.</li>
+              <li>
+                It’s from Ahmad’s Trackr, {MAIL_FROM}. Check your spam folder if it’s not there in a minute (and <strong>Promotions</strong> in Gmail).
+              </li>
               <li id="signup-uni-tip" hidden>University email (Outlook) often holds mail from new senders in Junk or <strong>Quarantine</strong> for a while. A personal Gmail or iCloud address usually gets it straight away.</li>
+              <li>Replies to it reach {MAIL_REPLIES}.</li>
             </ul>
             <p className="sent-actions"><button type="button" className="button quiet" id="signup-resend" disabled>Send it again</button> <span id="signup-resend-note" className="hint" role="status"></span></p>
             <button type="button" className="link-button" id="signup-again">Use a different email</button>
