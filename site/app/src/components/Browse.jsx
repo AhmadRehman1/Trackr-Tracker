@@ -77,6 +77,11 @@ export default function Browse() {
       search.current?.focus();
     };
     addEventListener("keydown", onKey);
+    // Arrived from the header's search button (/opportunities#search, see main.jsx).
+    if ("focusSearch" in document.documentElement.dataset) {
+      delete document.documentElement.dataset.focusSearch;
+      search.current?.focus();
+    }
     return () => removeEventListener("keydown", onKey);
   }, []);
 

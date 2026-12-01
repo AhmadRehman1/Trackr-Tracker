@@ -19,9 +19,11 @@ import { gzipSync } from "node:zlib";
  * figures (QA-REPORT.md, Speed budgets). Plus 1,344 on 30 November 2026
  * for the "Programmes for", Location, "Apply early" and "Opening in 2
  * weeks" filters and each listing's "Also on", "Checked" and "Report a
- * problem" (QA-REPORT.md, Listings you can trust).
+ * problem" (QA-REPORT.md, Listings you can trust). Plus 1,290 on 1
+ * December 2026 for the header's search button and the owner's Reviews
+ * panel (QA-REPORT.md, Reviews and the header).
  */
-export const BASELINE = 34_234 + 1_549 + 729 + 1_129 + 754 + 344 + 1_344;
+export const BASELINE = 34_234 + 1_549 + 729 + 1_129 + 754 + 344 + 1_344 + 1_290;
 export const BUDGET = Math.round(BASELINE * 1.1);
 
 const assets = new URL("../site/dist/assets/", import.meta.url);

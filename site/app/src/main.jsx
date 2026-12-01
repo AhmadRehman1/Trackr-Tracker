@@ -31,7 +31,7 @@ function boot() {
   const tab = ["mine", "browse", "stats"].includes(hash.get("tab")) ? hash.get("tab") : null;
   // Your tracker lives at "/" (keeping "#tab=mine" and the like).
   if (token && PAGE === "opportunities") {
-    location.replace(`/${tab ? `#tab=${tab}` : hash.has("find") ? "#find" : ""}`);
+    location.replace(`/${tab ? `#tab=${tab}` : hash.has("find") ? "#find" : hash.has("search") ? "#search" : ""}`);
     return null;
   }
   const flags = {
@@ -43,6 +43,8 @@ function boot() {
     // "Find programmes for you" in the site menu: open its panel (Assistant.jsx).
     find: hash.has("find"),
   };
+  // The header's search button (/opportunities#search): Browse.jsx focuses the search once it's drawn.
+  if (hash.has("search")) document.documentElement.dataset.focusSearch = "";
   if (location.hash) history.replaceState(null, "", location.pathname + location.search);
   if (PAGE === "opportunities") document.title = "Opportunities: Ahmad's Trackr";
   return { token, tab, ...flags };
