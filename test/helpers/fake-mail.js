@@ -1,4 +1,5 @@
 import { createServer } from "node:http";
+import { createServer as createTcpServer } from "node:net";
 
 // One fake server for all three email APIs (site/src/mail.js), told apart
 // by path. `answers` holds, per provider, the replies to give in turn
@@ -55,3 +56,60 @@ export const QUOTA = {
   brevo: { status: 402, body: '{"code":"not_enough_credits","message":"Not enough credits"}' },
   ses: { status: 400, body: '{"message":"Daily message quota exceeded."}' },
 };
+
+/**
+ * Just enough of a real SMTP server (TCP) for nodemailer in the daily run:
+ * records who each message was for (`delivered`) and how many connections
+ * were opened (`connections`).
+ */
+export async function fakeSmtpServer() {
+  const delivered = [];
+  const sockets = new Set();
+  let connections = 0;
+  const server = createTcpServer((socket) => {
+    connections++;
+    sockets.add(socket);
+    socket.on("close", () => sockets.delete(socket));
+    let data = false;
+    let to = [];
+    let buffer = "";
+    const say = (line) => socket.write(`${line}\r\n`);
+    say("220 fake ESMTP");
+    socket.on("data", (chunk) => {
+      buffer += chunk;
+      let end;
+      while ((end = buffer.indexOf("\r\n")) >= 0) {
+        const line = buffer.slice(0, end);
+        buffer = buffer.slice(end + 2);
+        if (data) {
+          if (line === ".") {
+            data = false;
+            delivered.push(to);
+            to = [];
+            say("250 queued");
+          }
+          continue;
+        }
+        const verb = line.slice(0, 4).toUpperCase();
+        if (verb === "EHLO") say("250-fake\r\n250 AUTH PLAIN LOGIN");
+        else if (verb === "RCPT") (to.push(/<(.+)>/.exec(line)[1]), say("250 ok"));
+        else if (verb === "DATA") ((data = true), say("354 go ahead"));
+        else if (verb === "AUTH") say("235 ok");
+        else if (verb === "QUIT") (say("221 bye"), socket.end());
+        else say("250 ok");
+      }
+    });
+  });
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  return {
+    port: server.address().port,
+    delivered,
+    get connections() {
+      return connections;
+    },
+    close: () => {
+      for (const s of sockets) s.destroy();
+      return new Promise((r) => server.close(r));
+    },
+  };
+}

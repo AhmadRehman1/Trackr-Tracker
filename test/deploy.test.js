@@ -364,11 +364,19 @@ test("email providers: the Brevo and AWS keys become Worker secrets, trimmed, an
       "secret put AWS_REGION <<< eu-west-2",
     ]) assert.ok(r.wrangler.includes(line), `${line}\n${r.wrangler.join("\n")}`);
     assert.match(r.toml, /^SES_ENABLED = "false"$/m);
-    assert.match(r.out, /Sign-in emails: Resend, then Brevo\. Morning emails: Brevo, then SES when SES_ENABLED is true\./);
+    assert.match(r.out, /Sign-in emails: Resend, then Brevo\. Morning emails: the same without Resend\./);
     // Switched on.
     const on = await run(cf, { ...keys, SES_ENABLED: " True\n" });
     assert.match(on.toml, /^SES_ENABLED = "true"$/m);
     assert.match(on.out, /Sign-in emails: Resend, then Brevo, then SES\./);
+    // The iCloud+ mailbox, trimmed, as the last fallback; and the daily sign-up cap.
+    const smtp = await run(cf, { ...keys, SMTP_HOST: "smtp.mail.me.com\n", SMTP_PORT: "587", SMTP_USER: " me@icloud.com", SMTP_PASS: "abcd-efgh\n", LOGIN_DAILY_LIMIT: " 1500\n" });
+    for (const line of ["secret put SMTP_HOST <<< smtp.mail.me.com", "secret put SMTP_USER <<< me@icloud.com", "secret put SMTP_PASS <<< abcd-efgh", "secret put SMTP_PORT <<< 587"]) {
+      assert.ok(smtp.wrangler.includes(line), `${line}\n${smtp.wrangler.join("\n")}`);
+    }
+    assert.match(smtp.out, /Sign-in emails: Resend, then Brevo, then SMTP\./);
+    assert.match(smtp.toml, /^LOGIN_DAILY_LIMIT = "1500"$/m);
+    assert.equal((await run(cf, { LOGIN_DAILY_LIMIT: "lots" })).code, 1, "a limit that isn't a number stops the deploy");
     // Only some of the AWS keys: none are set, and it says why.
     const partial = await run(cf, { AWS_ACCESS_KEY_ID: "AKID" });
     assert.ok(!partial.wrangler.some((l) => l.includes("AWS_")), partial.wrangler.join("\n"));

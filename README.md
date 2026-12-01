@@ -113,9 +113,10 @@ those secrets instead). The sign-up box (and
   "log in" on a new device or after losing the link.
 - The answer never reveals whether an address was already signed up.
 - Limits: one email per address every 2 minutes, 100 tries per network an hour
-  (a hall of residence shares one address), and 300 sign-up emails a day
-  (Resend's free plan sends the first 100, then Brevo takes over; see
-  [Email providers](#email-providers)). Bots are caught by a hidden form field.
+  (a hall of residence shares one address), and 1,000 sign-up emails a day
+  (Resend's free plan sends the first 100, then Brevo, SES and the iCloud+
+  mailbox take over; see [Email providers](#email-providers)). The
+  `LOGIN_DAILY_LIMIT` repository variable changes the 1,000. Bots are caught by a hidden form field.
 - Every daily email has a **Fewer emails?** link (weekly instead, only what
   you follow, or stop), and Settings has the same choices. Turning emails off
   keeps the tracker working.
@@ -133,9 +134,9 @@ its providers in order:
 
 | Type | Emails | Providers, in order |
 |---|---|---|
-| `auth` | sign-up and sign-in links | Resend → Brevo → SES |
-| `digest` | the morning emails (daily, weekly, friends', tests) | Brevo → SES (never Resend) |
-| `owner` | feedback and "the 6am run didn't start" alerts to you | Brevo → SES |
+| `auth` | sign-up and sign-in links | Resend → Brevo → SES → iCloud |
+| `digest` | the morning emails (daily, weekly, friends', tests) | Brevo → SES → iCloud (never Resend) |
+| `owner` | feedback and "the 6am run didn't start" alerts to you | Brevo → SES → iCloud |
 
 The next provider is tried only when one says it's at its limit (a 429, or
 a quota or credits error) or is down (a 5xx, or no answer). Anything else,
@@ -154,9 +155,12 @@ run log on GitHub, because that's where they're sent from. Resend says
 afterwards whether each sign-in email was delivered or bounced; the daily
 run's log and the owner's email report it.
 
-Free allowances: Resend 100 a day (3,000 a month), Brevo 300 a day, and SES
-from your AWS account. New sign-ups start on the weekly email, which keeps
-the morning send small.
+Free allowances: Resend 100 a day (3,000 a month), Brevo 300 a day, SES
+from your AWS account, and about 1,000 a day from the iCloud+ mailbox. All
+but Resend are shared between sign-ins and the morning emails. New sign-ups
+start on the weekly email, which keeps the morning send small. iCloud is
+meant for personal mail, so it's only the overflow: a big burst through it
+can get the mailbox paused for a while.
 
 The keys are repository secrets (Settings → Secrets and variables → Actions).
 **Deploy tracker website** copies them to the Worker as Wrangler secrets, and
@@ -184,11 +188,15 @@ the watcher reads them too. Surrounding whitespace is ignored.
    **Test the website's emails**: it sends one through SES even while SES is
    off. Once AWS lifts the sandbox, add the repository variable
    `SES_ENABLED` = `true` and run **Deploy tracker website**.
-4. Run **Deploy tracker website**. Its log lists the providers it set up,
-   e.g. "Sign-in emails: Resend, then Brevo.".
+4. **iCloud+ mailbox** (the last backup): `noreply@ahmadstrackr.me` must be
+   one of your iCloud+ custom-domain addresses. Secrets: `SMTP_HOST` =
+   `smtp.mail.me.com`, `SMTP_PORT` = `587`, `SMTP_USER` = your Apple ID, and
+   `SMTP_PASS` = an [app-specific password](https://support.apple.com/en-us/102654).
+5. Run **Deploy tracker website**. Its log lists the providers it set up,
+   e.g. "Sign-in emails: Resend, then Brevo, then SMTP.".
 
 To check each provider, run **Test the website's emails** from the Actions
-tab. It sends one test link through Resend, Brevo and SES, plus one where
+tab. It sends one test link through Resend, Brevo, SES and iCloud, plus one where
 Resend acts full so Brevo sends it. Tests go to you, or to an address you
 give, and don't count against the day's sign-ups.
 
@@ -559,7 +567,8 @@ re-emailed. The run then exits non-zero, so GitHub shows it as failed.
 
 1. **Sending**: through the shared providers (see
    [Email providers](#email-providers)): Brevo, then SES when
-   `SES_ENABLED` is `true`, never Resend, so Resend's allowance is kept for
+   `SES_ENABLED` is `true`, then the iCloud+ mailbox (over one connection
+   for the whole run), never Resend, so Resend's allowance is kept for
    sign-in links. A new link from `send_link_to` goes through Resend first,
    like any sign-in link. Emails come from
    `Ahmad's Trackr <noreply@your-domain>` (the `TRACKER_DOMAIN` variable,
@@ -567,6 +576,7 @@ re-emailed. The run then exits non-zero, so GitHub shows it as failed.
    so that needs to be a real inbox.
    Repository secrets (Settings → Secrets and variables → Actions):
    - `BREVO_API_KEY`, and optionally `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION`
+   - `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`: optional, the iCloud+ overflow
    - `RESEND_API_KEY`: for `send_link_to` links
    - `NOTIFY_EMAIL_TO`: where to send alerts
    - `FRIENDS_EMAILS`: optional, friends who should get the email too (see below)

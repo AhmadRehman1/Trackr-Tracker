@@ -140,8 +140,8 @@ export async function fetchLinkRequests(cfg) {
   return (await admin(cfg, "GET", "/api/admin/link-requests")).requests;
 }
 
-const FELL_BACK = /(Resend|Brevo|SES) failed first: ([^;]*)/;
-const NAMES = { resend: "Resend", brevo: "Brevo", ses: "SES" };
+const FELL_BACK = /(Resend|Brevo|SES|SMTP) failed first: ([^;]*)/;
+const NAMES = { resend: "Resend", brevo: "Brevo", ses: "SES", smtp: "the iCloud mailbox" };
 
 const hide = (text, mask) => String(text ?? "").replace(/[^\s<>@:;,()]+@[^\s<>@:;,()]+/g, (a) => mask(a));
 
@@ -166,7 +166,7 @@ export function describeSignIns(requests, mask, now = new Date()) {
   const stuck = day.filter((r) => r.outcome === "pending" && r.at < minuteAgo);
   const undelivered = resend.filter((r) => /^(bounced|complained|failed|suppressed)/.test(r.delivery ?? ""));
   const lines = [
-    `Sign-in emails, last 24 hours: ${resend.length} sent through Resend, ${by("brevo").length} through Brevo, ${by("ses").length} through SES, ${failed.length} couldn't be sent${stuck.length ? `, ${stuck.length} stopped part way` : ""}${bots.length ? `, ${bots.length} treated as bots` : ""}.`,
+    `Sign-in emails, last 24 hours: ${resend.length} sent through Resend, ${by("brevo").length} through Brevo, ${by("ses").length} through SES, ${by("smtp").length} through the iCloud mailbox, ${failed.length} couldn't be sent${stuck.length ? `, ${stuck.length} stopped part way` : ""}${bots.length ? `, ${bots.length} treated as bots` : ""}.`,
     ...day.map(
       (r) =>
         `  ${r.at.slice(11, 16)} ${mask(r.email)}: ${r.outcome}${r.via ? ` by ${r.via}` : ""}${r.delivery ? `, ${r.delivery}` : ""}${r.detail ? ` (${hide(r.detail, mask)})` : ""}`,

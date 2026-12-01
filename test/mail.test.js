@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { canSend, send } from "../site/src/mail.js";
 import { fakeProviders, QUOTA } from "./helpers/fake-mail.js";
+import { fakeSmtp } from "./helpers/fake-smtp.js";
 
 // The one send() every email goes through (site/src/mail.js).
 
@@ -141,3 +142,38 @@ test("a per-second 429 is retried once on the same provider before moving on", (
     assert.equal(result.via, "brevo");
     assert.equal(p.to("brevo").length, 2);
   }));
+
+// The iCloud+ mailbox over SMTP: the last fallback, after SES.
+const SMTP = { SMTP_HOST: "smtp.mail.me.com", SMTP_PORT: "587", SMTP_USER: "me@icloud.com", SMTP_PASS: "app-pass" };
+
+test("when Brevo and SES are both full, the iCloud mailbox sends it, from the same address", () =>
+  withProviders({ resend: [QUOTA.resend], brevo: [QUOTA.brevo], ses: [QUOTA.ses] }, async (p) => {
+    const server = fakeSmtp();
+    const headers = { "List-Unsubscribe": "<https://x/u>" };
+    const { result, lines } = await quietly(() => send(p.env({ ...SMTP, SMTP_CONNECT: server.connect }), "auth", { ...MESSAGE, headers }));
+    assert.equal(result.via, "smtp");
+    assert.match(result.detail, /^SMTP said 250 2\.0\.0 queued; Resend failed first: .*; Brevo failed first: .*; SES failed first: /);
+    assert.ok(server.log.includes("MAIL FROM:<noreply@ahmadstrackr.me>"), server.log.join("\n"));
+    assert.match(server.messages[0], /^From: Ahmad's Trackr <noreply@ahmadstrackr\.me>\r\n/);
+    assert.match(server.messages[0], /\r\nReply-To: <info@ahmadstrackr\.me>\r\n/);
+    assert.match(server.messages[0], /\r\nList-Unsubscribe: <https:\/\/x\/u>\r\n/);
+    assert.match(lines.at(-1), /via=smtp after=resend,brevo,ses$/);
+  }));
+
+test("SMTP comes after SES, and digests never reach Resend on the way", () =>
+  withProviders({ brevo: [QUOTA.brevo] }, async (p) => {
+    const server = fakeSmtp();
+    const { result } = await quietly(() => send(p.env({ ...SMTP, SMTP_CONNECT: server.connect, SES_ENABLED: "" }), "digest", MESSAGE));
+    assert.equal(result.via, "smtp");
+    assert.deepEqual(p.sent.map((s) => s.via), ["brevo"], "SES off, Resend never");
+  }));
+
+test("an address the mailbox refuses is a refusal; a mailbox that's down or over its limit isn't", async () => {
+  const env = (server) => ({ MAIL_DOMAIN: "ahmadstrackr.me", ...SMTP, SMTP_CONNECT: server.connect });
+  const refused = await quietly(() => send(env(fakeSmtp({ reject: { RCPT: "550 5.1.1 no such user" } })), "digest", MESSAGE).catch((e) => e));
+  assert.equal(refused.result.rejected, true);
+  const limit = await quietly(() => send(env(fakeSmtp({ reject: { MAIL: "554 5.7.1 daily sending limit exceeded" } })), "digest", MESSAGE).catch((e) => e));
+  assert.equal(limit.result.rejected, false);
+  const auth = await quietly(() => send(env(fakeSmtp({ reject: { AUTH: "535 5.7.8 authentication failed" } })), "digest", MESSAGE).catch((e) => e));
+  assert.equal(auth.result.rejected, false);
+});

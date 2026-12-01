@@ -139,7 +139,7 @@ test("the day's sign-in emails are summed up for the run log, with a warning for
   const mask = (a) => `${a[0]}***@${a.split("@")[1]}`;
   const fine = describeSignIns([{ at: "2026-11-21T19:00:00Z", email: "amy@gmail.com", outcome: "sent", via: "resend", detail: "Resend id e0", delivery: "delivered" }], mask, now);
   assert.deepEqual(fine.lines, [
-    "Sign-in emails, last 24 hours: 1 sent through Resend, 0 through Brevo, 0 through SES, 0 couldn't be sent.",
+    "Sign-in emails, last 24 hours: 1 sent through Resend, 0 through Brevo, 0 through SES, 0 through the iCloud mailbox, 0 couldn't be sent.",
     "  19:00 a***@gmail.com: sent by resend, delivered (Resend id e0)",
   ]);
   assert.equal(fine.warning, null);
@@ -157,7 +157,7 @@ test("the day's sign-in emails are summed up for the run log, with a warning for
     mask,
     now,
   );
-  assert.equal(bad.lines[0], "Sign-in emails, last 24 hours: 1 sent through Resend, 1 through Brevo, 0 through SES, 1 couldn't be sent, 1 stopped part way.");
+  assert.equal(bad.lines[0], "Sign-in emails, last 24 hours: 1 sent through Resend, 1 through Brevo, 0 through SES, 0 through the iCloud mailbox, 1 couldn't be sent, 1 stopped part way.");
   assert.equal(bad.lines.length, 7);
   assert.equal(bad.lines[2], "  19:40 u***@exeter.ac.uk: sent by resend, bounced (Resend id e2)");
   assert.ok(!bad.lines.join("\n").includes("cat@gmail.com"), "addresses in what the server said are masked too");
@@ -174,6 +174,6 @@ test("sign-in requests caught as bots are counted on their own, so a real person
     mask,
     new Date("2026-11-21T20:00:00Z"),
   );
-  assert.equal(lines[0], "Sign-in emails, last 24 hours: 0 sent through Resend, 0 through Brevo, 0 through SES, 0 couldn't be sent, 1 treated as bots.");
+  assert.equal(lines[0], "Sign-in emails, last 24 hours: 0 sent through Resend, 0 through Brevo, 0 through SES, 0 through the iCloud mailbox, 0 couldn't be sent, 1 treated as bots.");
   assert.match(warning, /1 treated as bots and not sent \(the hidden field was filled in: a\*\*\*@icloud\.com\)/);
 });

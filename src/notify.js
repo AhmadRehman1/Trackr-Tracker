@@ -1,16 +1,18 @@
+import nodemailer from "nodemailer";
 import { send } from "../site/src/mail.js";
 
 /**
  * Sends an already-rendered email ({ subject, text, html, headers? }, see
  * email.js) to `to` (by default NOTIFY_EMAIL_TO) through the shared send()
  * in site/src/mail.js, from "Ahmad's Trackr <noreply@TRACKER_DOMAIN>".
- * `type` is "digest" (Brevo, then SES) or "auth" (Resend first).
+ * `type` is "digest" (Brevo, SES, then SMTP) or "auth" (Resend first).
  *
  * Environment variables:
  *   TRACKER_DOMAIN                      - the sending domain (required)
  *   BREVO_API_KEY                       - Brevo, first for digests
  *   RESEND_API_KEY                      - Resend, for sign-in links only
- *   AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_REGION, SES_ENABLED - SES, the last fallback
+ *   AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_REGION, SES_ENABLED - SES
+ *   SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS - the iCloud+ mailbox, the last fallback
  *   MAIL_ONLY                           - test runs only: one provider (e.g. "ses")
  *   REPLY_TO                            - optional (default info@TRACKER_DOMAIN)
  *   NOTIFY_EMAIL_TO                     - your address
@@ -24,8 +26,34 @@ export async function sendEmail(message, { to = env("NOTIFY_EMAIL_TO"), type = "
 
 /** The settings send() reads, trimmed (secrets pasted with a newline broke runs before). */
 function mailEnv() {
-  const keys = ["RESEND_API_KEY", "RESEND_API_URL", "BREVO_API_KEY", "BREVO_API_URL", "AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_REGION", "SES_ENABLED", "SES_API_URL", "REPLY_TO"];
-  return { ...Object.fromEntries(keys.map((k) => [k, env(k)])), MAIL_DOMAIN: mailDomain() };
+  const keys = ["RESEND_API_KEY", "RESEND_API_URL", "BREVO_API_KEY", "BREVO_API_URL", "AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_REGION", "SES_ENABLED", "SES_API_URL", "SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASS", "REPLY_TO"];
+  return { ...Object.fromEntries(keys.map((k) => [k, env(k)])), MAIL_DOMAIN: mailDomain(), SMTP_SEND: sendWithSmtp };
+}
+
+/** SMTP for send(): nodemailer, over one connection for the whole run. */
+async function sendWithSmtp({ to, subject, text, html, headers }, settings) {
+  const info = await smtpTransport(settings).sendMail({ from: settings.from, replyTo: settings.replyTo, to, subject, text, html, ...(headers ? { headers } : {}) });
+  return info.response;
+}
+
+let smtp = null;
+
+function smtpTransport({ host, port, user, pass }) {
+  // The Claude Code sandbox only reaches out through a local proxy; nodemailer tunnels SMTP through it.
+  const proxy = process.env.HTTPS_PROXY || process.env.https_proxy;
+  const key = [host, port, user, pass, proxy].join("\n");
+  if (smtp?.key !== key) {
+    smtp?.transporter.close();
+    const transporter = nodemailer.createTransport({ host, port: Number(port), secure: Number(port) === 465, auth: { user, pass }, pool: true, maxConnections: 1, ...(proxy ? { proxy } : {}) });
+    smtp = { key, transporter };
+  }
+  return smtp.transporter;
+}
+
+/** Closes the SMTP connection kept open between emails, so the run can finish. */
+export function closeSmtp() {
+  smtp?.transporter.close();
+  smtp = null;
 }
 
 /**
