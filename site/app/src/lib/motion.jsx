@@ -7,8 +7,8 @@ import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 // Entrances are CSS animations (the `a-*` classes in styles.css; `--i`
 // staggers a list). The few things CSS can't do on its own live here:
 // panels that open from their own height, cards gliding to a new place,
-// reveals on scroll and the counting numbers. They use the browser's own
-// animation API, so nothing is injected that the site's
+// and reveals on scroll. (Live numbers never count up: they're shown as
+// they are from the first paint.) These use the browser's own animation API, so nothing is injected that the site's
 // Content-Security-Policy would block. Movement is switched off for people
 // who ask for reduced motion, here and in the CSS.
 
@@ -208,47 +208,6 @@ export function Presence({ show, ms = 160, children }) {
   return present || show ? children(!show && exiting) : null;
 }
 
-/** A number that counts up from zero the first time it's on screen. */
-export function CountUp({ to }) {
-  const ref = useRef(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || reducedMotion() || typeof IntersectionObserver !== "function") return;
-    let frame = 0;
-    let wait = 0;
-    el.textContent = "0";
-    // Once it's well in view (not a sliver at the foot of the screen), and
-    // not before the page's own entrance has played, so it's seen: the
-    // figure rises into place (styles.css: .is-counting) as it counts.
-    const loaded = performance.now();
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some((e) => e.isIntersecting)) return;
-        io.disconnect();
-        wait = setTimeout(() => {
-          el.classList.add("is-counting");
-          const start = performance.now();
-          const tick = (t) => {
-            const p = Math.min((t - start) / 1600, 1);
-            el.textContent = String(Math.round(to * (1 - (1 - p) ** 4)));
-            if (p < 1) frame = requestAnimationFrame(tick);
-          };
-          frame = requestAnimationFrame(tick);
-        }, Math.max(0, 900 - (performance.now() - loaded)));
-      },
-      { threshold: 0.6 },
-    );
-    io.observe(el);
-    return () => {
-      io.disconnect();
-      clearTimeout(wait);
-      cancelAnimationFrame(frame);
-      el.textContent = String(to);
-    };
-  }, [to]);
-  return <span ref={ref}>{to}</span>;
-}
-
 /** A brief accent outline around `el`, so you see which card changed. */
 export function flash(el) {
   if (!el?.animate) return;
@@ -259,7 +218,7 @@ export function flash(el) {
 /**
  * A headline split into words, each in its own clipped box, so styles.css
  * can raise them into view from behind a clean edge one after another:
- * `words-in` plays it on load, `words-scroll` plays it with the scroll.
+ * `words-scroll` plays it with the scroll.
  * Only position moves (never opacity), so the text's contrast never dips,
  * and the words and spaces read as one heading.
  */

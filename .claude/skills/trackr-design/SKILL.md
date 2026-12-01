@@ -102,7 +102,9 @@ One accent colour. Red only for "closing soon", green only for offers.
 - Paper: the page has a fine grain plus a soft, uneven mottle (two SVG noise data URIs on `body`; grain ink 6.5% and mottle 5% in light, white 4.5% and 3% in dark). The noise filters are pinned to their tile (`x=0 y=0 width=100% height=100%`) so tiles don't show seams. The ink band carries the same grain.
 - Halftone: the closing ink band shows the brand mark (the struck italic T) printed in dots, at 12% in the band's reverse colour, off to the right (`.cta::before`, masked with `/halftone.svg`; `node scripts/halftone.mjs` redraws it and a test checks it's current). It is the only halftone on the site. Paper and halftone are the only textures allowed; still no dot grids or gradients.
 - The header is the page colour with no rule until the page scrolls under it, then gets a hairline (`html.scrolled`, set by nav.js and main.jsx), and a 2px accent line along its foot fills with how far down the page you are (scroll timelines only). It never changes height: that would jolt the page. Menu links get a 2px ink underline growing from the middle on hover; on the front page the wordmark's strike draws across on load.
-- The hero opens with a live line (free, and how many opened this week, counting up), underlines "in one place." with an accent rule that draws in after the words land, and has a "New this week" card under the sign-up box (never on top of the product shot): it goes through up to six real listings that opened this week, each rising in, with a rail along its foot filling for 4 seconds until the next. It's the one thing that moves on its own, so it holds still under the pointer or focus, off screen, in a hidden tab and with reduced motion. The live numbers count up (and rise into place) once they're 60% in view and the hero's entrance has played.
+- First paint is the real page. The Worker sends the front page's hero in its HTML (site/src/seo.js `heroHtml`, the same markup as Landing.jsx), with the real numbers, the sign-up form and the proof under its button, and the app takes over without anything moving. Nothing in the hero or a sign-up form fades, rises or is hidden on load, and a number is never shown as 0 or counted up: it's the final figure from the start. Entrances elsewhere are fine only if they never hide content on first paint (below the first screen, or played on a change).
+- The hero opens with a live line (free, and how many opened this week), underlines "in one place." with an accent rule that draws in (decoration only: the words are there from the start), and has a "New this week" card under the sign-up box (never on top of the product shot): it shows the first of up to six real listings that opened this week at first paint, then goes through the rest, each later one rising in, with a rail along its foot filling for 4 seconds until the next. It's the one thing that moves on its own, so it holds still under the pointer or focus, off screen, in a hidden tab and with reduced motion. The live numbers (listed, taking applications, firms) are plain figures under the 2px rule.
+- Under the sign-up button (front page and /signup), one muted line of proof: "1,433 live programmes, checked at 5:52am today", from the live count and the time of the last morning update in London (site/app/src/lib/live.js `proofLine`). It says "yesterday" or the date when the update wasn't today, never "today" when it's false, and is in the HTML the Worker sends. Never a number written into a page by hand.
 - "Find programmes for you" is a quiet outlined block under the list's search (never floating over content); its panel slides in down the right-hand side on wide screens and rises as a sheet on phones. The site menu's link is `/opportunities#find`.
 - The list's search has a magnifier, Clear once there's text (Esc clears too), "/" to jump to it on keyboards, and a live count of matches under it.
 - Product screenshots sit in a mat: 10px of `--surface-2` inside a hairline, radius = inner radius + 10px.
@@ -139,12 +141,18 @@ One accent colour. Red only for "closing soon", green only for offers.
 - Every input, select and textarea has a visible label above it, tied with
   `for`/`id` or by wrapping it; checkboxes, radios and switches have theirs
   beside them. A placeholder is never the label: leave it empty or use it for
-  an example (you@uni.ac.uk). The one exception is a lone search box with a
+  an example (name@example.com). Sign-up email fields are labelled "Email
+address", with the hint "Any email address works" under the label, tied to
+the box with `aria-describedby` (any address can sign up, not just a
+university one). The one exception is a lone search box with a
   visible magnifier, which still has an `aria-label`. The list's search has a
   visible "Search" label instead. A card's status select keeps a hidden
   "Status" label: the chosen stage is always showing and names it.
   When fields wrap onto rows, the rows are 16px apart, so each label sits
   with its own box.
+- Sign-up forms say what happens after the tap: who the email comes from
+  (Ahmad’s Trackr, noreply@ahmadstrackr.me, `MAIL_FROM` in lib/constants.js)
+  and "Check your spam folder if it’s not there in a minute."
 - Destructive actions (Delete, Remove, Discard, Leave) never sit beside Save or
   a confirm button and are never styled as the main button. In a row of
   buttons the destructive one comes first in the markup and is pushed to the
@@ -175,22 +183,23 @@ of `site/public/styles.css` (`--i` staggers a list; `stagger(i)` in
 `site/app/src/lib/motion.jsx` sets it). That file also has the few helpers CSS
 can't do alone: `Reveal` (a panel opening from its own height), `InView`
 (reveal on scroll), `useGlide` (anything marked `data-flip` glides to its new
-place), `useLinger` (a card fades out where it was) and `CountUp`. Use these,
-not new values or a library.
+place) and `useLinger` (a card fades out where it was). Use these,
+not new values or a library. There's no count-up: live numbers are shown as
+they are.
 Motion should be noticeable (people should see the page come alive) but calm:
 no bounce, no overshoot, nothing that loops on its own.
 - Durations: 200ms (presses, small fades, menus), 300ms (panels opening: How to apply, Details, Settings), 550ms (entrances), 700ms (the hero screenshot, scroll reveals). Exits are 20% shorter than their entrance (panels close in 240ms, menus in 160ms).
 - Easing: only three curves, the same in CSS and motion.jsx. Ease-out `cubic-bezier(0.25, 1, 0.5, 1)` (`--ease-out`, `EASE`; `--ease` is an alias) for anything arriving, leaving, settling or tied to the scroll; emphasis `cubic-bezier(0.32, 0.72, 0, 1)` (`--ease-emph`, `EMPH`) for the story's bigger moves; ease-in-out `cubic-bezier(0.65, 0, 0.35, 1)` (`--ease-move`, `MOVE`) for things travelling across the screen (cards gliding, the tab underline). No ease-in on screen, no bounce, overshoot or scale above 1.
-- Rises: 24px for the hero (staggered about 0.1s apart), 32px for sections scrolling into view, 16px for cards. List rows are staggered 30ms apart. Firm names pop in (scale 0.9 to 1).
+- Rises: 24px for things arriving after load (never the hero, which is there at first paint), 32px for sections scrolling into view, 16px for cards. List rows are staggered 30ms apart. Firm names pop in (scale 0.9 to 1).
 - Scroll-linked on the front page: where the browser has CSS scroll timelines (`animation-timeline: scroll()/view()`), sections move with the scroll itself, forwards and back, instead of playing once: the hero headline lifts 24px and dims as you leave it; the firm names pop in (the first five staggered), "What's coming up" rises, its rows slide in, and the closing band's headline grows in. Moves are 16 to 24px with the ease-out, and every reveal runs `entry 10%` to `cover 30%`, so it's done before it's a third of the way up the screen. No parallax: nothing moves at a different speed from the page. They use the separate `translate`/`scale` properties, so they add to entrance animations (`transform`) and hover or press. Elsewhere the play-once `a-view` reveals stay; with reduced motion nothing moves.
 - Also with the scroll: the hero's product shot drifts up and settles back as you leave it; the closing band opens out from an inset rounded card to the full width; on the other pages, steps, questions, test groups and firm sections rise in; and the footer's brand and columns rise in one after another. Never on the list's own rows (a row still rising at the foot of the screen looks faded and takes a tap off target), and never on something already on the first screen (it would sit half-finished). FAQ answers open and close to their own height (`interpolate-size`).
-- Headlines on the front page reveal word by word (`Words` in motion.jsx): each word sits in a clipped box and rises from behind its edge, 45ms after the last, with the emphasis curve. The hero's plays on load (`words-in`, 900ms); the section titles and the closing band's play with the scroll (`words-scroll`). Only position moves, never opacity, so contrast never dips, and the heading still reads as one sentence.
+- Section headlines on the front page reveal word by word (`Words` in motion.jsx): each word sits in a clipped box and rises from behind its edge, 45ms after the last, with the emphasis curve. The section titles and the closing band's play with the scroll (`words-scroll`); the hero's headline doesn't move at all. Only position moves, never opacity, so contrast never dips, and the heading still reads as one sentence.
 - Between pages, a 220ms ease-out crossfade with the header staying put (`@view-transition`, Chrome and Safari 18.2+; a normal load elsewhere; off with reduced motion). `vt.js` loads before first paint on every page so a crossfade cut short by a redirect isn't reported as an error.
 - What's inside a panel settles in piece by piece as it opens (30ms apart).
 - Popovers (the header dropdowns, the phone menu) start at scale 0.95 and grow from the button that opened them, and shrink back into it when they close (`Presence`, `.is-exiting`).
 - Cards glide to their new place over 450ms; switching tabs slides the content in 24px from the side; the toast rises 24px from 0.95.
 - Presses scale to 0.97 (`.lift`, `.press`, chips). Main buttons lift 2px on hover; cards lift 3px with an accent edge. Use the CSS `translate` and `scale` properties for these, so they don't fight an entrance's `transform`.
-- "Saved" pulses once to confirm. Text that swaps for other text (Menu/Close) blurs in from 4px.
+- "Saved" pulses once to confirm. A status note under a form fades in only when it changes, never on load. Text that swaps for other text (Menu/Close) blurs in from 4px.
 - No inline `<style>` tags or `style="..."` attributes in markup: the site's CSP (`style-src 'self'`) blocks them. The `style` prop on a component and `element.animate()` are fine.
 - Reduced motion (the CSS media queries, and `reducedMotion()` in `motion.jsx`): nothing moves or fades.
 
@@ -247,6 +256,13 @@ Online test, Interview, Offer, then Rejected and Not interested), scrolling
 sideways inside the board, never the page. Below 1024px the filters fold
 behind a "Filters and sort" button. Listings open now come first, then
 "Opening later", then "Closed".
+A visit's `?ref=` (and utm_source) rides along in the address to every
+page of ours, so it reaches whichever sign-up form is used: the Worker adds
+it to the internal `<a href>`s in the HTML it serves, and `/carry.js` (on
+every page) adds it to a link drawn by script as it's followed
+(site/app/src/lib/carry.js has the rules). So link to our pages with plain
+root-relative `<a href="/...">`, never by setting `location` in script, and
+never keep the label in a cookie or storage (the privacy policy says so).
 Keep the front page short: hero, firms, what's coming up, call to action.
 Longer explanations belong on their own page.
 

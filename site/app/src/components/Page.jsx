@@ -49,7 +49,7 @@ export default function Page({ title, description, path, doc = false, bodyClass 
         <link rel="preload" href="/fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossOrigin="" />
         <link rel="stylesheet" href="/styles.css" />
         <script src="/vt.js"></script>
-        {["/nav.js", ...scripts].map((src) => (
+        {["/carry.js", "/nav.js", ...scripts].map((src) => (
           <script key={src} src={src} defer></script>
         ))}
       </head>

@@ -10,10 +10,15 @@ workers_dev = true
 directory = "./dist"
 # Lets the Worker serve 404.html for pages that don't exist.
 binding = "ASSETS"
-# The front page goes through the Worker, which fills in the listings for
-# search engines (src/seo.js). /opportunities and /sitemap.xml have no file,
-# so they reach it anyway.
-run_worker_first = ["/"]
+# These pages go through the Worker: the front page, which it fills in with
+# its real hero and listings (src/seo.js), and the static pages, whose
+# internal links it gives a visit's ?ref= (app/src/lib/carry.js) and, on
+# /signup, the live count under the button. Exact paths only: a pattern like
+# "/signup*" would catch /signup.js too. /opportunities, /firms and
+# /sitemap.xml have no file, so they reach it anyway. A page without ?ref=
+# is passed straight through, so each costs one Worker request (the free
+# plan has 100,000 a day) and next to no CPU.
+run_worker_first = ["/", "/signup", "/signin", "/faq", "/how-it-works", "/test-prep", "/privacy", "/terms", "/accessibility"]
 
 # Workers Logs: what the Worker prints (e.g. why a sign-in email went
 # through Resend) is kept for a few days in the Cloudflare dashboard, under

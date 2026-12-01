@@ -81,8 +81,14 @@ export const NEXT_STEP_LABELS = {
 export const DEFAULT_VIEW = { tab: "browse", q: "", type: "auto", firstYears: false, area: "", firm: "", group: "", city: "", early: false, opening: false, smaller: false, openNow: false, soon: false, fresh: false, status: "todo", sort: "open", allCampuses: false, myCampus: false };
 
 // Visitors: "/" is the front page, "/opportunities" the live list. With a personal link, "/" is your tracker.
-export const PAGE = location.pathname.replace(/\/+$/, "") === "/opportunities" ? "opportunities" : "home";
+// (Not in a browser, as when the Worker uses these helpers: the front page.)
+export const PAGE = typeof location === "undefined" ? "home" : location.pathname.replace(/\/+$/, "") === "/opportunities" ? "opportunities" : "home";
 
 // Whole words only: "ey" is EY, not the end of "Houlihan Lokey".
 export const FAMOUS =
   /\b(?:goldman|j\.?p\.? ?morgan|morgan stanley|barclays|citi|hsbc|ubs|deutsche|bank of america|blackrock|nomura|jane street|citadel|lazard|rothschild|evercore|bnp|mckinsey|bcg|pwc|deloitte|ey|kpmg|man group|point72|millennium|optiver|blackstone|macquarie|santander|natwest|lloyds|marsh)\b/i;
+
+// Who the sign-in emails come from, and where replies go (site/src/mail.js:
+// noreply@ and info@ the site's MAIL_DOMAIN, whichever provider sends it).
+export const MAIL_FROM = "noreply@ahmadstrackr.me";
+export const MAIL_REPLIES = "info@ahmadstrackr.me";

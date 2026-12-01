@@ -15,7 +15,7 @@ function boot() {
   // Old links to the sign-up box ("/#join", "/#signin") go to its own page now.
   const old = { "#join": "/signup", "#signin": "/signin" }[location.hash];
   if (old) {
-    location.replace(old);
+    location.replace(`${old}${location.search}`);
     return null;
   }
   const hash = new URLSearchParams(location.hash.slice(1));

@@ -125,7 +125,7 @@ function FeedbackForm({ open, token, draft = "" }) {
         <span>
           Your email <span className="optional">(optional, if you’d like a reply)</span>
         </span>
-        <input id="feedback-email" name="email" type="email" autoComplete="email" placeholder="you@uni.ac.uk" />
+        <input id="feedback-email" name="email" type="email" autoComplete="email" placeholder="name@example.com" />
       </label>
       <input className="trap" name="trap" tabIndex={-1} autoComplete="off" aria-hidden="true" hidden />
       <button type="submit" className="primary lift" disabled={sending}>
