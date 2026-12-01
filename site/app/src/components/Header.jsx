@@ -142,6 +142,18 @@ function GuestNav({ sheet, setSheet }) {
       <nav className="guest-nav" aria-label="Site" ref={navRef}>
         {group("product", "Product", PRODUCT, true)}
         {group("resources", "Resources", RESOURCES, false)}
+        <a href="/firms" className="nav-link nav-plain">
+          Firms
+        </a>
+        <a href="/reviews" className="nav-link nav-plain">
+          Reviews
+        </a>
+        <a href="/opportunities#search" className="nav-search press" aria-label="Search programmes" title="Search programmes">
+          <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+              <circle cx="8.5" cy="8.5" r="5.75" />
+              <path d="m13 13 4.25 4.25" />
+            </svg>
+        </a>
         <a href="/signin" className="nav-link" id="sign-in">
           Sign in
         </a>

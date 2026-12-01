@@ -205,6 +205,22 @@ listed, the FCA under three names and duplicates:
 The app's JavaScript grew by 1,344 bytes gzipped for these (42,237 to
 43,581), added to the baseline in test/bundle-size.test.js.
 
+## Reviews and the header (1 December 2026)
+
+- **Reviews** (`/reviews`): anyone can leave one. It waits until the owner
+  shows it from the Stats tab (Reviews), so nothing appears unread; a
+  message someone sent the owner can be added there by hand and is shown
+  straight away. A phrase in each can be underlined on the page. Limited
+  to 3 an hour from one network, with a hidden trap field for bots.
+- **Header**: the site's sections (Product, Resources, Firms, Reviews) sit
+  in the middle, muted until hovered, with a search button
+  (`/opportunities#search` focuses the list's search), Sign in and Get
+  started on the right.
+
+The app's JavaScript grew by 1,290 bytes gzipped for these (43,582 to
+44,872), mostly the owner's Reviews panel, added to the baseline in
+test/bundle-size.test.js.
+
 ## Held back (not fixed here)
 
 - **The list page is heavy with a full list.** With 1,500 listings,

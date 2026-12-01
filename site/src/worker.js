@@ -13,6 +13,7 @@
 import { calendarFeed } from "./calendar.js";
 import { canSend, send } from "./mail.js";
 import { isOpen, isPast, renderPage, sitemap, today } from "./seo.js";
+import { reviewInput, reviewsBody } from "./reviews.js";
 import { breadcrumbs, firmBody, firmMeta, firmsIndexBody, firmsOf, hasPage, inTemplate, listedFirms } from "./firms.js";
 import { MAX_PICKS, askModel, asksAsFirstYear, isAllowanceError, kindsOf, pickInput, readPicks, readRequest, readSearch, searchInput, shortlist, wordsPlan } from "./suggest.js";
 import { YEARS } from "../app/src/lib/types.js";
@@ -42,6 +43,8 @@ const MAX_REFERRAL_LINKS = 500;
 const MAX_UNIVERSITY = 80;
 const MAX_FEEDBACK = 2000;
 const FEEDBACK_PER_IP_PER_HOUR = 5;
+// Reviews (/reviews): a few an hour from one network, which is plenty for a real one.
+const REVIEWS_PER_IP_PER_HOUR = 3;
 const MAX_NOTE = 2000;
 // Listing uploads come in chunks of 50 (src/site.js); anything far bigger is a bug.
 const MAX_BODY = 1_000_000;
@@ -108,6 +111,8 @@ async function pageResponse(request, env, url) {
   // A page for each firm, and an A to Z of them (see firms.js).
   const firmPath = /^\/firms(?:\/([a-z0-9-]{1,80}))?\/?$/.exec(url.pathname);
   if (firmPath && env.ASSETS && env.DB && (request.method === "GET" || request.method === "HEAD")) return edgeCached(request, env, () => firmPage(env, url, request, firmPath[1] ?? null));
+  // Reviews: the ones the owner has shown, and a form to leave one.
+  if (/^\/reviews\/?$/.test(url.pathname) && env.ASSETS && env.DB && (request.method === "GET" || request.method === "HEAD")) return reviewsPage(env, url, request);
   // The static pages (wrangler.toml sends them here first). Signing in is
   // the sign-up page, saying "send me my link again"; it has the proof
   // under its button filled in.
@@ -242,6 +247,7 @@ async function route(request, env, url) {
   }
   if (method === "POST" && path === "/api/login") return json(await emailLink(request, env, url, await body(request)));
   if (method === "POST" && path === "/api/feedback") return json(await sendFeedback(request, env, await body(request)));
+  if (method === "POST" && path === "/api/reviews") return json(await leaveReview(request, env, await body(request)));
   // With or without a personal link (the live list has it too).
   if (method === "POST" && path === "/api/suggest") return json(await suggest(request, env, await body(request)));
 
@@ -263,6 +269,12 @@ async function route(request, env, url) {
   if (method === "POST" && path === "/api/referrals") return json(await addReferralLink(db, me, url, await body(request)));
   const referral = /^\/api\/referrals\/([a-z0-9]{1,20})$/.exec(path);
   if (method === "DELETE" && referral) return json(await removeReferralLink(db, me, referral[1]));
+  // Reviews, for the owner's Stats tab: all of them, adding one by hand, showing or hiding, deleting.
+  if (method === "GET" && path === "/api/reviews/all") return json(await allReviews(db, me));
+  if (method === "POST" && path === "/api/reviews/add") return json(await addReview(db, me, await body(request)));
+  const review = /^\/api\/reviews\/(\d{1,10})$/.exec(path);
+  if (method === "PUT" && review) return json(await updateReview(db, me, Number(review[1]), await body(request)));
+  if (method === "DELETE" && review) return json(await deleteReview(db, me, Number(review[1])));
   if (method === "POST" && path === "/api/me/calendar") return json(await calendarLink(db, me, url));
   const progress = /^\/api\/progress\/(.+)$/.exec(path);
   if (method === "PUT" && progress) {
@@ -702,6 +714,114 @@ async function sendFeedback(request, env, { message, email, trap }) {
     }).catch((err) => console.error("feedback email", err));
   }
   return thanks;
+}
+
+/**
+ * { name, context, message, email, consent, website } - a review from the
+ * form on /reviews. It waits for the owner to show it (from the Stats tab),
+ * and the owner gets an email. `website` is a field people can't see: a
+ * bot that fills it in is thanked and nothing is saved.
+ */
+async function leaveReview(request, env, input = {}) {
+  const thanks = { ok: true, message: "Thanks! Your review will appear once Ahmad has read it." };
+  if (input.website) return thanks;
+  if (input.consent !== true) throw new HttpError(400, "Tick the box to say your review can be shown on the site");
+  const { review, error } = reviewInput(input);
+  if (error) throw new HttpError(400, error);
+  const email = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(input.email ?? "").trim()) ? String(input.email).trim().toLowerCase().slice(0, 200) : null;
+  const db = env.DB;
+  const ip = request.headers.get("CF-Connecting-IP") ?? "";
+  // Saved first, then counted with the others, as with feedback, so reviews sent at once can't all slip under the limit.
+  const saved = await db
+    .prepare("INSERT INTO reviews (name, context, message, email, ip, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6) RETURNING id")
+    .bind(review.name, review.context, review.message, email, ip, new Date().toISOString())
+    .first();
+  const hourAgo = new Date(Date.now() - 3_600_000).toISOString();
+  const recent = await db.prepare("SELECT COUNT(*) AS n FROM reviews WHERE ip = ?1 AND source = 'form' AND created_at > ?2 AND id <= ?3").bind(ip, hourAgo, saved.id).first();
+  if (recent.n > REVIEWS_PER_IP_PER_HOUR) {
+    await db.prepare("DELETE FROM reviews WHERE id = ?1").bind(saved.id).run();
+    throw new HttpError(429, "That's a lot of reviews! Try again in an hour.");
+  }
+  const owner = await db.prepare("SELECT email FROM people WHERE is_owner = 1 AND active = 1 LIMIT 1").first();
+  if (owner && canSend(env, "owner")) {
+    // Best effort: it's in the Stats tab either way.
+    await send(env, "owner", {
+      to: owner.email,
+      ...(email ? { reply_to: email } : {}),
+      subject: `New review from ${review.name}`,
+      text: `${review.message}\n\n${review.name}${review.context ? `, ${review.context}` : ""}\n\nShow it on the site from the Stats tab on your tracker.\n`,
+    }).catch((err) => console.error("review email", err));
+  }
+  return thanks;
+}
+
+const reviewOut = (r) => ({ id: r.id, name: r.name, context: r.context, message: r.message, highlight: r.highlight, status: r.status, source: r.source, email: r.email ?? null, createdAt: r.created_at });
+
+/** Every review, waiting ones first, then newest first. */
+async function allReviews(db, me) {
+  if (me.is_owner !== 1) throw new HttpError(403, "Only the owner can see reviews");
+  const { results } = await db.prepare("SELECT * FROM reviews ORDER BY status = 'waiting' DESC, created_at DESC, id DESC").all();
+  return { reviews: results.map(reviewOut) };
+}
+
+/** { name, context, message, highlight } - a review someone sent the owner (a DM), shown straight away. */
+async function addReview(db, me, input = {}) {
+  if (me.is_owner !== 1) throw new HttpError(403, "Only the owner can add reviews");
+  const { review, error } = reviewInput(input);
+  if (error) throw new HttpError(400, error);
+  const now = new Date().toISOString();
+  const row = await db
+    .prepare("INSERT INTO reviews (name, context, message, highlight, status, source, created_at, decided_at) VALUES (?1, ?2, ?3, ?4, 'shown', 'owner', ?5, ?5) RETURNING *")
+    .bind(review.name, review.context, review.message, review.highlight, now)
+    .first();
+  return reviewOut(row);
+}
+
+/** { status?, highlight? } - show or hide a review, or change the phrase underlined in it. */
+async function updateReview(db, me, id, { status, highlight } = {}) {
+  if (me.is_owner !== 1) throw new HttpError(403, "Only the owner can change reviews");
+  const row = await db.prepare("SELECT * FROM reviews WHERE id = ?1").bind(id).first();
+  if (!row) throw new HttpError(404, "That review has been deleted");
+  if (status !== undefined && status !== "shown" && status !== "hidden") throw new HttpError(400, "A review is shown or hidden");
+  const next = {
+    status: status ?? row.status,
+    highlight: highlight === undefined ? row.highlight : reviewInput({ ...row, highlight }).review?.highlight ?? "",
+  };
+  const updated = await db
+    .prepare("UPDATE reviews SET status = ?1, highlight = ?2, decided_at = CASE WHEN ?1 <> status THEN ?3 ELSE decided_at END WHERE id = ?4 RETURNING *")
+    .bind(next.status, next.highlight, new Date().toISOString(), id)
+    .first();
+  return reviewOut(updated);
+}
+
+async function deleteReview(db, me, id) {
+  if (me.is_owner !== 1) throw new HttpError(403, "Only the owner can delete reviews");
+  const { meta } = await db.prepare("DELETE FROM reviews WHERE id = ?1").bind(id).run();
+  if (!meta.changes) throw new HttpError(404, "That review has already been deleted");
+  return { deleted: true };
+}
+
+/** /reviews: the shown reviews, newest first, in faq.html's frame (as the firm pages are). */
+async function reviewsPage(env, url, request) {
+  const asset = await env.ASSETS.fetch(new Request(new URL("/faq", url), request));
+  if (!asset.ok) return asset;
+  const html = await asset.text();
+  const { results } = await env.DB.prepare("SELECT name, context, message, highlight FROM reviews WHERE status = 'shown' ORDER BY created_at DESC, id DESC LIMIT 200").all();
+  const page = inTemplate(html, {
+    title: "Reviews",
+    description: "What students say about Ahmad’s Trackr, the free UK spring week, internship and placement tracker, in their own words.",
+    url: `${url.origin}/reviews`,
+    body: reviewsBody(results),
+  })
+    .replace('<script src="/share.js" defer></script>', '<script src="/reviews.js" defer></script>')
+    .replace("firm-page", "reviews-page");
+  const headers = new Headers(asset.headers);
+  headers.delete("Content-Length");
+  headers.delete("ETag");
+  headers.set("Content-Type", "text/html; charset=utf-8");
+  // A review the owner shows appears on the next visit.
+  headers.set("Cache-Control", "no-cache");
+  return new Response(request.method === "HEAD" ? null : page, { status: 200, headers });
 }
 
 /**

@@ -314,6 +314,12 @@ export default function App({ boot }) {
     const onHash = () => {
       const hash = new URLSearchParams(location.hash.slice(1));
       if (hash.has("t")) return location.reload();
+      // The header's search button while already on the list.
+      if (hash.has("search")) {
+        history.replaceState(null, "", location.pathname + location.search);
+        updateView({ tab: "browse" });
+        return requestAnimationFrame(() => document.getElementById("q")?.focus());
+      }
       // The menu's "Application tracker" (/opportunities#tab=mine) while already here.
       const tab = hash.get("tab");
       if (["browse", "mine", "stats"].includes(tab)) {

@@ -16,6 +16,7 @@ const COLUMNS = [
     "Help",
     [
       ["/faq", "Questions"],
+      ["/reviews", "Reviews"],
       ["/#feedback", "Send feedback"],
       ["/signin", "Sign in"],
     ],
