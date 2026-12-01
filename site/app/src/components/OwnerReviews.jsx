@@ -166,7 +166,7 @@ export default function OwnerReviews() {
           </form>
         </>
       )}
-      <p className={`hint ref-note${note?.error ? " error" : ""}`} role="status" aria-live="polite">
+      <p className={`hint rev-note${note?.error ? " error" : ""}`} role="status" aria-live="polite">
         {note?.text}
       </p>
     </div>

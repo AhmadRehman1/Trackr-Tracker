@@ -404,8 +404,8 @@ button.tag:hover { color: var(--accent); text-decoration-color: currentColor; }
 .ref-form label { display: block; font-weight: 700; }
 .ref-form .paste-row { max-width: 440px; }
 .ref-form button:disabled { opacity: 0.6; cursor: default; }
-.ref-note { min-height: 18px; margin-top: 8px; font-size: 13px; }
-.ref-note.error { color: var(--alert); font-weight: 600; }
+.ref-note, .rev-note { min-height: 18px; margin-top: 8px; font-size: 13px; }
+.ref-note.error, .rev-note.error { color: var(--alert); font-weight: 600; }
 .ref-note .ref-link { color: var(--text); }
 
 /* --------------------------------------------------------- feedback */
