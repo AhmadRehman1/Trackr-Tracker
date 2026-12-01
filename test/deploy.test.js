@@ -249,7 +249,7 @@ test("sign-up emails: the Resend key and sending domain are set when both are gi
     const r = await run(cf, { TRACKER_DOMAIN: "ahmadstrackr.me", RESEND_API_KEY: " re_abc\n" });
     assert.equal(r.code, 0, r.out);
     assert.ok(r.wrangler.includes("secret put RESEND_API_KEY <<< re_abc"), r.wrangler.join("\n"));
-    assert.match(r.toml, /\n\[vars\]\nMAIL_DOMAIN = "ahmadstrackr\.me"\n\n\[ai\]\nbinding = "AI"\n$/);
+    assert.match(r.toml, /\n\[vars\]\nMAIL_DOMAIN = "ahmadstrackr\.me"\nSES_ENABLED = "false"\n\n\[ai\]\nbinding = "AI"\n$/);
     // Without a domain, the key alone doesn't switch sign-ups on.
     const noDomain = await run(cf, { RESEND_API_KEY: "re_abc" });
     assert.equal(noDomain.code, 0);
@@ -268,7 +268,7 @@ test("6am emails: with a dispatch token, the scheduler and repo are set up", asy
     assert.equal(r.code, 0, r.out);
     assert.ok(r.wrangler.includes("secret put DISPATCH_TOKEN <<< github_pat_x"), r.wrangler.join("\n"));
     assert.match(r.toml, /\n\[triggers\]\ncrons = \["45 4 \* \* \*", "45 5 \* \* \*"\]\n/);
-    assert.match(r.toml, /\n\[vars\]\nMAIL_DOMAIN = "ahmadstrackr\.me"\nGITHUB_REPO = "o\/r"\n/);
+    assert.match(r.toml, /\n\[vars\]\nMAIL_DOMAIN = "ahmadstrackr\.me"\nSES_ENABLED = "false"\nGITHUB_REPO = "o\/r"\n/);
     const off = await run(cf, { GITHUB_REPOSITORY: "o/r" });
     assert.ok(!off.toml.includes("[triggers]"));
     assert.match(off.out, /6am scheduler is off/);
@@ -301,7 +301,7 @@ test("suggestions: Cloudflare's free Workers AI is bound to the Worker, and anot
   try {
     const r = await run(cf, { AI_MODEL: " @cf/meta/llama-3.1-8b-instruct-fp8\n" });
     assert.equal(r.code, 0, r.out);
-    assert.match(r.toml, /\n\[vars\]\nAI_MODEL = "@cf\/meta\/llama-3\.1-8b-instruct-fp8"\n/);
+    assert.match(r.toml, /\n\[vars\]\nSES_ENABLED = "false"\nAI_MODEL = "@cf\/meta\/llama-3\.1-8b-instruct-fp8"\n/);
     assert.match(r.toml, /\n\[ai\]\nbinding = "AI"\n$/);
     assert.ok(!r.wrangler.some((l) => /OPENAI/.test(l)), "no keys: Workers AI needs none");
 
@@ -351,30 +351,28 @@ test("sign-in emails: Resend's verdict on the sending domain is shown, loudly if
   }
 });
 
-test("sign-in emails: the daily emails' SMTP mailbox is given to the website, trimmed", async () => {
+test("email providers: the Brevo and AWS keys become Worker secrets, trimmed, and SES stays off unless SES_ENABLED", async () => {
   const cf = await fakeCloudflare({ zones: [{ id: "zone-1", name: "ahmadstrackr.me", status: "active" }], dns: [{ name: "_dmarc.ahmadstrackr.me", content: "v=DMARC1; p=none;" }] });
   try {
-    const r = await run(cf, {
-      TRACKER_DOMAIN: "ahmadstrackr.me",
-      RESEND_API_KEY: "re_abc",
-      SMTP_HOST: "smtp.mail.me.com\n",
-      SMTP_PORT: "587",
-      SMTP_USER: " me@icloud.com",
-      SMTP_PASS: "abcd-efgh-ijkl-mnop\n",
-      NOTIFY_EMAIL_FROM: "Ahmad's Trackr <hello@ahmadstrackr.me>\n",
-    });
+    const keys = { TRACKER_DOMAIN: "ahmadstrackr.me", RESEND_API_KEY: "re_abc", BREVO_API_KEY: " xkeysib-1\n", AWS_ACCESS_KEY_ID: "AKID\n", AWS_SECRET_ACCESS_KEY: " s3cret", AWS_REGION: "eu-west-2\n" };
+    const r = await run(cf, keys);
     assert.equal(r.code, 0, r.out);
     for (const line of [
-      "secret put SMTP_HOST <<< smtp.mail.me.com",
-      "secret put SMTP_USER <<< me@icloud.com",
-      "secret put SMTP_PASS <<< abcd-efgh-ijkl-mnop",
-      "secret put SMTP_PORT <<< 587",
-      "secret put SMTP_FROM <<< Ahmad's Trackr <hello@ahmadstrackr.me>",
+      "secret put BREVO_API_KEY <<< xkeysib-1",
+      "secret put AWS_ACCESS_KEY_ID <<< AKID",
+      "secret put AWS_SECRET_ACCESS_KEY <<< s3cret",
+      "secret put AWS_REGION <<< eu-west-2",
     ]) assert.ok(r.wrangler.includes(line), `${line}\n${r.wrangler.join("\n")}`);
-    assert.match(r.out, /Sign-in emails: Resend first, SMTP as the backup\./);
-    // Without a password, nothing is half set up.
-    const partial = await run(cf, { SMTP_HOST: "smtp.mail.me.com", SMTP_USER: "me@icloud.com" });
-    assert.ok(!partial.wrangler.some((l) => l.includes("SMTP_")), partial.wrangler.join("\n"));
+    assert.match(r.toml, /^SES_ENABLED = "false"$/m);
+    assert.match(r.out, /Sign-in emails: Resend, then Brevo\. Morning emails: Brevo, then SES when SES_ENABLED is true\./);
+    // Switched on.
+    const on = await run(cf, { ...keys, SES_ENABLED: " True\n" });
+    assert.match(on.toml, /^SES_ENABLED = "true"$/m);
+    assert.match(on.out, /Sign-in emails: Resend, then Brevo, then SES\./);
+    // Only some of the AWS keys: none are set, and it says why.
+    const partial = await run(cf, { AWS_ACCESS_KEY_ID: "AKID" });
+    assert.ok(!partial.wrangler.some((l) => l.includes("AWS_")), partial.wrangler.join("\n"));
+    assert.match(partial.out, /SES needs all three/);
   } finally {
     await cf.close();
   }

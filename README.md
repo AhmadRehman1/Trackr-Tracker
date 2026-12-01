@@ -108,14 +108,14 @@ in `NOTIFY_EMAIL_TO`/`FRIENDS_EMAILS` are removed by taking them out of
 those secrets instead). The sign-up box (and
 **Sign in** in the header) lets anyone **email themselves their own link**:
 
-- New addresses get their own tracker (and the daily emails), straight away.
+- New addresses get their own tracker (and the weekly email), straight away.
 - An address that already has one gets the same link again, so it doubles as
   "log in" on a new device or after losing the link.
 - The answer never reveals whether an address was already signed up.
 - Limits: one email per address every 2 minutes, 100 tries per network an hour
   (a hall of residence shares one address), and 300 sign-up emails a day
-  (Resend's free plan sends the first 100, then the iCloud mailbox takes
-  over). Bots are caught by a hidden form field.
+  (Resend's free plan sends the first 100, then Brevo takes over; see
+  [Email providers](#email-providers)). Bots are caught by a hidden form field.
 - Every daily email has a **Fewer emails?** link (weekly instead, only what
   you follow, or stop), and Settings has the same choices. Turning emails off
   keeps the tracker working.
@@ -125,26 +125,75 @@ those secrets instead). The sign-up box (and
   email that day) or "only programmes I follow". Visitors without a tracker
   are taken to sign up, and opening the emailed link follows it.
 
-Sign-up emails are sent through [Resend](https://resend.com) from
-`noreply@<your domain>`, with the iCloud+ mailbox the daily emails come from
-as the backup (`SIGN_IN_EMAIL_VIA=smtp`, a variable on the Worker, puts the
-mailbox first). Resend says afterwards whether each one was delivered or
-bounced; the daily run's log and the owner's email report it. To switch
-them on:
+### Email providers
 
-1. Make a free Resend account. **Domains → Add domain** → `ahmadstrackr.me`.
-2. Add the DNS records Resend shows to the domain in Cloudflare (**DNS →
-   Records → Add record**, one per row Resend lists; leave them **DNS only**,
-   grey cloud). If Resend offers to set them up in Cloudflare automatically,
-   that works too. Wait until Resend shows the domain as **Verified**.
-3. Resend: **API Keys → Create API key**. Copy it. **Full access** lets the
-   site ask Resend whether each sign-in email was delivered; with sending
-   access only, emails still go but that report says "unknown".
-4. GitHub: add the repository secret `RESEND_API_KEY` with that key.
-5. Run **Deploy tracker website**. Its log says "Setting the Resend key for
-   sign-up emails...".
+Every email goes through one function, `send()` in `site/src/mail.js`, used by
+both the website and the daily run. Each email has a type, and each type has
+its providers in order:
 
-Until then, the box answers "Email sign-up isn't switched on yet".
+| Type | Emails | Providers, in order |
+|---|---|---|
+| `auth` | sign-up and sign-in links | Resend → Brevo → SES |
+| `digest` | the morning emails (daily, weekly, friends', tests) | Brevo → SES (never Resend) |
+| `owner` | feedback and "the 6am run didn't start" alerts to you | Brevo → SES |
+
+The next provider is tried only when one says it's at its limit (a 429, or
+a quota or credits error) or is down (a 5xx, or no answer). Anything else,
+such as a bad address, isn't sent elsewhere: it's logged, and the sign-up page
+asks the person to check their address. If every provider fails for a
+sign-in link, the page says "We couldn't send your link right now. Try again
+in a few minutes." Nothing counts sends, so there's no KV or database write
+per email.
+
+Every provider sends as `Ahmad's Trackr <noreply@<your domain>>`, with
+replies to `info@<your domain>`. Each send logs one line, such as
+`mail type=auth to=a***@gmail.com via=resend`, and fallbacks add
+`after=resend`. The website's lines are in **Workers & Pages →
+first-year-tracker → Logs**. The morning emails' lines are in the watcher's
+run log on GitHub, because that's where they're sent from. Resend says
+afterwards whether each sign-in email was delivered or bounced; the daily
+run's log and the owner's email report it.
+
+Free allowances: Resend 100 a day (3,000 a month), Brevo 300 a day, and SES
+from your AWS account. New sign-ups start on the weekly email, which keeps
+the morning send small.
+
+The keys are repository secrets (Settings → Secrets and variables → Actions).
+**Deploy tracker website** copies them to the Worker as Wrangler secrets, and
+the watcher reads them too. Surrounding whitespace is ignored.
+
+1. **Resend** (sign-in links): make a free account. **Domains → Add domain**
+   → `ahmadstrackr.me`. Add the DNS records it shows to the domain in
+   Cloudflare (**DNS → Records → Add record**, one per row; leave them **DNS
+   only**, grey cloud), or let Resend add them, and wait for **Verified**.
+   **API Keys → Create API key**: **Full access** lets the site ask Resend
+   whether each sign-in email was delivered; with sending access only, emails
+   still go but that report says "unknown". Secret: `RESEND_API_KEY`.
+2. **Brevo** (morning emails, and the first backup for links): make a free
+   account. **Senders, Domains & Dedicated IPs → Domains → Add a domain** →
+   `ahmadstrackr.me`, add its DNS records in Cloudflare the same way, and
+   authenticate it. Add `noreply@ahmadstrackr.me` as a sender. **SMTP & API →
+   API keys → Generate a new API key**. Secret: `BREVO_API_KEY`.
+3. **Amazon SES** (the last backup, off by default): in the AWS console, SES
+   → **Identities → Create identity → Domain** → `ahmadstrackr.me`, and add
+   its DKIM records in Cloudflare. Make an IAM user with only the
+   `ses:SendEmail` permission and an access key for it. Secrets:
+   `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION` (e.g.
+   `eu-west-2`). While your account is in the SES sandbox it can only send
+   to addresses you've verified, so leave it off. To check it works, run
+   **Test the website's emails**: it sends one through SES even while SES is
+   off. Once AWS lifts the sandbox, add the repository variable
+   `SES_ENABLED` = `true` and run **Deploy tracker website**.
+4. Run **Deploy tracker website**. Its log lists the providers it set up,
+   e.g. "Sign-in emails: Resend, then Brevo.".
+
+To check each provider, run **Test the website's emails** from the Actions
+tab. It sends one test link through Resend, Brevo and SES, plus one where
+Resend acts full so Brevo sends it. Tests go to you, or to an address you
+give, and don't count against the day's sign-ups.
+
+Until at least one provider is set up, the sign-up box answers "Email
+sign-up isn't switched on yet".
 
 ### Referral links for friends
 
@@ -199,8 +248,8 @@ only shown to you.
   applications by stage, the most-tracked programmes and every feedback
   message.
 - **Feedback**: "Suggest something or report a problem" at the bottom of every
-  page. Messages are saved for your stats tab and emailed to you through
-  Resend (when set up), with the sender's address as reply-to if they gave one.
+  page. Messages are saved for your stats tab and emailed to you (through
+  Brevo, then SES), with the sender's address as reply-to if they gave one.
 
 ### Find programmes for you (free AI suggestions)
 
@@ -508,36 +557,23 @@ re-emailed. The run then exits non-zero, so GitHub shows it as failed.
 
 ### Setup
 
-1. **Sending**: with the website's `RESEND_API_KEY` secret and `TRACKER_DOMAIN`
-   variable set (see the website setup), emails come from
-   `Ahmad's Trackr <noreply@your-domain>`, and replies (from the website's
-   emails too) go to `info@your-domain` (`REPLY_TO` overrides), so that needs
-   to be a real inbox; here both are iCloud+ custom-domain addresses.
-   The morning emails go through SMTP first and use Resend as the backup
-   (`MORNING_EMAIL_VIA`, `smtp` unless the repository variable says
-   otherwise), so Resend's free allowance (100 a day, 3,000 a month) is left
-   for the website's sign-up emails, which go through Resend first. iCloud
-   allows about 1,000 emails a day, but is meant for personal use: on a paid
-   Resend plan, set the `MORNING_EMAIL_VIA` repository variable to `resend`
-   (Settings → Secrets and variables → Actions → Variables) to put Resend
-   first, with SMTP as the fallback. With Resend first, once it says its
-   daily or monthly allowance is used up, the rest of that run's emails go
-   straight to SMTP. With iCloud+: `smtp.mail.me.com`, port `587`, your
-   Apple ID as `SMTP_USER`, an app-specific password as `SMTP_PASS`, and
-   `NOTIFY_EMAIL_FROM` = `Ahmad's Trackr <noreply@your-domain>`, so both
-   send from the same address. Without the SMTP secrets, everything
-   goes through Resend.
+1. **Sending**: through the shared providers (see
+   [Email providers](#email-providers)): Brevo, then SES when
+   `SES_ENABLED` is `true`, never Resend, so Resend's allowance is kept for
+   sign-in links. A new link from `send_link_to` goes through Resend first,
+   like any sign-in link. Emails come from
+   `Ahmad's Trackr <noreply@your-domain>` (the `TRACKER_DOMAIN` variable,
+   required), and replies go to `info@your-domain` (`REPLY_TO` overrides),
+   so that needs to be a real inbox.
    Repository secrets (Settings → Secrets and variables → Actions):
-   - `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` (needed only without Resend, or as the fallback)
+   - `BREVO_API_KEY`, and optionally `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION`
+   - `RESEND_API_KEY`: for `send_link_to` links
    - `NOTIFY_EMAIL_TO`: where to send alerts
-   - `NOTIFY_EMAIL_FROM`: optional, defaults to `SMTP_USER`
    - `FRIENDS_EMAILS`: optional, friends who should get the email too (see below)
 
-   For an iCloud Mail account this is `smtp.mail.me.com:587`, with an
-   [app-specific password](https://support.apple.com/en-us/102654) as `SMTP_PASS`.
-   Any other SMTP provider works too. Surrounding whitespace in the secrets is
-   ignored. A trailing newline in `SMTP_HOST` used to make every run fail with
-   `getaddrinfo ENOTFOUND`.
+   Surrounding whitespace in the secrets is ignored. To check one provider,
+   run the watcher with **Send a test email** and pick it under **With a
+   test email: send it through one provider only**.
 2. **Network access** (only when running inside a Claude Code sandbox): the
    environment's network policy must allow `api.the-trackr.com`, `higherin.com`,
    `targetjobs.co.uk`, `job-search-api.efinancialcareers.com`,
@@ -634,7 +670,7 @@ or the link to your private repo.
 - a footer saying a friend added them.
 
 Each friend gets a separate email, so nobody sees anyone else's address, and
-it comes from noreply@ your domain (or your SMTP account without Resend). They're sent on the same days as yours: when
+it comes from noreply@ your domain. They're sent on the same days as yours: when
 something is new or closes within 3 days. Test emails never go to friends.
 Without the website, if `FRIENDS_EMAILS` is set, a test also sends you a
 "[Test: friends' version]" copy so you can see what they'd get.

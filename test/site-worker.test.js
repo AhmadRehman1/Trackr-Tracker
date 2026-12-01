@@ -3,8 +3,8 @@ import { createServer } from "node:http";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { fakeD1 } from "./helpers/fake-d1.js";
-import { fakeSmtp } from "./helpers/fake-smtp.js";
-import worker, { listingRow, listingText, referralCode } from "../site/src/worker.js";
+import { fakeProviders, QUOTA } from "./helpers/fake-mail.js";
+import worker, { alertIfNotStarted, listingRow, listingText, referralCode } from "../site/src/worker.js";
 import { firmPath, namesAFirm, slugOf } from "../site/app/src/lib/firms.js";
 import { FIRMS } from "../src/firm-tests.js";
 
@@ -345,7 +345,8 @@ test("emailing a link says so clearly when it isn't set up or Resend fails", asy
     assert.match((await off.call("POST", "/api/login", { body: { email: "a@x.com" } })).data.error, /isn't switched on/);
     const s = signupSite(resend);
     const r = await s.call("POST", "/api/login", { body: { email: "a@x.com" } });
-    assert.equal(r.status, 502);
+    assert.equal(r.status, 503);
+    assert.match(r.data.error, /couldn't send your link right now/);
     // A failed send doesn't count towards the 10-minute limit: trying again sends.
     await s.call("POST", "/api/login", { body: { email: "a@x.com" } });
     assert.equal(resend.sent.length, 2);
@@ -677,25 +678,26 @@ test("stats count people by the year they said they're in, in year order, and ho
 });
 
 test("feedback: saved, emailed to the owner, limited, and bots ignored", async () => {
-  const resend = await fakeResend();
+  const p = await fakeProviders();
   try {
-    const s = signupSite(resend);
+    const s = providerSite(p);
     await s.admin("POST", "/api/admin/people", { people: [{ email: "me@x.com", owner: true }, { email: "sam@x.com" }] });
     const sam = (await s.admin("GET", "/api/admin/people")).data.people[1];
     assert.equal((await s.call("POST", "/api/feedback", { body: { message: "  " } })).status, 400);
     assert.equal((await s.call("POST", "/api/feedback", { body: { message: "spam", trap: "x" } })).status, 200);
-    assert.equal(resend.sent.length, 0);
+    assert.equal(p.sent.length, 0);
 
     // From someone with a link: their address is the reply address.
     const r = await s.call("POST", "/api/feedback", { token: sam.token, body: { message: "Love it" } });
     assert.match(r.data.message, /Thanks/);
-    assert.equal(resend.sent[0].to[0], "me@x.com");
-    assert.equal(resend.sent[0].reply_to, "sam@x.com");
-    assert.match(resend.sent[0].subject, /feedback from sam@x\.com/);
+    assert.equal(p.sent[0].via, "brevo");
+    assert.equal(recipient(p.sent[0]), "me@x.com");
+    assert.deepEqual(p.sent[0].body.replyTo, { email: "sam@x.com" });
+    assert.match(p.sent[0].body.subject, /feedback from sam@x\.com/);
     for (let i = 0; i < 4; i++) await s.call("POST", "/api/feedback", { body: { message: `m${i}` } });
     assert.equal((await s.call("POST", "/api/feedback", { body: { message: "one more" } })).status, 429);
   } finally {
-    await resend.close();
+    await p.close();
   }
 });
 
@@ -1056,20 +1058,19 @@ test("website sign-ups are confirmed by opening their link; listed people alread
 });
 
 test("the owner is told when the 6am run can't start", async () => {
-  const { alertIfNotStarted } = await import("../site/src/worker.js");
-  const resend = await fakeResend();
+  const p = await fakeProviders();
   try {
-    const s = signupSite(resend);
+    const s = providerSite(p);
     await s.admin("POST", "/api/admin/people", { people: [{ email: "me@x.com", owner: true }] });
     await alertIfNotStarted(s.env, { started: true });
     await alertIfNotStarted(s.env, { started: false, reason: "not set up" });
-    assert.equal(resend.sent.length, 0);
+    assert.equal(p.sent.length, 0);
     await alertIfNotStarted(s.env, { started: false, reason: "GitHub 401" });
-    assert.equal(resend.sent.length, 1);
-    assert.equal(resend.sent[0].to[0], "me@x.com");
-    assert.match(resend.sent[0].text, /GitHub 401[\s\S]*DISPATCH_TOKEN/);
+    assert.equal(p.sent.length, 1);
+    assert.equal(recipient(p.sent[0]), "me@x.com");
+    assert.match(p.sent[0].body.textContent, /GitHub 401[\s\S]*DISPATCH_TOKEN/);
   } finally {
-    await resend.close();
+    await p.close();
   }
 });
 
@@ -1294,134 +1295,103 @@ test("every researched firm's name names a firm, so its listings are on its page
   }
 });
 
-// The daily emails' SMTP mailbox (iCloud+), which sign-in emails now go through first.
-const SMTP_ENV = { SMTP_HOST: "smtp.mail.me.com", SMTP_PORT: "587", SMTP_USER: "me@icloud.com", SMTP_PASS: "app-pass", SMTP_FROM: "Ahmad's Trackr <hello@ahmadstrackr.me>" };
+/** Who a faked provider was asked to send to, whichever API's shape. */
+const recipient = ({ body }) => body.to?.[0]?.email ?? body.to?.[0] ?? body.Destination.ToAddresses[0];
 
-test("sign-in emails go through Resend first, with the SMTP mailbox as the backup", async () => {
-  const resend = await fakeResend();
+// The site with all three providers faked (test/helpers/fake-mail.js).
+function providerSite(p, extra = {}) {
+  const { MAIL_DOMAIN, ...keys } = p.env();
+  return signupSite({ url: p.url }, { ...keys, MAIL_DOMAIN, ...extra });
+}
+
+test("sign-in emails go Resend, then Brevo, then SES, each only when the one before is full or down", async () => {
+  const p = await fakeProviders({ resend: [QUOTA.resend, { status: 500, body: "down" }], brevo: [QUOTA.brevo] });
   try {
-    const smtp = fakeSmtp();
-    const s = signupSite(resend, { ...SMTP_ENV, SMTP_CONNECT: smtp.connect });
-    const { status, data } = await s.call("POST", "/api/login", { body: { email: "Friend@Gmail.com", name: "Sam" } });
-    assert.equal(status, 200, JSON.stringify(data));
-    assert.equal(resend.sent.length, 1);
-    assert.deepEqual(resend.sent[0].to, ["friend@gmail.com"]);
-    assert.equal(smtp.messages.length, 0, "SMTP is only the backup");
-    // Resend refuses: the iCloud mailbox sends it.
-    const down = await fakeResend(500);
-    try {
-      const backup = signupSite(down, { ...SMTP_ENV, SMTP_CONNECT: smtp.connect });
-      assert.equal((await backup.call("POST", "/api/login", { body: { email: "friend@gmail.com" } })).status, 200);
-      assert.ok(smtp.log.includes("RCPT TO:<friend@gmail.com>"), smtp.log.join("\n"));
-      assert.equal(smtp.messages.length, 1);
-    } finally {
-      await down.close();
-    }
+    const s = providerSite(p);
+    const login = (email) => s.call("POST", "/api/login", { body: { email }, ip: email });
+    assert.equal((await login("a@gmail.com")).status, 200);
+    assert.equal((await login("b@gmail.com")).status, 200);
+    assert.equal((await login("c@gmail.com")).status, 200);
+    // a: Resend full → Brevo full → SES. b: Resend down → Brevo. c: Resend.
+    assert.deepEqual(p.sent.map((x) => `${x.via}:${recipient(x)}`), [
+      "resend:a@gmail.com",
+      "brevo:a@gmail.com",
+      "ses:a@gmail.com",
+      "resend:b@gmail.com",
+      "brevo:b@gmail.com",
+      "resend:c@gmail.com",
+    ]);
+    const { requests } = (await s.admin("GET", "/api/admin/link-requests")).data;
+    assert.deepEqual(requests.map((r) => r.via), ["resend", "brevo", "ses"]);
+    assert.match(requests[2].detail, /^SES id ses_1; Resend failed first: Resend 429: .*daily_quota_exceeded.*; Brevo failed first: Brevo 402/);
   } finally {
-    await resend.close();
+    await p.close();
   }
 });
 
-test("once Resend's daily allowance is used up, the iCloud mailbox sends the rest of the day's sign-in emails", async () => {
-  const used = await fakeResend(429);
+test("when every provider fails, the sign-up page gets a clear message, and trying again later works", async () => {
+  const p = await fakeProviders({ resend: [QUOTA.resend], brevo: [QUOTA.brevo], ses: [QUOTA.ses] });
   try {
-    const smtp = fakeSmtp();
-    const s = signupSite(used, { ...SMTP_ENV, SMTP_CONNECT: smtp.connect });
-    for (const email of ["a@gmail.com", "b@gmail.com", "c@gmail.com"]) {
-      assert.equal((await s.call("POST", "/api/login", { body: { email }, ip: email })).status, 200);
-    }
-    assert.equal(smtp.messages.length, 3);
+    const s = providerSite(p);
+    const r = await s.call("POST", "/api/login", { body: { email: "a@gmail.com" } });
+    assert.equal(r.status, 503);
+    assert.equal(r.data.error, "We couldn't send your link right now. Try again in a few minutes.");
+    const [failed] = (await s.admin("GET", "/api/admin/link-requests")).data.requests;
+    assert.equal(failed.outcome, "not sent");
+    assert.match(failed.detail, /Resend 429.*; Brevo 402.*; SES 400/);
+    // A failed send doesn't count towards the 2-minute limit.
+    assert.equal((await s.call("POST", "/api/login", { body: { email: "a@gmail.com" } })).status, 200);
   } finally {
-    await used.close();
+    await p.close();
   }
 });
 
-test("the email test sends one down each route, the overflow included, to the owner, without counting as a sign-up", async () => {
-  const resend = await fakeResend();
+test("an address a provider refuses isn't tried elsewhere, and the person is asked to check it", async () => {
+  const p = await fakeProviders({ resend: [{ status: 422, body: '{"name":"validation_error","message":"Invalid `to` field."}' }] });
   try {
-    const smtp = fakeSmtp();
-    const s = signupSite(resend, { ...SMTP_ENV, SMTP_CONNECT: smtp.connect });
+    const r = await providerSite(p).call("POST", "/api/login", { body: { email: "a@gmail.con" } });
+    assert.equal(r.status, 400);
+    assert.match(r.data.error, /couldn't send to that address/);
+    assert.equal(p.sent.length, 1, "only Resend was asked");
+  } finally {
+    await p.close();
+  }
+});
+
+test("the email test sends through each provider, and the overflow, to the owner, without counting as a sign-up", async () => {
+  const p = await fakeProviders();
+  try {
+    const s = providerSite(p, { SES_ENABLED: "" });
     await s.admin("POST", "/api/admin/people", { people: [{ email: "owner@icloud.com", owner: true }] });
     const test = (body) => s.admin("POST", "/api/admin/test-email", body);
     assert.equal((await s.call("POST", "/api/admin/test-email", { body: { route: "resend" } })).status, 401, "admin only");
-    assert.equal((await test({ route: "carrier pigeon" })).status, 400);
+    assert.equal((await test({ route: "smtp" })).status, 400, "no iCloud route any more");
 
-    // Resend, the usual way.
-    const viaResend = await test({ route: "resend" });
-    assert.deepEqual([viaResend.data.ok, viaResend.data.via, viaResend.data.to, viaResend.data.detail], [true, "resend", "owner@icloud.com", "Resend id email_1"]);
-    assert.equal(resend.sent.length, 1);
-    assert.equal(resend.sent[0].subject, "[Test] Your Ahmad's Trackr link (resend)");
-    assert.match(resend.sent[0].html, /https:\/\/ahmadstrackr\.me\/"/, "links to the front page");
-    assert.doesNotMatch(resend.sent[0].html + resend.sent[0].text, /#t=/, "no one's personal link");
-    // The iCloud mailbox alone.
-    const viaSmtp = await test({ route: "smtp" });
-    assert.deepEqual([viaSmtp.data.ok, viaSmtp.data.via, viaSmtp.data.detail], [true, "smtp", "250 2.0.0 queued"]);
-    // The overflow: Resend refuses (as when its 100 are used), so the mailbox sends it; Resend isn't asked.
-    const overflow = await test({ route: "overflow", to: "Me@Exeter.ac.uk" });
-    assert.equal(overflow.data.via, "smtp");
-    assert.equal(overflow.data.to, "me@exeter.ac.uk");
-    assert.match(overflow.data.detail, /^250 2\.0\.0 queued; Resend failed first: Resend 429: .*daily_quota_exceeded.*pretend/);
-    assert.equal(resend.sent.length, 1);
-    assert.equal(smtp.messages.length, 2);
-    assert.ok(smtp.log.includes("RCPT TO:<me@exeter.ac.uk>"));
-    // Not counted as sign-ups.
+    const viaResend = (await test({ route: "resend" })).data;
+    assert.deepEqual([viaResend.ok, viaResend.via, viaResend.to, viaResend.detail], [true, "resend", "owner@icloud.com", "Resend id re_1"]);
+    assert.equal(p.sent[0].body.subject, "[Test] Your Ahmad's Trackr link (resend)");
+    assert.doesNotMatch(p.sent[0].body.html + p.sent[0].body.text, /#t=/, "no one's personal link");
+    assert.equal((await test({ route: "brevo" })).data.via, "brevo");
+    // SES works for a test before SES_ENABLED is on.
+    assert.equal((await test({ route: "ses" })).data.via, "ses");
+    const overflow = (await test({ route: "overflow", to: "Me@Exeter.ac.uk" })).data;
+    assert.deepEqual([overflow.via, overflow.to], ["brevo", "me@exeter.ac.uk"]);
+    assert.match(overflow.detail, /^Brevo id <br_1@brevo>; Resend failed first: Resend 429: daily_quota_exceeded \(pretend/);
+    assert.deepEqual(p.sent.map((x) => x.via), ["resend", "brevo", "ses", "brevo"], "Resend isn't asked in the overflow");
     assert.equal((await s.admin("GET", "/api/admin/link-requests")).data.requests.length, 0);
   } finally {
-    await resend.close();
+    await p.close();
   }
-  // A route that isn't set up, or that fails, says so rather than erroring.
-  const down = await fakeResend(500);
-  try {
-    const s = signupSite(down, { ADMIN_TOKEN: "admin-secret" });
-    const r = (await s.admin("POST", "/api/admin/test-email", { route: "smtp", to: "a@b.com" })).data;
-    assert.deepEqual([r.ok, r.error], [false, "SMTP isn't set up on the website"]);
-    const r2 = (await s.admin("POST", "/api/admin/test-email", { route: "resend", to: "a@b.com" })).data;
-    assert.equal(r2.ok, false);
-    assert.match(r2.error, /Resend 500/);
-  } finally {
-    await down.close();
-  }
-});
-
-test("with SIGN_IN_EMAIL_VIA=smtp, sign-in emails go through the SMTP mailbox first, with their own link", async () => {
-  const resend = await fakeResend();
-  try {
-    const smtp = fakeSmtp();
-    const s = signupSite(resend, { ...SMTP_ENV, SMTP_CONNECT: smtp.connect, SIGN_IN_EMAIL_VIA: "smtp" });
-    const { status, data } = await s.call("POST", "/api/login", { body: { email: "Friend@Gmail.com", name: "Sam" } });
-    assert.equal(status, 200, JSON.stringify(data));
-    assert.ok(smtp.log.includes("RCPT TO:<friend@gmail.com>"), smtp.log.join("\n"));
-    assert.equal(resend.sent.length, 0, "Resend is the backup this way round");
-    const email = smtp.messages[0];
-    assert.match(email, /\r\nSubject: Your Ahmad's Trackr link\r\n/);
-    const { data: people } = await s.admin("GET", "/api/admin/people");
-    const friend = people.people.find((p) => p.email === "friend@gmail.com");
-    const text = Buffer.from(email.split(/--b[0-9a-f]+\r\n/)[1].split("\r\n\r\n")[1].replace(/\r\n/g, ""), "base64").toString();
-    assert.match(text, new RegExp(`https://ahmadstrackr\\.me/#t=${friend.token}`), "the email has their own link");
-    // The mailbox refuses: Resend sends it.
-    const refusing = signupSite(resend, { ...SMTP_ENV, SMTP_CONNECT: fakeSmtp({ reject: { AUTH: "535 5.7.8 authentication failed" } }).connect, SIGN_IN_EMAIL_VIA: "smtp" });
-    assert.equal((await refusing.call("POST", "/api/login", { body: { email: "friend@gmail.com" } })).status, 200);
-    assert.equal(resend.sent.length, 1);
-  } finally {
-    await resend.close();
-  }
-  // Both down: they're told it didn't go, so they can try again.
-  const down = await fakeResend(500);
-  try {
-    const s = signupSite(down, { ...SMTP_ENV, SMTP_CONNECT: fakeSmtp({ reject: { RCPT: "550 no" } }).connect });
-    const { status, data } = await s.call("POST", "/api/login", { body: { email: "friend@gmail.com" } });
-    assert.equal(status, 502);
-    assert.match(data.error, /Couldn't send the email/);
-  } finally {
-    await down.close();
-  }
+  // A provider that isn't set up says so rather than erroring.
+  const s = signupSite({ url: "http://127.0.0.1:1" });
+  const r = (await s.admin("POST", "/api/admin/test-email", { route: "brevo", to: "a@b.com" })).data;
+  assert.deepEqual([r.ok, r.error], [false, "Brevo isn't set up"]);
 });
 
 test("each sign-in email records how it went, and what Resend says became of it, for tracing one that never arrived", async () => {
-  const resend = await fakeResend(200, { lastEvent: "bounced" });
+  const p = await fakeProviders({}, { lastEvent: "bounced" });
   try {
-    // Through Resend: its id is kept, and the admin list asks Resend how it went.
-    const s = signupSite(resend, { ...SMTP_ENV, SMTP_CONNECT: fakeSmtp().connect });
+    const s = providerSite(p);
     await s.call("POST", "/api/login", { body: { email: "a@exeter.ac.uk" } });
     await s.call("POST", "/api/login", { body: { email: "a@exeter.ac.uk" } }); // too soon: not sent again
     assert.equal((await s.call("GET", "/api/admin/link-requests")).status, 401, "admin only");
@@ -1430,56 +1400,49 @@ test("each sign-in email records how it went, and what Resend says became of it,
       data.requests.map(({ email, outcome, via, detail, delivery }) => ({ email, outcome, via, detail, delivery })),
       [
         { email: "a@exeter.ac.uk", outcome: "not sent", via: null, detail: "Not sent again: one went to this address in the last 2 minutes", delivery: null },
-        { email: "a@exeter.ac.uk", outcome: "sent", via: "resend", detail: "Resend id email_1", delivery: "bounced" },
+        { email: "a@exeter.ac.uk", outcome: "sent", via: "resend", detail: "Resend id re_1", delivery: "bounced" },
       ],
     );
-    // Through the iCloud mailbox: its "queued as" reply is kept.
-    const viaSmtp = signupSite(resend, { ...SMTP_ENV, SMTP_CONNECT: fakeSmtp().connect, SIGN_IN_EMAIL_VIA: "smtp" });
-    await viaSmtp.call("POST", "/api/login", { body: { email: "b@gmail.com" } });
-    const [queued] = (await viaSmtp.admin("GET", "/api/admin/link-requests")).data.requests;
-    assert.deepEqual([queued.via, queued.detail, queued.delivery], ["smtp", "250 2.0.0 queued", null]);
-    // The mailbox refuses: Resend sends it, and why the mailbox didn't is kept.
-    const backup = signupSite(resend, { ...SMTP_ENV, SMTP_CONNECT: fakeSmtp({ reject: { AUTH: "535 5.7.8 authentication failed" } }).connect, SIGN_IN_EMAIL_VIA: "smtp" });
-    await backup.call("POST", "/api/login", { body: { email: "c@gmail.com" } });
-    const [viaResend] = (await backup.admin("GET", "/api/admin/link-requests")).data.requests;
-    assert.equal(viaResend.via, "resend");
-    assert.match(viaResend.detail, /^Resend id email_1; SMTP failed first: SMTP: AUTH PLAIN \(credentials hidden\) got 535 5\.7\.8 authentication failed$/);
   } finally {
-    await resend.close();
+    await p.close();
   }
   // A Resend key that can only send: the list says delivery isn't known, rather than failing.
-  const sendOnly = await fakeResend(200, { readStatus: 401 });
+  const sendOnly = await fakeProviders({}, { readStatus: 401 });
   try {
-    const s = signupSite(sendOnly);
+    const s = providerSite(sendOnly);
     await s.call("POST", "/api/login", { body: { email: "d@gmail.com" } });
     const [r] = (await s.admin("GET", "/api/admin/link-requests")).data.requests;
     assert.equal(r.delivery, "unknown (the Resend key can only send)");
   } finally {
     await sendOnly.close();
   }
-  // Neither route: the reason is kept with the refusal.
-  const down = await fakeResend(500);
+});
+
+test("with only Brevo (no Resend), sign-ups still work", async () => {
+  const p = await fakeProviders();
   try {
-    const s = signupSite(down, { ...SMTP_ENV, SMTP_CONNECT: fakeSmtp({ reject: { RCPT: "550 no" } }).connect });
-    await s.call("POST", "/api/login", { body: { email: "e@gmail.com" } });
-    const [failed] = (await s.admin("GET", "/api/admin/link-requests")).data.requests;
-    assert.equal(failed.outcome, "not sent");
-    assert.match(failed.detail, /Resend 500.*; SMTP: RCPT TO:<e@gmail\.com> got 550 no/);
+    const { status } = await providerSite(p, { RESEND_API_KEY: "" }).call("POST", "/api/login", { body: { email: "friend@gmail.com" } });
+    assert.equal(status, 200);
+    assert.deepEqual(p.sent.map((x) => x.via), ["brevo"]);
   } finally {
-    await down.close();
+    await p.close();
   }
 });
 
-test("with only the SMTP mailbox (no Resend), sign-ups still work", async () => {
-  const resend = await fakeResend();
+test("new sign-ups start on weekly emails; signing in again doesn't change anyone's choice", async () => {
+  const p = await fakeProviders();
   try {
-    const smtp = fakeSmtp();
-    const s = signupSite(resend, { ...SMTP_ENV, SMTP_CONNECT: smtp.connect, RESEND_API_KEY: undefined });
-    const { status } = await s.call("POST", "/api/login", { body: { email: "friend@gmail.com" } });
-    assert.equal(status, 200);
-    assert.equal(smtp.messages.length, 1);
+    const s = providerSite(p);
+    await s.admin("POST", "/api/admin/people", { people: [{ email: "me@x.com", owner: true }, { email: "old@x.com" }] });
+    // An existing person who chose daily keeps it.
+    const old = (await s.admin("GET", "/api/admin/people")).data.people.find((x) => x.email === "old@x.com");
+    await s.call("PUT", "/api/me/settings", { token: old.token, body: { frequency: "daily" } });
+    for (const email of ["new@gmail.com", "old@x.com"]) await s.call("POST", "/api/login", { body: { email }, ip: email });
+    const people = (await s.admin("GET", "/api/admin/people")).data.people;
+    const freq = (email) => people.find((x) => x.email === email).frequency;
+    assert.deepEqual([freq("me@x.com"), freq("old@x.com"), freq("new@gmail.com")], ["daily", "daily", "weekly"]);
   } finally {
-    await resend.close();
+    await p.close();
   }
 });
 

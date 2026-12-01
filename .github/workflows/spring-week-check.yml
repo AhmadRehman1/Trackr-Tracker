@@ -7,10 +7,11 @@ on:
         description: "Send a test email now (new listings plus what's coming up; doesn't change saved state)"
         type: boolean
         default: false
-      test_backup_sender:
-        description: "With a test email: send it through SMTP (iCloud+) only, never Resend, to check SMTP works"
-        type: boolean
-        default: false
+      test_email_via:
+        description: "With a test email: send it through one provider only, to check it works"
+        type: choice
+        options: [usual, brevo, ses]
+        default: usual
       send_link_to:
         description: "Email someone a new tracker link (their email address; the old link stops working)"
         type: string
@@ -56,19 +57,16 @@ jobs:
 
       - name: Run watcher
         env:
-          # Emails go through SMTP (iCloud+) first, with Resend (from
-          # noreply@<TRACKER_DOMAIN>) as the backup, which leaves Resend's
-          # monthly allowance for the website's sign-up emails. Set the
-          # MORNING_EMAIL_VIA repository variable to "resend" to put Resend
-          # first again (e.g. on a paid Resend plan).
-          MORNING_EMAIL_VIA: ${{ vars.MORNING_EMAIL_VIA || 'smtp' }}
+          # Morning emails go through Brevo, then SES (when SES_ENABLED is
+          # "true"), never Resend; Resend is kept for sign-in links
+          # (send_link_to). See site/src/mail.js.
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
-          SMTP_HOST: ${{ secrets.SMTP_HOST }}
-          SMTP_PORT: ${{ secrets.SMTP_PORT }}
-          SMTP_USER: ${{ secrets.SMTP_USER }}
-          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AWS_REGION: ${{ secrets.AWS_REGION }}
+          SES_ENABLED: ${{ vars.SES_ENABLED }}
           NOTIFY_EMAIL_TO: ${{ secrets.NOTIFY_EMAIL_TO }}
-          NOTIFY_EMAIL_FROM: ${{ secrets.NOTIFY_EMAIL_FROM }}
           FRIENDS_EMAILS: ${{ secrets.FRIENDS_EMAILS }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # The tracker website (optional; see deploy-site.yml).
@@ -77,7 +75,7 @@ jobs:
           TRACKER_DOMAIN: ${{ vars.TRACKER_DOMAIN }}
           SEND_LINK_TO: ${{ inputs.send_link_to }}
           RUN_REASON: ${{ github.event_name }}
-          FORCE_SMTP: ${{ inputs.test_email && inputs.test_backup_sender && '1' || '' }}
+          MAIL_ONLY: ${{ inputs.test_email && inputs.test_email_via != 'usual' && inputs.test_email_via || '' }}
         run: npm run check -- ${{ inputs.test_email && '--test-email' || '' }} ${{ inputs.refresh_listings && '--refresh-listings' || '' }}
 
       # Also runs when the watcher exits non-zero because one source failed:
