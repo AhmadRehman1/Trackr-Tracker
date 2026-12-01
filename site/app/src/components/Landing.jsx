@@ -1,49 +1,47 @@
 import { useEffect, useRef, useState } from "react";
 import { useApp } from "../App.jsx";
 import { FAMOUS } from "../lib/constants.js";
-import { describeWhen, displayTitle, isOpenNow, nextDateOf } from "../lib/dates.js";
+import { describeWhen, displayTitle, nextDateOf } from "../lib/dates.js";
 import { post } from "../lib/api.js";
-import { campusOf, isNew } from "../lib/listings.js";
+import { campusOf } from "../lib/listings.js";
 import { firmPath } from "../lib/firms.js";
-import { CountUp, InView, reducedMotion, stagger, Words } from "../lib/motion.jsx";
+import { InView, reducedMotion, stagger, Words } from "../lib/motion.jsx";
 import Story from "./Story.jsx";
 import { arrival } from "../lib/arrival.js";
+import { justInPicks, liveNumbers, proofLine } from "../lib/live.js";
+import { MAIL_FROM } from "../lib/constants.js";
 
 const fame = (name) => (FAMOUS.test(name) ? 1 : 0);
 
 /** The front page for visitors: the promise and sign-up, the real product, firms, and what's coming up. */
+// The hero is all there at first paint, with its real numbers: the Worker
+// sends the same markup in the page's HTML (site/src/seo.js, heroHtml), and
+// nothing in it fades or rises in. Keep the two in step.
 export default function Landing() {
   const { data } = useApp();
   const open = data ? data.listings.filter((l) => l.active) : null;
-  // New this week, from campus events nowhere (as in the numbers below).
-  const fresh = open?.filter((l) => !campusOf(l) && isNew(l, data.firstUpload)) ?? null;
+  const numbers = data ? liveNumbers(data.listings, data.firstUpload) : null;
+  const proof = numbers ? proofLine(numbers.listed, data.lastChecked) : null;
   return (
     <div className="landing" id="landing">
       <section className="hero" id="hero" aria-labelledby="hero-title">
         <div className="hero-head">
-          <p className="kicker live-line a-rise" style={stagger(0)}>
+          <p className="kicker live-line">
             <span>Free for UK students</span>
-            {fresh?.length ? (
-              <span key="fresh" className="live-new a-fade">
-                <CountUp to={fresh.length} /> new this week
-              </span>
-            ) : null}
+            {numbers?.fresh ? <span className="live-new">{numbers.fresh} new this week</span> : null}
           </p>
-          <h1 id="hero-title" className="words-in">
-            <Words text="Spring weeks, internships and placements," />{" "}
-            <span className="hero-mark">
-              <Words text="in one place." start={5} />
-            </span>
+          <h1 id="hero-title">
+            Spring weeks, internships and placements, <span className="hero-mark">in one place.</span>
           </h1>
         </div>
         <div className="hero-copy">
-          <div className="a-rise" style={stagger(4.5)}>
-            <JoinForm />
+          <div>
+            <JoinForm proof={proof} />
             <PasteForm />
           </div>
-          <JustIn fresh={fresh} />
+          <JustIn picks={data ? justInPicks(data.listings, data.firstUpload) : []} />
         </div>
-        <figure className="shot hero-shot a-hero-shot">
+        <figure className="shot hero-shot">
           <picture>
             <source srcSet="/shots/app-phone-dark.png" media="(max-width: 560px) and (prefers-color-scheme: dark)" />
             <source srcSet="/shots/app-phone-light.png" media="(max-width: 560px)" />
@@ -51,7 +49,7 @@ export default function Landing() {
             <img src="/shots/app-desktop-light.png" width="720" height="530" alt="The tracker on a laptop: listings with deadlines, and applications marked as applied, online test and interview." />
           </picture>
         </figure>
-        <HeroStats open={open} />
+        <HeroStats numbers={numbers} />
       </section>
       <Firms open={open} />
       <Story />
@@ -72,13 +70,7 @@ const JUST_IN_MS = 4000;
  * the tab is hidden, and always with reduced motion. Each links to that
  * firm on the list.
  */
-function JustIn({ fresh }) {
-  const picks =
-    fresh
-      ?.filter((l) => isOpenNow(l) && l.deadline)
-      .sort((a, b) => fame(b.company) - fame(a.company) || a.deadline.localeCompare(b.deadline))
-      .filter((l, i, all) => all.findIndex((o) => o.company === l.company) === i)
-      .slice(0, 6) ?? [];
+function JustIn({ picks }) {
   const [at, setAt] = useState(0);
   const [held, setHeld] = useState(false);
   const touch = useRef(null);
@@ -150,7 +142,8 @@ function JustIn({ fresh }) {
           </span>
         )}
       </div>
-      <a key={pick.key} className="just-in-body" href={`/opportunities?q=${encodeURIComponent(pick.company)}`}>
+      {/* The first is there at first paint; the ones after it rise in. */}
+      <a key={pick.key} className={at ? "just-in-body is-next" : "just-in-body"} href={`/opportunities?q=${encodeURIComponent(pick.company)}`}>
         <strong>{pick.company}</strong>
         <span className="just-in-title">{displayTitle(pick)}</span>
         {when && <span className={`just-in-when${when.urgent ? " urgent" : ""}`}>{when.label}</span>}
@@ -160,7 +153,7 @@ function JustIn({ fresh }) {
   );
 }
 
-function JoinForm() {
+function JoinForm({ proof }) {
   const { joinNote, setJoinNote } = useApp();
   const [busy, setBusy] = useState(false);
   const email = useRef(null);
@@ -179,7 +172,7 @@ function JoinForm() {
       const { ok, data } = await post("/api/login", { email: address, trap: form.trap.value, from: arrival() });
       setJoinNote(
         ok
-          ? { text: data.repeat ? data.message : `${data.message ?? "Check your inbox."} ${sentTip(address)}`, tone: "ok" }
+          ? { text: data.repeat ? data.message : `${data.message ?? "Check your inbox."} It’s from ${MAIL_FROM}. ${sentTip(address)}`, tone: "ok" }
           : { text: data.error ?? "Couldn't send that. Try again in a minute.", tone: "error" },
       );
     } catch {
@@ -193,8 +186,11 @@ function JoinForm() {
     <>
       <form className="join-form" id="join-form" noValidate onSubmit={onSubmit}>
         <div className="join-field">
-          <label htmlFor="join-email">Email</label>
-          <input id="join-email" name="email" ref={email} type="email" inputMode="email" autoComplete="email" placeholder="you@uni.ac.uk" required />
+          <label htmlFor="join-email">Email address</label>
+          <p className="hint" id="join-email-hint">
+            Any email address works
+          </p>
+          <input id="join-email" name="email" ref={email} type="email" inputMode="email" autoComplete="email" placeholder="name@example.com" aria-describedby="join-email-hint" required />
         </div>
         {/* Hidden from people; bots fill it in. */}
         {/* Not "website": Safari's AutoFill fills that from your contact card, and real people looked like bots. */}
@@ -203,7 +199,11 @@ function JoinForm() {
           Get my tracker
         </button>
       </form>
-      <p key={note.text} id="join-note" className={`join-note a-fade ${note.tone}`.trim()} role="status" aria-live="polite">
+      <p className="join-proof" id="join-proof">
+        {proof}
+      </p>
+      {/* Only a changed note fades in: the first one is there at first paint. */}
+      <p key={note.text} id="join-note" className={`join-note${joinNote ? " a-fade" : ""} ${note.tone}`.trim()} role="status" aria-live="polite">
         {note.text}
       </p>
       <p className="hint signup-legal">
@@ -240,21 +240,19 @@ function PasteForm() {
   );
 }
 
-function HeroStats({ open: all }) {
-  // Campus events are left out, as in the list (until you pick that university).
-  const open = all?.filter((l) => !campusOf(l));
-  const firms = open ? new Set(open.map((l) => l.company)).size : null;
+/** The live numbers, as they are: no counting up (the Worker sends them in the HTML). */
+function HeroStats({ numbers }) {
   const stats = [
-    [open?.length, "listed"],
-    [open?.filter(isOpenNow).length, "taking applications"],
-    [firms, "firms"],
+    [numbers?.listed, "listed"],
+    [numbers?.taking, "taking applications"],
+    [numbers?.firms, "firms"],
   ];
   return (
-    <dl id="hero-stats" className="hero-stats a-rise" style={stagger(6)}>
+    <dl id="hero-stats" className="hero-stats">
       {stats.map(([n, label]) => (
         <div className="hero-stat" key={label}>
           <dt>{label}</dt>
-          <dd>{n === undefined || n === null ? <span className="sk sk-word" aria-hidden="true" /> : <CountUp to={n} />}</dd>
+          <dd>{n === undefined || n === null ? <span className="sk sk-word" aria-hidden="true" /> : n}</dd>
         </div>
       ))}
     </dl>
@@ -294,7 +292,7 @@ function Firms({ open }) {
 function sentTip(address) {
   return /\.(ac\.uk|edu)$/i.test(address)
     ? "Not there? University email often holds new senders in Junk or Quarantine, so check there, or use a personal Gmail or iCloud address."
-    : "Not there in a minute? Check Junk or Spam (and Promotions in Gmail).";
+    : "Check your spam folder if it’s not there in a minute.";
 }
 
 function ComingUp({ open }) {

@@ -1,10 +1,18 @@
 import { firmName, namesAFirm, slugOf } from "./firms.js";
+import { justInPicks, liveNumbers, londonDay, proofLine } from "../app/src/lib/live.js";
+import { describeWhen, displayTitle } from "../app/src/lib/dates.js";
+import { PRODUCT, RESOURCES } from "../app/src/lib/nav.js";
 // What search engines (and anyone without JavaScript) get for the two app
 // pages, / and /opportunities: the page's own title, description and
 // canonical link, and the listings themselves as plain HTML, filled into
 // index.html between <!--ssr--> and <!--/ssr-->. The same listings go in as
 // JSON (#boot-data), so the app starts with them instead of fetching them
 // again. The app replaces the plain HTML when it starts. Plus /sitemap.xml.
+//
+// The front page's HTML is the app's own hero (Landing.jsx), with the real
+// numbers and the sign-up form, so a visitor sees the page itself at first
+// paint, not a blank page or zeros, and the app takes over without anything
+// moving. Keep heroHtml in step with Landing.jsx.
 
 const PAGES = {
   home: {
@@ -63,29 +71,82 @@ function list(listings) {
   return `<ul class="seo-list">\n${listings.map(item).join("\n")}\n</ul>`;
 }
 
-/** The page's content as plain HTML: a header with the site's links, then the listings. */
-export function pageBody(page, listings) {
+/** The site header, as the static pages draw it (Page.jsx SiteHeader): the app draws the same. */
+function siteHeader() {
+  const group = (id, label, links, two) => `<div class="menu-group"><button type="button" class="nav-link nav-trigger" id="trigger-${id}" aria-expanded="false" aria-controls="menu-${id}">${label}<span class="caret" aria-hidden="true"></span></button>
+<div class="nav-panel" id="menu-${id}" hidden><ul class="panel-list${two ? " two" : ""}">${links.map(([href, title, text]) => `<li><a href="${esc(href)}"><strong>${esc(title)}</strong><span>${esc(text)}</span></a></li>`).join("")}</ul></div></div>`;
+  return `<header class="top"><div class="wrap"><div class="brand"><a href="/" class="wordmark-link"><span class="wordmark">Ahmad’s <span class="struck">Trackr</span></span></a>
+<nav class="guest-nav" aria-label="Site">${group("product", "Product", PRODUCT, true)}${group("resources", "Resources", RESOURCES, false)}<a href="/signin" class="nav-link" id="sign-in">Sign in</a> <a href="/signup" rel="nofollow" class="button small lift" data-start="">Get started</a> <button type="button" class="nav-link menu-button" id="menu-button" aria-expanded="false" aria-controls="mobile-menu">Menu</button></nav></div></div></header>`;
+}
+
+/** "New this week": the first of the listings the app's card goes through (Landing.jsx JustIn). */
+function justInHtml(picks) {
+  if (!picks.length) return "";
+  const pick = picks[0];
+  const when = describeWhen(pick);
+  const nav =
+    picks.length > 1
+      ? `<span class="just-in-nav"><button type="button" class="just-in-step press"><span aria-hidden="true">‹</span><span class="visually-hidden">Previous</span></button><span class="just-in-count" aria-live="polite">1 of ${picks.length}</span><button type="button" class="just-in-step press"><span aria-hidden="true">›</span><span class="visually-hidden">Next</span></button></span>`
+      : "";
+  return `<section class="just-in" aria-roledescription="carousel" aria-label="New this week"><div class="just-in-head"><span class="just-in-label">New this week</span>${nav}</div>
+<a class="just-in-body" href="/opportunities?q=${encodeURIComponent(pick.company)}"><strong>${esc(pick.company)}</strong><span class="just-in-title">${esc(displayTitle(pick))}</span>${when ? `<span class="just-in-when${when.urgent ? " urgent" : ""}">${esc(when.label)}</span>` : ""}</a></section>`;
+}
+
+/**
+ * The front page's hero as the app first draws it (Landing.jsx): the live
+ * line, headline, sign-up form with the proof under its button, the
+ * product shot and the live numbers, all real and nothing hidden.
+ */
+export function heroHtml({ listings, firstUpload = null, lastChecked = null }, now = new Date()) {
+  const n = liveNumbers(listings, firstUpload);
+  const proof = proofLine(n.listed, lastChecked, now) ?? "";
+  const stat = (value, label) => `<div class="hero-stat"><dt>${label}</dt><dd>${value}</dd></div>`;
+  return `<div class="landing" id="landing"><section class="hero" id="hero" aria-labelledby="hero-title">
+<div class="hero-head"><p class="kicker live-line"><span>Free for UK students</span>${n.fresh ? `<span class="live-new">${n.fresh} new this week</span>` : ""}</p>
+<h1 id="hero-title">Spring weeks, internships and placements, <span class="hero-mark">in one place.</span></h1></div>
+<div class="hero-copy"><div><form class="join-form" id="join-form" novalidate><div class="join-field"><label for="join-email">Email address</label><p class="hint" id="join-email-hint">Any email address works</p><input id="join-email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com" aria-describedby="join-email-hint" required></div><input class="trap" name="trap" tabindex="-1" autocomplete="off" aria-hidden="true" hidden><button type="submit" id="join-button" class="lift">Get my tracker</button></form>
+<p class="join-proof" id="join-proof">${esc(proof)}</p>
+<p id="join-note" class="join-note" role="status" aria-live="polite">No password: we email you a link. Signed up before? Use the same box.</p>
+<p class="hint signup-legal">By signing up you agree to our <a href="/terms">terms</a> and <a href="/privacy">privacy policy</a>.</p></div>
+${justInHtml(justInPicks(listings, firstUpload))}</div>
+<figure class="shot hero-shot"><picture><source srcset="/shots/app-phone-dark.png" media="(max-width: 560px) and (prefers-color-scheme: dark)"><source srcset="/shots/app-phone-light.png" media="(max-width: 560px)"><source srcset="/shots/app-desktop-dark.png" media="(prefers-color-scheme: dark)"><img src="/shots/app-desktop-light.png" width="720" height="530" alt="The tracker on a laptop: listings with deadlines, and applications marked as applied, online test and interview."></picture></figure>
+<dl id="hero-stats" class="hero-stats">${stat(n.listed, "listed")}${stat(n.taking, "taking applications")}${stat(n.firms, "firms")}</dl>
+</section></div>`;
+}
+
+/**
+ * The page's content as plain HTML, inside a .ssr box the app replaces:
+ * the front page's real hero then the listings, or the live list.
+ * `data` is what /api/demo returns ({ listings, firstUpload, lastChecked }).
+ */
+export function pageBody(page, data) {
+  const listings = Array.isArray(data) ? data : data.listings;
   const current = currentOf(listings);
   const open = current.filter((l) => isOpen(l, today())).sort((a, b) => nextDate(a).localeCompare(nextDate(b)));
   const later = current.filter((l) => !isOpen(l, today())).sort((a, b) => a.company.localeCompare(b.company));
   const header = `<header class="top"><div class="wrap"><div class="brand"><a href="/" class="wordmark-link"><span class="wordmark">Ahmad's <span class="struck">Trackr</span></span></a>
 <nav class="seo-nav" aria-label="Site"><a href="/opportunities">Opportunities</a> <a href="/firms">Firms</a> <a href="/how-it-works">How it works</a> <a href="/test-prep">Test preparation</a> <a href="/faq">Questions</a> <a href="/signup">Get started</a></nav></div></div></header>`;
-  const main =
-    page === "home"
-      ? `<p class="kicker">For UK university students. Free.</p>
-<h1>Spring weeks, internships and placements, in one place.</h1>
+  if (page === "home") {
+    return `<div class="ssr"><a class="skip" href="#hero">Skip to sign-up</a>
+${siteHeader()}
+<main class="wrap">
+${heroHtml(Array.isArray(data) ? { listings } : data)}
+<section class="seo-page" aria-labelledby="ssr-open-title">
 <p class="lede">Ahmad's Trackr gathers listings from The Trackr, TargetJobs, Higherin and over 100 firms' own careers sites, checked every morning. Keep track of what you've applied to, and get an email before anything closes.</p>
-<h2>Taking applications now</h2>
+<h2 id="ssr-open-title">Taking applications now</h2>
 ${list(open.slice(0, 25))}
-<p><a href="/opportunities">See all ${current.length} opportunities</a> · <a href="/signup">Get your free tracker</a></p>`
-      : `<h1>All ${current.length} opportunities, live</h1>
+<p><a href="/opportunities">See all ${current.length} opportunities</a> · <a href="/signup">Get your free tracker</a></p>
+</section>
+</main></div>`;
+  }
+  const main = `<h1>All ${current.length} opportunities, live</h1>
 <p class="lede">Every UK spring week, internship, placement and insight day we can find, checked every morning, with closing dates and links to each firm's own page.</p>
 <h2>Taking applications (${open.length})</h2>
 ${list(open)}
 <h2>Opening later (${later.length})</h2>
 ${list(later)}
 <p><a href="/signup">Get your free tracker</a> to save what you apply to and get an email before anything closes.</p>`;
-  return `${header}\n<main class="wrap seo-page">\n${main}\n</main>`;
+  return `<div class="ssr">${header}\n<main class="wrap seo-page">\n${main}\n</main></div>`;
 }
 
 /**
@@ -148,7 +209,8 @@ export function renderPage(html, page, data, origin, dataText = null, kept = nul
     .replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${esc(description)}">`)
     .replace("</head>", `<link rel="canonical" href="${esc(url)}">\n<meta property="og:url" content="${esc(url)}">\n${ld}</head>`)
     // `kept`: somewhere to keep the page's body for the day (the same listings make the same body).
-    .replace(/<!--ssr-->[\s\S]*<!--\/ssr-->/, () => `<!--ssr-->\n${kept ? (kept[`${page}:${today()}`] ??= pageBody(page, listings)) : pageBody(page, listings)}\n<!--/ssr-->`)
+    // Kept per day in London, so the proof's "today" is never a day out.
+    .replace(/<!--ssr-->[\s\S]*<!--\/ssr-->/, () => `<!--ssr-->\n${kept ? (kept[`${page}:${today()}:${londonDay()}`] ??= pageBody(page, data)) : pageBody(page, data)}\n<!--/ssr-->`)
     .replace("</body>", () => `<script type="application/json" id="boot-data">${json}</script>\n</body>`);
 }
 

@@ -16,6 +16,8 @@ import { isOpen, isPast, renderPage, sitemap, today } from "./seo.js";
 import { breadcrumbs, firmBody, firmMeta, firmsIndexBody, firmsOf, hasPage, inTemplate, listedFirms } from "./firms.js";
 import { MAX_PICKS, askModel, asksAsFirstYear, isAllowanceError, kindsOf, pickInput, readPicks, readRequest, readSearch, searchInput, shortlist, wordsPlan } from "./suggest.js";
 import { YEARS } from "../app/src/lib/types.js";
+import { CARRIED, carriedFrom, carryLinks } from "../app/src/lib/carry.js";
+import { liveNumbers, londonDay, proofLine } from "../app/src/lib/live.js";
 
 export const STATUSES = ["not_started", "applied", "online_test", "interview", "offer", "rejected", "not_interested"];
 // Email settings: how often, and which types (the page's type filters).
@@ -81,42 +83,118 @@ export default {
 
   async fetch(request, env) {
     const url = new URL(request.url);
-    // One address per page for search engines: www. and http:// go to
-    // https://<domain>. Pages only; API calls and calendar feeds answer anywhere.
-    const preferred = preferredUrl(url);
-    if (preferred && (request.method === "GET" || request.method === "HEAD") && !/^\/(api|cal)\//.test(url.pathname)) return Response.redirect(preferred, 301);
-    if (url.pathname === "/app.webmanifest") return personalManifest(url);
-    // The front page and the live list (the same file; the app shows the
-    // list instead of the landing sections) come with their listings in the
-    // HTML, for search engines (see seo.js).
-    const page = url.pathname === "/" ? "home" : /^\/opportunities\/?$/.test(url.pathname) ? "opportunities" : null;
-    if (page && env.ASSETS) return edgeCached(request, env, () => appPage(env, url, request, page));
-    if (url.pathname === "/sitemap.xml" && env.DB) return edgeCached(request, env, () => sitemapResponse(env.DB, url));
-    // A page for each firm, and an A to Z of them (see firms.js).
-    const firmPath = /^\/firms(?:\/([a-z0-9-]{1,80}))?\/?$/.exec(url.pathname);
-    if (firmPath && env.ASSETS && env.DB && (request.method === "GET" || request.method === "HEAD")) return edgeCached(request, env, () => firmPage(env, url, request, firmPath[1] ?? null));
-    // Signing in is the sign-up page, saying "send me my link again".
-    if (/^\/signin\/?$/.test(url.pathname) && env.ASSETS) return env.ASSETS.fetch(new Request(new URL("/signup", url), request));
-    const cal = /^\/cal\/([A-Za-z0-9_-]{20,100})\.ics$/.exec(url.pathname);
-    if (cal && (request.method === "GET" || request.method === "HEAD")) return edgeCached(request, env, () => calendar(env.DB, url, cal[1]), CALENDAR_TTL).catch((err) => {
-      console.error(err);
-      return new Response("Something went wrong", { status: 500 });
-    });
-    const unsub = /^\/api\/unsubscribe\/([0-9a-f]{48})$/.exec(url.pathname);
-    if (unsub) return unsubscribe(request, env.DB, unsub[1]).catch((err) => {
-      console.error(err);
-      return new Response("Something went wrong", { status: 500 });
-    });
-    if (!url.pathname.startsWith("/api/")) return notFoundPage(env, url);
-    try {
-      return await route(request, env, url);
-    } catch (err) {
-      if (err instanceof HttpError) return json({ error: err.message }, err.status);
-      console.error(err);
-      return json({ error: "Something went wrong" }, 500);
-    }
+    // Where the visit came from (?ref=, utm_source) is added to every internal
+    // link on the pages served here, so it reaches whichever sign-up form is
+    // used (see app/src/lib/carry.js). Nothing is kept on the device.
+    const carried = carriedFrom(url.search);
+    const page = await pageResponse(request, env, url);
+    return page ? withCarry(page, carried) : apiResponse(request, env, url);
   },
 };
+
+/** A page (HTML, or a redirect), or null for the API, calendar feeds and the sitemap. */
+async function pageResponse(request, env, url) {
+  // One address per page for search engines: www. and http:// go to
+  // https://<domain>. Pages only; API calls and calendar feeds answer anywhere.
+  const preferred = preferredUrl(url);
+  if (preferred && (request.method === "GET" || request.method === "HEAD") && !/^\/(api|cal)\//.test(url.pathname)) return Response.redirect(preferred, 301);
+  if (url.pathname === "/app.webmanifest") return personalManifest(url);
+  // The front page and the live list (the same file; the app shows the
+  // list instead of the landing sections) come with their listings in the
+  // HTML, for search engines (see seo.js).
+  const page = url.pathname === "/" ? "home" : /^\/opportunities\/?$/.test(url.pathname) ? "opportunities" : null;
+  if (page && env.ASSETS) return edgeCached(request, env, () => appPage(env, url, request, page));
+  // A page for each firm, and an A to Z of them (see firms.js).
+  const firmPath = /^\/firms(?:\/([a-z0-9-]{1,80}))?\/?$/.exec(url.pathname);
+  if (firmPath && env.ASSETS && env.DB && (request.method === "GET" || request.method === "HEAD")) return edgeCached(request, env, () => firmPage(env, url, request, firmPath[1] ?? null));
+  // The static pages (wrangler.toml sends them here first). Signing in is
+  // the sign-up page, saying "send me my link again"; it has the proof
+  // under its button filled in.
+  const staticPath = STATIC_PAGE.exec(url.pathname);
+  if (staticPath && env.ASSETS) return staticPage(request, env, url, staticPath[1]);
+  if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/cal/") || url.pathname === "/sitemap.xml") return null;
+  return notFoundPage(env, url);
+}
+
+async function apiResponse(request, env, url) {
+  if (url.pathname === "/sitemap.xml" && env.DB) return edgeCached(request, env, () => sitemapResponse(env.DB, url));
+  const cal = /^\/cal\/([A-Za-z0-9_-]{20,100})\.ics$/.exec(url.pathname);
+  if (cal && (request.method === "GET" || request.method === "HEAD")) return edgeCached(request, env, () => calendar(env.DB, url, cal[1]), CALENDAR_TTL).catch((err) => {
+    console.error(err);
+    return new Response("Something went wrong", { status: 500 });
+  });
+  const unsub = /^\/api\/unsubscribe\/([0-9a-f]{48})$/.exec(url.pathname);
+  if (unsub) return unsubscribe(request, env.DB, unsub[1]).catch((err) => {
+    console.error(err);
+    return new Response("Something went wrong", { status: 500 });
+  });
+  if (!url.pathname.startsWith("/api/")) return notFoundPage(env, url);
+  try {
+    return await route(request, env, url);
+  } catch (err) {
+    if (err instanceof HttpError) return json({ error: err.message }, err.status);
+    console.error(err);
+    return json({ error: "Something went wrong" }, 500);
+  }
+}
+
+// The static pages the Worker serves (wrangler.toml's run_worker_first), so
+// their links can carry ?ref= and /signup can show live numbers.
+const STATIC_PAGE = /^\/(signup|signin|faq|how-it-works|test-prep|privacy|terms|accessibility)\/?$/;
+
+/** An HTML page with this visit's ?ref= and utm_source on its internal links; anything else as it is. */
+export async function withCarry(res, carried) {
+  if (!carried.length || !res.body || !(res.headers.get("Content-Type") ?? "").includes("text/html")) return res;
+  const headers = new Headers(res.headers);
+  headers.delete("Content-Length");
+  headers.delete("ETag");
+  return new Response(carryLinks(await res.text(), carried), { status: res.status, headers });
+}
+
+/**
+ * A static page from site/public. /signup (and /signin) get the line of
+ * proof under the button (the live count and when it was checked), kept in
+ * Cloudflare's cache under the snapshot and the day; left empty, never made
+ * up, if the listings can't be read.
+ */
+async function staticPage(request, env, url, name) {
+  const file = new URL(`/${name === "signin" ? "signup" : name}`, url);
+  if (name !== "signup" && name !== "signin") return env.ASSETS.fetch(new Request(file, request));
+  // One copy whatever the link carried (?from=, ?ref=, ?follow=): the page is the same.
+  const bare = new Request(new URL(url.pathname, url), { method: request.method });
+  return edgeCached(bare, env, async () => {
+    const asset = await env.ASSETS.fetch(new Request(file, { method: "GET" }));
+    if (!asset.ok || !(asset.headers.get("Content-Type") ?? "").includes("text/html")) return asset;
+    const headers = new Headers(asset.headers);
+    headers.delete("Content-Length");
+    headers.delete("ETag");
+    headers.set("Cache-Control", "public, max-age=0, must-revalidate");
+    let proof = "";
+    try {
+      proof = (await proofNow(env.DB)) ?? "";
+    } catch (err) {
+      console.error(err);
+      headers.set("Cache-Control", "no-store");
+    }
+    const html = (await asset.text()).replace('<p class="join-proof" id="signup-proof"></p>', () => `<p class="join-proof" id="signup-proof">${esc(proof)}</p>`);
+    return new Response(request.method === "HEAD" ? null : html, { status: 200, headers });
+  });
+}
+
+/** "1,433 live programmes, checked at 5:52am today", worked out once a day per snapshot (null if there are none). */
+async function proofNow(db) {
+  if (!db) return null;
+  const data = await openListings(db);
+  const memo = await openListingsText(db);
+  const day = londonDay();
+  if (memo.proofDay !== day) {
+    memo.proof = proofLine(liveNumbers(data.listings, data.firstUpload).listed, data.lastChecked);
+    memo.proofDay = day;
+  }
+  return memo.proof;
+}
+
+const esc = (text) => String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 /** The https://, no-www address for this page, or null if it's already there (or on this computer). */
 export function preferredUrl(url) {
@@ -995,7 +1073,8 @@ async function turnEmailsOff(db, id, via, on = false) {
 //    under row 0's stamp, so most visits and crawls don't run any of this
 //    and a new snapshot is never hidden behind an old page.
 const SNAPSHOT_PART = 400_000;
-const SNAPSHOT_VERSION = 3;
+// 4: row 0 also has lastChecked, when the listings were last uploaded (the morning update).
+const SNAPSHOT_VERSION = 4;
 const MEMO_MS = 5 * 60_000;
 const memos = new WeakMap();
 // The latest stamp each Worker has seen, for a Worker that has no listings in memory.
@@ -1011,9 +1090,9 @@ export function listingText(row) {
 async function writeSnapshot(db) {
   const [rows, first] = await Promise.all([
     db.prepare("SELECT key, data, first_seen, last_seen, active FROM listings WHERE active = 1").all(),
-    db.prepare("SELECT MIN(first_seen) AS at FROM listings").first(),
+    db.prepare("SELECT MIN(first_seen) AS at, MAX(last_seen) AS checked FROM listings").first(),
   ]);
-  const meta = { v: SNAPSHOT_VERSION, made: crypto.randomUUID(), statuses: STATUSES, firstUpload: first?.at ?? null };
+  const meta = { v: SNAPSHOT_VERSION, made: crypto.randomUUID(), statuses: STATUSES, firstUpload: first?.at ?? null, lastChecked: first?.checked ?? null };
   const text = `[${rows.results.map(listingText).join(",")}]`;
   const parts = [];
   for (let at = 0; at < text.length; ) {
@@ -1081,14 +1160,14 @@ function stampOf(text) {
 /** The open listings parsed ({ statuses, firstUpload, listings }), for pages that work with them. Shared: don't change it. */
 async function openListings(db) {
   const memo = await openListingsText(db);
-  memo.parsed ??= { statuses: memo.meta.statuses, firstUpload: memo.meta.firstUpload, listings: JSON.parse(memo.text) };
+  memo.parsed ??= { statuses: memo.meta.statuses, firstUpload: memo.meta.firstUpload, lastChecked: memo.meta.lastChecked ?? null, listings: JSON.parse(memo.text) };
   return memo.parsed;
 }
 
 /** What /api/demo returns, as text: the open listings pasted in as they are. */
 async function demoText(db) {
   const memo = await openListingsText(db);
-  memo.demo ??= `{"statuses":${JSON.stringify(memo.meta.statuses)},"firstUpload":${JSON.stringify(memo.meta.firstUpload)},"listings":${memo.text}}`;
+  memo.demo ??= `{"statuses":${JSON.stringify(memo.meta.statuses)},"firstUpload":${JSON.stringify(memo.meta.firstUpload)},"lastChecked":${JSON.stringify(memo.meta.lastChecked ?? null)},"listings":${memo.text}}`;
   return memo.demo;
 }
 
@@ -1123,7 +1202,10 @@ async function edgeCached(request, env, make, ttl = EDGE_TTL) {
     return make();
   }
   const keyUrl = new URL(request.url);
-  keyUrl.searchParams.set("_edge", `${env.VERSION?.id ?? "dev"}.${stamp ?? "none"}.${today()}`);
+  // One copy whatever ?ref= a visit carries: it's added to the links afterwards (withCarry).
+  for (const name of CARRIED) keyUrl.searchParams.delete(name);
+  // The day in London too: the proof under the sign-up button says "today".
+  keyUrl.searchParams.set("_edge", `${env.VERSION?.id ?? "dev"}.${stamp ?? "none"}.${today()}.${londonDay()}`);
   const key = new Request(keyUrl, { method: "GET" });
   const hit = await cache.match(key).catch(() => null);
   if (hit) {

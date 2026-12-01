@@ -111,7 +111,8 @@
   // Hidden from the header on phones, so it's here instead (gone once you have a tracker).
   if ($("sign-in")) {
     const signIn = el("a", "sheet-signin", "Sign in");
-    signIn.href = "/signin";
+    // The header's own link, so it keeps anything the Worker added (a visit's ?ref=).
+    signIn.href = $("sign-in").getAttribute("href") || "/signin";
     sheet.append(signIn);
   }
   const setSheet = (openIt) => {
