@@ -45,9 +45,10 @@ const MAX_NOTE = 2000;
 const MAX_BODY = 1_000_000;
 
 // "Email me my link" limits. Sign-in emails go through Resend (100 a day
-// free), then Brevo (300 a day, shared with the morning emails, which go
-// out first), then SES when it's on (src/mail.js). LOGIN_DAILY_LIMIT overrides.
-const LOGIN_DAILY_LIMIT = 300;
+// free), then Brevo (300), then SES when it's on, then the iCloud+ mailbox
+// (about 1,000), all but Resend shared with the morning emails (src/mail.js).
+// LOGIN_DAILY_LIMIT (a GitHub variable, see deploy.sh) overrides.
+const LOGIN_DAILY_LIMIT = 1000;
 // Long enough to stop repeats flooding an inbox, short enough to "send it again" if one goes missing.
 const LOGIN_PER_EMAIL_MINUTES = 2;
 // Per network, not per person: a hall of residence, campus Wi-Fi (eduroam)
@@ -833,7 +834,7 @@ export async function onSchedule(env, date) {
 /** The last 20 scheduler firings, newest first. */
 /**
  * A test of the email providers, from "Test the website's emails" in GitHub
- * Actions: { route: "resend" | "brevo" | "ses" | "overflow" }. "overflow"
+ * Actions: { route: "resend" | "brevo" | "ses" | "smtp" | "overflow" }. "overflow"
  * has Resend act full for the day, so Brevo has to send it. "ses" works
  * before SES_ENABLED is on. It goes to the owner (or `to`), looks like a
  * sign-in email but links to the front page, and isn't counted against the
@@ -842,7 +843,8 @@ export async function onSchedule(env, date) {
 const TEST_ROUTES = {
   resend: { label: "through Resend, the usual way", options: { only: "resend" } },
   brevo: { label: "through Brevo, the first backup", options: { only: "brevo" } },
-  ses: { label: "through Amazon SES, the last backup", options: { only: "ses" } },
+  ses: { label: "through Amazon SES", options: { only: "ses" } },
+  smtp: { label: "through the iCloud+ mailbox, the last backup", options: { only: "smtp" } },
   overflow: { label: "Resend full for the day, so the next provider sent it", options: { pretendFull: "resend" } },
 };
 

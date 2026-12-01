@@ -59,8 +59,8 @@ async function project(state) {
   await cp(join(ROOT, "src"), join(dir, "src"), { recursive: true });
   // src/personal.js shares the website's university list.
   await cp(join(ROOT, "site/app/src/lib"), join(dir, "site/app/src/lib"), { recursive: true });
-  // src/notify.js sends through the website's site/src/mail.js.
-  await cp(join(ROOT, "site/src/mail.js"), join(dir, "site/src/mail.js"));
+  // src/notify.js sends through the website's site/src/mail.js (and its smtp.js).
+  for (const f of ["mail.js", "smtp.js"]) await cp(join(ROOT, "site/src", f), join(dir, "site/src", f));
   await copyFile(join(ROOT, "package.json"), join(dir, "package.json"));
   await symlink(join(ROOT, "node_modules"), join(dir, "node_modules"), "dir");
   await mkdir(join(dir, "data"));

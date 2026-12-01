@@ -22,7 +22,7 @@ import {
   writeTrackerIssue,
 } from "./tracker.js";
 import { renderEmail, renderLinkEmail } from "./email.js";
-import { friendAddresses, maskAddress, parseRecipients, sendEmail, unsubscribeHeaders } from "./notify.js";
+import { closeSmtp, friendAddresses, maskAddress, parseRecipients, sendEmail, unsubscribeHeaders } from "./notify.js";
 import { emailFor } from "./personal.js";
 import {
   fetchFirstSeen,
@@ -655,7 +655,9 @@ function reportUrl() {
   return `${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/blob/${GITHUB_REF_NAME || "main"}/data/opportunities.md`;
 }
 
-main().catch((err) => {
-  console.error("Opportunity check failed:", err);
-  process.exitCode = 1;
-});
+main()
+  .catch((err) => {
+    console.error("Opportunity check failed:", err);
+    process.exitCode = 1;
+  })
+  .finally(closeSmtp);

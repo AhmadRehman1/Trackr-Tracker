@@ -3,14 +3,15 @@
 // the next is tried only when one is at its limit or down.
 
 import { AwsClient } from "aws4fetch";
+import { sendSmtp } from "./smtp.js";
 
 export const ROUTES = {
   // Sign-up and sign-in links.
-  auth: ["resend", "brevo", "ses"],
+  auth: ["resend", "brevo", "ses", "smtp"],
   // The morning emails. Never Resend, so they can't use up the sign-up allowance.
-  digest: ["brevo", "ses"],
+  digest: ["brevo", "ses", "smtp"],
   // Feedback and alerts to the owner: same as digests.
-  owner: ["brevo", "ses"],
+  owner: ["brevo", "ses", "smtp"],
 };
 
 const NAME = "Ahmad's Trackr";
@@ -85,6 +86,33 @@ const PROVIDERS = {
       return res.MessageId;
     },
   },
+  // The iCloud+ mailbox (about 1,000 a day), the overflow until SES is on.
+  smtp: {
+    name: "SMTP",
+    ready: (env) => !!(env.SMTP_HOST && env.SMTP_USER && env.SMTP_PASS && env.MAIL_DOMAIN),
+    async send(env, m) {
+      const settings = {
+        host: env.SMTP_HOST,
+        port: env.SMTP_PORT || 587,
+        user: env.SMTP_USER,
+        pass: env.SMTP_PASS,
+        from: `${NAME} <${from(env)}>`,
+        replyTo: replyTo(env, m),
+        domain: env.MAIL_DOMAIN,
+      };
+      try {
+        // The daily run passes its own sender (one login for the whole run).
+        if (env.SMTP_SEND) return await env.SMTP_SEND(m, settings);
+        const connect = env.SMTP_CONNECT ?? (await import("cloudflare:sockets")).connect;
+        return await sendSmtp(m, settings, connect);
+      } catch (err) {
+        const message = err.message.startsWith("SMTP") ? err.message : `SMTP: ${err.message}`;
+        // A refused recipient (550-553) is the address; anything else is the mailbox being full or down.
+        const badAddress = (/RCPT TO.* got 55[0-3]/.test(message) || (err.command === "RCPT TO" && err.responseCode >= 550 && err.responseCode <= 553)) && !LIMIT.test(message);
+        throw new SendError(message, !badAddress);
+      }
+    },
+  },
 };
 
 /**
@@ -142,7 +170,7 @@ export async function send(env, type, message, { only = null, pretendFull = null
       if (pretendFull === via) throw new SendError(`${provider.name} 429: daily_quota_exceeded (pretend, for the test)`, true);
       const id = await provider.send(env, message);
       console.log(`${tag} via=${via}${failures.length ? ` after=${failures.map((f) => f.via).join(",")}` : ""}`);
-      return { via, detail: [`${provider.name} id ${id ?? "unknown"}`, ...failures.map((f) => `${f.name} failed first: ${f.message}`)].join("; ") };
+      return { via, detail: [`${provider.name} ${via === "smtp" ? "said" : "id"} ${id ?? "unknown"}`, ...failures.map((f) => `${f.name} failed first: ${f.message}`)].join("; ") };
     } catch (err) {
       failures.push({ via, name: provider.name, message: err.message, fallback: err.fallback !== false });
       if (err.fallback === false) {

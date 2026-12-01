@@ -33,10 +33,10 @@ test("parseRecipients reads names and keeps bare addresses working", () => {
 });
 
 // Sending: through site/src/mail.js, Brevo first for digests, Resend for links.
-import { sendEmail, unsubscribeHeaders } from "../src/notify.js";
-import { fakeProviders, QUOTA } from "./helpers/fake-mail.js";
+import { closeSmtp, sendEmail, unsubscribeHeaders } from "../src/notify.js";
+import { fakeProviders, fakeSmtpServer, QUOTA } from "./helpers/fake-mail.js";
 
-const KEYS = ["RESEND_API_KEY", "RESEND_API_URL", "BREVO_API_KEY", "BREVO_API_URL", "AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_REGION", "SES_ENABLED", "SES_API_URL", "TRACKER_DOMAIN", "NOTIFY_EMAIL_TO", "REPLY_TO", "MAIL_ONLY"];
+const KEYS = ["RESEND_API_KEY", "RESEND_API_URL", "BREVO_API_KEY", "BREVO_API_URL", "AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_REGION", "SES_ENABLED", "SES_API_URL", "TRACKER_DOMAIN", "NOTIFY_EMAIL_TO", "REPLY_TO", "MAIL_ONLY", "SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASS", "HTTPS_PROXY", "https_proxy"];
 
 async function withEnv(vars, fn) {
   const saved = Object.fromEntries(KEYS.map((k) => [k, process.env[k]]));
@@ -119,4 +119,22 @@ test("MAIL_ONLY sends a test through one provider, SES included before it's swit
 test("without a domain or any provider, it says what's missing", async () => {
   await withEnv({ NOTIFY_EMAIL_TO: "me@x.com", BREVO_API_KEY: "k" }, () => assert.rejects(sendEmail(MESSAGE), /TRACKER_DOMAIN/));
   await withEnv({ NOTIFY_EMAIL_TO: "me@x.com", TRACKER_DOMAIN: "x.com", RESEND_API_KEY: "k" }, () => assert.rejects(sendEmail(MESSAGE), /No email provider is set up for digest emails/));
+});
+
+test("once Brevo is full and SES is off, the morning emails go by SMTP, over one connection for the run", async () => {
+  const p = await fakeProviders({ brevo: [QUOTA.brevo, QUOTA.brevo, QUOTA.brevo] });
+  const smtp = await fakeSmtpServer();
+  try {
+    const env = runEnv(p, { SES_ENABLED: "", SMTP_HOST: "127.0.0.1", SMTP_PORT: String(smtp.port), SMTP_USER: "me@icloud.com", SMTP_PASS: "p" });
+    await withEnv(env, async () => {
+      for (const to of ["a@uni.ac.uk", "b@uni.ac.uk", "c@uni.ac.uk"]) await sendEmail(MESSAGE, { to });
+    });
+    assert.deepEqual(smtp.delivered, [["a@uni.ac.uk"], ["b@uni.ac.uk"], ["c@uni.ac.uk"]]);
+    assert.equal(smtp.connections, 1, "one login for the whole run");
+    assert.deepEqual(p.sent.map((s) => s.via), ["brevo", "brevo", "brevo"], "never Resend");
+  } finally {
+    closeSmtp();
+    await smtp.close();
+    await p.close();
+  }
 });

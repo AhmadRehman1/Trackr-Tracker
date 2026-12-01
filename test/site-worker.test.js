@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { fakeD1 } from "./helpers/fake-d1.js";
 import { fakeProviders, QUOTA } from "./helpers/fake-mail.js";
+import { fakeSmtp } from "./helpers/fake-smtp.js";
 import worker, { alertIfNotStarted, listingRow, listingText, referralCode } from "../site/src/worker.js";
 import { firmPath, namesAFirm, slugOf } from "../site/app/src/lib/firms.js";
 import { FIRMS } from "../src/firm-tests.js";
@@ -1365,7 +1366,6 @@ test("the email test sends through each provider, and the overflow, to the owner
     await s.admin("POST", "/api/admin/people", { people: [{ email: "owner@icloud.com", owner: true }] });
     const test = (body) => s.admin("POST", "/api/admin/test-email", body);
     assert.equal((await s.call("POST", "/api/admin/test-email", { body: { route: "resend" } })).status, 401, "admin only");
-    assert.equal((await test({ route: "smtp" })).status, 400, "no iCloud route any more");
 
     const viaResend = (await test({ route: "resend" })).data;
     assert.deepEqual([viaResend.ok, viaResend.via, viaResend.to, viaResend.detail], [true, "resend", "owner@icloud.com", "Resend id re_1"]);
@@ -1415,6 +1415,23 @@ test("each sign-in email records how it went, and what Resend says became of it,
     assert.equal(r.delivery, "unknown (the Resend key can only send)");
   } finally {
     await sendOnly.close();
+  }
+});
+
+test("on a busy day, once Resend, Brevo and SES are all full, the iCloud mailbox sends the sign-in link", async () => {
+  const p = await fakeProviders({ resend: [QUOTA.resend], brevo: [QUOTA.brevo], ses: [QUOTA.ses] });
+  try {
+    const smtp = fakeSmtp();
+    const s = providerSite(p, { SMTP_HOST: "smtp.mail.me.com", SMTP_PORT: "587", SMTP_USER: "me@icloud.com", SMTP_PASS: "app-pass", SMTP_CONNECT: smtp.connect });
+    assert.equal((await s.call("POST", "/api/login", { body: { email: "a@gmail.com" } })).status, 200);
+    assert.ok(smtp.log.includes("RCPT TO:<a@gmail.com>"), smtp.log.join("\n"));
+    const [r] = (await s.admin("GET", "/api/admin/link-requests")).data.requests;
+    assert.equal(r.via, "smtp");
+    // The email test can check the mailbox on its own.
+    await s.admin("POST", "/api/admin/people", { people: [{ email: "owner@icloud.com", owner: true }] });
+    assert.equal((await s.admin("POST", "/api/admin/test-email", { route: "smtp" })).data.via, "smtp");
+  } finally {
+    await p.close();
   }
 });
 

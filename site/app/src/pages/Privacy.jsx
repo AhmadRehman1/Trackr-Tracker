@@ -10,7 +10,7 @@ export default function Privacy() {
       doc
     >
       <h1>Privacy policy</h1>
-      <p className="updated">Last updated 30 November 2026. This version takes effect on that date.</p>
+      <p className="updated">Last updated 1 December 2026. This version takes effect on that date.</p>
       <div className="doc-summary">
         <h2 id="summary">The short version</h2>
         <ul>
@@ -279,8 +279,8 @@ export default function Privacy() {
             </tr>
             <tr>
               <td>Apple (iCloud Mail)</td>
-              <td>Hosts Ahmad’s inbox, where forwarded feedback arrives.</td>
-              <td>Email address and feedback.</td>
+              <td>Sends any of our emails as a final backup if the others are busy, and hosts Ahmad’s inbox, where forwarded feedback arrives.</td>
+              <td>Email address, name, the content of each email, and feedback.</td>
             </tr>
             <tr>
               <td>GitHub, Inc.</td>
