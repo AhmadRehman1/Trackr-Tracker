@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-11-30T05:52:05.495Z",
+  "updatedAt": "2026-12-01T05:52:27.865Z",
   "trackerIssue": null,
   "siteImported": true,
-  "lastDailyRun": "2026-11-30",
+  "lastDailyRun": "2026-12-01",
   "widened": [
     "efinancialcareers",
     "firm-boards",
@@ -722,10 +722,6 @@
       "label": "M&G — Technology Internship (London)"
     },
     {
-      "id": "efinancialcareers:63bcVD8Sz4lhfdj3",
-      "label": "Nationwide — Data & Systems Industrial Placement - Finance (London)"
-    },
-    {
       "id": "efinancialcareers:66Y1gzwjaMdQVa1k",
       "label": "Lendable — Credit Analyst Intern (June 2027)"
     },
@@ -748,10 +744,6 @@
     {
       "id": "efinancialcareers:8Q0zfuBtQrNJoCQ2",
       "label": "MHA — Audit Junior (Industrial Placement) - Thames Valley -September 2027"
-    },
-    {
-      "id": "efinancialcareers:8rQkm2aMEovEhYTd",
-      "label": "Scotiabank — 2027 UK Corporate Banking Summer Internship (London (UK), ENG, GB)"
     },
     {
       "id": "efinancialcareers:8zToLzYNCBOZq3Lc",
@@ -788,10 +780,6 @@
     {
       "id": "efinancialcareers:bj24G0aeflxT5eec",
       "label": "Handelsbanken — Summer Internship 2027"
-    },
-    {
-      "id": "efinancialcareers:bYcCaSDDkTqT11pn",
-      "label": "MUFG Bank, Ltd. — 2027 MUFG UK Summer Analyst Programme: Global Corporate Investment Banking"
     },
     {
       "id": "efinancialcareers:C3x9inpKQcylctnE",
@@ -870,6 +858,10 @@
       "label": "Citi — Technology - Application Development, Summer Analyst, United Kingdom - London, 2027"
     },
     {
+      "id": "efinancialcareers:gBdPkZK1jzvVdPWO",
+      "label": "M&G — Life Investment Office Internship (London)"
+    },
+    {
       "id": "efinancialcareers:GLF25be2raAnxc0C",
       "label": "Liberty Global — UK Emerging Technology Industrial Placements"
     },
@@ -900,10 +892,6 @@
     {
       "id": "efinancialcareers:hf8a5UrGICyKxyBO",
       "label": "Balyasny Asset Management — Quantitative Researcher - Quantitative Strategies (Summer Internship)"
-    },
-    {
-      "id": "efinancialcareers:hfRlQ8H3A9BPgYJR",
-      "label": "MUFG Bank, Ltd. — 2027 MUFG UK Summer Analyst Programme: Credit Sales and Trading"
     },
     {
       "id": "efinancialcareers:hfYLcE7kBAfDc7zs",
@@ -968,10 +956,6 @@
     {
       "id": "efinancialcareers:kD7gQYY3QucfcJQu",
       "label": "Simon-Kucher & Partners — Life Sciences Summer 2027 Internship"
-    },
-    {
-      "id": "efinancialcareers:khMWlkMlMH9tCCud",
-      "label": "MUFG Bank, Ltd. — 2027 MUFG UK Summer Analyst Programme: Capital Markets"
     },
     {
       "id": "efinancialcareers:kkOr4WkZbPF9oqwu",
@@ -1126,10 +1110,6 @@
       "label": "PA Consulting — 2027 Summer Internship - Communication Networks - London"
     },
     {
-      "id": "efinancialcareers:U72ghY4mSE5nNFUW",
-      "label": "MUFG Bank, Ltd. — 2027 MUFG UK Summer Analyst Programme: Global Client Sales"
-    },
-    {
       "id": "efinancialcareers:ujDZfGqr3xk21DbC",
       "label": "Rothschild & Co — 2027 UK Rothschild & Co Redburn Sales Summer Intern programme - London"
     },
@@ -1142,20 +1122,12 @@
       "label": "Citi — Human Resources - Summer Analyst, United Kingdom - Belfast, 2027"
     },
     {
-      "id": "efinancialcareers:uv7AJK14vByx1D6Z",
-      "label": "Nationwide — Data & Systems Industrial Placement - Finance"
-    },
-    {
       "id": "efinancialcareers:v30mmEF9HA5TCRYk",
       "label": "PA Consulting — 2027 Industrial Placement - Consulting (People & Change) - Belfast"
     },
     {
       "id": "efinancialcareers:VHzY6Ab5ZArpcQrp",
       "label": "Brevan Howard — 2027 Summer Internship Program - AI & Quantitative Analyst, London"
-    },
-    {
-      "id": "efinancialcareers:VIVUxgVedZmFuKGQ",
-      "label": "Lane Clark & Peacock LLP — Pensions Actuarial Consulting - Summer Internship 2027 (Winchester Only)"
     },
     {
       "id": "efinancialcareers:VRnUqbS5gBKkwkfj",
@@ -1212,10 +1184,6 @@
     {
       "id": "efinancialcareers:y06H8QRjFv6sp7yr",
       "label": "Scotiabank — 2027 UK Finance Summer Internship (London (UK), ENG, GB)"
-    },
-    {
-      "id": "efinancialcareers:YFUllGgN0Ct8Udk6",
-      "label": "Lane Clark & Peacock LLP — Pensions Actuarial Consulting - Summer Internship 2027 (London Only)"
     },
     {
       "id": "efinancialcareers:yhga8Rm55OQG8wBU",
@@ -1436,6 +1404,10 @@
     {
       "id": "firm-boards:greenhouse-quberesearchandtechnologies-8926644002",
       "label": "Qube Research & Technologies — 2027 - Internship, Surveillance"
+    },
+    {
+      "id": "firm-boards:greenhouse-quberesearchandtechnologies-8964939002",
+      "label": "Qube Research & Technologies — 2027 – Placement Year Internship, Networks Site Reliability Engineer"
     },
     {
       "id": "firm-boards:greenhouse-squarepointcapital-243853",
@@ -1876,10 +1848,6 @@
     {
       "id": "higherin:46008",
       "label": "Bank of America — Global Research Summer Analyst 2028 - London"
-    },
-    {
-      "id": "higherin:46029",
-      "label": "Softcat — Business Operations Placement 2027"
     },
     {
       "id": "higherin:46345",
@@ -2814,10 +2782,6 @@
       "label": "Aws Emea Sarl (Uk Branch) — Associate Solutions Architect Internship 2027"
     },
     {
-      "id": "targetjobs:job-254699",
-      "label": "Acturis — Women in STEM Insight Day, Birmingham, November 2026"
-    },
-    {
       "id": "targetjobs:job-254821",
       "label": "EY — Assurance Summer Internships - July 2027"
     },
@@ -2982,10 +2946,6 @@
       "label": "EY — Risk Consulting Summer Internship - July 2027 - Manchester"
     },
     {
-      "id": "targetjobs:job-257177",
-      "label": "AlphaSights — Insight Days, Client Service, 2027"
-    },
-    {
       "id": "targetjobs:job-257191",
       "label": "Cummins — Placement Student- Treasury"
     },
@@ -3022,10 +2982,6 @@
       "label": "GP Bullhound — Investment Banking Internship"
     },
     {
-      "id": "targetjobs:job-258069",
-      "label": "Access Infinity — Summer Analyst Internship 2027"
-    },
-    {
       "id": "targetjobs:job-258093",
       "label": "M&G — Asset Management: COO Internship"
     },
@@ -3056,10 +3012,6 @@
     {
       "id": "targetjobs:job-258237",
       "label": "Scotiabank — 2027 UK Business Risk Management Summer Internship"
-    },
-    {
-      "id": "targetjobs:job-258357",
-      "label": "Access Infinity — Summer Analyst Internship 2027"
     },
     {
       "id": "targetjobs:job-258381",
@@ -3108,10 +3060,6 @@
     {
       "id": "targetjobs:job-258933",
       "label": "Fidelity International — 2027 Women in Investment Management Spring Insight Programme - London, UK"
-    },
-    {
-      "id": "targetjobs:job-259051",
-      "label": "Verisk — 2027 Summer Internship Program - Business Analyst"
     },
     {
       "id": "targetjobs:job-259091",
@@ -3164,10 +3112,6 @@
     {
       "id": "targetjobs:job-259623",
       "label": "Credit Agricole CIB — 12 Month Internship - Medium Long Term Funding Front Office"
-    },
-    {
-      "id": "targetjobs:job-259671",
-      "label": "Unknown company — Payroll & Treasury Placement"
     },
     {
       "id": "targetjobs:job-259823",
@@ -3264,10 +3208,6 @@
     {
       "id": "targetjobs:job-259937",
       "label": "RSM — Tax Internship - Reading - June 2027"
-    },
-    {
-      "id": "targetjobs:job-260051",
-      "label": "Capital One — Technology Summer Internship"
     },
     {
       "id": "targetjobs:job-260149",
@@ -3478,10 +3418,6 @@
       "label": "The Carlyle Group — Intern - CETP Benelux"
     },
     {
-      "id": "trackr:05wiet4wck",
-      "label": "Optiver — Discover tech-driven trading"
-    },
-    {
       "id": "trackr:0fpzhfqi3z",
       "label": "Augusta & Co — Investment Banking Intern"
     },
@@ -3536,10 +3472,6 @@
     {
       "id": "trackr:3gdseub1z9",
       "label": "Graham Capital Management — 2027 Summer Internship"
-    },
-    {
-      "id": "trackr:3p96ymfw33",
-      "label": "Evercore — Off-Cycle Internship Programme – Private Capital Advisory – LP Advisory"
     },
     {
       "id": "trackr:3pfyjpdyvq",
@@ -3746,10 +3678,6 @@
       "label": "Citi — Technology - Application Development, Summer Analyst 2027"
     },
     {
-      "id": "trackr:anm1gf9e8c",
-      "label": "Moelis & Co — Moelis Virtual Discovery Series"
-    },
-    {
       "id": "trackr:aou4ksbfee",
       "label": "Pension Insurance Corporation — Summer Internship"
     },
@@ -3946,10 +3874,6 @@
       "label": "Vanguard — Technology Internship (Summer 2027)"
     },
     {
-      "id": "trackr:c05pqp5hro",
-      "label": "Acturis — Women in STEM Insight Day, Birmingham, November 2026"
-    },
-    {
       "id": "trackr:c0sc7rbux1",
       "label": "RBC Capital Markets — 2027 Summer Analyst - Equity Research"
     },
@@ -4084,10 +4008,6 @@
     {
       "id": "trackr:czmqf6ashz",
       "label": "Paragon Banking Group — Prudential Risk Undergraduate Internship"
-    },
-    {
-      "id": "trackr:d3ctigtyse",
-      "label": "Jefferies — 2027 Equity Research Spring Week Programme"
     },
     {
       "id": "trackr:d4oacrs7eb",
@@ -4782,10 +4702,6 @@
       "label": "Ripple — Software Engineer Intern (Summer)"
     },
     {
-      "id": "trackr:hkmxv6n33r",
-      "label": "PA Consulting — 2027 PA Futures - Women in Consulting"
-    },
-    {
       "id": "trackr:hlfo33pbr2",
       "label": "SparkLayer — Software Engineer (Summer Intern)"
     },
@@ -5330,10 +5246,6 @@
       "label": "Columbia Threadneedle Investments — Investments Internship"
     },
     {
-      "id": "trackr:lpiuoaabvx",
-      "label": "BGC Group — 2027 Technology Summer Internship Programme - Infrastructure"
-    },
-    {
       "id": "trackr:lqf7umgi4m",
       "label": "Balyasny Asset Management — Quantitative Researcher - Quantitative Strategies (Summer Internship)"
     },
@@ -5772,10 +5684,6 @@
     {
       "id": "trackr:ord0b3qglz",
       "label": "Barclays — Sales, Trading and Structuring Off Cycle Internship Programme 2027"
-    },
-    {
-      "id": "trackr:orrb4p7g00",
-      "label": "Keyrock — DeFi Quant Trader Intern (Credit)"
     },
     {
       "id": "trackr:ot9fn8ilmy",
@@ -6566,10 +6474,6 @@
       "label": "Capula Investment Management — Trading & Research Summer Internship 2027"
     },
     {
-      "id": "trackr:u8dijnxovp",
-      "label": "Jefferies — 2027 Investment Banking Spring Week Programme"
-    },
-    {
       "id": "trackr:u8ibete1uq",
       "label": "Aquatic Capital Management — Software Engineer, Intern (Summer 2027)"
     },
@@ -7226,10 +7130,6 @@
       "label": "Knight Frank — 12-Week Work Placement"
     },
     {
-      "id": "trackr:ysqksn5e2b",
-      "label": "Deutsche Bank — Deutsche Bank Event Series"
-    },
-    {
       "id": "trackr:ytoz7s5j8r",
       "label": "Pacific Life Re — Technology 1 Year Placement"
     },
@@ -7387,6 +7287,123 @@
     }
   ],
   "years": {
+    "firm-boards:goldman-gs-165357_GS_CAMPUS": {
+      "at": "2026-12-01",
+      "first": null
+    },
+    "firm-boards:goldman-gs-166820_GS_CAMPUS": {
+      "at": "2026-12-01",
+      "first": null
+    },
+    "firm-boards:goldman-gs-170160_GS_CAMPUS": {
+      "at": "2026-12-01",
+      "first": null
+    },
+    "firm-boards:goldman-gs-170637_GS_CAMPUS": {
+      "at": "2026-12-01",
+      "first": null
+    },
+    "firm-boards:goldman-gs-170644_GS_CAMPUS": {
+      "at": "2026-12-01",
+      "first": null
+    },
+    "firm-boards:goldman-gs-170874_GS_CAMPUS": {
+      "at": "2026-12-01",
+      "first": null
+    },
+    "firm-boards:goldman-gs-170877_GS_CAMPUS": {
+      "at": "2026-12-01",
+      "first": null
+    },
+    "firm-boards:goldman-gs-170880_GS_CAMPUS": {
+      "at": "2026-12-01",
+      "first": null
+    },
+    "firm-boards:goldman-gs-171437_GS_CAMPUS": {
+      "at": "2026-12-01",
+      "first": null
+    },
+    "firm-boards:goldman-gs-174854_GS_CAMPUS": {
+      "at": "2026-12-01",
+      "first": null
+    },
+    "firm-boards:goldman-gs-175421_GS_CAMPUS": {
+      "at": "2026-12-01",
+      "first": null
+    },
+    "firm-boards:goldman-gs-175424_GS_CAMPUS": {
+      "at": "2026-12-01",
+      "first": null
+    },
+    "firm-boards:goldman-gs-175426_GS_CAMPUS": {
+      "at": "2026-12-01",
+      "first": null
+    },
+    "firm-boards:goldman-gs-181880_GS_CAMPUS": {
+      "at": "2026-12-01",
+      "first": null
+    },
+    "firm-boards:goldman-gs-181882_GS_CAMPUS": {
+      "at": "2026-12-01",
+      "first": null
+    },
+    "firm-boards:goldman-gs-183954_GS_CAMPUS": {
+      "at": "2026-12-01",
+      "first": null
+    },
+    "firm-boards:goldman-gs-189736_GS_CAMPUS": {
+      "at": "2026-12-01",
+      "first": null
+    },
+    "higherin:44285": {
+      "at": "2026-12-01",
+      "first": null
+    },
+    "higherin:44974": {
+      "at": "2026-12-01",
+      "first": null
+    },
+    "higherin:44975": {
+      "at": "2026-12-01",
+      "first": null
+    },
+    "higherin:45997": {
+      "at": "2026-12-01",
+      "first": false,
+      "quote": "You must be working toward an undergrad or postgrad degree from an accredited university or college, with graduation between September 2027 and June 2028."
+    },
+    "higherin:46000": {
+      "at": "2026-12-01",
+      "first": null
+    },
+    "higherin:46001": {
+      "at": "2026-12-01",
+      "first": null
+    },
+    "higherin:46002": {
+      "at": "2026-12-01",
+      "first": null
+    },
+    "higherin:46003": {
+      "at": "2026-12-01",
+      "first": null
+    },
+    "higherin:46005": {
+      "at": "2026-12-01",
+      "first": null
+    },
+    "higherin:46006": {
+      "at": "2026-12-01",
+      "first": null
+    },
+    "higherin:46007": {
+      "at": "2026-12-01",
+      "first": null
+    },
+    "higherin:46008": {
+      "at": "2026-12-01",
+      "first": null
+    },
     "trackr:0fpzhfqi3z": {
       "at": "2026-11-30",
       "first": null
@@ -7395,6 +7412,11 @@
       "at": "2026-11-30",
       "first": false,
       "quote": "This is a nine week program running from June to August, targeted at penultimate year or final year students and is a pipeline to the analyst programme the following year."
+    },
+    "trackr:0vadjwumfv": {
+      "at": "2026-12-01",
+      "first": false,
+      "quote": "Eligibility: Open to students in their penultimate year of an undergraduate or integrated master’s degree, with a placement year as part of their programme"
     },
     "trackr:0xqflr02nc": {
       "at": "2026-11-30",
@@ -7420,10 +7442,6 @@
       "quote": "London (For 2028 Graduates)"
     },
     "trackr:3gdseub1z9": {
-      "at": "2026-11-30",
-      "first": null
-    },
-    "trackr:3p96ymfw33": {
       "at": "2026-11-30",
       "first": null
     },
@@ -7509,6 +7527,15 @@
       "at": "2026-11-30",
       "first": null
     },
+    "trackr:aeh7n3k27d": {
+      "at": "2026-12-01",
+      "first": false,
+      "quote": "Open to candidates in their penultimate year of study, or who have completed their higher education, with a strong interest in technology and financial services."
+    },
+    "trackr:aitnsu5oki": {
+      "at": "2026-12-01",
+      "first": null
+    },
     "trackr:ajner7sc27": {
       "at": "2026-11-30",
       "first": null
@@ -7522,17 +7549,55 @@
       "first": false,
       "quote": "Penultimate year students"
     },
+    "trackr:b439i0hx6y": {
+      "at": "2026-12-01",
+      "first": null
+    },
     "trackr:bnlrzgh5e5": {
       "at": "2026-11-30",
       "first": null
+    },
+    "trackr:btb0zux57y": {
+      "at": "2026-12-01",
+      "first": null
+    },
+    "trackr:bzwjykc8ts": {
+      "at": "2026-12-01",
+      "first": false,
+      "quote": "College sophomores and juniors who are currently enrolled in an undergraduate degree program in a relevant field."
     },
     "trackr:c0sc7rbux1": {
       "at": "2026-11-30",
       "first": true,
       "quote": "Every year we recruit successful applicants into our London Research teams with many desks and products suited to the interests of driven and focused students."
     },
+    "trackr:ca02tnadoi": {
+      "at": "2026-12-01",
+      "first": null
+    },
+    "trackr:cddsrhma5j": {
+      "at": "2026-12-01",
+      "first": false,
+      "quote": "Graduating year of 2028"
+    },
+    "trackr:cjefljqj6m": {
+      "at": "2026-12-01",
+      "first": null
+    },
+    "trackr:cjuzfkaer4": {
+      "at": "2026-12-01",
+      "first": null
+    },
     "trackr:cmvtaosnhs": {
       "at": "2026-11-30",
+      "first": null
+    },
+    "trackr:cp5lixjl52": {
+      "at": "2026-12-01",
+      "first": null
+    },
+    "trackr:cpfv1jkmdz": {
+      "at": "2026-12-01",
       "first": null
     },
     "trackr:cvqas2ct7k": {
@@ -7551,6 +7616,10 @@
     },
     "trackr:daqwrk66g1": {
       "at": "2026-11-30",
+      "first": null
+    },
+    "trackr:db0g8r2jb0": {
+      "at": "2026-12-01",
       "first": null
     },
     "trackr:dlhbfnejrk": {
@@ -7575,8 +7644,17 @@
       "at": "2026-11-30",
       "first": null
     },
+    "trackr:du80jbkgjy": {
+      "at": "2026-12-01",
+      "first": false,
+      "quote": "Applicants in their penultimate year of study in a quantitative/STEM discipline from a top academic program (Data Science, Mathematics, Economics, Natural Sciences, Statistics,…"
+    },
     "trackr:dz866vnh0h": {
       "at": "2026-11-30",
+      "first": null
+    },
+    "trackr:e9bsr7miss": {
+      "at": "2026-12-01",
       "first": null
     },
     "trackr:eqd430ze34": {
@@ -7587,6 +7665,14 @@
       "at": "2026-11-30",
       "first": false,
       "quote": "You should be in the penultimate year of your university studies and able to complete a 12-month Industrial Placement from September 2027 to August 2028, before returning to…"
+    },
+    "trackr:ezkl5odb9f": {
+      "at": "2026-12-01",
+      "first": null
+    },
+    "trackr:f6kuqz89fe": {
+      "at": "2026-12-01",
+      "first": null
     },
     "trackr:f9q3i1w23b": {
       "at": "2026-11-30",
@@ -7601,23 +7687,69 @@
       "at": "2026-11-30",
       "first": null
     },
+    "trackr:fnkohmj14s": {
+      "at": "2026-12-01",
+      "first": true,
+      "quote": "a year in industry from 2027 to 2028, with a graduation year of 2029"
+    },
+    "trackr:fsh2jndrjp": {
+      "at": "2026-12-01",
+      "first": null
+    },
     "trackr:ft3m2hxomj": {
       "at": "2026-11-30",
       "first": false,
       "quote": "Active student pursuing a BS, MS, or PhD in mathematics, statistics, machine learning, physics, computer science, or other scientific disciplines with an expected graduation…"
     },
+    "trackr:g6ukd6g76k": {
+      "at": "2026-12-01",
+      "first": null
+    },
     "trackr:g6y0r5e65x": {
       "at": "2026-11-30",
+      "first": null
+    },
+    "trackr:g7zwm2m26p": {
+      "at": "2026-12-01",
+      "first": null
+    },
+    "trackr:gbic6599ce": {
+      "at": "2026-12-01",
       "first": null
     },
     "trackr:ggprm6qx8i": {
       "at": "2026-11-30",
       "first": null
     },
+    "trackr:goup9w3u5a": {
+      "at": "2026-12-01",
+      "first": null
+    },
+    "trackr:h4262hyfns": {
+      "at": "2026-12-01",
+      "first": null
+    },
     "trackr:hfrsocwiej": {
       "at": "2026-11-30",
       "first": false,
       "quote": "Are penultimate year university students"
+    },
+    "trackr:hghu3tctkd": {
+      "at": "2026-12-01",
+      "first": null
+    },
+    "trackr:hln9c2tzyo": {
+      "at": "2026-12-01",
+      "first": true,
+      "quote": "Be a computer science or software engineering undergraduate — first-year applications are welcome"
+    },
+    "trackr:hpfc9xokv0": {
+      "at": "2026-12-01",
+      "first": null
+    },
+    "trackr:hyjlm5po26": {
+      "at": "2026-12-01",
+      "first": null
     },
     "trackr:hyt2ot2izo": {
       "at": "2026-11-30",
@@ -7643,6 +7775,10 @@
       "at": "2026-11-30",
       "first": null
     },
+    "trackr:jwst5gscw3": {
+      "at": "2026-12-01",
+      "first": null
+    },
     "trackr:kaugw1nera": {
       "at": "2026-11-30",
       "first": true,
@@ -7666,6 +7802,10 @@
     },
     "trackr:kvtodecvpc": {
       "at": "2026-11-30",
+      "first": null
+    },
+    "trackr:l0cnl0yc33": {
+      "at": "2026-12-01",
       "first": null
     },
     "trackr:l773lcjn4s": {
@@ -7696,8 +7836,16 @@
       "at": "2026-11-30",
       "first": null
     },
+    "trackr:m5pudemm96": {
+      "at": "2026-12-01",
+      "first": null
+    },
     "trackr:mhky4jpuco": {
       "at": "2026-11-30",
+      "first": null
+    },
+    "trackr:ml0iziptvy": {
+      "at": "2026-12-01",
       "first": null
     },
     "trackr:mnxkcd36a3": {
@@ -7705,21 +7853,51 @@
       "first": false,
       "quote": "Expected graduation year January 2028 and July 2028."
     },
+    "trackr:mqo1o4wnph": {
+      "at": "2026-12-01",
+      "first": false,
+      "quote": "Class of 2028 pursuing a Bachelor’s degree in Computer Science or related field"
+    },
     "trackr:mrj7k0ivdd": {
       "at": "2026-11-30",
       "first": false,
       "quote": "Academic achievement: Currently enrolled in a penultimate year of a Master's or PhD program in a STEM subject, set to finish in 2028."
     },
+    "trackr:mrrs2411uf": {
+      "at": "2026-12-01",
+      "first": null
+    },
+    "trackr:mutbh67hb5": {
+      "at": "2026-12-01",
+      "first": null
+    },
     "trackr:n1325fc88w": {
       "at": "2026-11-30",
       "first": null
+    },
+    "trackr:n4xnrfpbwg": {
+      "at": "2026-12-01",
+      "first": true,
+      "quote": "Eligibility : Students graduating in 2029"
     },
     "trackr:nbd23x2xe2": {
       "at": "2026-11-30",
       "first": null
     },
+    "trackr:ngwb6ghzlr": {
+      "at": "2026-12-01",
+      "first": null
+    },
     "trackr:nje8dentha": {
       "at": "2026-11-30",
+      "first": null
+    },
+    "trackr:njmrrv1z68": {
+      "at": "2026-12-01",
+      "first": null
+    },
+    "trackr:nns3xm7sqa": {
+      "at": "2026-12-01",
       "first": null
     },
     "trackr:nt4r2yrqtu": {
@@ -7744,9 +7922,19 @@
       "at": "2026-11-30",
       "first": null
     },
-    "trackr:orrb4p7g00": {
-      "at": "2026-11-30",
+    "trackr:op4yxn3ves": {
+      "at": "2026-12-01",
+      "first": false,
+      "quote": "The summer internship is for university students who are in their penultimate year."
+    },
+    "trackr:ot9fn8ilmy": {
+      "at": "2026-12-01",
       "first": null
+    },
+    "trackr:ovz9c0vgx3": {
+      "at": "2026-12-01",
+      "first": false,
+      "quote": "Our six-week paid internship is designed for students in their penultimate year of study, offering a valuable opportunity to gain first-hand experience within the Technology…"
     },
     "trackr:oxhgvuijlq": {
       "at": "2026-11-30",
@@ -7757,6 +7945,15 @@
       "at": "2026-11-30",
       "first": null
     },
+    "trackr:p6sa190bce": {
+      "at": "2026-12-01",
+      "first": null
+    },
+    "trackr:p8wodks9hk": {
+      "at": "2026-12-01",
+      "first": false,
+      "quote": "Current university student pursuing a PhD or Master’s degree in Computer Science, Machine Learning, Artificial Intelligence, Mathematics, Statistics, Engineering, or a related…"
+    },
     "trackr:pbe9xcsorc": {
       "at": "2026-11-30",
       "first": true,
@@ -7766,8 +7963,28 @@
       "at": "2026-11-30",
       "first": null
     },
+    "trackr:pqi68hrixa": {
+      "at": "2026-12-01",
+      "first": null
+    },
     "trackr:pqsnwt181p": {
       "at": "2026-11-30",
+      "first": null
+    },
+    "trackr:ptxvgkuwbs": {
+      "at": "2026-12-01",
+      "first": null
+    },
+    "trackr:pw4qmcr7tx": {
+      "at": "2026-12-01",
+      "first": null
+    },
+    "trackr:pwqtkxp4oi": {
+      "at": "2026-12-01",
+      "first": null
+    },
+    "trackr:pwzd2tgglj": {
+      "at": "2026-12-01",
       "first": null
     },
     "trackr:pxq146w78t": {
@@ -7775,14 +7992,35 @@
       "first": false,
       "quote": "We are interested in hearing from students at the penultimate year of their graduate or postgraduate studies who are looking to secure an internship in quantitative research…"
     },
+    "trackr:pzc3nkipwb": {
+      "at": "2026-12-01",
+      "first": null
+    },
+    "trackr:q6pqndt2zx": {
+      "at": "2026-12-01",
+      "first": null
+    },
     "trackr:q6w1puo6tb": {
       "at": "2026-11-30",
+      "first": null
+    },
+    "trackr:qf7a5tsh8j": {
+      "at": "2026-12-01",
+      "first": null
+    },
+    "trackr:qfhm8t893k": {
+      "at": "2026-12-01",
       "first": null
     },
     "trackr:r0hh2ah4mr": {
       "at": "2026-11-30",
       "first": false,
       "quote": "Be in the penultimate or final year of your Masters or PhD studies in Mathematical Finance, Computational Finance, Financial Engineering, or similar subject"
+    },
+    "trackr:r3ds89a4p2": {
+      "at": "2026-12-01",
+      "first": false,
+      "quote": "You will graduate between Autumn 2027 and Summer 2028 with a degree in Computer Science, Engineering, or related subject"
     },
     "trackr:r40wlxatr8": {
       "at": "2026-11-30",
@@ -7795,6 +8033,15 @@
     "trackr:rfey4f7mgn": {
       "at": "2026-11-30",
       "first": null
+    },
+    "trackr:rhvgwzhez5": {
+      "at": "2026-12-01",
+      "first": null
+    },
+    "trackr:rkk9mfpvuo": {
+      "at": "2026-12-01",
+      "first": true,
+      "quote": "Pursuing a Bachelor's or Master's degree in Computer Science, Software Engineering, or a related field (penultimate or final year ideal, though all years are welcome to apply)"
     },
     "trackr:rov1vdocr2": {
       "at": "2026-11-30",
@@ -7835,10 +8082,28 @@
       "at": "2026-11-30",
       "first": null
     },
+    "trackr:t4367rs50l": {
+      "at": "2026-12-01",
+      "first": null
+    },
+    "trackr:tbvdcnmsbd": {
+      "at": "2026-12-01",
+      "first": true,
+      "quote": "First-year university students enrolled on a three-year undergraduate degree;"
+    },
     "trackr:tos8xqhhjo": {
       "at": "2026-11-30",
       "first": false,
       "quote": "You are pursuing an undergraduate or master’s degree, minimum 2.1 with an expected graduation date between December 2027 and July 2028"
+    },
+    "trackr:tvf49iqe15": {
+      "at": "2026-12-01",
+      "first": false,
+      "quote": "You must have completed at least 2 years of your degree when your internship begins, so students at the beginning of second year are welcome to apply.&#xa0;"
+    },
+    "trackr:u3rrus2wp8": {
+      "at": "2026-12-01",
+      "first": null
     },
     "trackr:u6u7g8623u": {
       "at": "2026-11-30",
@@ -7846,6 +8111,14 @@
     },
     "trackr:ubbv6p9tsy": {
       "at": "2026-11-30",
+      "first": null
+    },
+    "trackr:udlo9e02zq": {
+      "at": "2026-12-01",
+      "first": null
+    },
+    "trackr:ukd40zxt9d": {
+      "at": "2026-12-01",
       "first": null
     },
     "trackr:ulgxdgimpl": {
@@ -7860,12 +8133,20 @@
       "at": "2026-11-30",
       "first": null
     },
+    "trackr:vcereff810": {
+      "at": "2026-12-01",
+      "first": null
+    },
     "trackr:vdmke1wvjs": {
       "at": "2026-11-30",
       "first": null
     },
     "trackr:vf402mk2y5": {
       "at": "2026-11-30",
+      "first": null
+    },
+    "trackr:vnzzq1fhgj": {
+      "at": "2026-12-01",
       "first": null
     },
     "trackr:vou9rfeo4t": {
@@ -7880,6 +8161,11 @@
       "at": "2026-11-30",
       "first": false,
       "quote": "You must be a penultimate-year undergraduate or master’s student"
+    },
+    "trackr:vx57m7vdgn": {
+      "at": "2026-12-01",
+      "first": true,
+      "quote": "Every year we recruit successful applicants into our London QTS teams within many areas suited to the interests of driven and focused students."
     },
     "trackr:vxa76c3rxo": {
       "at": "2026-11-30",
@@ -7899,9 +8185,18 @@
       "first": false,
       "quote": "Graduating in 2028 with a BSc./MSc, Degree, preferably in Mathematics, Econometrics, Engineering, Physics or related"
     },
+    "trackr:xewo2zbjte": {
+      "at": "2026-12-01",
+      "first": null
+    },
     "trackr:xlpjegazzr": {
       "at": "2026-11-30",
       "first": null
+    },
+    "trackr:xoozl5z2ck": {
+      "at": "2026-12-01",
+      "first": false,
+      "quote": "Helping the bank will give me with an edge for my final year at university but also provide me with an invaluable experience to kickstart my post-graduation finance career .&rdquo;"
     },
     "trackr:xvndqdfnik": {
       "at": "2026-11-30",
@@ -7934,6 +8229,10 @@
       "first": false,
       "quote": "College sophomores and juniors who are currently enrolled in an undergraduate degree program in a relevant field."
     },
+    "trackr:yytzcyyd29": {
+      "at": "2026-12-01",
+      "first": null
+    },
     "trackr:zbyismcu8o": {
       "at": "2026-11-30",
       "first": null
@@ -7942,8 +8241,16 @@
       "at": "2026-11-30",
       "first": null
     },
+    "trackr:zecnu8t6mw": {
+      "at": "2026-12-01",
+      "first": null
+    },
     "trackr:zju1cerqg5": {
       "at": "2026-11-30",
+      "first": null
+    },
+    "trackr:zss9mf7rcm": {
+      "at": "2026-12-01",
       "first": null
     },
     "trackr:zu2r2qvyh7": {
@@ -7989,12 +8296,18 @@
     "trackr:dlmdvdl1hi": "2026-11-30",
     "trackr:ds8pp5rnnr": "2026-11-30",
     "trackr:f9q3i1w23b": "2026-11-30",
+    "trackr:fnkohmj14s": "2026-12-01",
+    "trackr:hln9c2tzyo": "2026-12-01",
     "trackr:kaugw1nera": "2026-11-30",
     "trackr:m5wnsbvo9n": "2026-11-30",
+    "trackr:n4xnrfpbwg": "2026-12-01",
     "trackr:pbe9xcsorc": "2026-11-30",
+    "trackr:rkk9mfpvuo": "2026-12-01",
     "trackr:slicg0m3ou": "2026-11-30",
     "trackr:slqbw22lrj": "2026-11-30",
+    "trackr:tbvdcnmsbd": "2026-12-01",
     "trackr:ualpn6dytd": "2026-11-30",
+    "trackr:vx57m7vdgn": "2026-12-01",
     "trackr:zt4xi49edl": "2026-11-30"
   }
 }
