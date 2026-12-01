@@ -35,7 +35,8 @@
       $("sign-in")?.remove();
     } else {
       // Sign-up links carry where this visit came from, for the owner's stats:
-      // our pages send no referrer, and nothing is kept on the device. The
+      // our pages send no referrer. (/carry.js also keeps the code on the device
+      // for 30 days, which signup.js falls back on.) The
       // same as site/app/src/lib/arrival.js.
       const q = new URLSearchParams(location.search);
       let site = q.get("site") || "";

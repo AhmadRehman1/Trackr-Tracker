@@ -1,6 +1,6 @@
 // Where this visit came from (?ref=, utm_source) rides along in the address
-// from page to page, so it reaches whichever sign-up form is used. Nothing is
-// kept on the device (no cookie, no storage). On every page, the app's too:
+// from page to page, so it reaches whichever sign-up form is used (and is
+// kept on the device too: see the second block). On every page, the app's too:
 // the Worker has already added it to the links in the page's HTML, and this
 // adds it to a link drawn by script just before it's followed (a click, a
 // middle-click, or "copy link" from its menu). The rules are those of
@@ -35,4 +35,66 @@
   for (const type of ["click", "auxclick", "contextmenu"]) document.addEventListener(type, fix, true);
   // For the test that this copy matches the app's.
   if (typeof globalThis.__carryTest === "object") globalThis.__carryTest.carryHref = carryHref;
+}
+
+// It's also kept on the device for 30 days (localStorage, see the privacy
+// policy's section 6), so a sign-up made after closing the tab, or after a
+// link without it, still says where the visitor first came from: the code
+// (?ref=, else utm_source; 1 to 32 of a-z 0-9 _ -, else ignored; a newer one
+// replaces it) and the site that linked here, if it was another site. The
+// sign-up forms (signup.js, the app's arrival.js) use the address's own first
+// and these if it has none, through trackrSaved(). /r/<code> (the Worker's
+// short link) saves its code the same way. Storage can be blocked (private
+// browsing), so every read and write is allowed to fail.
+{
+  const KEY = "trackr-arrival";
+  const DAYS = 30;
+  const CODE = /^[a-z0-9_-]{1,32}$/;
+  const read = () => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(KEY) ?? "null");
+      return saved && typeof saved === "object" ? saved : {};
+    } catch {
+      return {};
+    }
+  };
+  const fresh = (entry) => entry && typeof entry.v === "string" && typeof entry.at === "number" && Date.now() - entry.at < DAYS * 864e5 && Date.now() >= entry.at - 6e4;
+  /** Saves this page's code (or `code`, for /r/) and outside referrer; true if a code was saved. */
+  const capture = (code) => {
+    const q = new URLSearchParams(location.search);
+    const ref = code ?? (q.get("ref") || q.get("utm_source") || "");
+    let site = "";
+    try {
+      const r = new URL(document.referrer);
+      if (/^https?:$/.test(r.protocol) && r.hostname !== location.hostname) site = r.hostname.replace(/^www\./, "");
+    } catch {
+      // No referrer: typed in, a bookmark, or an app that doesn't pass one on.
+    }
+    const next = Object.fromEntries(Object.entries(read()).filter(([, entry]) => fresh(entry)));
+    const at = Date.now();
+    const keepRef = CODE.test(ref);
+    if (keepRef) next.ref = { v: ref, at };
+    if (site) next.site = { v: site.slice(0, 80), at };
+    if (!keepRef && !site) return false;
+    try {
+      localStorage.setItem(KEY, JSON.stringify(next));
+      return keepRef;
+    } catch {
+      return false;
+    }
+  };
+  /** { ref, site } saved within the last 30 days ("" for either if none). */
+  globalThis.trackrSaved = () => {
+    const saved = read();
+    return { ref: fresh(saved.ref) && CODE.test(saved.ref.v) ? saved.ref.v : "", site: fresh(saved.site) ? saved.site.v : "" };
+  };
+  globalThis.trackrCapture = capture;
+  // Past 30 days, it's deleted rather than just ignored.
+  try {
+    const saved = read();
+    if ((saved.ref || saved.site) && !fresh(saved.ref) && !fresh(saved.site)) localStorage.removeItem(KEY);
+  } catch {
+    // storage blocked
+  }
+  capture();
 }

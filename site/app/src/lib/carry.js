@@ -1,8 +1,6 @@
 // Where a visit came from, carried in the address from page to page: the
 // ?ref= (a society's label, a friend's referral code, an ad's tag) and
-// utm_source that arrival.js reads when someone signs up. Nothing is kept on
-// the device (no cookie, no storage), as the privacy policy promises: the
-// label lives only in the links. The Worker adds it to the internal links in
+// utm_source that arrival.js reads when someone signs up. The Worker adds it to the internal links in
 // the HTML it serves (site/src/worker.js, with these rules), and
 // site/public/carry.js, on every page, adds it to a link drawn by script
 // just before it's followed (the same rules, as a plain script).
@@ -11,7 +9,9 @@
 // ?ref= or utm_source is replaced by this page's, and a link without one
 // gets it. A share link's "share" (?l=) never replaces it, since arrival()
 // reads ref first. External links (employers' sites) are never touched.
-// Someone who leaves and comes back later from a bookmark has lost it.
+// Someone who leaves and comes back later from a bookmark has lost it from
+// the address, but site/public/carry.js also keeps a valid code on the
+// device for 30 days (no cookie), which the sign-up forms fall back on.
 
 export const CARRIED = ["ref", "utm_source"];
 const MAX = 80;

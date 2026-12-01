@@ -7,7 +7,7 @@ import { campusOf } from "../lib/listings.js";
 import { firmPath } from "../lib/firms.js";
 import { InView, reducedMotion, stagger, Words } from "../lib/motion.jsx";
 import Story from "./Story.jsx";
-import { arrival } from "../lib/arrival.js";
+import { arrivalForSignup } from "../lib/arrival.js";
 import { justInPicks, liveNumbers, proofLine } from "../lib/live.js";
 import { MAIL_FROM } from "../lib/constants.js";
 
@@ -169,7 +169,7 @@ function JoinForm({ proof }) {
     setBusy(true);
     setJoinNote({ text: "Sending…", tone: "" });
     try {
-      const { ok, data } = await post("/api/login", { email: address, trap: form.trap.value, from: arrival() });
+      const { ok, data } = await post("/api/login", { email: address, trap: form.trap.value, from: arrivalForSignup() });
       setJoinNote(
         ok
           ? { text: data.repeat ? data.message : `${data.message ?? "Check your inbox."} It’s from ${MAIL_FROM}. ${sentTip(address)}`, tone: "ok" }

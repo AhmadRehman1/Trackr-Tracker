@@ -215,12 +215,25 @@ only shown to you.
 - Someone who signs up after arriving on that link counts for that friend,
   whichever sign-up form they use, even after looking around other pages:
   the code travels in the address from page to page (every link to our own
-  pages carries it; employers' links don't), not on their device. The first
-  label wins, so a later link with another `?ref=` doesn't replace it. It's
-  lost only if they leave and come back later, from a bookmark say.
+  pages carries it; employers' links don't). The first label wins in the
+  address, so a later link with another `?ref=` doesn't replace it there.
+- The code (1 to 32 of `a-z 0-9 _ -`; anything else is ignored) and the
+  other site that sent them are also kept on their device for 30 days
+  (`trackr-arrival` in localStorage, by `site/public/carry.js`; privacy
+  policy section 6.3), so a sign-up days later, or from a page whose address
+  has no code, still counts. A code in the address wins over the saved one;
+  a newer saved code replaces an older one.
 - Any other `?ref=` (a society's post, `?ref=li-dec` on an ad) is carried
   the same way and shows under sign-up sources in Stats as "Link marked
   “li-dec”"; only generated 8-character codes count here.
+- **For LinkedIn's Featured section** (and anywhere else that draws a
+  link's preview from the page's canonical address), use the short link
+  `https://ahmadstrackr.me/r/<code>`, e.g. `/r/li-featured`. A `/?ref=` link
+  there loses its code, because LinkedIn swaps it for the front page's
+  canonical `https://ahmadstrackr.me/`. `/r/<code>` is a page of its own
+  (canonical and og:url are itself, the front page's title, text and image,
+  `noindex`) that saves the code and goes on to the front page by script, not
+  by a redirect LinkedIn would follow.
 - They **count once they've opened the link we email them**, so made-up
   addresses don't. People who signed up but haven't opened it yet are shown
   underneath. Someone who already had a tracker and signs in again doesn't
