@@ -7,14 +7,25 @@ import { test, expect, card } from "./helpers.js";
 
 test.use({ viewport: { width: 375, height: 812 } });
 
-/** Stubs POST /api/login and returns a function that resolves to the bodies it was sent. */
+/**
+ * Stubs POST /api/login in the page itself (its fetch), so no account is
+ * made and nothing reaches the server: page.route doesn't see these requests
+ * in WebKit. Returns a function giving the bodies the current page sent.
+ */
 async function stubLogin(page) {
-  const bodies = [];
-  await page.route("**/api/login", async (route) => {
-    bodies.push(route.request().postDataJSON());
-    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true }) });
+  await page.addInitScript(() => {
+    const real = window.fetch;
+    window.__logins = [];
+    window.fetch = (input, init = {}) => {
+      const url = new URL(typeof input === "string" ? input : input.url, location.href);
+      if (url.pathname === "/api/login" && (init.method ?? "GET").toUpperCase() === "POST") {
+        window.__logins.push(JSON.parse(init.body));
+        return Promise.resolve(new Response(JSON.stringify({ ok: true }), { status: 200, headers: { "Content-Type": "application/json" } }));
+      }
+      return real(input, init);
+    };
   });
-  return bodies;
+  return () => page.evaluate(() => window.__logins);
 }
 
 const saved = (page) => page.evaluate(() => JSON.parse(localStorage.getItem("trackr-arrival") ?? "null"));
@@ -23,8 +34,9 @@ async function signUpOn(page, bodies) {
   await page.getByLabel("Email address").fill("someone@example.com");
   await page.getByRole("button", { name: "Get my tracker" }).click();
   await expect(page.getByRole("heading", { name: "Check your inbox" })).toBeVisible();
-  expect(bodies).toHaveLength(1);
-  return bodies[0];
+  const sent = await bodies();
+  expect(sent).toHaveLength(1);
+  return sent[0];
 }
 
 test("/?ref=testabc, into a listing and back, then /signup with no ref: the sign-up carries testabc", async ({ page }) => {
@@ -72,8 +84,8 @@ test("the front page's own sign-up form uses the saved code too", async ({ page 
   await page.goto("/");
   await page.locator("#join-email").fill("someone@example.com");
   await page.locator("#join-button").click();
-  await expect.poll(() => bodies.length).toBe(1);
-  expect(bodies[0].from.ref).toBe("testabc");
+  await expect.poll(async () => (await bodies()).length).toBe(1);
+  expect((await bodies())[0].from.ref).toBe("testabc");
 });
 
 test("/?ref=<script> is ignored", async ({ page }) => {
