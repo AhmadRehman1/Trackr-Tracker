@@ -25,7 +25,9 @@ const SOURCES = [
 ];
 
 function answer(origin, path) {
-  const source = SOURCES.find(([, host]) => host.test(origin))?.[0];
+  // Jane Street's programmes feed is one of the firms' boards, on the same site as its pages.
+  const janeStreetFeed = /janestreet\.com/.test(origin) && path.startsWith("/jobs/programs-endpoint.json");
+  const source = janeStreetFeed ? "firm-boards" : SOURCES.find(([, host]) => host.test(origin))?.[0];
   if (failing.includes(source)) return { statusCode: 404, data: "Not found", responseOptions: {} };
   const json = (data) => ({ statusCode: 200, data, responseOptions: { headers: { "content-type": "application/json" } } });
   switch (source) {
@@ -47,6 +49,7 @@ function answer(origin, path) {
       if (origin.includes("smartrecruiters")) return json({ content: [] });
       if (origin.includes("myworkdayjobs")) return json({ jobPostings: [] });
       if (origin.includes("gs.com")) return json({ data: { roleSearch: { items: [] } } });
+      if (janeStreetFeed) return json([]);
       return json({ items: [{ requisitionList: [] }] });
     default:
       // A listing's own page, checked by the link repair and read for who can apply.

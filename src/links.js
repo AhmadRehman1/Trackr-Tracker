@@ -319,10 +319,15 @@ export async function repairLinks(entries, { statusOf = fetchStatus, concurrency
   return swapped;
 }
 
+// Ad click-trackers and link shorteners: the pages above one of their links
+// are theirs, not the firm's ("https://ad.doubleclick.net/ddm/clk/" goes nowhere).
+const REDIRECTORS = /(^|\.)(doubleclick\.net|bit\.ly|grnh\.se|lnkd\.in|t\.co|tinyurl\.com|ow\.ly)$/i;
+
 /** The pages above a URL, nearest first, ending with the home page. */
 function parentPages(url) {
   if (!cleanUrl(url)) return [];
-  const { origin, pathname } = new URL(url);
+  const { origin, pathname, hostname } = new URL(url);
+  if (REDIRECTORS.test(hostname)) return [];
   const parts = pathname.split("/").filter(Boolean);
   const pages = [];
   for (let n = parts.length - 1; n >= 0; n--) pages.push(`${origin}/${parts.slice(0, n).map((p) => `${p}/`).join("")}`);

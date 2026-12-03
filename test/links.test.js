@@ -98,6 +98,17 @@ test("repairLinks swaps dead links for a working backup or the nearest page abov
   assert.equal(entries[4].url, "https://board.example/firm/");
 });
 
+test("repairLinks: a dead ad-tracker link takes its backup, never the tracker's own pages", async () => {
+  const ad = "https://ad.doubleclick.net/ddm/clk/652781339;458852187;b";
+  const statusOf = async (u) => (u === ad ? 404 : u.includes("doubleclick") ? 400 : 200);
+  const withBackup = [{ url: ad, fallbacks: ["https://targetjobs.co.uk/jobs/deloitte-leeds"] }];
+  assert.equal(await repairLinks(withBackup, { statusOf }), 1);
+  assert.equal(withBackup[0].url, "https://targetjobs.co.uk/jobs/deloitte-leeds");
+  const without = [{ url: ad }];
+  assert.equal(await repairLinks(without, { statusOf }), 0);
+  assert.equal(without[0].url, ad);
+});
+
 test("repairLinks: a slow site counts as working; an unreachable one with no working backup keeps its link", async () => {
   const entries = [{ url: "https://gone.example/careers", opening: {} }];
   assert.equal(await repairLinks(entries, { statusOf: async () => null }), 0);

@@ -122,6 +122,11 @@ const BOARDS = [
   { ats: "oracle", slug: "chubb", host: "fa-ewgu-saasfaprod1.fa.ocs.oraclecloud.com", site: "CX_2001", company: "Chubb" },
   // Goldman's own campus jobs site (higher.gs.com).
   { ats: "goldman", slug: "gs", company: "Goldman Sachs" },
+  // Jane Street's programmes (INSIGHT, SEE, FTTP, Bridge...), from the feed its
+  // Programs and Events page reads. They're also on a hidden Greenhouse board
+  // (jshiddenevents), but those postings say "This is not a valid application
+  // route", so the links go to Jane Street's own apply pages instead.
+  { ats: "janestreet", slug: "programmes", company: "Jane Street", programmes: true },
 ];
 
 /**
@@ -361,6 +366,32 @@ const ADAPTERS = {
       description: async () => null,
     }));
   },
+  async janestreet() {
+    const site = "https://www.janestreet.com";
+    const today = new Date().toISOString().slice(0, 10);
+    const programmes = await fetchJson(`${site}/jobs/programs-endpoint.json`);
+    // University programmes in London still taking applications.
+    return programmes
+      .filter((p) => (p.category_filter ?? []).includes("University"))
+      .flatMap((p) =>
+        (p.sessions ?? [])
+          .filter((s) => s.office === "LDN" && s.apply_page && s.deadline?.slice(0, 10) >= today)
+          .map((s) => {
+            const year = String(s.dates ?? "").match(/20\d\d/g)?.pop() ?? "";
+            const tracks = (s.categories ?? []).map((c) => c.name).join(", ");
+            return {
+              id: s.id,
+              title: `${p.name} ${year}`.trim(),
+              location: "London",
+              note: [s.dates, tracks && `Tracks: ${tracks}`].filter(Boolean).join(" · "),
+              url: `${site}${s.apply_page}/`,
+              fallbacks: [`${site}/join-jane-street/programs-and-events/`],
+              deadline: s.deadline.slice(0, 10),
+              description: async () => null,
+            };
+          }),
+      );
+  },
   async oracle({ host, site, locationId }) {
     const api = `https://${host}/hcmRestApi/resources/latest`;
     const jobs = await searchAll(async (word) => {
@@ -394,7 +425,8 @@ export default {
     const perBoard = await mapWithConcurrency(inTurn(BOARDS), 6, async (board) => {
       try {
         const jobs = await ADAPTERS[board.ats](board);
-        const matching = jobs.filter((j) => forStudents(j.title) && isUkLocation(j.location));
+        // A programmes feed lists only student programmes, under their own names ("FTTP 2027").
+        const matching = jobs.filter((j) => (board.programmes || forStudents(j.title)) && isUkLocation(j.location));
         return Promise.all(
           matching.map(async (j) => {
             // Oracle has the description and closing date on the job's own record.
@@ -408,10 +440,14 @@ export default {
               direct: true,
               fallbacks: j.fallbacks,
               // A first-year programme, or else an internship or placement (`wide`, see src/index.js).
-              ...(isFirstYearTitle(j.title) ? { kind: kindFromTitle(j.title) } : { kind: studentRoleKind(j.title), wide: true }),
+              ...(board.programmes
+                ? { kind: kindFromTitle(j.title, "Insight programme") }
+                : isFirstYearTitle(j.title)
+                  ? { kind: kindFromTitle(j.title) }
+                  : { kind: studentRoleKind(j.title), wide: true }),
               // The posting's own closing date, else one written in its description.
               deadline: j.deadline ?? plausibleDeadline(more?.ExternalPostedEndDate) ?? deadlineFromText(description),
-              details: j.location ?? "",
+              details: [j.location, j.note].filter(Boolean).join(" · "),
               application: fromText(description ?? null),
               years: readYears(description ?? null),
               described: !!description,
