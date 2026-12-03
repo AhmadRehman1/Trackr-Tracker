@@ -89,7 +89,7 @@ export default {
     const url = new URL(request.url);
     // Where the visit came from (?ref=, utm_source) is added to every internal
     // link on the pages served here, so it reaches whichever sign-up form is
-    // used (see app/src/lib/carry.js). Nothing is kept on the device.
+    // used (see app/src/lib/carry.js). /carry.js also keeps it on the device for 30 days.
     const carried = carriedFrom(url.search);
     const page = await pageResponse(request, env, url);
     return page ? withCarry(page, carried) : apiResponse(request, env, url);
@@ -118,6 +118,9 @@ async function pageResponse(request, env, url) {
   // under its button filled in.
   const staticPath = STATIC_PAGE.exec(url.pathname);
   if (staticPath && env.ASSETS) return staticPage(request, env, url, staticPath[1]);
+  // A short link that keeps its code in link previews (LinkedIn's Featured section).
+  const short = SHORT_LINK.exec(url.pathname);
+  if (short && env.ASSETS && (request.method === "GET" || request.method === "HEAD")) return shortLinkPage(request, env, url, short[1]);
   if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/cal/") || url.pathname === "/sitemap.xml") return null;
   return notFoundPage(env, url);
 }
@@ -185,6 +188,61 @@ async function staticPage(request, env, url, name) {
     const html = (await asset.text()).replace('<p class="join-proof" id="signup-proof"></p>', () => `<p class="join-proof" id="signup-proof">${esc(proof)}</p>`);
     return new Response(request.method === "HEAD" ? null : html, { status: 200, headers });
   });
+}
+
+// /r/<code>: a 1 to 32 character code (a-z, 0-9, _ and -), the same rule /carry.js saves by.
+export const SHORT_LINK = /^\/r\/([a-z0-9_-]{1,32})\/?$/;
+
+/**
+ * /r/<code>, for links whose preview is drawn from the page's canonical
+ * address, such as LinkedIn's Featured section: a link to /?ref=<code>
+ * shows the front page's canonical (https://ahmadstrackr.me/), so the code
+ * would be lost. This page is a 200 whose canonical and og:url are itself,
+ * with the front page's title, description and image, kept out of search
+ * results (noindex). /carry.js saves the code on the device, then /r.js sends
+ * the visitor to the front page. Not a 301 or 302: a preview tool would
+ * follow that and read the front page's canonical again. Without JavaScript,
+ * a link to /?ref=<code>.
+ */
+export async function shortLinkPage(request, env, url, code) {
+  const self = `${url.origin}/r/${code}`;
+  const home = await env.ASSETS.fetch(new Request(new URL("/", url), { method: "GET" }));
+  const homeHtml = home.ok ? await home.text() : "";
+  // The front page's preview tags, copied as they are, so the two never disagree.
+  const preview = ["og:type", "og:site_name", "og:locale", "og:title", "og:description", "og:image", "og:image:width", "og:image:height", "twitter:card"]
+    .map((name) => new RegExp(`<meta (?:property|name)="${name.replace(/[.:]/g, "\\$&")}" content="[^"]*">`).exec(homeHtml)?.[0])
+    .filter(Boolean)
+    .join("\n");
+  const title = /<meta property="og:title" content="([^"]*)">/.exec(homeHtml)?.[1] ?? "Ahmad&#39;s Trackr";
+  const html = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>${title}</title>
+<link rel="canonical" href="${self}">
+<meta property="og:url" content="${self}">
+${preview}
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css">
+<script src="/carry.js" defer></script>
+<script src="/r.js" defer data-code="${code}"></script>
+</head>
+<body class="guest content-page">
+<main class="wrap" id="content">
+<noscript><p><a href="/?ref=${code}">Continue to Ahmad’s Trackr</a></p></noscript>
+</main>
+</body>
+</html>
+`;
+  // The front page's own headers (the security headers from public/_headers).
+  const headers = new Headers(home.headers);
+  headers.delete("Content-Length");
+  headers.delete("ETag");
+  headers.set("Content-Type", "text/html; charset=utf-8");
+  headers.set("Cache-Control", "public, max-age=300");
+  return new Response(request.method === "HEAD" ? null : html, { status: 200, headers });
 }
 
 /** "1,433 live programmes, checked at 5:52am today", worked out once a day per snapshot (null if there are none). */
