@@ -130,3 +130,10 @@ export function emailFor(person, { sections, current, freshKeys, listings, first
 
   return { send, weekly, alertsOnly: false, sections: [...alertSection, ...mySections], outstanding, applications };
 }
+
+/** Why someone the run could email got nothing today (emailFor said no), for the run's log. */
+export function whyNoEmail(person) {
+  if (person.frequency === "follows") return "only what they follow, and none of it opened";
+  if (person.frequency === "weekly") return "weekly (Mondays)";
+  return "nothing new or closing soon in what they chose";
+}

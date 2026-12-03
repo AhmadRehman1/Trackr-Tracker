@@ -23,6 +23,21 @@ export function parseDayMonthYear(text) {
   return new Date(Date.UTC(year, month, Number(m[1]))).toISOString().slice(0, 10);
 }
 
+/** The hour (0-23) in London: the morning email goes out at 6am there. */
+export function londonHour(now = new Date()) {
+  return Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", hour: "numeric", hourCycle: "h23" }).format(now));
+}
+
+/**
+ * A run from GitHub's backup schedule (06:15 and 07:00 UTC) that starts
+ * before 6am in London is yesterday's backup arriving late: GitHub ran one
+ * of 1 December's at 02:09 the next day, and it sent that day's email at
+ * 2am. Today's 6am start hasn't happened yet, so it should do nothing.
+ */
+export function isLateBackup(reason, now = new Date()) {
+  return reason === "schedule" && londonHour(now) < 6;
+}
+
 export function today(now = new Date()) {
   return now.toISOString().slice(0, 10);
 }
