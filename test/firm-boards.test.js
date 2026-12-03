@@ -30,6 +30,7 @@ function empty(origin, path) {
   if (origin.includes("myworkdayjobs")) return { jobPostings: [] };
   if (origin.includes("gs.com")) return { data: { roleSearch: { items: [] } } };
   if (origin.includes("oraclecloud")) return { items: [{ requisitionList: [] }] };
+  if (origin.includes("janestreet.com")) return [];
   throw new Error(`unexpected request ${origin}${path}`);
 }
 
@@ -185,6 +186,40 @@ test("lever, ashby, smartrecruiters and Goldman's site are read too", async () =
   assert.equal(found["smartrecruiters-Wise-s1"]?.deadline, "2026-12-01");
   assert.equal(found["goldman-gs-123_456"]?.url, "https://higher.gs.com/roles/123");
   assert.equal(found["goldman-gs-123_456"]?.details, "London, United Kingdom");
+});
+
+test("janestreet: its London university programmes still open, linked to its own apply pages", async () => {
+  const session = (id, office, deadline, extra = {}) => ({ id, office, dates: "April 5th - April 10th, 2027", apply_page: `/apply-${id}`, deadline: `${deadline}T23:59:59+00:00`, categories: [], ...extra });
+  fakeBoards([
+    [
+      "https://www.janestreet.com/jobs/programs-endpoint.json",
+      [
+        {
+          name: "INSIGHT",
+          category_filter: ["University"],
+          sessions: [
+            session("insight-ldn", "LDN", day(30), { categories: [{ name: "Software Engineering" }, { name: "Strategy and Product" }] }),
+            session("insight-nyc", "NYC", day(30)),
+          ],
+        },
+        { name: "FOCUS", category_filter: ["University"], sessions: [session("focus-ldn", "LDN", day(-3))] },
+        { name: "WiSE", category_filter: ["Pre-University"], sessions: [session("wise-ldn", "LDN", day(30))] },
+      ],
+    ],
+  ]);
+  const { entries } = await firmBoards.fetch();
+  const js = entries.filter((e) => e.company === "Jane Street");
+  assert.deepEqual(js.map((e) => e.id), ["janestreet-programmes-insight-ldn"], "London, university, still open only");
+  assert.deepEqual(
+    { title: js[0].title, kind: js[0].kind, url: js[0].url, deadline: js[0].deadline, details: js[0].details },
+    {
+      title: "INSIGHT 2027",
+      kind: "Insight programme",
+      url: "https://www.janestreet.com/apply-insight-ldn/",
+      deadline: day(30),
+      details: "London · April 5th - April 10th, 2027 · Tracks: Software Engineering, Strategy and Product",
+    },
+  );
 });
 
 test("a board that fails is reported and its listings kept as they were; the rest still load", async () => {

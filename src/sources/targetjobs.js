@@ -174,9 +174,10 @@ async function search(groups, fields) {
 }
 
 // The firm's own application page when TargetJobs has it, else the listing.
+// The listing is the backup if the firm's page goes (see repairLinks).
 function linkOf(doc) {
   const direct = cleanUrl(doc.applicationUrl);
-  return direct ? { url: direct, direct: true } : { url: SITE + doc.path };
+  return direct ? { url: direct, direct: true, fallbacks: [SITE + doc.path] } : { url: SITE + doc.path };
 }
 
 // Names TargetJobs sometimes gives for a job fed in from a firm's
