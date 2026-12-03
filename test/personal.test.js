@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { emailFor } from "../src/personal.js";
+import { emailFor, whyNoEmail } from "../src/personal.js";
 
 const MONDAY = new Date("2026-10-19T06:00:00Z");
 const TUESDAY = new Date("2026-10-20T06:00:00Z");
@@ -190,4 +190,11 @@ test("weekly: what opened this time last year (or says it opens) within 2 weeks 
   const email = renderEmail({ sections: plan.sections, outstanding: plan.outstanding, weekly: true, now: MONDAY });
   assert.match(email.text, /expected to open in the next 2 weeks \(2\)/i);
   assert.match(email.subject, /1 new opportunity/, "the headline counts only what's new");
+});
+
+test("the run's log says why someone got no email today", () => {
+  assert.equal(whyNoEmail({ frequency: "weekly" }), "weekly (Mondays)");
+  assert.equal(whyNoEmail({ frequency: "follows" }), "only what they follow, and none of it opened");
+  assert.equal(whyNoEmail({ frequency: "daily" }), "nothing new or closing soon in what they chose");
+  assert.equal(whyNoEmail({}), "nothing new or closing soon in what they chose");
 });

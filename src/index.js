@@ -12,7 +12,7 @@ import { tagsFor } from "./tags.js";
 import { firstYearsOf, firstYearsSince, readYearsFromPages, shareYears } from "./years.js";
 import { writeFile } from "node:fs/promises";
 import { loadState, saveState } from "./state.js";
-import { daysUntil, today } from "./dates.js";
+import { daysUntil, isLateBackup, today } from "./dates.js";
 import {
   closeTrackerIssue,
   findTrackerIssue,
@@ -23,7 +23,7 @@ import {
 } from "./tracker.js";
 import { renderEmail, renderLinkEmail } from "./email.js";
 import { closeSmtp, friendAddresses, maskAddress, parseRecipients, sendEmail, unsubscribeHeaders } from "./notify.js";
-import { emailFor } from "./personal.js";
+import { emailFor, whyNoEmail } from "./personal.js";
 import {
   fetchFirstSeen,
   fetchPeople,
@@ -78,6 +78,10 @@ async function main() {
   // schedule is a later backup. Any further run that day (the backup, a
   // repeated dispatch, a manual run) doesn't email everyone again; a manual
   // "send a new link" run then only sends that link.
+  if (!DRY_RUN && !TEST_EMAIL && !REFRESH_ONLY && isLateBackup(process.env.RUN_REASON)) {
+    console.log("GitHub's backup schedule ran late (it's before 6am in London), so this run does nothing: today's run starts at 6am.");
+    return;
+  }
   if (!DRY_RUN && !TEST_EMAIL && !REFRESH_ONLY && state.lastDailyRun === today()) {
     if (process.env.SEND_LINK_TO?.trim() && siteConfigured()) {
       const site = await siteConfig();
@@ -394,6 +398,12 @@ async function emailFromSite({ current, sections, freshKeys, warnings, done, sta
       })
     : null;
   const delivery = { due: 0, sent: 0 };
+  // Who wasn't emailed today, and why, so "my emails stopped" can be answered from the run's log.
+  const skipped = new Map();
+  const skip = (person, why) => {
+    if (!skipped.has(why)) skipped.set(why, []);
+    skipped.get(why).push(maskAddress(person.email));
+  };
 
   for (const person of people) {
     try {
@@ -404,15 +414,20 @@ async function emailFromSite({ current, sections, freshKeys, warnings, done, sta
       process.exitCode = 1;
     }
   }
+  if (!TEST_EMAIL && skipped.size) {
+    console.log(`Not emailed today: ${[...skipped.values()].reduce((n, list) => n + list.length, 0)}.`);
+    for (const [why, list] of skipped) console.log(`  ${why} (${list.length}): ${list.join(", ")}`);
+  }
   return delivery;
 
   async function emailPerson(person) {
     // Switched off, or turned off daily emails (the test email always reaches you).
-    if (!person.active || (TEST_EMAIL && !person.owner) || (person.emailsOn === false && !TEST_EMAIL)) return;
+    if (!person.active || (TEST_EMAIL && !person.owner)) return;
+    if (person.emailsOn === false && !TEST_EMAIL) return skip(person, "turned emails off");
     // Signed up on the website but hasn't opened their link yet: it may not be their address.
-    if (person.source === "signup" && person.confirmed === false) return;
+    if (person.source === "signup" && person.confirmed === false) return skip(person, "haven't opened the link we emailed them");
     // No first-seen dates today: a weekly roundup would be wrong, so it waits.
-    if (person.frequency === "weekly" && weeklyPeople && !firstSeen) return;
+    if (person.frequency === "weekly" && weeklyPeople && !firstSeen) return skip(person, "weekly, waiting for first-seen dates");
     const plan = emailFor(person, {
       sections,
       current,
@@ -424,7 +439,7 @@ async function emailFromSite({ current, sections, freshKeys, warnings, done, sta
       firstYearsOpen,
       test: TEST_EMAIL,
     });
-    if (!plan.send) return;
+    if (!plan.send) return skip(person, whyNoEmail(person));
     const { applications } = plan;
     const welcome = !person.welcomedAt;
 

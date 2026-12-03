@@ -97,7 +97,17 @@ jobs:
       - run: npm ci
         working-directory: site/app
 
-      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      # Ubuntu's package servers sometimes time out for a few minutes (they did on
+      # 1 December, failing every job that started then), so the browser's system
+      # packages get three tries, a minute apart, before the job gives up.
+      - name: Install the browser
+        run: |
+          for attempt in 1 2 3; do
+            npx playwright install --with-deps ${{ matrix.engine }} && exit 0
+            echo "::warning::Installing the browser failed (attempt $attempt of 3)"
+            [ "$attempt" = 3 ] || sleep 60
+          done
+          exit 1
 
       - run: npx playwright test --project ${{ matrix.project }}
 
@@ -139,6 +149,16 @@ jobs:
       - run: npm ci
         working-directory: site/app
 
-      - run: npx playwright install --with-deps chromium
+      # Ubuntu's package servers sometimes time out for a few minutes (they did on
+      # 1 December, failing every job that started then), so the browser's system
+      # packages get three tries, a minute apart, before the job gives up.
+      - name: Install the browser
+        run: |
+          for attempt in 1 2 3; do
+            npx playwright install --with-deps chromium && exit 0
+            echo "::warning::Installing the browser failed (attempt $attempt of 3)"
+            [ "$attempt" = 3 ] || sleep 60
+          done
+          exit 1
 
       - run: npx playwright test -c playwright.perf.config.js
