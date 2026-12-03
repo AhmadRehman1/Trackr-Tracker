@@ -402,9 +402,10 @@ programmes for you" searches them. `data/opportunities.md` has a Tags
 column. To tag a firm the rules miss, add its name to the right list in
 `src/tags.js`.
 
-**Whether first years can apply** is worked out for every internship and
-placement (`src/years.js`); everything else on the list is for first years
-already. Each one is "yes", "no" or "not stated", with the reason shown
+**Whether first years can apply** is worked out for every internship
+(`src/years.js`); placement years are always "no" (they're taken after
+second year, whatever the listing says), and everything else on the list is
+for first years already. Each one is "yes", "no" or "not stated", with the reason shown
 on its card ("The listing says: “Open to first and second year
 students.”"). In order:
 
@@ -426,8 +427,7 @@ students.”"). In order:
    after 30 days. At most 150 pages a run, so the first few runs catch up
    on the backlog.
 
-With nothing said, a placement year counts as "no" (it's taken after
-second year, so first years apply next year) and an internship as "not
+With nothing said, an internship counts as "not
 stated" (most are for penultimate-year students). The run's log says how
 many are which, the report has a First years column, the emails say "Open
 to first years" on internships that are, and so do the firm pages. On the

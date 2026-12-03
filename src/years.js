@@ -130,6 +130,7 @@ export function fromRelevantFor(relevantFor) {
 // ------------------------------------------------------------ the decision
 
 const WIDE_KINDS = new Set(["Summer internship", "Off-cycle internship", "Placement"]);
+const PLACEMENT_WHY = "Placement years are taken after second year, so first years apply for them next year.";
 const FROM = {
   listing: "The listing says",
   page: "The listing says",
@@ -140,11 +141,13 @@ const FROM = {
  * { firstYears, firstYearsWhy } for a listing, from what was found
  * (`e.years`, set by its source, by another site's copy, or by reading its
  * page) and its title. Everything that isn't an internship or placement is
- * for first years. A placement year comes after second year, so without a
- * word otherwise it isn't for first years.
+ * for first years. A placement year is never for first years: it's taken
+ * after second year, whatever the listing's page says (pages that "welcome
+ * all years" mean all years can apply, in time).
  */
 export function firstYearsOf(e, now = new Date()) {
   if (!WIDE_KINDS.has(e.kind)) return { firstYears: "yes", firstYearsWhy: null };
+  if (e.kind === "Placement") return { firstYears: "no", firstYearsWhy: PLACEMENT_WHY };
   const fromTitle = readYears(e.title, now);
   const found = fromTitle ? { ...fromTitle, from: "title" } : e.years;
   if (found && typeof found.first === "boolean") {
@@ -155,9 +158,6 @@ export function firstYearsOf(e, now = new Date()) {
           ? `Its title says “${e.title}”.`
           : `${FROM[found.from] ?? FROM.listing}: “${found.quote}”`;
     return { firstYears: found.first ? "yes" : "no", firstYearsWhy: how };
-  }
-  if (e.kind === "Placement") {
-    return { firstYears: "no", firstYearsWhy: "Placement years are taken after second year, so first years usually apply for them next year. The listing doesn’t say otherwise." };
   }
   return {
     firstYears: "unclear",
