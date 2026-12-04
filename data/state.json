@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-03T05:52:53.668Z",
+  "updatedAt": "2026-12-04T05:52:15.482Z",
   "trackerIssue": null,
   "siteImported": true,
-  "lastDailyRun": "2026-12-03",
+  "lastDailyRun": "2026-12-04",
   "widened": [
     "efinancialcareers",
     "firm-boards",
@@ -418,7 +418,6 @@
     "trackr:qodmk6xrfc",
     "trackr:qq9c7ufyrh",
     "trackr:qsdoqob7x6",
-    "trackr:qsexspdrf8",
     "trackr:qtbxaaaqhm",
     "trackr:quig4d87tl",
     "trackr:qvrmyyawcv",
@@ -735,10 +734,6 @@
       "label": "Roland Berger — Junior Consultant Summer Internship 2027"
     },
     {
-      "id": "efinancialcareers:8ndslTA3a2i8W6hV",
-      "label": "Citi — Banking, Financing, Debt Capital Markets, Placement Analyst, London - United Kingdom 2027"
-    },
-    {
       "id": "efinancialcareers:8Q0zfuBtQrNJoCQ2",
       "label": "MHA — Audit Junior (Industrial Placement) - Thames Valley -September 2027"
     },
@@ -827,10 +822,6 @@
       "label": "Burns & McDonnell — Environmental Services Intern, Summer 2027 (Glasgow, UK)"
     },
     {
-      "id": "efinancialcareers:fB4PIrvbztULby8B",
-      "label": "Lendable — Credit Analyst Intern (Jan 2027)"
-    },
-    {
       "id": "efinancialcareers:FIFGITSxwgczS6Tk",
       "label": "Rothschild & Co — 2027 UK Arrowpoint Advisory Summer Analyst Programme - London"
     },
@@ -887,12 +878,20 @@
       "label": "Citi — Banking, Investment Banking, Real Estate, Summer Analyst, London, United Kingdom 2027"
     },
     {
+      "id": "efinancialcareers:Hu6Y8Mdh34d7stjP",
+      "label": "MUFG Bank, Ltd. — 2027 UK MUFG Work Experience Programme"
+    },
+    {
       "id": "efinancialcareers:Hw8pBWuuony0NO2Q",
       "label": "Goldman Sachs — 2027 | EMEA | London | Global Investment Research | Macro Research, Portfolio Strategy | Seasonal/Off-cycle Internship"
     },
     {
       "id": "efinancialcareers:IbKWe9lLFDYRQf71",
       "label": "Balyasny Asset Management — Quantitative Developer - Commodities Investment Team (Summer Internship)"
+    },
+    {
+      "id": "efinancialcareers:iNMCrGMaW9JqMsUC",
+      "label": "Lane Clark & Peacock LLP — Pensions Actuarial Consulting - Summer Internship 2027 (Winchester Only)"
     },
     {
       "id": "efinancialcareers:IOsETh16GD4y8lZh",
@@ -935,6 +934,10 @@
       "label": "Marsh McLennan — Oliver Wyman - Data & Analytics Summer Internship 2027 - Newcastle"
     },
     {
+      "id": "efinancialcareers:JQLHW25p4MfifP6z",
+      "label": "Citi — Banking, Investment Banking, Summer Analyst, London - United Kingdom 2027"
+    },
+    {
       "id": "efinancialcareers:k3slzu62fGI83yqk",
       "label": "Nationwide — Data & Analytics Industrial Placement - HR"
     },
@@ -951,6 +954,10 @@
       "label": "Balyasny Asset Management — Seasonal Associate - Business Development (Part-Time Internship)"
     },
     {
+      "id": "efinancialcareers:kXtKXCnvnx4XXQW3",
+      "label": "Goldman Sachs — 2027 | EMEA | London | Office of Regulatory Relations | Summer Analyst"
+    },
+    {
       "id": "efinancialcareers:lE9RoypNXxkLjsxI",
       "label": "MUFG Bank, Ltd. — 2027 MUFG UK Summer Analyst Programme: Internal Audit"
     },
@@ -965,10 +972,6 @@
     {
       "id": "efinancialcareers:llTmJ4RsodsZQZs3",
       "label": "Nationwide — Business Operations & Improvement Industrial Placement - Retail"
-    },
-    {
-      "id": "efinancialcareers:LPOIFTHXo2Xi7zua",
-      "label": "Visa — Consulting and Analytics Intern"
     },
     {
       "id": "efinancialcareers:meR1vnZ4heqgEX1P",
@@ -991,10 +994,6 @@
       "label": "Burges Salmon — Bristol Spring/Summer Vacation Scheme 2027"
     },
     {
-      "id": "efinancialcareers:NOO8PPCKru80kAFE",
-      "label": "S&P Global — Market Intelligence Revenue Associate Internship"
-    },
-    {
       "id": "efinancialcareers:nXess9PXFGIQ04jt",
       "label": "Nationwide — Data & Analytics Industrial Placement - Retail"
     },
@@ -1013,10 +1012,6 @@
     {
       "id": "efinancialcareers:qECSOEjpfIClO0uy",
       "label": "PA Consulting — 2027 Summer Internship - Digital (Digital Trust & Cyber Security) - London"
-    },
-    {
-      "id": "efinancialcareers:QGmJxjVRrswqnkC3",
-      "label": "Marsh McLennan — Marsh Global Investments 2027 Summer Internship Programme"
     },
     {
       "id": "efinancialcareers:QQn4KC8syQ2DM0oF",
@@ -1051,6 +1046,10 @@
       "label": "TC Group — Tax Assistant (Placement Year)"
     },
     {
+      "id": "efinancialcareers:T2gNIhtH8hG36bZ1",
+      "label": "Goldman Sachs — 2027 | EMEA | London | The Core Quantitative Strats | Summer Analyst"
+    },
+    {
       "id": "efinancialcareers:tCjmALi0u9UD4mT4",
       "label": "Citi — Banking, Investment Banking - Healthcare, Placement Analyst, London - United Kingdom 2027"
     },
@@ -1069,6 +1068,10 @@
     {
       "id": "efinancialcareers:TZIVzB9Q3xau9SHs",
       "label": "PA Consulting — 2027 Summer Internship - Communication Networks - London"
+    },
+    {
+      "id": "efinancialcareers:tZseAdTD8mH9h63h",
+      "label": "S&P Global — Market Intelligence Revenue Associate Internship"
     },
     {
       "id": "efinancialcareers:ujDZfGqr3xk21DbC",
@@ -1131,10 +1134,6 @@
       "label": "Blackstone — 2027 Blackstone Strategic Partners Private Equity Secondaries Summer Analyst (London)"
     },
     {
-      "id": "efinancialcareers:wYDUKHTvNNzsG895",
-      "label": "Aon Corporation — Aon Summer Internship Programme 2027- Strategic Consulting"
-    },
-    {
       "id": "efinancialcareers:XAtlz4xYJqvEnZ3z",
       "label": "PIMCO — 2027 Summer Intern - Account Analyst, London"
     },
@@ -1169,10 +1168,6 @@
     {
       "id": "efinancialcareers:zTleqx5vHan0DdX1",
       "label": "Nationwide — Finance Summer Internship 2027"
-    },
-    {
-      "id": "efinancialcareers:zxcrRVC8gyn6IIC0",
-      "label": "Grant Thornton — Private Capital Audit 12 Month Placement Programme (Summer 2027) - Colchester"
     },
     {
       "id": "firm-boards:goldman-gs-165357_GS_CAMPUS",
@@ -1383,10 +1378,6 @@
       "label": "Stripe — Software Engineer, Intern"
     },
     {
-      "id": "firm-boards:greenhouse-towerresearchcapital-8037860",
-      "label": "Tower Research Capital — Quantitative Trader/Researcher Summer Internship 2027"
-    },
-    {
       "id": "firm-boards:greenhouse-towerresearchcapital-8113986",
       "label": "Tower Research Capital — Quantitative Research Internship - 6 Months, Central Execution Research"
     },
@@ -1409,6 +1400,22 @@
     {
       "id": "firm-boards:greenhouse-xantium-4371217009",
       "label": "Xantium — Quantitative Researcher Intern"
+    },
+    {
+      "id": "firm-boards:janestreet-programmes-bridge-ldn",
+      "label": "Jane Street — Bridge 2027"
+    },
+    {
+      "id": "firm-boards:janestreet-programmes-fttp-ldn",
+      "label": "Jane Street — FTTP 2027"
+    },
+    {
+      "id": "firm-boards:janestreet-programmes-insight-ldn",
+      "label": "Jane Street — INSIGHT 2027"
+    },
+    {
+      "id": "firm-boards:janestreet-programmes-see-ldn",
+      "label": "Jane Street — SEE 2027"
     },
     {
       "id": "firm-boards:oracle-bny-81296",
@@ -1831,6 +1838,10 @@
       "label": "EY — Audit Summer Internship – July 2027"
     },
     {
+      "id": "higherin:46516",
+      "label": "EY — Extended Assurance Summer Internship – July 2027 - London"
+    },
+    {
       "id": "higherin:46532",
       "label": "British Airways — Discover BA Programme 2027"
     },
@@ -2083,10 +2094,6 @@
       "label": "Cummins — Placement Student - Finance: Warehousing & Transportation 2027"
     },
     {
-      "id": "targetjobs:event-261415",
-      "label": "KPMG — Master the KPMG Application Process"
-    },
-    {
       "id": "targetjobs:event-261417",
       "label": "KPMG — Master the KPMG Application Process"
     },
@@ -2295,10 +2302,6 @@
       "label": "Goldman Sachs — 2027 | EMEA | London | Wealth Management, Private Wealth Management | Summer Analyst"
     },
     {
-      "id": "targetjobs:job-243013",
-      "label": "Goldman Sachs — 2027 | EMEA | London | Asset Management | Private Credit | Seasonal/Off-Cycle"
-    },
-    {
       "id": "targetjobs:job-243025",
       "label": "Goldman Sachs — 2027 | EMEA | London | Asset Management, Public Investing | Summer Analyst"
     },
@@ -2405,10 +2408,6 @@
     {
       "id": "targetjobs:job-247081",
       "label": "PRGX Global, Inc — Placement Analyst"
-    },
-    {
-      "id": "targetjobs:job-247113",
-      "label": "Brevan Howard — 2027 Summer Internship Program – Systematic Trading"
     },
     {
       "id": "targetjobs:job-247153",
@@ -2657,10 +2656,6 @@
     {
       "id": "targetjobs:job-253329",
       "label": "Aon — Aon Summer Internship Programme 2027 - Commercial Risk and Reinsurance Broking"
-    },
-    {
-      "id": "targetjobs:job-253393",
-      "label": "AtkinsRéalis — Management Consultancy Industrial Year Placement"
     },
     {
       "id": "targetjobs:job-254079",
@@ -3277,6 +3272,54 @@
     {
       "id": "targetjobs:job-262125",
       "label": "Azets — Public Sector External Audit 12-Month Placement, Birmingham, September 2027"
+    },
+    {
+      "id": "targetjobs:job-262359",
+      "label": "Method, A GlobalLogic Company — Residency Internship Program - Product Management"
+    },
+    {
+      "id": "targetjobs:job-262363",
+      "label": "Schroders — 2027 Wealth Management (Transformation) Internship Programme"
+    },
+    {
+      "id": "targetjobs:job-262407",
+      "label": "Financial Conduct Authority — 2027 Data, Digital & Technology Summer Internship"
+    },
+    {
+      "id": "targetjobs:job-262409",
+      "label": "Financial Conduct Authority — 2027 Economics Summer Internship"
+    },
+    {
+      "id": "targetjobs:job-262417",
+      "label": "AIG — 2027 Underwriting Summer Internship - Lex London US Casualty Construction"
+    },
+    {
+      "id": "targetjobs:job-262519",
+      "label": "Coppett Hill — Analyst - Industrial Placement Scheme"
+    },
+    {
+      "id": "targetjobs:job-262529",
+      "label": "Financial Conduct Authority — 2027 Change Summer Internship"
+    },
+    {
+      "id": "targetjobs:job-262555",
+      "label": "M&G — Life Investment Office Internship"
+    },
+    {
+      "id": "targetjobs:job-262581",
+      "label": "M&G — Life Investment Office Internship"
+    },
+    {
+      "id": "targetjobs:job-262605",
+      "label": "ICAP — Brokerage & Accounts Receivable Analyst - 10 Month Industrial Placement"
+    },
+    {
+      "id": "targetjobs:job-262713",
+      "label": "Broadstone Corporate Benefits — Summer Internship Programme (Insurance Actuarial)"
+    },
+    {
+      "id": "targetjobs:job-262851",
+      "label": "Allianz — Allianz Summer Intern 2027"
     },
     {
       "id": "trackr:01zy4m51hk",
@@ -4171,10 +4214,6 @@
       "label": "RSM — Internship 2027"
     },
     {
-      "id": "trackr:eubm6dkzuo",
-      "label": "Aon — Industrial Placement Programme 2027 - Actuarial Consulting"
-    },
-    {
       "id": "trackr:eukawvuj14",
       "label": "Berenberg — 12 Month Industrial Placement, Tax"
     },
@@ -4297,10 +4336,6 @@
     {
       "id": "trackr:fjoemho0g6",
       "label": "Spotify — 2027 Summer Internship, Machine Learning Engineering"
-    },
-    {
-      "id": "trackr:fk16iqn1wn",
-      "label": "Lendable — Credit Analyst Intern (Jan 2027)"
     },
     {
       "id": "trackr:fkdve7jxf5",
@@ -5745,10 +5780,6 @@
     {
       "id": "trackr:pvn1wcbw3l",
       "label": "Oxera — Intern"
-    },
-    {
-      "id": "trackr:pw4qmcr7tx",
-      "label": "AtkinsRéalis — Software Engineering Industrial Year Placement"
     },
     {
       "id": "trackr:pwqtkxp4oi",
@@ -7297,6 +7328,15 @@
       "at": "2026-12-01",
       "first": null
     },
+    "trackr:01zy4m51hk": {
+      "at": "2026-12-04",
+      "first": null
+    },
+    "trackr:08bgg66ol7": {
+      "at": "2026-12-04",
+      "first": false,
+      "quote": "To apply for this role, you need to be in your penultimate year of -University."
+    },
     "trackr:0fpzhfqi3z": {
       "at": "2026-11-30",
       "first": null
@@ -7454,6 +7494,10 @@
       "at": "2026-11-30",
       "first": null
     },
+    "trackr:apyw38vww4": {
+      "at": "2026-12-04",
+      "first": null
+    },
     "trackr:asqixbxhe9": {
       "at": "2026-11-30",
       "first": null
@@ -7463,6 +7507,11 @@
       "first": false,
       "quote": "Penultimate year students"
     },
+    "trackr:b155i8we5e": {
+      "at": "2026-12-04",
+      "first": false,
+      "quote": "To apply for this role, you need to be in your penultimate year of -University."
+    },
     "trackr:b439i0hx6y": {
       "at": "2026-12-01",
       "first": null
@@ -7470,6 +7519,11 @@
     "trackr:bnlrzgh5e5": {
       "at": "2026-11-30",
       "first": null
+    },
+    "trackr:br88k83y8c": {
+      "at": "2026-12-04",
+      "first": false,
+      "quote": "To apply for this role you need to be in your penultimate year of -University."
     },
     "trackr:btb0zux57y": {
       "at": "2026-12-01",
@@ -7574,13 +7628,12 @@
       "at": "2026-11-30",
       "first": null
     },
-    "trackr:eubm6dkzuo": {
-      "at": "2026-11-30",
-      "first": false,
-      "quote": "You should be in the penultimate year of your university studies and able to complete a 12-month Industrial Placement from September 2027 to August 2028, before returning to…"
-    },
     "trackr:ezkl5odb9f": {
       "at": "2026-12-01",
+      "first": null
+    },
+    "trackr:f5eoqbqeyo": {
+      "at": "2026-12-04",
       "first": null
     },
     "trackr:f6kuqz89fe": {
@@ -7598,10 +7651,6 @@
       "quote": "You should be in your pre-penultimate or penultimate year of study, with no prior full-time work experience."
     },
     "trackr:fhjymdzi8w": {
-      "at": "2026-11-30",
-      "first": null
-    },
-    "trackr:fk16iqn1wn": {
       "at": "2026-11-30",
       "first": null
     },
@@ -7898,10 +7947,6 @@
       "at": "2026-12-01",
       "first": null
     },
-    "trackr:pw4qmcr7tx": {
-      "at": "2026-12-01",
-      "first": null
-    },
     "trackr:pwqtkxp4oi": {
       "at": "2026-12-01",
       "first": null
@@ -7949,6 +7994,10 @@
       "first": false,
       "quote": "You will graduate between Autumn 2027 and Summer 2028 with a degree in Computer Science, Engineering, or related subject"
     },
+    "trackr:r3ex4eby8v": {
+      "at": "2026-12-04",
+      "first": null
+    },
     "trackr:r40wlxatr8": {
       "at": "2026-11-30",
       "first": null
@@ -7974,10 +8023,18 @@
       "at": "2026-11-30",
       "first": null
     },
+    "trackr:rphr2xk51x": {
+      "at": "2026-12-04",
+      "first": null
+    },
     "trackr:s46ayg7x94": {
       "at": "2026-11-30",
       "first": false,
       "quote": "A penultimate year student or PhD student at a recognized University — completed and awarded before July 2028."
+    },
+    "trackr:s8jl2hcb66": {
+      "at": "2026-12-04",
+      "first": null
     },
     "trackr:seznp26awp": {
       "at": "2026-11-30",
