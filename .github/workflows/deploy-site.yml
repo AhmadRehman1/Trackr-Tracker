@@ -8,7 +8,7 @@ name: Deploy tracker website
 on:
   push:
     branches: [main]
-    paths: ["site/**", ".github/workflows/deploy-site.yml"]
+    paths: ["site/**", "trackr_ref_codes.json", ".github/workflows/deploy-site.yml"]
   workflow_dispatch:
 
 permissions:
