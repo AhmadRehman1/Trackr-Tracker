@@ -17,6 +17,12 @@ export function formatDate(iso) {
   return date.toLocaleDateString("en-GB", opts);
 }
 
+/** A next step's date as how urgent it is: "Overdue", "Today", "Tomorrow", "In 3 days", or "17 Oct". */
+export function dueLabel(iso) {
+  const days = daysUntil(iso);
+  return days < 0 ? "Overdue" : days === 0 ? "Today" : days === 1 ? "Tomorrow" : days <= SOON_DAYS ? `In ${days} days` : formatDate(iso);
+}
+
 /** "today", "tomorrow", "in 3 days", "17 Oct", or "was 12 Oct". */
 export function relativeDay(iso) {
   const days = daysUntil(iso);

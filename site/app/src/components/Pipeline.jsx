@@ -1,8 +1,9 @@
 import { useRef, useState } from "react";
 import { useApp } from "../App.jsx";
-import { PIPELINE, STATUS_LABELS } from "../lib/constants.js";
+import { NEXT_STEP_LABELS, PIPELINE, SOON_DAYS, STATUS_LABELS } from "../lib/constants.js";
+import { daysUntil, displayTitle, dueLabel } from "../lib/dates.js";
 import { SORTS } from "../lib/listings.js";
-import { Reveal, useGlide } from "../lib/motion.jsx";
+import { flash, Reveal, reducedMotion, useGlide } from "../lib/motion.jsx";
 import Card, { SkeletonCard } from "./Card.jsx";
 import StatsBar from "./StatsBar.jsx";
 
@@ -33,7 +34,7 @@ export default function Pipeline() {
   const active = tracked.filter((l) => !CLOSED.includes(statusOf(l.key)));
   const closed = tracked.filter((l) => CLOSED.includes(statusOf(l.key)));
   const stage = (status, items) => (
-    <section key={status} data-flip={`stage-${status}`} className={`stage stage-${status}${items.length ? "" : " is-empty"} a-fade`}>
+    <section key={status} id={`stage-${status}`} data-flip={`stage-${status}`} className={`stage stage-${status}${items.length ? "" : " is-empty"} a-fade`}>
       <h2>
         {STATUS_LABELS[status]}
         <span key={items.length} className="count a-tick">
@@ -55,6 +56,22 @@ export default function Pipeline() {
   return (
     <section id="mine" role="tabpanel" aria-labelledby="tab-mine">
       <StatsBar />
+      {active.length > 0 && <UpNext items={active.filter((l) => nextStepOf(l.key) && daysUntil(nextStepOf(l.key)) <= SOON_DAYS).sort(byNextStep)} statusOf={statusOf} nextStepOf={nextStepOf} />}
+      {active.length > 0 && (
+        // Phones stack the stages, so a long Applied list would bury Interview and Offer: jump to each.
+        <nav className="stage-jump" aria-label="Stages">
+          {ACTIVE.map((status) => {
+            const n = inStage(status).length;
+            return (
+              n > 0 && (
+                <button key={status} type="button" onClick={() => go(`stage-${status}`)}>
+                  {STATUS_LABELS[status]} <span className="count">{n}</span>
+                </button>
+              )
+            );
+          })}
+        </nav>
+      )}
       <div id="pipeline" ref={board}>
         {active.length === 0 ? (
           // Nothing tracked yet, or everything tracked is rejected or not interested: one empty state, two wordings.
@@ -85,3 +102,36 @@ export default function Pipeline() {
   );
 }
 
+
+/** Scrolls to a stage or card (the address's # holds the tracker's link, so no anchors) and outlines a card. */
+function go(id) {
+  const el = document.getElementById(id);
+  el?.scrollIntoView({ block: "center", behavior: reducedMotion() ? "auto" : "smooth" });
+  if (id.startsWith("card-")) flash(el);
+}
+
+/** "Up next": tests, interviews and other next steps that are overdue or due in the next week, soonest first. */
+function UpNext({ items, statusOf, nextStepOf }) {
+  if (!items.length) return null;
+  return (
+    <section className="up-next a-fade" aria-labelledby="up-next-h">
+      <h2 id="up-next-h">Up next</h2>
+      <ol>
+        {items.map((l) => {
+          const day = nextStepOf(l.key);
+          return (
+            <li key={l.key}>
+              <span className={`due${daysUntil(day) <= 1 ? " urgent" : ""}`}>{dueLabel(day)}</span>
+              <span className="what">{NEXT_STEP_LABELS[statusOf(l.key)][1]}</span>
+              <button type="button" className="up-next-go" onClick={() => go(`card-${l.key}`)}>
+                {l.company}
+                <span className="visually-hidden">: {displayTitle(l)}</span>
+              </button>
+              <span className="up-next-title">{displayTitle(l)}</span>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
+}

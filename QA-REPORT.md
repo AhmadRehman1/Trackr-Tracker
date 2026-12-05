@@ -73,6 +73,13 @@ they count, add 344 more (41,726). The baseline is now 38,739 and the
 budget 42,613. Six raises in a week: the next growth should be paid for by
 trimming something.
 
+The My applications board (#119) went 72 bytes over and was paid for by
+trimming its own code (#123), as asked above. Its "Up next" strip (what's
+overdue or due this week), the "Move to" next-stage button, undo after a
+status change, the test-window hint and the phone stage links then add 373
+bytes (45,914 against 45,541 measured the same way): new features rather
+than growth in old code, so the baseline rises by that much.
+
 ## Issues found
 
 Each one had a failing test before it was fixed.
