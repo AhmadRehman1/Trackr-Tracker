@@ -19,6 +19,7 @@ import { MAX_PICKS, askModel, asksAsFirstYear, isAllowanceError, kindsOf, pickIn
 import { YEARS } from "../app/src/lib/types.js";
 import { CARRIED, carriedFrom, carryLinks } from "../app/src/lib/carry.js";
 import { liveNumbers, londonDay, proofLine } from "../app/src/lib/live.js";
+import { refFor, refReport } from "./refs.js";
 
 export const STATUSES = ["not_started", "applied", "online_test", "interview", "offer", "rejected", "not_interested"];
 // Email settings: how often, and which types (the page's type filters).
@@ -288,6 +289,7 @@ async function route(request, env, url) {
     if (method === "GET" && path === "/api/admin/listings/tracked") return json(await trackedListings(db));
     if (method === "GET" && path === "/api/admin/cron-runs") return json(await cronRuns(db));
     if (method === "GET" && path === "/api/admin/link-requests") return json(await linkRequests(db, env));
+    if (method === "GET" && path === "/api/admin/ref-codes") return json(await refCodes(db));
     if (method === "POST" && path === "/api/admin/test-email") return json(await testEmail(db, env, url, await body(request)));
     const person = /^\/api\/admin\/people\/(\d+)\/(rotate|welcomed|import)$/.exec(path);
     if (method === "POST" && person) {
@@ -1460,14 +1462,15 @@ async function emailLink(request, env, url, { email, name, trap, from, follow })
   // the friends list) is switched back on, since they've asked to be in.
   await db
     .prepare(
-      `INSERT INTO people (email, name, token, source, active, created_at, welcomed_at, signup_from, referred_by, email_frequency)
-       VALUES (?1, ?4, ?2, 'signup', 1, ?3, ?3, ?5, (SELECT code FROM referral_links WHERE code = ?6), 'weekly')
+      `INSERT INTO people (email, name, token, source, active, created_at, welcomed_at, signup_from, referred_by, email_frequency, ref_code, ref_label, ref_channel)
+       VALUES (?1, ?4, ?2, 'signup', 1, ?3, ?3, ?5, (SELECT code FROM referral_links WHERE code = ?6), 'weekly', ?7, ?8, ?9)
        ON CONFLICT (email) DO UPDATE SET active = 1, name = COALESCE(name, excluded.name),
          confirmed_at = CASE WHEN active = 0 THEN NULL ELSE confirmed_at END,
          source = CASE WHEN active = 0 THEN 'signup' ELSE source END`,
     )
     // A friend's referral code counts only for someone new: signing in again doesn't move them.
-    .bind(address, newToken(), now, firstName, signupFrom(from), referralOf(from))
+    // So is the campaign code (trackr_ref_codes.json): what it is, or "unknown" with the code kept.
+    .bind(address, newToken(), now, firstName, signupFrom(from), referralOf(from), ...campaignRef(from))
     .run();
   const person = await db.prepare("SELECT token, name FROM people WHERE email = ?1").bind(address).first();
 
@@ -1498,6 +1501,18 @@ export function signupFrom(from) {
   const clean = (v, max) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null);
   const out = { ref: clean(from.ref, 40), site: clean(from.site, 80), page: clean(from.page, 80) };
   return out.ref || out.site || out.page ? JSON.stringify(out) : null;
+}
+
+/** [code, label, channel] for the ?ref= a sign-up arrived with (src/refs.js), or nulls without one. */
+function campaignRef(from) {
+  const ref = refFor(from?.ref);
+  return ref ? [ref.code, ref.label, ref.channel] : [null, null, null];
+}
+
+/** Sign-ups per campaign code (trackr_ref_codes.json), test codes left out, boosts split from organic. */
+async function refCodes(db) {
+  const { results } = await db.prepare("SELECT ref_code, ref_label, created_at, confirmed_at FROM people WHERE ref_code IS NOT NULL").all();
+  return refReport(results);
 }
 
 /** The ?ref= a sign-up arrived with, if it could be one of the owner's referral codes. */

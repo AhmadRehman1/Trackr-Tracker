@@ -1,0 +1,157 @@
+{
+  "_about": "Maps each ?ref= code on ahmadstrackr.me sign-up links to the LinkedIn post or placement it came from. Source: Trackr LinkedIn Campaign Roadmap (1 Dec 2026). All links point to https://ahmadstrackr.me/signup?ref=<code>. A boosted post keeps its own link, so sign-ups from a boost arrive under that post's code; use the boost dates to tell paid from organic. Codes for society messages and other channels live in the separate 'Trackr LinkedIn Messages and Links' doc and are not included here.",
+  "campaign": "linkedin-launch-dec-2026",
+  "base_url": "https://ahmadstrackr.me/signup?ref=",
+  "refs": {
+    "hpuyabm": {
+      "label": "Profile Featured link",
+      "channel": "linkedin_profile",
+      "placement": "Featured section on Ahmad Rehman's profile",
+      "date": null,
+      "status": "live"
+    },
+    "swxduqk": {
+      "label": "Launch post (774 programmes, 650 firms)",
+      "channel": "linkedin_profile",
+      "placement": "Post on Ahmad Rehman's profile",
+      "date": "2026-12-05",
+      "status": "live",
+      "post_short_link": "https://lnkd.in/e_iH9UQm",
+      "boost": { "name": "Boost 1", "start": "2026-12-08", "end": "2026-12-11", "budget_gbp": 40, "status": "planned" }
+    },
+    "rcypdag": {
+      "label": "Company page intro post + reshare of launch post",
+      "channel": "linkedin_page",
+      "placement": "Ahmad's Trackr company page",
+      "date": "2026-12-05",
+      "status": "planned"
+    },
+    "vqbvvxf": {
+      "label": "Weekly 'Spring week deadlines this week' card (December)",
+      "channel": "linkedin_page",
+      "placement": "Ahmad's Trackr company page",
+      "date": ["2026-12-07", "2026-12-14"],
+      "status": "planned"
+    },
+    "htgnnhw": {
+      "label": "Poll: how many spring weeks are you applying to?",
+      "channel": "linkedin_profile",
+      "placement": "Post on Ahmad Rehman's profile",
+      "date": "2026-12-09",
+      "status": "planned"
+    },
+    "thbknmg": {
+      "label": "How it works in 3 phone screenshots",
+      "channel": "linkedin_page",
+      "placement": "Ahmad's Trackr company page",
+      "date": "2026-12-10",
+      "status": "planned"
+    },
+    "rgmuxsr": {
+      "label": "Newsletter issue 1: Closing before Christmas",
+      "channel": "linkedin_newsletter",
+      "placement": "Spring Week Deadlines newsletter",
+      "date": "2026-12-11",
+      "status": "planned"
+    },
+    "zuyepvg": {
+      "label": "What I learned from N listings (3 stats)",
+      "channel": "linkedin_profile",
+      "placement": "Post on Ahmad Rehman's profile",
+      "date": "2026-12-16",
+      "status": "planned"
+    },
+    "tqfqygy": {
+      "label": "Newsletter issue 2: Christmas break checklist",
+      "channel": "linkedin_newsletter",
+      "placement": "Spring Week Deadlines newsletter",
+      "date": "2026-12-18",
+      "status": "planned"
+    },
+    "wvvwkwc": {
+      "label": "Programmes closing in the first two weeks of January",
+      "channel": "linkedin_page",
+      "placement": "Ahmad's Trackr company page",
+      "date": "2026-12-22",
+      "status": "planned"
+    },
+    "kuftjrs": {
+      "label": "New year plan: order to do spring week applications",
+      "channel": "linkedin_profile",
+      "placement": "Post on Ahmad Rehman's profile",
+      "date": "2026-12-29",
+      "status": "planned"
+    },
+    "mphnjwf": {
+      "label": "Newsletter issue 3: January deadlines",
+      "channel": "linkedin_newsletter",
+      "placement": "Spring Week Deadlines newsletter",
+      "date": "2027-01-03",
+      "status": "planned"
+    },
+    "dxawqvy": {
+      "label": "Weekly deadlines card, 'closing this month' version",
+      "channel": "linkedin_page",
+      "placement": "Ahmad's Trackr company page",
+      "date": "2027-01-04",
+      "status": "planned",
+      "boost": { "name": "Boost 2", "start": "2027-01-05", "end": "2027-01-07", "budget_gbp": 30, "status": "planned" }
+    },
+    "bmqtucj": {
+      "label": "Milestone: X students now track applications on Trackr",
+      "channel": "linkedin_profile",
+      "placement": "Post on Ahmad Rehman's profile",
+      "date": "2027-01-06",
+      "status": "planned"
+    },
+    "feefjuy": {
+      "label": "Tip: tracking online tests and interview stages",
+      "channel": "linkedin_page",
+      "placement": "Ahmad's Trackr company page",
+      "date": "2027-01-08",
+      "status": "planned"
+    },
+    "jbpvnmf": {
+      "label": "Weekly deadlines card (January)",
+      "channel": "linkedin_page",
+      "placement": "Ahmad's Trackr company page",
+      "date": ["2027-01-11", "2027-01-18"],
+      "status": "planned"
+    },
+    "gegxgvg": {
+      "label": "Newsletter issue 4",
+      "channel": "linkedin_newsletter",
+      "placement": "Spring Week Deadlines newsletter",
+      "date": "2027-01-15",
+      "status": "planned"
+    },
+    "qrvcbfa": {
+      "label": "What worked: honest launch lessons post",
+      "channel": "linkedin_profile",
+      "placement": "Post on Ahmad Rehman's profile",
+      "date": "2027-01-20",
+      "status": "planned"
+    },
+    "fuqajvh": {
+      "label": "Newsletter issue 5",
+      "channel": "linkedin_newsletter",
+      "placement": "Spring Week Deadlines newsletter",
+      "date": "2027-01-22",
+      "status": "planned"
+    },
+    "qzjzfvn": {
+      "label": "Link shared in comment replies when someone asks",
+      "channel": "linkedin_comments",
+      "placement": "Replies on student careers posts",
+      "date": null,
+      "status": "live"
+    },
+    "test": {
+      "label": "Ref-tracking test, exclude from reports",
+      "channel": "internal_test",
+      "placement": null,
+      "date": null,
+      "status": "test"
+    }
+  }
+}
