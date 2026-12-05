@@ -260,7 +260,9 @@ button.tag:hover { color: var(--accent); text-decoration-color: currentColor; }
 .practice .tip { display: block; margin-top: 2px; color: var(--text); }
 .apply-body .hint { color: var(--faint); font-size: 12px; }
 
-.actions { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 10px; }
+/* Text buttons stay on one line: the row wraps instead (no "Report / a / problem" spilling out of the card). */
+.actions .note-toggle, .actions .share-toggle { white-space: nowrap; }
 .status select { font-weight: 600; padding: 6px 12px; }
 .status select[data-status="applied"],
 .status select[data-status="online_test"],
@@ -440,6 +442,22 @@ button.tag:hover { color: var(--accent); text-decoration-color: currentColor; }
 .stage { margin: 22px 0 0; }
 .stage h2 { font-family: var(--display); font-size: 20px; font-weight: 600; margin: 0 0 8px; display: flex; align-items: baseline; gap: 8px; }
 .empty { color: var(--muted); text-align: center; padding: 32px 8px; }
+/* A stage with nothing in it: shown on wide screens so the board keeps its shape, hidden on phones. */
+.stage.is-empty { display: none; }
+.stage-empty { margin: 0; padding: 4px 2px; font-size: 13px; line-height: 1.5; color: var(--muted); text-wrap: pretty; }
+/* Board cards: firm, title, closing date, next step and status. */
+.board-card .actions { margin-top: 8px; }
+.board-card .next { gap: 6px; }
+.board-card .next input { font-size: 13px; padding: 4px 6px; }
+/* Rejected and not interested: out of the way under the board. */
+.closed-stages { margin-top: 24px; padding-top: 12px; border-top: 1px solid var(--border); }
+.closed-toggle {
+  appearance: none; border: 0; background: none; cursor: pointer; padding: 6px 0; min-height: 24px;
+  display: inline-flex; align-items: center; gap: 8px; font: inherit; font-size: 13px; font-weight: 600; color: var(--muted);
+}
+.closed-toggle:hover { color: var(--text); }
+.closed-toggle .count { font-variant-numeric: tabular-nums; }
+.closed-board .stage { margin-top: 12px; }
 
 @media (min-width: 720px) {
   .chips { margin: 0; padding: 0; flex-wrap: wrap; }
@@ -886,7 +904,11 @@ html.has-tracker #root > .ssr { visibility: hidden; }
 
   /* My applications: the stages side by side, cards gliding between them. */
   /* One row, read left to right: Applied, Online test, Interview, Offer, then the rest. */
-  #pipeline { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(232px, 1fr); gap: 16px; align-items: start; overflow-x: auto; padding-bottom: 8px; position: relative; }
+  #pipeline { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; align-items: start; padding-bottom: 8px; position: relative; }
+  #pipeline .stage.is-empty { display: block; }
+  /* Rejected and not interested, opened: side by side, a little quieter. */
+  .closed-board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; align-items: start; }
+  .closed-board .stage { padding: 12px; border-radius: calc(var(--radius) + 12px); background: var(--surface-2); }
   /* Cards stay inside their column: long links and date fields wrap. */
   #pipeline .stage, #pipeline .cards, #pipeline .card { min-width: 0; }
   #pipeline .next-row input { max-width: 100%; }
