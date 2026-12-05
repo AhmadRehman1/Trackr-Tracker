@@ -48,7 +48,7 @@ export default function Pipeline() {
           ))}
         </ol>
       ) : (
-        <p className="stage-empty">{EMPTY_STAGE[status]}</p>
+        <p className="stage-empty">None yet.</p>
       )}
     </section>
   );
@@ -56,16 +56,10 @@ export default function Pipeline() {
     <section id="mine" role="tabpanel" aria-labelledby="tab-mine">
       <StatsBar />
       <div id="pipeline" ref={board}>
-        {tracked.length === 0 ? (
+        {active.length === 0 ? (
+          // Nothing tracked yet, or everything tracked is rejected or not interested: one empty state, two wordings.
           <div className="empty empty-start a-fade">
-            <p>Nothing here yet. Set a listing’s status to Applied (or anything else) and it shows up here, grouped by stage.</p>
-            <button type="button" className="button" onClick={() => updateView({ tab: "browse" })}>
-              Browse opportunities
-            </button>
-          </div>
-        ) : active.length === 0 ? (
-          <div className="empty empty-start a-fade">
-            <p>Nothing in progress. Everything you’ve tracked is rejected or not interested, so find the next one to apply for.</p>
+            <p>{closed.length ? "Nothing in progress. Find the next one to apply for." : "Nothing here yet. Set a listing’s status to Applied (or anything else) and it shows up here, grouped by stage."}</p>
             <button type="button" className="button" onClick={() => updateView({ tab: "browse" })}>
               Browse opportunities
             </button>
@@ -80,7 +74,7 @@ export default function Pipeline() {
             <span className="apply-caret" aria-hidden="true">
               ▸
             </span>
-            {showClosed ? "Hide" : "Show"} rejected and not interested <span className="count">{closed.length}</span>
+            Rejected and not interested <span className="count">{closed.length}</span>
           </button>
           <Reveal show={showClosed} className="closed-wrap">
             <div className="closed-board">{CLOSED.map((status) => inStage(status).length > 0 && stage(status, inStage(status)))}</div>
@@ -91,10 +85,3 @@ export default function Pipeline() {
   );
 }
 
-// What goes in a stage with nothing in it yet (wide screens only; phones hide empty stages).
-const EMPTY_STAGE = {
-  applied: "Set a listing to Applied once you’ve sent it.",
-  online_test: "Tests you’ve been sent show up here.",
-  interview: "Interviews you’re invited to show up here.",
-  offer: "Offers land here.",
-};
