@@ -19,7 +19,7 @@ const openNotes = new Set();
  * apply, and your status, next-step date and note. In a list it glides to
  * its new place when the list changes, and between stages in My applications.
  */
-function Card({ listing, progress, firstUpload, listStatus, saveProgress, showToast, index = 0, leaving = false, compact = false, showKind = true, demo = false, why = null, onTag = null }) {
+function Card({ listing, progress, firstUpload, listStatus, saveProgress, showToast, index = 0, leaving = false, compact = false, board = false, showKind = true, demo = false, why = null, onTag = null }) {
   const status = progress?.status ?? "not_started";
   const when = describeWhen(listing);
   const [noteOpen, setNoteOpenState] = useState(() => !!progress?.note || openNotes.has(listing.key));
@@ -195,7 +195,7 @@ function Card({ listing, progress, firstUpload, listStatus, saveProgress, showTo
   );
 
   return (
-    <li ref={card} data-flip={leaving ? undefined : listing.key} className={compact ? `${classes} compact` : classes} style={stagger(index, 10)}>
+    <li ref={card} data-flip={leaving ? undefined : listing.key} className={compact ? `${classes} compact` : board ? `${classes} board-card` : classes} style={stagger(index, 10)}>
       {compact ? (
         <>
           <div className="row-main">
@@ -248,16 +248,17 @@ function Card({ listing, progress, firstUpload, listStatus, saveProgress, showTo
               <Words text={why} />
             </p>
           )}
-          {meta}
-          {yearsLine}
-          {tagsLine}
-          <Apply app={listing.apply} />
+          {/* On the My applications board a card is just what you need to keep moving: the details are on the list. */}
+          {!board && meta}
+          {!board && yearsLine}
+          {!board && tagsLine}
+          {!board && <Apply app={listing.apply} />}
           <div className="actions">
             {statusSelect}
             {followButton}
             {addNote}
-            {shareButton}
-            {reportButton}
+            {!board && shareButton}
+            {!board && reportButton}
           </div>
         </>
       )}
@@ -290,7 +291,7 @@ function Card({ listing, progress, firstUpload, listStatus, saveProgress, showTo
 // only staggers a card's entrance, so a change to it alone is ignored.
 export default memo(
   Card,
-  (a, b) => a.listing === b.listing && a.progress === b.progress && a.firstUpload === b.firstUpload && a.listStatus === b.listStatus && a.leaving === b.leaving && a.compact === b.compact && a.showKind === b.showKind && a.saveProgress === b.saveProgress && a.showToast === b.showToast && a.demo === b.demo && a.why === b.why && a.onTag === b.onTag,
+  (a, b) => a.listing === b.listing && a.progress === b.progress && a.firstUpload === b.firstUpload && a.listStatus === b.listStatus && a.leaving === b.leaving && a.compact === b.compact && a.board === b.board && a.showKind === b.showKind && a.saveProgress === b.saveProgress && a.showToast === b.showToast && a.demo === b.demo && a.why === b.why && a.onTag === b.onTag,
 );
 
 // What a card says about first years applying to an internship or placement.
