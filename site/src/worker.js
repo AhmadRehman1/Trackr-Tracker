@@ -1516,17 +1516,18 @@ function campaignRef(from) {
 }
 
 /**
- * The campaign report (src/refs.js): visits, sign-ups, sign-up rate and
- * paid or organic per code (trackr_ref_codes.json) and week by week, the
- * test code left out, friends' invite codes and unknown codes after.
+ * Where people come from (src/refs.js): visits, sign-ups, sign-up rate and
+ * paid or organic per code (trackr_ref_codes.json), friends' links,
+ * everyone else by site, unknown codes, and week by week; test left out.
  */
 async function refCodes(db) {
   const [signups, visits, invites] = await Promise.all([
-    db.prepare("SELECT ref_code, created_at, confirmed_at FROM people WHERE ref_code IS NOT NULL").all(),
+    // Everyone who signed up on the site: with a code or not, so the report covers them all.
+    db.prepare("SELECT ref_code, signup_from, created_at, confirmed_at FROM people WHERE source = 'signup' OR ref_code IS NOT NULL").all(),
     db.prepare("SELECT code, created_at FROM ref_visits").all(),
     db.prepare("SELECT code, name FROM referral_links").all(),
   ]);
-  return refReport({ signups: signups.results, visits: visits.results, invites: new Map(invites.results.map((r) => [r.code, r.name])) });
+  return refReport({ signups: signups.results, visits: visits.results, invites: new Map(invites.results.map((r) => [r.code, r.name])), siteLabel: (json) => sourceLabel(json) });
 }
 
 // Past this many visits in an hour, more aren't recorded (a script hammering
@@ -1566,7 +1567,8 @@ const SITES = [
   [/(^|\.)duckduckgo\.com$/, "DuckDuckGo"],
   [/(^|\.)thestudentroom\.co\.uk$/, "The Student Room"],
   [/(^|\.)reddit\.com$/, "Reddit"],
-  [/(^|\.)(linkedin\.com|lnkd\.in)$/, "LinkedIn"],
+  // The LinkedIn Android app sends its package name as the referrer.
+  [/(^|\.)(linkedin\.com|lnkd\.in)$|^com\.linkedin\.android$/, "LinkedIn"],
   [/(^|\.)instagram\.com$/, "Instagram"],
   [/(^|\.)tiktok\.com$/, "TikTok"],
   [/(^|\.)(facebook\.com|fb\.com)$/, "Facebook"],

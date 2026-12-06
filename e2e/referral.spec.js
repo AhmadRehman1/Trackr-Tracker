@@ -195,7 +195,7 @@ test("the owner's Stats tab counts a campaign link's visit and sign-up, and list
 
   await page.goto(`/#t=${tokens["status-desktop"]}`);
   await page.getByRole("tab", { name: "Stats" }).click();
-  await expect(page.getByRole("heading", { name: "Campaign links" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Where people come from" })).toBeVisible();
   // The browsers share the owner, so other projects' runs may have added to the counts.
   const row = page.locator(".owner-table tr", { hasText: "rcypdag" });
   await expect(row).toContainText("Company page intro post");

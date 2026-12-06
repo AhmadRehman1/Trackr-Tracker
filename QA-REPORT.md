@@ -244,6 +244,13 @@ test/bundle-size.test.js.
 The app's JavaScript grew by 856 bytes gzipped for the report (45,841 to
 46,697), added to the baseline in test/bundle-size.test.js.
 
+Later the same day the report and "Where sign-ups came from" became one
+"Where people come from" table (your LinkedIn links, friends' links,
+everyone else by site, unknown codes), covering every sign-up: older
+sign-ups' codes are read from where they came from, and tags sites add to
+their own links (ChatGPT's utm_source=chatgpt.com) are counted with that
+site. 218 bytes more (46,697 to 46,915), added to the baseline too.
+
 ## Held back (not fixed here)
 
 - **The list page is heavy with a full list.** With 1,500 listings,

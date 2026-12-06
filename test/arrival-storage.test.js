@@ -52,7 +52,7 @@ test("utm_source counts when there's no ref; ref wins when there are both", () =
 });
 
 test("invalid codes are ignored, and don't replace a saved one", () => {
-  for (const bad of ["<script>", "a".repeat(33), "has space", "dot.dot", "é"]) {
+  for (const bad of ["<script>", "a".repeat(33), "has space", ".dot", "é"]) {
     const store = new Map();
     load("https://ahmadstrackr.me/?ref=good", { store });
     const { saved } = load(`https://ahmadstrackr.me/?ref=${encodeURIComponent(bad)}`, { store });
@@ -60,6 +60,10 @@ test("invalid codes are ignored, and don't replace a saved one", () => {
     assert.equal(load(`https://ahmadstrackr.me/?ref=${encodeURIComponent(bad)}`).store.has("trackr-arrival"), false, bad);
   }
   assert.equal(load(`https://ahmadstrackr.me/?ref=${"a".repeat(32)}`).saved().ref, "a".repeat(32));
+});
+
+test("a site's own tag with dots is kept: ChatGPT's utm_source=chatgpt.com", () => {
+  assert.equal(load("https://ahmadstrackr.me/?utm_source=chatgpt.com").saved().ref, "chatgpt.com");
 });
 
 test("codes are trimmed and lowercased", () => {
