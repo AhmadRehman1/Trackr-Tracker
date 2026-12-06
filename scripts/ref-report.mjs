@@ -1,7 +1,8 @@
-// Sign-ups per campaign code (trackr_ref_codes.json), from the live site's
-// GET /api/admin/ref-codes: most first, the "test" code left out, and the
-// boosted posts split into the boost's dates and organic. Codes the file
-// doesn't know are listed after, as they came.
+// The campaign report (trackr_ref_codes.json), from the live site's GET
+// /api/admin/ref-codes, as the owner's Stats tab shows it: visits, sign-ups,
+// sign-up rate and paid or organic per code (the "test" code left out), week
+// by week from Monday 7 Dec 2026, then friends' invite codes and codes the
+// file doesn't know.
 //
 //   node scripts/ref-report.mjs          a table
 //   node scripts/ref-report.mjs --json   the report as JSON
@@ -23,21 +24,26 @@ if (process.argv.includes("--json")) {
   console.log(formatReport(report));
 }
 
-/** The report as a plain-text table: code, sign-ups (opened their link), channel and label. */
+/** The report as plain-text tables: per code, week by week, then friends' invite codes and unknown codes. */
 function formatReport(r) {
-  const lines = [`${r.campaign}: ${r.total} sign-ups with a code (${r.fromCampaign} from campaign links, test left out)`, ""];
-  const row = (code, n, confirmed, channel, label) => `${code.padEnd(16)}${String(n).padStart(8)}${String(confirmed).padStart(8)}   ${channel.padEnd(20)}${label}`;
-  lines.push(row("Code", "Sign-ups", "Opened", "Channel", "Label"));
-  for (const c of r.codes) {
-    lines.push(row(c.code, c.signups, c.confirmed, c.channel, c.label));
-    for (const s of c.split ?? []) {
-      const when = s.start ? ` (${s.start} to ${s.end})` : "";
-      lines.push(row(`  ${s.name}`, s.signups, s.confirmed, "", when.trim()));
-    }
+  const pct = (rate) => (rate === null ? "-" : `${Math.round(rate * 100)}%`);
+  const head = ["Code", "Visits", "Sign-ups", "Rate", "Paid", "Organic", "Channel", "Label"];
+  const line = (cells) => `${String(cells[0]).padEnd(16)}${cells.slice(1, 6).map((c) => String(c).padStart(9)).join("")}   ${String(cells[6]).padEnd(22)}${cells[7]}`;
+  const row = (c, channel = c.channel) => line([c.code, c.visits, c.signups, pct(c.rate), c.paid, c.organic, channel ?? "", c.label + (c.boost ? ` [${c.boost.name}: ${c.boost.start} to ${c.boost.end}]` : "")]);
+  const t = r.total;
+  const lines = [`${r.campaign}: ${t.visits} visits, ${t.signups} sign-ups (${pct(t.rate)}), ${t.paid} paid, ${t.organic} organic (test code left out)`, "", line(head)];
+  for (const c of r.codes) lines.push(row(c));
+  lines.push("", `Week by week (Monday to Sunday, UK time, from ${r.weeksFrom}):`);
+  if (!r.weeks.length) lines.push("  (starts on Monday " + r.weeksFrom + ")");
+  for (const w of r.weeks) {
+    lines.push("", line([`${w.start}`, w.visits, w.signups, pct(w.rate), w.paid, w.organic, "", `week to ${w.end}`]));
+    for (const c of w.codes) lines.push(row({ ...c, code: `  ${c.code}` }, ""));
   }
-  if (r.unknown.length) {
-    lines.push("", "Codes not in trackr_ref_codes.json:");
-    for (const u of r.unknown) lines.push(row(u.code, u.signups, u.confirmed, u.channel, u.label));
+  if (r.invites.length) {
+    lines.push("", "Friends' invite links:");
+    for (const c of r.invites) lines.push(row(c));
   }
+  lines.push("", `Codes not in trackr_ref_codes.json (${r.unknown.length}):`);
+  for (const c of r.unknown) lines.push(row(c));
   return lines.join("\n");
 }

@@ -20,7 +20,11 @@ export function arrival() {
   return { ref: q.get("ref") || q.get("utm_source") || (q.has("l") ? "share" : ""), site, page: q.get("from") || location.pathname };
 }
 
-/** arrival(), with what /carry.js saved from an earlier page filling in a missing code or site: for a sign-up. */
+/**
+ * arrival(), for a sign-up: the code /carry.js saved from the first page that
+ * had one (the first code wins), else this address's; the site from this
+ * page, else the saved one.
+ */
 export function arrivalForSignup() {
   const here = arrival();
   let saved = { ref: "", site: "" };
@@ -29,7 +33,7 @@ export function arrivalForSignup() {
   } catch {
     // storage blocked: only the address counts
   }
-  return { ...here, ref: here.ref || saved.ref, site: here.site || saved.site };
+  return { ...here, ref: saved.ref || here.ref, site: here.site || saved.site };
 }
 
 /** The sign-up page's address, carrying where this visit came from. */

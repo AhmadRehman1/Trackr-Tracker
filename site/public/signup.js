@@ -70,8 +70,9 @@
   };
 
   // Where this sign-up came from, for the owner's stats (see site/app/src/lib/arrival.js):
-  // what the link to this page carried (?from, ?site, ?ref), else this page's own referrer,
-  // else what /carry.js saved on the device from an earlier page (within 30 days).
+  // the code /carry.js saved on the device from the first page with one (within 30 days;
+  // the first code wins), else the one on this page's address; the site from what the
+  // link to this page carried (?site) or this page's own referrer, else the saved one.
   const arrival = () => {
     const q = new URLSearchParams(location.search);
     let saved = { ref: "", site: "" };
@@ -87,7 +88,7 @@
     } catch {
       // No referrer: typed in, a bookmark, or an app that doesn't pass one on.
     }
-    return { ref: q.get("ref") || q.get("utm_source") || saved.ref, site: site || saved.site, page: q.get("from") || location.pathname };
+    return { ref: saved.ref || q.get("ref") || q.get("utm_source") || "", site: site || saved.site, page: q.get("from") || location.pathname };
   };
 
   const request = (email) =>

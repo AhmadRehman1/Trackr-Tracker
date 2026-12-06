@@ -228,6 +228,22 @@ The app's JavaScript grew by 1,290 bytes gzipped for these (43,582 to
 44,872), mostly the owner's Reviews panel, added to the baseline in
 test/bundle-size.test.js.
 
+## Campaign links (6 December 2026)
+
+- **Capture**: a `?ref=` code on any page is trimmed, lowercased and kept on
+  the device for 30 days (`site/public/carry.js`); the first code wins, and
+  both sign-up forms send the saved code first. Each code is also counted
+  once per device as a visit (`POST /api/ref-visit`: the code and the page,
+  nothing about the visitor; no third-party analytics).
+- **Report**: the owner's Stats tab (Campaign links) and
+  `scripts/ref-report.mjs` show visits, sign-ups, sign-up rate and paid or
+  organic per code in `trackr_ref_codes.json`, week by week from Monday 7
+  December 2026, then friends' invite codes and codes the file doesn't know.
+  The test code is left out.
+
+The app's JavaScript grew by 856 bytes gzipped for the report (45,841 to
+46,697), added to the baseline in test/bundle-size.test.js.
+
 ## Held back (not fixed here)
 
 - **The list page is heavy with a full list.** With 1,500 listings,

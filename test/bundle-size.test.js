@@ -23,9 +23,10 @@ import { gzipSync } from "node:zlib";
  * December 2026 for the header's search button and the owner's Reviews
  * panel (QA-REPORT.md, Reviews and the header). Plus 373 on 5 December
  * 2026 for My applications' "Up next" strip, "Move to" buttons, undo and
- * stage links (QA-REPORT.md, Speed budgets).
+ * stage links (QA-REPORT.md, Speed budgets). Plus 856 on 6 December 2026
+ * for the Stats tab's campaign links report (QA-REPORT.md, Campaign links).
  */
-export const BASELINE = 34_234 + 1_549 + 729 + 1_129 + 754 + 344 + 1_344 + 1_290 + 373;
+export const BASELINE = 34_234 + 1_549 + 729 + 1_129 + 754 + 344 + 1_344 + 1_290 + 373 + 856;
 export const BUDGET = Math.round(BASELINE * 1.1);
 
 const assets = new URL("../site/dist/assets/", import.meta.url);

@@ -70,11 +70,27 @@ test("the outside site is kept too: a LinkedIn visitor who clicks around is stil
   expect(body.from).toMatchObject({ ref: "li-ad", site: "linkedin.com" });
 });
 
-test("a ref in the address beats the saved one", async ({ page }) => {
+test("the first code wins: a later link's ref in the address doesn't replace the saved one", async ({ page }) => {
   const bodies = await stubLogin(page);
   await page.goto("/?ref=older");
   await page.goto("/signup?ref=inurl");
-  expect((await signUpOn(page, bodies)).from.ref).toBe("inurl");
+  expect((await signUpOn(page, bodies)).from.ref).toBe("older");
+});
+
+test("a code is lowercased, and its first landing is counted once as a visit", async ({ page }) => {
+  await stubLogin(page);
+  const visits = [];
+  page.on("request", (req) => {
+    if (new URL(req.url()).pathname === "/api/ref-visit") visits.push(req.postDataJSON());
+  });
+  await page.goto("/?ref=%20TestABC%20");
+  await expect.poll(() => saved(page)).toMatchObject({ ref: { v: "testabc" } });
+  await expect.poll(() => visits.length).toBe(1);
+  // Browsing on with the code in every link doesn't count it again.
+  await page.goto("/faq?ref=testabc");
+  await page.goto("/signup?ref=testabc");
+  await page.waitForLoadState("networkidle");
+  expect(visits).toEqual([{ code: "testabc", page: "/" }]);
 });
 
 test("the front page's own sign-up form uses the saved code too", async ({ page }) => {

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useApp } from "../App.jsx";
 import { STATUS_LABELS } from "../lib/constants.js";
 import { stagger } from "../lib/motion.jsx";
+import OwnerRefs from "./OwnerRefs.jsx";
 import OwnerReviews from "./OwnerReviews.jsx";
 import Referrals from "./Referrals.jsx";
 
@@ -75,6 +76,7 @@ export default function OwnerStats() {
                 </div>
               ))}
             </div>
+            <OwnerRefs />
             <Referrals />
             <OwnerReviews />
             <h2>New people each week</h2>

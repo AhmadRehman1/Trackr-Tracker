@@ -172,3 +172,36 @@ test("pages with a label have no errors or blocked files", async ({ page }) => {
     await expect(page.locator("h1").first()).toBeVisible();
   }
 });
+
+test("the owner's Stats tab counts a campaign link's visit and sign-up, and lists a code the file doesn't know", async ({ page, browser, tokens }, testInfo) => {
+  // A visitor in their own browser: lands on the company page post's link, looks around, signs up.
+  const visitor = await browser.newContext();
+  const theirs = await visitor.newPage();
+  await theirs.goto("/?ref=RCYPDAG");
+  await theirs.goto("/faq");
+  await theirs.goto("/signup");
+  await theirs.getByLabel("Email address").fill(newAddress("campaign", testInfo));
+  await theirs.getByRole("button", { name: "Get my tracker" }).click();
+  await expect(theirs.getByRole("heading", { name: "Check your inbox" })).toBeVisible();
+  // And a code nobody has put in trackr_ref_codes.json yet.
+  const mystery = `zz-${testInfo.project.name}-${testInfo.retry}`;
+  const other = await browser.newContext();
+  const second = await other.newPage();
+  const counted = second.waitForResponse((r) => new URL(r.url()).pathname === "/api/ref-visit");
+  await second.goto(`/?ref=${mystery}`);
+  await counted;
+  await visitor.close();
+  await other.close();
+
+  await page.goto(`/#t=${tokens["status-desktop"]}`);
+  await page.getByRole("tab", { name: "Stats" }).click();
+  await expect(page.getByRole("heading", { name: "Campaign links" })).toBeVisible();
+  // The browsers share the owner, so other projects' runs may have added to the counts.
+  const row = page.locator(".owner-table tr", { hasText: "rcypdag" });
+  await expect(row).toContainText("Company page intro post");
+  const [visits, signups] = await row.locator("td.num").allTextContents();
+  expect(Number(visits)).toBeGreaterThanOrEqual(1);
+  expect(Number(signups)).toBeGreaterThanOrEqual(1);
+  await expect(page.locator(".owner-table tr", { hasText: `Unknown (${mystery})` })).toBeVisible();
+  await expect(page.locator(".owner-table tr", { hasText: "Ref-tracking test" })).toHaveCount(0);
+});
