@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { applyHandChecks, HAND_CHECKED, HAND_CHECKED_UNTIL } from "../src/hand-checked.js";
+import { applyHandChecks, HAND_CHECKED, HAND_CHECKED_UNTIL, HAND_CHECKS } from "../src/hand-checked.js";
+import { CHECKED_5_DEC } from "../src/hand-checked-dec.js";
+import { firstYearsOf } from "../src/years.js";
 
 const NOW = new Date("2026-11-25T06:00:00Z");
 
@@ -37,14 +39,45 @@ test("applyHandChecks: checks go stale, so nothing applies after HAND_CHECKED_UN
   assert.equal(results[0].entries.length, 1);
 });
 
-test("HAND_CHECKED: every entry says what was found, once", () => {
+test("each check says what was found, once per listing; closed means nothing else", () => {
   assert.ok(NOW.toISOString().slice(0, 10) <= HAND_CHECKED_UNTIL);
-  const seen = new Set();
-  for (const c of HAND_CHECKED) {
-    assert.ok(c.title && /^https?:\/\//.test(c.url), JSON.stringify(c));
-    assert.equal([c.closed === true, !!c.newUrl, !!c.company].filter(Boolean).length, 1, JSON.stringify(c));
-    const key = `${c.title} ${c.url}`;
-    assert.ok(!seen.has(key), `twice: ${key}`);
-    seen.add(key);
+  for (const list of [HAND_CHECKED, CHECKED_5_DEC]) {
+    const seen = new Set();
+    for (const c of list) {
+      assert.ok(c.title && /^https?:\/\//.test(c.url), JSON.stringify(c));
+      if (c.closed) assert.deepEqual(Object.keys(c).filter((k) => !["firm", "title", "url", "closed"].includes(k)), [], JSON.stringify(c));
+      else assert.ok(c.newUrl || c.company || c.years, JSON.stringify(c));
+      if (c.newUrl) assert.match(c.newUrl, /^https?:\/\//, JSON.stringify(c));
+      if (c.years) assert.ok(typeof c.years.first === "boolean" && c.years.quote, JSON.stringify(c));
+      const key = `${c.title} ${c.url}`;
+      assert.ok(!seen.has(key), `twice: ${key}`);
+      seen.add(key);
+    }
   }
+  assert.equal(HAND_CHECKS[0], CHECKED_5_DEC[0], "the newest check first");
+});
+
+test("a hand check of who it's for wins over what the watcher read, and over the title", () => {
+  const checks = [
+    { title: "Summer Internship 2027", url: "https://firm.example/jobs/1", years: { first: false, quote: "open to students graduating in 2028" } },
+    { title: "First Year Summer Internship", url: "https://firm.example/jobs/2", newUrl: "https://firm.example/careers/jobs/2", years: { first: false, quote: "penultimate year only" } },
+    { title: "Analyst Intern", url: "https://firm.example/jobs/3", years: { first: true, quote: "students in any year" } },
+  ];
+  const one = { company: "Firm", kind: "Summer internship", title: "Summer Internship 2027", url: "https://firm.example/jobs/1", years: { first: true, quote: "all years welcome", from: "page" } };
+  const two = { company: "Firm", kind: "Summer internship", title: "First Year Summer Internship", url: "https://firm.example/jobs/2" };
+  const three = { company: "Firm", kind: "Off-cycle internship", title: "Analyst Intern", url: "https://firm.example/jobs/3" };
+  applyHandChecks([{ entries: [one, two, three] }], { checks, now: NOW });
+  assert.deepEqual(firstYearsOf(one), { firstYears: "no", firstYearsWhy: "The firm’s advert says (checked by hand, 5 Dec 2026): “open to students graduating in 2028”" });
+  assert.equal(firstYearsOf(two).firstYears, "no", "the hand check beats a title that says first year");
+  assert.equal(two.url, "https://firm.example/careers/jobs/2");
+  assert.equal(firstYearsOf(three).firstYears, "yes");
+  // A spring week is for first years whatever a check says.
+  assert.equal(firstYearsOf({ ...three, kind: "Spring week" }).firstYears, "yes");
+});
+
+test("the 5 Dec check: the Part 1 listings labelled open to first years get the advert's answer", () => {
+  const at = (title) => CHECKED_5_DEC.find((c) => c.title === title);
+  assert.equal(at("Software Engineering Intern - Summer 2027").years.first, true, "Addepar: all years welcome");
+  assert.equal(at("2027 Summer Internship Program - Trading").years.first, false, "Brevan Howard");
+  assert.equal(at("Summer Internships 2027").closed, true, "Barclays on Higherin");
 });
