@@ -70,6 +70,9 @@ export const PREVIEW_COUNT = 12;
 export const FIRM_BATCH = 40;
 
 // "Next step" date for listings in progress: when the test is due or the interview is.
+// The stage after each one on the board, for "Move to …".
+export const NEXT_STAGE = { applied: "online_test", online_test: "interview", interview: "offer" };
+
 export const NEXT_STEP_LABELS = {
   applied: ["Next step on", "Next step"],
   online_test: ["Test due", "Test due"],

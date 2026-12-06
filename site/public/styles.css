@@ -466,6 +466,43 @@ button.tag:hover { color: var(--accent); text-decoration-color: currentColor; }
 .board-card .actions { margin-top: 8px; }
 .board-card .next { gap: 6px; }
 .board-card .next input { font-size: 13px; padding: 4px 6px; }
+/* One tap to the next stage, beside the status select. */
+.move-toggle { appearance: none; border: 0; background: none; cursor: pointer; padding: 6px 4px; min-height: 24px; font: inherit; font-size: 13px; font-weight: 600; color: var(--accent); white-space: nowrap; }
+.move-toggle:hover { text-decoration: underline 1px; text-underline-offset: 0.2em; }
+.move-toggle:active { scale: 0.97; }
+.next-hint { flex-basis: 100%; font-size: 13px; line-height: 1.5; color: var(--muted); text-wrap: pretty; }
+/* Up next: what's overdue or due this week, above the board, under a heavy rule. */
+.up-next { margin: 16px 0 0; padding-top: 8px; border-top: 2px solid var(--ink); }
+.up-next h2 { margin: 0 0 4px; font-size: 20px; font-weight: 700; line-height: 1.25; letter-spacing: -0.02em; }
+.up-next ol { list-style: none; margin: 0; padding: 0; }
+.up-next li {
+  display: grid; grid-template-columns: 88px 84px minmax(0, max-content) minmax(0, 1fr); align-items: baseline; gap: 0 12px;
+  padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 15px; line-height: 1.5;
+}
+.up-next .due { font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+.up-next .due.urgent { color: var(--alert); }
+.up-next .what { font-size: 13px; color: var(--muted); }
+.up-next-go {
+  appearance: none; border: 0; background: none; padding: 0; cursor: pointer; font: inherit; font-weight: 700; color: var(--text); text-align: left;
+  text-decoration: underline 1px transparent; text-underline-offset: 0.2em; transition: text-decoration-color 120ms var(--ease);
+}
+.up-next-go:hover { text-decoration-color: currentColor; }
+.up-next-title { min-width: 0; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 640px) {
+  .up-next li { grid-template-columns: auto minmax(0, 1fr); }
+  .up-next .what { grid-column: 2; grid-row: 1; }
+  .up-next-go { grid-column: 1 / -1; }
+  .up-next-title { grid-column: 1 / -1; white-space: normal; }
+}
+/* Phones: jump to a stage, since the stages stack. */
+.stage-jump { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.stage-jump button {
+  appearance: none; cursor: pointer; font: inherit; font-size: 13px; font-weight: 600; min-height: 44px; padding: 10px 20px;
+  border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text);
+  display: inline-flex; align-items: baseline; gap: 6px;
+}
+.stage-jump button:hover { border-color: var(--ink); }
+.stage-jump .count { color: var(--muted); font-variant-numeric: tabular-nums; }
 /* Rejected and not interested: out of the way under the board. */
 .closed-stages { margin-top: 24px; padding-top: 12px; border-top: 1px solid var(--border); }
 .closed-toggle {
@@ -923,6 +960,7 @@ html.has-tracker #root > .ssr { visibility: hidden; }
   /* One row, read left to right: Applied, Online test, Interview, Offer, then the rest. */
   #pipeline { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; align-items: start; padding-bottom: 8px; position: relative; }
   #pipeline .stage.is-empty { display: block; }
+  .stage-jump { display: none; }
   /* Rejected and not interested, opened: side by side, a little quieter. */
   .closed-board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; align-items: start; }
   .closed-board .stage { padding: 12px; border-radius: calc(var(--radius) + 12px); background: var(--surface-2); }

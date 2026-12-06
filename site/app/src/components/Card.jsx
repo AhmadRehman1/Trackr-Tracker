@@ -1,6 +1,6 @@
 import { memo, useRef, useState } from "react";
-import { NEXT_STEP_LABELS, STATUS_LABELS } from "../lib/constants.js";
-import { checkedLabel, daysUntil, describeWhen, displayTitle, isOpenNow, isRegisterInterest, relativeDay } from "../lib/dates.js";
+import { NEXT_STAGE, NEXT_STEP_LABELS, STATUS_LABELS } from "../lib/constants.js";
+import { checkedLabel, daysUntil, describeWhen, displayTitle, dueLabel, isOpenNow, isRegisterInterest } from "../lib/dates.js";
 import { isNew, statusMatches } from "../lib/listings.js";
 import { firmPath } from "../lib/firms.js";
 import { flash, Reveal, stagger, Words } from "../lib/motion.jsx";
@@ -37,18 +37,18 @@ function Card({ listing, progress, firstUpload, listStatus, saveProgress, showTo
     setMoreState(open);
   };
 
-  const onStatus = (e) => {
-    const next = e.target.value;
+  const setStatus = (next) => {
     // Undo goes back to the status the card showed, even after two quick changes.
     const before = status;
     saveProgress(listing.key, { status: next });
     // A brief accent outline, so you see which card changed.
     flash(card.current);
-    // If the card is about to leave this list, say where it went, with an undo.
-    if (listStatus && !statusMatches(next, listStatus)) {
+    // If the card is about to leave this list (or moves on the board), say where it went, with an undo.
+    if (board || (listStatus && !statusMatches(next, listStatus))) {
       showToast(`${listing.company} moved to ${STATUS_LABELS[next]}.`, () => saveProgress(listing.key, { status: before }));
     }
   };
+  const onStatus = (e) => setStatus(e.target.value);
 
   // A link to this listing on its firm's page, with a preview that names it, for group chats.
   const share = async () => {
@@ -181,6 +181,14 @@ function Card({ listing, progress, firstUpload, listStatus, saveProgress, showTo
       </select>
     </label>
   );
+  // On the board: one tap to the next stage; the select is still there for jumps (Applied to Rejected).
+  const nextStage = board && NEXT_STAGE[status];
+  const moveButton = nextStage && (
+    <button type="button" className="move-toggle" onClick={() => setStatus(nextStage)}>
+      Move to {STATUS_LABELS[nextStage]}
+      <span className="visually-hidden">: {displayTitle(listing)}</span>
+    </button>
+  );
   const addNote = !noteOpen && (
     <button
       className="note-toggle"
@@ -195,7 +203,7 @@ function Card({ listing, progress, firstUpload, listStatus, saveProgress, showTo
   );
 
   return (
-    <li ref={card} data-flip={leaving ? undefined : listing.key} className={compact ? `${classes} compact` : board ? `${classes} board-card` : classes} style={stagger(index, 10)}>
+    <li ref={card} id={board ? `card-${listing.key}` : undefined} data-flip={leaving ? undefined : listing.key} className={compact ? `${classes} compact` : board ? `${classes} board-card` : classes} style={stagger(index, 10)}>
       {compact ? (
         <>
           <div className="row-main">
@@ -255,6 +263,7 @@ function Card({ listing, progress, firstUpload, listStatus, saveProgress, showTo
           {!board && <Apply app={listing.apply} />}
           <div className="actions">
             {statusSelect}
+            {moveButton}
             {followButton}
             {addNote}
             {!board && shareButton}
@@ -307,10 +316,13 @@ function NextStep({ listing, status, nextStep, saveProgress }) {
         <span className="next-label">{label}</span>
         <input type="date" defaultValue={nextStep ?? ""} onChange={(e) => saveProgress(listing.key, { nextStep: e.target.value || null })} />
       </label>
-      {nextStep && (
-        <span key={nextStep} className={`next-badge a-fade${days <= 1 && days >= 0 ? " urgent" : ""}`}>
-          {relativeDay(nextStep)}
+      {nextStep ? (
+        <span key={nextStep} className={`next-badge a-fade${days <= 1 ? " urgent" : ""}`}>
+          {dueLabel(nextStep)}
         </span>
+      ) : (
+        // Test invites don't wait: say so while there's no date yet.
+        status === "online_test" && <span className="next-hint">Tests usually expire 2–7 days after the invite.</span>
       )}
     </>
   );

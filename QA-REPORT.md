@@ -73,6 +73,13 @@ they count, add 344 more (41,726). The baseline is now 38,739 and the
 budget 42,613. Six raises in a week: the next growth should be paid for by
 trimming something.
 
+The My applications board (#119) went 72 bytes over and was paid for by
+trimming its own code (#123), as asked above. Its "Up next" strip (what's
+overdue or due this week), the "Move to" next-stage button, undo after a
+status change, the test-window hint and the phone stage links then add 373
+bytes (45,914 against 45,541 measured the same way): new features rather
+than growth in old code, so the baseline rises by that much.
+
 ## Issues found
 
 Each one had a failing test before it was fixed.
@@ -234,8 +241,8 @@ test/bundle-size.test.js.
   December 2026, then friends' invite codes and codes the file doesn't know.
   The test code is left out.
 
-The app's JavaScript grew by 859 bytes gzipped for the report (45,471 to
-46,330), added to the baseline in test/bundle-size.test.js.
+The app's JavaScript grew by 856 bytes gzipped for the report (45,841 to
+46,697), added to the baseline in test/bundle-size.test.js.
 
 ## Held back (not fixed here)
 
