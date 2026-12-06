@@ -135,12 +135,13 @@ const FROM = {
   listing: "The listing says",
   page: "The listing says",
   trackr: "The Trackr’s note says",
+  hand: "The firm’s advert says (checked by hand, 5 Dec 2026)",
 };
 
 /**
  * { firstYears, firstYearsWhy } for a listing, from what was found
- * (`e.years`, set by its source, by another site's copy, or by reading its
- * page) and its title. Everything that isn't an internship or placement is
+ * (`e.years`, set by its source, by another site's copy, by reading its
+ * page or by hand) and its title; a hand check wins over the title. Everything that isn't an internship or placement is
  * for first years. A placement year is never for first years: it's taken
  * after second year, whatever the listing's page says (pages that "welcome
  * all years" mean all years can apply, in time).
@@ -148,7 +149,8 @@ const FROM = {
 export function firstYearsOf(e, now = new Date()) {
   if (!WIDE_KINDS.has(e.kind)) return { firstYears: "yes", firstYearsWhy: null };
   if (e.kind === "Placement") return { firstYears: "no", firstYearsWhy: PLACEMENT_WHY };
-  const fromTitle = readYears(e.title, now);
+  // Checked by hand on the firm's own advert (src/hand-checked.js): that wins.
+  const fromTitle = e.years?.from === "hand" ? null : readYears(e.title, now);
   const found = fromTitle ? { ...fromTitle, from: "title" } : e.years;
   if (found && typeof found.first === "boolean") {
     const how =

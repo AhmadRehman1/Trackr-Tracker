@@ -3,11 +3,15 @@
 // careers pages that don't say which programmes are open. Each names the
 // listing by its title and page (the link without its ?query), whichever
 // site lists it, and says what was found:
-//   closed: true   the firm has taken it down: it's dropped
-//   newUrl         the link went somewhere else: it's replaced
+//   closed: true   the firm has taken it down (or it's closed): it's dropped
+//   newUrl         the firm's own advert, where the link went elsewhere: it's replaced
 //   company        the firm's real name (a site had it wrong)
+//   years          { first, quote }: who the advert says it's for (first
+//                  years or not), which wins over what the watcher read
 // Checks go stale (firms reopen programmes under the same title and page),
 // so they apply until HAND_CHECKED_UNTIL; check again before extending it.
+// The newest check (src/hand-checked-dec.js) comes first and wins.
+import { CHECKED_5_DEC } from "./hand-checked-dec.js";
 
 export const HAND_CHECKED_UNTIL = "2027-03-31";
 
@@ -70,15 +74,19 @@ export const HAND_CHECKED = [
   { firm: "Cambridge Associates", title: "Software Test Engineering Internship (2027 start)", url: "https://www.cambridgeconsultants.com/jobs/cambridgeconsultantslimited/software-test-engineering-internship-2027-start/?gh_jid=4995787101", company: "Cambridge Consultants" },
 ];
 
+/** Every check, newest first: a listing checked twice takes the newer answer. */
+export const HAND_CHECKS = [...CHECKED_5_DEC, ...HAND_CHECKED];
+
 const page = (url) => (url ?? "").split(/[?#]/)[0].replace(/\/$/, "").toLowerCase();
 const words = (title) => (title ?? "").toLowerCase().replace(/\s+/g, " ").trim();
 
 /**
- * Applies HAND_CHECKED: drops the listings found closed, swaps moved links
- * and corrects firms' names. Returns what was dropped. Nothing applies
- * after HAND_CHECKED_UNTIL.
+ * Applies the hand checks: drops the listings found closed, swaps moved
+ * links, corrects firms' names and says who each is for (`years`, from
+ * "hand": src/years.js puts it first). Returns what was dropped. Nothing
+ * applies after HAND_CHECKED_UNTIL.
  */
-export function applyHandChecks(results, { checks = HAND_CHECKED, until = HAND_CHECKED_UNTIL, now = new Date() } = {}) {
+export function applyHandChecks(results, { checks = HAND_CHECKS, until = HAND_CHECKED_UNTIL, now = new Date() } = {}) {
   if (now.toISOString().slice(0, 10) > until) return [];
   const find = (e) => checks.find((c) => words(c.title) === words(e.title) && page(c.url) === page(e.url));
   const dropped = [];
@@ -93,6 +101,7 @@ export function applyHandChecks(results, { checks = HAND_CHECKED, until = HAND_C
       }
       if (check.newUrl) e.url = check.newUrl;
       if (check.company) e.company = check.company;
+      if (check.years) e.years = { first: check.years.first, quote: check.years.quote, from: "hand" };
       return true;
     });
   }
