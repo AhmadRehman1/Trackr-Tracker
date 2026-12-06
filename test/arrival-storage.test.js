@@ -9,7 +9,7 @@ const block = readFileSync(new URL("../site/public/carry.js", import.meta.url), 
 const DAY = 864e5;
 
 /** Runs carry.js on a page at `href` with `referrer`, against `store` (a Map), or with storage blocked; returns its functions. */
-function load(href, { referrer = "", store = new Map(), blocked = false } = {}) {
+function load(href, { referrer = "", store = new Map(), blocked = false, posts = [] } = {}) {
   const url = new URL(href);
   const localStorage = {
     getItem: (k) => {
@@ -25,10 +25,16 @@ function load(href, { referrer = "", store = new Map(), blocked = false } = {}) 
       store.delete(k);
     },
   };
-  const g = {};
+  // Visits it counts go to fetch: kept in `posts` as [url, body].
+  const g = {
+    fetch: async (u, init) => {
+      posts.push([u, JSON.parse(init.body)]);
+      return { ok: true };
+    },
+  };
   const doc = { referrer, addEventListener() {} };
   // carry.js sets globalThis.trackrSaved/trackrCapture: give it its own.
-  new Function("document", "location", "localStorage", "globalThis", block)(doc, { search: url.search, hostname: url.hostname }, localStorage, g);
+  new Function("document", "location", "localStorage", "globalThis", block)(doc, { search: url.search, hostname: url.hostname, pathname: url.pathname }, localStorage, g);
   return { saved: g.trackrSaved, capture: g.trackrCapture, store };
 }
 
@@ -46,7 +52,7 @@ test("utm_source counts when there's no ref; ref wins when there are both", () =
 });
 
 test("invalid codes are ignored, and don't replace a saved one", () => {
-  for (const bad of ["<script>", "Caps", "a".repeat(33), "has space", "dot.dot", "é"]) {
+  for (const bad of ["<script>", "a".repeat(33), "has space", "dot.dot", "é"]) {
     const store = new Map();
     load("https://ahmadstrackr.me/?ref=good", { store });
     const { saved } = load(`https://ahmadstrackr.me/?ref=${encodeURIComponent(bad)}`, { store });
@@ -56,13 +62,50 @@ test("invalid codes are ignored, and don't replace a saved one", () => {
   assert.equal(load(`https://ahmadstrackr.me/?ref=${"a".repeat(32)}`).saved().ref, "a".repeat(32));
 });
 
-test("a newer code replaces an older one; a page without one leaves it", () => {
+test("codes are trimmed and lowercased", () => {
+  assert.equal(load(`https://ahmadstrackr.me/?ref=${encodeURIComponent("  SwXdUqK ")}`).saved().ref, "swxduqk");
+  assert.equal(load("https://ahmadstrackr.me/?utm_source=LinkedIn").saved().ref, "linkedin");
+});
+
+test("the first code wins: a later one doesn't replace it; a page without one leaves it", () => {
   const store = new Map();
   load("https://ahmadstrackr.me/?ref=first", { store });
   load("https://ahmadstrackr.me/opportunities", { store });
   assert.equal(load("https://ahmadstrackr.me/", { store }).saved().ref, "first");
   load("https://ahmadstrackr.me/?ref=second", { store });
-  assert.equal(load("https://ahmadstrackr.me/", { store }).saved().ref, "second");
+  assert.equal(load("https://ahmadstrackr.me/signup", { store }).saved().ref, "first");
+  // Once the first is 30 days old, a new one is kept.
+  const old = new Map([["trackr-arrival", JSON.stringify({ ref: { v: "first", at: Date.now() - 31 * DAY } })]]);
+  load("https://ahmadstrackr.me/?ref=second", { store: old });
+  assert.equal(load("https://ahmadstrackr.me/", { store: old }).saved().ref, "second");
+});
+
+test("each code is counted as a visit once per device: the code and the page, nothing else", () => {
+  const store = new Map();
+  const posts = [];
+  load("https://ahmadstrackr.me/?ref=SWXDUQK", { store, posts });
+  load("https://ahmadstrackr.me/opportunities?ref=swxduqk", { store, posts });
+  load("https://ahmadstrackr.me/signup?ref=swxduqk", { store, posts });
+  load("https://ahmadstrackr.me/faq", { store, posts });
+  load("https://ahmadstrackr.me/?ref=htgnnhw", { store, posts });
+  assert.deepEqual(posts, [
+    ["/api/ref-visit", { code: "swxduqk", page: "/" }],
+    ["/api/ref-visit", { code: "htgnnhw", page: "/" }],
+  ]);
+  // Bad codes aren't sent; past 30 days the same code counts again.
+  load("https://ahmadstrackr.me/?ref=%3Cscript%3E", { store, posts });
+  assert.equal(posts.length, 2);
+  const old = new Map([["trackr-visits", JSON.stringify({ swxduqk: Date.now() - 31 * DAY })]]);
+  const again = [];
+  load("https://ahmadstrackr.me/?ref=swxduqk", { store: old, posts: again });
+  assert.equal(again.length, 1);
+});
+
+test("with storage blocked, a visit is still counted (once per page) and nothing throws", () => {
+  const posts = [];
+  const { capture } = load("https://ahmadstrackr.me/?ref=testabc", { blocked: true, posts });
+  capture("testabc");
+  assert.deepEqual(posts.map(([, b]) => b.code), ["testabc"]);
 });
 
 test("the referrer is saved only when it's another site, without www.", () => {
@@ -95,6 +138,9 @@ test("trackrCapture(code), as /r/ uses it, saves that code and says so", () => {
   assert.equal(capture("hpuyabm"), true);
   assert.equal(saved().ref, "hpuyabm");
   assert.equal(capture("<bad>"), false);
+  assert.equal(saved().ref, "hpuyabm");
+  // Another short link later: the device still has a code (the first), so /r/ needn't add it to the address.
+  assert.equal(capture("swxduqk"), true);
   assert.equal(saved().ref, "hpuyabm");
 });
 

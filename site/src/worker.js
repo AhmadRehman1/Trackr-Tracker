@@ -19,7 +19,7 @@ import { MAX_PICKS, askModel, asksAsFirstYear, isAllowanceError, kindsOf, pickIn
 import { YEARS } from "../app/src/lib/types.js";
 import { CARRIED, carriedFrom, carryLinks } from "../app/src/lib/carry.js";
 import { liveNumbers, londonDay, proofLine } from "../app/src/lib/live.js";
-import { refFor, refReport } from "./refs.js";
+import { CODE, normCode, refFor, refReport } from "./refs.js";
 
 export const STATUSES = ["not_started", "applied", "online_test", "interview", "offer", "rejected", "not_interested"];
 // Email settings: how often, and which types (the page's type filters).
@@ -306,6 +306,8 @@ async function route(request, env, url) {
     return edgeCached(request, env, async () => new Response(await demoText(db), { headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=300" } }));
   }
   if (method === "POST" && path === "/api/login") return json(await emailLink(request, env, url, await body(request)));
+  // A device arriving with a ?ref= code (site/public/carry.js, once per code).
+  if (method === "POST" && path === "/api/ref-visit") return json(await refVisit(db, await body(request)));
   if (method === "POST" && path === "/api/feedback") return json(await sendFeedback(request, env, await body(request)));
   if (method === "POST" && path === "/api/reviews") return json(await leaveReview(request, env, await body(request)));
   // With or without a personal link (the live list has it too).
@@ -324,6 +326,10 @@ async function route(request, env, url) {
   // A new private link; the old one stops working.
   if (method === "POST" && path === "/api/me/rotate") return json({ token: (await rotateToken(db, me.id)).token });
   if (method === "GET" && path === "/api/stats") return json(await stats(db, me));
+  if (method === "GET" && path === "/api/stats/refs") {
+    if (me.is_owner !== 1) throw new HttpError(403, "Only the owner can see stats");
+    return json(await refCodes(db));
+  }
   // Referral links, for the owner's Stats tab.
   if (method === "GET" && path === "/api/referrals") return json(await referralLinks(db, me, url));
   if (method === "POST" && path === "/api/referrals") return json(await addReferralLink(db, me, url, await body(request)));
@@ -1509,10 +1515,43 @@ function campaignRef(from) {
   return ref ? [ref.code, ref.label, ref.channel] : [null, null, null];
 }
 
-/** Sign-ups per campaign code (trackr_ref_codes.json), test codes left out, boosts split from organic. */
+/**
+ * The campaign report (src/refs.js): visits, sign-ups, sign-up rate and
+ * paid or organic per code (trackr_ref_codes.json) and week by week, the
+ * test code left out, friends' invite codes and unknown codes after.
+ */
 async function refCodes(db) {
-  const { results } = await db.prepare("SELECT ref_code, ref_label, created_at, confirmed_at FROM people WHERE ref_code IS NOT NULL").all();
-  return refReport(results);
+  const [signups, visits, invites] = await Promise.all([
+    db.prepare("SELECT ref_code, created_at, confirmed_at FROM people WHERE ref_code IS NOT NULL").all(),
+    db.prepare("SELECT code, created_at FROM ref_visits").all(),
+    db.prepare("SELECT code, name FROM referral_links").all(),
+  ]);
+  return refReport({ signups: signups.results, visits: visits.results, invites: new Map(invites.results.map((r) => [r.code, r.name])) });
+}
+
+// Past this many visits in an hour, more aren't recorded (a script hammering
+// the endpoint can't fill the database); a real campaign day is far below it.
+const REF_VISITS_PER_HOUR = 5000;
+
+/**
+ * { code, page }: a device arriving with a ?ref= code, counted once per
+ * device and code by /carry.js. Stored with the file's label and channel,
+ * or "Unknown (<code>)". Always answers ok, so a refused one is silent.
+ */
+async function refVisit(db, { code, page } = {}) {
+  const c = normCode(code);
+  if (!CODE.test(c)) return { ok: true };
+  const hourAgo = new Date(Date.now() - 3_600_000).toISOString();
+  const { n } = await db.prepare("SELECT COUNT(*) AS n FROM ref_visits WHERE created_at > ?1").bind(hourAgo).first();
+  if (n >= REF_VISITS_PER_HOUR) return { ok: true };
+  const ref = refFor(c);
+  if (!ref) return { ok: true };
+  const where = typeof page === "string" && page.startsWith("/") ? page.slice(0, 80) : null;
+  await db
+    .prepare("INSERT INTO ref_visits (code, label, channel, page, created_at) VALUES (?1, ?2, ?3, ?4, ?5)")
+    .bind(ref.code, ref.label, ref.channel, where, new Date().toISOString())
+    .run();
+  return { ok: true };
 }
 
 /** The ?ref= a sign-up arrived with, if it could be one of the owner's referral codes. */

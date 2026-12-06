@@ -40,12 +40,18 @@
 // It's also kept on the device for 30 days (localStorage, see the privacy
 // policy's section 6), so a sign-up made after closing the tab, or after a
 // link without it, still says where the visitor first came from: the code
-// (?ref=, else utm_source; 1 to 32 of a-z 0-9 _ -, else ignored; a newer one
-// replaces it) and the site that linked here, if it was another site. The
-// sign-up forms (signup.js, the app's arrival.js) use the address's own first
-// and these if it has none, through trackrSaved(). /r/<code> (the Worker's
-// short link) saves its code the same way. Storage can be blocked (private
-// browsing), so every read and write is allowed to fail.
+// (?ref=, else utm_source; trimmed and lowercased, then 1 to 32 of a-z 0-9 _ -,
+// else ignored) and the site that linked here, if it was another site. The
+// first code wins: a later link with another code doesn't replace it. The
+// sign-up forms (signup.js, the app's arrival.js) send the saved code, and the
+// address's own if nothing is saved, through trackrSaved(). /r/<code> (the
+// Worker's short link) saves its code the same way.
+//
+// Each code in an address is also counted once per device as a visit (POST
+// /api/ref-visit: the code and the page, nothing about who), for the owner's
+// campaign report; a device that has already counted it in the last 30 days
+// doesn't again. Storage can be blocked (private browsing), so every read and
+// write is allowed to fail.
 {
   const KEY = "trackr-arrival";
   const DAYS = 30;
@@ -58,11 +64,13 @@
       return {};
     }
   };
+  const norm = (v) => String(v ?? "").trim().toLowerCase();
   const fresh = (entry) => entry && typeof entry.v === "string" && typeof entry.at === "number" && Date.now() - entry.at < DAYS * 864e5 && Date.now() >= entry.at - 6e4;
   /** Saves this page's code (or `code`, for /r/) and outside referrer; true if a code was saved. */
   const capture = (code) => {
     const q = new URLSearchParams(location.search);
-    const ref = code ?? (q.get("ref") || q.get("utm_source") || "");
+    const ref = norm(code ?? (q.get("ref") || q.get("utm_source") || ""));
+    countVisit(ref);
     let site = "";
     try {
       const r = new URL(document.referrer);
@@ -73,14 +81,50 @@
     const next = Object.fromEntries(Object.entries(read()).filter(([, entry]) => fresh(entry)));
     const at = Date.now();
     const keepRef = CODE.test(ref);
-    if (keepRef) next.ref = { v: ref, at };
+    // The first code wins: one already saved (within 30 days) stays.
+    const newRef = keepRef && !next.ref;
+    if (newRef) next.ref = { v: ref, at };
     if (site) next.site = { v: site.slice(0, 80), at };
-    if (!keepRef && !site) return false;
+    if (!newRef && !site) return keepRef && CODE.test(next.ref?.v ?? "");
     try {
       localStorage.setItem(KEY, JSON.stringify(next));
       return keepRef;
     } catch {
       return false;
+    }
+  };
+  // The codes this device has counted as a visit, with when (kept 30 days).
+  const VISITS = "trackr-visits";
+  const counted = new Set();
+  const countVisit = (code) => {
+    if (!CODE.test(code) || counted.has(code)) return;
+    counted.add(code);
+    let seen = {};
+    try {
+      const kept = JSON.parse(localStorage.getItem(VISITS) ?? "null");
+      if (kept && typeof kept === "object") seen = kept;
+    } catch {
+      // storage blocked: counted once per page instead
+    }
+    const now = Date.now();
+    for (const [c, at] of Object.entries(seen)) if (typeof at !== "number" || now - at >= DAYS * 864e5 || now < at - 6e4) delete seen[c];
+    if (seen[code]) return;
+    seen[code] = now;
+    try {
+      localStorage.setItem(VISITS, JSON.stringify(seen));
+    } catch {
+      // storage blocked
+    }
+    try {
+      globalThis.fetch?.("/api/ref-visit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code, page: location.pathname }),
+        keepalive: true,
+        credentials: "omit",
+      })?.catch?.(() => {});
+    } catch {
+      // offline, or fetch refused: the visit just isn't counted
     }
   };
   /** { ref, site } saved within the last 30 days ("" for either if none). */

@@ -387,6 +387,23 @@ button.tag:hover { color: var(--accent); text-decoration-color: currentColor; }
 .owner-weeks { max-width: 320px; }
 .owner-weeks li { display: flex; justify-content: space-between; gap: 16px; }
 .owner-weeks strong { font-variant-numeric: tabular-nums; }
+/* The Stats tab's campaign links table. */
+.owner-table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.5; }
+.owner-table th, .owner-table td { text-align: left; vertical-align: top; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--border); }
+.owner-table th { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.owner-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.owner-table td:first-child { min-width: 14em; }
+.owner-table .muted { color: var(--muted); font-size: 12px; display: block; margin-top: 2px; }
+.owner-table .channel-inline { display: none; }
+/* Phones: the channel goes under the label, so the numbers fit beside it. */
+@media (max-width: 560px) {
+  .owner-table .channel { display: none; }
+  .owner-table .channel-inline { display: inline; }
+  .owner-table td:first-child { min-width: 9em; }
+  .owner-table th, .owner-table td { padding-right: 8px; }
+  .owner-table th { letter-spacing: 0.02em; font-size: 11px; }
+  .owner-table .num { white-space: normal; }
+}
 #owner-stats h2 { font-family: var(--display); font-size: 20px; font-weight: 600; margin: 22px 0 8px; }
 /* Referral links (Referrals.jsx): each friend's link, and their count towards the goal. */
 #referrals { max-width: 640px; }

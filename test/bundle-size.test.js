@@ -21,9 +21,11 @@ import { gzipSync } from "node:zlib";
  * weeks" filters and each listing's "Also on", "Checked" and "Report a
  * problem" (QA-REPORT.md, Listings you can trust). Plus 1,290 on 1
  * December 2026 for the header's search button and the owner's Reviews
- * panel (QA-REPORT.md, Reviews and the header).
+ * panel (QA-REPORT.md, Reviews and the header). Plus 859 on 6 December
+ * 2026 for the Stats tab's campaign links report (QA-REPORT.md, Campaign
+ * links).
  */
-export const BASELINE = 34_234 + 1_549 + 729 + 1_129 + 754 + 344 + 1_344 + 1_290;
+export const BASELINE = 34_234 + 1_549 + 729 + 1_129 + 754 + 344 + 1_344 + 1_290 + 859;
 export const BUDGET = Math.round(BASELINE * 1.1);
 
 const assets = new URL("../site/dist/assets/", import.meta.url);
