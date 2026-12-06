@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-05T05:52:33.769Z",
+  "updatedAt": "2026-12-06T05:52:11.277Z",
   "trackerIssue": null,
   "siteImported": true,
-  "lastDailyRun": "2026-12-05",
+  "lastDailyRun": "2026-12-06",
   "widened": [
     "efinancialcareers",
     "firm-boards",
@@ -798,10 +798,6 @@
       "label": "Blackstone — 2027 Blackstone Credit and Insurance, Private Credit Strategies Summer Analyst (London)"
     },
     {
-      "id": "efinancialcareers:cZJqCwwKqz7nIeVN",
-      "label": "Goldman Sachs — 2027 | EMEA | Birmingham | Engineering | Summer Analyst"
-    },
-    {
       "id": "efinancialcareers:CZTonuZ16ovV2csX",
       "label": "Rothschild & Co — 2027 UK Global Advisory Summer Analyst programme - Birmingham"
     },
@@ -862,6 +858,10 @@
       "label": "Nationwide — Business Operations & Improvement Industrial Placement - HR"
     },
     {
+      "id": "efinancialcareers:gUhOSbaLbQzYAYne",
+      "label": "M&G — Technology Internship (Stirling)"
+    },
+    {
       "id": "efinancialcareers:GuXxEZccGOitWeDq",
       "label": "Blackstone — 2027 Blackstone Technology & Innovations - Software Engineer Summer Analyst"
     },
@@ -898,6 +898,10 @@
       "label": "Goldman Sachs — 2027 | EMEA | London | Global Investment Research | Macro Research, Portfolio Strategy | Seasonal/Off-cycle Internship"
     },
     {
+      "id": "efinancialcareers:I9ssWSBstUobFdCG",
+      "label": "M&G — Finance Internship (Stirling)"
+    },
+    {
       "id": "efinancialcareers:IbKWe9lLFDYRQf71",
       "label": "Balyasny Asset Management — Quantitative Developer - Commodities Investment Team (Summer Internship)"
     },
@@ -930,6 +934,10 @@
       "label": "Financial Conduct Authority — 2027 Data, Digital & Technology Summer Internship - London"
     },
     {
+      "id": "efinancialcareers:jdNlwlsxORz1VkC8",
+      "label": "Aon Corporation — Aon Summer Internship Programme 2027 - Actuarial Consulting - Pensions (London Only)"
+    },
+    {
       "id": "efinancialcareers:JhuYThGirtRtrqPN",
       "label": "Nationwide — Product, Change & Delivery Industrial Placement - Retail"
     },
@@ -942,20 +950,8 @@
       "label": "Rothschild & Co — 2027 UK Global Advisory Summer Analyst programme - Manchester"
     },
     {
-      "id": "efinancialcareers:JpjNjZJRgOo81qqn",
-      "label": "Marsh McLennan — Oliver Wyman - Data & Analytics Summer Internship 2027 - Newcastle"
-    },
-    {
-      "id": "efinancialcareers:JQLHW25p4MfifP6z",
-      "label": "Citi — Banking, Investment Banking, Summer Analyst, London - United Kingdom 2027"
-    },
-    {
       "id": "efinancialcareers:k3slzu62fGI83yqk",
       "label": "Nationwide — Data & Analytics Industrial Placement - HR"
-    },
-    {
-      "id": "efinancialcareers:k7Ea1ZJOfmuQ3S8o",
-      "label": "Brevan Howard — 2027 Summer Internship Program - Systematic Trading, London"
     },
     {
       "id": "efinancialcareers:kkOr4WkZbPF9oqwu",
@@ -964,10 +960,6 @@
     {
       "id": "efinancialcareers:Kn0SwwCL1Xrdutua",
       "label": "Balyasny Asset Management — Seasonal Associate - Business Development (Part-Time Internship)"
-    },
-    {
-      "id": "efinancialcareers:kXtKXCnvnx4XXQW3",
-      "label": "Goldman Sachs — 2027 | EMEA | London | Office of Regulatory Relations | Summer Analyst"
     },
     {
       "id": "efinancialcareers:lE9RoypNXxkLjsxI",
@@ -1014,6 +1006,10 @@
       "label": "Citi — Functions - Internal Audit, Summer Analyst - London, 2027"
     },
     {
+      "id": "efinancialcareers:QCFYdmbgV97hefvE",
+      "label": "Deloitte — 2027 Audit & Assurance Summer Internship Programme - NI"
+    },
+    {
       "id": "efinancialcareers:qDHjAxCSoBoloijT",
       "label": "Goldman Sachs — 2027 | EMEA | London | Engineering | Summer Analyst"
     },
@@ -1052,10 +1048,6 @@
     {
       "id": "efinancialcareers:SsIvOMaVW89pkgU6",
       "label": "TC Group — Tax Assistant (Placement Year)"
-    },
-    {
-      "id": "efinancialcareers:T2gNIhtH8hG36bZ1",
-      "label": "Goldman Sachs — 2027 | EMEA | London | The Core Quantitative Strats | Summer Analyst"
     },
     {
       "id": "efinancialcareers:tCjmALi0u9UD4mT4",
@@ -1130,8 +1122,8 @@
       "label": "Nationwide — Risk Summer Internship 2027"
     },
     {
-      "id": "efinancialcareers:Ws2rd7XEF2JYyKBi",
-      "label": "Burns & McDonnell — Environmental Services Intern, Summer 2027 (London, UK)"
+      "id": "efinancialcareers:Wq1SJVrj1BTJfhOQ",
+      "label": "Blackstone — 2027 Blackstone Real Estate Acquisitions Summer Analyst (London)"
     },
     {
       "id": "efinancialcareers:WVwJz2ShRinWA6vF",
@@ -1176,6 +1168,10 @@
     {
       "id": "efinancialcareers:zTleqx5vHan0DdX1",
       "label": "Nationwide — Finance Summer Internship 2027"
+    },
+    {
+      "id": "efinancialcareers:zxcrRVC8gyn6IIC0",
+      "label": "Grant Thornton — Private Capital Audit 12 Month Placement Programme (Summer 2027) - Colchester"
     },
     {
       "id": "firm-boards:goldman-gs-165357_GS_CAMPUS",
@@ -2280,10 +2276,6 @@
     {
       "id": "targetjobs:job-238795",
       "label": "Nomura — Global Markets Digital Office - Summer Internship (Quants & Strats)"
-    },
-    {
-      "id": "targetjobs:job-238797",
-      "label": "Nomura — Global Markets - Summer Internship (Securitised Products and Private Credit Trading / Structuring)"
     },
     {
       "id": "targetjobs:job-239959",
@@ -3652,10 +3644,6 @@
     {
       "id": "trackr:a453f5b484",
       "label": "BNP Paribas — Long Term Internship 2027 – Market Risk Intern"
-    },
-    {
-      "id": "trackr:a4f0hws2s1",
-      "label": "AXA — 2027 Summer Internship"
     },
     {
       "id": "trackr:a63e7uhmeo",
@@ -7810,6 +7798,11 @@
       "at": "2026-11-30",
       "first": null
     },
+    "trackr:jsgjg5ws36": {
+      "at": "2026-12-06",
+      "first": true,
+      "quote": "freshmen, sophomores, and seniors will not be considered."
+    },
     "trackr:jwst5gscw3": {
       "at": "2026-12-01",
       "first": null
@@ -8135,6 +8128,10 @@
       "first": false,
       "quote": "You are pursuing an undergraduate or master’s degree, minimum 2.1 with an expected graduation date between December 2027 and July 2028"
     },
+    "trackr:tsta2emevr": {
+      "at": "2026-12-06",
+      "first": null
+    },
     "trackr:tvf49iqe15": {
       "at": "2026-12-01",
       "first": false,
@@ -8305,6 +8302,7 @@
     "trackr:bnq8sc9w6e": "2026-11-30",
     "trackr:c0sc7rbux1": "2026-11-30",
     "trackr:dlmdvdl1hi": "2026-11-30",
+    "trackr:jsgjg5ws36": "2026-12-06",
     "trackr:kaugw1nera": "2026-11-30",
     "trackr:m5wnsbvo9n": "2026-11-30",
     "trackr:n4xnrfpbwg": "2026-12-01",
