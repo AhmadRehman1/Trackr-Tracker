@@ -68,7 +68,7 @@ test("the report: visits, sign-ups, rate and paid/organic per code; test left ou
   assert.deepEqual([boost2.paid, boost2.organic, boost2.rate], [1, 1, null], "no visits: no rate");
   assert.equal(report.codes.find((c) => c.code === "qzjzfvn").signups, 0, "codes with nothing yet are listed");
   assert.ok(report.codes.some((c) => c.code === "usbxrav"));
-  assert.deepEqual(report.invites.map((c) => [c.code, c.label, c.signups]), [["frnd2345", "Friend’s invite link (Sam)", 1]]);
+  assert.deepEqual(report.invites.map((c) => [c.code, c.label, c.signups]), [["frnd2345", "Sam’s link", 1]]);
   assert.deepEqual(report.unknown.map((c) => [c.code, c.label, c.channel, c.visits, c.signups]), [
     ["mystery-1", "Unknown (mystery-1)", "unknown", 2, 1],
     ["ghost", "Unknown (ghost)", "unknown", 1, 0],
@@ -131,6 +131,44 @@ test("sign-ups store their code, label and channel; signing in again doesn't cha
   assert.equal(data.total.signups, 2, "test is left out");
   assert.equal(data.codes.find((c) => c.code === "swxduqk").signups, 1);
   assert.deepEqual(data.unknown.map((u) => u.code), ["nope123"]);
+});
+
+test("one report for everyone: older sign-ups' codes, sites' own tags merged with the site, and no-code sign-ups by source", () => {
+  const p = (from, created_at = "2026-12-08T09:00:00Z", ref_code = null) => ({ ref_code, signup_from: from && JSON.stringify(from), created_at, confirmed_at: null });
+  const siteLabel = (json) => {
+    const from = JSON.parse(json ?? "null");
+    if (!from) return "Before this was recorded";
+    if (from.ref === "share") return "A shared link";
+    return from.site === "chatgpt.com" ? "ChatGPT" : from.site ? "Google" : "Direct";
+  };
+  const report = refReport({
+    signups: [
+      p({ ref: "SWXDUQK", page: "/" }, "2026-12-05T12:00:00Z"), // before codes were stored: read from where they came from
+      p({ ref: "swxduqk" }, "2026-12-08T12:00:00Z", "swxduqk"),
+      p({ ref: "chatgpt.com" }), // ChatGPT's own tag on its links
+      p({ site: "chatgpt.com" }), // ChatGPT as the referrer
+      p({ site: "google.com" }),
+      p({ page: "/" }),
+      p({ ref: "share" }),
+      p(null, "2026-11-01T09:00:00Z"),
+      p({ ref: "test" }),
+    ],
+    visits: [{ code: "chatgpt.com", created_at: "2026-12-08T08:00:00Z" }],
+    siteLabel,
+    now: new Date("2026-12-09T12:00:00Z"),
+  });
+  assert.equal(report.everyone, 8, "everyone but test");
+  assert.equal(report.codes[0].code, "swxduqk");
+  assert.equal(report.codes[0].signups, 2, "the sign-up from before codes were stored counts too");
+  assert.deepEqual(report.unknown, [], "a site's own tag isn't an unknown code");
+  assert.deepEqual(
+    report.other.map((o) => [o.label, o.signups, o.visits]),
+    [["ChatGPT", 2, 1], ["A shared link", 1, 0], ["Direct", 1, 0], ["Google", 1, 0], ["Before this was recorded", 1, 0]],
+    "busiest first, before-records last",
+  );
+  const week = report.weeks[0];
+  assert.deepEqual([week.everyone, week.fromLinks, week.paid], [6, 1, 1], "6 signed up that week, 1 through a link, in Boost 1");
+  assert.deepEqual(week.other.map((o) => o.label), ["ChatGPT", "A shared link", "Direct", "Google"]);
 });
 
 test("visits are stored with their label and channel; the owner's Stats tab and the admin API get the report", async () => {

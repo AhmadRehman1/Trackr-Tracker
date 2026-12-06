@@ -14,8 +14,9 @@ export { CODES };
 const UNKNOWN = "unknown";
 // The weekly breakdown starts on this Monday (London).
 export const WEEKS_FROM = "2026-12-07";
-// What a code may be, once trimmed and lowercased (the rule /carry.js saves by).
-export const CODE = /^[a-z0-9_-]{1,32}$/;
+// What a code may be, once trimmed and lowercased (the rule /carry.js saves by):
+// dots too, for tags like ChatGPT's utm_source=chatgpt.com.
+export const CODE = /^[a-z0-9_-][a-z0-9._-]{0,31}$/;
 // Not a campaign code: a share link's ?l= is sent as ref "share".
 const NOT_CAMPAIGN = new Set(["share"]);
 const DAY_MS = 864e5;
@@ -56,32 +57,76 @@ function mondayOf(day) {
 
 const addDays = (day, n) => new Date(Date.parse(`${day}T00:00:00Z`) + n * DAY_MS).toISOString().slice(0, 10);
 
+// Tags other sites add to their own links (ChatGPT adds utm_source=chatgpt.com):
+// not campaign codes, so they're counted with the site, not listed as unknown.
+const TAGS = {
+  "chatgpt.com": "ChatGPT",
+  chatgpt: "ChatGPT",
+  "openai.com": "ChatGPT",
+  perplexity: "Perplexity",
+  "perplexity.ai": "Perplexity",
+  copilot: "Copilot",
+  "copilot.microsoft.com": "Copilot",
+  gemini: "Gemini",
+  "gemini.google.com": "Gemini",
+  "claude.ai": "Claude",
+  linkedin: "LinkedIn",
+  "linkedin.com": "LinkedIn",
+  google: "Google",
+};
+// Listed last among the other sources, whatever its count.
+export const BEFORE = "Before this was recorded";
+
+/** The code a sign-up came with: as stored, else the ?ref= its arrival recorded (sign-ups before codes were stored), or "". */
+function codeOfSignup(r) {
+  if (r.ref_code) return normCode(r.ref_code);
+  try {
+    const code = normCode(JSON.parse(r.signup_from ?? "null")?.ref);
+    return NOT_CAMPAIGN.has(code) ? "" : code;
+  } catch {
+    return "";
+  }
+}
+
 /**
- * The campaign report, from sign-ups ({ ref_code, created_at, confirmed_at })
- * and visits ({ code, created_at }):
+ * Where people come from, in one report, from sign-ups ({ ref_code,
+ * signup_from, created_at, confirmed_at }: everyone who signed up on the
+ * site) and visits ({ code, created_at }):
  *  - codes: every code in the file (with none yet as 0), most sign-ups
  *    first, then most visits, then the file's order;
- *  - weeks: Monday to Sunday (London) from WEEKS_FROM to this week, each
- *    with its totals and the codes that had any;
- *  - invites: friends' invite codes (`invites`: code to the friend's name),
- *    which belong in the Stats tab's referral links, not the file;
- *  - unknown: any other code, labelled "Unknown (<code>)", to add to the file.
+ *  - invites: friends' invite codes (`invites`: code to the friend's name);
+ *  - other: everyone without a campaign or invite code, by where they came
+ *    from (`siteLabel(signup_from)`: Google, Direct, a shared link...), with
+ *    tags other sites add to their links (ChatGPT's) counted with the site;
+ *  - unknown: any other code, labelled "Unknown (<code>)", to add to the file;
+ *  - weeks: Monday to Sunday (London) from WEEKS_FROM to this week: everyone
+ *    who signed up, how many through the file's links (and paid), visits, and
+ *    each source that had any.
  * The "test" code (status "test") is left out of everything. Each row has
  * visits, sign-ups, confirmed (opened their link), rate (sign-ups per
  * visit, or null with no visits) and paid and organic: paid is a sign-up
  * from a boosted post's code on a day (London) within the boost's dates.
+ * total counts coded sign-ups (codes, invites, unknown); everyone counts all.
  */
-export function refReport({ signups = [], visits = [], invites = new Map(), codes = CODES, now = new Date() } = {}) {
+export function refReport({ signups = [], visits = [], invites = new Map(), siteLabel = () => "Other", codes = CODES, now = new Date() } = {}) {
   const isTest = (code) => Object.hasOwn(codes.refs, code) && codes.refs[code].status === "test";
-  const S = signups.map((r) => ({ code: r.ref_code, at: r.created_at, confirmed: !!r.confirmed_at })).filter((r) => r.code && !isTest(r.code));
-  const V = visits.map((r) => ({ code: r.code, at: r.created_at })).filter((r) => r.code && !isTest(r.code));
+  const known = (code) => Object.hasOwn(codes.refs, code);
+  const tagOf = (code) => (Object.hasOwn(TAGS, code) ? TAGS[code] : null);
+  const all = signups
+    .map((r) => ({ code: codeOfSignup(r), at: r.created_at, confirmed: !!r.confirmed_at, from: r.signup_from ?? null }))
+    .filter((r) => !isTest(r.code));
+  // With a code (the file's, a friend's or unknown); and everyone else, by source.
+  const S = all.filter((r) => r.code && !tagOf(r.code));
+  const O = all.filter((r) => !r.code || tagOf(r.code)).map((r) => ({ ...r, source: r.code ? tagOf(r.code) : siteLabel(r.from) }));
+  const allV = visits.map((r) => ({ code: normCode(r.code), at: r.created_at })).filter((r) => r.code && !isTest(r.code));
+  const V = allV.filter((r) => !tagOf(r.code));
+  const OV = allV.filter((r) => tagOf(r.code)).map((r) => ({ ...r, source: tagOf(r.code) }));
   const tally = (s, v) => {
-    const paid = s.filter((r) => boostAt(r.code, r.at, codes)).length;
+    const paid = s.filter((r) => r.code && boostAt(r.code, r.at, codes)).length;
     return { visits: v.length, signups: s.length, confirmed: s.filter((r) => r.confirmed).length, rate: v.length ? s.length / v.length : null, paid, organic: s.length - paid };
   };
   const sByCode = Map.groupBy(S, (r) => r.code);
   const vByCode = Map.groupBy(V, (r) => r.code);
-  const known = (code) => Object.hasOwn(codes.refs, code);
   const nameOf = (code) => (known(code) ? codes.refs[code].label : invites.has(code) ? inviteLabel(invites.get(code)) : unknownLabel(code));
 
   const fileRows = Object.entries(codes.refs)
@@ -100,9 +145,17 @@ export function refReport({ signups = [], visits = [], invites = new Map(), code
 
   const others = [...new Set([...sByCode.keys(), ...vByCode.keys()])].filter((code) => !known(code));
   const otherRow = (code, channel) => ({ code, label: nameOf(code), channel, ...tally(sByCode.get(code) ?? [], vByCode.get(code) ?? []) });
-  const busiest = (a, b) => b.signups - a.signups || b.visits - a.visits || a.code.localeCompare(b.code);
+  const busiest = (a, b) => b.signups - a.signups || b.visits - a.visits || (a.code ?? a.label).localeCompare(b.code ?? b.label);
   const inviteRows = others.filter((c) => invites.has(c)).map((c) => otherRow(c, "friend_invite")).sort(busiest);
   const unknown = others.filter((c) => !invites.has(c)).map((c) => otherRow(c, UNKNOWN)).sort(busiest);
+  const bySource = (s, v) => {
+    const ss = Map.groupBy(s, (r) => r.source);
+    const vs = Map.groupBy(v, (r) => r.source);
+    return [...new Set([...ss.keys(), ...vs.keys()])]
+      .map((label) => ({ label, ...tally(ss.get(label) ?? [], vs.get(label) ?? []) }))
+      .sort((a, b) => (a.label === BEFORE) - (b.label === BEFORE) || busiest(a, b));
+  };
+  const otherRows = bySource(O, OV);
 
   // Week by week, from WEEKS_FROM to the week we're in.
   const thisWeek = mondayOf(londonDay(now));
@@ -120,18 +173,30 @@ export function refReport({ signups = [], visits = [], invites = new Map(), code
     const rows = [...new Set([...ws.keys(), ...wv.keys()])]
       .map((code) => ({ code, label: nameOf(code), ...tally(ws.get(code) ?? [], wv.get(code) ?? []) }))
       .sort(busiest);
-    weeks.push({ start, end, ...tally(s, v), codes: rows });
+    const fromFile = s.filter((r) => known(r.code));
+    const o = O.filter(inWeek);
+    weeks.push({
+      start,
+      end,
+      ...tally(s, v),
+      everyone: s.length + o.length,
+      fromLinks: fromFile.length,
+      codes: rows,
+      other: bySource(o, OV.filter(inWeek)),
+    });
   }
 
   return {
     campaign: codes.campaign,
     weeksFrom: WEEKS_FROM,
     total: tally(S, V),
+    everyone: S.length + O.length,
     codes: fileRows,
     weeks,
     invites: inviteRows,
+    other: otherRows,
     unknown,
   };
 }
 
-const inviteLabel = (name) => `Friend’s invite link (${name})`;
+const inviteLabel = (name) => `${name}’s link`;

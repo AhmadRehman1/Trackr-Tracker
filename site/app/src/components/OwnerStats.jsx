@@ -91,9 +91,6 @@ export default function OwnerStats() {
             <h2>What year they’re in</h2>
             <p className="muted">Everyone with a tracker, as they said when setting up (or in Settings).</p>
             <Counts rows={s.years ?? []} empty="No one yet." />
-            <h2>Where sign-ups came from</h2>
-            <p className="muted">The last eight weeks: the site that sent them, or the link they used.</p>
-            <Counts rows={s.sources} empty="No sign-ups yet." />
             {s.landings.length > 0 && (
               <>
                 <h2>The page they signed up from</h2>
