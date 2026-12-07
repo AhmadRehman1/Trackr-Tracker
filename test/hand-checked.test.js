@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { applyHandChecks, HAND_CHECKED, HAND_CHECKED_UNTIL, HAND_CHECKS } from "../src/hand-checked.js";
+import { applyHandChecks, FIXED_7_DEC, HAND_CHECKED, HAND_CHECKED_UNTIL, HAND_CHECKS } from "../src/hand-checked.js";
 import { CHECKED_5_DEC } from "../src/hand-checked-dec.js";
 import { firstYearsOf } from "../src/years.js";
 
@@ -41,12 +41,12 @@ test("applyHandChecks: checks go stale, so nothing applies after HAND_CHECKED_UN
 
 test("each check says what was found, once per listing; closed means nothing else", () => {
   assert.ok(NOW.toISOString().slice(0, 10) <= HAND_CHECKED_UNTIL);
-  for (const list of [HAND_CHECKED, CHECKED_5_DEC]) {
+  for (const list of [HAND_CHECKED, CHECKED_5_DEC, FIXED_7_DEC]) {
     const seen = new Set();
     for (const c of list) {
       assert.ok(c.title && /^https?:\/\//.test(c.url), JSON.stringify(c));
       if (c.closed) assert.deepEqual(Object.keys(c).filter((k) => !["firm", "title", "url", "closed"].includes(k)), [], JSON.stringify(c));
-      else assert.ok(c.newUrl || c.company || c.years, JSON.stringify(c));
+      else assert.ok(c.newUrl || c.company || c.years || c.kind, JSON.stringify(c));
       if (c.newUrl) assert.match(c.newUrl, /^https?:\/\//, JSON.stringify(c));
       if (c.years) assert.ok(typeof c.years.first === "boolean" && c.years.quote, JSON.stringify(c));
       const key = `${c.title} ${c.url}`;
@@ -54,7 +54,11 @@ test("each check says what was found, once per listing; closed means nothing els
       seen.add(key);
     }
   }
-  assert.equal(HAND_CHECKS[0], CHECKED_5_DEC[0], "the newest check first");
+  assert.equal(HAND_CHECKS[0], FIXED_7_DEC[0], "the newest check first");
+  // A listing is in one list only, so the order never hides a check.
+  const keys = (list) => new Set(list.map((c) => `${c.title} ${c.url}`));
+  const [a, b, c] = [FIXED_7_DEC, CHECKED_5_DEC, HAND_CHECKED].map(keys);
+  for (const k of a) assert.ok(!b.has(k) && !c.has(k), `in two lists: ${k}`);
 });
 
 test("a hand check of who it's for wins over what the watcher read, and over the title", () => {
@@ -80,4 +84,18 @@ test("the 5 Dec check: the Part 1 listings labelled open to first years get the 
   assert.equal(at("Software Engineering Intern - Summer 2027").years.first, true, "Addepar: all years welcome");
   assert.equal(at("2027 Summer Internship Program - Trading").years.first, false, "Brevan Howard");
   assert.equal(at("Summer Internships 2027").closed, true, "Barclays on Higherin");
+});
+
+test("the 7 Dec fixes: renamed firms, the right firm's link, and an internship filed as a placement", () => {
+  const e = (company, title, url, kind) => ({ company, title, url, kind });
+  const gunvor = e("Gunvor", "Analytics Intern – Power & Gas Trading", "https://gunvorgroup.com/careers/", "Summer internship");
+  const ge = e("General Electric", "GE Aerospace Finance - 12 Month Placement", "https://invent.ge/", "Placement");
+  const ms = e("Morgan Stanley", "2027 Investment Management Off-cycle Internship - Sales & Distribution", "https://www.morganstanley.com/people-opportunities/students-graduates", "Placement");
+  const tide = e("Tide Insurance", "2027 Summer Placement", "https://tideinsurance.com/", "Summer internship");
+  const results = [{ entries: [gunvor, ge, ms, tide] }];
+  assert.deepEqual(applyHandChecks(results, { now: NOW }), [tide]);
+  assert.deepEqual([gunvor.company, gunvor.url], ["Centalion (formerly Gunvor)", "https://centalion.com/careers/"]);
+  assert.deepEqual([ge.company, ge.url], ["GE Aerospace", "https://careers.geaerospace.com/global/en/uk-students-new-grads"]);
+  assert.equal(ms.kind, "Off-cycle internship");
+  assert.equal(firstYearsOf(ms).firstYears, "unclear", "an internship, so not ruled out as a placement is");
 });
