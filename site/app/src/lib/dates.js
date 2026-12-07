@@ -81,18 +81,85 @@ export function displayTitle(l) {
   return (l.title ?? "").replace(REGISTER_TITLE, "");
 }
 
-/** Taking applications now: not closed, not "Not open yet" / "Opens 3 Nov", and not register-interest only. */
-export function isOpenNow(l) {
-  if (l.deadline && daysUntil(l.deadline) < 0) return false;
-  return !/^(Not open yet|Opens \d)/.test(l.details ?? "") && !isRegisterInterest(l);
+/** Not taking applications yet: "Not open yet", "Opens 3 Nov", an opening date still ahead, or register-interest only. */
+export function notOpenYet(l) {
+  if (l.opening?.opens && daysUntil(l.opening.opens) > 0) return true;
+  return /^(Not open yet|Opens \d)/.test(l.details ?? "") || isRegisterInterest(l);
 }
 
-/** "Checked today", "Checked yesterday" or "Checked 3 days ago": when the morning update last found the listing still up. */
+/** Rolling: applications are read as they arrive, so it's worth applying early. */
+export const isRolling = (l) => !!l.mayCloseEarly || !!l.apply?.flags?.some((f) => f.tone === "rolling") || /\bRolling\b/i.test(l.details ?? "");
+
+/**
+ * Where a listing stands, as one of:
+ *   open         a closing date still ahead
+ *   closingEarly a closing date ahead, but the firm reads applications as they
+ *                arrive and may close before it
+ *   rolling      no closing date: the firm reads them as they arrive
+ *   unconfirmed  not known to be closed, but no closing date anywhere: check
+ *                the firm's page (a missing date is not a promise it's open)
+ *   opening      not open yet ("Opening soon"), with when it opens, or opened last year
+ *   closed       its closing date has passed, or the morning update found it gone
+ * Returns { id, label }.
+ */
+export function deadlineStatus(l) {
+  if (l.active === false || isOver(l)) return { id: "closed", label: "Closed" };
+  if (notOpenYet(l)) {
+    const at = expectedOpening(l);
+    const lastYear = !l.opening?.opens && l.opening?.lastYear;
+    const label = at ? (lastYear ? `Opening soon · last year ${formatDate(l.opening.lastYear.slice(0, 10))}` : `Opens ${formatDate(at)}`) : "Opening soon";
+    return { id: "opening", label };
+  }
+  if (l.deadline) return isRolling(l) ? { id: "closingEarly", label: "Open · may close early" } : { id: "open", label: "Open" };
+  if (isRolling(l)) return { id: "rolling", label: "Rolling · no fixed deadline" };
+  return { id: "unconfirmed", label: "Closing date not confirmed" };
+}
+
+/** Taking applications as far as anyone can say: a closing date still ahead, or rolling with none. */
+export function isOpenNow(l) {
+  return ["open", "closingEarly", "rolling"].includes(deadlineStatus({ ...l, active: l.active ?? true }).id);
+}
+
+/**
+ * The list's sections, in order: taking applications (0), open with no
+ * closing date confirmed (1), opening later (2), and closed (3: shown only
+ * if you're tracking it).
+ */
+export function openState(l) {
+  const id = deadlineStatus({ ...l, active: l.active ?? true }).id;
+  return id === "closed" ? 3 : id === "opening" ? 2 : id === "unconfirmed" ? 1 : 0;
+}
+export const OPEN_SECTIONS = ["Taking applications", "Closing date not confirmed", "Opening later", "Closed"];
+
+/** "12 days left", "1 day left", "Last day", or null: for any closing date still ahead. */
+export function countdown(l) {
+  if (!l.deadline) return null;
+  const days = daysUntil(l.deadline);
+  if (days < 0) return null;
+  return days === 0 ? "Last day" : days === 1 ? "1 day left" : `${days} days left`;
+}
+
+/** "Opened 27 Nov", when the firm's own page said when applications opened. */
+export function openedLabel(l) {
+  return l.opened && daysUntil(l.opened) <= 0 ? `Opened ${formatDate(l.opened)}` : null;
+}
+
+/**
+ * Who last confirmed the date, and when: "Date checked on the firm's page 7 Dec",
+ * or "Date from other trackers, not yet confirmed by the firm". Null when nobody has.
+ */
+export function verifiedLabel(l) {
+  const v = l.verified;
+  if (!v?.on) return null;
+  return v.by === "firm" ? `Date checked on the firm’s page ${formatDate(v.on)}` : "Date from other trackers, not yet confirmed by the firm";
+}
+
+/** "Last seen today", "Last seen yesterday" or "Last seen 3 days ago": when the morning update last found the listing still up. */
 export function checkedLabel(l) {
   if (!l.active || !l.lastSeen) return null;
   const days = -daysUntil(String(l.lastSeen).slice(0, 10));
-  if (days <= 0) return "Checked today";
-  return days === 1 ? "Checked yesterday" : `Checked ${days} days ago`;
+  if (days <= 0) return "Last seen today";
+  return days === 1 ? "Last seen yesterday" : `Last seen ${days} days ago`;
 }
 
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
@@ -116,7 +183,7 @@ function nextOccurrence(day, month) {
  * its details ("Opens 3 Nov", "last year it opened 14 Oct").
  */
 export function expectedOpening(l) {
-  if (isOpenNow(l) || isOver(l)) return null;
+  if (!notOpenYet(l) || isOver(l)) return null;
   const { opens, lastYear } = l.opening ?? {};
   if (opens && daysUntil(opens) >= 0) return opens;
   if (lastYear) {
@@ -133,8 +200,6 @@ export function opensWithin(l, days) {
   return !!at && daysUntil(at) >= 0 && daysUntil(at) <= days;
 }
 
-/** Rolling: applications are read as they arrive, so it's worth applying early. */
-export const isRolling = (l) => !!l.apply?.flags?.some((f) => f.tone === "rolling");
 
 // Places listings name, in their title or details, for the Location menu.
 export const CITIES = ["London", "Edinburgh", "Glasgow", "Manchester", "Birmingham", "Leeds", "Bristol", "Belfast", "Cardiff", "Newcastle", "Nottingham", "Reading", "Sheffield", "Liverpool", "Cambridge", "Oxford", "Bournemouth", "Leicester", "Brighton"];

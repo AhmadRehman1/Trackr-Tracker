@@ -10,6 +10,7 @@
 
 import { namesAFirm, slugOf } from "../app/src/lib/firms.js";
 import { firstYearsOf, WIDE_KINDS } from "../app/src/lib/tags.js";
+import { deadlineStatus } from "../app/src/lib/dates.js";
 import { FIRMS, firmTests } from "../../src/firm-tests.js";
 import { PROVIDERS } from "../../src/practice.js";
 import { day, esc, isOpen, isPast, nextDate, today } from "./seo.js";
@@ -141,6 +142,10 @@ function whenOf(l, now) {
   const soon = (iso) => (Date.parse(`${iso}T00:00:00Z`) - Date.parse(`${now}T00:00:00Z`)) / 86_400_000 <= 7;
   if (l.deadline) return { text: `Closes ${day(l.deadline)}`, urgent: soon(l.deadline) };
   if (l.eventDate) return { text: day(l.eventDate), urgent: false };
+  // No date anywhere: say so, rather than leave it looking open (dates.js deadlineStatus).
+  const status = deadlineStatus(l).id;
+  if (status === "rolling") return { text: "Rolling, no fixed deadline", urgent: false };
+  if (status === "unconfirmed") return { text: "Closing date not confirmed", urgent: false };
   return null;
 }
 

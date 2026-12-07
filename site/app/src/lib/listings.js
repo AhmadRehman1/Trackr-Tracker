@@ -1,5 +1,5 @@
 import { DEFAULT_TYPES, FINISHED, IN_PROGRESS, NEW_DAYS, OPENING_DAYS, SOON_DAYS, TYPES } from "./constants.js";
-import { citiesOf, closesWithin, dateOf, isOpenNow, isOver, isRolling, nextDateOf, opensWithin } from "./dates.js";
+import { citiesOf, closesWithin, dateOf, isOpenNow, isOver, isRolling, nextDateOf, openState, opensWithin } from "./dates.js";
 import { campusAllowed, campusOf, sameUniversity } from "./universities.js";
 import { firstYearsOf, tagWords } from "./tags.js";
 
@@ -52,8 +52,8 @@ export function closeExpired(listings) {
   return listings.map((l) => (l.active && isOver(l) ? { ...l, active: false } : l));
 }
 
-/** Taking applications now (0), opening later (1), or closed (2: shown only if you're tracking it). */
-export const openRank = (l) => (!l.active ? 2 : isOpenNow(l) ? 0 : 1);
+/** Taking applications (0), open with no closing date confirmed (1), opening later (2), or closed (3: shown only if you're tracking it). See openState in dates.js. */
+export const openRank = (l) => openState(l);
 
 export const SORTS = {
   // Default: open ones first, each group by its next date (closing soonest first), undated last.

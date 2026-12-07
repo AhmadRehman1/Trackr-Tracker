@@ -96,6 +96,13 @@ test("toListing keeps what the page shows, including practice links", () => {
   assert.deepEqual([internship.tags, internship.firstYears, internship.firstYearsWhy], [["Investment banking"], "yes", "The listing says: “Any year.”"]);
 });
 
+test("toListing carries a date checked on the firm's page: when it opened, may close early, and who checked it", () => {
+  const l = toListing({ ...ENTRIES[1], deadline: "2026-12-20", opened: "2026-11-27", mayCloseEarly: true, verified: { on: "2026-12-07", by: "firm" } });
+  assert.deepEqual([l.deadline, l.opened, l.mayCloseEarly, l.verified], ["2026-12-20", "2026-11-27", true, { on: "2026-12-07", by: "firm" }]);
+  const plain = toListing(ENTRIES[1]);
+  assert.equal("opened" in plain || "mayCloseEarly" in plain || "verified" in plain, false);
+});
+
 test("the watcher uploads listings in chunks, syncs people and reads their progress", async () => {
   const site = await localSite();
   try {
