@@ -48,6 +48,8 @@ export const FIXED_7_DEC = [
   // and the LSE AIC conference to a third-party apply link (its own site is lseaic.com).
   { firm: "P&G", title: "Software Development Industrial Placement 2027", url: "https://www.pgcareers.com/global/en/finance-and-accounting", newUrl: "https://www.pgcareers.com/global/en/information-technology" },
   { firm: "LSE AIC", title: "LSE Alternative Investments Conference 2027", url: "https://apptrkr.io/lse-aic-2027", newUrl: "https://www.lseaic.com/" },
+  // Its sign-up is a ticketing site (getmotive.uk); lseaic.com's own page links to it.
+  { firm: "LSE AIC", title: "AIC Startup Competition", url: "https://getmotive.uk/e/v4swmp", newUrl: "https://www.lseaic.com/other-events" },
 ];
 
 // Checked 24 Nov 2026, one page at a time in a browser.

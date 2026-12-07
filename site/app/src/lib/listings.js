@@ -90,7 +90,7 @@ export function closeExpired(listings) {
   return listings.map((l) => (l.active && isOver(l) ? { ...l, active: false } : l));
 }
 
-/** Taking applications (0), open with no closing date confirmed (1), opening later (2), or closed (3: shown only if you're tracking it). See openState in dates.js. */
+/** Taking applications (0), no closing date confirmed (1), may be open now (2), opening later (3), or closed (4: shown only if you're tracking it). See openState in dates.js. */
 export const openRank = (l) => openState(l);
 
 export const SORTS = {
