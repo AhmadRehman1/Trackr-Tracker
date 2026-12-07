@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { TRACKR_PAGE, cleanUrl, dropGonePostings, openingNote, postingCheck, repairLinks, settleLinks } from "../src/links.js";
+import { TRACKR_PAGE, cleanUrl, deadSiteWarning, dropGonePostings, openingNote, postingCheck, repairLinks, settleLinks } from "../src/links.js";
 
 const NOW = new Date("2026-10-13T06:00:00Z");
 
@@ -264,4 +264,23 @@ test("dropGonePostings: Workday, asked one at a time, says a job has gone with e
   assert.deepEqual(results[0].entries.map((e) => e.title), ["Internship 2", "Internship 4", "Internship 5", "Internship 6", "Internship 7", "Internship 8"]);
   assert.equal(most, 1);
   assert.ok(!asked.includes(8));
+});
+
+test("repairLinks: a listing still on a site that no longer exists is reported, once its backups fail too", async () => {
+  const statusOf = async (u) => (u.includes("gone.example") ? null : u.includes("slow.example") ? null : 200);
+  const hostExists = async (host) => host !== "careers.gone.example";
+  const gone = { company: "Firm", title: "Finance Intern", url: "https://careers.gone.example/home" };
+  const down = { company: "Other", title: "Analyst", url: "https://slow.example/jobs/1" };
+  const fine = { company: "Fine", title: "Intern", url: "https://fine.example/jobs/1" };
+  const dead = [];
+  await repairLinks([gone, down, fine], { statusOf, hostExists, onDead: (e) => dead.push(e) });
+  assert.deepEqual(dead, [gone], "a site that's only down today isn't reported");
+});
+
+test("the email's dead-site line names each listing and its site, and leaves out copies", () => {
+  assert.deepEqual(deadSiteWarning([]), []);
+  const e = (company, title, url, duplicate = false) => ({ company, title, url, duplicate });
+  assert.deepEqual(deadSiteWarning([e("Liberty Global", "Finance Intern", "https://careers.libertyglobal.com/gb/en/home"), e("Liberty Global", "Finance Intern", "https://x.example/", true)]), [
+    "Check: 1 listing links to a site that no longer exists (Liberty Global: Finance Intern (careers.libertyglobal.com)). Find the firm's careers page now and add it in src/hand-checked.js.",
+  ]);
 });

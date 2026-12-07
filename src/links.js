@@ -1,3 +1,4 @@
+import { lookup } from "node:dns/promises";
 import { daysUntil } from "./dates.js";
 import { fetchFinalUrl, fetchJsonStatus, fetchStatus, fetchText, mapWithConcurrency } from "./http.js";
 import { companyKey, titleWords } from "./filters.js";
@@ -289,9 +290,12 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
  * the same site (".../careers/students/x" -> ".../careers/students/" -> ...).
  * Bot walls (403 and the like) and slow sites count as working, since people
  * get through. `statusOf(url)` is fetchStatus (src/http.js) or a stand-in.
+ * A listing still left on a site that no longer exists (its address has no
+ * DNS record, like a firm's old domain after a rename) is passed to
+ * `onDead`, for the owner to fix by hand; `hostExists(host)` asks DNS.
  * Returns how many links were swapped.
  */
-export async function repairLinks(entries, { statusOf = fetchStatus, concurrency = 8 } = {}) {
+export async function repairLinks(entries, { statusOf = fetchStatus, hostExists = dnsHasHost, onDead = () => {}, concurrency = 8 } = {}) {
   const checked = new Map();
   const works = (url) => {
     if (!checked.has(url)) checked.set(url, statusOf(url).then((s) => s !== null && s !== 404 && s !== 410));
@@ -316,7 +320,30 @@ export async function repairLinks(entries, { statusOf = fetchStatus, concurrency
   };
   await Promise.all(Array.from({ length: concurrency }, worker));
   for (const e of entries) delete e.fallbacks;
+  // Still not answering: is the site gone altogether?
+  const hosts = new Map();
+  for (const e of toCheck) {
+    if (await works(e.url)) continue;
+    let host;
+    try {
+      host = new URL(e.url).hostname;
+    } catch {
+      continue;
+    }
+    if (!hosts.has(host)) hosts.set(host, hostExists(host).catch(() => true));
+    if (!(await hosts.get(host))) onDead(e);
+  }
   return swapped;
+}
+
+/** Whether DNS knows `host` (false only for "no such name"; any other trouble counts as yes). */
+async function dnsHasHost(host) {
+  try {
+    await lookup(host);
+    return true;
+  } catch (err) {
+    return !(err?.code === "ENOTFOUND" || err?.code === "ENODATA");
+  }
 }
 
 // Ad click-trackers and link shorteners: the pages above one of their links
@@ -332,4 +359,13 @@ function parentPages(url) {
   const pages = [];
   for (let n = parts.length - 1; n >= 0; n--) pages.push(`${origin}/${parts.slice(0, n).map((p) => `${p}/`).join("")}`);
   return pages.slice(0, 4).concat(pages.length > 4 ? [`${origin}/`] : []);
+}
+
+/** The email's line about listings whose site no longer exists (none if there are none). */
+export function deadSiteWarning(dead) {
+  const live = dead.filter((e) => !e.duplicate);
+  if (!live.length) return [];
+  const shown = live.slice(0, 5).map((e) => `${e.company}: ${e.title} (${new URL(e.url).hostname})`);
+  const more = live.length > 5 ? `; and ${live.length - 5} more` : "";
+  return [`Check: ${live.length} listing${live.length === 1 ? " links" : "s link"} to a site that no longer exists (${shown.join("; ")}${more}). Find the firm's careers page now and add it in src/hand-checked.js.`];
 }
