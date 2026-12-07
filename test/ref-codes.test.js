@@ -35,10 +35,10 @@ test("the report: visits, sign-ups, rate and paid/organic per code; test left ou
   const report = refReport({
     signups: [
       s("swxduqk", "2026-12-05T10:00:00Z", "2026-12-05T10:05:00Z"),
-      s("swxduqk", "2026-12-08T00:30:00Z"), // 00:30 on 8 Dec in London: the first day of Boost 1
+      s("swxduqk", "2026-12-07T00:30:00Z"), // 00:30 on 7 Dec in London: the first day of Boost 1
       s("swxduqk", "2026-12-11T23:59:00Z"), // the last minute of it
       s("swxduqk", "2026-12-12T00:01:00Z"),
-      s("swxduqk", "2026-12-07T23:30:00Z"), // 23:30 UTC on 7 Dec is still 7 Dec in London (GMT): organic
+      s("swxduqk", "2026-12-06T23:30:00Z"), // 23:30 UTC on 6 Dec is still 6 Dec in London (GMT): organic
       s("dxawqvy", "2027-01-04T12:00:00Z"),
       s("dxawqvy", "2027-01-06T12:00:00Z"),
       s("hpuyabm", "2026-12-06T09:00:00Z"),
@@ -63,7 +63,7 @@ test("the report: visits, sign-ups, rate and paid/organic per code; test left ou
   assert.ok(!report.codes.some((c) => c.code === "test"));
   assert.deepEqual(report.codes.slice(0, 4).map((c) => [c.code, c.visits, c.signups]), [["swxduqk", 10, 5], ["dxawqvy", 0, 2], ["hpuyabm", 1, 1], ["htgnnhw", 1, 0]], "most sign-ups, then visits");
   const launch = report.codes[0];
-  assert.deepEqual({ rate: launch.rate, paid: launch.paid, organic: launch.organic, confirmed: launch.confirmed, boost: launch.boost }, { rate: 0.5, paid: 2, organic: 3, confirmed: 1, boost: { name: "Boost 1", start: "2026-12-08", end: "2026-12-11" } });
+  assert.deepEqual({ rate: launch.rate, paid: launch.paid, organic: launch.organic, confirmed: launch.confirmed, boost: launch.boost }, { rate: 0.5, paid: 2, organic: 3, confirmed: 1, boost: { name: "Boost 1", start: "2026-12-07", end: "2026-12-11" } });
   const boost2 = report.codes[1];
   assert.deepEqual([boost2.paid, boost2.organic, boost2.rate], [1, 1, null], "no visits: no rate");
   assert.equal(report.codes.find((c) => c.code === "qzjzfvn").signups, 0, "codes with nothing yet are listed");
@@ -78,8 +78,8 @@ test("the report: visits, sign-ups, rate and paid/organic per code; test left ou
   assert.equal(report.weeksFrom, "2026-12-07");
   assert.deepEqual(report.weeks.map((w) => [w.start, w.end]), [["2026-12-07", "2026-12-13"], ["2026-12-14", "2026-12-20"]]);
   const first = report.weeks[0];
-  assert.deepEqual([first.visits, first.signups, first.paid, first.organic], [13, 6, 2, 4]);
-  assert.deepEqual(first.codes.find((c) => c.code === "swxduqk"), { code: "swxduqk", label: launch.label, visits: 9, signups: 4, confirmed: 0, rate: 4 / 9, paid: 2, organic: 2 });
+  assert.deepEqual([first.visits, first.signups, first.paid, first.organic], [13, 5, 2, 3]);
+  assert.deepEqual(first.codes.find((c) => c.code === "swxduqk"), { code: "swxduqk", label: launch.label, visits: 9, signups: 3, confirmed: 0, rate: 3 / 9, paid: 2, organic: 1 });
   assert.ok(!first.codes.some((c) => c.code === "test"));
   assert.deepEqual(report.weeks[1].codes, []);
   assert.deepEqual(refReport({ now: new Date("2026-12-06T12:00:00Z") }).weeks, [], "nothing before the first Monday");
