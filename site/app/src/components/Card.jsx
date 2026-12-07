@@ -99,7 +99,7 @@ function Card({ listing, progress, firstUpload, listStatus, saveProgress, showTo
     ));
 
   const link = /^https?:\/\//i.test(listing.url ?? "") ? { href: listing.url } : {};
-  const classes = ["card", "a-card", listing.notOnTrackr && "star-card", (status === "not_interested" || status === "rejected") && "is-done", leaving && "is-leaving"].filter(Boolean).join(" ");
+  const classes = ["card", "a-card", (status === "not_interested" || status === "rejected") && "is-done", leaving && "is-leaving"].filter(Boolean).join(" ");
 
   // Internships and placements say whether first years can apply; everything else on the list is for them.
   const wide = WIDE_KINDS.includes(listing.kind);
@@ -107,7 +107,6 @@ function Card({ listing, progress, firstUpload, listStatus, saveProgress, showTo
   const badges = (
     <>
       {wide && firstYears === "yes" && <span className="badge first">Open to first years</span>}
-      {listing.notOnTrackr && <span className="badge star">Not on The Trackr</span>}
       {isRegisterInterest(listing) && <span className="badge register">Register interest</span>}
       {listing.active && isNew(listing, firstUpload) && <span className="badge new">New</span>}
       {!listing.active && <span className="badge closed">Closed</span>}

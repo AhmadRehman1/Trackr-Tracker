@@ -6,9 +6,9 @@ import { post } from "../lib/api.js";
 import { campusOf } from "../lib/listings.js";
 import { firmPath } from "../lib/firms.js";
 import { InView, reducedMotion, stagger, Words } from "../lib/motion.jsx";
-import Story from "./Story.jsx";
+import Story, { storyRows } from "./Story.jsx";
 import { arrivalForSignup } from "../lib/arrival.js";
-import { justInPicks, liveNumbers, proofLine } from "../lib/live.js";
+import { justInPicks, liveNumbers, proofLine, storyPicks } from "../lib/live.js";
 import { MAIL_FROM } from "../lib/constants.js";
 
 const fame = (name) => (FAMOUS.test(name) ? 1 : 0);
@@ -52,7 +52,7 @@ export default function Landing() {
         <HeroStats numbers={numbers} />
       </section>
       <Firms open={open} />
-      <Story />
+      <Story picture={data ? storyRows(storyPicks(data.listings), data.firstUpload) : null} />
       <ComingUp open={open} />
     </div>
   );

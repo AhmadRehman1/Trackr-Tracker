@@ -1,8 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { DEFAULT_VIEW, PAGE } from "./lib/constants.js";
 import { api } from "./lib/api.js";
-import { campusAllowed } from "./lib/universities.js";
 import { closeExpired } from "./lib/listings.js";
+import { liveNumbers } from "./lib/live.js";
 import { CITIES } from "./lib/dates.js";
 import { TAGS } from "./lib/tags.js";
 import { store, storeJson } from "./lib/storage.js";
@@ -430,7 +430,8 @@ export default function App({ boot }) {
   const switched = firstTab.current === null;
   // The same listings the list shows before any filter: campus events at other
   // universities are hidden, so they're not counted either.
-  const listCount = data?.listings.filter((l) => l.active && (view.allCampuses || campusAllowed(l, data.me?.university))).length ?? null;
+  // The same count as the front page's ("1,264 live programmes"): open listings, closed since the morning left out.
+  const listCount = data ? liveNumbers(data.listings, data.firstUpload).listed : null;
 
   return (
     <AppContext.Provider value={ctx}>
@@ -469,7 +470,7 @@ export default function App({ boot }) {
               {guest && (
                 <div className="tracker-head" id="tracker">
                   <h1 className="section-title a-rise">
-                    {tab === "mine" ? "Your applications, saved on this device" : listCount === null ? "Every opportunity, live" : `All ${listCount} opportunities, live`}
+                    {tab === "mine" ? "Your applications, saved on this device" : listCount === null ? "Every opportunity, live" : `${listCount.toLocaleString("en-GB")} live opportunities`}
                   </h1>
                   <p>Mark anything as applied and it’s saved on this device. Get your free tracker to keep it everywhere.</p>
                   <div className="tracker-tabs">

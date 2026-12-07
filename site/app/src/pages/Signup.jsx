@@ -51,7 +51,7 @@ export default function Signup() {
         <aside className="signup-side" aria-labelledby="side-title">
           <h2 id="side-title" className="side-title">What you get</h2>
           <ul className="email-points">
-            <li><strong>Every listing in one place.</strong> The Trackr, TargetJobs, Higherin, eFinancialCareers and over 100 firms’ own careers sites, checked every morning.</li>
+            <li><strong>Every listing in one place.</strong> Hundreds of firms, from the big student job boards and over 100 firms’ own careers sites, checked every morning.</li>
             <li><strong>Your applications, in order.</strong> Applied, online test, interview, offer, with dates and notes.</li>
             <li><strong>A short email at 6am.</strong> What opened and what’s about to close, daily or weekly, or off.</li>
             <li><strong>Your dates in your calendar.</strong> Tests and interviews in Apple or Google Calendar, with a reminder the evening before.</li>

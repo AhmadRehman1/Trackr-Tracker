@@ -4,9 +4,10 @@ import higherin from "./sources/higherin.js";
 import targetjobs from "./sources/targetjobs.js";
 import efinancialcareers from "./sources/efinancialcareers.js";
 import { applyHandChecks } from "./hand-checked.js";
+import { applyCorrections } from "./corrections.js";
 import { cleanUrl, deadSiteWarning, dropGonePostings, recheckOverdue, repairLinks, settleLinks } from "./links.js";
 import { companyKey, isKnownCompany } from "./filters.js";
-import { checkListings, dropClosed, dropCrossSourceDuplicates, dropRemovedOnRequest, tidyEntry } from "./pipeline.js";
+import { checkListings, dropClosed, dropCrossSourceDuplicates, dropPastRounds, dropRemovedOnRequest, tidyEntry } from "./pipeline.js";
 import { withFirmTests } from "./firm-tests.js";
 import { tagsFor } from "./tags.js";
 import { firstYearsOf, firstYearsSince, readYearsFromPages, shareYears } from "./years.js";
@@ -117,7 +118,15 @@ async function main() {
   dropRemovedOnRequest(results);
   // Checked by hand in a browser (src/hand-checked.js): again after the links are tidied below.
   const handClosed = applyHandChecks(results);
+  // Dates checked on the firm's own page, where a site had them wrong (src/corrections.js).
+  const corrected = applyCorrections(results);
+  if (corrected.dropped.length || corrected.redated.length) {
+    console.log(`Corrections (src/corrections.js): ${corrected.dropped.length} dropped as closed, ${corrected.redated.length} given the firm's own closing date.`);
+  }
   dropClosed(results);
+  // Named for a recruiting round that's over ("London Open House 2026" in December 2026).
+  const pastRound = dropPastRounds(results);
+  if (pastRound.length) console.log(`Dropped ${pastRound.length} listing${pastRound.length === 1 ? "" : "s"} named for a past round: ${pastRound.map((e) => `${e.company} (${e.title})`).join(", ")}.`);
   // Taken down before their closing date (or with none): the job board says so.
   const gone = await dropGonePostings(results);
   if (gone.length > 0) console.log(`Dropped ${gone.length} listing${gone.length === 1 ? "" : "s"} taken down by the firm: ${gone.map((e) => `${e.company} (${e.title})`).join(", ")}.`);

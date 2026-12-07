@@ -106,7 +106,7 @@ export function kindsFor(types = DEFAULT_TYPES) {
 
 /** True when anything narrows the list beyond the defaults (your own tab, to do). */
 export function filtersOn(v) {
-  return !!(v.q.trim() || v.allCampuses || v.myCampus || v.firstYears || v.area || v.firm || v.group || v.city || v.early || v.opening || v.smaller || v.openNow || v.soon || v.fresh || v.status !== "todo");
+  return !!(v.q.trim() || v.allCampuses || v.myCampus || v.firstYears || v.area || v.firm || v.group || v.city || v.early || v.opening || v.openNow || v.soon || v.fresh || v.status !== "todo");
 }
 
 /** Each tag's count among these listings (open ones, and closed ones being tracked): Map<tag, n>. */
@@ -165,7 +165,6 @@ export function matchingListings(data, view) {
       if (view.city && !citiesOf(l).includes(view.city)) return false;
       if (view.early && !isRolling(l)) return false;
       if (view.opening && !opensWithin(l, OPENING_DAYS)) return false;
-      if (view.smaller && !l.notOnTrackr) return false;
       if (view.openNow && !isOpenNow(l)) return false;
       if (view.soon && !closesWithin(l, SOON_DAYS)) return false;
       if (view.fresh && !isNew(l, data.firstUpload)) return false;

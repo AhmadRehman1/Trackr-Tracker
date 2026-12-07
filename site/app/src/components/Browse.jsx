@@ -24,7 +24,7 @@ export default function Browse() {
   const shownView = useMemo(() => ({ ...view, type }), [view, type]);
   // A long list is drawn a batch of firms at a time, the next as you scroll towards its end.
   const [limit, setLimit] = useState(FIRM_BATCH);
-  const narrowing = [view.q, type, view.status, view.sort, view.firstYears, view.area, view.firm, view.group, view.city, view.early, view.opening, view.smaller, view.openNow, view.soon, view.fresh, view.allCampuses, view.myCampus].join("|");
+  const narrowing = [view.q, type, view.status, view.sort, view.firstYears, view.area, view.firm, view.group, view.city, view.early, view.opening, view.openNow, view.soon, view.fresh, view.allCampuses, view.myCampus].join("|");
   useEffect(() => setLimit(FIRM_BATCH), [narrowing]);
   // On phones the filters fold away behind one button, so listings start near the top.
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -36,7 +36,7 @@ export default function Browse() {
   const searchIsWhy = useMemo(() => !!(q && data && matches?.length === 0 && matchingListings(data, { ...shownView, q: "" }).length > 0), [q, data, shownView, matches]);
   const elsewhere = counts && matches?.length === 0 ? TYPES.filter((t) => t.kinds && counts[t.id] > 0) : [];
   const emptyText = searchIsWhy ? `Nothing matches "${q}".` : filtered ? "Nothing matches these filters." : "Nothing here yet.";
-  const filterCount = [!!view.allCampuses, !!view.myCampus, view.firstYears, !!view.area, !!view.firm, !!view.group, !!view.city, view.early, view.opening, view.smaller, view.openNow, view.soon, view.fresh, view.status !== "todo"].filter(Boolean).length;
+  const filterCount = [!!view.allCampuses, !!view.myCampus, view.firstYears, !!view.area, !!view.firm, !!view.group, !!view.city, view.early, view.opening, view.openNow, view.soon, view.fresh, view.status !== "todo"].filter(Boolean).length;
   // The tags on today's list, with how many listings have each, for the Area and Firm type menus.
   const tags = useMemo(() => (data ? tagCounts(data.listings.filter((l) => l.active)) : new Map()), [data]);
   // A tag on a card narrows the list to it.
@@ -47,10 +47,9 @@ export default function Browse() {
     },
     [updateView],
   );
-  const smallerShown = data?.listings.some((l) => l.active && l.notOnTrackr);
   const campusCount = useMemo(() => (data ? data.listings.filter((l) => l.active && campusOf(l)).length : 0), [data]);
   const places = useMemo(() => (data ? cityCounts(data.listings.filter((l) => l.active)) : new Map()), [data]);
-  const clear = () => updateView({ q: "", allCampuses: false, myCampus: false, firstYears: false, area: "", firm: "", group: "", city: "", early: false, opening: false, smaller: false, openNow: false, soon: false, fresh: false, status: "todo" });
+  const clear = () => updateView({ q: "", allCampuses: false, myCampus: false, firstYears: false, area: "", firm: "", group: "", city: "", early: false, opening: false, openNow: false, soon: false, fresh: false, status: "todo" });
   // A listing that has just left (marked applied, say) fades out where it was.
   const rows = useLinger(matches, (l) => l.key)?.map((r) => (r.item ? r : { item: r, leaving: false })) ?? null;
   const firms = useMemo(() => (rows ? byFirm(rows) : null), [rows]);
@@ -145,7 +144,7 @@ export default function Browse() {
         <div className="filter-body" id="filter-body">
         <p className="side-label" aria-hidden="true">Show only</p>
         <div className="chips" role="group" aria-label="Show only">
-          {TOGGLES.filter((t) => (t.id !== "smaller" || smallerShown) && (t.id !== "myCampus" || data?.me?.university)).map((t) => (
+          {TOGGLES.filter((t) => (t.id !== "myCampus" || data?.me?.university)).map((t) => (
             <Chip key={t.id} pressed={!!view[t.id]} onClick={() => updateView({ [t.id]: !view[t.id] })} data-toggle={t.id}>
               {t.label}
             </Chip>
@@ -323,7 +322,6 @@ function Firm({ firm, open, onToggle, showKind, data, listStatus, saveProgress, 
             ▸
           </span>
           <span className="firm">{firm.company}</span>
-          {live.some((r) => r.item.notOnTrackr) && <span className="badge star">Not on The Trackr</span>}
           {fresh && <span className="badge new">New</span>}
           <span className="firm-count">
             {n} {n === 1 ? "programme" : "programmes"}

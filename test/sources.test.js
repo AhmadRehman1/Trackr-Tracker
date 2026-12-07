@@ -98,8 +98,8 @@ test("trackr: a listing not open yet links to the careers page with its expected
   const { entries } = await trackr.fetch();
   assert.equal(entries[0].url, "https://gs.example/careers");
   assert.deepEqual(entries[0].opening, { opens: day(10), lastYear: "2025-10-01" });
-  // No link and no careers site: The Trackr's own page.
-  assert.match(entries[1].url, /the-trackr\.com/);
+  // No link and no careers site: left out, never a link to The Trackr's own page.
+  assert.equal(entries.length, 1);
 });
 
 test("trackr: events are labelled with format and eligibility; internships need a first-year signal", async () => {

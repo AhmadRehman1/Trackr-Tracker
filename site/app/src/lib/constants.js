@@ -51,7 +51,6 @@ export const FREQUENCY_OPTIONS = [
 export const TOGGLES = [
   // Everything but internships and placements is for first years; those say per listing (src/years.js).
   { id: "firstYears", label: "Open to first years" },
-  { id: "smaller", label: "Not on The Trackr" },
   { id: "openNow", label: "Open now" },
   { id: "soon", label: "Closing within 7 days" },
   { id: "fresh", label: "New this week" },
@@ -81,7 +80,7 @@ export const NEXT_STEP_LABELS = {
 
 // type "auto": the tab for what you're applying for (see resolveType).
 // area and firm: a tag from TAG_GROUPS (lib/tags.js), or "" for any.
-export const DEFAULT_VIEW = { tab: "browse", q: "", type: "auto", firstYears: false, area: "", firm: "", group: "", city: "", early: false, opening: false, smaller: false, openNow: false, soon: false, fresh: false, status: "todo", sort: "open", allCampuses: false, myCampus: false };
+export const DEFAULT_VIEW = { tab: "browse", q: "", type: "auto", firstYears: false, area: "", firm: "", group: "", city: "", early: false, opening: false, openNow: false, soon: false, fresh: false, status: "todo", sort: "open", allCampuses: false, myCampus: false };
 
 // Visitors: "/" is the front page, "/opportunities" the live list. With a personal link, "/" is your tracker.
 // (Not in a browser, as when the Worker uses these helpers: the front page.)
