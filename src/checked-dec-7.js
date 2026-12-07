@@ -282,5 +282,6 @@ export const CHECKED_7_DEC = [
   {"firm": "PKF Littlejohn", "title": "Summer Internship 2027", "url": "https://careers.pkf-l.com/early-careers/graduates/", "notOpen": true},
   {"firm": "Lenovo", "title": "Business Operations Intern, EMEA MBG", "url": "https://jobs.lenovo.com/en_US/careers", "notOpen": true},
   {"firm": "Mercuria", "title": "Placement – Risk Analyst", "url": "https://mercuria.com/careers", "notOpen": true},
-  {"firm": "Natixis", "title": "Intern - Credit Risk Analyst - Corporate 12 months", "url": "https://recrutement.natixis.com/en", "closed": true},
+  {"firm": "Natixis", "title": "Intern - Credit Risk Analyst - Corporate 12 months", "url": "https://recrutement.natixis.com/en", "closed": true},  // Ahmad, 7 Dec: Heptagon Capital has no such programme.
+  {"firm": "Heptagon Capital", "title": "Industrial Placement Programme 2027", "url": "https://heptagon-capital.com/", "closed": true},
 ];
