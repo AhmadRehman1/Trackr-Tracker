@@ -226,7 +226,37 @@ export function companyKey(name) {
 const SAME_FIRM = {
   "financial conduct authority": "fca",
   "financial conduct authority fca": "fca",
+  "mufg bank": "mufg",
+  "bny mellon": "bny",
+  "bank of new york mellon": "bny",
+  "bank of new york mellon corporation": "bny",
+  td: "td securities",
+  "td bank": "td securities",
+  "td bank securities": "td securities",
+  "capgemini uk": "capgemini",
+  "alpha sights": "alphasights",
+  sw: "s w",
+  "s w uk": "s w",
+  "qube rt": "qube research technologies",
+  qrt: "qube research technologies",
 };
+
+// The one name a firm is shown under, whichever spelling a site used, by its
+// companyKey ("MUFG Bank, Ltd." and "MUFG" are both MUFG).
+const FIRM_NAMES = {
+  mufg: "MUFG",
+  bny: "BNY",
+  "td securities": "TD Securities",
+  capgemini: "Capgemini",
+  alphasights: "AlphaSights",
+  "s w": "S&W",
+  "qube research technologies": "Qube Research & Technologies",
+};
+
+/** The name a firm is always shown under, by its companyKey, or null to keep the first site's spelling. */
+export function firmDisplayName(key) {
+  return FIRM_NAMES[key] ?? null;
+}
 
 /**
  * True if two listings look like the same programme, as posted on different

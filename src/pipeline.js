@@ -1,6 +1,7 @@
 // Steps run on every source's listings together, before anything is reported:
 // dropping closed programmes and marking the same programme listed twice.
-import { companyKey, isForWomen, isSameProgramme, jobPosting, registerInterestTitle, titleWords } from "./filters.js";
+import { companyKey, firmDisplayName, isForWomen, isSameProgramme, jobPosting, registerInterestTitle, titleWords } from "./filters.js";
+import { isTrackrLink } from "./links.js";
 import { daysUntil, singleDate, today } from "./dates.js";
 
 /** What every source's listings get on arrival: a women's tag, "Register interest", and an event's date out of its details. */
@@ -95,6 +96,49 @@ export function dropClosed(results, now = new Date()) {
 }
 
 /**
+ * The recruiting round students are applying for now: from September,
+ * next year's (in December 2026 that's the 2027 round).
+ */
+export function currentRound(now = new Date()) {
+  return now.getUTCMonth() >= 8 ? now.getUTCFullYear() + 1 : now.getUTCFullYear();
+}
+
+/**
+ * True when a title names only years before the current round: "London
+ * Open House 2026", "2026 STEM into Spring", "Summer Academy 2026/6" or
+ * "Private Credit Intern - December 2026", in December 2026. An academic
+ * year counts by its later year ("Placement 2026/27" is the 2027 round).
+ */
+export function namesPastRound(title, now = new Date()) {
+  const years = [];
+  for (const m of String(title ?? "").matchAll(/\b20(\d\d)(?:\s*[/–-]\s*(?:20)?(\d\d)\b)?/g)) {
+    years.push(2000 + Number(m[1]));
+    if (m[2] && Number(m[2]) === Number(m[1]) + 1) years.push(2000 + Number(m[2]));
+  }
+  return years.length > 0 && Math.max(...years) < currentRound(now);
+}
+
+/**
+ * Drops listings named for a round that's over (see namesPastRound), unless
+ * they have a closing or event date still ahead. The Trackr keeps some under
+ * last year's name all season. Returns what was dropped.
+ */
+export function dropPastRounds(results, now = new Date()) {
+  const day = today(now);
+  const dropped = [];
+  for (const r of results) {
+    if (r.error) continue;
+    r.entries = r.entries.filter((e) => {
+      const ahead = [e.deadline, e.eventDate].some((d) => d && d >= day);
+      if (ahead || !namesPastRound(e.title, now)) return true;
+      dropped.push(e);
+      return false;
+    });
+  }
+  return dropped;
+}
+
+/**
  * The same programme under a different title, given away by the other
  * listing's link: Higherin's "Global Advisory Spring Insight Programme" is
  * The Trackr's "2027 Spring Insight Programme" at
@@ -179,6 +223,53 @@ function dropPlaceholders(results) {
   }
 }
 
+/**
+ * One listing for a whole programme next to its streams' own listings:
+ * PwC's "Women in Business Programme 2027" beside "Women in Business
+ * Programme 2027 - Tax Services", "... - Actuarial Services" and so on, or
+ * The Trackr's "Women in Business" (a search page) beside them. With two or
+ * more streams listed at the same firm, the umbrella is a copy of the first.
+ */
+function dropUmbrellas(results) {
+  const kept = results.flatMap((r) => (r.error ? [] : r.entries.filter((e) => !e.duplicate)));
+  const bare = (t) => String(t ?? "").replace(/\b20\d\d(?:\s*[/–-]\s*(?:20)?\d\d\b)?/g, " ").replace(/\b(programmes?|programs?|schemes?)\b/gi, " ").replace(/\s+/g, " ").trim().toLowerCase();
+  const byFirm = new Map();
+  for (const e of kept) {
+    const key = companyKey(e.company);
+    if (!byFirm.has(key)) byFirm.set(key, []);
+    byFirm.get(key).push(e);
+  }
+  for (const group of byFirm.values()) {
+    if (group.length < 3) continue;
+    for (const x of group) {
+      const head = bare(x.title);
+      if (head.split(" ").length < 2) continue;
+      const streams = group.filter((y) => y !== x && !y.duplicate && bare(y.title).startsWith(`${head} `) && /^\s*[-–:|(]/.test(bare(y.title).slice(head.length)));
+      if (streams.length < 2) continue;
+      x.duplicateOf = streams[0];
+      x.duplicate = true;
+    }
+  }
+}
+
+/**
+ * The firm's own closing date wins: where a listing kept from an aggregator
+ * has a copy read from the firm's own careers board (`direct`) with a
+ * different date, or the kept one has none, it takes the firm's.
+ */
+function preferFirmDates(results) {
+  for (const r of results) {
+    if (r.error) continue;
+    for (const e of r.entries) {
+      if (!e.duplicate || !e.direct || !e.deadline) continue;
+      let root = e.duplicateOf;
+      for (let hops = 0; root?.duplicateOf && hops < 10; hops++) root = root.duplicateOf;
+      if (!root || root.direct || root.deadline === e.deadline) continue;
+      root.deadline = e.deadline;
+    }
+  }
+}
+
 /** A link without its query, fragment or trailing slash, for comparing pages. */
 function page(url) {
   return (url ?? "").split(/[?#]/)[0].replace(/\/$/, "").toLowerCase();
@@ -205,6 +296,8 @@ export function dropCrossSourceDuplicates(results) {
   }
   dropCopiesNamedInLinks(results);
   dropPlaceholders(results);
+  dropUmbrellas(results);
+  preferFirmDates(results);
   noteCopies(results);
   // One spelling per firm: other sites' names follow the first source's
   // ("Rothschild & Co" -> "Rothschild & Co.", "BDO" -> "BDO Global").
@@ -213,6 +306,12 @@ export function dropCrossSourceDuplicates(results) {
     if (r.error) continue;
     for (const e of r.entries) {
       const key = companyKey(e.company);
+      // A firm whose name sites spell several ways has one name (src/filters.js FIRM_NAMES).
+      const canonical = firmDisplayName(key);
+      if (canonical) {
+        e.company = canonical;
+        continue;
+      }
       // Exactly the same name, or one with a generic extra word ("BDO" / "BDO Global"),
       // not a different business ("EY" / "EY Parthenon").
       const generic = (longer, shorter) => longer.startsWith(`${shorter} `) && /^(global|group|international|uk|europe|emea)$/.test(longer.slice(shorter.length + 1));
@@ -253,7 +352,7 @@ export function noteCopies(results) {
  */
 export function checkListings(results, now = new Date()) {
   const day = today(now);
-  const fixed = { past: [], decoded: [] };
+  const fixed = { past: [], decoded: [], trackrLinks: [] };
   const warnings = [];
   const listed = () => results.flatMap((r) => (r.error ? [] : r.entries.filter((e) => !e.duplicate)));
   for (const r of results) {
@@ -265,6 +364,18 @@ export function checkListings(results, now = new Date()) {
         return false;
       }
       return true;
+    });
+    // Never a link to The Trackr's own pages: another site's copy, if there is one, else left out.
+    r.entries = r.entries.filter((e) => {
+      if (e.alsoOn) e.alsoOn = e.alsoOn.filter((c) => !isTrackrLink(c.url));
+      if (!isTrackrLink(e.url)) return true;
+      const other = e.alsoOn?.[0];
+      if (other) {
+        e.url = other.url;
+        return true;
+      }
+      if (!e.duplicate) fixed.trackrLinks.push(e);
+      return false;
     });
     for (const e of r.entries) {
       for (const field of ["company", "title", "details"]) {
@@ -279,6 +390,7 @@ export function checkListings(results, now = new Date()) {
   const examples = (list, show) => list.slice(0, 5).map(show).join("; ") + (list.length > 5 ? `; and ${list.length - 5} more` : "");
   const label = (e) => `${e.company}: ${e.title}`;
   if (fixed.past.length) warnings.push(`Check: ${fixed.past.length} listing${fixed.past.length === 1 ? "" : "s"} still up past ${fixed.past.length === 1 ? "its" : "their"} date, left out (${examples(fixed.past, label)}).`);
+  if (fixed.trackrLinks.length) warnings.push(`Check: ${fixed.trackrLinks.length} listing${fixed.trackrLinks.length === 1 ? "" : "s"} only linked to The Trackr's own site, left out (${examples(fixed.trackrLinks, label)}). Add the firm's page in src/hand-checked.js to list ${fixed.trackrLinks.length === 1 ? "it" : "them"}.`);
   if (fixed.decoded.length) warnings.push(`Check: ${fixed.decoded.length} name${fixed.decoded.length === 1 ? "" : "s"} or title${fixed.decoded.length === 1 ? "" : "s"} had HTML codes like "&amp;", decoded (${examples([...new Set(fixed.decoded)], label)}).`);
 
   const live = listed();

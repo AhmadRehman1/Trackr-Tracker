@@ -13,7 +13,7 @@ import {
 import { monthRangeIsOver, monthYearIsOver, parseDayMonthYear, singleDate, spellMonthYear, toIsoDate } from "../dates.js";
 import { fromTrackr } from "../application.js";
 import { readYears } from "../years.js";
-import { TRACKR_PAGE, cleanUrl } from "../links.js";
+import { cleanUrl, isTrackrLink } from "../links.js";
 
 const API_URL = "https://api.the-trackr.com/programmes";
 
@@ -99,6 +99,11 @@ export default {
           kind = feed.wide;
         }
         if (!kind) continue;
+        // The firm's own link: never one of The Trackr's own pages (app.the-trackr.com),
+        // which only sends students back to The Trackr. With no link to the firm, it's left out.
+        const ownUrl = firmLink(p.url);
+        const url = ownUrl || firmLink(p.company?.careersSite);
+        if (!url) continue;
         seenNames.add(name);
         // "20 Oct 26", or "25 Mar" without a year.
         const eventDate = singleDate(p.eventDate);
@@ -107,8 +112,8 @@ export default {
           company,
           title: p.name,
           // Not open yet: no application link, so the firm's careers page.
-          url: cleanUrl(p.url) || cleanUrl(p.company?.careersSite) || TRACKR_PAGE,
-          opening: cleanUrl(p.url) ? null : { opens: day(p.openingDate), lastYear: day(p.lastYearOpening) },
+          url,
+          opening: ownUrl || cleanUrl(p.url) ? null : { opens: day(p.openingDate), lastYear: day(p.lastYearOpening) },
           kind,
           // An internship or placement from a wide feed (see FEEDS).
           ...(wide && { wide: true }),
@@ -126,6 +131,12 @@ export default {
     return { entries: [...entries.values()], companies, warnings };
   },
 };
+
+/** A cleaned link to the firm, or null for none or for one of The Trackr's own pages. */
+function firmLink(url) {
+  const clean = cleanUrl(url);
+  return clean && !isTrackrLink(clean) ? clean : null;
+}
 
 /** The kind of a programme that's for first years, or null if it isn't one. */
 function firstYearKind(feed, p, season) {

@@ -27,6 +27,17 @@ const ALIASES = {
   "financial-conduct-authority": "FCA",
   "credit-agricole-cib": "Crédit Agricole",
   "mufg-bank-ltd": "MUFG",
+  "mufg-bank": "MUFG",
+  "bny-mellon": "BNY",
+  "the-bank-of-new-york-mellon-corporation": "BNY",
+  "the-bank-of-new-york-mellon": "BNY",
+  "bank-of-new-york-mellon": "BNY",
+  td: "TD Securities",
+  "td-bank-group": "TD Securities",
+  "td-bank": "TD Securities",
+  "capgemini-uk": "Capgemini",
+  "sw-group": "S&W",
+  sw: "S&W",
   "aon-corporation": "Aon",
 };
 

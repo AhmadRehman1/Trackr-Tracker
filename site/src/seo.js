@@ -24,7 +24,7 @@ const PAGES = {
   opportunities: {
     title: "Spring weeks and insight days open now: Ahmad's Trackr",
     description: (n) =>
-      `All ${n} UK spring weeks, internships, placements and insight days, live: closing dates, how to apply and each firm's own page. Updated every morning.`,
+      `${n} live UK spring weeks, internships, placements and insight days, live: closing dates, how to apply and each firm's own page. Updated every morning.`,
   },
 };
 
@@ -132,14 +132,14 @@ ${siteHeader()}
 <main class="wrap">
 ${heroHtml(Array.isArray(data) ? { listings } : data)}
 <section class="seo-page" aria-labelledby="ssr-open-title">
-<p class="lede">Ahmad's Trackr gathers listings from The Trackr, TargetJobs, Higherin and over 100 firms' own careers sites, checked every morning. Keep track of what you've applied to, and get an email before anything closes.</p>
+<p class="lede">Ahmad's Trackr gathers listings at hundreds of firms from The Trackr, TargetJobs, Higherin, eFinancialCareers and over 100 firms' own careers sites, checked every morning. Keep track of what you've applied to, and get an email before anything closes.</p>
 <h2 id="ssr-open-title">Taking applications now</h2>
 ${list(open.slice(0, 25))}
-<p><a href="/opportunities">See all ${current.length} opportunities</a> · <a href="/signup">Get your free tracker</a></p>
+<p><a href="/opportunities">See all ${liveNumbers(listings).listed} live opportunities</a> · <a href="/signup">Get your free tracker</a></p>
 </section>
 </main></div>`;
   }
-  const main = `<h1>All ${current.length} opportunities, live</h1>
+  const main = `<h1>${liveNumbers(listings).listed.toLocaleString("en-GB")} live opportunities</h1>
 <p class="lede">Every UK spring week, internship, placement and insight day we can find, checked every morning, with closing dates and links to each firm's own page.</p>
 <h2>Taking applications (${open.length})</h2>
 ${list(open)}
@@ -198,7 +198,7 @@ export function structuredData(origin) {
 export function renderPage(html, page, data, origin, dataText = null, kept = null) {
   const listings = data.listings;
   const info = PAGES[page];
-  const description = typeof info.description === "function" ? info.description(currentOf(listings).length) : info.description;
+  const description = typeof info.description === "function" ? info.description(liveNumbers(listings).listed) : info.description;
   const url = `${origin}${page === "home" ? "/" : "/opportunities"}`;
   // In a <script type="application/json"> block, "</script>" must never appear.
   // `dataText` is `data` already written out (and escaped), so it isn't written out again.

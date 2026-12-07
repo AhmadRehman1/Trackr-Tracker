@@ -11,6 +11,15 @@ import { companyKey, titleWords } from "./filters.js";
 /** The Trackr's spring weeks page: only for a listing with no link at all. */
 export const TRACKR_PAGE = "https://app.the-trackr.com/uk-finance/spring-weeks";
 
+/** True for one of The Trackr's own pages (app.the-trackr.com...): never a listing's link. */
+export function isTrackrLink(url) {
+  try {
+    return /(^|\.)the-trackr\.com$/i.test(new URL(url).hostname);
+  } catch {
+    return false;
+  }
+}
+
 /** The URL without tracking parameters (utm_*, The Trackr's), or null if it isn't a web address. */
 export function cleanUrl(url) {
   const raw = typeof url === "string" ? url.trim() : "";

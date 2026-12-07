@@ -130,7 +130,7 @@ export function renderEmail({
     openingSoon > 0 && fresh.length > openingSoon && `${openingSoon} expected to open soon`,
     fresh.length > 0 && reminders.length > 0 && plural(reminders.length, "next step due", "next steps due"),
     fresh.length > 0 && comingUp.length > 0 && `${comingUp.length} coming up`,
-    flagged > 0 && `${flagged} not on The Trackr`,
+    flagged > 0 && `${flagged} at smaller firms`,
     urgent > 0 && `${urgent} closing within ${SOON_DAYS} days`,
   ].filter(Boolean);
   const intro =
@@ -226,8 +226,8 @@ function groupNew(all) {
   const flagged = fresh.filter((e) => e.notOnTrackr).sort(byDate);
   if (flagged.length > 0) {
     groups.push({
-      title: "New at firms not on The Trackr",
-      note: "Likely smaller firms worth a look",
+      title: "New at smaller firms",
+      note: "Firms the big trackers miss, worth a look",
       highlight: true,
       entries: samePlacesOnce(flagged),
       limit: MAX_GROUP,
