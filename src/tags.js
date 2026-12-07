@@ -65,7 +65,7 @@ const FIRM_TYPES = [
   ],
   [
     "Trading firm",
-    /jane street|optiver|\bimc\b|susquehanna|\bsig\b|flow traders|\bxtx\b|hudson river|jump trading|\bdrw\b|five rings|citadel securities|maven securities|akuna|da vinci|tower research|virtu|old mission|mako|keyrock|wintermute|\bjump\b|tibra|\bbelvedere\b|\bvivienne court\b|\bxr trading\b|eagle seven|quantlab|\bhrt\b|\bpeak6\b|\bwolverine\b|\bmarex\b|flowdesk|\bvitol\b|trafigura|\bgunvor\b|mercuria|engelhart|hartree partners/,
+    /jane street|optiver|\bimc\b|susquehanna|\bsig\b|flow traders|\bxtx\b|hudson river|jump trading|\bdrw\b|five rings|citadel securities|maven securities|akuna|da vinci|tower research|virtu|old mission|mako|keyrock|wintermute|\bjump\b|tibra|\bbelvedere\b|\bvivienne court\b|\bxr trading\b|eagle seven|quantlab|\bhrt\b|\bpeak6\b|\bwolverine\b|\bmarex\b|flowdesk|\bvitol\b|trafigura|\bgunvor|centalion\b|mercuria|engelhart|hartree partners/,
   ],
   [
     "Hedge fund",

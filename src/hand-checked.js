@@ -8,12 +8,34 @@
 //   company        the firm's real name (a site had it wrong)
 //   years          { first, quote }: who the advert says it's for (first
 //                  years or not), which wins over what the watcher read
+//   kind           what it really is, where a site filed it wrongly
+//                  ("Off-cycle internship" listed as a placement)
 // Checks go stale (firms reopen programmes under the same title and page),
 // so they apply until HAND_CHECKED_UNTIL; check again before extending it.
-// The newest check (src/hand-checked-dec.js) comes first and wins.
+// The newest checks come first and win.
 import { CHECKED_5_DEC } from "./hand-checked-dec.js";
 
 export const HAND_CHECKED_UNTIL = "2027-03-31";
+
+// Fixed 7 Dec 2026, from what the 5 Dec check noticed: firms renamed or
+// split, links to the wrong firm, and a listing filed as the wrong type.
+// Checked on the web: Gunvor became Centalion (2 Oct 2026), Siemens Energy
+// became Omterra (1 Dec 2026), GE split into GE Aerospace and GE Vernova
+// (whose careers sites list these roles), and Global Infrastructure Advisors
+// is gi-advisors.com (global-infra.com is Global Infrastructure Partners).
+// "Tide Insurance" links to a boat insurer with no careers page, and no such
+// programme could be found anywhere, so its two listings are dropped.
+export const FIXED_7_DEC = [
+  { firm: "Gunvor", title: "Analytics Intern – Power & Gas Trading", url: "https://gunvorgroup.com/careers/", company: "Centalion (formerly Gunvor)", newUrl: "https://centalion.com/careers/" },
+  { firm: "Siemens Energy", title: "Finance Intern (12 Months)", url: "https://www.siemens-energy.com/global/en/home/careers/early-career-programs.html", company: "Omterra (formerly Siemens Energy)", newUrl: "https://www.omterra.com/global/en/home/careers.html" },
+  { firm: "General Electric", title: "Capital Markets Intern", url: "https://invent.ge/", company: "GE Vernova", newUrl: "https://careers.gevernova.com/" },
+  { firm: "General Electric", title: "GE Vernova - Data Analyst Intern", url: "https://invent.ge/", company: "GE Vernova", newUrl: "https://careers.gevernova.com/" },
+  { firm: "General Electric", title: "GE Aerospace Finance - 12 Month Placement", url: "https://invent.ge/", company: "GE Aerospace", newUrl: "https://careers.geaerospace.com/global/en/uk-students-new-grads" },
+  { firm: "Global Infrastructure Advisors", title: "Analyst / Analyst Internship", url: "https://www.global-infra.com/careers/", newUrl: "https://gi-advisors.com/careers/" },
+  { firm: "Tide Insurance", title: "2027 Summer Placement", url: "https://tideinsurance.com/", closed: true },
+  { firm: "Tide Insurance", title: "2027 Year in Industry Placement", url: "https://tideinsurance.com/", closed: true },
+  { firm: "Morgan Stanley", title: "2027 Investment Management Off-cycle Internship - Sales & Distribution", url: "https://www.morganstanley.com/people-opportunities/students-graduates", kind: "Off-cycle internship" },
+];
 
 // Checked 24 Nov 2026, one page at a time in a browser.
 export const HAND_CHECKED = [
@@ -75,7 +97,7 @@ export const HAND_CHECKED = [
 ];
 
 /** Every check, newest first: a listing checked twice takes the newer answer. */
-export const HAND_CHECKS = [...CHECKED_5_DEC, ...HAND_CHECKED];
+export const HAND_CHECKS = [...FIXED_7_DEC, ...CHECKED_5_DEC, ...HAND_CHECKED];
 
 const page = (url) => (url ?? "").split(/[?#]/)[0].replace(/\/$/, "").toLowerCase();
 const words = (title) => (title ?? "").toLowerCase().replace(/\s+/g, " ").trim();
@@ -101,6 +123,10 @@ export function applyHandChecks(results, { checks = HAND_CHECKS, until = HAND_CH
       }
       if (check.newUrl) e.url = check.newUrl;
       if (check.company) e.company = check.company;
+      if (check.kind) {
+        e.kind = check.kind;
+        e.wide = true;
+      }
       if (check.years) e.years = { first: check.years.first, quote: check.years.quote, from: "hand" };
       return true;
     });
