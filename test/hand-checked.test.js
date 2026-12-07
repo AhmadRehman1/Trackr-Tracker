@@ -122,9 +122,27 @@ test("applyHandChecks: a date checked on the firm's page replaces the site's, an
   // Every real one names a page, and a date that's a real day; "firm" only where it was read there.
   for (const d of CHECKED_DATES) {
     assert.match(d.url, /^https:\/\//, d.title);
-    if (d.closed) continue;
+    if (d.closed || d.notOpen) continue;
+    // Found open with no closing date (or rolling): nothing to date.
+    if (d.open && !d.deadline) continue;
     assert.match(d.deadline, /^202[67]-\d\d-\d\d$/, d.title);
     assert.ok(!Number.isNaN(Date.parse(d.deadline)), d.title);
     assert.ok(["firm", "aggregator"].includes(d.verified?.by), d.title);
   }
+});
+
+test("a listing found open by hand loses its \"not open yet\"; one found still shut stays \"opening soon\"", () => {
+  const dates = [
+    { title: "Engineering Internship Summer 2027", url: "https://trainline.example/careers/", open: true, deadline: "2026-12-18", verified: { on: "2026-12-07", by: "aggregator" } },
+    { title: "Summer Placement 2027", url: "https://tt.example/careers", open: true, mayCloseEarly: true },
+    { title: "Discovery Programme 2027", url: "https://barclays.example/early-careers", notOpen: true },
+  ];
+  const lastYear = { opens: null, lastYear: "2025-11-20" };
+  const open = { company: "Trainline", title: "Engineering Internship Summer 2027", url: "https://trainline.example/careers", opening: lastYear, details: "Not open yet here (last year it opened 20 Nov), so check the firm's site · London" };
+  const rolling = { company: "Turner & Townsend", title: "Summer Placement 2027", url: "https://tt.example/careers", opening: lastYear, details: "Not open yet (last year it opened 20 Nov)" };
+  const shut = { company: "Barclays", title: "Discovery Programme 2027", url: "https://barclays.example/early-careers", opening: { opens: null, lastYear: "2025-12-01" } };
+  applyHandChecks([{ entries: [open, rolling, shut] }], { checks: [], dates, now: new Date("2026-12-07T06:00:00Z") });
+  assert.deepEqual([open.opening, open.details, open.deadline], [null, "London", "2026-12-18"]);
+  assert.deepEqual([rolling.opening, rolling.details, rolling.mayCloseEarly], [null, null, true]);
+  assert.deepEqual([shut.opening, shut.checkedNotOpen], [{ opens: null, lastYear: "2025-12-01" }, true]);
 });

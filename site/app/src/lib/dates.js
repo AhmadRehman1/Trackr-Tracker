@@ -100,6 +100,7 @@ export const isRolling = (l) => !!l.mayCloseEarly || !!l.apply?.flags?.some((f) 
  *                the firm's page (a missing date is not a promise it's open)
  *   due          listed as not open yet, but by this date last year it had opened
  *                ("May be open now"): the site we read may be behind, so check
+ *                (unless someone has, `checkedNotOpen`)
  *   opening      not open yet ("Opening soon"), with when it opens, or opened last year
  *   closed       its closing date has passed, or the morning update found it gone
  * Returns { id, label }.
@@ -109,7 +110,7 @@ export function deadlineStatus(l) {
   if (notOpenYet(l)) {
     const at = expectedOpening(l);
     const lastYear = !l.opening?.opens && l.opening?.lastYear;
-    if (lastYear && at && daysUntil(at) < 0) return { id: "due", label: `May be open now · last year it opened ${formatDate(lastYear.slice(0, 10))}` };
+    if (lastYear && at && daysUntil(at) < 0 && !l.checkedNotOpen) return { id: "due", label: `May be open now · last year it opened ${formatDate(lastYear.slice(0, 10))}` };
     const label = at ? (lastYear ? `Opening soon · last year ${formatDate(l.opening.lastYear.slice(0, 10))}` : `Opens ${formatDate(at)}`) : "Opening soon";
     return { id: "opening", label };
   }

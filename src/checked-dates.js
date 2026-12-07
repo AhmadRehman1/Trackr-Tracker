@@ -12,8 +12,14 @@
 //                  firm's own page ("firm") or only on other trackers
 //                  ("aggregator": the firm's page didn't say)
 //   closed         the firm's page says it has closed: it's dropped
+//   open           it's taking applications, though a site we read says not
+//                  open yet: it shows as open (with its deadline, if any)
+//   notOpen        checked and still not open, though last year it had opened
+//                  by now: it says "Opening soon", not "May be open now"
 // The site shows the date as checked ("Date checked on the firm's page 7 Dec"),
 // so only put "firm" when you read it there yourself.
+
+import { CHECKED_7_DEC } from "./checked-dec-7.js";
 
 const ON_7_DEC = { on: "2026-12-07", by: "firm" };
 
@@ -99,4 +105,6 @@ export const CHECKED_DATES = [
   // at 23:55", and the online assessments must be done by then too.
   { firm: "Fidelity International", title: "2027 Spring Insight Programme", url: "https://fidelityinternational.tal.net/vx/lang-en-GB/mobile-0/brand-5/candidate/so/pm/1/pl/1/opp/1451-2027-Spring-Insight-Programme-London-UK/en-GB", deadline: "2027-01-31", verified: ON_7_DEC },
   { firm: "Fidelity International", title: "2027 Women in Investment Management Spring Insight Programme", url: "https://fidelityinternational.tal.net/vx/lang-en-GB/mobile-0/brand-5/candidate/so/pm/1/pl/1/opp/1452-2027-Women-in-Investment-Management-Spring-Insight-Programme-London-UK/en-GB", deadline: "2027-01-31", verified: ON_7_DEC },
+  // Ahmad's check of the "May be open now" listings (after the firm-page checks above, which win).
+  ...CHECKED_7_DEC,
 ];
