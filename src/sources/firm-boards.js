@@ -3,6 +3,7 @@ import { isFirstYearTitle, isUkLocation, kindFromTitle, studentRoleKind } from "
 import { fromText } from "../application.js";
 import { readYears } from "../years.js";
 import { deadlineFromText } from "../dates.js";
+import { readFileSync } from "node:fs";
 
 // Smaller trading firms, hedge funds and boutiques often post spring/insight
 // programmes on their own careers pages before (or instead of) any
@@ -414,50 +415,104 @@ const ADAPTERS = {
   },
 };
 
+/** One board's listings: its student roles in the UK, each with its kind, closing date and what its description says. */
+async function readBoard(board) {
+  const jobs = await ADAPTERS[board.ats](board);
+  // A programmes feed lists only student programmes, under their own names ("FTTP 2027").
+  const matching = jobs.filter((j) => (board.programmes || forStudents(j.title)) && isUkLocation(j.location));
+  return Promise.all(
+    matching.map(async (j) => {
+      // Oracle has the description and closing date on the job's own record.
+      const more = j.details ? await j.details().catch(() => ({})) : null;
+      const description = more ? more.ExternalDescriptionStr : await j.description().catch(() => null);
+      return {
+        id: `${board.ats}-${board.slug}-${j.id}`,
+        company: board.company,
+        title: j.title.trim(),
+        url: j.url,
+        direct: true,
+        fallbacks: j.fallbacks,
+        // A first-year programme, or else an internship or placement (`wide`, see src/index.js).
+        ...(board.programmes
+          ? { kind: kindFromTitle(j.title, "Insight programme") }
+          : isFirstYearTitle(j.title)
+            ? { kind: kindFromTitle(j.title) }
+            : { kind: studentRoleKind(j.title), wide: true }),
+        // The posting's own closing date, else one written in its description.
+        deadline: j.deadline ?? plausibleDeadline(more?.ExternalPostedEndDate) ?? deadlineFromText(description),
+        details: [j.location, j.note].filter(Boolean).join(" · "),
+        application: fromText(description ?? null),
+        years: readYears(description ?? null),
+        described: !!description,
+      };
+    }),
+  );
+}
+
+// Workday turns away cloud servers (GitHub's, every morning since mid-November
+// 2026) with a "Security Check" page, which isn't something to get around. A
+// person's own computer isn't turned away, so `npm run workday`
+// (scripts/workday.mjs) reads every Workday board from there and saves what it
+// found in data/workday.json; the daily run uses that instead of asking
+// Workday itself. A board the file doesn't have (or a file older than
+// WORKDAY_SNAPSHOT.maxDays) is asked as before. After WORKDAY_SNAPSHOT.oldDays
+// the email says it's time to run it again.
+export const WORKDAY_SNAPSHOT = { path: new URL("../../data/workday.json", import.meta.url), maxDays: 45, oldDays: 10 };
+const boardKey = (b) => `${b.slug}/${b.site}`;
+
+/** data/workday.json, if it's there and not too old: { at, boards: { "<tenant>/<site>": { entries } } }, else null. */
+export function readWorkdaySnapshot(now = new Date(), { path = WORKDAY_SNAPSHOT.path } = {}) {
+  let snap;
+  try {
+    snap = JSON.parse(readFileSync(path, "utf8"));
+  } catch {
+    return null;
+  }
+  if (!snap?.at || !snap.boards || (now - new Date(snap.at)) / 86_400_000 > WORKDAY_SNAPSHOT.maxDays) return null;
+  return snap;
+}
+
+/**
+ * Reads every Workday board, one request at a time (for scripts/workday.mjs,
+ * run on a person's own computer): { at, boards: { key: { company, entries }
+ * or { company, error } } }. `onBoard(board, result)` hears each as it's done.
+ */
+export async function readWorkdayBoards({ onBoard = () => {}, now = new Date() } = {}) {
+  workdayRefusals = 0;
+  const boards = {};
+  for (const board of BOARDS.filter((b) => b.ats === "workday")) {
+    let result;
+    try {
+      result = { company: board.company, entries: await readBoard(board) };
+    } catch (err) {
+      result = { company: board.company, error: err.message, status: err.status ?? null };
+      // Keep asking the rest: from a person's own computer a refusal is rare, and one board's says nothing about the next.
+      workdayRefusals = 0;
+    }
+    boards[boardKey(board)] = result;
+    onBoard(board, result);
+  }
+  return { at: now.toISOString(), boards };
+}
+
 export default {
   id: "firm-boards",
   name: "Firms' own careers pages",
 
-  async fetch() {
+  async fetch({ now = new Date(), snapshot = readWorkdaySnapshot(now) } = {}) {
     const failures = [];
     const failedPrefixes = [];
     workdayRefusals = 0;
-    const perBoard = await mapWithConcurrency(inTurn(BOARDS), 6, async (board) => {
+    const fromSnapshot = (board) => (board.ats === "workday" ? snapshot?.boards?.[boardKey(board)]?.entries : null);
+    const perBoard = await mapWithConcurrency(inTurn(BOARDS, now), 6, async (board) => {
+      const saved = fromSnapshot(board);
+      if (saved) return saved;
       try {
-        const jobs = await ADAPTERS[board.ats](board);
-        // A programmes feed lists only student programmes, under their own names ("FTTP 2027").
-        const matching = jobs.filter((j) => (board.programmes || forStudents(j.title)) && isUkLocation(j.location));
-        return Promise.all(
-          matching.map(async (j) => {
-            // Oracle has the description and closing date on the job's own record.
-            const more = j.details ? await j.details().catch(() => ({})) : null;
-            const description = more ? more.ExternalDescriptionStr : await j.description().catch(() => null);
-            return {
-              id: `${board.ats}-${board.slug}-${j.id}`,
-              company: board.company,
-              title: j.title.trim(),
-              url: j.url,
-              direct: true,
-              fallbacks: j.fallbacks,
-              // A first-year programme, or else an internship or placement (`wide`, see src/index.js).
-              ...(board.programmes
-                ? { kind: kindFromTitle(j.title, "Insight programme") }
-                : isFirstYearTitle(j.title)
-                  ? { kind: kindFromTitle(j.title) }
-                  : { kind: studentRoleKind(j.title), wide: true }),
-              // The posting's own closing date, else one written in its description.
-              deadline: j.deadline ?? plausibleDeadline(more?.ExternalPostedEndDate) ?? deadlineFromText(description),
-              details: [j.location, j.note].filter(Boolean).join(" · "),
-              application: fromText(description ?? null),
-              years: readYears(description ?? null),
-              described: !!description,
-            };
-          }),
-        );
+        return await readBoard(board);
       } catch (err) {
         // The full reason goes in the run's log; the email gets a summary (summarise below).
         if (!err.skipped) console.warn(`  ${board.company} (${board.ats}/${board.slug}): ${err.message}`);
-        failures.push({ company: board.company, status: err.status ?? null, message: err.message });
+        failures.push({ company: board.company, status: err.status ?? null, message: err.message, ats: board.ats });
         failedPrefixes.push(`${board.ats}-${board.slug}-`);
         return [];
       }
@@ -466,9 +521,18 @@ export default {
     if (failures.length === BOARDS.length) {
       throw new Error(`every careers page failed, e.g. ${failures[0].company}: ${failures[0].message}`);
     }
+    const warnings = summarise(failures);
+    const workdayBoards = BOARDS.filter((b) => b.ats === "workday").length;
+    const saved = BOARDS.filter((b) => fromSnapshot(b)).length;
+    const days = snapshot ? Math.floor((now - new Date(snapshot.at)) / 86_400_000) : null;
+    if (snapshot && days >= WORKDAY_SNAPSHOT.oldDays) {
+      warnings.push(`The ${saved} Workday careers pages were last read on your computer ${days} days ago: run \`npm run workday\` there to bring them up to date.`);
+    } else if (!snapshot && failures.some((f) => f.ats === "workday" && f.status === 429)) {
+      warnings.push(`Workday turns away GitHub's servers, so its ${workdayBoards} careers pages weren't read: run \`npm run workday\` on your own computer to read them.`);
+    }
     // `partial`: ids starting with these weren't checked today, so their
     // listings are kept as they were rather than counted as gone.
-    return { entries: [...perBoard.flat(), ...programmePages()], warnings: summarise(failures), partial: failedPrefixes };
+    return { entries: [...perBoard.flat(), ...programmePages(now)], warnings, partial: failedPrefixes };
   },
 };
 
