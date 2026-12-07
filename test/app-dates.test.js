@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 // frozen and the device in London, where nearly everyone using it is.
 process.env.TZ = "Europe/London";
 globalThis.location ??= new URL("https://ahmadstrackr.me/opportunities");
-const { daysUntil, formatDate, relativeDay, describeWhen, closesWithin, nextDateOf, isRegisterInterest, displayTitle, isOpenNow, dateOf } = await import(
+const { daysUntil, formatDate, relativeDay, describeWhen, closesWithin, nextDateOf, isRegisterInterest, displayTitle, isOpenNow, dateOf, deadlineStatus, openState, countdown, openedLabel, verifiedLabel, notOpenYet } = await import(
   "../site/app/src/lib/dates.js"
 );
 
@@ -102,4 +102,52 @@ test("isOpenNow: not closed, not opening later, and not register-interest only",
   assert.ok(!isOpenNow({ details: "Not open yet" }));
   assert.ok(!isOpenNow({ details: "Opens 3 Nov · London" }));
   assert.ok(!isOpenNow({ title: "Register Your Interest - Spring Week" }));
+});
+
+test("isOpenNow: a listing with no closing date and nothing saying it's rolling isn't counted as open", () => {
+  assert.ok(!isOpenNow({ details: "London" }));
+  assert.ok(!isOpenNow({}));
+  assert.ok(isOpenNow({ apply: { flags: [{ tone: "rolling" }] } }));
+  assert.ok(isOpenNow({ mayCloseEarly: true }));
+});
+
+test("deadlineStatus: open, may close early, rolling, not confirmed, opening soon and closed", () => {
+  const id = (l) => deadlineStatus({ active: true, ...l }).id;
+  assert.equal(id({ deadline: "2026-11-05" }), "open");
+  assert.equal(id({ deadline: "2026-11-05", mayCloseEarly: true }), "closingEarly");
+  assert.equal(id({ deadline: "2026-11-05", apply: { flags: [{ tone: "rolling" }] } }), "closingEarly");
+  assert.equal(id({ details: "Rolling deadline" }), "rolling");
+  assert.equal(id({}), "unconfirmed");
+  assert.equal(id({ details: "Not open yet (last year it opened 14 Nov)", opening: { lastYear: "2025-11-14" } }), "opening");
+  assert.equal(id({ deadline: "2027-01-24", opening: { opens: "2027-01-01" } }), "opening");
+  assert.equal(id({ deadline: "2026-10-20" }), "closed");
+  assert.equal(deadlineStatus({ active: false, deadline: "2026-11-05" }).id, "closed");
+  assert.equal(deadlineStatus({ active: true, deadline: "2027-01-24", opening: { opens: "2027-01-01" } }).label, "Opens 1 Jan 2027");
+  assert.equal(deadlineStatus({ active: true, details: "Not open yet", opening: { lastYear: "2025-11-14" } }).label, "Opening soon · last year 14 Nov 2025");
+  assert.equal(deadlineStatus({ active: true }).label, "Closing date not confirmed");
+  // Once its opening date has come, it's open.
+  at("2027-01-02T10:00:00Z");
+  assert.equal(id({ deadline: "2027-01-24", opening: { opens: "2027-01-01" } }), "open");
+});
+
+test("openState sorts the list: taking applications, date not confirmed, opening later, closed", () => {
+  assert.equal(openState({ active: true, deadline: "2026-11-05" }), 0);
+  assert.equal(openState({ active: true, details: "Rolling deadline" }), 0);
+  assert.equal(openState({ active: true }), 1);
+  assert.equal(openState({ active: true, details: "Not open yet" }), 2);
+  assert.equal(openState({ active: false, deadline: "2026-11-05" }), 3);
+  assert.ok(notOpenYet({ title: "Register your interest - Spring Week" }));
+});
+
+test("countdown, opened and who checked the date", () => {
+  assert.equal(countdown({ deadline: "2026-11-30" }), "40 days left");
+  assert.equal(countdown({ deadline: "2026-10-22" }), "1 day left");
+  assert.equal(countdown({ deadline: "2026-10-21" }), "Last day");
+  assert.equal(countdown({ deadline: "2026-10-20" }), null);
+  assert.equal(countdown({}), null);
+  assert.equal(openedLabel({ opened: "2026-10-01" }), "Opened 1 Oct");
+  assert.equal(openedLabel({ opened: "2026-11-01" }), null);
+  assert.equal(verifiedLabel({ verified: { on: "2026-10-07", by: "firm" } }), "Date checked on the firm’s page 7 Oct");
+  assert.equal(verifiedLabel({ verified: { on: "2026-10-07", by: "aggregator" } }), "Date from other trackers, not yet confirmed by the firm");
+  assert.equal(verifiedLabel({}), null);
 });

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useApp } from "../App.jsx";
 import { FIRM_BATCH, PREVIEW_COUNT, TOGGLES, TYPES } from "../lib/constants.js";
-import { describeWhen } from "../lib/dates.js";
+import { describeWhen, OPEN_SECTIONS } from "../lib/dates.js";
 import { firmPath } from "../lib/firms.js";
 import { byFirm, campusOf, cityCounts, soonestOf, filtersOn, isNew, matchingListings, openRank, resolveType, tagCounts, typeCounts } from "../lib/listings.js";
 import { TAG_GROUPS, TAGS } from "../lib/tags.js";
@@ -59,7 +59,7 @@ export default function Browse() {
   // Sorted "Open first", firms taking applications come before ones that open later.
   const sectioned = view.sort === "open";
   const rankOf = (firm) => Math.min(...firm.rows.map((r) => openRank(r.item)));
-  const sectionCount = sectioned && firms ? [0, 1, 2].map((rank) => firms.filter((f) => rankOf(f) === rank).reduce((n, f) => n + f.rows.length, 0)) : null;
+  const sectionCount = sectioned && firms ? OPEN_SECTIONS.map((_, rank) => firms.filter((f) => rankOf(f) === rank).reduce((n, f) => n + f.rows.length, 0)) : null;
   // A short list, or a search, opens every firm; otherwise you open the ones you want.
   const openAll = !!q || (firms?.length ?? 0) <= OPEN_ALL_UP_TO;
   const [toggled, setToggled] = useState({});
@@ -261,7 +261,7 @@ export default function Browse() {
                 return [
                   heading && (
                     <li key={`group-${rank}`} data-flip={`group-${rank}`} className="group-head a-fade">
-                      <h2>{["Taking applications", "Opening later", "Closed"][rank]}</h2>
+                      <h2>{OPEN_SECTIONS[rank]}</h2>
                       <span>{sectionCount[rank]}</span>
                     </li>
                   ),

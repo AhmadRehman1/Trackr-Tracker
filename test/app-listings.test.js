@@ -133,7 +133,7 @@ test("filters: programmes for a group, a city, rolling ones, and what's expected
   assert.equal(expectedOpening(listings[3]), dayFrom(60));
   // Older uploads without `opening`: from the details.
   assert.ok(expectedOpening(firm("old", "X", { details: "Not open yet (last year it opened 14 Oct)" })));
-  assert.equal(checkedLabel({ active: true, lastSeen: `${dayFrom(0)}T06:00:00Z` }), "Checked today");
-  assert.equal(checkedLabel({ active: true, lastSeen: `${dayFrom(-3)}T06:00:00Z` }), "Checked 3 days ago");
+  assert.equal(checkedLabel({ active: true, lastSeen: `${dayFrom(0)}T06:00:00Z` }), "Last seen today");
+  assert.equal(checkedLabel({ active: true, lastSeen: `${dayFrom(-3)}T06:00:00Z` }), "Last seen 3 days ago");
   assert.equal(checkedLabel({ active: false, lastSeen: `${dayFrom(0)}T06:00:00Z` }), null);
 });

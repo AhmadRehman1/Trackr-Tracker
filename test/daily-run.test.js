@@ -191,7 +191,9 @@ test("each internship's own page is read for whether first years can apply, once
   const { code, out, emails, state, report } = await run(dir, { web });
 
   assert.equal(code, 0, out);
-  assert.match(out, /First years: 1 internships and placements say first years can apply, 1 say or imply they can't, 1 don't say \(2 listing pages read today\)/);
+  // The hand-kept programme pages (src/sources/firm-boards.js PROGRAMMES) that are internships say they're not for first years.
+  const handNo = programmePages().filter((p) => p.years?.first === false).length;
+  assert.match(out, new RegExp(`First years: 1 internships and placements say first years can apply, ${1 + handNo} say or imply they can't, 1 don't say \\(2 listing pages read today\\)`));
   assert.deepEqual(state.years, {
     "trackr:open": { at: day(0), first: true, quote: "We welcome applications from first and second year students." },
     "trackr:quiet": { at: day(0), first: null },

@@ -35,7 +35,8 @@ test("openingNote: a known opening date, else last year's as a guide", () => {
   assert.equal(openingNote({ opens: null, lastYear: "2025-12-01" }, NOW), "Not open yet (last year it opened 1 Dec)");
   // A year on from it has passed: it may well be open, so check the firm.
   assert.equal(openingNote({ opens: null, lastYear: "2025-08-31" }, NOW), "Not open yet here (last year it opened 31 Aug), so check the firm's site");
-  assert.equal(openingNote({ opens: "2026-10-01", lastYear: null }, NOW), "Not open yet");
+  // Its own opening date has come, with nothing to say otherwise: it's open.
+  assert.equal(openingNote({ opens: "2026-10-01", lastYear: null }, NOW), null);
 });
 
 test("settleLinks: a not-yet-open listing takes another site's page, preferring the firm's own", () => {

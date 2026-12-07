@@ -1,6 +1,7 @@
 import { memo, useRef, useState } from "react";
 import { NEXT_STAGE, NEXT_STEP_LABELS, STATUS_LABELS } from "../lib/constants.js";
-import { checkedLabel, daysUntil, describeWhen, displayTitle, dueLabel, isOpenNow, isRegisterInterest } from "../lib/dates.js";
+import { checkedLabel, countdown, daysUntil, deadlineStatus, describeWhen, displayTitle, dueLabel, isRegisterInterest, notOpenYet, openedLabel, verifiedLabel } from "../lib/dates.js";
+import { SOON_DAYS } from "../lib/constants.js";
 import { isNew, statusMatches } from "../lib/listings.js";
 import { firmPath } from "../lib/firms.js";
 import { flash, Reveal, stagger, Words } from "../lib/motion.jsx";
@@ -22,6 +23,8 @@ const openNotes = new Set();
 function Card({ listing, progress, firstUpload, listStatus, saveProgress, showToast, index = 0, leaving = false, compact = false, board = false, showKind = true, demo = false, why = null, onTag = null }) {
   const status = progress?.status ?? "not_started";
   const when = describeWhen(listing);
+  // Where it stands (open, may close early, rolling, closing date not confirmed, opening soon, closed): dates.js.
+  const standing = deadlineStatus(listing);
   const [noteOpen, setNoteOpenState] = useState(() => !!progress?.note || openNotes.has(listing.key));
   const setNoteOpen = (open) => {
     if (open) openNotes.add(listing.key);
@@ -80,7 +83,7 @@ function Card({ listing, progress, firstUpload, listStatus, saveProgress, showTo
   // a tracker it's the way in: sign up, and the emailed link follows it.
   const following = !!progress?.follow;
   const opensLater =
-    listing.active && !isOpenNow(listing) && !(listing.deadline && daysUntil(listing.deadline) < 0) && !["not_interested", "rejected"].includes(status);
+    listing.active && notOpenYet(listing) && !(listing.deadline && daysUntil(listing.deadline) < 0) && !["not_interested", "rejected"].includes(status);
   const onFollow = () => {
     saveProgress(listing.key, { follow: !following });
     showToast(following ? `No email when ${listing.company} opens, then.` : `We’ll email you the morning ${listing.company} opens.`);
@@ -113,7 +116,16 @@ function Card({ listing, progress, firstUpload, listStatus, saveProgress, showTo
       {!listing.active && <span className="badge closed">Closed</span>}
     </>
   );
-  const whenLabel = when && <span className={`when${when.urgent ? " urgent" : when.soon ? " soon" : ""}`}>{when.label}</span>;
+  // The closing date with a countdown ("Closes 14 Jan · 38 days left"); with no date, what's known instead.
+  const left = listing.deadline && daysUntil(listing.deadline) > SOON_DAYS ? countdown(listing) : null;
+  const whenLabel = when ? (
+    <span className={`when${when.urgent ? " urgent" : when.soon ? " soon" : ""}`}>
+      {when.label}
+      {left && <span className="left"> · {left}</span>}
+    </span>
+  ) : (
+    listing.active && standing.id !== "closed" && <span className={`when undated is-${standing.id}`}>{standing.id === "opening" ? standing.label : standing.id === "rolling" ? "Rolling" : "Date not confirmed"}</span>
+  );
   const title = (
     <a className="title" target="_blank" rel="noopener noreferrer" {...link}>
       {displayTitle(listing)}
@@ -121,10 +133,13 @@ function Card({ listing, progress, firstUpload, listStatus, saveProgress, showTo
     </a>
   );
   const checked = checkedLabel(listing);
+  const opened = openedLabel(listing);
+  const verified = verifiedLabel(listing);
   // The same programme on other sites: one row, with their links.
   const alsoOn = (listing.alsoOn ?? []).filter((c) => c?.via && c.via !== listing.via && /^https?:\/\//i.test(c.url ?? ""));
   const meta = (
     <div className="meta">
+      {listing.active && <span className={`standing is-${standing.id}`}>{standing.label}</span>}
       {listing.kind && !(compact && showKind) && <span className="kind">{listing.kind}</span>}
       {[(listing.details ?? "").replace(/^Register interest( · )?/, ""), listing.via && `via ${listing.via}`].filter(Boolean).map((part) => (
         <span key={part}>{part}</span>
@@ -143,6 +158,8 @@ function Card({ listing, progress, firstUpload, listStatus, saveProgress, showTo
           ))}
         </span>
       )}
+      {opened && <span className="opened">{opened}</span>}
+      {verified && <span className={`verified${listing.verified?.by === "firm" ? " by-firm" : ""}`}>{verified}</span>}
       {checked && <span className="checked">{checked}</span>}
     </div>
   );

@@ -39,6 +39,8 @@ export function openingNote(opening, now = new Date()) {
   if (!opening) return null;
   if (opening.register) return "Register interest";
   if (opening.opens && daysUntil(opening.opens, now) > 0) return `Opens ${dayMonth(opening.opens)}`;
+  // Its own opening date has come (BCG's, from the firm's page): it's open now.
+  if (opening.opens && !opening.lastYear) return null;
   if (!opening.lastYear) return "Not open yet";
   // A year on from last year's opening is already past: it may be open, the listing just doesn't know.
   const yearOn = new Date(`${opening.lastYear.slice(0, 10)}T00:00:00Z`);

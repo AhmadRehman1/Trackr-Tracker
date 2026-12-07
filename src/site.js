@@ -92,6 +92,12 @@ export function toListing(e, sourceNames = {}) {
     kind: e.kind ?? null,
     deadline: e.deadline ?? null,
     eventDate: e.eventDate ?? null,
+    // When applications opened, whether the firm may close early, and who
+    // last checked the date and when (src/checked-dates.js): for the site's
+    // status line ("Open · may close early", "Date checked on the firm's page 7 Dec").
+    ...(e.opened ? { opened: e.opened } : {}),
+    ...(e.mayCloseEarly ? { mayCloseEarly: true } : {}),
+    ...(e.verified?.on ? { verified: { on: e.verified.on, by: e.verified.by } } : {}),
     details: e.details || null,
     notOnTrackr: !!e.notOnTrackr,
     via: sourceId === "trackr" ? null : (sourceNames[sourceId] ?? null),

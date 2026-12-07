@@ -24,6 +24,7 @@ import { TYPES } from "../app/src/lib/types.js";
 import { campusOf, sameUniversity } from "../app/src/lib/universities.js";
 import { firstYearsOf, tagWords, WIDE_KINDS } from "../app/src/lib/tags.js";
 import { isOpen } from "./seo.js";
+import { isRolling } from "../app/src/lib/dates.js";
 
 // Meta's Llama 3.3 70B: knows the firms well, and is on Workers AI's free
 // plan. The AI_MODEL setting picks another.
@@ -320,7 +321,7 @@ export function shortlistText(short, today) {
         clip(l.company, 60),
         clip(l.title, 120),
         l.kind,
-        isOpen(l, today) ? "open now" : "not open yet",
+        !isOpen(l, today) ? "not open yet" : l.deadline || isRolling(l) ? "open now" : "closing date not confirmed",
         l.deadline ? `closes ${l.deadline}` : l.eventDate ? `on ${l.eventDate}` : "",
         WIDE_KINDS.includes(l.kind) ? { yes: "first years can apply", no: "not for first years", unclear: "years not stated" }[firstYearsOf(l)] : "",
         clip(l.details, 60),

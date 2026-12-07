@@ -238,6 +238,12 @@ select {
 }
 .title:hover { text-decoration: underline; }
 .meta { margin-top: 5px; font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 2px 12px; }
+/* Where a listing stands (dates.js deadlineStatus): a small-capitals label, never a pill. */
+.standing { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.standing.is-open, .standing.is-closingEarly, .standing.is-rolling { color: var(--accent); }
+.when .left { font-weight: 400; color: var(--muted); }
+.when.undated { color: var(--muted); }
+.meta .verified.by-firm { color: var(--text); }
 /* Internships and placements: whether first years can apply, and how we know. */
 .first-years { margin: 6px 0 0; font-size: 13px; line-height: 1.5; text-wrap: pretty; }
 .first-years strong { font-weight: 600; }

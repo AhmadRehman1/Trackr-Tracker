@@ -14,6 +14,7 @@
 // so they apply until HAND_CHECKED_UNTIL; check again before extending it.
 // The newest checks come first and win.
 import { CHECKED_5_DEC } from "./hand-checked-dec.js";
+import { CHECKED_DATES } from "./checked-dates.js";
 
 export const HAND_CHECKED_UNTIL = "2027-03-31";
 
@@ -112,16 +113,24 @@ const words = (title) => (title ?? "").toLowerCase().replace(/\s+/g, " ").trim()
 /**
  * Applies the hand checks: drops the listings found closed, swaps moved
  * links, corrects firms' names and says who each is for (`years`, from
- * "hand": src/years.js puts it first). Returns what was dropped. Nothing
- * applies after HAND_CHECKED_UNTIL.
+ * "hand": src/years.js puts it first). Then the closing dates checked on
+ * the firms' own pages (src/checked-dates.js), which win over any site's.
+ * Returns what was dropped. Nothing applies after HAND_CHECKED_UNTIL.
  */
-export function applyHandChecks(results, { checks = HAND_CHECKS, until = HAND_CHECKED_UNTIL, now = new Date() } = {}) {
+export function applyHandChecks(results, { checks = HAND_CHECKS, dates = CHECKED_DATES, until = HAND_CHECKED_UNTIL, now = new Date() } = {}) {
   if (now.toISOString().slice(0, 10) > until) return [];
-  const find = (e) => checks.find((c) => words(c.title) === words(e.title) && page(c.url) === page(e.url));
+  const matches = (e) => (c) => words(c.title) === words(e.title) && page(c.url) === page(e.url);
+  const find = (e) => checks.find(matches(e));
   const dropped = [];
   for (const r of results) {
     if (r.error) continue;
     r.entries = r.entries.filter((e) => {
+      const dated = dates.find(matches(e));
+      if (dated?.closed) {
+        dropped.push(e);
+        return false;
+      }
+      if (dated) applyDate(e, dated);
       const check = find(e);
       if (!check) return true;
       if (check.closed) {
@@ -139,4 +148,13 @@ export function applyHandChecks(results, { checks = HAND_CHECKS, until = HAND_CH
     });
   }
   return dropped;
+}
+
+/** A date checked on the firm's own page, onto its listing (see src/checked-dates.js). */
+function applyDate(e, d) {
+  if (d.deadline) e.deadline = d.deadline;
+  if (d.opened) e.opened = d.opened;
+  if (d.opens) e.opening = { ...e.opening, opens: d.opens };
+  if (d.mayCloseEarly) e.mayCloseEarly = true;
+  if (d.verified) e.verified = { ...d.verified };
 }

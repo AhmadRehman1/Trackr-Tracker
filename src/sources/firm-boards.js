@@ -174,12 +174,42 @@ export const PROGRAMMES = [
     details: "For first years on a 3-year degree · London, Birmingham · Rolling deadline",
     until: "2027-03-31",
   },
+  // Checked 7 Dec 2026 on the firms' own pages (see src/checked-dates.js for the fields).
+  {
+    id: "lek-london-summer-associate-2027",
+    company: "L.E.K. Consulting",
+    title: "London Office - Summer Associate 2027",
+    url: "https://lek.tal.net/vx/lang-en-GB/mobile-0/appcentre-1/brand-2/candidate/so/pm/1/pl/1/opp/4121-London-Office-Summer-Associate-2027/en-GB",
+    kind: "Summer internship",
+    wide: true,
+    // "We do not review applications on a rolling basis ... Application Deadline: 3rd January 2027, 23:55"
+    details: "London · 8 weeks from early July",
+    years: { first: false, quote: "open to penultimate year students", from: "hand" },
+    deadline: "2027-01-03",
+    verified: { on: "2026-12-07", by: "firm" },
+    until: "2027-01-03",
+  },
+  {
+    id: "bcg-london-summer-internship-2027",
+    company: "BCG",
+    title: "London Summer Internship 2027",
+    url: "https://careers.bcg.com/global/en/locations/united-kingdom/associate-jobs",
+    kind: "Summer internship",
+    wide: true,
+    // "Applications will open on 1 January 2027 and close on 24 January 2027." Decisions after the deadline, so not rolling.
+    details: "London · July and August",
+    years: { first: false, quote: "penultimate year of a Bachelors, Masters, or Advanced Degree programme", from: "hand" },
+    deadline: "2027-01-24",
+    opening: { opens: "2027-01-01", lastYear: null },
+    verified: { on: "2026-12-07", by: "firm" },
+    until: "2027-01-24",
+  },
 ];
 
 /** The hand-checked programme pages still in season. They aren't on The Trackr. */
 export function programmePages(now = new Date()) {
   const today = now.toISOString().slice(0, 10);
-  return PROGRAMMES.filter((p) => today <= p.until).map(({ until, ...p }) => ({ ...p, direct: true, handKept: true, deadline: null, notOnTrackr: true }));
+  return PROGRAMMES.filter((p) => today <= p.until).map(({ until, ...p }) => ({ ...p, direct: true, handKept: true, deadline: p.deadline ?? null, notOnTrackr: true }));
 }
 
 // Every firm's Workday site is served by Workday itself, which turns away a

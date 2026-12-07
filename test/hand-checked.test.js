@@ -99,3 +99,32 @@ test("the 7 Dec fixes: renamed firms, the right firm's link, and an internship f
   assert.equal(ms.kind, "Off-cycle internship");
   assert.equal(firstYearsOf(ms).firstYears, "unclear", "an internship, so not ruled out as a placement is");
 });
+
+test("applyHandChecks: a date checked on the firm's page replaces the site's, and says who checked it", async () => {
+  const { CHECKED_DATES } = await import("../src/checked-dates.js");
+  const dates = [
+    { title: "Consumer Internship - Leeds", url: "https://lbg.example/job/Consumer_164873", deadline: "2026-12-20", opened: "2026-11-27", mayCloseEarly: true, verified: { on: "2026-12-07", by: "firm" } },
+    { title: "Spring Insight", url: "https://moelis.example/opp/508", closed: true },
+    { title: "London Summer Internship", url: "https://bcg.example/uk", opens: "2027-01-01", deadline: "2027-01-24" },
+  ];
+  const lloyds = { company: "Lloyds Banking Group", title: "Consumer Internship - Leeds", url: "https://lbg.example/job/Consumer_164873?source=higherin", deadline: "2027-02-01" };
+  const moelis = { company: "Moelis & Co", title: "Spring Insight", url: "https://moelis.example/opp/508", deadline: "2026-12-15" };
+  const bcg = { company: "BCG", title: "London Summer Internship", url: "https://bcg.example/uk", deadline: null };
+  const results = [{ entries: [lloyds, moelis, bcg] }];
+  assert.deepEqual(applyHandChecks(results, { checks: [], dates, now: NOW }), [moelis]);
+  assert.equal(lloyds.deadline, "2026-12-20");
+  assert.equal(lloyds.opened, "2026-11-27");
+  assert.equal(lloyds.mayCloseEarly, true);
+  assert.deepEqual(lloyds.verified, { on: "2026-12-07", by: "firm" });
+  assert.deepEqual(bcg.opening, { opens: "2027-01-01" });
+  assert.equal(bcg.deadline, "2027-01-24");
+
+  // Every real one names a page, and a date that's a real day; "firm" only where it was read there.
+  for (const d of CHECKED_DATES) {
+    assert.match(d.url, /^https:\/\//, d.title);
+    if (d.closed) continue;
+    assert.match(d.deadline, /^202[67]-\d\d-\d\d$/, d.title);
+    assert.ok(!Number.isNaN(Date.parse(d.deadline)), d.title);
+    assert.ok(["firm", "aggregator"].includes(d.verified?.by), d.title);
+  }
+});
