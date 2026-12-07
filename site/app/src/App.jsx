@@ -3,8 +3,7 @@ import { DEFAULT_VIEW, PAGE } from "./lib/constants.js";
 import { api } from "./lib/api.js";
 import { closeExpired } from "./lib/listings.js";
 import { liveNumbers } from "./lib/live.js";
-import { CITIES } from "./lib/dates.js";
-import { TAGS } from "./lib/tags.js";
+import { searchWithView, viewFromSearch } from "./lib/viewUrl.js";
 import { store, storeJson } from "./lib/storage.js";
 import { createSaver } from "./lib/saver.js";
 import { InView, Reveal, Words } from "./lib/motion.jsx";
@@ -133,16 +132,16 @@ export default function App({ boot }) {
     return res ? demoData(res) : null;
   });
   const [view, setView] = useState(() => {
-    // A link straight to a firm's listings: /opportunities?q=Goldman Sachs.
-    const params = new URLSearchParams(location.search);
-    const q = params.get("q")?.slice(0, 80) ?? "";
-    // Links to a filtered list (the weekly email's "Opening in 2 weeks", a shared "?for=Women"): those filters on.
-    const group = TAGS.find((t) => t.group === "group" && t.tag.toLowerCase() === params.get("for")?.toLowerCase())?.tag ?? "";
-    const city = [...CITIES, "Online"].find((c) => c.toLowerCase() === params.get("city")?.toLowerCase()) ?? "";
-    const linked = { ...(group ? { group } : {}), ...(city ? { city } : {}), ...(params.get("opening") === "1" ? { opening: true } : {}), ...(params.get("early") === "1" ? { early: true } : {}) };
+    // A filtered list's address (/opportunities?q=Goldman Sachs, the weekly
+    // email's ?opening=1, a shared ?for=Women&type=spring, or this list
+    // again after Back): those filters on. Filters with no tab say look
+    // through every tab.
+    const { q, type, ...linked } = viewFromSearch(location.search);
+    const filters = Object.keys(linked).some((k) => k !== "status" && k !== "sort");
+    const fromAddress = q || type || Object.keys(linked).length ? { ...linked, ...(q ? { q } : {}), ...(type ? { type } : filters ? { type: "all" } : {}), tab: "browse" } : {};
     // Visitors always start on the list ("See all", the menu); the tab is remembered only with a tracker.
     const { tab, ...prefs } = loadPrefs();
-    return { ...DEFAULT_VIEW, ...prefs, ...(boot.token && tab ? { tab } : {}), ...(boot.tab ? { tab: boot.tab } : {}), ...(q ? { q, tab: "browse" } : {}), ...(Object.keys(linked).length ? { ...linked, tab: "browse", type: "all" } : {}) };
+    return { ...DEFAULT_VIEW, ...prefs, ...(boot.token && tab ? { tab } : {}), ...(boot.tab ? { tab: boot.tab } : {}), ...fromAddress };
   });
   const [save, setSaveState] = useState({ text: "", error: false });
   const [message, setMessage] = useState(null);
@@ -308,6 +307,15 @@ export default function App({ boot }) {
       return next;
     });
   }, []);
+
+  // The list's filters in the address as they change, so the list can be
+  // bookmarked or shared and Back returns to it as it was (lib/viewUrl.js).
+  // Not on the front page, which only shows a taste of the list.
+  useEffect(() => {
+    if (PAGE !== "opportunities" && !token) return;
+    const search = searchWithView(location.search, view.tab === "browse" ? view : DEFAULT_VIEW);
+    if (search !== location.search) history.replaceState(history.state, "", location.pathname + search + location.hash);
+  }, [view, token]);
 
   useEffect(() => {
     // A personal link opened while the page is already open (same tab): start over with it.

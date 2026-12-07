@@ -133,6 +133,7 @@ export default function Browse() {
             {q && matches ? (
               <span key={matches.length} className="a-swap">
                 {matches.length === 0 ? "No matches" : `${matches.length} ${matches.length === 1 ? "match" : "matches"}`}
+                {matches.respelt ? ` for “${matches.respelt}”` : ""}
               </span>
             ) : null}
           </p>

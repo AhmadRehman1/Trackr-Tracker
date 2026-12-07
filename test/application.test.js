@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { describeApplication, fromText, fromTrackr, summariseApplication } from "../src/application.js";
 
-test("fromTrackr maps Trackr's fields and stage codes", () => {
+test("fromTrackr maps Trackr's fields and stage codes, leaving out its unchecked figures and notes", () => {
   const app = fromTrackr({
     cv: true,
     coverLetter: "Optional",
@@ -18,25 +18,26 @@ test("fromTrackr maps Trackr's fields and stage codes", () => {
     then: "Online test → Video interview → 2 interviews",
     flags: [
       { text: "Rolling: reviewed as they arrive, so apply early", tone: "rolling" },
-      { text: "100% fast-tracked to the next stage", tone: "good" },
-      { text: "About 1% of applicants accepted", tone: "neutral" },
     ],
     practice: [
       { label: "SHL practice tests", url: "https://www.shl.com/shldirect/en/practice-tests/", named: false },
       { label: "Cappfinity practice assessments", url: "https://www.cappfinity.com/practice-assessments/", named: false },
       { label: "HireVue interview tips", url: "https://www.hirevue.com/candidates/interview-tips", named: false },
     ],
-    note: "2nd years are strongly preferred",
+    note: null,
     inferred: false,
-    credit: "Figures and notes from The Trackr, not independently checked.",
+    credit: "Application steps from The Trackr, not independently checked.",
     assessment: null,
   });
 });
 
-test("fromTrackr shows non-convertible programmes neutrally", () => {
-  assert.deepEqual(describeApplication(fromTrackr({ cv: true, conversionRate: "Non-Convertible" })).flags, [
-    { text: "Doesn't lead straight to an internship offer", tone: "neutral" },
-  ]);
+test("The Trackr's conversion and acceptance figures are never shown", () => {
+  for (const conversionRate of ["100% fast-tracked", "100% AC, 50% offer", "30%", "Very Low", "Non-Convertible"]) {
+    const app = describeApplication(fromTrackr({ cv: true, conversionRate, acceptanceRate: "5/100 (~5%)", notes: "Fast-tracked to final round" }));
+    assert.deepEqual(app.flags, [], conversionRate);
+    assert.equal(app.note, null);
+    assert.doesNotMatch(summariseApplication(fromTrackr({ cv: true, conversionRate })), /%|fast-track|offer|low/i);
+  }
 });
 
 test("fromTrackr handles 'No Process' and missing data", () => {
@@ -88,8 +89,4 @@ test("fromText spots rolling deadlines", () => {
   assert.equal(summary("Please note, applicants will be reviewed on a rolling basis."), "Rolling: reviewed as they arrive, so apply early | (from the listing text)");
 });
 
-test("a bare conversion figure says what it means", () => {
-  const flags = (conversionRate) => describeApplication(fromTrackr({ cv: true, conversionRate })).flags.map((f) => [f.text, f.tone]);
-  assert.deepEqual(flags("30%"), [["Chance of an internship offer afterwards: 30%", "neutral"]]);
-  assert.deepEqual(flags("Very Low"), [["Chance of an internship offer afterwards: very low", "neutral"]]);
-});
+

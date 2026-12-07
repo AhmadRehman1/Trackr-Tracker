@@ -43,6 +43,11 @@ export const FIXED_7_DEC = [
   { firm: "Liberty Global", title: "Technology Industrial Placement", url: "https://careers.libertyglobal.com/gb/en/home", newUrl: "https://www.libertyglobal.com/careers/" },
   { firm: "MKI Global Partners", title: "Summer Analyst (Event-Driven/Special Situations)", url: "https://mkpadvisors.com/", newUrl: "https://www.mkiglobal.com/careers" },
   { firm: "Morgan Stanley", title: "2027 Investment Management Off-cycle Internship - Sales & Distribution", url: "https://www.morganstanley.com/people-opportunities/students-graduates", kind: "Off-cycle internship" },
+  // Found 7 Dec, from Ahmad's check of the site: P&G's software placement went to
+  // its Finance & Accounting page (P&G's IT careers page has its IT placements),
+  // and the LSE AIC conference to a third-party apply link (its own site is lseaic.com).
+  { firm: "P&G", title: "Software Development Industrial Placement 2027", url: "https://www.pgcareers.com/global/en/finance-and-accounting", newUrl: "https://www.pgcareers.com/global/en/information-technology" },
+  { firm: "LSE AIC", title: "LSE Alternative Investments Conference 2027", url: "https://apptrkr.io/lse-aic-2027", newUrl: "https://www.lseaic.com/" },
 ];
 
 // Checked 24 Nov 2026, one page at a time in a browser.

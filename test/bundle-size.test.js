@@ -27,9 +27,11 @@ import { gzipSync } from "node:zlib";
  * for the Stats tab's campaign links report, and 218 the same day for
  * merging it with where sign-ups came from (QA-REPORT.md, Campaign links).
  * Plus 672 on 7 December 2026 for each listing's status, countdown and who
- * checked its date (QA-REPORT.md, Where each listing stands).
+ * checked its date (QA-REPORT.md, Where each listing stands), and 1,271 the
+ * same day for the filters in the address and search that copes with "M&G",
+ * typos and old names (QA-REPORT.md, Search and filters you can share).
  */
-export const BASELINE = 34_234 + 1_549 + 729 + 1_129 + 754 + 344 + 1_344 + 1_290 + 373 + 856 + 218 + 672;
+export const BASELINE = 34_234 + 1_549 + 729 + 1_129 + 754 + 344 + 1_344 + 1_290 + 373 + 856 + 218 + 672 + 1_271;
 export const BUDGET = Math.round(BASELINE * 1.1);
 
 const assets = new URL("../site/dist/assets/", import.meta.url);

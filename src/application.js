@@ -201,33 +201,21 @@ export function describeApplication(app) {
       .join(app.basis === "trackr" ? " → " : " · ");
   }
 
-  // tone: "rolling" (act early), "good" (fast-track/conversion), "neutral".
+  // tone: "rolling" (act early), "neutral". The Trackr's conversion and
+  // acceptance figures ("100% fast-tracked", "50% offer") and its notes
+  // aren't shown: nobody has checked them, and some can't be right.
   const flags = [];
   if (app.rolling === true) flags.push({ text: "Rolling: reviewed as they arrive, so apply early", tone: "rolling" });
-  if (app.conversion) {
-    // A bare figure ("30%", "Very Low") is how often it leads to an internship offer.
-    const rate = /^\s*~?[\d.]+%\s*$|^\s*(?:very\s+)?(?:low|medium|high)\s*$/i.test(app.conversion);
-    flags.push({
-      text: rate ? `Chance of an internship offer afterwards: ${app.conversion.trim().replace(/^~/, "about ").toLowerCase()}` : plainConversion(app.conversion),
-      tone: rate || /non[- ]?convert/i.test(app.conversion) ? "neutral" : "good",
-    });
-  }
-  if (app.acceptance) flags.push({ text: `About ${app.acceptance.replace(/^~/, "")} of applicants accepted`, tone: "neutral" });
+  const note = app.basis === "trackr" ? null : app.note;
 
   // The firm's own preparation pages first, then the test providers' practice.
   const prep = (app.firm?.prep ?? []).map((p) => ({ label: p.label, url: p.url, named: true }));
   const practice = [...prep, ...practiceLinks(app)];
   const assessment = app.firm?.what ?? null;
-  if (!applyWith && !then && flags.length === 0 && !app.note && practice.length === 0 && !assessment) return null;
-  // The Trackr's acceptance and conversion figures and notes aren't checked by us.
-  const credit = app.basis === "trackr" && (app.conversion || app.acceptance || app.note) ? "Figures and notes from The Trackr, not independently checked." : null;
-  return { applyWith, then, assessment, flags, practice, note: app.note, inferred: app.basis === "listing", credit };
-}
-
-/** The Trackr's shorthand in plain words: "100% AC" -> "100% get an assessment centre". */
-function plainConversion(text) {
-  if (/non[- ]?convert/i.test(text)) return "Doesn't lead straight to an internship offer";
-  return text.replace(/\bAC\b/g, "reach the assessment centre").replace(/fast[- ]?tracked/i, "fast-tracked to the next stage");
+  if (!applyWith && !then && flags.length === 0 && !note && practice.length === 0 && !assessment) return null;
+  // What to submit and the stages, where The Trackr says so, aren't checked by us either.
+  const credit = app.basis === "trackr" && (applyWith || then) ? "Application steps from The Trackr, not independently checked." : null;
+  return { applyWith, then, assessment, flags, practice, note, inferred: app.basis === "listing", credit };
 }
 
 /** One-line summary for the plain-text email and the Markdown report. */

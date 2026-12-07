@@ -273,6 +273,34 @@ date, all shown as if open. Now:
 The app's JavaScript grew by 672 bytes gzipped (46,827 to 47,499), added
 to the baseline in test/bundle-size.test.js.
 
+## Search and filters you can share (7 December 2026)
+
+From Ahmad's check of the live site the same day:
+
+- **Search**: "M&G", "m and g" and "P & G" are one name, not the letters m
+  and g plus every "and" (98 results down to M&G's 13). A search matches a
+  listing's type as its tab does ("spring week" finds every spring week,
+  whatever the title says), old names ("price waterhouse", "credit suisse",
+  "gunvor"), and a typo with no results tries the nearest word the listings
+  use, saying so under the box ("1 match for “kpmg”").
+- **Filters in the address** (site/app/src/lib/viewUrl.js): the search,
+  tab, switches and menus are written to /opportunities?q=...&type=...,
+  so a filtered list can be bookmarked or shared and Back brings it back.
+  The search box's placeholder fits the sidebar (it was cut off).
+- **Firms**: one name each for J.P. Morgan, Aon, Quadrature, Paragon, TD
+  Securities, MUFG and Amazon (its AWS adverts); legal endings dropped
+  ("Ltd.", ", Inc", "GmbH", "(UK Branch)"); CrowdStrike, BP and HubSpot as
+  they write them. Old pages for Gunvor, Siemens Energy and General
+  Electric go to Centalion, Omterra and GE Vernova.
+- **Unchecked figures**: The Trackr's conversion and acceptance figures
+  ("100% fast-tracked", "50% offer") and its notes are no longer shown.
+- **Search engines**: firm pages with nothing listed are noindex and out of
+  the sitemap; Reviews is out of the menus (still in the footer) and out of
+  search results until there's a review.
+
+The app's JavaScript grew by 1,271 bytes gzipped (47,715 to 48,986), added
+to the baseline in test/bundle-size.test.js.
+
 ## Held back (not fixed here)
 
 - **The list page is heavy with a full list.** With 1,500 listings,

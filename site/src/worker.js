@@ -14,7 +14,7 @@ import { calendarFeed } from "./calendar.js";
 import { canSend, send } from "./mail.js";
 import { isOpen, isPast, renderPage, sitemap, today } from "./seo.js";
 import { reviewInput, reviewsBody } from "./reviews.js";
-import { breadcrumbs, firmBody, firmMeta, firmsIndexBody, firmsOf, hasPage, inTemplate, listedFirms } from "./firms.js";
+import { breadcrumbs, firmBody, firmMeta, firmsIndexBody, firmsOf, hasPage, indexedFirms, inTemplate } from "./firms.js";
 import { MAX_PICKS, askModel, asksAsFirstYear, isAllowanceError, kindsOf, pickInput, readPicks, readRequest, readSearch, searchInput, shortlist, wordsPlan } from "./suggest.js";
 import { YEARS } from "../app/src/lib/types.js";
 import { CARRIED, carriedFrom, carryLinks } from "../app/src/lib/carry.js";
@@ -878,6 +878,8 @@ async function reviewsPage(env, url, request) {
     description: "What students say about Ahmad’s Trackr, the free UK spring week, internship and placement tracker, in their own words.",
     url: `${url.origin}/reviews`,
     body: reviewsBody(results),
+    // Not in search results until there's a review to read.
+    noindex: results.length === 0,
   })
     .replace('<script src="/share.js" defer></script>', '<script src="/reviews.js" defer></script>')
     .replace("firm-page", "reviews-page");
@@ -1814,7 +1816,7 @@ async function firmPage(env, url, request, slug) {
   if (slug && !hasPage(firm)) return notFoundPage(env, url);
   const sharedKey = url.searchParams.get("l");
   const page = firm
-    ? { ...firmMeta(firm, { sharedKey }), url: `${url.origin}/firms/${firm.slug}`, body: firmBody(firm, { sharedKey }), ld: breadcrumbs(url.origin, firm) }
+    ? { ...firmMeta(firm, { sharedKey }), url: `${url.origin}/firms/${firm.slug}`, body: firmBody(firm, { sharedKey }), ld: breadcrumbs(url.origin, firm), noindex: firm.listings.length === 0 }
     : {
         title: "Spring weeks, internships and placements by firm",
         description: "Every firm with UK spring weeks, internships, placements and insight days, A to Z, with closing dates and how to apply. Checked every morning.",
@@ -1897,9 +1899,13 @@ async function firmsToday(db) {
 }
 
 async function sitemapResponse(db, url) {
-  const [row, firms] = await Promise.all([db.prepare("SELECT MAX(last_seen) AS at FROM listings").first().catch(() => null), firmsToday(db).catch(() => null)]);
-  const slugs = firms ? listedFirms(firms.firms).map((f) => f.slug) : [];
-  return new Response(sitemap(url.origin, row?.at ?? null, slugs), {
+  const [row, firms, reviews] = await Promise.all([
+    db.prepare("SELECT MAX(last_seen) AS at FROM listings").first().catch(() => null),
+    firmsToday(db).catch(() => null),
+    db.prepare("SELECT COUNT(*) AS n FROM reviews WHERE status = 'shown'").first().catch(() => null),
+  ]);
+  const slugs = firms ? indexedFirms(firms.firms).map((f) => f.slug) : [];
+  return new Response(sitemap(url.origin, row?.at ?? null, slugs, { reviews: (reviews?.n ?? 0) > 0 }), {
     // Without the listings (the database failing) it's the bare pages, so not kept anywhere.
     headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": firms ? "public, max-age=3600" : "no-store" },
   });

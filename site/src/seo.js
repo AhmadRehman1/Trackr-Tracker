@@ -215,10 +215,11 @@ export function renderPage(html, page, data, origin, dataText = null, kept = nul
 }
 
 /** /sitemap.xml: the site's pages, with the listing pages dated by the last daily update. */
-export function sitemap(origin, listingsUpdated, firmSlugs = []) {
+export function sitemap(origin, listingsUpdated, firmSlugs = [], { reviews = false } = {}) {
   const lastmod = listingsUpdated ? `<lastmod>${listingsUpdated.slice(0, 10)}</lastmod>` : "";
   const live = (path) => path === "/" || path === "/opportunities" || path.startsWith("/firms");
-  const urls = [...SITEMAP, ...firmSlugs.map((slug) => `/firms/${slug}`)].map(
+  // /reviews only once there's a review on it.
+  const urls = [...SITEMAP.filter((path) => reviews || path !== "/reviews"), ...firmSlugs.map((slug) => `/firms/${slug}`)].map(
     (path) => `  <url><loc>${esc(origin + path)}</loc>${live(path) ? `${lastmod}<changefreq>daily</changefreq>` : ""}</url>`,
   );
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`;

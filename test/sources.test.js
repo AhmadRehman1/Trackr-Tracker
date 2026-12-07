@@ -130,6 +130,8 @@ test("trackr: summer and off-cycle internships and placements are listed, apart 
       programme({ id: "si", name: "2027 Investment Banking Summer Internship (Penultimate Year)", cv: true }),
       programme({ id: "si-any", name: "Markets Summer Internship 2027", company: { name: "Jefferies" }, notes: "Open to first-year students - confirmed by HR" }),
       programme({ id: "si-spring", name: "Trading Spring Week", company: { name: "Maven Securities" } }),
+      // Not taken as a first-year programme (its note), but still a spring week, not a summer internship.
+      programme({ id: "si-spring-2", name: "Trading Spring Week 2027", company: { name: "Maven Securities" }, notes: "Open to penultimate-year students" }),
       programme({ id: "si-closed", name: "Markets Summer Internship", closingDate: `${day(-2)}T00:00:00Z` }),
       programme({ id: "si-law", name: "Legal Summer Internship" }),
       programme({ id: "si-grad", name: "Software Engineering Graduate", company: { name: "BT" } }),
@@ -146,7 +148,7 @@ test("trackr: summer and off-cycle internships and placements are listed, apart 
   });
   const { entries, warnings } = await trackr.fetch();
   const byId = Object.fromEntries(entries.map((e) => [e.id, e]));
-  assert.deepEqual(Object.keys(byId).sort(), ["oc", "pl", "si", "si-any", "si-spring", "sw", "tsi"]);
+  assert.deepEqual(Object.keys(byId).sort(), ["oc", "pl", "si", "si-any", "si-spring", "si-spring-2", "sw", "tsi"]);
   // Who can apply, from The Trackr's note; nothing said is left for the listing's own page.
   assert.deepEqual(byId["si-any"].years, { first: true, quote: "Open to first-year students - confirmed by HR", from: "trackr" });
   assert.equal(byId.oc.years, null);
@@ -155,6 +157,7 @@ test("trackr: summer and off-cycle internships and placements are listed, apart 
   // A spring week filed under internships is still a spring week, announced as before.
   assert.equal(byId["si-spring"].kind, "Spring week");
   assert.equal(byId["si-spring"].wide, undefined);
+  assert.deepEqual([byId["si-spring-2"].kind, byId["si-spring-2"].wide], ["Spring week", undefined]);
   assert.equal(byId.sw.wide, undefined);
   assert.deepEqual(byId.si.application.materials, [{ name: "CV", optional: false }]);
   assert.deepEqual(warnings, []);

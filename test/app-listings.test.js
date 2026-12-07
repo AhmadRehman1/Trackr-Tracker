@@ -108,6 +108,41 @@ test("a short search matches the start of words, and the firm it names comes fir
   assert.deepEqual(list(listings, { q: "rock" }).map((l) => l.key), ["keyrock"]);
 });
 
+test("a name with \"&\" is one name: \"M&G\" finds M&G, not every listing with an m, a g and an \"and\"", () => {
+  const listings = [
+    firm("mg", "M&G", { title: "Finance Internship" }),
+    firm("glen", "Glencore", { title: "Marketing and Graduate Programme", details: "Mining and Metals" }),
+    firm("gsk", "GSK", { title: "Manufacturing and Supply Spring Week" }),
+    firm("pg", "P&G", { title: "Software Development Industrial Placement", kind: "Placement" }),
+    firm("cmd", "Command Group", { title: "Programme and Graduates" }),
+  ];
+  for (const q of ["M&G", "m&g", "M & G", "m and g"]) assert.deepEqual(list(listings, { q }).map((l) => l.key), ["mg"], q);
+  assert.deepEqual(list(listings, { q: "procter and gamble" }).map((l) => l.key), ["pg"]);
+  assert.deepEqual(list(listings, { q: "p&g placement" }).map((l) => l.key), ["pg"]);
+  // A lone "and" between words is left out ("sales and trading" finds "Sales & Trading").
+  assert.deepEqual(list([firm("st", "Nomura", { title: "Sales & Trading Spring Week" }), firm("s", "Citi", { title: "Sales Spring Week" })], { q: "sales and trading" }).map((l) => l.key), ["st"]);
+});
+
+test("search finds a programme by its type, old firm names and near misses", () => {
+  const listings = [
+    firm("sw", "Nomura", { title: "Global Markets Insight", kind: "Spring week" }),
+    firm("si", "Barclays", { title: "Markets Summer Internship", kind: "Summer internship" }),
+    firm("pwc", "PwC", { title: "Talent Academy", kind: "Insight programme", details: "London" }),
+    firm("ubs", "UBS", { title: "Discovery Day", kind: "Insight day", details: "Manchester" }),
+  ];
+  // Searched by type, as the tab is: the spring week's title never says "spring week".
+  assert.deepEqual(list(listings, { q: "spring week", sort: "firm" }).map((l) => l.key), ["sw"]);
+  assert.deepEqual(list(listings, { q: "price waterhouse" }).map((l) => l.key), ["pwc"]);
+  assert.deepEqual(list(listings, { q: "PricewaterhouseCoopers" }).map((l) => l.key), ["pwc"]);
+  assert.deepEqual(list(listings, { q: "credit suisse" }).map((l) => l.key), ["ubs"]);
+  // A typo finds the nearest word, and says which.
+  const typo = list(listings, { q: "londn" });
+  assert.deepEqual(typo.map((l) => l.key), ["pwc"]);
+  assert.equal(typo.respelt, "london");
+  assert.equal(list(listings, { q: "london" }).respelt, undefined, "only when the search itself found nothing");
+  assert.deepEqual(list(listings, { q: "zzzzzz" }), []);
+});
+
 test("filters: programmes for a group, a city, rolling ones, and what's expected to open within 2 weeks", async () => {
   const { citiesOf, checkedLabel, expectedOpening } = await import("../site/app/src/lib/dates.js");
   const rolling = { flags: [{ text: "Rolling: reviewed as they arrive, so apply early", tone: "rolling" }] };

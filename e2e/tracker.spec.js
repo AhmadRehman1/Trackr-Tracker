@@ -54,6 +54,37 @@ test("search narrows the list", async ({ page }) => {
   await expect(box).toHaveValue("");
 });
 
+test("the search and filters are kept in the address, so a link or Back brings the list back as it was", async ({ page }) => {
+  await page.goto("/opportunities");
+  const box = page.getByLabel("Search", { exact: true });
+  // The placeholder fits the box, beside the "/" key.
+  await expect(page.getByRole("listitem").filter({ hasText: "Goldman Sachs" })).toHaveCount(1);
+  const { text, room } = await box.evaluate(async (input) => {
+    await document.fonts.ready;
+    const style = getComputedStyle(input);
+    const ctx = document.createElement("canvas").getContext("2d");
+    ctx.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    // offsetWidth: Chromium's clientWidth for an input isn't its padding box.
+    const edges = ["paddingLeft", "paddingRight", "borderLeftWidth", "borderRightWidth"].reduce((n, k) => n + parseFloat(style[k]), 0);
+    return { text: ctx.measureText(input.placeholder).width, room: input.offsetWidth - edges };
+  });
+  expect(text, `placeholder ${text}px in ${room}px`).toBeLessThanOrEqual(room);
+  await box.fill("kpmg");
+  await expect(card(page, "KPMG")).toHaveCount(1);
+  await expect(page).toHaveURL(/\/opportunities\?q=kpmg$/);
+  await page.goto("/faq");
+  await page.goBack();
+  await expect(page.getByLabel("Search", { exact: true })).toHaveValue("kpmg");
+  await expect(page.locator(".search-count")).toHaveText("1 match");
+  // Clearing it takes it out of the address.
+  await page.getByRole("button", { name: "Clear search" }).click();
+  await expect(page).toHaveURL(/\/opportunities$/);
+  // A shared link opens with its filters on.
+  await page.goto("/opportunities?q=kpgm");
+  await expect(card(page, "KPMG")).toHaveCount(1);
+  await expect(page.locator(".search-count")).toHaveText("1 match for “kpmg”");
+});
+
 test("\"/\" jumps to the search, but not while typing somewhere else", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop", "a keyboard shortcut");
   await page.goto("/opportunities");

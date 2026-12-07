@@ -92,9 +92,6 @@ function SiteHeader() {
             <a href="/firms" className="nav-link nav-plain">
               Firms
             </a>
-            <a href="/reviews" className="nav-link nav-plain">
-              Reviews
-            </a>
             <a href="/opportunities#search" className="nav-search press" aria-label="Search programmes" title="Search programmes">
               <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
               <circle cx="8.5" cy="8.5" r="5.75" />

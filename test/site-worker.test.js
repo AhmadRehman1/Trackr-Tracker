@@ -1204,10 +1204,13 @@ test("other spellings of a firm go to its one page; job titles and unknown firms
   // A researched firm with nothing listed still has a page, saying when to look out.
   const quiet = await s.get("/firms/morgan-stanley");
   assert.equal(quiet.status, 200);
-  assert.match(await quiet.text(), /Nothing from Morgan Stanley is listed right now/);
+  const quietHtml = await quiet.text();
+  assert.match(quietHtml, /Nothing from Morgan Stanley is listed right now/);
+  assert.match(quietHtml, /<meta name="robots" content="noindex, follow">/, "an empty page isn't put in search results");
+  assert.doesNotMatch(await (await s.get("/firms/goldman-sachs")).text(), /noindex/);
 });
 
-test("a firm keeps its page after its last listing closes, so a page Google has doesn't go missing", async () => {
+test("a firm keeps its page after its last listing closes, so a link someone has still works", async () => {
   const s = firmSite();
   await s.listings(FIRM_LISTINGS);
   const gone = await s.get("/firms/gone");
@@ -1216,7 +1219,8 @@ test("a firm keeps its page after its last listing closes, so a page Google has 
   assert.match(html, /Nothing from Gone is listed right now/);
   assert.match(html, /<link rel="canonical" href="https:\/\/ahmadstrackr.me\/firms\/gone">/);
   assert.doesNotMatch(html, /Closed/, "the closed listing isn't shown");
-  assert.match(await (await s.get("/sitemap.xml")).text(), /\/firms\/gone</, "still in the sitemap");
+  assert.match(html, /<meta name="robots" content="noindex, follow">/, "but not in search results while it's empty");
+  assert.doesNotMatch(await (await s.get("/sitemap.xml")).text(), /\/firms\/gone</, "nor in the sitemap");
   assert.match(await (await s.get("/firms")).text(), /href="\/firms\/gone"/, "still in the A to Z");
 });
 
@@ -1231,7 +1235,7 @@ test("a share link shows that listing first, and the link preview names it", asy
   assert.match(html, /data-share="\/firms\/goldman-sachs\?l=trackr%3Ags1"/);
 });
 
-test("/firms lists every firm A to Z, and the sitemap has their pages", async () => {
+test("/firms lists every firm A to Z, and the sitemap has the pages with something listed", async () => {
   const s = firmSite();
   await s.listings(FIRM_LISTINGS);
   const html = await (await s.get("/firms")).text();
@@ -1241,8 +1245,10 @@ test("/firms lists every firm A to Z, and the sitemap has their pages", async ()
   assert.doesNotMatch(html, /<\/script><b>/);
   assert.doesNotMatch(html, /Summer Analyst<\/a>/);
   const xml = await (await s.get("/sitemap.xml")).text();
-  for (const path of ["/firms", "/firms/goldman-sachs", "/firms/jp-morgan", "/firms/morgan-stanley"]) assert.match(xml, new RegExp(`<loc>https://ahmadstrackr.me${path}</loc>`));
+  for (const path of ["/firms", "/firms/goldman-sachs", "/firms/jp-morgan"]) assert.match(xml, new RegExp(`<loc>https://ahmadstrackr.me${path}</loc>`));
   assert.doesNotMatch(xml, /\/firms\/jpmc</);
+  assert.doesNotMatch(xml, /\/firms\/morgan-stanley</, "nothing listed: not in the sitemap");
+  assert.match(html, /href="\/firms\/morgan-stanley"/, "but still in the A to Z");
 });
 
 test("a job board's number or \"Unknown company\" stays listed but gets no firm page, sitemap entry or link to one", async () => {

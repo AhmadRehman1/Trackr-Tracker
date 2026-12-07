@@ -239,6 +239,28 @@ const SAME_FIRM = {
   "s w uk": "s w",
   "qube rt": "qube research technologies",
   qrt: "qube research technologies",
+  // Found 7 Dec 2026: one firm under two names on the site.
+  jpmorganchase: "j p morgan",
+  jpmorgan: "j p morgan",
+  "jpmorgan chase": "j p morgan",
+  "jp morgan chase": "j p morgan",
+  "j p morgan chase": "j p morgan",
+  "jp morgan": "j p morgan",
+  jpmc: "j p morgan",
+  "aon corporation": "aon",
+  "aon uk": "aon",
+  "quadrature capital": "quadrature",
+  "paragon banking": "paragon",
+  "paragon bank": "paragon",
+  // Amazon Web Services' UK branch is how some sites name Amazon's own adverts (amazon.jobs).
+  "aws emea sarl uk branch": "amazon",
+  "aws emea sarl": "amazon",
+  "amazon uk services": "amazon",
+  "knorr bremse rail systems uk": "knorr bremse",
+  "knorr bremse rail systems": "knorr bremse",
+  "national energy system operator": "neso",
+  "national energy system operator neso": "neso",
+  "lane clark peacock": "lcp",
 };
 
 // The one name a firm is shown under, whichever spelling a site used, by its
@@ -251,7 +273,29 @@ const FIRM_NAMES = {
   alphasights: "AlphaSights",
   "s w": "S&W",
   "qube research technologies": "Qube Research & Technologies",
+  "j p morgan": "J.P. Morgan",
+  aon: "Aon",
+  quadrature: "Quadrature",
+  paragon: "Paragon",
+  amazon: "Amazon",
+  "knorr bremse": "Knorr-Bremse",
+  "platinum peak": "Platinum Peak",
+  neso: "NESO",
+  lcp: "LCP",
+  // How the firms write their own names.
+  crowdstrike: "CrowdStrike",
+  bp: "BP",
+  hubspot: "HubSpot",
 };
+
+// Legal endings ("Ltd.", ", Inc", "(UK Branch)") that aren't how a firm is known.
+const LEGAL_ENDING = /(?:,?\s+(?:ltd\.?|limited|inc\.?|llc|gmbh|s\.?a\.?r\.?l\.?|\(uk(?: branch)?\)|uk branch)|\s+\(uk(?: branch)?\))+\s*$/i;
+
+/** A firm's name without its legal ending: "PRGX Global, Inc" -> "PRGX Global", "Upvest GmbH" -> "Upvest". */
+export function tidyFirmName(name) {
+  const tidy = String(name ?? "").trim().replace(LEGAL_ENDING, "").trim();
+  return tidy || String(name ?? "").trim();
+}
 
 /** The name a firm is always shown under, by its companyKey, or null to keep the first site's spelling. */
 export function firmDisplayName(key) {

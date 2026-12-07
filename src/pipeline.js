@@ -1,6 +1,6 @@
 // Steps run on every source's listings together, before anything is reported:
 // dropping closed programmes and marking the same programme listed twice.
-import { companyKey, firmDisplayName, isForWomen, isSameProgramme, jobPosting, registerInterestTitle, titleWords } from "./filters.js";
+import { companyKey, firmDisplayName, isForWomen, isSameProgramme, jobPosting, registerInterestTitle, tidyFirmName, titleWords } from "./filters.js";
 import { isTrackrLink } from "./links.js";
 import { daysUntil, singleDate, today } from "./dates.js";
 
@@ -312,6 +312,7 @@ export function dropCrossSourceDuplicates(results) {
         e.company = canonical;
         continue;
       }
+      e.company = tidyFirmName(e.company);
       // Exactly the same name, or one with a generic extra word ("BDO" / "BDO Global"),
       // not a different business ("EY" / "EY Parthenon").
       const generic = (longer, shorter) => longer.startsWith(`${shorter} `) && /^(global|group|international|uk|europe|emea)$/.test(longer.slice(shorter.length + 1));
