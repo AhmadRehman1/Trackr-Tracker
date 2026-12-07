@@ -34,6 +34,13 @@ export const FIXED_7_DEC = [
   { firm: "Global Infrastructure Advisors", title: "Analyst / Analyst Internship", url: "https://www.global-infra.com/careers/", newUrl: "https://gi-advisors.com/careers/" },
   { firm: "Tide Insurance", title: "2027 Summer Placement", url: "https://tideinsurance.com/", closed: true },
   { firm: "Tide Insurance", title: "2027 Year in Industry Placement", url: "https://tideinsurance.com/", closed: true },
+  // Sites that no longer exist (found 7 Dec): Liberty Global's careers.libertyglobal.com has
+  // gone (libertyglobal.com/careers goes to its job site now), and MKP Advisors' domain went
+  // when it became MKI Global Partners (January 2026).
+  { firm: "Liberty Global", title: "Women in Finance Insight Week", url: "https://careers.libertyglobal.com/gb/en/home", newUrl: "https://www.libertyglobal.com/careers/", years: { first: true, quote: "open to first-year students" } },
+  { firm: "Liberty Global", title: "Finance Intern", url: "https://careers.libertyglobal.com/gb/en/home", newUrl: "https://www.libertyglobal.com/careers/" },
+  { firm: "Liberty Global", title: "Technology Industrial Placement", url: "https://careers.libertyglobal.com/gb/en/home", newUrl: "https://www.libertyglobal.com/careers/" },
+  { firm: "MKI Global Partners", title: "Summer Analyst (Event-Driven/Special Situations)", url: "https://mkpadvisors.com/", newUrl: "https://www.mkiglobal.com/careers" },
   { firm: "Morgan Stanley", title: "2027 Investment Management Off-cycle Internship - Sales & Distribution", url: "https://www.morganstanley.com/people-opportunities/students-graduates", kind: "Off-cycle internship" },
 ];
 

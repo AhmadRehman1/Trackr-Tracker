@@ -437,7 +437,6 @@ export const CHECKED_5_DEC = [
   {"firm": "Nutanix", "title": "Software Engineering Intern (Summer 2027)", "url": "https://careers.nutanix.com/en/jobs/32980/software-engineering-intern-summer-2027/", "closed": true},
   {"firm": "Expedia", "title": "Career Discovery Program - 2027", "url": "https://careers.expediagroup.com/early-careers/", "years": {"first": true, "quote": "open to first-year students"}},
   {"firm": "Legal & General", "title": "Spring Start 2027", "url": "https://careers.legalandgeneral.com/", "years": {"first": true, "quote": "open to first-year students"}},
-  {"firm": "Liberty Global", "title": "Women in Finance Insight Week", "url": "https://careers.libertyglobal.com/gb/en/home", "years": {"first": true, "quote": "open to first-year students"}},
   {"firm": "Moody's", "title": "EMEA Spring Insight Programme", "url": "https://careers.moodys.com/students-early-careers/", "years": {"first": true, "quote": "open to first-year students"}},
   {"firm": "Susquehanna International Group", "title": "Discovery Programme: Quantitative Trading", "url": "https://careers.sig.com/jobs/11203", "years": {"first": false, "quote": "open to students who are currently in their second year of a three or four year degree"}},
   {"firm": "Susquehanna International Group", "title": "Discovery Programme: Equity Research", "url": "https://careers.sig.com/jobs/11573?lang=en-us", "years": {"first": true, "quote": "open to students who are in their first or second year of studies"}},

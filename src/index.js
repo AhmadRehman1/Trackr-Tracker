@@ -4,7 +4,7 @@ import higherin from "./sources/higherin.js";
 import targetjobs from "./sources/targetjobs.js";
 import efinancialcareers from "./sources/efinancialcareers.js";
 import { applyHandChecks } from "./hand-checked.js";
-import { cleanUrl, dropGonePostings, recheckOverdue, repairLinks, settleLinks } from "./links.js";
+import { cleanUrl, deadSiteWarning, dropGonePostings, recheckOverdue, repairLinks, settleLinks } from "./links.js";
 import { companyKey, isKnownCompany } from "./filters.js";
 import { checkListings, dropClosed, dropCrossSourceDuplicates, dropRemovedOnRequest, tidyEntry } from "./pipeline.js";
 import { withFirmTests } from "./firm-tests.js";
@@ -130,7 +130,9 @@ async function main() {
   if (reopened > 0) console.log(`Found ${reopened} not-open listing${reopened === 1 ? "" : "s"} open on the firm's own page.`);
   const notOpen = settleLinks(results.flatMap((r) => r.entries ?? []));
   for (const e of results.flatMap((r) => r.entries ?? [])) e.url = cleanUrl(e.url) ?? e.url;
-  const repaired = await repairLinks(results.flatMap((r) => r.entries ?? []));
+  // A listing on a site that no longer exists (an old domain): the email asks for a fix in src/hand-checked.js.
+  const deadSites = [];
+  const repaired = await repairLinks(results.flatMap((r) => r.entries ?? []), { onDead: (e) => deadSites.push(e) });
   if (repaired > 0) console.log(`Fixed ${repaired} broken link${repaired === 1 ? "" : "s"}.`);
   handClosed.push(...applyHandChecks(results));
   if (handClosed.length > 0) console.log(`Dropped ${handClosed.length} listing${handClosed.length === 1 ? "" : "s"} found closed by hand (src/hand-checked.js).`);
@@ -189,6 +191,7 @@ async function main() {
     ...empty.map((r) => `${r.source.name}: found no listings today. Its site may have changed (or it's out of season): check it still lists programmes.`),
     ...results.flatMap((r) => (r.warnings ?? []).map((w) => `${r.source.name}: ${w}`)),
     ...checks.warnings,
+    ...deadSiteWarning(deadSites),
   ];
   // GitHub's schedule is only the backup: if it's the run that sends today's
   // emails, the 6am start from the website didn't happen.
