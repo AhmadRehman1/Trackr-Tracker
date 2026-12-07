@@ -93,10 +93,15 @@ export default {
         // For first years (a spring week, an insight day...), or else, on a
         // wide feed, an internship or placement for other years.
         let kind = firstYearKind(feed, p, season);
-        const wide = !kind && !!feed.wide;
-        if (wide) {
+        let wide = false;
+        if (!kind && feed.wide) {
           if (isUnwantedForAnyYear(p.name, new Date(), { season }) || notForStudents(p.name)) continue;
-          kind = feed.wide;
+          // Filed with the internships, but called a spring week ("Trading Spring Week 2027"): it's one.
+          if (/\bspring\s*weeks?\b/i.test(p.name)) kind = "Spring week";
+          else {
+            kind = feed.wide;
+            wide = true;
+          }
         }
         if (!kind) continue;
         // The firm's own link: never one of The Trackr's own pages (app.the-trackr.com),

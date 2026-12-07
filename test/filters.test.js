@@ -311,3 +311,27 @@ test("studentRoleKind names student internships and placements, and nothing else
   };
   for (const [title, kind] of Object.entries(cases)) assert.equal(studentRoleKind(title, now), kind, title);
 });
+
+test("a firm the sites spell several ways is one firm, under the name it uses itself", async () => {
+  const { firmDisplayName, tidyFirmName } = await import("../src/filters.js");
+  const shown = (name) => firmDisplayName(companyKey(name)) ?? tidyFirmName(name);
+  const same = [
+    ["J.P. Morgan", "Jpmorganchase", "JPMorgan Chase & Co."],
+    ["Aon", "Aon Corporation"],
+    ["Quadrature", "Quadrature Capital"],
+    ["Paragon", "Paragon Banking Group"],
+    ["TD Securities", "TD Bank Group"],
+    ["MUFG", "MUFG Bank, Ltd."],
+    ["Amazon", "Aws Emea Sarl (Uk Branch)"],
+  ];
+  for (const names of same) for (const name of names) assert.equal(shown(name), names[0], name);
+  assert.equal(shown("Knorr-Bremse Rail Systems (UK) Ltd."), "Knorr-Bremse");
+  assert.equal(shown("Platinum Peak Holdings Ltd"), "Platinum Peak");
+  assert.equal(shown("Crowdstrike"), "CrowdStrike");
+  assert.equal(shown("bp"), "BP");
+  // Legal endings go; names that are the firm's own stay.
+  assert.equal(shown("PRGX Global, Inc"), "PRGX Global");
+  assert.equal(shown("Upvest GmbH"), "Upvest");
+  assert.equal(shown("Waters Corporation"), "Waters Corporation");
+  assert.equal(shown("Rothschild & Co"), "Rothschild & Co");
+});

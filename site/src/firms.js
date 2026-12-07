@@ -12,6 +12,7 @@ import { namesAFirm, slugOf } from "../app/src/lib/firms.js";
 import { firstYearsOf, WIDE_KINDS } from "../app/src/lib/tags.js";
 import { deadlineStatus } from "../app/src/lib/dates.js";
 import { FIRMS, firmTests } from "../../src/firm-tests.js";
+import { companyKey, firmDisplayName } from "../../src/filters.js";
 import { PROVIDERS } from "../../src/practice.js";
 import { day, esc, isOpen, isPast, nextDate, today } from "./seo.js";
 
@@ -40,6 +41,10 @@ const ALIASES = {
   "sw-group": "S&W",
   sw: "S&W",
   "aon-corporation": "Aon",
+  // Renamed or split (src/hand-checked.js): the old name's page goes to the new one.
+  gunvor: "Centalion (formerly Gunvor)",
+  "siemens-energy": "Omterra (formerly Siemens Energy)",
+  "general-electric": "GE Vernova",
 };
 
 // Legal endings that don't change which firm it is.
@@ -50,7 +55,7 @@ export function firmName(company) {
   const name = String(company ?? "").trim();
   const known = firmTests(name);
   if (known) return known.name;
-  const alias = ALIASES[slugOf(name)];
+  const alias = ALIASES[slugOf(name)] ?? firmDisplayName(companyKey(name));
   if (alias) return firmTests(alias)?.name ?? alias;
   return name.replace(ENDING, "").trim() || name;
 }
@@ -111,6 +116,11 @@ export function firmsOf(listings, everListed = []) {
     const own = slugOf(l.company);
     if (own && own !== firm.slug) aliases.set(own, firm.slug);
   }
+  // An old name ("gunvor") sends you on to the firm's page now, where there is one.
+  for (const [slug, name] of Object.entries(ALIASES)) {
+    const target = slugOf(firmName(name));
+    if (target !== slug && !firms.has(slug) && hasPage(firms.get(target))) aliases.set(slug, target);
+  }
   for (const firm of firms.values()) {
     // A firm we haven't researched is named the way its listings mostly spell it.
     if (!firm.known && firm.names.size) firm.name = firmName([...firm.names].sort((a, b) => b[1] - a[1])[0][0]);
@@ -125,6 +135,13 @@ export function firmsOf(listings, everListed = []) {
 export const hasPage = (f) => !!(f && (f.listings.length || f.known || f.past));
 
 export const listedFirms = (firms) => [...firms.values()].filter(hasPage).sort((a, b) => a.name.localeCompare(b.name, "en", { sensitivity: "base" }));
+
+/**
+ * The firm pages search engines are told about: only firms with something
+ * listed. A page saying "nothing listed right now" stays up for anyone who
+ * has it, but is marked noindex, so it isn't a thin page in Google.
+ */
+export const indexedFirms = (firms) => listedFirms(firms).filter((f) => f.listings.length > 0);
 
 const typeOf = (l) => TYPES.find((t) => t.kinds?.includes(l.kind)) ?? null;
 const anchor = (key) => `l-${String(key).replace(/[^A-Za-z0-9_-]/g, "-")}`;
@@ -304,7 +321,7 @@ export function firmMeta(firm, { sharedKey = null, now = today(), year = cycleYe
  * preview) and `body` in place of the questions. Keeps faq.html's closing
  * call to action and footer.
  */
-export function inTemplate(html, { title, description, ogTitle = title, ogDescription = description, url, body, ld = null }) {
+export function inTemplate(html, { title, description, ogTitle = title, ogDescription = description, url, body, ld = null, noindex = false }) {
   const start = html.indexOf('<main class="wrap" id="content">');
   const end = html.indexOf('<section class="cta"');
   if (start < 0 || end < start) throw new Error("faq.html has changed: can't find where its content starts and ends");
@@ -316,7 +333,7 @@ export function inTemplate(html, { title, description, ogTitle = title, ogDescri
     .replace(/<meta property="og:url" content="[^"]*">/, `<meta property="og:url" content="${esc(url)}">`)
     .replace(/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${esc(ogTitle)}">`)
     .replace(/<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${esc(ogDescription)}">`)
-    .replace("</head>", `${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>\n` : ""}<script src="/share.js" defer></script>\n</head>`)
+    .replace("</head>", `${noindex ? '<meta name="robots" content="noindex, follow">\n' : ""}${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>\n` : ""}<script src="/share.js" defer></script>\n</head>`)
     .replace('<body class="guest content-page">', '<body class="guest content-page firm-page">');
   return `${head}<main class="wrap" id="content">\n${body}\n\n${html.slice(end)}`;
 }

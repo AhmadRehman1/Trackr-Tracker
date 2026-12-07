@@ -20,19 +20,57 @@ const ALIASES = {
   hrt: "hudson river",
 };
 
+// Old and longer names (normalised, whole phrases), as the firm is listed now.
+const OLD_NAMES = [
+  [/\bprice ?waterhouse(?: ?coopers)?\b/g, "pwc"],
+  [/\bernst (?:and )?young\b/g, "ey"],
+  [/\bmerrill(?: lynch)?\b/g, "bank of america"],
+  [/\bcredit suisse\b/g, "ubs"],
+  [/\b(?:the )?bank of new york(?: mellon)?\b/g, "bny"],
+  [/\bgunvor\b/g, "centalion"],
+  [/\bsiemens energy\b/g, "omterra"],
+  [/\bprocter (?:and )?gamble\b/g, "p and g"],
+  [/\bjp ?morgan ?chase\b/g, "jp morgan"],
+];
+
 /** Lower case, without the dots and apostrophes in names like "J.P. Morgan". */
 export function normalise(text) {
   return text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[.'’]/g, "").replace(/&/g, " and ").replace(/[^a-z0-9]+/g, " ").trim();
 }
 
+/**
+ * The search's words. A short name joined by "&" or "and" ("M&G", "m and
+ * g", "P & G") stays one phrase, so it finds M&G, not every listing with an
+ * m, a g and an "and" somewhere in it.
+ */
 export function searchWords(query) {
   // "M&A" and "S&T" are one thing each, not the letters m and a.
-  const whole = String(query ?? "").replace(/\bm\s*&\s*a\b/gi, " mergers ").replace(/\bs\s*&\s*t\b/gi, " trading ");
-  return normalise(whole)
+  let text = normalise(String(query ?? "").replace(/\bm\s*&\s*a\b/gi, " mergers ").replace(/\bs\s*&\s*t\b/gi, " trading "));
+  for (const [old, now] of OLD_NAMES) text = text.replace(old, now);
+  // Held together with "_" until the words are split.
+  text = text.replace(/\b([a-z]{1,2}) and ([a-z]{1,2})\b/g, (m, a, b) => (ALIASES[a] || ALIASES[b] ? m : `${a}_and_${b}`));
+  const words = text
     .split(" ")
     .filter(Boolean)
-    .map((w) => ALIASES[w] ?? w);
+    .map((w) => ALIASES[w] ?? w.replace(/_/g, " "));
+  // A lone "and" ("sales and trading") adds nothing: listings write "&", "and" or a comma.
+  const kept = words.filter((w) => w !== "and");
+  return kept.length ? kept : words;
 }
+
+// The words each kind of listing is called by, so "spring week" finds every
+// spring week (as the tab does), whatever its title says.
+const KIND_WORDS = {
+  "Spring week": "spring week spring weeks",
+  "Insight day": "insight day insight days",
+  "Insight programme": "insight programme insight programmes",
+  "Summer internship": "summer internship internships",
+  "Off-cycle internship": "off cycle internship internships",
+  Internship: "internship internships",
+  Placement: "placement placements placement year industrial placement",
+  "Work experience": "work experience",
+  Event: "event events",
+};
 
 export function statusMatches(status, filter) {
   if (filter === "all") return true;
@@ -126,7 +164,7 @@ function haystack(l, note) {
   let hay = hays.get(l);
   if (hay === undefined) {
     const firstYears = firstYearsOf(l) === "yes" ? "open to first years first year" : "";
-    hay = normalise([l.company, l.title, l.kind, l.details, l.via, tagWords(l.tags), firstYears].join(" "));
+    hay = normalise([l.company, l.title, KIND_WORDS[l.kind] ?? l.kind, l.details, l.via, tagWords(l.tags), firstYears].join(" "));
     hays.set(l, hay);
   }
   return note ? `${hay} ${normalise(note)}` : hay;
@@ -153,29 +191,40 @@ export function byFirm(rows) {
 export function matchingListings(data, view) {
   const statusOf = (key) => data.progress[key]?.status ?? "not_started";
   const type = TYPES.find((t) => t.id === view.type) ?? TYPES.at(-1);
-  const words = searchWords(view.q);
-  const found = data.listings
-    .filter((l) => {
-      if (!l.active && statusOf(l.key) === "not_started") return false;
-      if (type.kinds && !type.kinds.includes(l.kind)) return false;
-      if (view.firstYears && firstYearsOf(l) !== "yes") return false;
-      if (view.area && !l.tags?.includes(view.area)) return false;
-      if (view.firm && !l.tags?.includes(view.firm)) return false;
-      if (view.group && !l.tags?.includes(view.group)) return false;
-      if (view.city && !citiesOf(l).includes(view.city)) return false;
-      if (view.early && !isRolling(l)) return false;
-      if (view.opening && !opensWithin(l, OPENING_DAYS)) return false;
-      if (view.openNow && !isOpenNow(l)) return false;
-      if (view.soon && !closesWithin(l, SOON_DAYS)) return false;
-      if (view.fresh && !isNew(l, data.firstUpload)) return false;
-      // Campus events: only at your university, unless you ask for them all.
-      const uni = data.me?.university;
-      if (!view.allCampuses && !campusAllowed(l, uni)) return false;
-      if (view.myCampus && !(campusOf(l) && sameUniversity(campusOf(l), uni))) return false;
-      if (!statusMatches(statusOf(l.key), view.status)) return false;
-      if (words.length && !words.every(wordMatcher(haystack(l, data.progress[l.key]?.note ?? "")))) return false;
-      return true;
-    });
+  let words = searchWords(view.q);
+  const keep = (l) => {
+    if (!l.active && statusOf(l.key) === "not_started") return false;
+    if (type.kinds && !type.kinds.includes(l.kind)) return false;
+    if (view.firstYears && firstYearsOf(l) !== "yes") return false;
+    if (view.area && !l.tags?.includes(view.area)) return false;
+    if (view.firm && !l.tags?.includes(view.firm)) return false;
+    if (view.group && !l.tags?.includes(view.group)) return false;
+    if (view.city && !citiesOf(l).includes(view.city)) return false;
+    if (view.early && !isRolling(l)) return false;
+    if (view.opening && !opensWithin(l, OPENING_DAYS)) return false;
+    if (view.openNow && !isOpenNow(l)) return false;
+    if (view.soon && !closesWithin(l, SOON_DAYS)) return false;
+    if (view.fresh && !isNew(l, data.firstUpload)) return false;
+    // Campus events: only at your university, unless you ask for them all.
+    const uni = data.me?.university;
+    if (!view.allCampuses && !campusAllowed(l, uni)) return false;
+    if (view.myCampus && !(campusOf(l) && sameUniversity(campusOf(l), uni))) return false;
+    if (!statusMatches(statusOf(l.key), view.status)) return false;
+    if (words.length && !words.every(wordMatcher(haystack(l, data.progress[l.key]?.note ?? "")))) return false;
+    return true;
+  };
+  let found = data.listings.filter(keep);
+  // A typo ("londn", "goldmn"): the nearest words the listings use instead, said under the search.
+  let respelt = null;
+  if (!found.length && words.length) {
+    const near = respell(words, data.listings);
+    if (near) {
+      words = near;
+      found = data.listings.filter(keep);
+      if (found.length) respelt = near.join(" ");
+    }
+  }
+  if (respelt) found.respelt = respelt;
   const sort = SORTS[view.sort] ?? SORTS.date;
   if (!words.length) return found.sort(sort);
   // A search for a firm puts that firm first ("ey": EY before Keyrock and
@@ -196,9 +245,66 @@ function wordMatcher(hay) {
   let squashed;
   return (w) => {
     if (w.length <= SHORT_WORD && !w.includes(" ")) return spaced.includes(` ${w}`);
+    // "m and g": the whole name, or run together ("mandg"), never inside other words.
+    if (w.includes(" and ") && w.length <= 9) return `${spaced} `.includes(` ${w} `) || `${spaced} `.includes(` ${w.replace(/ /g, "")} `);
     squashed ??= hay.replace(/ /g, "");
     return hay.includes(w) || squashed.includes(w.replace(/ /g, ""));
   };
+}
+
+// Every word the listings use, with how many use it, once per list.
+const vocabularies = new WeakMap();
+function vocabularyOf(listings) {
+  let vocab = vocabularies.get(listings);
+  if (!vocab) {
+    vocab = new Map();
+    for (const l of listings) for (const w of new Set(haystack(l).split(" "))) if (w.length >= 3 && !/\d/.test(w)) vocab.set(w, (vocab.get(w) ?? 0) + 1);
+    vocabularies.set(listings, vocab);
+  }
+  return vocab;
+}
+
+/**
+ * The search with each misspelt word (one no listing has) swapped for the
+ * closest word that some do: one letter out for words up to 6 letters, two
+ * for longer ones. Null when there's nothing close.
+ */
+export function respell(words, listings) {
+  const vocab = vocabularyOf(listings);
+  const known = (w) => w.includes(" ") || w.length <= SHORT_WORD || [...vocab.keys()].some((v) => v.includes(w));
+  let changed = false;
+  const out = words.map((w) => {
+    if (known(w)) return w;
+    const most = w.length <= 6 ? 1 : 2;
+    let best = null;
+    for (const [v, n] of vocab) {
+      if (Math.abs(v.length - w.length) > most) continue;
+      const d = distance(w, v, most);
+      if (d <= most && (!best || d < best.d || (d === best.d && n > best.n))) best = { v, d, n };
+    }
+    if (!best) return w;
+    changed = true;
+    return best.v;
+  });
+  return changed ? out : null;
+}
+
+/** Edit distance (a swap of two letters counts as one), or more than `most` once it's clearly over. */
+function distance(a, b, most) {
+  const rows = [Array.from({ length: b.length + 1 }, (_, j) => j)];
+  for (let i = 1; i <= a.length; i++) {
+    const row = [i];
+    let least = i;
+    for (let j = 1; j <= b.length; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      row[j] = Math.min(rows[i - 1][j] + 1, row[j - 1] + 1, rows[i - 1][j - 1] + cost);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) row[j] = Math.min(row[j], rows[i - 2][j - 2] + 1);
+      least = Math.min(least, row[j]);
+    }
+    if (least > most) return most + 1;
+    rows.push(row);
+  }
+  return rows[a.length][b.length];
 }
 
 /** 0: the search is the firm's name; 1: every word is in the firm's name; 2: found elsewhere. */
