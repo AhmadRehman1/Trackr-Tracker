@@ -98,6 +98,8 @@ export const isRolling = (l) => !!l.mayCloseEarly || !!l.apply?.flags?.some((f) 
  *   rolling      no closing date: the firm reads them as they arrive
  *   unconfirmed  not known to be closed, but no closing date anywhere: check
  *                the firm's page (a missing date is not a promise it's open)
+ *   due          listed as not open yet, but by this date last year it had opened
+ *                ("May be open now"): the site we read may be behind, so check
  *   opening      not open yet ("Opening soon"), with when it opens, or opened last year
  *   closed       its closing date has passed, or the morning update found it gone
  * Returns { id, label }.
@@ -107,6 +109,7 @@ export function deadlineStatus(l) {
   if (notOpenYet(l)) {
     const at = expectedOpening(l);
     const lastYear = !l.opening?.opens && l.opening?.lastYear;
+    if (lastYear && at && daysUntil(at) < 0) return { id: "due", label: `May be open now · last year it opened ${formatDate(lastYear.slice(0, 10))}` };
     const label = at ? (lastYear ? `Opening soon · last year ${formatDate(l.opening.lastYear.slice(0, 10))}` : `Opens ${formatDate(at)}`) : "Opening soon";
     return { id: "opening", label };
   }
@@ -122,14 +125,14 @@ export function isOpenNow(l) {
 
 /**
  * The list's sections, in order: taking applications (0), open with no
- * closing date confirmed (1), opening later (2), and closed (3: shown only
- * if you're tracking it).
+ * closing date confirmed (1), may be open now (2: it had opened by now last
+ * year), opening later (3), and closed (4: shown only if you're tracking it).
  */
 export function openState(l) {
   const id = deadlineStatus({ ...l, active: l.active ?? true }).id;
-  return id === "closed" ? 3 : id === "opening" ? 2 : id === "unconfirmed" ? 1 : 0;
+  return { closed: 4, opening: 3, due: 2, unconfirmed: 1 }[id] ?? 0;
 }
-export const OPEN_SECTIONS = ["Taking applications", "Closing date not confirmed", "Opening later", "Closed"];
+export const OPEN_SECTIONS = ["Taking applications", "Closing date not confirmed", "May be open now", "Opening later", "Closed"];
 
 /** "12 days left", "1 day left", "Last day", or null: for any closing date still ahead. */
 export function countdown(l) {

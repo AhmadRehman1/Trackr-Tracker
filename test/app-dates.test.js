@@ -124,18 +124,22 @@ test("deadlineStatus: open, may close early, rolling, not confirmed, opening soo
   assert.equal(deadlineStatus({ active: false, deadline: "2026-11-05" }).id, "closed");
   assert.equal(deadlineStatus({ active: true, deadline: "2027-01-24", opening: { opens: "2027-01-01" } }).label, "Opens 1 Jan 2027");
   assert.equal(deadlineStatus({ active: true, details: "Not open yet", opening: { lastYear: "2025-11-14" } }).label, "Opening soon · last year 14 Nov 2025");
+  // Last year it had opened by now (1 Oct): it may be open already, so it says check.
+  assert.deepEqual(deadlineStatus({ active: true, details: "Not open yet (last year it opened 1 Oct)", opening: { lastYear: "2025-10-01" } }), { id: "due", label: "May be open now · last year it opened 1 Oct 2025" });
+  assert.ok(!isOpenNow({ details: "Not open yet", opening: { lastYear: "2025-10-01" } }), "not counted as taking applications");
   assert.equal(deadlineStatus({ active: true }).label, "Closing date not confirmed");
   // Once its opening date has come, it's open.
   at("2027-01-02T10:00:00Z");
   assert.equal(id({ deadline: "2027-01-24", opening: { opens: "2027-01-01" } }), "open");
 });
 
-test("openState sorts the list: taking applications, date not confirmed, opening later, closed", () => {
+test("openState sorts the list: taking applications, date not confirmed, may be open now, opening later, closed", () => {
   assert.equal(openState({ active: true, deadline: "2026-11-05" }), 0);
   assert.equal(openState({ active: true, details: "Rolling deadline" }), 0);
   assert.equal(openState({ active: true }), 1);
-  assert.equal(openState({ active: true, details: "Not open yet" }), 2);
-  assert.equal(openState({ active: false, deadline: "2026-11-05" }), 3);
+  assert.equal(openState({ active: true, details: "Not open yet", opening: { lastYear: "2025-10-01" } }), 2);
+  assert.equal(openState({ active: true, details: "Not open yet" }), 3);
+  assert.equal(openState({ active: false, deadline: "2026-11-05" }), 4);
   assert.ok(notOpenYet({ title: "Register your interest - Spring Week" }));
 });
 

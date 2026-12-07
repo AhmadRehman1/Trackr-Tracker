@@ -163,6 +163,8 @@ function whenOf(l, now) {
   const status = deadlineStatus(l).id;
   if (status === "rolling") return { text: "Rolling, no fixed deadline", urgent: false };
   if (status === "unconfirmed") return { text: "Closing date not confirmed", urgent: false };
+  // Last year it had opened by now: it may well be open, so say check.
+  if (status === "due") return { text: "May be open now, check the firm’s page", urgent: false };
   return null;
 }
 
@@ -171,7 +173,7 @@ function row(l, firm, now, shared) {
   const open = isOpen(l, now);
   // An internship or placement says whether first years can apply (src/years.js), when it's known.
   const years = WIDE_KINDS.includes(l.kind) ? { yes: "Open to first years", no: "Not for first years" }[firstYearsOf(l)] : null;
-  const details = [l.kind, years, (l.details ?? "").replace(/^Register interest( · )?/, ""), open ? null : "Opening later"].filter(Boolean);
+  const details = [l.kind, years, (l.details ?? "").replace(/^Register interest( · )?/, ""), open || when?.text.startsWith("May be open") ? null : "Opening later"].filter(Boolean);
   const title = external(l.url) ? `<a class="title" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(titleOf(l))}<span class="visually-hidden"> (opens in a new tab)</span></a>` : `<span class="title">${esc(titleOf(l))}</span>`;
   const share = `/firms/${firm.slug}?l=${encodeURIComponent(l.key)}`;
   // "Tell me when it opens": a link to sign up that follows it (nav.js adds

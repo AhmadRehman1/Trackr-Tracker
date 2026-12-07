@@ -123,7 +123,7 @@ function Card({ listing, progress, firstUpload, listStatus, saveProgress, showTo
       {left && <span className="left"> · {left}</span>}
     </span>
   ) : (
-    listing.active && standing.id !== "closed" && <span className={`when undated is-${standing.id}`}>{standing.id === "opening" ? standing.label : standing.id === "rolling" ? "Rolling" : "Date not confirmed"}</span>
+    listing.active && standing.id !== "closed" && <span className={`when undated is-${standing.id}`}>{standing.id === "opening" || standing.id === "due" ? standing.label : standing.id === "rolling" ? "Rolling" : "Date not confirmed"}</span>
   );
   const title = (
     <a className="title" target="_blank" rel="noopener noreferrer" {...link}>
