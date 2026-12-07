@@ -103,6 +103,8 @@ export function toListing(e, sourceNames = {}) {
     via: sourceId === "trackr" ? null : (sourceNames[sourceId] ?? null),
     // Not open yet: when it opens, or opened last year, for "Opening in 2 weeks".
     ...(e.opening?.opens || e.opening?.lastYear ? { opening: { opens: e.opening.opens ?? null, lastYear: e.opening.lastYear ?? null } } : {}),
+    // Checked by hand and still not open (src/checked-dates.js): "Opening soon", not "May be open now".
+    ...(e.checkedNotOpen ? { checkedNotOpen: true } : {}),
     // The same programme on other sites, shown on its one row ("Also on TargetJobs").
     ...(e.alsoOn?.length ? { alsoOn: e.alsoOn.map((c) => ({ via: sourceNames[c.source] ?? c.source, url: c.url })) } : {}),
     apply: describeApplication(e.application),

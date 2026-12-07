@@ -127,6 +127,8 @@ test("deadlineStatus: open, may close early, rolling, not confirmed, opening soo
   // Last year it had opened by now (1 Oct): it may be open already, so it says check.
   assert.deepEqual(deadlineStatus({ active: true, details: "Not open yet (last year it opened 1 Oct)", opening: { lastYear: "2025-10-01" } }), { id: "due", label: "May be open now · last year it opened 1 Oct 2025" });
   assert.ok(!isOpenNow({ details: "Not open yet", opening: { lastYear: "2025-10-01" } }), "not counted as taking applications");
+  // Unless someone has checked and it's still shut.
+  assert.equal(id({ details: "Not open yet", opening: { lastYear: "2025-10-01" }, checkedNotOpen: true }), "opening");
   assert.equal(deadlineStatus({ active: true }).label, "Closing date not confirmed");
   // Once its opening date has come, it's open.
   at("2027-01-02T10:00:00Z");
