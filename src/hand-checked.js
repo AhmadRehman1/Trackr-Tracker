@@ -47,6 +47,8 @@ export const FIXED_7_DEC = [
   // its Finance & Accounting page (P&G's IT careers page has its IT placements),
   // and the LSE AIC conference to a third-party apply link (its own site is lseaic.com).
   { firm: "P&G", title: "Software Development Industrial Placement 2027", url: "https://www.pgcareers.com/global/en/finance-and-accounting", newUrl: "https://www.pgcareers.com/global/en/information-technology" },
+  // Glencore's Front Office Technology placement is now "Commercial Engineering" on its own board (Ahmad's check, 7 Dec).
+  { firm: "Glencore", title: "2027 Industrial Placement Programme – Front Office Technology", url: "https://www.glencore.com/en/careers/early-careers", newUrl: "https://job-boards.eu.greenhouse.io/glencoreuk/jobs/5058411101" },
   { firm: "LSE AIC", title: "LSE Alternative Investments Conference 2027", url: "https://apptrkr.io/lse-aic-2027", newUrl: "https://www.lseaic.com/" },
   // Its sign-up is a ticketing site (getmotive.uk); lseaic.com's own page links to it.
   { firm: "LSE AIC", title: "AIC Startup Competition", url: "https://getmotive.uk/e/v4swmp", newUrl: "https://www.lseaic.com/other-events" },
