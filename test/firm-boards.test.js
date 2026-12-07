@@ -10,7 +10,13 @@ delete process.env.HTTPS_PROXY;
 delete process.env.https_proxy;
 
 const { MockAgent, setGlobalDispatcher, getGlobalDispatcher } = await import("undici");
-const { default: firmBoards, programmePages, summarise, WORKDAY, inTurn } = await import("../src/sources/firm-boards.js");
+const { default: firmBoards, programmePages, summarise, WORKDAY, WORKDAY_SNAPSHOT, inTurn, readWorkdayBoards, readWorkdaySnapshot } = await import("../src/sources/firm-boards.js");
+const { mkdtemp, writeFile } = await import("node:fs/promises");
+const { tmpdir } = await import("node:os");
+const { join } = await import("node:path");
+const { pathToFileURL } = await import("node:url");
+// The tests' Workday answers are the fake web's: never data/workday.json from a real run.
+WORKDAY_SNAPSHOT.path = pathToFileURL(join(tmpdir(), "no-such-workday-snapshot.json"));
 const { RETRY } = await import("../src/http.js");
 WORKDAY.gapMs = 0;
 RETRY.delayMs = 1;
@@ -308,4 +314,55 @@ test("workday: the boards take turns to go first, a different one each day", () 
   assert.equal(days[3], days[0], "and round again");
   for (const d of days) assert.match(d, /^g /, "other boards are untouched");
   assert.equal(order("2026-11-21T05:45:00Z"), order("2026-11-21T23:59:00Z"), "the same all day");
+});
+
+// data/workday.json: what `npm run workday` read on a person's own computer (Workday turns GitHub's servers away).
+const barclaysApi = "https://barclays.wd3.myworkdayjobs.com/wday/cxs/barclays/External_Career_Site_Barclays";
+const savedEntry = { id: "workday-barclays-R9", company: "Barclays", title: "Spring Insight Week", url: "https://barclays.example/R9", direct: true, kind: "Spring week", deadline: null, details: "London", application: null, years: null, described: true };
+const snapshotOf = (at, entries = [savedEntry]) => ({ at, boards: { "barclays/External_Career_Site_Barclays": { company: "Barclays", entries } } });
+
+test("a Workday board in data/workday.json is taken from it, not asked; the others are asked as before", async () => {
+  fakeBoards();
+  const now = new Date("2026-12-10T06:00:00Z");
+  const { entries, warnings, partial } = await firmBoards.fetch({ now, snapshot: snapshotOf("2026-12-08T20:00:00Z") });
+  assert.deepEqual(byId(entries)["workday-barclays-R9"], savedEntry);
+  assert.equal(requests.filter((r) => r.url.startsWith(barclaysApi)).length, 0, "Barclays wasn't asked");
+  assert.ok(requests.some((r) => r.url.includes("myworkdayjobs.com") && !r.url.startsWith(barclaysApi)), "boards not in the file still are");
+  assert.ok(!partial.some((p) => p.startsWith("workday-barclays-")), "read from the file counts as checked");
+  assert.deepEqual(warnings, []);
+});
+
+test("an old data/workday.json still counts, with a nudge to run it again; a very old one, or none, isn't used", async () => {
+  fakeBoards();
+  const old = await firmBoards.fetch({ now: new Date("2026-12-20T06:00:00Z"), snapshot: snapshotOf("2026-12-08T20:00:00Z") });
+  assert.ok(byId(old.entries)["workday-barclays-R9"]);
+  assert.match(old.warnings.join("\n"), /last read on your computer 11 days ago: run `npm run workday`/);
+
+  const dir = await mkdtemp(join(tmpdir(), "workday-"));
+  const path = join(dir, "workday.json");
+  await writeFile(path, JSON.stringify(snapshotOf("2026-10-01T20:00:00Z")));
+  assert.equal(readWorkdaySnapshot(new Date("2026-12-20T06:00:00Z"), { path }), null, "over 45 days old");
+  assert.equal(readWorkdaySnapshot(new Date("2026-10-20T06:00:00Z"), { path }).at, "2026-10-01T20:00:00Z");
+  assert.equal(readWorkdaySnapshot(new Date(), { path: join(dir, "missing.json") }), null);
+});
+
+test("with no file and Workday turning GitHub away, the email says to run it on your own computer", async () => {
+  fakeBoards([[(r) => r.url.includes("myworkdayjobs.com"), 429]]);
+  const { warnings } = await firmBoards.fetch({ now: new Date("2026-12-10T06:00:00Z"), snapshot: null });
+  assert.match(warnings.join("\n"), /Workday turns away GitHub's servers, so its \d+ careers pages weren't read: run `npm run workday`/);
+});
+
+test("readWorkdayBoards reads every Workday board in turn, and goes on past one that can't be read", async () => {
+  fakeBoards([
+    [`${barclaysApi}/jobs`, ({ body }) => ({ jobPostings: body.searchText === "spring" ? [{ title: "Spring Insight Week", externalPath: "/job/London/Spring_R9" }] : [] })],
+    [`${barclaysApi}/job/London/Spring_R9`, { jobPostingInfo: { jobReqId: "R9", location: "London", country: { descriptor: "United Kingdom" }, externalUrl: "https://barclays.example/R9" } }],
+    [(r) => r.url.includes("citi.wd5"), 429],
+  ]);
+  const seen = [];
+  const snap = await readWorkdayBoards({ now: new Date("2026-12-08T20:00:00Z"), onBoard: (b) => seen.push(b.slug) });
+  assert.equal(snap.at, "2026-12-08T20:00:00.000Z");
+  assert.ok(seen.length > 40 && seen.includes("barclays") && seen.includes("citi"));
+  assert.deepEqual(snap.boards["barclays/External_Career_Site_Barclays"].entries.map((e) => [e.id, e.kind, e.url]), [["workday-barclays-R9", "Spring week", "https://barclays.example/R9"]]);
+  assert.equal(snap.boards["citi/2"].status, 429);
+  assert.ok(Object.values(snap.boards).filter((b) => b.entries).length > 40, "the boards after Citi were still read");
 });

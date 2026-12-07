@@ -476,6 +476,25 @@ Trackr (all programme types). Firms The Trackr doesn't list at all are marked
 programme appears on several sites, it's only reported once, under the first
 source in the order above.
 
+### Workday firms: read them from your own computer
+
+About 43 of the firms' careers pages (Barclays, Citi, Morgan Stanley, Lloyds,
+NatWest, BlackRock, M&G, abrdn, Aviva...) run on Workday, which shows cloud
+servers, GitHub's included, a "Security Check" page instead of the jobs. Your
+own computer isn't turned away, so read them from there:
+
+```bash
+npm run workday
+```
+
+It reads each Workday board in turn (a few minutes), saves what it found in
+`data/workday.json`, and commits and pushes that file (on `main`, with
+nothing else changed; otherwise it prints the commands). The daily run then
+uses the file instead of asking Workday. Run it every week or two while
+programmes are opening (October to February); after 10 days the morning email
+reminds you, and after 45 days the file isn't used. Not on a VPN or a
+university network: those can be turned away too, and then nothing is saved.
+
 ### Tracker website
 
 `site/` is a small website on Cloudflare's free plan (a Worker plus a D1
