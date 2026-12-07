@@ -251,6 +251,28 @@ sign-ups' codes are read from where they came from, and tags sites add to
 their own links (ChatGPT's utm_source=chatgpt.com) are counted with that
 site. 218 bytes more (46,697 to 46,915), added to the baseline too.
 
+## Where each listing stands (7 December 2026)
+
+The QA pass on 7 December found 1,184 of 1,424 listings with no closing
+date, all shown as if open. Now:
+
+- **Status** (`deadlineStatus` in site/app/src/lib/dates.js): open, open
+  but may close early, rolling, closing date not confirmed, opening soon
+  (with its opening date or last year's), or closed. A listing with no date
+  and nothing saying it's rolling is "Closing date not confirmed": the list
+  puts those in their own section after "Taking applications", and "Open
+  now" and the live "taking applications" count leave them out.
+- **On each card**: a countdown with the closing date ("Closes 14 Jan ·
+  38 days left"), when it opened where the firm says, and who last checked
+  the date ("Date checked on the firm's page 7 Dec", or "Date from other
+  trackers, not yet confirmed by the firm"). "Checked today" is now "Last
+  seen today", since it only means the morning update still found it.
+- **Dates checked by hand** go in src/checked-dates.js (deadline, opened,
+  opens, mayCloseEarly, verified, closed), and win over any site's date.
+
+The app's JavaScript grew by 672 bytes gzipped (46,827 to 47,499), added
+to the baseline in test/bundle-size.test.js.
+
 ## Held back (not fixed here)
 
 - **The list page is heavy with a full list.** With 1,500 listings,

@@ -26,8 +26,10 @@ import { gzipSync } from "node:zlib";
  * stage links (QA-REPORT.md, Speed budgets). Plus 856 on 6 December 2026
  * for the Stats tab's campaign links report, and 218 the same day for
  * merging it with where sign-ups came from (QA-REPORT.md, Campaign links).
+ * Plus 672 on 7 December 2026 for each listing's status, countdown and who
+ * checked its date (QA-REPORT.md, Where each listing stands).
  */
-export const BASELINE = 34_234 + 1_549 + 729 + 1_129 + 754 + 344 + 1_344 + 1_290 + 373 + 856 + 218;
+export const BASELINE = 34_234 + 1_549 + 729 + 1_129 + 754 + 344 + 1_344 + 1_290 + 373 + 856 + 218 + 672;
 export const BUDGET = Math.round(BASELINE * 1.1);
 
 const assets = new URL("../site/dist/assets/", import.meta.url);
