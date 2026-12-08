@@ -4,8 +4,9 @@ import higherin from "./sources/higherin.js";
 import targetjobs from "./sources/targetjobs.js";
 import efinancialcareers from "./sources/efinancialcareers.js";
 import { applyHandChecks } from "./hand-checked.js";
+import { describeBrevo, readBrevo } from "./brevo-report.js";
 import { applyCorrections } from "./corrections.js";
-import { cleanUrl, deadSiteWarning, dropGonePostings, recheckOverdue, repairLinks, settleLinks } from "./links.js";
+import { cleanUrl, deadSiteWarning, dropGonePostings, justOpened, recheckOverdue, repairLinks, settleLinks } from "./links.js";
 import { companyKey, isKnownCompany } from "./filters.js";
 import { checkListings, dropClosed, dropCrossSourceDuplicates, dropPastRounds, dropRemovedOnRequest, tidyEntry } from "./pipeline.js";
 import { withFirmTests } from "./firm-tests.js";
@@ -184,10 +185,11 @@ async function main() {
     );
     if (fresh.length > 0) sections.push({ name: r.source.name, sourceId: r.source.id, firstScan, entries: fresh });
   }
-  // Listings that weren't open last run and now have an application link.
-  const opened = results
-    .flatMap((r) => (r.error ? [] : r.entries))
-    .filter((e) => !e.duplicate && state.notOpen.has(e.key) && !notOpen.has(e.key) && previous?.has(e.key));
+  // Listings that weren't open last run and now have an application link (not ones a hand check found open).
+  const opened = justOpened(
+    results.flatMap((r) => (r.error ? [] : r.entries)),
+    { wasNotOpen: state.notOpen, notOpen, previous },
+  );
   for (const e of opened) e.details = ["Applications just opened", e.details].filter(Boolean).join(" · ");
   if (opened.length > 0) {
     console.log(`Just opened: ${opened.length} (${opened.map((e) => e.company).join(", ")})`);
@@ -382,6 +384,21 @@ async function emailFromSite({ current, sections, freshKeys, warnings, done, sta
     },
     (err) => console.log(`Sign-in emails: couldn't read them (${err.message})`),
   );
+  // And what became of the last day's emails Brevo accepted (bounced, blocked,
+  // marked as spam...): a run's "Emailed" only means Brevo took them.
+  const brevoKey = process.env.BREVO_API_KEY?.trim();
+  if (brevoKey) {
+    const domainName = process.env.TRACKER_DOMAIN?.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/\/.*$/, "") || undefined;
+    const base = `${process.env.BREVO_API_URL?.trim().replace(/\/+$/, "") || "https://api.brevo.com"}/v3`;
+    await readBrevo({ apiKey: brevoKey, base, domain: domainName }).then(
+      (seen) => {
+        const { lines, warning } = describeBrevo(seen, maskAddress, { domainName });
+        for (const line of lines) console.log(line);
+        if (warning) warnings.push(warning);
+      },
+      (err) => console.log(`Brevo: couldn't read what became of the emails (${err.message})`),
+    );
+  }
 
   // Every listing a reminder could be about: open ones, plus closed ones
   // that someone is still tracking (from the site, else by their saved

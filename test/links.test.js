@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { TRACKR_PAGE, cleanUrl, deadSiteWarning, dropGonePostings, openingNote, postingCheck, repairLinks, settleLinks } from "../src/links.js";
+import { TRACKR_PAGE, cleanUrl, deadSiteWarning, dropGonePostings, justOpened, openingNote, postingCheck, repairLinks, settleLinks } from "../src/links.js";
 
 const NOW = new Date("2026-10-13T06:00:00Z");
 
@@ -284,4 +284,18 @@ test("the email's dead-site line names each listing and its site, and leaves out
   assert.deepEqual(deadSiteWarning([e("Liberty Global", "Finance Intern", "https://careers.libertyglobal.com/gb/en/home"), e("Liberty Global", "Finance Intern", "https://x.example/", true)]), [
     "Check: 1 listing links to a site that no longer exists (Liberty Global: Finance Intern (careers.libertyglobal.com)). Find the firm's careers page now and add it in src/hand-checked.js.",
   ]);
+});
+
+test("just opened: only what the sites show opening since last run, not what a hand check found open", () => {
+  const e = (key, extra = {}) => ({ key, company: key, title: "Spring Week", ...extra });
+  const opened = e("trackr:opened");
+  // Macquarie's Technology Spring Insight on 8 Dec 2026: marked open by a hand check, and emailed as "just opened" though it had closed.
+  const checked = e("trackr:macquarie", { checkedOpen: true });
+  const still = e("trackr:still");
+  const brandNew = e("trackr:new");
+  const copy = e("higherin:copy", { duplicate: true });
+  const wasNotOpen = new Set(["trackr:opened", "trackr:macquarie", "trackr:still", "higherin:copy"]);
+  const notOpen = new Set(["trackr:still"]);
+  const previous = new Set(["trackr:opened", "trackr:macquarie", "trackr:still", "higherin:copy"]);
+  assert.deepEqual(justOpened([opened, checked, still, brandNew, copy], { wasNotOpen, notOpen, previous }), [opened]);
 });

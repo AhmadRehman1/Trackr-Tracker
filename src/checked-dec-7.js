@@ -45,7 +45,8 @@ export const CHECKED_7_DEC = [
   {"firm": "Network Rail", "title": "Finance Year In Industry", "url": "https://www.earlycareers.networkrail.co.uk/", "closed": true},
   {"firm": "Perplexity", "title": "UK Internship Program", "url": "https://jobs.ashbyhq.com/Perplexity/71168628-1998-47d3-87a9-be7bc56a430d", "open": true, "mayCloseEarly": true},
   {"firm": "The Walt Disney Company", "title": "Technology and IT Internship", "url": "https://www.disneycareers.com/en/students-and-recent-graduates", "closed": true},
-  {"firm": "Macquarie Group", "title": "2027 Technology Spring Insight Programme", "url": "https://www.macquarie.com/de/en/careers/graduates-and-interns.html", "open": true, "mayCloseEarly": true},
+  // Marked open here on 7 Dec, but it had closed: Ahmad, 8 Dec.
+  {"firm": "Macquarie Group", "title": "2027 Technology Spring Insight Programme", "url": "https://www.macquarie.com/de/en/careers/graduates-and-interns.html", "closed": true},
   {"firm": "Centrica", "title": "Technology Summer Internship", "url": "https://www.lifeatcentrica.com/our-pathways/", "notOpen": true},
   {"firm": "The Wall Street Journal", "title": "Business News Internship (Summer 2027)", "url": "https://wsj.jobs/jobs/", "closed": true},
   {"firm": "Royal London", "title": "Summer Internship", "url": "https://jobs.royallondon.com/", "closed": true},

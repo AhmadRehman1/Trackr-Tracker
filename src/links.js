@@ -141,6 +141,19 @@ export function isSearchPage(url) {
 }
 
 /**
+ * The listings to announce as "Applications just opened": ones that weren't
+ * open last run (`wasNotOpen`, keys) and are now, as the sites we read show
+ * it (an application link appeared, or a firm's page now lists the job).
+ * Not ones a hand check found open (`checkedOpen`, src/hand-checked.js): we
+ * only learned they're open, they didn't open today, and a check made from
+ * other sites can be wrong. `notOpen` are today's not-open keys, `previous`
+ * last run's listings (a Map or Set by key).
+ */
+export function justOpened(entries, { wasNotOpen, notOpen, previous }) {
+  return entries.filter((e) => !e.duplicate && !e.checkedOpen && wasNotOpen.has(e.key) && !notOpen.has(e.key) && previous?.has(e.key));
+}
+
+/**
  * After duplicates are marked (`e.duplicateOf`): a listing that isn't open
  * yet on The Trackr takes the programme's own page from another site, when
  * one has it (a firm's careers site first), as does one that only links to
