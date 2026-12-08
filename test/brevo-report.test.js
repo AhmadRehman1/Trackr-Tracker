@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { BLOCK_REASONS, describeBrevo, readBrevo } from "../src/brevo-report.js";
+import { BLOCK_REASONS, brevoMisses, describeBrevo, readBrevo } from "../src/brevo-report.js";
 
 // What became of the morning emails after Brevo accepted them
 // (src/brevo-report.js): people said the emails "just stop" after a few
@@ -68,4 +68,57 @@ test("all delivered, nothing blocked and the domain authenticated: nothing for t
   );
   assert.equal(warning, null);
   assert.ok(lines.includes("Brevo isn't blocking any address."));
+});
+
+test("readBrevo also reads a week of outcomes (not opens or clicks) and every page of blocked addresses", async () => {
+  const asked = [];
+  const get = async (path) => {
+    asked.push(path);
+    if (path.includes("&event=hardBounces")) return { events: [ev("gone@ucl.ac.uk", "hardBounces", "2026-12-03T05:47:00Z")] };
+    if (path.startsWith("/smtp/statistics/events")) return { events: [] };
+    if (path.startsWith("/smtp/blockedContacts")) {
+      const offset = Number(/offset=(\d+)/.exec(path)[1]);
+      return { contacts: Array.from({ length: offset === 0 ? 100 : 3 }, (_, i) => ({ email: `b${offset + i}@x.test`, reason: { code: "hardBounce" } })) };
+    }
+    throw new Error(`unexpected ${path}`);
+  };
+  const seen = await readBrevo({ now: NOW, get });
+  assert.equal(seen.blocked.length, 103, "both pages of blocked addresses");
+  assert.deepEqual(seen.history.map((e) => e.email), ["gone@ucl.ac.uk"]);
+  const weekly = asked.filter((p) => p.includes("&event="));
+  assert.deepEqual(weekly.map((p) => /event=(\w+)/.exec(p)[1]), ["delivered", "hardBounces", "softBounces", "blocked", "deferred", "spam", "unsubscribed"]);
+  assert.ok(weekly.every((p) => p.includes("startDate=2026-11-30&endDate=2026-12-08")), weekly[0]);
+});
+
+test("who Brevo isn't reaching goes another way; who unsubscribed or reported spam doesn't", () => {
+  const history = [
+    // Delivered, then bounced at the next email: not reached.
+    ev("uni@exeter.ac.uk", "delivered", "2026-12-03T05:47:00Z"),
+    ev("uni@exeter.ac.uk", "hardBounces", "2026-12-04T05:47:00Z"),
+    // Bounced once, delivered since: fine.
+    ev("back@kcl.ac.uk", "softBounces", "2026-12-04T05:47:00Z"),
+    ev("back@kcl.ac.uk", "delivered", "2026-12-07T05:47:00Z"),
+    // Deferred and never delivered: not reached.
+    ev("Slow@Warwick.ac.uk", "deferred", "2026-12-07T05:47:00Z"),
+    // Deferred, then delivered the same morning: fine.
+    ev("late@gmail.com", "deferred", "2026-12-07T05:47:00Z"),
+    ev("late@gmail.com", "delivered", "2026-12-07T06:30:00Z"),
+    // Brevo dropping it: blocked, for a reason found in the blocked list.
+    ev("bounced@ic.ac.uk", "blocked", "2026-12-07T05:47:00Z"),
+    ev("left@gmail.com", "blocked", "2026-12-07T05:47:00Z"),
+    // Reported as spam: theirs stay stopped, even with a bounce on record.
+    ev("junk@gmail.com", "softBounces", "2026-12-06T05:47:00Z"),
+    ev("junk@gmail.com", "spam", "2026-12-06T09:00:00Z"),
+    ev("ok@gmail.com", "delivered", "2026-12-07T05:47:00Z"),
+  ];
+  const blocked = [
+    { email: "bounced@ic.ac.uk", reason: { code: "hardBounce" } },
+    { email: "left@gmail.com", reason: { code: "unsubscribedViaEmail" } },
+    { email: "hand@qmul.ac.uk", reason: { code: "adminBlocked" } },
+    { email: "odd@bath.ac.uk", reason: { code: "somethingNew" } },
+  ];
+  const { missed, optedOut } = brevoMisses({ history, blocked });
+  assert.deepEqual([...missed].sort(), ["bounced@ic.ac.uk", "slow@warwick.ac.uk", "uni@exeter.ac.uk"]);
+  assert.deepEqual([...optedOut].sort(), ["hand@qmul.ac.uk", "junk@gmail.com", "left@gmail.com", "odd@bath.ac.uk"]);
+  assert.deepEqual([...brevoMisses({}).missed], [], "nothing read: nobody goes around Brevo");
 });

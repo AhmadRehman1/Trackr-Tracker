@@ -146,6 +146,21 @@ sign-in link, the page says "We couldn't send your link right now. Try again
 in a few minutes." Nothing counts sends, so there's no KV or database write
 per email.
 
+Brevo taking an email doesn't mean it arrived. Each morning the daily run
+asks Brevo what became of its emails over the last week. Anyone whose last
+email bounced, was blocked or was deferred with nothing delivered since
+(university mail servers often turn Brevo away), or whom Brevo blocks after
+a bounce, gets theirs through SES or the iCloud mailbox instead. Brevo gets
+another try a week later. People who unsubscribed through Brevo or marked an
+email as spam aren't sent it another way. The run's log lists who went
+around Brevo, and so does your email.
+
+To put another provider first for every morning email, add the repository
+variable `MORNING_EMAIL_VIA` (Settings → Secrets and variables → Actions →
+Variables): `smtp` (or `icloud`) for the iCloud mailbox, which sent the
+morning emails until 2 December, or `ses`. Delete it to go back to Brevo
+first.
+
 Every provider sends as `Ahmad's Trackr <noreply@<your domain>>`, with
 replies to `info@<your domain>`. Each send logs one line, such as
 `mail type=auth to=a***@gmail.com via=resend`, and fallbacks add

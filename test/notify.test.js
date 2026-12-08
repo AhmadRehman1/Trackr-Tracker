@@ -36,7 +36,7 @@ test("parseRecipients reads names and keeps bare addresses working", () => {
 import { closeSmtp, sendEmail, unsubscribeHeaders } from "../src/notify.js";
 import { fakeProviders, fakeSmtpServer, QUOTA } from "./helpers/fake-mail.js";
 
-const KEYS = ["RESEND_API_KEY", "RESEND_API_URL", "BREVO_API_KEY", "BREVO_API_URL", "AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_REGION", "SES_ENABLED", "SES_API_URL", "TRACKER_DOMAIN", "NOTIFY_EMAIL_TO", "REPLY_TO", "MAIL_ONLY", "SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASS", "HTTPS_PROXY", "https_proxy"];
+const KEYS = ["RESEND_API_KEY", "RESEND_API_URL", "BREVO_API_KEY", "BREVO_API_URL", "AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_REGION", "SES_ENABLED", "SES_API_URL", "TRACKER_DOMAIN", "NOTIFY_EMAIL_TO", "REPLY_TO", "MAIL_ONLY", "MORNING_EMAIL_VIA", "SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASS", "HTTPS_PROXY", "https_proxy"];
 
 async function withEnv(vars, fn) {
   const saved = Object.fromEntries(KEYS.map((k) => [k, process.env[k]]));
@@ -132,6 +132,27 @@ test("once Brevo is full and SES is off, the morning emails go by SMTP, over one
     assert.deepEqual(smtp.delivered, [["a@uni.ac.uk"], ["b@uni.ac.uk"], ["c@uni.ac.uk"]]);
     assert.equal(smtp.connections, 1, "one login for the whole run");
     assert.deepEqual(p.sent.map((s) => s.via), ["brevo", "brevo", "brevo"], "never Resend");
+  } finally {
+    closeSmtp();
+    await smtp.close();
+    await p.close();
+  }
+});
+
+test("MORNING_EMAIL_VIA puts the iCloud mailbox first for morning emails only; avoid goes around Brevo for one person", async () => {
+  const p = await fakeProviders();
+  const smtp = await fakeSmtpServer();
+  try {
+    const env = runEnv(p, { SMTP_HOST: "127.0.0.1", SMTP_PORT: String(smtp.port), SMTP_USER: "me@icloud.com", SMTP_PASS: "p" });
+    await withEnv({ ...env, MORNING_EMAIL_VIA: " iCloud " }, async () => {
+      await sendEmail(MESSAGE, { to: "a@uni.ac.uk" });
+      await sendEmail(MESSAGE, { to: "b@gmail.com", type: "auth" });
+    });
+    assert.deepEqual(smtp.delivered, [["a@uni.ac.uk"]], "the morning email went by the mailbox");
+    assert.deepEqual(p.sent.map((s) => s.via), ["resend"], "a sign-in link still goes through Resend");
+    await withEnv({ ...env, SES_ENABLED: "" }, () => sendEmail(MESSAGE, { to: "c@kcl.ac.uk", avoid: ["brevo"] }));
+    assert.deepEqual(smtp.delivered.at(-1), ["c@kcl.ac.uk"]);
+    assert.equal(p.to("brevo").length, 0, "Brevo wasn't asked");
   } finally {
     closeSmtp();
     await smtp.close();

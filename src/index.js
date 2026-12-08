@@ -4,7 +4,7 @@ import higherin from "./sources/higherin.js";
 import targetjobs from "./sources/targetjobs.js";
 import efinancialcareers from "./sources/efinancialcareers.js";
 import { applyHandChecks } from "./hand-checked.js";
-import { describeBrevo, readBrevo } from "./brevo-report.js";
+import { brevoMisses, describeBrevo, readBrevo } from "./brevo-report.js";
 import { applyCorrections } from "./corrections.js";
 import { cleanUrl, deadSiteWarning, dropGonePostings, justOpened, recheckOverdue, repairLinks, settleLinks } from "./links.js";
 import { companyKey, isKnownCompany } from "./filters.js";
@@ -386,6 +386,8 @@ async function emailFromSite({ current, sections, freshKeys, warnings, done, sta
   );
   // And what became of the last day's emails Brevo accepted (bounced, blocked,
   // marked as spam...): a run's "Emailed" only means Brevo took them.
+  // Who Brevo has stopped reaching: their emails go another way today.
+  let notReached = new Set();
   const brevoKey = process.env.BREVO_API_KEY?.trim();
   if (brevoKey) {
     const domainName = process.env.TRACKER_DOMAIN?.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/\/.*$/, "") || undefined;
@@ -395,6 +397,7 @@ async function emailFromSite({ current, sections, freshKeys, warnings, done, sta
         const { lines, warning } = describeBrevo(seen, maskAddress, { domainName });
         for (const line of lines) console.log(line);
         if (warning) warnings.push(warning);
+        notReached = brevoMisses(seen).missed;
       },
       (err) => console.log(`Brevo: couldn't read what became of the emails (${err.message})`),
     );
@@ -433,6 +436,15 @@ async function emailFromSite({ current, sections, freshKeys, warnings, done, sta
     if (!skipped.has(why)) skipped.set(why, []);
     skipped.get(why).push(maskAddress(person.email));
   };
+  // Said before anyone is emailed, so it's in the owner's email too.
+  const goingAround = people.filter((p) => p.active && p.emailsOn !== false && notReached.has(p.email.toLowerCase()));
+  if (!TEST_EMAIL && goingAround.length) {
+    const who = goingAround.map((p) => maskAddress(p.email));
+    console.log(`Brevo hasn't been reaching ${who.length} (their last email bounced, was blocked or deferred), so their emails go another way: ${who.join(", ")}`);
+    warnings.push(
+      `Morning emails: Brevo hasn't been reaching ${who.length} ${who.length === 1 ? "person" : "people"} (their last email bounced, was blocked or deferred), so their emails go through SES or the iCloud mailbox instead: ${who.slice(0, 8).join(", ")}${who.length > 8 ? ", ..." : ""}`,
+    );
+  }
 
   for (const person of people) {
     try {
@@ -491,10 +503,11 @@ async function emailFromSite({ current, sections, freshKeys, warnings, done, sta
     if (TEST_EMAIL) email.subject = `[Test] ${email.subject}`;
     if (person.unsubscribeKey) email.headers = unsubscribeHeaders(`${site.url}/api/unsubscribe/${person.unsubscribeKey}`);
     delivery.due++;
+    const around = notReached.has(person.email.toLowerCase());
     try {
-      await sendWithRetry(email, person.email);
+      const sent = await sendWithRetry(email, person.email, around ? ["brevo"] : []);
       delivery.sent++;
-      console.log(`Emailed ${maskAddress(person.email)}: ${email.subject}`);
+      console.log(`Emailed ${maskAddress(person.email)}: ${email.subject}${around ? ` (via ${sent?.via ?? "another provider"}: Brevo hasn't been reaching them)` : ""}`);
     } catch (err) {
       console.warn(`Warning: couldn't email ${maskAddress(person.email)}: ${err.message}`);
       process.exitCode = 1;
@@ -508,11 +521,14 @@ async function emailFromSite({ current, sections, freshKeys, warnings, done, sta
   }
 }
 
-/** Sends one email, trying twice more (after 5s, then 20s) if every provider was full or down. */
-async function sendWithRetry(email, to, waits = [5_000, 20_000]) {
+/**
+ * Sends one email, trying twice more (after 5s, then 20s) if every provider
+ * was full or down. `avoid`: providers not to use for this person.
+ */
+async function sendWithRetry(email, to, avoid = [], waits = [5_000, 20_000]) {
   for (let attempt = 0; ; attempt++) {
     try {
-      return await sendEmail(email, { to });
+      return await sendEmail(email, { to, avoid });
     } catch (err) {
       // A refused email (e.g. a bad address) won't go on a retry either.
       if (err.rejected || attempt >= waits.length) throw err;

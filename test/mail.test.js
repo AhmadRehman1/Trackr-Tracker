@@ -177,3 +177,31 @@ test("an address the mailbox refuses is a refusal; a mailbox that's down or over
   const auth = await quietly(() => send(env(fakeSmtp({ reject: { AUTH: "535 5.7.8 authentication failed" } })), "digest", MESSAGE).catch((e) => e));
   assert.equal(auth.result.rejected, false);
 });
+
+// Someone Brevo isn't reaching (their last email bounced or was blocked)
+// gets theirs another way; the owner can also put another provider first.
+test("avoid leaves a provider out for one email, unless nothing else is set up", () =>
+  withProviders({}, async (p) => {
+    const server = fakeSmtp();
+    const around = await quietly(() => send(p.env({ ...SMTP, SMTP_CONNECT: server.connect }), "digest", MESSAGE, { avoid: ["brevo"] }));
+    assert.equal(around.result.via, "ses");
+    assert.deepEqual(p.sent.map((s) => s.via), ["ses"], "Brevo wasn't asked");
+    const noSes = await quietly(() => send(p.env({ ...SMTP, SMTP_CONNECT: server.connect, SES_ENABLED: "" }), "digest", MESSAGE, { avoid: ["brevo"] }));
+    assert.equal(noSes.result.via, "smtp", "SES off: the iCloud mailbox");
+    // Only Brevo set up: it still goes, rather than not at all.
+    const onlyBrevo = await quietly(() => send({ MAIL_DOMAIN: "ahmadstrackr.me", BREVO_API_KEY: "br_key", BREVO_API_URL: p.url }, "digest", MESSAGE, { avoid: ["brevo"] }));
+    assert.equal(onlyBrevo.result.via, "brevo");
+  }));
+
+test("first puts one of the type's providers first, and the rest follow in order", () =>
+  withProviders({}, async (p) => {
+    const down = fakeSmtp({ reject: { MAIL: "421 4.7.0 try again later" } });
+    const env = p.env({ ...SMTP, SMTP_CONNECT: down.connect });
+    const { result, lines } = await quietly(() => send(env, "digest", MESSAGE, { first: "smtp" }));
+    assert.equal(result.via, "brevo", "the mailbox was down, so Brevo sent it");
+    assert.match(lines[0], /via=smtp full or down/);
+    // A provider the type doesn't use is ignored: digests never go through Resend.
+    const resend = await quietly(() => send(env, "digest", MESSAGE, { first: "resend" }));
+    assert.equal(resend.result.via, "brevo");
+    assert.ok(!p.sent.some((s) => s.via === "resend"));
+  }));
