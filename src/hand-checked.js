@@ -167,8 +167,10 @@ function applyDate(e, d) {
   if (d.mayCloseEarly) e.mayCloseEarly = true;
   if (d.verified) e.verified = { ...d.verified };
   // Open after all: not "not open yet" any more (the note settleLinks wrote from it goes too).
+  // Marked as found by hand, so it isn't announced as "just opened": it may have opened weeks ago.
   if (d.open) {
     e.opening = null;
+    e.checkedOpen = true;
     if (e.details) e.details = e.details.replace(/^(?:Not open yet[^·]*|Opens \d[^·]*)(?:\s*·\s*)?/, "") || null;
   }
   if (d.notOpen) e.checkedNotOpen = true;

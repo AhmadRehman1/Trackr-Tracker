@@ -119,6 +119,18 @@ test("applyHandChecks: a date checked on the firm's page replaces the site's, an
   assert.deepEqual(bcg.opening, { opens: "2027-01-01" });
   assert.equal(bcg.deadline, "2027-01-24");
 
+  // Found open by hand: open on the site, but marked so it isn't emailed as "just opened".
+  const aspect = { company: "Aspect Capital", title: "Finance Assistant - Placement", url: "https://aspect.example/careers", opening: { lastYear: "2025-10-01" }, details: "Not open yet here (last year it opened 1 Oct), so check the firm's site · London" };
+  applyHandChecks([{ entries: [aspect] }], { checks: [], dates: [{ title: "Finance Assistant - Placement", url: "https://aspect.example/careers", open: true }], now: NOW });
+  assert.equal(aspect.opening, null);
+  assert.equal(aspect.checkedOpen, true);
+  assert.equal(aspect.details, "London");
+
+  // Macquarie's Technology Spring Insight had closed (8 Dec), though the 7 Dec check had it open.
+  const macquarie = CHECKED_DATES.find((d) => d.firm === "Macquarie Group" && d.title === "2027 Technology Spring Insight Programme");
+  assert.equal(macquarie.closed, true);
+  assert.equal(macquarie.open, undefined);
+
   // Every real one names a page, and a date that's a real day; "firm" only where it was read there.
   for (const d of CHECKED_DATES) {
     assert.match(d.url, /^https:\/\//, d.title);
