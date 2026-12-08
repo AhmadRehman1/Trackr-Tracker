@@ -14,14 +14,20 @@ import { send } from "../site/src/mail.js";
  *   AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_REGION, SES_ENABLED - SES
  *   SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS - the iCloud+ mailbox, the last fallback
  *   MAIL_ONLY                           - test runs only: one provider (e.g. "ses")
+ *   MORNING_EMAIL_VIA                   - optional: the provider to try first for
+ *                                         morning emails ("smtp" for the iCloud mailbox)
  *   REPLY_TO                            - optional (default info@TRACKER_DOMAIN)
  *   NOTIFY_EMAIL_TO                     - your address
  *   FRIENDS_EMAILS                      - optional, see parseRecipients()
+ *
+ * `avoid` leaves providers out for this one email (e.g. ["brevo"] for
+ * someone Brevo hasn't been delivering to), unless no other is set up.
  */
-export async function sendEmail(message, { to = env("NOTIFY_EMAIL_TO"), type = "digest" } = {}) {
+export async function sendEmail(message, { to = env("NOTIFY_EMAIL_TO"), type = "digest", avoid = [] } = {}) {
   if (!to) throw new Error("Cannot send notification email, missing environment variables: NOTIFY_EMAIL_TO");
   if (!mailDomain()) throw new Error("Cannot send email, missing environment variables: TRACKER_DOMAIN");
-  return send(mailEnv(), type, { ...message, to }, { only: env("MAIL_ONLY")?.toLowerCase() || null });
+  const first = type === "digest" ? env("MORNING_EMAIL_VIA")?.toLowerCase().replace(/^icloud$/, "smtp") || null : null;
+  return send(mailEnv(), type, { ...message, to }, { only: env("MAIL_ONLY")?.toLowerCase() || null, first, avoid });
 }
 
 /** The settings send() reads, trimmed (secrets pasted with a newline broke runs before). */

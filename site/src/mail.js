@@ -153,11 +153,16 @@ export const mask = (address) => String(address).replace(/^(.)[^@]*/, "$1***");
  * `type` ("auth", "digest" or "owner"). Resolves to { via, detail }; throws
  * if nothing sent it. A thrown error has `rejected` set when a provider
  * refused the email itself (e.g. a bad address) rather than being full or down.
+ * `first` puts one of the type's providers first; `avoid` leaves providers
+ * out (for someone one of them isn't reaching), unless no other is set up.
  * Test options: `only` one provider; `pretendFull` makes one act full.
  */
-export async function send(env, type, message, { only = null, pretendFull = null } = {}) {
-  const order = only ? [only] : ROUTES[type];
-  if (!order || (only && !PROVIDERS[only])) throw new Error(`Unknown email type or provider: ${only ?? type}`);
+export async function send(env, type, message, { only = null, pretendFull = null, first = null, avoid = [] } = {}) {
+  const route = ROUTES[type];
+  if (!route || (only && !PROVIDERS[only])) throw new Error(`Unknown email type or provider: ${only ?? type}`);
+  const reordered = route.includes(first) ? [first, ...route.filter((via) => via !== first)] : route;
+  const others = reordered.filter((via) => !avoid.includes(via));
+  const order = only ? [only] : others.some((via) => PROVIDERS[via].ready(env)) ? others : reordered;
   const tag = `mail type=${type} to=${mask(message.to)}`;
   const failures = [];
   for (const via of order) {

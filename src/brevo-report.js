@@ -44,10 +44,20 @@ const OUTCOMES = [
 /** A time as YYYY-MM-DD, for Brevo's startDate and endDate. */
 const ymd = (t) => new Date(t).toISOString().slice(0, 10);
 
+// How far back to look for whether Brevo is still reaching someone. Their
+// emails go another way meanwhile, so Brevo has nothing newer on them; after
+// this long Brevo gets another try.
+const HISTORY_DAYS = 8;
+// The events that say whether an email got there (not opens or clicks, which are many).
+const OUTCOME_EVENTS = ["delivered", "hardBounces", "softBounces", "blocked", "deferred", "spam", "unsubscribed"];
+// Blocked for the person's own reasons: their emails stay stopped, never sent another way.
+const THEIR_CHOICE = new Set(["contactFlaggedAsSpam", "unsubscribedViaEmail", "unsubscribedViaMA", "unsubscribedViaApi", "adminBlocked"]);
+
 /**
  * Brevo's transactional events since `since` (all pages, newest last),
- * and its blocked addresses: { events, blocked, domain }. `get(path)` is
- * fetchJson against Brevo with the key, or a stand-in in the tests.
+ * the last week's outcomes (`history`), and its blocked addresses:
+ * { events, history, blocked, domain }. `get(path)` is fetchJson against
+ * Brevo with the key, or a stand-in in the tests.
  */
 export async function readBrevo({ apiKey, base = API, domain, now = new Date(), get } = {}) {
   get ??= (path) => fetchJson(`${base}${path}`, { headers: { "api-key": apiKey } });
@@ -59,8 +69,23 @@ export async function readBrevo({ apiKey, base = API, domain, now = new Date(), 
     events.push(...got.filter((e) => Date.parse(e.date) >= since));
     if (got.length < PAGE) break;
   }
-  const blockedPage = await get(`/smtp/blockedContacts?limit=100&offset=0&sort=desc`);
-  const blocked = Array.isArray(blockedPage?.contacts) ? blockedPage.contacts : [];
+  const blocked = [];
+  for (let offset = 0; offset < 100 * 20; offset += 100) {
+    const page = await get(`/smtp/blockedContacts?limit=100&offset=${offset}&sort=desc`);
+    const got = Array.isArray(page?.contacts) ? page.contacts : [];
+    blocked.push(...got);
+    if (got.length < 100) break;
+  }
+  const history = [];
+  const historySince = ymd(now.getTime() - HISTORY_DAYS * DAY_MS);
+  for (const event of OUTCOME_EVENTS) {
+    for (let offset = 0; offset < PAGE * 4; offset += PAGE) {
+      const page = await get(`/smtp/statistics/events?startDate=${historySince}&endDate=${ymd(now)}&event=${event}&limit=${PAGE}&offset=${offset}&sort=desc`);
+      const got = Array.isArray(page?.events) ? page.events : [];
+      history.push(...got);
+      if (got.length < PAGE) break;
+    }
+  }
   // Whether Brevo may sign as our domain (DKIM): a domain Brevo hasn't authenticated looks spoofed to Gmail and Outlook.
   let domainState = null;
   if (domain) {
@@ -68,7 +93,47 @@ export async function readBrevo({ apiKey, base = API, domain, now = new Date(), 
     const found = (list?.domains ?? []).find((d) => String(d.domain_name ?? d.domain ?? "").toLowerCase() === domain.toLowerCase());
     domainState = list ? (found ? { authenticated: !!found.authenticated, verified: !!found.verified } : { missing: true }) : null;
   }
-  return { events, blocked, domain: domainState };
+  return { events, history, blocked, domain: domainState };
+}
+
+/**
+ * Who Brevo has stopped reaching, from what it said: { missed, optedOut },
+ * sets of lower-case addresses. `missed`: their last email in the last week
+ * bounced, was blocked or deferred with nothing delivered since, or Brevo
+ * blocks them after a bounce. A receiving server that turns Brevo away
+ * (university mail often does) bounces every email, so the run sends theirs
+ * another way. `optedOut`: they unsubscribed or marked one as spam (or the
+ * owner blocked them in Brevo); those stay stopped.
+ */
+export function brevoMisses({ history = [], blocked = [] } = {}) {
+  const key = (address) => String(address ?? "").trim().toLowerCase();
+  const missed = new Set();
+  const optedOut = new Set();
+  for (const b of blocked) {
+    const to = key(b.email);
+    if (!to) continue;
+    // An unknown reason counts as theirs: better a missed email than one they didn't want.
+    if (b.reason?.code === "hardBounce") missed.add(to);
+    else optedOut.add(to);
+  }
+  const last = new Map();
+  for (const e of history) {
+    const to = key(e.email);
+    const at = Date.parse(e.date);
+    const kind = String(e.event ?? "");
+    if (!to || Number.isNaN(at)) continue;
+    if (/^spam|^unsubscri/i.test(kind)) {
+      optedOut.add(to);
+      continue;
+    }
+    const seen = last.get(to) ?? { delivered: -Infinity, failed: -Infinity };
+    if (/^delivered/i.test(kind)) seen.delivered = Math.max(seen.delivered, at);
+    else if (/^(hard|soft)?bounce|^blocked|^deferred/i.test(kind)) seen.failed = Math.max(seen.failed, at);
+    last.set(to, seen);
+  }
+  for (const [to, seen] of last) if (seen.failed > seen.delivered) missed.add(to);
+  for (const to of optedOut) missed.delete(to);
+  return { missed, optedOut };
 }
 
 /**

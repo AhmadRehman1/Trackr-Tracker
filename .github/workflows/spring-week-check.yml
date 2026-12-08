@@ -66,6 +66,9 @@ jobs:
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           AWS_REGION: ${{ secrets.AWS_REGION }}
           SES_ENABLED: ${{ vars.SES_ENABLED }}
+          # Optional: the provider to try first for morning emails, e.g.
+          # "smtp" for the iCloud mailbox (repository variable).
+          MORNING_EMAIL_VIA: ${{ vars.MORNING_EMAIL_VIA }}
           SMTP_HOST: ${{ secrets.SMTP_HOST }}
           SMTP_PORT: ${{ secrets.SMTP_PORT }}
           SMTP_USER: ${{ secrets.SMTP_USER }}
