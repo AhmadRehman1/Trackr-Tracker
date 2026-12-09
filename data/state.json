@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-08T05:51:17.863Z",
+  "updatedAt": "2026-12-09T05:51:23.927Z",
   "trackerIssue": null,
   "siteImported": true,
-  "lastDailyRun": "2026-12-08",
+  "lastDailyRun": "2026-12-09",
   "widened": [
     "efinancialcareers",
     "firm-boards",
@@ -24,6 +24,9 @@
     "higherin:43387",
     "higherin:43388",
     "higherin:43428",
+    "higherin:43790",
+    "higherin:43791",
+    "higherin:43792",
     "higherin:43811",
     "higherin:45997",
     "higherin:46000",
@@ -34,6 +37,7 @@
     "higherin:46006",
     "higherin:46007",
     "higherin:46008",
+    "higherin:47751",
     "trackr:a63e7uhmeo",
     "trackr:a90bl4qxwf",
     "trackr:acjoeaxfvp",
@@ -368,7 +372,6 @@
     "trackr:twiav5mr2j",
     "trackr:txro22shvd",
     "trackr:u009d56g9z",
-    "trackr:u90ffc8sht",
     "trackr:ua2s6zlfxd",
     "trackr:udldh99my2",
     "trackr:udpmv2ci7s",
@@ -467,7 +470,6 @@
     "trackr:ytoz7s5j8r",
     "trackr:yty0uco78q",
     "trackr:yu6ehubqsu",
-    "trackr:ywq6th5esp",
     "trackr:yx7y1cnitj",
     "trackr:yxtfxs3j3i",
     "trackr:yyx3r7tvs3",
@@ -542,6 +544,10 @@
       "label": "MUFG — 2027 MUFG UK Summer Analyst Programme: Japanese Corporate Banking"
     },
     {
+      "id": "efinancialcareers:5LzZm1aqy9G5xvJn",
+      "label": "Rothschild & Co — UK Pioneer Work Experience Programme - Summer 2027"
+    },
+    {
       "id": "efinancialcareers:66Y1gzwjaMdQVa1k",
       "label": "Lendable — Credit Analyst Intern (June 2027)"
     },
@@ -588,10 +594,6 @@
     {
       "id": "efinancialcareers:bj24G0aeflxT5eec",
       "label": "Handelsbanken — Summer Internship 2027"
-    },
-    {
-      "id": "efinancialcareers:BZoh7vKfQvTG8Yqa",
-      "label": "Aon — Aon Summer Internship Programme 2027- Strategic Consulting"
     },
     {
       "id": "efinancialcareers:C7ThHNDYqbTQcfSz",
@@ -662,10 +664,6 @@
       "label": "Blackstone — 2027 Blackstone Technology & Innovations - Software Engineer Summer Analyst"
     },
     {
-      "id": "efinancialcareers:H9ZmjUbdf0DXx58t",
-      "label": "Aon — Aon Industrial Placement Programme 2027 - Marketing and Communications"
-    },
-    {
       "id": "efinancialcareers:haIyQ6FcOeNZKCW0",
       "label": "Blackstone — 2027 Blackstone Credit and Insurance, Infrastructure and Asset Based Credit Summer Analyst (London)"
     },
@@ -722,16 +720,16 @@
       "label": "Financial Conduct Authority — 2027 Data, Digital & Technology Summer Internship - London"
     },
     {
-      "id": "efinancialcareers:jdNlwlsxORz1VkC8",
-      "label": "Aon — Aon Summer Internship Programme 2027 - Actuarial Consulting - Pensions (London Only)"
-    },
-    {
       "id": "efinancialcareers:JhuYThGirtRtrqPN",
       "label": "Nationwide — Product, Change & Delivery Industrial Placement - Retail"
     },
     {
       "id": "efinancialcareers:JitIMww0qBHda3eD",
       "label": "Scotiabank — 2027 UK Technology Summer Internship (London (UK), ENG, GB)"
+    },
+    {
+      "id": "efinancialcareers:JtOqlcvCQeuaonoX",
+      "label": "CFC — CFC Summer Internship 2027"
     },
     {
       "id": "efinancialcareers:k3slzu62fGI83yqk",
@@ -780,6 +778,14 @@
     {
       "id": "efinancialcareers:nnqB2rLpgXNtmY27",
       "label": "Burges Salmon — Bristol Spring/Summer Vacation Scheme 2027"
+    },
+    {
+      "id": "efinancialcareers:oPCnlGpY6xAGKbZB",
+      "label": "Visa — Government Affairs Intern"
+    },
+    {
+      "id": "efinancialcareers:PBbBQqngIRnmBeKN",
+      "label": "Rothschild & Co — UK Horizon Women's Work Experience Programme - Summer 2027"
     },
     {
       "id": "efinancialcareers:q0OQkMLphIUQQVUa",
@@ -874,12 +880,12 @@
       "label": "Nationwide — Risk Summer Internship 2027"
     },
     {
-      "id": "efinancialcareers:WVwJz2ShRinWA6vF",
-      "label": "Blackstone — 2027 Blackstone Strategic Partners Private Equity Secondaries Summer Analyst (London)"
+      "id": "efinancialcareers:wp2dXw49wJp7jZ1L",
+      "label": "Vanguard — Investment Management Internship"
     },
     {
-      "id": "efinancialcareers:XAtlz4xYJqvEnZ3z",
-      "label": "PIMCO — 2027 Summer Intern - Account Analyst, London"
+      "id": "efinancialcareers:WVwJz2ShRinWA6vF",
+      "label": "Blackstone — 2027 Blackstone Strategic Partners Private Equity Secondaries Summer Analyst (London)"
     },
     {
       "id": "efinancialcareers:xct6Dx9i6NG1Uu0L",
@@ -1174,10 +1180,6 @@
       "label": "J.P. Morgan — 2027 AI Research Associate Program - Internship"
     },
     {
-      "id": "firm-boards:oracle-schroders-2518",
-      "label": "Schroders — 2027 Wealth Management (Transformation) Internship Programme"
-    },
-    {
       "id": "firm-boards:workday-barclays-JR-0000124685",
       "label": "Barclays — Quantitative Finance Associate Off Cycle Internship Programme 2027 London"
     },
@@ -1422,6 +1424,18 @@
       "label": "G-Research — Data Science Internship 2027"
     },
     {
+      "id": "higherin:43790",
+      "label": "Forvis Mazars — Insight Programmes 2027"
+    },
+    {
+      "id": "higherin:43791",
+      "label": "Forvis Mazars — Summer Internships 2027"
+    },
+    {
+      "id": "higherin:43792",
+      "label": "Forvis Mazars — Industrial Placements 2027"
+    },
+    {
       "id": "higherin:43811",
       "label": "Financial Conduct Authority — Accountancy & Finance Summer Internship 2027"
     },
@@ -1604,10 +1618,6 @@
     {
       "id": "higherin:46486",
       "label": "EY — Discover EY – Black Heritage in Business (Assurance) – April 2027 intake"
-    },
-    {
-      "id": "higherin:46493",
-      "label": "EY — Financial Restructuring Summer Internship – July 2027 - London"
     },
     {
       "id": "higherin:46499",
@@ -1947,11 +1957,19 @@
     },
     {
       "id": "higherin:47685",
-      "label": "Glencore — Industrial Placement Programme – Commercial Engineering 2027"
+      "label": "Glencore — Commercial Engineering Placement 2027"
     },
     {
       "id": "higherin:47722",
       "label": "GXO Logistics — GXO Summer Internship Program"
+    },
+    {
+      "id": "higherin:47741",
+      "label": "Centrica — Finance Summer Internship 2027"
+    },
+    {
+      "id": "higherin:47751",
+      "label": "Centrica — Finance Placement 2027"
     },
     {
       "id": "targetjobs:event-261417",
@@ -2002,20 +2020,8 @@
       "label": "Isam Securities — Quantitative Research Internship"
     },
     {
-      "id": "targetjobs:job-237851",
-      "label": "Virtu Financial — 2027 Summer Internship - Technical"
-    },
-    {
-      "id": "targetjobs:job-237853",
-      "label": "Virtu Financial — 2027 Summer Internship - Client Support"
-    },
-    {
       "id": "targetjobs:job-237975",
       "label": "Schroders — 2027 Client Group Internship Programme"
-    },
-    {
-      "id": "targetjobs:job-238795",
-      "label": "Nomura — Global Markets Digital Office - Summer Internship (Quants & Strats)"
     },
     {
       "id": "targetjobs:job-239959",
@@ -2030,10 +2036,6 @@
       "label": "RSM — Audit Placement - Reading - September 2027"
     },
     {
-      "id": "targetjobs:job-240153",
-      "label": "RSM — Audit Placement - Nottingham - September 2027"
-    },
-    {
       "id": "targetjobs:job-240155",
       "label": "RSM — Audit Placement - Newcastle - September 2027"
     },
@@ -2042,40 +2044,8 @@
       "label": "RSM — Audit Placement - Manchester - September 2027"
     },
     {
-      "id": "targetjobs:job-240161",
-      "label": "RSM — Audit Placement - London - September 2027"
-    },
-    {
-      "id": "targetjobs:job-240163",
-      "label": "RSM — Audit Placement - Liverpool - September 2027"
-    },
-    {
-      "id": "targetjobs:job-240167",
-      "label": "RSM — Audit Placement - Leeds - September 2027"
-    },
-    {
-      "id": "targetjobs:job-240175",
-      "label": "RSM — Audit Placement - Bristol - September 2027"
-    },
-    {
-      "id": "targetjobs:job-240177",
-      "label": "RSM — Audit Placement - Birmingham - September 2027"
-    },
-    {
-      "id": "targetjobs:job-240179",
-      "label": "RSM — Audit Placement - Belfast - September 2027"
-    },
-    {
       "id": "targetjobs:job-240185",
       "label": "RSM — Consulting Placement - Liverpool - September 2027"
-    },
-    {
-      "id": "targetjobs:job-240189",
-      "label": "RSM — Consulting Placement - Bristol - September 2027"
-    },
-    {
-      "id": "targetjobs:job-240191",
-      "label": "RSM — Consulting Placement - Birmingham - September 2027"
     },
     {
       "id": "targetjobs:job-240199",
@@ -2154,10 +2124,6 @@
       "label": "PRGX Global — Placement Analyst"
     },
     {
-      "id": "targetjobs:job-247371",
-      "label": "Amazon — Financial Analyst Intern 2027"
-    },
-    {
       "id": "targetjobs:job-247379",
       "label": "Amazon — Process Improvement Specialist Intern - 2027"
     },
@@ -2180,10 +2146,6 @@
     {
       "id": "targetjobs:job-247833",
       "label": "Rothschild & Co — UK Horizon Women's Work Experience Programme - Summer 2027"
-    },
-    {
-      "id": "targetjobs:job-248015",
-      "label": "G-Research — Spring into Quant Finance 2027"
     },
     {
       "id": "targetjobs:job-248533",
@@ -2234,16 +2196,8 @@
       "label": "EY — Technology Risk Industrial Placement – Northern Ireland – July 2027"
     },
     {
-      "id": "targetjobs:job-250739",
-      "label": "EY — Financial Restructuring Industrial Placement – Northern Ireland – July 2027"
-    },
-    {
       "id": "targetjobs:job-251217",
       "label": "Aon — Aon Summer Internship Programme 2027 - Insurance Actuarial Consulting & Reinsurance Analytics"
-    },
-    {
-      "id": "targetjobs:job-253049",
-      "label": "EY — EY-Parthenon Summer Internship Programme, July2027"
     },
     {
       "id": "targetjobs:job-253053",
@@ -2256,18 +2210,6 @@
     {
       "id": "targetjobs:job-253069",
       "label": "Investment20/20 — Investment Consultant Relations - Loomis Sayles"
-    },
-    {
-      "id": "targetjobs:job-253117",
-      "label": "EY — Financial Restructuring Summer Internship - July 2027"
-    },
-    {
-      "id": "targetjobs:job-253133",
-      "label": "EY — Infrastructure Advisory Summer Internship - July 2027"
-    },
-    {
-      "id": "targetjobs:job-253135",
-      "label": "EY — Strategy Summer Internship - July 2027"
     },
     {
       "id": "targetjobs:job-253149",
@@ -2314,12 +2256,8 @@
       "label": "EY — Audit Summer Internship - Northern Ireland - June 2027"
     },
     {
-      "id": "targetjobs:job-255897",
-      "label": "EY — Financial Restructuring – Industrial Placement"
-    },
-    {
-      "id": "targetjobs:job-255909",
-      "label": "EY — Risk Consulting Summer Internship - July 2027"
+      "id": "targetjobs:job-255891",
+      "label": "EY — Audit Industrial Placement - July 2027"
     },
     {
       "id": "targetjobs:job-255911",
@@ -2370,10 +2308,6 @@
       "label": "RSM — Audit Placement - September 2027"
     },
     {
-      "id": "targetjobs:job-256201",
-      "label": "RSM — Tax Placement - Birmingham - September 2027"
-    },
-    {
       "id": "targetjobs:job-256203",
       "label": "RSM — Tax Placement - Birmingham - September 2027"
     },
@@ -2408,14 +2342,6 @@
     {
       "id": "targetjobs:job-257101",
       "label": "M&G — Asset Management: COO Internship (London)"
-    },
-    {
-      "id": "targetjobs:job-257123",
-      "label": "EY — Risk Consulting Summer Internship - July 2027 - London"
-    },
-    {
-      "id": "targetjobs:job-257125",
-      "label": "EY — Risk Consulting Summer Internship - July 2027 - Manchester"
     },
     {
       "id": "targetjobs:job-257191",
@@ -2806,10 +2732,6 @@
       "label": "Method, A GlobalLogic Company — Residency Internship Program - Product Management"
     },
     {
-      "id": "targetjobs:job-262363",
-      "label": "Schroders — 2027 Wealth Management (Transformation) Internship Programme"
-    },
-    {
       "id": "targetjobs:job-262407",
       "label": "Financial Conduct Authority — 2027 Data, Digital & Technology Summer Internship"
     },
@@ -2864,6 +2786,10 @@
     {
       "id": "targetjobs:job-263355",
       "label": "Grant Thornton — Commercial Audit 12 Month Placement Programme (Summer 2027) - Birmingham"
+    },
+    {
+      "id": "targetjobs:job-263509",
+      "label": "Lloyds Banking Group — Wealth and Insurance Industrial Placement Scheme - Edinburgh"
     },
     {
       "id": "trackr:01zy4m51hk",
@@ -4942,10 +4868,6 @@
       "label": "CommonAI CIC — Software Engineer (Summer 2027 Internship)"
     },
     {
-      "id": "trackr:qj0rpyhrho",
-      "label": "Macquarie Group — 2027 Technology Spring Insight Programme"
-    },
-    {
       "id": "trackr:qkcvypi1yz",
       "label": "Citi — Investment Banking - FIG, Summer Analyst, 2027"
     },
@@ -5570,10 +5492,6 @@
       "label": "RBC Capital Markets — 2027 Summer Analyst - Quantitative Technology Services"
     },
     {
-      "id": "trackr:vyml6kww9z",
-      "label": "Sky — Summer Internship 2027"
-    },
-    {
       "id": "trackr:w2av2m4l7c",
       "label": "Saltgate — Summer Programme 2027"
     },
@@ -6099,6 +6017,10 @@
       "at": "2026-12-01",
       "first": null
     },
+    "higherin:47751": {
+      "at": "2026-12-09",
+      "first": null
+    },
     "trackr:1sfmysgly0": {
       "at": "2026-11-30",
       "first": null
@@ -6516,6 +6438,10 @@
       "at": "2026-12-07",
       "first": null
     },
+    "trackr:u90ffc8sht": {
+      "at": "2026-12-09",
+      "first": null
+    },
     "trackr:ubbv6p9tsy": {
       "at": "2026-11-30",
       "first": null
@@ -6569,6 +6495,10 @@
       "at": "2026-12-01",
       "first": null
     },
+    "trackr:xs9vqg4rnp": {
+      "at": "2026-12-09",
+      "first": null
+    },
     "trackr:y4qrqbhtim": {
       "at": "2026-11-30",
       "first": null
@@ -6580,11 +6510,6 @@
     "trackr:ymc33li3ty": {
       "at": "2026-11-30",
       "first": null
-    },
-    "trackr:ywq6th5esp": {
-      "at": "2026-11-30",
-      "first": false,
-      "quote": "College sophomores and juniors who are currently enrolled in an undergraduate degree program in a relevant field."
     },
     "trackr:yytzcyyd29": {
       "at": "2026-12-01",
