@@ -204,6 +204,22 @@ export const PROGRAMMES = [
     verified: { on: "2026-12-07", by: "firm" },
     until: "2027-01-24",
   },
+  // Checked 10 Dec 2026 on Knight Frank's own page.
+  {
+    id: "knight-frank-opening-doors-to-property-2027",
+    company: "Knight Frank",
+    title: "Opening Doors to Property",
+    url: "https://knightfrankearlycareers.com/jobs/opening-doors-to-property/",
+    kind: "Work experience",
+    // "Applications open: Monday 7th December 2026 / Applications close: 11:59pm on Monday 18th January 2027"
+    // "We reserve the right to close applications sooner at our discretion."
+    details: "London · Paid three days, 16–18 March 2027 · Networking event 11 Feb 2027",
+    years: { first: true, quote: "Be a first-year student on a three-year undergraduate degree programme, or a second-year student on a confirmed four-year undergraduate degree programme", from: "hand" },
+    deadline: "2027-01-18",
+    eventDate: "2027-03-16",
+    verified: { on: "2026-12-10", by: "firm" },
+    until: "2027-01-18",
+  },
 ];
 
 /** The hand-checked programme pages still in season. They aren't on The Trackr. */
