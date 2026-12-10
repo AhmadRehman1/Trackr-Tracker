@@ -140,3 +140,57 @@ test("checkListings: never a link to The Trackr's own site", () => {
   assert.deepEqual(fixed.trackrLinks.map((e) => e.key), ["trackr:a"]);
   assert.ok(warnings.some((w) => /only linked to The Trackr/.test(w)));
 });
+
+test("umbrella listings: one stream on another site is enough when the umbrella is only a careers search", () => {
+  const results = [
+    {
+      source: { id: "trackr" },
+      entries: [
+        // EY's search page, no date: Higherin's Assurance stream is the same programme.
+        L("trackr:ey", "EY", "Discover EY – Black Heritage in Business – 2027", { kind: "Insight programme", url: "https://ukstudents.ey.com/?jobs=%26program%5B%5D%3D73&paged=0" }),
+        // The same site listing both: two programmes, both kept.
+        L("trackr:visa", "Visa", "Spring Insight Day", { kind: "Spring week", url: "https://visa.example/careers" }),
+        L("trackr:visa-tech", "Visa", "Spring Insight Day - Technology", { kind: "Spring week", url: "https://visa.example/careers" }),
+        // An umbrella with its own closing date is a listing in its own right.
+        L("trackr:aon", "Aon", "Aon Summer Internship Programme 2027", { kind: "Summer internship", url: "https://jobs.aon.example/jobs?keywords=summer", deadline: "2026-12-10" }),
+        // A job's own page isn't a pointer to a search.
+        L("trackr:gt", "Grant Thornton", "Audit Placement 2027", { kind: "Placement", url: "https://gt.example/job/audit-placement-2027" }),
+        L("trackr:lazard", "Lazard", "Women in Finance Insight 2027", { kind: "Insight programme", url: "https://lazard.example/careers" }),
+      ],
+    },
+    {
+      source: { id: "higherin" },
+      entries: [
+        L("higherin:ey", "EY", "Discover EY – Black Heritage in Business (Assurance) – April 2027 intake", { kind: "Insight programme", url: "https://higherin.com/jobs/46486/ey", deadline: "2027-08-31" }),
+        L("higherin:aon", "Aon", "Aon Summer Internship Programme 2027 - Insurance Actuarial Consulting & Reinsurance Analytics", { kind: "Summer internship", url: "https://higherin.com/jobs/1/aon", deadline: "2027-01-04" }),
+        L("higherin:gt", "Grant Thornton", "Audit Placement 2027 - Reading", { kind: "Placement", url: "https://higherin.com/jobs/2/gt" }),
+        // Another year's stream isn't this year's programme.
+        L("higherin:old", "Lazard", "Women in Finance Insight 2026 (Advisory)", { kind: "Insight programme", url: "https://higherin.com/jobs/3/lazard" }),
+      ],
+    },
+  ];
+  dropCrossSourceDuplicates(results);
+  const dup = Object.fromEntries(results.flatMap((r) => r.entries).map((e) => [e.key, e.duplicateOf?.key ?? null]));
+  assert.equal(dup["trackr:ey"], "higherin:ey");
+  assert.deepEqual(keys(results), ["trackr:visa", "trackr:visa-tech", "trackr:aon", "trackr:gt", "trackr:lazard", "higherin:ey", "higherin:aon", "higherin:gt", "higherin:old"]);
+});
+
+test("the same site listing one programme twice, on two pages, with the same title and closing date, is one listing", () => {
+  const title = "Placement Student-ESG (Environmental, Social, and Governance) Regulatory Compliance";
+  const results = [
+    {
+      source: { id: "targetjobs" },
+      entries: [
+        L("tj:1", "KPIT", title, { kind: "Placement", deadline: "2026-12-23" }),
+        L("tj:2", "KPIT", title.replace("-", "–"), { kind: "Placement", deadline: "2026-12-23" }),
+        // No date to go by, or a different date: kept, they may be separate rounds or offices.
+        L("tj:3", "Cooper Parry", "Audit Placement Year", { kind: "Placement" }),
+        L("tj:4", "Cooper Parry", "Audit Placement Year", { kind: "Placement" }),
+        L("tj:5", "Arup", "Engineering Placement", { kind: "Placement", deadline: "2026-12-20" }),
+        L("tj:6", "Arup", "Engineering Placement", { kind: "Placement", deadline: "2027-01-31" }),
+      ],
+    },
+  ];
+  dropCrossSourceDuplicates(results);
+  assert.deepEqual(keys(results), ["tj:1", "tj:3", "tj:4", "tj:5", "tj:6"]);
+});

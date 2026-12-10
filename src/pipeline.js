@@ -229,10 +229,28 @@ function dropPlaceholders(results) {
  * Programme 2027 - Tax Services", "... - Actuarial Services" and so on, or
  * The Trackr's "Women in Business" (a search page) beside them. With two or
  * more streams listed at the same firm, the umbrella is a copy of the first.
+ * One stream is enough when the umbrella only points at the firm's careers
+ * search (no date, not a job's own page) and another site lists the stream:
+ * The Trackr's "Discover EY – Black Heritage in Business – 2027" (EY's
+ * search page, rolling) is Higherin's "Discover EY – Black Heritage in
+ * Business (Assurance) – April 2027 intake", which has the closing date.
+ * The same site listing both is left alone: it lists them as two programmes
+ * (Visa's "Spring Insight Day" and "Spring Insight Day - Technology").
  */
 function dropUmbrellas(results) {
   const kept = results.flatMap((r) => (r.error ? [] : r.entries.filter((e) => !e.duplicate)));
-  const bare = (t) => String(t ?? "").replace(/\b20\d\d(?:\s*[/–-]\s*(?:20)?\d\d\b)?/g, " ").replace(/\b(programmes?|programs?|schemes?)\b/gi, " ").replace(/\s+/g, " ").trim().toLowerCase();
+  // Without years or "programme", and without the dash a year leaves at the end ("Discover EY – ... – 2027").
+  const bare = (t) =>
+    String(t ?? "")
+      .replace(/\b20\d\d(?:\s*[/–-]\s*(?:20)?\d\d\b)?/g, " ")
+      .replace(/\b(programmes?|programs?|schemes?)\b/gi, " ")
+      .replace(/\s+/g, " ")
+      .replace(/[\s\-–—:|]+$/, "")
+      .trim()
+      .toLowerCase();
+  const yearsOf = (t) => (String(t ?? "").match(/\b20\d\d\b/g) ?? []).join(",");
+  const sourceOf = (e) => String(e.key).split(":")[0];
+  const pointer = (e) => !e.deadline && !e.eventDate && !jobPage(e.url);
   const byFirm = new Map();
   for (const e of kept) {
     const key = companyKey(e.company);
@@ -240,16 +258,25 @@ function dropUmbrellas(results) {
     byFirm.get(key).push(e);
   }
   for (const group of byFirm.values()) {
-    if (group.length < 3) continue;
+    if (group.length < 2) continue;
     for (const x of group) {
+      if (x.duplicate) continue;
       const head = bare(x.title);
       if (head.split(" ").length < 2) continue;
       const streams = group.filter((y) => y !== x && !y.duplicate && bare(y.title).startsWith(`${head} `) && /^\s*[-–:|(]/.test(bare(y.title).slice(head.length)));
-      if (streams.length < 2) continue;
+      const [only] = streams;
+      const oneElsewhere =
+        streams.length === 1 && pointer(x) && sourceOf(only) !== sourceOf(x) && only.kind === x.kind && (!yearsOf(x.title) || yearsOf(x.title) === yearsOf(only.title));
+      if (streams.length < 2 && !oneElsewhere) continue;
       x.duplicateOf = streams[0];
       x.duplicate = true;
     }
   }
+}
+
+/** Whether a link is a job's own page (it has an id or a slug of several words), not a careers home or search page. */
+function jobPage(url) {
+  return /\d{3,}|[a-z]+-[a-z]+-[a-z]+/i.test(page(url).replace(/^https?:\/\/[^/]+/, ""));
 }
 
 /**
@@ -270,6 +297,14 @@ function preferFirmDates(results) {
   }
 }
 
+/** The same firm and the same title, give or take punctuation ("Student-ESG" / "Student–ESG"). */
+function sameTitle(a, b) {
+  if (companyKey(a.company) !== companyKey(b.company)) return false;
+  const wa = titleWords(a.title);
+  const wb = titleWords(b.title);
+  return wa.size > 0 && wa.size === wb.size && [...wa].every((w) => wb.has(w));
+}
+
 /** A link without its query, fragment or trailing slash, for comparing pages. */
 function page(url) {
   return (url ?? "").split(/[?#]/)[0].replace(/\/$/, "").toLowerCase();
@@ -282,13 +317,16 @@ export function dropCrossSourceDuplicates(results) {
     const here = [];
     for (const e of r.entries) {
       // Another site's copy, or the same site listing it twice (same page,
-      // same closing date: "Spring Insight Event" and "... - EMEA").
+      // same closing date: "Spring Insight Event" and "... - EMEA"; or the
+      // very same title and closing date on two pages: TargetJobs' two
+      // "Placement Student-ESG ... Regulatory Compliance" at KPIT).
       // The same job on a firm's job board is the same listing, however a site spells the firm.
       const job = jobPosting(e.url);
       e.duplicateOf =
         (job && [...seen, ...here].find((s) => jobPosting(s.url) === job)) ??
         seen.find((s) => isSameProgramme(e, s)) ??
-        here.find((s) => page(s.url) === page(e.url) && s.deadline === e.deadline && isSameProgramme(e, s, { strict: true }));
+        here.find((s) => page(s.url) === page(e.url) && s.deadline === e.deadline && isSameProgramme(e, s, { strict: true })) ??
+        here.find((s) => !!e.deadline && s.deadline === e.deadline && (s.eventDate ?? null) === (e.eventDate ?? null) && s.kind === e.kind && sameTitle(s, e));
       e.duplicate = !!e.duplicateOf;
       if (!e.duplicate) here.push(e);
     }
