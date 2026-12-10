@@ -75,6 +75,12 @@ test("readYears: nothing either way, and the sentence that said it", () => {
   });
   assert.equal(readYears("x. ".repeat(10) + "Open to penultimate year students. " + "word ".repeat(60), NOW, "trackr").from, "trackr");
   assert.ok(readYears(`Open to first year students ${"and more words ".repeat(30)}`, NOW).quote.length <= 180);
+  // TTP's advert: "beginning of second year" is after two years done, not first years. Its quote has no "&#xa0;" left in it.
+  assert.deepEqual(readYears("<p>You must have completed at least 2 years of your degree when your internship begins, so students at the beginning of second year are welcome to apply.&#xa0;</p>", NOW), {
+    first: false,
+    quote: "You must have completed at least 2 years of your degree when your internship begins, so students at the beginning of second year are welcome to apply.",
+    from: "listing",
+  });
 });
 
 test("Higherin's year groups are the employer's own", () => {
