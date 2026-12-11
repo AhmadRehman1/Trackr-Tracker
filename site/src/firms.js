@@ -101,7 +101,13 @@ export function firmsOf(listings, everListed = []) {
   for (const company of everListed) {
     if (!namesAFirm(company)) continue;
     const firm = add(firmName(company), false);
-    if (firm) firm.past = true;
+    if (!firm) continue;
+    firm.past = true;
+    // The spelling it was listed under ("state-street-corporation") keeps
+    // sending you on, after the listing that gave it closes: Google and
+    // people's links still have it.
+    const own = slugOf(company);
+    if (own && own !== firm.slug) aliases.set(own, firm.slug);
   }
   const now = today();
   for (const l of listings) {

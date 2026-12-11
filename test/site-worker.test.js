@@ -1251,6 +1251,9 @@ test("a firm keeps its page after its last listing closes, so a link someone has
   assert.match(html, /<meta name="robots" content="noindex, follow">/, "but not in search results while it's empty");
   assert.doesNotMatch(await (await s.get("/sitemap.xml")).text(), /\/firms\/gone</, "nor in the sitemap");
   assert.match(await (await s.get("/firms")).text(), /href="\/firms\/gone"/, "still in the A to Z");
+  const spelled = await s.get("/firms/gone-ltd");
+  assert.equal(spelled.status, 301, "the spelling it was listed under still goes to its page");
+  assert.equal(spelled.headers.get("Location"), "https://ahmadstrackr.me/firms/gone");
 });
 
 test("a share link shows that listing first, and the link preview names it", async () => {
