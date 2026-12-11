@@ -319,8 +319,11 @@ test("dropGonePostings: Workday, asked one at a time, says a job has gone with e
     return answers[n];
   };
   const results = [{ entries }];
-  const gone = await dropGonePostings(results, { ask, workdayGapMs: 0 });
+  const said = [];
+  const gone = await dropGonePostings(results, { ask, workdayGapMs: 0, onWarning: (w) => said.push(w) });
   assert.deepEqual(gone.map((e) => e.title), ["Internship 1", "Internship 3"]);
+  assert.equal(said.length, 1);
+  assert.match(said[0], /Workday turned us away 3 times running, so \d+ Workday postings? (?:wasn't|weren't) checked/);
   assert.deepEqual(results[0].entries.map((e) => e.title), ["Internship 2", "Internship 4", "Internship 5", "Internship 6", "Internship 7", "Internship 8"]);
   assert.equal(most, 1);
   assert.ok(!asked.includes(8));
@@ -355,4 +358,12 @@ test("just opened: only what the sites show opening since last run, not what a h
   const notOpen = new Set(["trackr:still"]);
   const previous = new Set(["trackr:opened", "trackr:macquarie", "trackr:still", "higherin:copy"]);
   assert.deepEqual(justOpened([opened, checked, still, brandNew, copy], { wasNotOpen, notOpen, previous }), [opened]);
+});
+
+test("programmeLink reads links however their address is quoted", async () => {
+  const { programmeLink } = await import("../src/links.js");
+  const e = { company: "Acme", title: "Spring Insight Programme 2027", url: "https://acme.example/careers/" };
+  assert.equal(programmeLink("<a href='/jobs/12345-spring-insight-2027'>Spring Insight 2027</a>", e), "https://acme.example/jobs/12345-spring-insight-2027");
+  assert.equal(programmeLink("<a class=x href=/jobs/67890>Spring Insight Programme</a>", e), "https://acme.example/jobs/67890");
+  assert.equal(programmeLink('<a href="javascript:void(0)">Spring Insight</a><a href="mailto:x@acme.example">Spring Insight</a>', e), null);
 });

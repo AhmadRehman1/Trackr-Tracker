@@ -76,6 +76,11 @@ export default {
       ],
     );
     note("insight programmes", opportunities);
+    // Each has a closing date (the search asks for ones still open), so none
+    // at all means the field has been renamed, not that none close.
+    if (opportunities.documents.length >= 10 && !opportunities.documents.some((d) => toIsoDate(d.applicationDeadline))) {
+      warnings.push(`none of its ${opportunities.documents.length} insight programmes had a closing date we could read: its search may have renamed the field`);
+    }
     for (const doc of opportunities.documents) {
       if (isUnwantedTitle(doc.title)) continue;
       entries.push({
@@ -180,7 +185,11 @@ async function search(groups, fields) {
         includePromoted: false,
       },
     });
-    const page = data.search?.documents ?? [];
+    const page = (data.search?.documents ?? []).map(normalise);
+    // An answer with results but none we can read: its format has changed.
+    if (page.length > 0 && !page.some((d) => d.title && d.path)) {
+      throw new Error(`its search answered in a format we don't know (fields: ${Object.keys(data.search.documents[0] ?? {}).slice(0, 12).join(", ")})`);
+    }
     documents.push(...page);
     total = Number(data.search?.result_count) || documents.length;
     if (page.length < PAGE_SIZE || documents.length >= total) return { documents, total, complete: true };
@@ -188,11 +197,41 @@ async function search(groups, fields) {
   return { documents, total, complete: documents.length >= total };
 }
 
+/**
+ * A search result with the field names used below. The search is asked for
+ * fields by their index names (application_deadline_date) and has answered
+ * with camelCase ones (applicationDeadline); either is read, so a change
+ * between the two doesn't quietly empty a field. A date given as a unix
+ * timestamp in a string ("1796000000") becomes a number.
+ */
+function normalise(doc) {
+  const get = (...names) => names.map((n) => doc?.[n]).find((v) => v !== undefined && v !== null && v !== "");
+  const timestamp = (v) => (typeof v === "string" && /^\d{9,13}$/.test(v.trim()) ? Number(v) : v);
+  const type = get("opportunityType", "opportunity_type");
+  const organisation = get("parent_organisation_title");
+  return {
+    ...doc,
+    title: typeof get("title") === "string" ? get("title") : undefined,
+    path: get("path", "url"),
+    applicationUrl: get("applicationUrl", "application_url"),
+    applicationDeadline: timestamp(get("applicationDeadline", "application_deadline_date")),
+    startDate: timestamp(get("startDate", "event_start_date")),
+    opportunityType: type === undefined ? undefined : [type].flat(),
+    sourceOrganisationName: get("sourceOrganisationName", "source_organisation_name"),
+    organisation: doc?.organisation ?? (organisation ? { title: organisation } : undefined),
+  };
+}
+
+/** A TargetJobs page's full address (the search gives a path, or sometimes the whole address). */
+function siteUrl(path) {
+  return /^https?:\/\//i.test(path) ? path : SITE + path;
+}
+
 // The firm's own application page when TargetJobs has it, else the listing.
 // The listing is the backup if the firm's page goes (see checkLinks).
 function linkOf(doc) {
   const direct = cleanUrl(doc.applicationUrl);
-  return direct ? { url: direct, direct: true, fallbacks: [SITE + doc.path] } : { url: SITE + doc.path };
+  return direct ? { url: direct, direct: true, fallbacks: [siteUrl(doc.path)] } : { url: siteUrl(doc.path) };
 }
 
 // Names TargetJobs sometimes gives for a job fed in from a firm's

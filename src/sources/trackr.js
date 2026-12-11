@@ -10,7 +10,7 @@ import {
   isUnwantedTitle,
   kindFromTitle,
 } from "../filters.js";
-import { monthRangeIsOver, monthYearIsOver, parseDayMonthYear, singleDate, spellMonthYear, toIsoDate } from "../dates.js";
+import { monthRangeIsOver, monthYearIsOver, parseDayMonthYear, singleDate, spellMonthYear, today as londonToday, toIsoDate } from "../dates.js";
 import { fromTrackr } from "../application.js";
 import { readYears } from "../years.js";
 import { cleanUrl, isTrackrLink } from "../links.js";
@@ -60,7 +60,7 @@ export default {
 
   async fetch() {
     const season = currentSeason();
-    const today = new Date().toISOString().slice(0, 10);
+    const today = londonToday();
     const entries = new Map();
     const companies = new Set();
     // Some programmes are listed under two types with different ids.
@@ -122,7 +122,9 @@ export default {
           title: p.name,
           // Not open yet: no application link, so the firm's careers page.
           url,
-          opening: ownUrl || cleanUrl(p.url) ? null : { opens: day(p.openingDate), lastYear: day(p.lastYearOpening) },
+          // Open once The Trackr has an application link, even one to its own
+          // page: `url` is then the firm's careers page, since a Trackr page is never shown.
+          opening: (ownUrl || cleanUrl(p.url)) ? null : { opens: day(p.openingDate), lastYear: day(p.lastYearOpening) },
           kind,
           // An internship or placement from a wide feed (see FEEDS).
           ...(wide && { wide: true }),
@@ -170,12 +172,13 @@ function eligibilityLabel(p) {
 }
 
 function day(value) {
-  return typeof value === "string" && /^\d{4}-\d{2}-\d{2}/.test(value) ? value.slice(0, 10) : null;
+  return toIsoDate(value);
 }
 
 /** Applications closed, or (for events) the event date has passed. */
 function isOver(p, today) {
-  if (p.closingDate && p.closingDate.slice(0, 10) < today) return true;
+  const closes = toIsoDate(p.closingDate);
+  if (closes && closes < today) return true;
   const eventDay = singleDate(p.eventDate);
   if (eventDay !== null) return eventDay < today;
   // "Sep - Oct": a series whose last month has passed.

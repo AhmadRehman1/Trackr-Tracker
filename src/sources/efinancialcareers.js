@@ -1,14 +1,15 @@
 import { fetchJson } from "../http.js";
 import { isFirstYearTitle, isUkLocation, kindFromTitle, studentRoleKind } from "../filters.js";
-import { formatDate } from "../dates.js";
+import { deadlineFromText, formatDate } from "../dates.js";
 import { fromText } from "../application.js";
 import { readYears } from "../years.js";
 import { namesAFirm } from "../../site/app/src/lib/firms.js";
 
 // eFinancialCareers' public job-search API (used by its own site). Its search
 // is relevance-ranked and fuzzy - "spring week" also returns Java developer
-// roles - so each query only needs its first page, and titles are re-checked
-// locally.
+// roles - so titles are re-checked locally, and each query's pages are read
+// until one has nothing for students (everything after it is less relevant
+// still), up to MAX_PAGES.
 const SEARCH_URL = "https://job-search-api.efinancialcareers.com/v1/efc/jobs/search";
 const SITE = "https://www.efinancialcareers.co.uk";
 
@@ -29,45 +30,67 @@ const QUERIES = [
   "placement year",
 ];
 
+const PAGE_SIZE = 100;
+const MAX_PAGES = 5;
+
 export default {
   id: "efinancialcareers",
   name: "eFinancialCareers",
 
   async fetch() {
     const entries = new Map();
+    const warnings = [];
+    // Set when a query still had listings for students on its last page
+    // read: then none of eFC's listings count as closed for being missing
+    // today (see fullyLoaded).
+    let partial = false;
 
     for (const q of QUERIES) {
-      const params = new URLSearchParams({ q, countryCode2: "GB", page: "1", pageSize: "100", language: "en" });
-      const data = await fetchJson(`${SEARCH_URL}?${params}`);
-
-      for (const job of data.data ?? []) {
-        const location = job.jobLocation?.displayName ?? "";
-        const firstYear = isFirstYearTitle(job.title);
-        const wideKind = firstYear ? null : studentRoleKind(job.title);
-        if (entries.has(job.id) || (!firstYear && !wideKind)) continue;
-        if (!isUkLocation(location) || isLawFirmPosting(job)) continue;
-        entries.set(job.id, {
-          id: job.id,
-          ...companyAndTitle(job),
-          url: SITE + job.detailsPageUrl,
-          ...(firstYear ? { kind: kindFromTitle(job.title) } : { kind: wideKind, wide: true }),
-          application: fromText(job.description),
-          years: readYears(job.description),
-          described: !!job.description,
-          // No usable deadline: eFC's expirationDate is a far-future placeholder.
-          details: [
-            job.jobLocation?.city || location,
-            job.postedDate && `Posted ${formatDate(job.postedDate.slice(0, 10))}`,
-          ]
-            .filter(Boolean)
-            .join(" · "),
-        });
+      for (let page = 1; page <= MAX_PAGES; page++) {
+        const params = new URLSearchParams({ q, countryCode2: "GB", page: String(page), pageSize: String(PAGE_SIZE), language: "en" });
+        const jobs = (await fetchJson(`${SEARCH_URL}?${params}`)).data ?? [];
+        let relevant = 0;
+        for (const job of jobs) if (addJob(entries, job)) relevant++;
+        // The last page, or a page with nothing for students: nothing further down will have any.
+        if (jobs.length < PAGE_SIZE || relevant === 0) break;
+        if (page === MAX_PAGES) {
+          warnings.push(`its "${q}" search still had listings for students after ${MAX_PAGES} pages; only those were read`);
+          partial = true;
+        }
       }
     }
 
-    return { entries: [...entries.values()] };
+    return { entries: [...entries.values()], warnings, partial };
   },
 };
+
+/** Adds one search result to `entries` when it's for students in the UK; true if it was one (even if already added). */
+function addJob(entries, job) {
+  const location = job.jobLocation?.displayName ?? "";
+  const firstYear = isFirstYearTitle(job.title);
+  const wideKind = firstYear ? null : studentRoleKind(job.title);
+  if (!firstYear && !wideKind) return false;
+  if (!isUkLocation(location) || isLawFirmPosting(job)) return false;
+  if (entries.has(job.id)) return true;
+  entries.set(job.id, {
+    id: job.id,
+    ...companyAndTitle(job),
+    url: SITE + job.detailsPageUrl,
+    ...(firstYear ? { kind: kindFromTitle(job.title) } : { kind: wideKind, wide: true }),
+    application: fromText(job.description),
+    years: readYears(job.description),
+    described: !!job.description,
+    // eFC's expirationDate is a far-future placeholder: only a closing date written in the description.
+    deadline: deadlineFromText(job.description),
+    details: [
+      job.jobLocation?.city || location,
+      job.postedDate && `Posted ${formatDate(job.postedDate.slice(0, 10))}`,
+    ]
+      .filter(Boolean)
+      .join(" · "),
+  });
+  return true;
+}
 
 // Recruiting platforms post on firms' behalf as "Spring Insight (2027) |
 // Evercore", under their own name; credit the firm instead.

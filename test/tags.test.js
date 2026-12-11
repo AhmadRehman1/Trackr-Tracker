@@ -67,3 +67,31 @@ test("every tag the daily run gives is one the site knows, and tags carry their 
   assert.match(tagWords(["Investment banking"]), /\bib\b.*\bmergers\b/);
   assert.equal(tagWords(undefined), "");
 });
+
+test("'IT' only in capitals, 'impact' only as in impact investing, and corporate finance isn't accounting", () => {
+  assert.deepEqual(tags("Deloitte", "IT Audit Industrial Placement 2027"), ["Audit and accounting", "Technology", "Big Four"]);
+  assert.deepEqual(tags("Acme", "Make it count: Summer Internship"), []);
+  assert.deepEqual(tags("KKR", "2027 Off Cycle Intern - Private Equity - Global Impact"), ["Private equity", "Sustainability", "Private equity or VC"]);
+  assert.deepEqual(tags("Acme", "Impact Week 2027"), []);
+  assert.deepEqual(tags("Ardian", "Corporate Finance Intern - January 2027"), ["Investment banking", "Private equity or VC"]);
+  assert.deepEqual(tags("NatWest Group", "Finance - Internship"), ["Audit and accounting", "Bank"]);
+});
+
+test("who a programme is for comes from words that name those people, not look-alikes", () => {
+  const who = (title, details = "") => tagsFor({ company: "Acme", title, details }).filter((t) => ["Women", "Black heritage", "Ethnic minorities", "Social mobility", "Disability", "LGBTQ+"].includes(t));
+  // As listed today.
+  assert.deepEqual(who("Black Heritage Insight Week"), ["Black heritage"]);
+  assert.deepEqual(who("Black Talent in Business Programme 2027"), ["Black heritage"]);
+  assert.deepEqual(who("Advancing Social Mobility programme 2027"), ["Social mobility"]);
+  assert.deepEqual(who("Spring Insight", "Black Heritage · In person"), ["Black heritage"]);
+  assert.deepEqual(who("Spring Insight", "Disability"), ["Disability"]);
+  assert.deepEqual(who("Insight Day for Ethnic Minority Students"), ["Ethnic minorities"]);
+  assert.deepEqual(who("Pride in Finance Insight Evening"), ["LGBTQ+"]);
+  // Look-alikes.
+  assert.deepEqual(who("Minority Investments Summer Analyst"), []);
+  assert.deepEqual(who("African Markets Spring Week"), []);
+  assert.deepEqual(who("Black Box Trading Internship"), []);
+  assert.deepEqual(who("Take pride in your work: Summer Internship"), []);
+  assert.deepEqual(who("Trans-Atlantic Desk Summer Analyst"), []);
+  assert.deepEqual(who("Disability Insurance Claims Placement"), []);
+});

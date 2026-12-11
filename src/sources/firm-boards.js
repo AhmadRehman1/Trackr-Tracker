@@ -2,7 +2,7 @@ import { fetchJson as plainFetchJson, mapWithConcurrency } from "../http.js";
 import { isFirstYearTitle, isUkLocation, kindFromTitle, studentRoleKind } from "../filters.js";
 import { fromText } from "../application.js";
 import { readYears } from "../years.js";
-import { deadlineFromText } from "../dates.js";
+import { deadlineFromText, today as londonToday, toIsoDate } from "../dates.js";
 import { readFileSync } from "node:fs";
 
 // Smaller trading firms, hedge funds and boutiques often post spring/insight
@@ -224,7 +224,7 @@ export const PROGRAMMES = [
 
 /** The hand-checked programme pages still in season. They aren't on The Trackr. */
 export function programmePages(now = new Date()) {
-  const today = now.toISOString().slice(0, 10);
+  const today = londonToday(now);
   return PROGRAMMES.filter((p) => today <= p.until).map(({ until, ...p }) => ({ ...p, direct: true, handKept: true, deadline: p.deadline ?? null, notOnTrackr: true }));
 }
 
@@ -295,8 +295,8 @@ function forStudents(title) {
  * those are ignored; past dates are real (the posting has closed) and kept.
  */
 function plausibleDeadline(value) {
-  const iso = typeof value === "string" ? value.slice(0, 10) : null;
-  if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
+  const iso = typeof value === "string" ? toIsoDate(value) : null;
+  if (!iso) return null;
   const days = (Date.parse(iso) - Date.now()) / 86_400_000;
   return days >= -365 && days <= 300 ? iso : null;
 }
@@ -357,7 +357,8 @@ const ADAPTERS = {
     return jobs.map((j) => ({
       id: j.id,
       title: j.name,
-      location: j.location?.fullLocation ?? j.location?.city ?? "United Kingdom",
+      // Searched for in the UK (country=gb); with no place given, none is made up.
+      location: j.location?.fullLocation ?? j.location?.city ?? null,
       url: `https://jobs.smartrecruiters.com/${slug}/${j.id}`,
       description: async () => {
         const sections = (await fetchJson(`${api}/${j.id}`)).jobAd?.sections ?? {};
@@ -415,7 +416,7 @@ const ADAPTERS = {
   },
   async janestreet() {
     const site = "https://www.janestreet.com";
-    const today = new Date().toISOString().slice(0, 10);
+    const today = londonToday();
     const programmes = await fetchJson(`${site}/jobs/programs-endpoint.json`);
     // University programmes in London still taking applications.
     return programmes
@@ -461,6 +462,9 @@ const ADAPTERS = {
   },
 };
 
+// Job descriptions that couldn't be read this run (reset by fetch).
+let unreadDescriptions = 0;
+
 /** One board's listings: its student roles in the UK, each with its kind, closing date and what its description says. */
 async function readBoard(board) {
   const jobs = await ADAPTERS[board.ats](board);
@@ -469,8 +473,14 @@ async function readBoard(board) {
   return Promise.all(
     matching.map(async (j) => {
       // Oracle has the description and closing date on the job's own record.
-      const more = j.details ? await j.details().catch(() => ({})) : null;
-      const description = more ? more.ExternalDescriptionStr : await j.description().catch(() => null);
+      // One that can't be read is counted, for the run's warnings: without it
+      // the listing has no closing date from its text, nor year groups.
+      const unread = () => {
+        unreadDescriptions++;
+        return null;
+      };
+      const more = j.details ? await j.details().catch(() => unread() ?? {}) : null;
+      const description = more ? more.ExternalDescriptionStr : await j.description().catch(unread);
       return {
         id: `${board.ats}-${board.slug}-${j.id}`,
         company: board.company,
@@ -549,6 +559,7 @@ export default {
     const failures = [];
     const failedPrefixes = [];
     workdayRefusals = 0;
+    unreadDescriptions = 0;
     const fromSnapshot = (board) => (board.ats === "workday" ? snapshot?.boards?.[boardKey(board)]?.entries : null);
     const perBoard = await mapWithConcurrency(inTurn(BOARDS, now), 6, async (board) => {
       const saved = fromSnapshot(board);
@@ -568,6 +579,9 @@ export default {
       throw new Error(`every careers page failed, e.g. ${failures[0].company}: ${failures[0].message}`);
     }
     const warnings = summarise(failures);
+    if (unreadDescriptions > 0) {
+      warnings.push(`couldn't read ${unreadDescriptions} job description${unreadDescriptions === 1 ? "" : "s"}, so ${unreadDescriptions === 1 ? "that listing has" : "those listings have"} no closing date from ${unreadDescriptions === 1 ? "its" : "their"} text or year groups today`);
+    }
     const workdayBoards = BOARDS.filter((b) => b.ats === "workday").length;
     const saved = BOARDS.filter((b) => fromSnapshot(b)).length;
     const days = snapshot ? Math.floor((now - new Date(snapshot.at)) / 86_400_000) : null;

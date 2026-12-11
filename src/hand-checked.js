@@ -15,6 +15,7 @@
 // The newest checks come first and win.
 import { CHECKED_5_DEC } from "./hand-checked-dec.js";
 import { CHECKED_DATES } from "./checked-dates.js";
+import { today as londonToday } from "./dates.js";
 
 export const HAND_CHECKED_UNTIL = "2027-03-31";
 
@@ -127,7 +128,7 @@ const words = (title) => (title ?? "").toLowerCase().replace(/\s+/g, " ").trim()
  * Returns what was dropped. Nothing applies after HAND_CHECKED_UNTIL.
  */
 export function applyHandChecks(results, { checks = HAND_CHECKS, dates = CHECKED_DATES, until = HAND_CHECKED_UNTIL, now = new Date() } = {}) {
-  if (now.toISOString().slice(0, 10) > until) return [];
+  if (londonToday(now) > until) return [];
   const matches = (e) => (c) => words(c.title) === words(e.title) && page(c.url) === page(e.url);
   const find = (e) => checks.find(matches(e));
   const dropped = [];

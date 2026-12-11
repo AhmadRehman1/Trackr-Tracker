@@ -40,6 +40,9 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
+    # A run takes about 6 minutes; one stuck for hours would block the next
+    # morning's (see concurrency). The website stops a re-run from emailing twice.
+    timeout-minutes: 45
     steps:
       # The branch itself, not the commit the run started on, so a backup
       # run that waited sees the state the earlier run pushed.

@@ -32,7 +32,7 @@ const AREA = [
   ],
   ["Research and economics", /(?<!user |market |ux |customer |clinical )\bresearch\b|econom|\bmacro\b|\bstrategist\b/],
   ["Risk and compliance", /\brisks?\b|compliance|financial crime|\baml\b|\bkyc\b|fraud|regulat|\bconduct\b|anti[\s-]*money/],
-  ["Audit and accounting", /\baudit|forensic|assurance|accounting|accountan|\bacca\b|\baca\b|\bcima\b|\bfinance (?:function|team|department|graduate|placement|intern|analyst|summer)|financial (?:control|accounting|reporting|analyst)|product control|\btreasury\b|\bfp\s?&\s?a\b|controller|^finance\b|\bcorporate finance and accounting\b/],
+  ["Audit and accounting", /\baudit|forensic|assurance|accounting|accountan|\bacca\b|\baca\b|\bcima\b|(?<!corporate |structured |leveraged |acquisition |trade |project |sustainable |quantitative |asset |real estate |infrastructure )\bfinance (?:function|team|department|graduate|placement|intern|analyst|summer)|financial (?:control|accounting|reporting|analyst)|product control|\btreasury\b|\bfp\s?&\s?a\b|controller|^finance\b|\bcorporate finance and accounting\b/],
   ["Tax", /\btax/],
   ["Deals", /\bdeals?\b|transaction services|valuations?|due diligence|deal advisory|\bstrategy and transactions\b|\bturnaround\b/],
   ["Consulting", /consult|(?<!investment |trading |portfolio |quant )\bstrategy\b|transformation|management advis|\bparthenon\b/],
@@ -40,12 +40,13 @@ const AREA = [
   ["Insurance", /insur|underwrit|reinsur|\bclaims\b|\bbrok(?:ing|er|ers|erage)\b(?<!prime brok\w*)|lloyd['’]?s market|\bspecialty\b/],
   [
     "Technology",
-    /technolog|\btech\b|software|engineer(?:ing)? (?:intern|placement|summer)|software engineer|developer|\bdev ?ops\b|\bsre\b|\bit\b|cyber|cloud|infrastructure(?! invest)|full[\s-]*stack|front[\s-]*end|back[\s-]*end|platform engineer|systems? (?:engineer|developer)|\bprogramm(?:er|ing)\b|information security|\bsecurity engineer|digital(?! marketing)|\bqa\b|\btest(?:ing)? engineer/,
+    /technolog|\btech\b|software|engineer(?:ing)? (?:intern|placement|summer)|software engineer|developer|\bdev ?ops\b|\bsre\b|cyber|cloud|infrastructure(?! invest)|full[\s-]*stack|front[\s-]*end|back[\s-]*end|platform engineer|systems? (?:engineer|developer)|\bprogramm(?:er|ing)\b|information security|\bsecurity engineer|digital(?! marketing)|\bqa\b|\btest(?:ing)? engineer/,
   ],
   ["Data and AI", /\bdata\b|analytics|machine learning|\bml\b|\bai\b|artificial intelligence|\bnlp\b|\bllm/],
   ["Operations", /operations|\bops\b|middle office|back office|settlements|client services|fund services|custody/],
   ["Real estate", /real estate|property|\breit\b|real assets/],
-  ["Sustainability", /\besg\b|sustainab|climate|net zero|\bgreen\b|\bimpact\b|energy transition/],
+  // "Impact" only as in impact investing ("Global Impact", KKR's fund), not "Impact Week" or "make an impact".
+  ["Sustainability", /\besg\b|sustainab|climate|net zero|\bgreen\b|\bimpact (?:invest\w*|funds?|capital|equity|partners|ventures)\b|\b(?:global|social|environmental|positive) impact\b|energy transition/],
   ["Marketing", /marketing|(?<!tele)communications|\bbrand (?:management|marketing|strategy|innovation)|\bpr\b|\bsocial media\b/],
   [
     "Engineering",
@@ -128,19 +129,29 @@ const AREA_OF_NAME = [
   ["Real estate", /real estate|propert|\bcbre\b|colliers|cushman|\bjll\b|knight frank|savills|carter jonas|british land|landsec|greystar|grosvenor|canary wharf|\bhines\b|\bsegro\b|derwent london|\bunite students\b|\bbritish property\b|\bstrutt\b|\bavison young\b|\bgerald eve\b|\blambert smith\b|\bbnp paribas real estate\b/],
   ["Actuarial", /actuar|\blcp\b|lane clark|barnett waddingham|hymans robertson|\bisio\b|\bxps\b|\bbarnett\b/],
   ["Private equity", /\binfra(?:structure)? (?:partners|investors|advisors|capital)|\bequitix\b|\bbgf\b/],
-  ["Sustainability", /\bclimate\b|\bimpact\b|\bgreen\b|\brenewable/],
+  ["Sustainability", /\bclimate\b|\bimpact (?:invest\w*|funds?|capital|equity|partners|ventures)\b|\bgreen\b|\brenewable/],
   // The Big Four's strategy arm.
   ["Consulting", /parthenon/],
 ];
 
-// Who a programme is for, from its title or details ("Women", The Trackr's "Black Heritage/Social Mobility/Disability").
+// Who a programme is for, from its title or details ("Women", The Trackr's
+// "Black Heritage/Social Mobility/Disability"). Only words that name the
+// people it's for: "Minority Investments" isn't for ethnic minorities,
+// "African Markets" isn't a Black heritage programme, and "take pride" or a
+// "Trans-Atlantic" desk says nothing about LGBTQ+ students.
 const GROUPS = [
   ["Women", /\bwom[ae]n['’]?s?\b|\bfemales?\b|\bgirls?\b/],
-  ["Black heritage", /\bblack\b|african[\s-]*caribbean|\bafrican\b|\bcaribbean\b/],
-  ["Ethnic minorities", /ethnic|\bbame\b|\bbme\b|\bminorit|\bmulticultural\b|\bdiverse talent\b|\bpeople of colou?r\b/],
+  [
+    "Black heritage",
+    /\bblack (?:heritage|talent|students?|british|interns?|undergraduates?|futures?|professionals?|excellence|founders|leaders?|achievers|scholars?|graduates?|in (?:business|finance|banking|tech|technology|markets|law|consulting|asset management|investing))\b|\bblack[\s-]+(?:and|&)[\s-]+(?:asian|minority)|african[\s-]*caribbean|\bblack african\b|\b(?:african|caribbean|black) heritage\b|\b10,?000 black interns\b/,
+  ],
+  [
+    "Ethnic minorities",
+    /\bethnic(?:ally)?[\s-]+(?:minorit|divers)|\bminority[\s-]+ethnic|\bbame\b|\bbme\b|\bminorit(?:y|ies) (?:backgrounds?|students|groups|communities|talent|candidates)\b|\bmulticultural\b|\bdiverse talent\b|\bpeople of colou?r\b/,
+  ],
   ["Social mobility", /social mobility|socio[\s-]*economic|first[\s-]*generation|\bfirst[\s-]*gen\b|state school|widening (?:participation|access)|free school meals|low[\s-]*income|\bunderrepresented\b|\bunder[\s-]represented\b|\bsponsors for educational opportunity\b|\bseo london\b|\bupreach\b|\bnaturally talented\b|\bsutton trust\b|\bsmf\b|\baccess\b(?= programme)/],
-  ["Disability", /disab|neuro[\s-]*(?:divers|inclusi)|\bneurodivergent\b|\bmyplus\b|\bautis/],
-  ["LGBTQ+", /lgbt|\bqueer\b|\bpride\b|\btrans(?:gender)?\b/],
+  ["Disability", /\bdisab(?:led|ility|ilities)\b(?! insurance| benefits? (?:team|claims))|neuro[\s-]*(?:divers|inclusi)|\bneurodivergent\b|\bmyplus\b|\bautis/],
+  ["LGBTQ+", /lgbt|\bqueer\b|\bpride (?:network|insight|programme|in (?:finance|business|banking|tech|the city))\b|\btransgender\b|\bnon[\s-]*binary\b|\btrans (?:and|&) non/],
 ];
 
 // Firms whose "engineers" write software.
@@ -173,6 +184,9 @@ export function tagsFor(e) {
   const found = new Set();
 
   for (const [tag, pattern] of AREA) if (pattern.test(title)) found.add(tag);
+  // "IT" only in capitals ("IT Audit Placement"): in lower case it's the word "it" ("Make it count"). Not in a title all in capitals.
+  const original = String(e.title ?? "");
+  if (/\bIT\b/.test(original) && /[a-z]/.test(original)) found.add("Technology");
   // "Software engineering" is technology, not engineering; a "Data Engineer" is data.
   if (found.has("Engineering") && (found.has("Technology") || found.has("Data and AI"))) found.delete("Engineering");
   const firmTypes = FIRM_TYPES.filter(([, pattern]) => pattern.test(company)).map(([tag]) => tag);

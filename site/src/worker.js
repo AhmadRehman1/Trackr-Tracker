@@ -289,6 +289,7 @@ async function route(request, env, url) {
     if (method === "GET" && path === "/api/admin/listings/first-seen") return json(await firstSeen(db));
     if (method === "GET" && path === "/api/admin/listings/tracked") return json(await trackedListings(db));
     if (method === "GET" && path === "/api/admin/cron-runs") return json(await cronRuns(db));
+    if (method === "POST" && path === "/api/admin/morning-emails") return json(await morningEmails(db, await body(request)));
     if (method === "GET" && path === "/api/admin/link-requests") return json(await linkRequests(db, env));
     if (method === "GET" && path === "/api/admin/ref-codes") return json(await refCodes(db));
     if (method === "POST" && path === "/api/admin/test-email") return json(await testEmail(db, env, url, await body(request)));
@@ -1702,6 +1703,24 @@ async function mergeListings(db, { pairs }) {
     moved += copied.meta?.changes ?? 0;
   }
   return { moved };
+}
+
+/**
+ * { day: "YYYY-MM-DD", action: "claim" | "release" } - the morning run
+ * claims the day before emailing anyone: { claimed: true } the first time,
+ * false if a run already has, so a second run that day sends nothing. A run
+ * that couldn't send any email releases the day for the next run to retry.
+ */
+async function morningEmails(db, { day, action } = {}) {
+  if (typeof day !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(day) || (action !== "claim" && action !== "release")) {
+    throw new HttpError(400, 'Expected { day: "YYYY-MM-DD", action: "claim" | "release" }');
+  }
+  if (action === "release") {
+    const { meta } = await db.prepare("DELETE FROM morning_emails WHERE day = ?1").bind(day).run();
+    return { released: (meta?.changes ?? 0) === 1 };
+  }
+  const { meta } = await db.prepare("INSERT INTO morning_emails (day, claimed_at) VALUES (?1, ?2) ON CONFLICT (day) DO NOTHING").bind(day, new Date().toISOString()).run();
+  return { claimed: (meta?.changes ?? 0) === 1 };
 }
 
 async function retireListings(db, { seenAt, sources, keys }) {
