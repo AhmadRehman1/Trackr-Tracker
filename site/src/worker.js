@@ -12,7 +12,7 @@
 
 import { calendarFeed } from "./calendar.js";
 import { canSend, send } from "./mail.js";
-import { isOpen, isPast, renderPage, sitemap, today } from "./seo.js";
+import { bootText, isOpen, isPast, renderPage, sitemap, today } from "./seo.js";
 import { reviewInput, reviewsBody } from "./reviews.js";
 import { breadcrumbs, firmBody, firmMeta, firmsIndexBody, firmsOf, hasPage, indexedFirms, inTemplate } from "./firms.js";
 import { MAX_PICKS, askModel, asksAsFirstYear, isAllowanceError, kindsOf, pickInput, readPicks, readRequest, readSearch, searchInput, shortlist, wordsPlan } from "./suggest.js";
@@ -162,13 +162,14 @@ export async function withCarry(res, carried) {
 }
 
 /**
- * A static page from site/public. /signup (and /signin) get the line of
+ * A static page from site/public. /signup and /signin (signin.html, the
+ * same form worded for signing in) get the line of
  * proof under the button (the live count and when it was checked), kept in
  * Cloudflare's cache under the snapshot and the day; left empty, never made
  * up, if the listings can't be read.
  */
 async function staticPage(request, env, url, name) {
-  const file = new URL(`/${name === "signin" ? "signup" : name}`, url);
+  const file = new URL(`/${name}`, url);
   if (name !== "signup" && name !== "signin") return env.ASSETS.fetch(new Request(file, request));
   // One copy whatever the link carried (?from=, ?ref=, ?follow=): the page is the same.
   const bare = new Request(new URL(url.pathname, url), { method: request.method });
@@ -1812,8 +1813,8 @@ async function appPage(env, url, request, page) {
   try {
     const data = await openListings(env.DB);
     const memo = await openListingsText(env.DB);
-    // The listings for the page's script, escaped once and kept, and the page body kept for the day.
-    memo.boot ??= (await demoText(env.DB)).replace(/</g, "\\u003c");
+    // The listings for the page's script, packed and escaped once and kept, and the page body kept for the day.
+    memo.boot ??= bootText(data);
     memo.pages ??= {};
     body = renderPage(html, page, data, url.origin, memo.boot, memo.pages);
   } catch (err) {

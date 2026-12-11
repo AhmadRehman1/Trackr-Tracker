@@ -1,0 +1,5 @@
+# How to report a security problem with ahmadstrackr.me (RFC 9116).
+Contact: mailto:info@ahmadstrackr.me
+Expires: 2027-12-31T23:59:00.000Z
+Preferred-Languages: en
+Canonical: https://ahmadstrackr.me/.well-known/security.txt

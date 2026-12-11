@@ -1,21 +1,32 @@
 import Page from "../components/Page.jsx";
 import { MAIL_FROM, MAIL_REPLIES } from "../lib/constants.js";
 
-/** /signup (and /signin, the same page): get your tracker. /signup.js runs the form. */
-export default function Signup() {
+// /signin is the same form, sent already worded for signing in, so nothing
+// on it changes once it's on screen (the sign-up pitch and terms are hidden).
+const SIGN_IN = {
+  title: "Sign in",
+  description: "Sign in to your free Ahmad’s Trackr: enter the email you signed up with and we’ll send your private link again.",
+  lede: "Enter the email you signed up with and we'll send your private link again. There's no password.",
+  button: "Email me my link",
+};
+
+/** /signup (and /signin, with `signIn`): get your tracker. /signup.js runs the form. */
+export function Signup({ signIn = false }) {
   return (
     <Page
-      title="Get started"
-      description="Get your free spring week and internship tracker: every listing in one place, your applications in order, and an email before anything closes."
-      path="/signup"
+      title={signIn ? SIGN_IN.title : "Get started"}
+      description={signIn ? SIGN_IN.description : "Get your free spring week and internship tracker: every listing in one place, your applications in order, and an email before anything closes."}
+      path={signIn ? "/signin" : "/signup"}
       bodyClass="signup-page"
       scripts={["/signup.js"]}
     >
-      <section className="signup" aria-labelledby="page-title">
+      <section className={signIn ? "signup single" : "signup"} aria-labelledby="page-title">
         <div className="signup-main">
-          <p className="kicker" id="signup-kicker">Get started</p>
-          <h1 id="page-title">Get your free tracker</h1>
-          <p className="lede" id="signup-lede">Spring weeks, internships and placements, your applications in one place, and an email before anything closes.</p>
+          <p className="kicker" id="signup-kicker">{signIn ? "Sign in" : "Get started"}</p>
+          <h1 id="page-title">{signIn ? SIGN_IN.title : "Get your free tracker"}</h1>
+          <p className="lede" id="signup-lede">
+            {signIn ? SIGN_IN.lede : "Spring weeks, internships and placements, your applications in one place, and an email before anything closes."}
+          </p>
           <p className="signup-have" id="signup-have" hidden>You already have a tracker on this device. <a href="/">Open my tracker</a></p>
           <form className="join-form signup-form" id="signup-form" noValidate>
             <div className="join-field">
@@ -25,12 +36,12 @@ export default function Signup() {
             </div>
             <input className="trap" name="trap" id="signup-trap" tabIndex={-1} autoComplete="off" aria-hidden="true" hidden />
             {" "}
-            <button type="submit" id="signup-button">Get my tracker</button>
+            <button type="submit" id="signup-button">{signIn ? SIGN_IN.button : "Get my tracker"}</button>
           </form>
           {/* The live count and when it was checked: the Worker fills it in (site/src/worker.js, staticPage). */}
           <p className="join-proof" id="signup-proof"></p>
           <p className="join-note" id="signup-note" role="status" aria-live="polite">
-            No password. We email you a private link from {MAIL_FROM}. Check your spam folder if it’s not there in a minute.
+            {signIn ? "We’ll send your private link to this address" : "No password. We email you a private link"} from {MAIL_FROM}. Check your spam folder if it’s not there in a minute.
           </p>
           <div className="signup-sent" id="signup-sent" tabIndex={-1} hidden>
             <h2>Check your inbox</h2>
@@ -45,10 +56,20 @@ export default function Signup() {
             <p className="sent-actions"><button type="button" className="button quiet" id="signup-resend" disabled>Send it again</button> <span id="signup-resend-note" className="hint" role="status"></span></p>
             <button type="button" className="link-button" id="signup-again">Use a different email</button>
           </div>
-          <p className="signup-switch" id="signup-switch">Already signed up? <a href="/signin">Sign in</a></p>
-          <p className="hint signup-legal">By signing up you agree to our <a href="/terms">terms</a> and <a href="/privacy">privacy policy</a>.</p>
+          <p className="signup-switch" id="signup-switch">
+            {signIn ? (
+              <>
+                New here? <a href="/signup">Get started</a>
+              </>
+            ) : (
+              <>
+                Already signed up? <a href="/signin">Sign in</a>
+              </>
+            )}
+          </p>
+          <p className="hint signup-legal" hidden={signIn}>By signing up you agree to our <a href="/terms">terms</a> and <a href="/privacy">privacy policy</a>.</p>
         </div>
-        <aside className="signup-side" aria-labelledby="side-title">
+        <aside className="signup-side" aria-labelledby="side-title" hidden={signIn}>
           {/* Level with the form on computers; hidden on phones. */}
           <figure className="shot signup-shot"><picture> <source srcSet="/shots/app-desktop-dark.png" media="(prefers-color-scheme: dark)" /> <img src="/shots/app-desktop-light.png" width="720" height="720" alt="The tracker on a laptop: a summary of your applications, what’s due next, and each one on a board by stage." /> </picture></figure>
           <h2 id="side-title" className="side-title">What you get</h2>
@@ -62,4 +83,12 @@ export default function Signup() {
       </section>
     </Page>
   );
+}
+
+export default function SignupPage() {
+  return <Signup />;
+}
+
+export function SigninPage() {
+  return <Signup signIn />;
 }
