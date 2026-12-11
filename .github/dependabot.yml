@@ -1,0 +1,18 @@
+# Opens a pull request when a GitHub Action used in .github/workflows has a
+# new version (checkout, setup-node, upload-artifact and so on), so they
+# don't fall behind or keep running on an old Node. One pull request a week
+# at most, with every update in it; the tests run on it like any other.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "08:17"
+      timezone: Europe/London
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: "Actions"

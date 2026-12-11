@@ -5,17 +5,19 @@ name: Deploy tracker website
 # secrets (see the README). Safe to re-run: the database is created once and
 # kept, and only new migrations are applied.
 
+# Deploys main once its tests (test.yml) have passed, so a change that
+# breaks them never goes live. Runs for every merge; deploying is quick and
+# safe to repeat.
 on:
-  push:
+  workflow_run:
+    workflows: ["Tests"]
+    types: [completed]
     branches: [main]
-    # The Worker also bundles shared rules from src/ (filters, firm tests,
-    # first-year rules) and aws4fetch from the root package, so a change to
-    # those must redeploy it too.
-    paths: ["site/**", "src/**", "trackr_ref_codes.json", "package-lock.json", ".github/workflows/deploy-site.yml"]
   workflow_dispatch:
 
 permissions:
   contents: read
+  actions: read # to see which commit main's newest test run is for
 
 concurrency:
   group: deploy-site
@@ -23,6 +25,10 @@ concurrency:
 
 jobs:
   deploy:
+    # A merge to main whose tests passed (not a pull request's run), or a manual run.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -30,14 +36,38 @@ jobs:
     env:
       WRANGLER_SEND_METRICS: "false"
     steps:
+      # The commit that was tested, not whatever main is now.
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      # If a later merge's tests are already running or done, that one deploys
+      # instead, so an older commit can't go live after a newer one.
+      - name: Check this is main's newest tested commit
+        id: newest
+        if: github.event_name == 'workflow_run'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TESTED: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          newest=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/test.yml/runs?branch=main&event=push&per_page=1" --jq '.workflow_runs[0].head_sha')
+          if [ -n "$newest" ] && [ "$newest" != "$TESTED" ]; then
+            echo "::notice::Skipped: main has a newer merge ($newest), which deploys once its tests pass."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
 
       - uses: actions/setup-node@v5
+        if: steps.newest.outputs.skip != 'true'
         with:
           node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            site/app/package-lock.json
 
       - name: Check the Cloudflare secrets
         id: secrets
+        if: steps.newest.outputs.skip != 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
