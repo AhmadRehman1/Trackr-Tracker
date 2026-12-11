@@ -1,8 +1,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { TRACKR_PAGE, checkLinks, cleanUrl, closedReason, deadLinkWarnings, dropGonePostings, genericLanding, justOpened, openingNote, postingCheck, settleLinks } from "../src/links.js";
+import { TRACKR_PAGE, checkLinks, cleanUrl, closedReason, deadLinkWarnings, dropGonePostings, genericLanding, isSearchPage, justOpened, openingNote, postingCheck, settleLinks } from "../src/links.js";
 
 const NOW = new Date("2026-10-13T06:00:00Z");
+
+test("cleanUrl takes a link pasted onto the end of the same site's link, and leaves addresses carried on purpose", () => {
+  assert.equal(cleanUrl("https://www.bgf.co.uk/careers/https:/www.bgf.co.uk/careers/"), "https://www.bgf.co.uk/careers/");
+  assert.equal(cleanUrl("https://www.example.com/job?next=https://www.example.com/x"), "https://www.example.com/job?next=https://www.example.com/x");
+  assert.equal(cleanUrl("https://web.archive.org/web/2020/https://x.com/a"), "https://web.archive.org/web/2020/https://x.com/a");
+});
 
 test("cleanUrl drops tracking parameters and rejects non-links", () => {
   assert.equal(
@@ -150,6 +156,29 @@ test("checkLinks: slow sites, bot walls and server errors are kept; a site with 
   assert.match(dead[0].reason, /no longer exists/);
   assert.equal(asked.filter((u) => u === "https://busy.example/jobs/1").length, 2, "a server error is tried twice");
   assert.equal(asked.filter((u) => u === "https://walled.example/jobs/1").length, 1);
+});
+
+// From the run on 11 December, when these were dropped as dead.
+test("checkLinks: a short link to a firm's home page, and a bot check, aren't dead links", async () => {
+  const pageOf = pagesFrom({
+    // The Trackr's bit.ly links have always led to the firm's careers home page.
+    "https://bit.ly/3ZopVXE": { status: 200, finalUrl: "https://www.lifeatspotify.com/?utm_source=trackr" },
+    // CGI's job board sent the checker to Radware's bot check.
+    "https://cgi.njoyn.com/corp/xweb/xweb.asp?Jobid=J0926-2321": { status: 200, finalUrl: "https://validate.perfdrive.com/?ssa=7ff6" },
+    // A real job's page sent to the home page still is.
+    "https://jobs.firm.example/job/123": { status: 200, finalUrl: "https://jobs.firm.example/" },
+  });
+  const entries = [{ url: "https://bit.ly/3ZopVXE" }, { url: "https://cgi.njoyn.com/corp/xweb/xweb.asp?Jobid=J0926-2321" }, { url: "https://jobs.firm.example/job/123" }];
+  const { dead } = await checkLinks(entries, { pageOf, ...quick });
+  assert.deepEqual(dead.map((d) => d.entry.url), ["https://jobs.firm.example/job/123"]);
+});
+
+test("isSearchPage: a careers site's filtered list of jobs, not one job's page", () => {
+  // EY's student site: a list of roles, any of which may say it's closed.
+  assert.equal(isSearchPage("https://ukstudents.ey.com/?jobs=%26program%5B%5D%3D73%26sub-business-area%5B%5D%3D224&paged=0"), true);
+  assert.equal(isSearchPage("https://careers.example/jobs?keywords=spring"), true);
+  assert.equal(isSearchPage("https://jobs.citi.com/job/london/placement-analyst-2027/287/103687435696"), false);
+  assert.equal(isSearchPage("https://boards.greenhouse.io/firm/jobs/123?gh_jid=4"), false);
 });
 
 test("checkLinks asks once for a page several listings share", async () => {
@@ -342,8 +371,11 @@ test("the email names dead links the owner can fix, and pages that say both clos
   );
   assert.deepEqual(lines, [
     "Check: 1 listing was left out because its link is dead (Firm: Spring Week (page not found (404))). Find the firm's page now and add it in src/hand-checked.js.",
-    "Check: 1 listing's page says applications have closed but also invites them, so it was kept (Firm: Intern (applications have closed)). If closed, add it to src/hand-checked.js.",
+    'Check: 1 listing\'s page says applications have closed but also invites them, so it was kept (Firm: Intern (applications have closed)). If closed, add it to src/hand-checked.js. Its link is in today\'s run log under "Pages that say both closed and open".',
   ]);
+  // More than the email shows: the run's log has every one, with its link.
+  const many = deadLinkWarnings(Array.from({ length: 7 }, (_, i) => ({ entry: e(`Week ${i}`, { opening: {} }), reason: "page not found (404)" })));
+  assert.match(many[0], /; and 2 more\)\. Find the firm's page now and add it in src\/hand-checked\.js\. Every one, with its link, is in today's run log under "Dropped 7 listings with a dead link"\.$/);
 });
 
 test("just opened: only what the sites show opening since last run, not what a hand check found open", () => {

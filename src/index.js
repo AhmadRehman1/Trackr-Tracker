@@ -155,6 +155,10 @@ async function main() {
     console.log(`Dropped ${links.dead.length} listing${links.dead.length === 1 ? "" : "s"} with a dead link:`);
     for (const { entry: e, reason } of links.dead) console.log(`  ${e.company} (${e.title}) ${e.url}: ${reason}`);
   }
+  if (links.unsure.length > 0) {
+    console.log("Pages that say both closed and open (kept):");
+    for (const { entry: e, reason } of links.unsure) console.log(`  ${e.company} (${e.title}) ${e.url}: "${reason}"`);
+  }
   // Taken down before their closing date (or with none): the job board says so.
   const checkWarnings = [];
   const gone = await dropGonePostings(results, { onWarning: (w) => checkWarnings.push(w) });
