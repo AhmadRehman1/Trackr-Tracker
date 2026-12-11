@@ -818,7 +818,7 @@ details > :not(summary) { animation: open 180ms var(--ease); }
 .signup-switch a { font-weight: 600; }
 .signup-legal { margin-top: 12px; max-width: 32em; }
 .side-title { margin: 0 0 8px; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
-.signup-shot { margin-top: 48px; }
+.signup-shot { margin: 0 0 48px; }
 .signup-page .foot { margin-top: 96px; }
 @media (min-width: 900px) {
   .signup { grid-template-columns: 1.1fr 0.9fr; gap: 96px; padding-top: 96px; }
