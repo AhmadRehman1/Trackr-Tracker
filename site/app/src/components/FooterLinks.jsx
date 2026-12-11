@@ -43,7 +43,7 @@ export function FootMain() {
         </p>
         <p>Spring weeks, internships and placements for UK students, checked every morning.</p>
       </div>
-      <nav className="foot-cols" aria-label="Site">
+      <nav className="foot-cols" aria-label="Footer">
         {COLUMNS.map(([title, links]) => (
           <div className="foot-col" key={title}>
             <p className="foot-title">{title}</p>

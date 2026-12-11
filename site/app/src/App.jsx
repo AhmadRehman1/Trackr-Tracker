@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useLayoutEffect, use
 import { DEFAULT_VIEW, PAGE } from "./lib/constants.js";
 import { api } from "./lib/api.js";
 import { closeExpired } from "./lib/listings.js";
+import { unpack } from "./lib/pack.js";
 import { liveNumbers } from "./lib/live.js";
 import { searchWithView, viewFromSearch } from "./lib/viewUrl.js";
 import { store, storeJson } from "./lib/storage.js";
@@ -38,7 +39,7 @@ function readBootData() {
   if (!el) return null;
   el.remove();
   try {
-    return JSON.parse(el.textContent);
+    return unpack(JSON.parse(el.textContent));
   } catch {
     return null;
   }

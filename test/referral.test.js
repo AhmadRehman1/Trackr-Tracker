@@ -91,7 +91,7 @@ const LISTINGS = [
 
 /** The Worker with the site's real pages as its files, the way wrangler serves them. */
 async function liveSite({ seenAt = new Date().toISOString() } = {}) {
-  const FILES = { "/": "../app/index.html", "/signup": "signup.html", "/faq": "faq.html", "/404.html": "404.html", "/how-it-works": "how-it-works.html" };
+  const FILES = { "/": "../app/index.html", "/signup": "signup.html", "/signin": "signin.html", "/faq": "faq.html", "/404.html": "404.html", "/how-it-works": "how-it-works.html" };
   const ASSETS = {
     fetch: async (req) => {
       const path = new URL(req.url ?? req).pathname;

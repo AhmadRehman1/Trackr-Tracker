@@ -266,7 +266,7 @@ function Firms({ open }) {
   const rest = all ? all.length - names.length : 0;
   return (
     <section className="firms" aria-label="Firms on the tracker">
-      <InView as="h3" className="a-view">
+      <InView as="h2" className="a-view">
         Firms with programmes listed today
       </InView>
       {/* Keyed on loading so the names reveal when they arrive, even if the list was already on screen. */}
