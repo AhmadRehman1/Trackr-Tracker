@@ -669,6 +669,24 @@ test("stats are for the owner only", async () => {
   assert.deepEqual(data.years, [["Not said yet", 2]]);
 });
 
+test("stats: this week is since Monday, so last week's sign-ups and activity aren't counted in it", async () => {
+  const { call, env, me, sam } = await setUp();
+  const now = new Date();
+  const monday = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - ((now.getUTCDay() + 6) % 7));
+  // Sam signed up, and marked something, late last Sunday: inside the last 7 days, but last week.
+  const lastSunday = new Date(monday - 3_600_000).toISOString();
+  await env.DB.prepare("UPDATE people SET source = 'signup', created_at = ?1 WHERE email = 'sam@example.com'").bind(lastSunday).run();
+  await call("PUT", "/api/progress/trackr%3Aa", { token: sam.token, body: { status: "applied" } });
+  await env.DB.prepare("UPDATE progress SET updated_at = ?1").bind(lastSunday).run();
+  // Someone signing up today counts.
+  await env.DB.prepare("UPDATE people SET source = 'signup' WHERE email = 'me@example.com'").run();
+  const { data } = await call("GET", "/api/stats", { token: me.token });
+  assert.equal(data.people.signupsThisWeek, 1);
+  assert.equal(data.people.activeThisWeek, 0);
+  // The same weeks as "New people each week": Sam's is last week's.
+  assert.deepEqual(data.newByWeek.slice(-2).map((w) => w.count), [1, 1]);
+});
+
 test("stats count people by the year they said they're in, in year order, and how emails were turned off while setting up", async () => {
   const { call, me, sam } = await setUp();
   await call("PUT", "/api/me/settings", { token: sam.token, body: { year: "second", types: ["internships"], emailsOn: false, via: "setup" } });
