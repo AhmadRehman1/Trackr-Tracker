@@ -109,7 +109,7 @@ export function heroHtml({ listings, firstUpload = null, lastChecked = null }, n
 <p id="join-note" class="join-note" role="status" aria-live="polite">No password: we email you a link. Signed up before? Use the same box.</p>
 <p class="hint signup-legal">By signing up you agree to our <a href="/terms">terms</a> and <a href="/privacy">privacy policy</a>.</p></div>
 ${justInHtml(justInPicks(listings, firstUpload))}</div>
-<figure class="shot hero-shot"><picture><source srcset="/shots/app-phone-dark.png" media="(max-width: 560px) and (prefers-color-scheme: dark)"><source srcset="/shots/app-phone-light.png" media="(max-width: 560px)"><source srcset="/shots/app-desktop-dark.png" media="(prefers-color-scheme: dark)"><img src="/shots/app-desktop-light.png" width="720" height="530" alt="The tracker on a laptop: listings with deadlines, and applications marked as applied, online test and interview."></picture></figure>
+<figure class="shot hero-shot"><picture><source srcset="/shots/app-phone-dark.png" media="(max-width: 560px) and (prefers-color-scheme: dark)"><source srcset="/shots/app-phone-light.png" media="(max-width: 560px)"><source srcset="/shots/app-desktop-dark.png" media="(prefers-color-scheme: dark)"><img src="/shots/app-desktop-light.png" width="720" height="720" alt="The tracker on a laptop: a summary of your applications, what’s due next, and each one on a board by stage: applied, online test and interview."></picture></figure>
 <dl id="hero-stats" class="hero-stats">${stat(n.listed, "listed")}${stat(n.taking, "taking applications")}${stat(n.firms, "firms")}</dl>
 </section></div>`;
 }
