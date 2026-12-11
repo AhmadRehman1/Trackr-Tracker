@@ -214,3 +214,45 @@ test("the owner makes a friend's referral link, and someone who joins through it
   await expect(row.locator(".ref-count")).toHaveText("1 of 50");
   await expect(row).not.toContainText("opened their email yet");
 });
+
+test("a mistyped address gets \"Did you mean …?\" on the front page, and its button sends to the right one", async ({ page, request, expectAccessible }, testInfo) => {
+  const address = newAddress("sam", testInfo);
+  const typo = address.replace(/\.com$/, ".con");
+  await page.goto("/");
+  const form = page.locator("#join-form");
+  await form.getByLabel("Email").fill(typo);
+  await form.getByRole("button", { name: "Get my tracker" }).click();
+  const note = page.locator("#join-note");
+  await expect(note).toContainText(`Did you mean ${address}?`);
+  const fix = note.getByRole("button", { name: `Send to ${address}` });
+  await expect(fix).toBeFocused();
+  await expectAccessible();
+  await fix.click();
+  await expect(note).toContainText(`we've emailed a link to ${address}`);
+  await expect(form.getByLabel("Email")).toHaveValue(address);
+  expect((await emailTo(request, address)).subject).toBe("Your Ahmad's Trackr link");
+});
+
+test("on /signup, sending a flagged address again sends it as typed", async ({ page }, testInfo) => {
+  // A real address the check would query (…@gmial.com): the person knows best.
+  const address = newAddress("kim", testInfo).replace("@example.com", "@gmial.com");
+  await page.goto("/signup");
+  const email = page.getByLabel("Email address");
+  await email.fill(address);
+  await page.getByRole("button", { name: "Get my tracker" }).click();
+  const note = page.locator("#signup-note");
+  await expect(note).toContainText(`Did you mean ${address.replace("@gmial.com", "@gmail.com")}?`);
+  await expect(note.getByRole("button", { name: /^Send to / })).toBeFocused();
+  await page.getByRole("button", { name: "Get my tracker" }).click();
+  await expect(page.locator("#signup-sent-text")).toContainText(`We’ve emailed a link to ${address.toLowerCase()}`);
+});
+
+test("on /signin, the \"Send to\" button signs in with the corrected address", async ({ page }, testInfo) => {
+  const address = newAddress("lee", testInfo);
+  await page.goto("/signin");
+  await page.getByLabel("Email address").fill(address.replace(/\.com$/, ".cmo"));
+  await page.getByRole("button", { name: "Email me my link" }).click();
+  await page.locator("#signup-note").getByRole("button", { name: `Send to ${address}` }).click();
+  await expect(page.locator("#signup-sent")).toBeVisible();
+  await expect(page.locator("#signup-sent")).toContainText(address.toLowerCase());
+});
