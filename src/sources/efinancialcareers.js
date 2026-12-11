@@ -1,6 +1,6 @@
 import { fetchJson } from "../http.js";
 import { isFirstYearTitle, isUkLocation, kindFromTitle, studentRoleKind } from "../filters.js";
-import { formatDate } from "../dates.js";
+import { deadlineFromText, formatDate } from "../dates.js";
 import { fromText } from "../application.js";
 import { readYears } from "../years.js";
 import { namesAFirm } from "../../site/app/src/lib/firms.js";
@@ -80,7 +80,8 @@ function addJob(entries, job) {
     application: fromText(job.description),
     years: readYears(job.description),
     described: !!job.description,
-    // No usable deadline: eFC's expirationDate is a far-future placeholder.
+    // eFC's expirationDate is a far-future placeholder: only a closing date written in the description.
+    deadline: deadlineFromText(job.description),
     details: [
       job.jobLocation?.city || location,
       job.postedDate && `Posted ${formatDate(job.postedDate.slice(0, 10))}`,

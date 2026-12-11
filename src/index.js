@@ -117,6 +117,10 @@ async function main() {
   // aren't from the web, so they don't count. A source only partly checked
   // (some careers pages turned us away) already says so in its own warning.
   const empty = results.filter((r) => !r.error && !r.partial?.length && !r.entries.some((e) => !e.handKept));
+  // Nothing at all is far more likely a broken read than every listing
+  // closing at once, so its listings are kept as they were (not retired on
+  // the website, nor announced again tomorrow).
+  for (const r of empty) r.partial = [`${r.source.id}:`];
 
   dropRemovedOnRequest(results);
   // Checked by hand in a browser (src/hand-checked.js): again after the links are tidied below.
@@ -152,7 +156,8 @@ async function main() {
     for (const { entry: e, reason } of links.dead) console.log(`  ${e.company} (${e.title}) ${e.url}: ${reason}`);
   }
   // Taken down before their closing date (or with none): the job board says so.
-  const gone = await dropGonePostings(results);
+  const checkWarnings = [];
+  const gone = await dropGonePostings(results, { onWarning: (w) => checkWarnings.push(w) });
   dropListings(results, gone);
   if (gone.length > 0) console.log(`Dropped ${gone.length} listing${gone.length === 1 ? "" : "s"} taken down by the firm: ${gone.map((e) => `${e.company} (${e.title})`).join(", ")}.`);
   // Retired on the website even when their source was only read in part (which keeps its other listings).
@@ -213,10 +218,11 @@ async function main() {
   const warnings = [
     ...floods,
     ...failed.map((r) => `${r.source.name}: ${r.error.message}`),
-    ...empty.map((r) => `${r.source.name}: found no listings today. Its site may have changed (or it's out of season): check it still lists programmes.`),
+    ...empty.map((r) => `${r.source.name}: found no listings today, so yesterday's were kept. Its site may have changed (or it's out of season): check it still lists programmes.`),
     ...results.flatMap((r) => (r.warnings ?? []).map((w) => `${r.source.name}: ${w}`)),
     ...checks.warnings,
     ...deadLinkWarnings(links.dead, links.unsure),
+    ...checkWarnings,
   ];
   // GitHub's schedule is only the backup: if it's the run that sends today's
   // emails, the 6am start from the website didn't happen.

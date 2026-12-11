@@ -122,7 +122,9 @@ export default {
           title: p.name,
           // Not open yet: no application link, so the firm's careers page.
           url,
-          opening: ownUrl || cleanUrl(p.url) ? null : { opens: day(p.openingDate), lastYear: day(p.lastYearOpening) },
+          // Open once The Trackr has an application link, even one to its own
+          // page: `url` is then the firm's careers page, since a Trackr page is never shown.
+          opening: (ownUrl || cleanUrl(p.url)) ? null : { opens: day(p.openingDate), lastYear: day(p.lastYearOpening) },
           kind,
           // An internship or placement from a wide feed (see FEEDS).
           ...(wide && { wide: true }),

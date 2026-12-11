@@ -107,6 +107,24 @@ const DEADLINE_LEAD =
 const DAY_FIRST = new RegExp(DEADLINE_LEAD + "(\\d{1,2})(?!\\d)(?:st|nd|rd|th)?(?:\\s+of)?\\s+" + MONTH_NAME + "(?:,?\\s*(20\\d\\d))?", "i");
 // "October 5, 2026" (US style, as on Workday postings)
 const MONTH_FIRST = new RegExp(DEADLINE_LEAD + MONTH_NAME + "\\s+(\\d{1,2})(?!\\d)(?:st|nd|rd|th)?(?:,?\\s*(20\\d\\d))?", "i");
+// "15/01/2027", "15.01.27", or "2027-01-15"
+const NUMERIC = new RegExp(DEADLINE_LEAD + "(?:(\\d{1,2})[/.-](\\d{1,2})[/.-](20\\d\\d|\\d\\d)(?![\\d/.-]\\d)|(20\\d\\d)-(\\d{2})-(\\d{2})(?!\\d))", "i");
+
+/**
+ * A date written in figures, when it can only be read one way: "2027-01-15",
+ * or "15/01/2027" (15 can't be a month). "03/04/2027" is 3 April in the UK
+ * and 4 March in the US, so it's null.
+ */
+function numericDate(m) {
+  if (m[4]) return validDate(Number(m[4]), Number(m[5]), Number(m[6]));
+  const a = Number(m[1]);
+  const b = Number(m[2]);
+  const year = m[3].length === 2 ? 2000 + Number(m[3]) : Number(m[3]);
+  if (a > 12 && b <= 12) return validDate(year, b, a);
+  if (b > 12 && a <= 12) return validDate(year, a, b);
+  if (a === b) return validDate(year, a, a);
+  return null;
+}
 
 /**
  * A closing date written in a listing's description: "apply by 5 October",
@@ -120,6 +138,9 @@ export function deadlineFromText(text, now = new Date()) {
   let day, monthName, yearText;
   const d = DAY_FIRST.exec(plain);
   const m = MONTH_FIRST.exec(plain);
+  const n = NUMERIC.exec(plain);
+  // In figures, and before any written with the month's name: that one (null if it could be read two ways).
+  if (n && (!d || n.index < d.index) && (!m || n.index < m.index)) return numericDate(n);
   if (d && (!m || d.index <= m.index)) [, day, monthName, yearText] = d;
   else if (m) [, monthName, day, yearText] = m;
   else return null;

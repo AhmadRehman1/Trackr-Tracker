@@ -196,12 +196,57 @@ export function kindFromTitle(title, fallback = "Programme") {
   return fallback;
 }
 
-// UK (or pan-European/remote) locations; empty counts as unknown and is kept.
-const UK_LOCATION =
-  /united kingdom|\bu\.?k\.?\b|great britain|england|scotland|wales|northern ireland|london|edinburgh|glasgow|manchester|birmingham|leeds|bristol|belfast|cambridge|oxford|newcastle|cardiff|nottingham|reading|sheffield|liverpool|emea|europe|remote/i;
+// Places with a UK name elsewhere, taken out before looking for UK ones:
+// "Sydney, New South Wales" isn't in Wales, nor "London, Ontario" in London.
+const UK_LOOKALIKES =
+  /\bnew south wales\b|\bnew england\b|\bnew york\b|\bnew jersey\b|\bnew hampshire\b|\b(?:london|cambridge|birmingham|manchester|reading|oxford|bristol|richmond|portsmouth|plymouth|durham|lancaster|york|worcester|newcastle|perth|halifax|lincoln|hamilton|boston)\b,?\s*(?:ontario|on\b|canada|ky\b|kentucky|ma\b|mass(?:achusetts)?\b|al\b|alabama|nh\b|ct\b|connecticut|pa\b|pennsylvania|oh\b|ohio|ms\b|mississippi|tn\b|tennessee|nc\b|north carolina|va\b|virginia|ri\b|me\b|maine|nsw\b|wa\b|western australia|australia|nova scotia|ns\b|nebraska|ne\b|new zealand)/gi;
 
+const UK_PLACE = new RegExp(
+  [
+    String.raw`united kingdom|\bu\.?k\.?\b|great britain|\bbritain\b|\bengland\b|\bscotland\b|\bwales\b|northern ireland`,
+    // Cities and towns with firms' offices and students' placements.
+    String.raw`\b(?:london|edinburgh|glasgow|manchester|birmingham|leeds|bristol|belfast|cambridge|oxford|newcastle|cardiff|nottingham|reading|sheffield|liverpool|stirling|aberdeen|dundee|inverness|swansea|newport|leicester|coventry|southampton|portsmouth|brighton|bournemouth|exeter|plymouth|bath|cheltenham|gloucester|swindon|basingstoke|milton keynes|northampton|peterborough|norwich|ipswich|chelmsford|colchester|luton|watford|st albans|slough|guildford|woking|crawley|canterbury|maidstone|chester|warrington|bolton|preston|blackpool|lancaster|hull|york|harrogate|bradford|huddersfield|wakefield|sunderland|middlesbrough|durham|derby|stoke|wolverhampton|telford|worcester|hereford|knutsford|solihull|edinburgh park|canary wharf|the city of london|bracknell|farnborough|crewe|chorley)\b`,
+    // Counties, and a postcode ("EC2M 4AA").
+    String.raw`\b(?:surrey|kent|essex|sussex|hampshire|berkshire|hertfordshire|buckinghamshire|oxfordshire|cheshire|lancashire|yorkshire|merseyside|midlands|cumbria|devon|cornwall|dorset|somerset|wiltshire|norfolk|suffolk|northumberland|lanarkshire|fife|lothian)\b`,
+    String.raw`\b[A-Z]{1,2}\d[A-Z\d]?\s+\d[A-Z]{2}\b`,
+  ].join("|"),
+  "i",
+);
+
+// Somewhere else: countries, US states and the cities firms recruit in most.
+const ABROAD_PLACE = new RegExp(
+  [
+    String.raw`\b(?:united states|usa|u\.s\.a?\.?|america|canada|(?<!northern )ireland|france|germany|deutschland|netherlands|holland|belgium|luxembourg|switzerland|spain|italy|portugal|poland|sweden|norway|denmark|finland|austria|czech(?:ia| republic)?|slovakia|hungary|romania|bulgaria|greece|cyprus|malta|turkey|estonia|latvia|lithuania|ukraine|india|china|hong kong|singapore|japan|korea|taiwan|malaysia|indonesia|thailand|vietnam|philippines|australia|new zealand|south africa|nigeria|kenya|egypt|morocco|uae|united arab emirates|saudi arabia|qatar|bahrain|kuwait|israel|brazil|mexico|argentina|chile|colombia|peru)\b`,
+    String.raw`\b(?:new york|nyc|boston|chicago|san francisco|los angeles|seattle|houston|dallas|austin|miami|atlanta|denver|philadelphia|charlotte|washington,? d\.?c\.?|toronto|montreal|vancouver|calgary|dublin|cork|galway|paris|lyon|frankfurt|munich|berlin|hamburg|düsseldorf|dusseldorf|cologne|stuttgart|amsterdam|rotterdam|the hague|brussels|zurich|zürich|geneva|basel|lausanne|madrid|barcelona|milan|rome|lisbon|porto|warsaw|krakow|kraków|wroclaw|prague|budapest|bucharest|vienna|stockholm|oslo|copenhagen|helsinki|athens|istanbul|tallinn|mumbai|bangalore|bengaluru|hyderabad|pune|chennai|delhi|gurgaon|gurugram|noida|kolkata|shanghai|beijing|shenzhen|tokyo|seoul|taipei|kuala lumpur|jakarta|bangkok|manila|sydney|melbourne|brisbane|auckland|johannesburg|cape town|dubai|abu dhabi|riyadh|doha|tel aviv|sao paulo|são paulo|mexico city|buenos aires)\b`,
+  ].join("|"),
+  "i",
+);
+// US states written as the two-letter code after a city ("Cambridge, MA").
+const US_STATE = /,\s*(?:A[KLRZ]|C[AOT]|D[CE]|FL|GA|HI|I[ADLN]|K[SY]|LA|M[ADEINOST]|N[CDEHJMVY]|O[HKR]|PA|RI|S[CD]|T[NX]|UT|V[AT]|W[AIVY])\b(?!\s*\d[A-Z]{2})/;
+
+/**
+ * "uk", "abroad" or "unknown" for a listing's location text. A UK place
+ * anywhere in it wins ("London; New York" is open in London). It's abroad
+ * when it names somewhere else (a country, a US state, a city) and nowhere
+ * in the UK. Empty, or only somewhere vague ("EMEA", "Europe", "Remote",
+ * "Multiple locations", or a UK town not known here) is unknown.
+ */
+export function locationCountry(location) {
+  const text = String(location ?? "").trim();
+  if (!text) return "unknown";
+  const rest = text.replace(UK_LOOKALIKES, " ");
+  if (UK_PLACE.test(rest)) return "uk";
+  if (rest !== text || ABROAD_PLACE.test(rest) || US_STATE.test(rest)) return "abroad";
+  return "unknown";
+}
+
+/**
+ * True unless a listing's location is somewhere other than the UK (see
+ * locationCountry): UK, pan-European, remote and unknown locations are kept,
+ * since the sites are searched for UK listings to begin with.
+ */
 export function isUkLocation(location) {
-  return !location || UK_LOCATION.test(location);
+  return locationCountry(location) !== "abroad";
 }
 
 /**

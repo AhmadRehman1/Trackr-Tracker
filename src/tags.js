@@ -134,14 +134,24 @@ const AREA_OF_NAME = [
   ["Consulting", /parthenon/],
 ];
 
-// Who a programme is for, from its title or details ("Women", The Trackr's "Black Heritage/Social Mobility/Disability").
+// Who a programme is for, from its title or details ("Women", The Trackr's
+// "Black Heritage/Social Mobility/Disability"). Only words that name the
+// people it's for: "Minority Investments" isn't for ethnic minorities,
+// "African Markets" isn't a Black heritage programme, and "take pride" or a
+// "Trans-Atlantic" desk says nothing about LGBTQ+ students.
 const GROUPS = [
   ["Women", /\bwom[ae]n['’]?s?\b|\bfemales?\b|\bgirls?\b/],
-  ["Black heritage", /\bblack\b|african[\s-]*caribbean|\bafrican\b|\bcaribbean\b/],
-  ["Ethnic minorities", /ethnic|\bbame\b|\bbme\b|\bminorit|\bmulticultural\b|\bdiverse talent\b|\bpeople of colou?r\b/],
+  [
+    "Black heritage",
+    /\bblack (?:heritage|talent|students?|british|interns?|undergraduates?|futures?|professionals?|excellence|founders|leaders?|achievers|scholars?|graduates?|in (?:business|finance|banking|tech|technology|markets|law|consulting|asset management|investing))\b|\bblack[\s-]+(?:and|&)[\s-]+(?:asian|minority)|african[\s-]*caribbean|\bblack african\b|\b(?:african|caribbean|black) heritage\b|\b10,?000 black interns\b/,
+  ],
+  [
+    "Ethnic minorities",
+    /\bethnic(?:ally)?[\s-]+(?:minorit|divers)|\bminority[\s-]+ethnic|\bbame\b|\bbme\b|\bminorit(?:y|ies) (?:backgrounds?|students|groups|communities|talent|candidates)\b|\bmulticultural\b|\bdiverse talent\b|\bpeople of colou?r\b/,
+  ],
   ["Social mobility", /social mobility|socio[\s-]*economic|first[\s-]*generation|\bfirst[\s-]*gen\b|state school|widening (?:participation|access)|free school meals|low[\s-]*income|\bunderrepresented\b|\bunder[\s-]represented\b|\bsponsors for educational opportunity\b|\bseo london\b|\bupreach\b|\bnaturally talented\b|\bsutton trust\b|\bsmf\b|\baccess\b(?= programme)/],
-  ["Disability", /disab|neuro[\s-]*(?:divers|inclusi)|\bneurodivergent\b|\bmyplus\b|\bautis/],
-  ["LGBTQ+", /lgbt|\bqueer\b|\bpride\b|\btrans(?:gender)?\b/],
+  ["Disability", /\bdisab(?:led|ility|ilities)\b(?! insurance| benefits? (?:team|claims))|neuro[\s-]*(?:divers|inclusi)|\bneurodivergent\b|\bmyplus\b|\bautis/],
+  ["LGBTQ+", /lgbt|\bqueer\b|\bpride (?:network|insight|programme|in (?:finance|business|banking|tech|the city))\b|\btransgender\b|\bnon[\s-]*binary\b|\btrans (?:and|&) non/],
 ];
 
 // Firms whose "engineers" write software.

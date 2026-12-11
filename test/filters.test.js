@@ -335,3 +335,10 @@ test("a firm the sites spell several ways is one firm, under the name it uses it
   assert.equal(shown("Waters Corporation"), "Waters Corporation");
   assert.equal(shown("Rothschild & Co"), "Rothschild & Co");
 });
+
+test("locationCountry: UK places win, look-alikes abroad aren't the UK, vague places are unknown", async () => {
+  const { locationCountry } = await import("../src/filters.js");
+  for (const l of ["London, UK", "Stirling", "Knutsford, Cheshire", "EC2M 4AA", "Belfast, Northern Ireland", "London; New York", "Swansea, GB"]) assert.equal(locationCountry(l), "uk", l);
+  for (const l of ["Sydney, New South Wales", "Paris, Europe", "Frankfurt, EMEA", "Cambridge, MA", "Boston, New England", "London, Ontario, Canada", "Dublin, Ireland", "New York, NY"]) assert.equal(locationCountry(l), "abroad", l);
+  for (const l of ["", "EMEA", "Europe", "Remote", "Multiple Locations"]) assert.equal(locationCountry(l), "unknown", l);
+});

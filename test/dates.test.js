@@ -33,3 +33,12 @@ test("today is London's date, also between midnight and 1am in summer", async ()
   assert.equal(today(new Date("2026-07-01T23:30:00Z")), "2026-07-02");
   assert.equal(today(new Date("2026-12-11T23:30:00Z")), "2026-12-11");
 });
+
+test("deadlineFromText reads a date in figures only when it can be read one way", async () => {
+  const { deadlineFromText } = await import("../src/dates.js");
+  assert.equal(deadlineFromText("Apply by 15/01/2027"), "2027-01-15");
+  assert.equal(deadlineFromText("Deadline: 01/15/2027"), "2027-01-15");
+  assert.equal(deadlineFromText("Applications close on 2027-01-15"), "2027-01-15");
+  assert.equal(deadlineFromText("Closing date: 03/04/2027"), null);
+  assert.equal(deadlineFromText("deadline 31/02/2027"), null);
+});

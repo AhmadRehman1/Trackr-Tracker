@@ -115,11 +115,14 @@ export function programmeLink(html, e) {
   const wanted = [...titleWords(e.title)].filter((w) => !firm.has(w) && w !== "programme");
   if (wanted.length === 0) return null;
   const years = new Set(e.title.match(/\b20\d\d\b/g) ?? []);
-  for (const m of String(html ?? "").matchAll(/<a\b[^>]*\bhref="([^"#][^"]*)"[^>]*>([\s\S]*?)<\/a>/gi)) {
-    const text = m[2].replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&");
+  // href="...", href='...' or href=... (unquoted).
+  for (const m of String(html ?? "").matchAll(/<a\b[^>]*?\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))[^>]*>([\s\S]*?)<\/a>/gi)) {
+    const raw = (m[1] ?? m[2] ?? m[3] ?? "").trim();
+    if (!raw || raw.startsWith("#") || /^(?:javascript|mailto|tel):/i.test(raw)) continue;
+    const text = m[4].replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&");
     let href;
     try {
-      href = new URL(m[1].replace(/&amp;/g, "&"), e.url).toString();
+      href = new URL(raw.replace(/&amp;/g, "&"), e.url).toString();
     } catch {
       continue;
     }
@@ -258,7 +261,7 @@ export function postingCheck(url) {
  */
 export async function dropGonePostings(
   results,
-  { ask = fetchJsonStatus, finalUrlOf = fetchFinalUrl, statusOf = fetchStatus, concurrency = 6, workdayGapMs = 600, workdayGiveUpAfter = 3 } = {},
+  { ask = fetchJsonStatus, finalUrlOf = fetchFinalUrl, statusOf = fetchStatus, concurrency = 6, workdayGapMs = 600, workdayGiveUpAfter = 3, onWarning = () => {} } = {},
 ) {
   const asked = new Map();
   const once = (key, fn) => {
@@ -282,9 +285,13 @@ export async function dropGonePostings(
   // between, and none left for today once it has said no three times running.
   let workdayTurn = Promise.resolve();
   let refusals = 0;
+  let notAsked = 0;
   const askWorkday = (api) => {
     const turn = workdayTurn.then(async () => {
-      if (refusals >= workdayGiveUpAfter) return { status: null, body: null };
+      if (refusals >= workdayGiveUpAfter) {
+        notAsked++;
+        return { status: null, body: null };
+      }
       await sleep(workdayGapMs);
       const answer = await ask(api);
       refusals = answer.status === 429 ? refusals + 1 : 0;
@@ -294,7 +301,16 @@ export async function dropGonePostings(
     return turn;
   };
   const entries = results.flatMap((r) => (r.error ? [] : r.entries.filter((e) => e.url)));
-  const flags = await mapWithConcurrency(entries, concurrency, (e) => isGone(e).catch(() => false));
+  let failed = 0;
+  const flags = await mapWithConcurrency(entries, concurrency, (e) =>
+    isGone(e).catch(() => {
+      failed++;
+      return false;
+    }),
+  );
+  // Not knowing keeps a listing, but the owner hears how many weren't asked about.
+  if (notAsked > 0) onWarning(`Workday turned us away ${workdayGiveUpAfter} times running, so ${notAsked} Workday posting${notAsked === 1 ? " wasn't" : "s weren't"} checked for being taken down today.`);
+  if (failed > 0) console.warn(`Warning: ${failed} job board check${failed === 1 ? "" : "s"} failed, so ${failed === 1 ? "that listing was" : "those listings were"} kept.`);
   const goneUrls = new Set(entries.filter((_, i) => flags[i]).map((e) => e.url));
   if (goneUrls.size === 0) return [];
   // Every listing of a page that has gone, copies included.

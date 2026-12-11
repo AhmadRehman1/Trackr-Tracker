@@ -96,6 +96,7 @@ export default {
     // its JobPosting structured data. Best effort: a page that fails to load
     // just means no application details for that listing.
     const list = [...entries.values()];
+    let unread = 0;
     await mapWithConcurrency(list, 4, async (entry) => {
       try {
         const description = jobPostingDescription(await fetchText(entry.url));
@@ -104,8 +105,10 @@ export default {
         entry.described = !!description;
       } catch {
         entry.application = null;
+        unread++;
       }
     });
+    if (unread > 0) warnings.push(`couldn't read ${unread} of its ${list.length} job pages, so those have no application details or year groups today`);
 
     return { entries: list, warnings, partial };
   },
