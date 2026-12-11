@@ -12,9 +12,12 @@ on:
 permissions:
   contents: read
 
+# A new push to a pull request cancels its older run, which no longer matters.
+# On main every merged commit gets its own full result, so a merge that lands
+# while the last one is being tested waits instead of cancelling it.
 concurrency:
   group: tests-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   test:
@@ -70,7 +73,8 @@ jobs:
   browser:
     name: browser (${{ matrix.project }})
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # The iPhone tests take about 8 minutes, plus up to 11 for a slow install.
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
@@ -97,17 +101,10 @@ jobs:
       - run: npm ci
         working-directory: site/app
 
-      # Ubuntu's package servers sometimes time out for a few minutes (they did on
-      # 1 December, failing every job that started then), so the browser's system
-      # packages get three tries, a minute apart, before the job gives up.
+      # Retries, with a time limit on each try, when Ubuntu's package servers
+      # are down or slow (see the script).
       - name: Install the browser
-        run: |
-          for attempt in 1 2 3; do
-            npx playwright install --with-deps ${{ matrix.engine }} && exit 0
-            echo "::warning::Installing the browser failed (attempt $attempt of 3)"
-            [ "$attempt" = 3 ] || sleep 60
-          done
-          exit 1
+        run: scripts/install-browser.sh ${{ matrix.engine }}
 
       - run: npx playwright test --project ${{ matrix.project }}
 
@@ -149,16 +146,9 @@ jobs:
       - run: npm ci
         working-directory: site/app
 
-      # Ubuntu's package servers sometimes time out for a few minutes (they did on
-      # 1 December, failing every job that started then), so the browser's system
-      # packages get three tries, a minute apart, before the job gives up.
+      # Retries, with a time limit on each try, when Ubuntu's package servers
+      # are down or slow (see the script).
       - name: Install the browser
-        run: |
-          for attempt in 1 2 3; do
-            npx playwright install --with-deps chromium && exit 0
-            echo "::warning::Installing the browser failed (attempt $attempt of 3)"
-            [ "$attempt" = 3 ] || sleep 60
-          done
-          exit 1
+        run: scripts/install-browser.sh chromium
 
       - run: npx playwright test -c playwright.perf.config.js

@@ -1661,7 +1661,9 @@ async function upsertListings(db, { listings, seenAt }) {
  * loaded this run, e.g. ["trackr", "higherin"]), only their listings are
  * retired, so a site that's down for a day doesn't make its listings vanish.
  * Any listing whose closing date (or, with none, event date) is before
- * `seenAt`'s day is retired too, whichever site it came from.
+ * `seenAt`'s day is retired too, whichever site it came from, as are
+ * `keys`, listings the run found closed (a dead link, a posting taken
+ * down) even if their site was only read in part.
  */
 /**
  * { pairs: [[fromKey, toKey]] } - a listing now shown under another site's
@@ -1701,19 +1703,24 @@ async function mergeListings(db, { pairs }) {
   return { moved };
 }
 
-async function retireListings(db, { seenAt, sources }) {
+async function retireListings(db, { seenAt, sources, keys }) {
   if (typeof seenAt !== "string") throw new HttpError(400, "Expected { seenAt }");
   if (sources !== undefined && (!Array.isArray(sources) || !sources.every((s) => typeof s === "string"))) {
     throw new HttpError(400, "Expected sources to be a list of names");
+  }
+  if (keys !== undefined && (!Array.isArray(keys) || !keys.every((k) => typeof k === "string"))) {
+    throw new HttpError(400, "Expected keys to be a list of listing keys");
   }
   const result = await db
     .prepare(
       `UPDATE listings SET active = 0 WHERE active = 1 AND (
          (last_seen < ?1 AND (?2 IS NULL OR substr(key, 1, instr(key, ':') - 1) IN (SELECT value FROM json_each(?2))))
          -- Closed, or the event has happened, whichever site it's from (even one that didn't load today).
-         OR COALESCE(json_extract(data, '$.deadline'), json_extract(data, '$.eventDate')) < substr(?1, 1, 10))`,
+         OR COALESCE(json_extract(data, '$.deadline'), json_extract(data, '$.eventDate')) < substr(?1, 1, 10)
+         -- Found closed this run: a dead link, or a posting the job board says has gone.
+         OR key IN (SELECT value FROM json_each(?3)))`,
     )
-    .bind(seenAt, sources === undefined ? null : JSON.stringify(sources))
+    .bind(seenAt, sources === undefined ? null : JSON.stringify(sources), JSON.stringify(keys ?? []))
     .run();
   return { retired: result.meta?.changes ?? 0 };
 }

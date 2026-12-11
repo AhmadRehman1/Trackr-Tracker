@@ -1,6 +1,6 @@
 import { lookup } from "node:dns/promises";
 import { daysUntil } from "./dates.js";
-import { fetchFinalUrl, fetchJsonStatus, fetchStatus, fetchText, mapWithConcurrency } from "./http.js";
+import { fetchFinalUrl, fetchJsonStatus, fetchPage, fetchStatus, fetchText, mapWithConcurrency } from "./http.js";
 import { companyKey, titleWords } from "./filters.js";
 
 // Making every listing link somewhere useful. The Trackr only has an
@@ -295,9 +295,10 @@ export async function dropGonePostings(
   };
   const entries = results.flatMap((r) => (r.error ? [] : r.entries.filter((e) => e.url)));
   const flags = await mapWithConcurrency(entries, concurrency, (e) => isGone(e).catch(() => false));
-  const gone = entries.filter((_, i) => flags[i]);
-  if (gone.length === 0) return [];
-  const goneUrls = new Set(gone.map((e) => e.url));
+  const goneUrls = new Set(entries.filter((_, i) => flags[i]).map((e) => e.url));
+  if (goneUrls.size === 0) return [];
+  // Every listing of a page that has gone, copies included.
+  const gone = entries.filter((e) => goneUrls.has(e.url));
   for (const r of results) {
     if (r.error) continue;
     r.entries = r.entries.filter((e) => !goneUrls.has(e.url));
@@ -308,56 +309,173 @@ export async function dropGonePostings(
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
- * Checks every listing's link and swaps a dead one (404/410, or the site
- * doesn't answer: a closed job, or an event page taken down on the day)
- * for its first working backup: `e.fallbacks`, then the pages above it on
- * the same site (".../careers/students/x" -> ".../careers/students/" -> ...).
- * Bot walls (403 and the like) and slow sites count as working, since people
- * get through. `statusOf(url)` is fetchStatus (src/http.js) or a stand-in.
- * A listing still left on a site that no longer exists (its address has no
- * DNS record, like a firm's old domain after a rename) is passed to
- * `onDead`, for the owner to fix by hand; `hostExists(host)` asks DNS.
- * Returns how many links were swapped.
+ * Checks every listing's link on the page it finally lands on, and says which
+ * are dead, so the run can leave those listings out (and the website retire
+ * them) instead of pointing people at a closed job. A link is dead when:
+ *  - the page is gone (404 or 410);
+ *  - it redirects from a page of its own to the site's home page or a
+ *    sign-in page (how many careers sites retire a closed job);
+ *  - the page itself says the job has closed (`closedReason`), for open
+ *    listings only (see `scanText`);
+ *  - its site no longer exists (no DNS record).
+ * A dead link is replaced by the listing's own backup (`e.fallbacks`, such as
+ * the TargetJobs page behind a firm's application link) when that passes the
+ * same check; a link is never swapped for the pages above it.
+ * Bot walls (403, 429), slow sites and server errors (5xx, tried twice) are
+ * "unknown", not dead: people get through, or the site is down for a day.
+ *
+ * `pageOf(url)` is fetchPage (src/http.js) or a stand-in; `hostExists(host)`
+ * asks DNS. Returns { dead: [{ entry, reason }], unsure: [{ entry, reason }],
+ * swapped }: `unsure` are pages that say the job has closed but also invite
+ * applications, kept for the owner to check by hand.
  */
-export async function repairLinks(entries, { statusOf = fetchStatus, hostExists = dnsHasHost, onDead = () => {}, concurrency = 8 } = {}) {
-  const checked = new Map();
-  const works = (url) => {
-    if (!checked.has(url)) checked.set(url, statusOf(url).then((s) => s !== null && s !== 404 && s !== 410));
-    return checked.get(url);
-  };
-
-  const toCheck = entries.filter((e) => !e.duplicate && e.url);
-  let swapped = 0;
-  let next = 0;
-  const worker = async () => {
-    while (next < toCheck.length) {
-      const e = toCheck[next++];
-      if (await works(e.url)) continue;
-      for (const candidate of [...(e.fallbacks ?? []), ...parentPages(e.url)].filter((u) => u !== e.url)) {
-        if (await works(candidate)) {
-          e.url = candidate;
-          swapped++;
-          break;
-        }
-      }
-    }
-  };
-  await Promise.all(Array.from({ length: concurrency }, worker));
-  for (const e of entries) delete e.fallbacks;
-  // Still not answering: is the site gone altogether?
+export async function checkLinks(entries, { pageOf = fetchPage, hostExists = dnsHasHost, concurrency = 10, retryDelayMs = 2000 } = {}) {
+  const verdicts = new Map();
   const hosts = new Map();
-  for (const e of toCheck) {
-    if (await works(e.url)) continue;
+  const siteExists = (url) => {
     let host;
     try {
-      host = new URL(e.url).hostname;
+      host = new URL(url).hostname;
     } catch {
-      continue;
+      return Promise.resolve(false);
     }
     if (!hosts.has(host)) hosts.set(host, hostExists(host).catch(() => true));
-    if (!(await hosts.get(host))) onDead(e);
+    return hosts.get(host);
+  };
+  const load = async (url) => {
+    let page = await pageOf(url);
+    // One more try for a site that didn't answer or had a server error.
+    if (page.failure || page.status === null || page.status >= 500) {
+      await sleep(retryDelayMs);
+      page = await pageOf(url);
+    }
+    return page;
+  };
+  // { state: "ok" | "dead" | "unknown" | "unsure", reason }
+  const judge = (url, scan) => {
+    const key = `${scan ? "scan" : "status"} ${url}`;
+    if (!verdicts.has(key)) {
+      verdicts.set(
+        key,
+        (async () => {
+          if (!cleanUrl(url)) return { state: "dead", reason: "not a web address" };
+          const page = await load(url);
+          if (page.status === 404 || page.status === 410) return { state: "dead", reason: `page not found (${page.status})` };
+          if (page.status === null) {
+            if (page.failure === "network" && !(await siteExists(url))) return { state: "dead", reason: "the site no longer exists" };
+            return { state: "unknown", reason: page.failure ?? "no answer" };
+          }
+          if (page.status >= 300) return { state: "unknown", reason: `answered ${page.status}` };
+          const landing = genericLanding(url, page.finalUrl);
+          if (landing) return { state: "dead", reason: `redirects to the site's ${landing} (${page.finalUrl})` };
+          if (!scan) return { state: "ok" };
+          const closed = closedReason(page.text);
+          if (!closed) return { state: "ok" };
+          return closed.alsoOpen ? { state: "unsure", reason: closed.quote } : { state: "dead", reason: `the page says "${closed.quote}"` };
+        })().catch((err) => ({ state: "unknown", reason: err?.message ?? String(err) })),
+      );
+    }
+    return verdicts.get(key);
+  };
+
+  const dead = [];
+  const unsure = [];
+  let swapped = 0;
+  const toCheck = entries.filter((e) => e.url);
+  await mapWithConcurrency(toCheck, concurrency, async (e) => {
+    const scan = scanText(e);
+    const verdict = await judge(e.url, scan);
+    if (verdict.state === "unsure") unsure.push({ entry: e, reason: verdict.reason });
+    if (verdict.state !== "dead") return;
+    for (const backup of (e.fallbacks ?? []).filter((u) => u !== e.url)) {
+      if ((await judge(backup, scan)).state === "ok") {
+        e.url = backup;
+        swapped++;
+        return;
+      }
+    }
+    dead.push({ entry: e, reason: verdict.reason });
+  });
+  for (const e of entries) delete e.fallbacks;
+  return { dead, unsure, swapped };
+}
+
+/**
+ * Whether a listing's page is read for "applications have closed": only an
+ * open listing's. One not open yet links to the firm's general careers page,
+ * which often says last year's round has closed; one a person checked by
+ * hand and found open (`checkedOpen`) was seen in a browser; a link to search
+ * results is a list of many jobs.
+ */
+function scanText(e) {
+  return !e.opening && !e.checkedOpen && !isSearchPage(e.url);
+}
+
+// Sign-in pages a closed job's link can be sent to.
+const LOGIN_HOST = /^(login\.microsoftonline\.com|accounts\.google\.com|login\.[^.]+\..+|[^.]+\.okta\.com|sso\.[^.]+\..+|auth\.[^.]+\..+)$/i;
+const LOGIN_PATH = /\/(?:login|log-in|signin|sign-in|sign_in|logon|sso|saml2?|oauth2?|auth|authenticate|session\/new|account\/login|users\/sign_in)(?:[/.?]|$)/i;
+// A home page: "/", "/en", "/en-gb/", "/home", "/index.html".
+const HOME_PATH = /^\/(?:[a-z]{2}(?:[-_][a-z]{2})?\/?)?(?:home\/?|index\.html?)?$/i;
+
+/**
+ * "home page" or "sign-in page" when `url`, a page of its own, was sent to
+ * one of those (`finalUrl`): the job behind it has gone. Null otherwise,
+ * including a link that was a home or sign-in page to begin with.
+ */
+export function genericLanding(url, finalUrl) {
+  let from, to;
+  try {
+    from = new URL(url);
+    to = new URL(finalUrl ?? url);
+  } catch {
+    return null;
   }
-  return swapped;
+  if (from.href === to.href) return null;
+  const isLogin = (u) => LOGIN_HOST.test(u.hostname) || LOGIN_PATH.test(u.pathname);
+  if (isLogin(to) && !isLogin(from)) return "sign-in page";
+  if (HOME_PATH.test(to.pathname) && !HOME_PATH.test(from.pathname)) return "home page";
+  return null;
+}
+
+// What a closed job's page says. Never "expired" on its own: pages also say
+// "your session has expired" or "this cookie expires".
+const CLOSED = [
+  /applications? (?:for (?:this|the) (?:role|position|job|vacancy|programme|program|opportunity|internship|placement) )?(?:have|has|are|is) (?:now )?closed/,
+  /(?:no longer|not currently) accepting applications/,
+  /(?:this|the) (?:job|role|position|vacancy|posting|advert|advertisement|opportunity|listing|requisition) (?:has |is )?(?:now )?(?:expired|closed|been filled|been removed|no longer (?:available|open|active|accepting))/,
+  /(?:job|vacancy|posting|advert|listing) (?:has )?expired/,
+  /(?:position|role|vacancy) (?:has been |is )?(?:now )?filled/,
+  /(?:job|vacancy|position|role|posting) (?:you are looking for )?is no longer (?:available|open|active)/,
+  /applications? (?:are )?no longer being accepted/,
+];
+// What an open one says: a page with both is left for a person to check.
+const OPEN = /\bapply now\b|\bapply (?:for|to) this (?:job|role|position|programme)\b|applications? (?:are|is) (?:now )?open\b|\bstart (?:your|an) application\b/;
+
+/**
+ * { quote, alsoOpen } when a page's text says its job has closed (`quote` is
+ * the words it used), else null. Scripts, styles and tags are left out first,
+ * so code and hidden data don't count.
+ */
+export function closedReason(html) {
+  const text = visibleText(html);
+  for (const pattern of CLOSED) {
+    const m = pattern.exec(text);
+    if (m) return { quote: m[0], alsoOpen: OPEN.test(text) };
+  }
+  return null;
+}
+
+/** A page's visible words, in lower case on one line. */
+function visibleText(html) {
+  return String(html ?? "")
+    .replace(/<(script|style|noscript|template|svg)\b[\s\S]*?<\/\1>/gi, " ")
+    .replace(/<!--[\s\S]*?-->/g, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;|&#160;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&#39;|&rsquo;|&apos;/gi, "'")
+    .replace(/\s+/g, " ")
+    .toLowerCase();
 }
 
 /** Whether DNS knows `host` (false only for "no such name"; any other trouble counts as yes). */
@@ -370,26 +488,22 @@ async function dnsHasHost(host) {
   }
 }
 
-// Ad click-trackers and link shorteners: the pages above one of their links
-// are theirs, not the firm's ("https://ad.doubleclick.net/ddm/clk/" goes nowhere).
-const REDIRECTORS = /(^|\.)(doubleclick\.net|bit\.ly|grnh\.se|lnkd\.in|t\.co|tinyurl\.com|ow\.ly)$/i;
-
-/** The pages above a URL, nearest first, ending with the home page. */
-function parentPages(url) {
-  if (!cleanUrl(url)) return [];
-  const { origin, pathname, hostname } = new URL(url);
-  if (REDIRECTORS.test(hostname)) return [];
-  const parts = pathname.split("/").filter(Boolean);
-  const pages = [];
-  for (let n = parts.length - 1; n >= 0; n--) pages.push(`${origin}/${parts.slice(0, n).map((p) => `${p}/`).join("")}`);
-  return pages.slice(0, 4).concat(pages.length > 4 ? [`${origin}/`] : []);
-}
-
-/** The email's line about listings whose site no longer exists (none if there are none). */
-export function deadSiteWarning(dead) {
-  const live = dead.filter((e) => !e.duplicate);
-  if (!live.length) return [];
-  const shown = live.slice(0, 5).map((e) => `${e.company}: ${e.title} (${new URL(e.url).hostname})`);
-  const more = live.length > 5 ? `; and ${live.length - 5} more` : "";
-  return [`Check: ${live.length} listing${live.length === 1 ? " links" : "s link"} to a site that no longer exists (${shown.join("; ")}${more}). Find the firm's careers page now and add it in src/hand-checked.js.`];
+/**
+ * The email's lines about listings left out for a dead link that the owner
+ * can fix: a programme page kept by hand, or a "not open yet" listing (a
+ * firm's careers page that moved), and pages that say both closed and open.
+ * `dead` and `unsure` are checkLinks's.
+ */
+export function deadLinkWarnings(dead, unsure = []) {
+  const examples = (list) => list.slice(0, 5).map(({ entry: e, reason }) => `${e.company}: ${e.title} (${reason})`).join("; ") + (list.length > 5 ? `; and ${list.length - 5} more` : "");
+  const fixable = dead.filter(({ entry: e }) => !e.duplicate && (e.handKept || e.opening));
+  const mixed = unsure.filter(({ entry: e }) => !e.duplicate);
+  const lines = [];
+  if (fixable.length) {
+    lines.push(`Check: ${fixable.length} listing${fixable.length === 1 ? " was" : "s were"} left out because ${fixable.length === 1 ? "its link is" : "their links are"} dead (${examples(fixable)}). Find the firm's page now and add it in src/hand-checked.js.`);
+  }
+  if (mixed.length) {
+    lines.push(`Check: ${mixed.length} listing${mixed.length === 1 ? "'s page says" : "s' pages say"} applications have closed but also invite${mixed.length === 1 ? "s" : ""} them, so ${mixed.length === 1 ? "it was" : "they were"} kept (${examples(mixed)}). If closed, add ${mixed.length === 1 ? "it" : "them"} to src/hand-checked.js.`);
+  }
+  return lines;
 }

@@ -6,9 +6,9 @@ import efinancialcareers from "./sources/efinancialcareers.js";
 import { applyHandChecks } from "./hand-checked.js";
 import { brevoMisses, describeBrevo, readBrevo } from "./brevo-report.js";
 import { applyCorrections } from "./corrections.js";
-import { cleanUrl, deadSiteWarning, dropGonePostings, justOpened, recheckOverdue, repairLinks, settleLinks } from "./links.js";
+import { checkLinks, cleanUrl, deadLinkWarnings, dropGonePostings, justOpened, recheckOverdue, settleLinks } from "./links.js";
 import { companyKey, isKnownCompany } from "./filters.js";
-import { checkListings, dropClosed, dropCrossSourceDuplicates, dropPastRounds, dropRemovedOnRequest, tidyEntry } from "./pipeline.js";
+import { checkListings, dropClosed, dropCrossSourceDuplicates, dropListings, dropPastRounds, dropRemovedOnRequest, fullyLoaded, tidyEntry } from "./pipeline.js";
 import { withFirmTests } from "./firm-tests.js";
 import { tagsFor } from "./tags.js";
 import { firstYearsOf, firstYearsSince, readYearsFromPages, shareYears } from "./years.js";
@@ -128,9 +128,6 @@ async function main() {
   // Named for a recruiting round that's over ("London Open House 2026" in December 2026).
   const pastRound = dropPastRounds(results);
   if (pastRound.length) console.log(`Dropped ${pastRound.length} listing${pastRound.length === 1 ? "" : "s"} named for a past round: ${pastRound.map((e) => `${e.company} (${e.title})`).join(", ")}.`);
-  // Taken down before their closing date (or with none): the job board says so.
-  const gone = await dropGonePostings(results);
-  if (gone.length > 0) console.log(`Dropped ${gone.length} listing${gone.length === 1 ? "" : "s"} taken down by the firm: ${gone.map((e) => `${e.company} (${e.title})`).join(", ")}.`);
   flagFirmsNotOnTrackr(results);
   dropCrossSourceDuplicates(results);
   // What each firm usually asks you to sit, with its own preparation pages.
@@ -140,10 +137,25 @@ async function main() {
   if (reopened > 0) console.log(`Found ${reopened} not-open listing${reopened === 1 ? "" : "s"} open on the firm's own page.`);
   const notOpen = settleLinks(results.flatMap((r) => r.entries ?? []));
   for (const e of results.flatMap((r) => r.entries ?? [])) e.url = cleanUrl(e.url) ?? e.url;
-  // A listing on a site that no longer exists (an old domain): the email asks for a fix in src/hand-checked.js.
-  const deadSites = [];
-  const repaired = await repairLinks(results.flatMap((r) => r.entries ?? []), { onDead: (e) => deadSites.push(e) });
-  if (repaired > 0) console.log(`Fixed ${repaired} broken link${repaired === 1 ? "" : "s"}.`);
+  // Every link checked where it finally lands, now that it won't change
+  // again: a dead one (gone, sent to the home or sign-in page, or a page
+  // saying applications have closed) means the listing is left out, and the
+  // website retires it. Then the job boards are asked about what's left.
+  const links = await checkLinks(results.flatMap((r) => r.entries ?? []));
+  const deadLinks = links.dead.map((d) => d.entry);
+  dropListings(results, deadLinks);
+  if (links.swapped > 0) console.log(`Swapped ${links.swapped} dead link${links.swapped === 1 ? "" : "s"} for the listing's own backup page.`);
+  if (links.dead.length > 0) {
+    console.log(`Dropped ${links.dead.length} listing${links.dead.length === 1 ? "" : "s"} with a dead link:`);
+    for (const { entry: e, reason } of links.dead) console.log(`  ${e.company} (${e.title}) ${e.url}: ${reason}`);
+  }
+  // Taken down before their closing date (or with none): the job board says so.
+  const gone = await dropGonePostings(results);
+  dropListings(results, gone);
+  if (gone.length > 0) console.log(`Dropped ${gone.length} listing${gone.length === 1 ? "" : "s"} taken down by the firm: ${gone.map((e) => `${e.company} (${e.title})`).join(", ")}.`);
+  // Retired on the website even when their source was only read in part (which keeps its other listings).
+  const retireKeys = [...deadLinks, ...gone].map((e) => e.key);
+  for (const key of retireKeys) notOpen.delete(key);
   handClosed.push(...applyHandChecks(results));
   if (handClosed.length > 0) console.log(`Dropped ${handClosed.length} listing${handClosed.length === 1 ? "" : "s"} found closed by hand (src/hand-checked.js).`);
   // Whether first years can apply to each internship and placement: from
@@ -202,7 +214,7 @@ async function main() {
     ...empty.map((r) => `${r.source.name}: found no listings today. Its site may have changed (or it's out of season): check it still lists programmes.`),
     ...results.flatMap((r) => (r.warnings ?? []).map((w) => `${r.source.name}: ${w}`)),
     ...checks.warnings,
-    ...deadSiteWarning(deadSites),
+    ...deadLinkWarnings(links.dead, links.unsure),
   ];
   // GitHub's schedule is only the backup: if it's the run that sends today's
   // emails, the 6am start from the website didn't happen.
@@ -265,7 +277,8 @@ async function main() {
         state,
         sourceNames: sourceNamesOf(results),
         // Sources checked in full today: only their missing listings count as closed.
-        loaded: results.filter((r) => !r.error && !r.partial?.length).map((r) => r.source.id),
+        loaded: fullyLoaded(results),
+        retireKeys,
         // Without The Trackr, other sites' copies of its programmes look new, so
         // only listings the site already has are uploaded until it's back.
         uploadOnlyKnown: results.some((r) => r.source === trackr && r.error),
@@ -341,7 +354,7 @@ async function main() {
  * own progress, with their own link. Throws (before emailing anyone) if the
  * site can't be reached; a failed email to one person only warns.
  */
-async function emailFromSite({ current, sections, freshKeys, warnings, done, state, sourceNames, loaded, previous, uploadOnlyKnown, merges, firstYearsOpen }) {
+async function emailFromSite({ current, sections, freshKeys, warnings, done, state, sourceNames, loaded, retireKeys = [], previous, uploadOnlyKnown, merges, firstYearsOpen }) {
   const site = await siteConfig();
   const owner = parseRecipients(process.env.NOTIFY_EMAIL_TO)[0];
   if (!owner) throw new Error("NOTIFY_EMAIL_TO isn't set");
@@ -353,7 +366,7 @@ async function emailFromSite({ current, sections, freshKeys, warnings, done, sta
     people = await fetchPeople(site);
   } else {
     const toUpload = uploadOnlyKnown ? current.filter((e) => previous?.has(e.key)) : current;
-    const { uploaded, retired } = await uploadListings(site, toUpload, sourceNames, loaded, merges);
+    const { uploaded, retired } = await uploadListings(site, toUpload, sourceNames, loaded, merges, retireKeys);
     console.log(`Tracker website (${site.url}): ${uploaded} listings uploaded, ${retired} closed since last run.`);
     if (REFRESH_ONLY) return { due: 0, sent: 0 };
     people = await syncPeople(site, [{ ...owner, owner: true }, ...friends]);
@@ -655,7 +668,8 @@ async function runSource(source) {
       companies,
       warnings,
       // Id prefixes this source couldn't check today (one firm's board down).
-      partial: partial.map((p) => `${source.id}:${p}`),
+      // `partial: true`: part of the source (a feed, or pages past a limit) couldn't be read, so all of it is kept as it was.
+      partial: (partial === true ? [""] : partial || []).map((p) => `${source.id}:${p}`),
       entries: entries.map((e) => tidyEntry({ ...e, key: `${source.id}:${e.id}`, notOnTrackr: !!e.notOnTrackr })),
     };
   } catch (err) {

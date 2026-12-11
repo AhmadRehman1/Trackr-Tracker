@@ -146,7 +146,7 @@ test("trackr: summer and off-cycle internships and placements are listed, apart 
       programme({ id: "si-again", name: "2027 Investment Banking Summer Internship (Penultimate Year)" }),
     ],
   });
-  const { entries, warnings } = await trackr.fetch();
+  const { entries, warnings, partial } = await trackr.fetch();
   const byId = Object.fromEntries(entries.map((e) => [e.id, e]));
   assert.deepEqual(Object.keys(byId).sort(), ["oc", "pl", "si", "si-any", "si-spring", "si-spring-2", "sw", "tsi"]);
   // Who can apply, from The Trackr's note; nothing said is left for the listing's own page.
@@ -161,6 +161,7 @@ test("trackr: summer and off-cycle internships and placements are listed, apart 
   assert.equal(byId.sw.wide, undefined);
   assert.deepEqual(byId.si.application.materials, [{ name: "CV", optional: false }]);
   assert.deepEqual(warnings, []);
+  assert.equal(partial, false);
 });
 
 test("trackr: firms only on its graduate lists still count as covered", async () => {
@@ -376,13 +377,14 @@ test("targetjobs: internships and placements, by title or by its own type, witho
       { nid: 13, title: "Graduate Scheme 2027", path: "/o/13", sourceOrganisationName: "PwC", opportunityType: ["Internship"] },
     ],
   });
-  const { entries, warnings } = await targetjobs.fetch();
+  const { entries, warnings, partial } = await targetjobs.fetch();
   assert.deepEqual(entries.map((e) => [e.id, e.kind, e.wide]), [
     ["job-10", "Summer internship", true],
     ["job-11", "Placement", true],
     ["job-12", "Summer internship", true],
   ]);
   assert.deepEqual(warnings, []);
+  assert.equal(partial, false);
 });
 
 test("efc: internships and placements are searched for too, and kept as their own kinds", async () => {
@@ -429,10 +431,12 @@ test("higherin: internships and placements sections are read too, and one that f
     })
     .persist();
   agent.get("https://higherin.com").intercept({ path: (p) => p.startsWith("/job/"), method: "GET" }).reply(200, "<html></html>").persist();
-  const { entries, warnings } = await higherin.fetch();
+  const { entries, warnings, partial } = await higherin.fetch();
   assert.deepEqual(entries.map((e) => [e.id, e.kind, e.wide ?? false]).sort(), [["7", "Summer internship", true], ["8", "Spring week", false]]);
   assert.equal(warnings.length, 1);
   assert.match(warnings[0], /placements/);
+  // Read only in part, so its listings missing today aren't retired.
+  assert.equal(partial, true);
 });
 
 test("higherin: an internship open to first years is still an internship, and the business category isn't read for them", async () => {

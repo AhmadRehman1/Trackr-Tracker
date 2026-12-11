@@ -45,6 +45,15 @@ export default {
 
   async fetch() {
     const entries = [];
+    const warnings = [];
+    // Set when a search couldn't be read in full: then none of TargetJobs'
+    // listings count as closed for being missing today (see fullyLoaded).
+    let partial = false;
+    const note = (what, found) => {
+      if (found.complete) return;
+      warnings.push(`its ${what} search found ${found.total} results; only the first ${MAX_RESULTS} were read`);
+      partial = true;
+    };
 
     // Insight programmes and work experience whose deadline hasn't passed.
     const opportunities = await search(
@@ -66,7 +75,8 @@ export default {
         "parent_organisation_title",
       ],
     );
-    for (const doc of opportunities) {
+    note("insight programmes", opportunities);
+    for (const doc of opportunities.documents) {
       if (isUnwantedTitle(doc.title)) continue;
       entries.push({
         id: `job-${doc.nid}`,
@@ -82,7 +92,6 @@ export default {
 
     // Internships and placements, mostly for penultimate years. Best effort: if
     // the search fails, today's other listings still count.
-    const warnings = [];
     try {
       const roles = await search(
         [
@@ -92,7 +101,8 @@ export default {
         ],
         ["nid", "title", "url", "application_url", "location", "opportunity_type", "application_deadline_date", "body", "source_organisation_name", "parent_organisation_title"],
       );
-      for (const doc of roles) {
+      note("internships and placements", roles);
+      for (const doc of roles.documents) {
         const type = doc.opportunityType?.[0] ?? "";
         // UK only, and not agencies selling internships abroad.
         if ((doc.location && !isUkLocation(doc.location)) || /intern group|beyond academy/i.test(companyOf(doc))) continue;
@@ -115,6 +125,7 @@ export default {
       }
     } catch (err) {
       warnings.push(`couldn't read its internships and placements (${err.message})`);
+      partial = true;
     }
 
     // Employer events (insight evenings, webinars, networking) that haven't happened yet.
@@ -122,7 +133,8 @@ export default {
       [anyOf("type", ["event"]), anyOf("exclude_from_search", ["0"])],
       ["nid", "title", "url", "application_url", "location", "event_start_date", "parent_organisation_title", "source_organisation_name", "body"],
     );
-    for (const doc of events) {
+    note("events", events);
+    for (const doc of events.documents) {
       if (isUnwantedTitle(doc.title)) continue;
       const eventDate = toIsoDate(doc.startDate);
       if (eventDate && eventDate < today()) continue;
@@ -139,7 +151,7 @@ export default {
       });
     }
 
-    return { entries, warnings };
+    return { entries, warnings, partial };
   },
 };
 
@@ -147,8 +159,10 @@ function anyOf(name, values) {
   return { conjunction: "OR", conditions: values.map((value) => ({ name, value, operator: "=" })) };
 }
 
+/** { documents, total, complete }: `complete` is false when there were more than MAX_RESULTS. */
 async function search(groups, fields) {
   const documents = [];
+  let total = 0;
   for (let offset = 0; offset < MAX_RESULTS; offset += PAGE_SIZE) {
     const data = await fetchJson(SEARCH_URL, {
       method: "POST",
@@ -168,13 +182,14 @@ async function search(groups, fields) {
     });
     const page = data.search?.documents ?? [];
     documents.push(...page);
-    if (page.length < PAGE_SIZE || documents.length >= data.search.result_count) break;
+    total = Number(data.search?.result_count) || documents.length;
+    if (page.length < PAGE_SIZE || documents.length >= total) return { documents, total, complete: true };
   }
-  return documents;
+  return { documents, total, complete: documents.length >= total };
 }
 
 // The firm's own application page when TargetJobs has it, else the listing.
-// The listing is the backup if the firm's page goes (see repairLinks).
+// The listing is the backup if the firm's page goes (see checkLinks).
 function linkOf(doc) {
   const direct = cleanUrl(doc.applicationUrl);
   return direct ? { url: direct, direct: true, fallbacks: [SITE + doc.path] } : { url: SITE + doc.path };

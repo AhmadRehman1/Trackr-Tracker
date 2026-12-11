@@ -19,7 +19,7 @@ on:
   workflow_dispatch:
   # A change to the checks themselves is tried against the live site before it's merged.
   pull_request:
-    paths: ["e2e/smoke/**", "e2e/helpers.js", "e2e/seed.js", "playwright.smoke.config.js", "package-lock.json", ".github/workflows/smoke.yml"]
+    paths: ["e2e/smoke/**", "e2e/helpers.js", "e2e/seed.js", "playwright.smoke.config.js", "package-lock.json", "scripts/install-browser.sh", ".github/workflows/smoke.yml"]
 
 permissions:
   contents: read
@@ -35,7 +35,8 @@ jobs:
     # After a deploy, only when it worked (a failed deploy has already said so).
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # The checks take a minute; a slow browser install can take up to 11.
+    timeout-minutes: 15
     env:
       # The live site; a repository variable SMOKE_URL points the checks elsewhere.
       SMOKE_URL: ${{ vars.SMOKE_URL || 'https://ahmadstrackr.me' }}
@@ -49,17 +50,10 @@ jobs:
 
       - run: npm ci
 
-      # Ubuntu's package servers sometimes time out for a few minutes (they did on
-      # 1 December, failing every job that started then), so the browser's system
-      # packages get three tries, a minute apart, before the job gives up.
+      # Retries, with a time limit on each try, when Ubuntu's package servers
+      # are down or slow (see the script).
       - name: Install the browser
-        run: |
-          for attempt in 1 2 3; do
-            npx playwright install --with-deps chromium && exit 0
-            echo "::warning::Installing the browser failed (attempt $attempt of 3)"
-            [ "$attempt" = 3 ] || sleep 60
-          done
-          exit 1
+        run: scripts/install-browser.sh chromium
 
       - name: Check the live site
         id: check
