@@ -1,4 +1,4 @@
-import { readYears } from "./years.js";
+import { readYears } from "./year-rules.js";
 
 // Shared heuristics for deciding whether a listing is aimed at (or open to)
 // first-year undergraduates. Each source applies these to whatever fields it
