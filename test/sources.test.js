@@ -478,3 +478,49 @@ test("targetjobs: internships abroad and agencies selling them are left out", as
   const { entries } = await targetjobs.fetch();
   assert.deepEqual(entries.map((e) => e.id), ["job-33"]);
 });
+
+test("targetjobs: reads its fields by either name, and timestamps as dates", async () => {
+  const soon = Math.floor(Date.now() / 1000) + 20 * 86_400;
+  fakeTargetjobs({
+    opportunities: [
+      { nid: 31, title: "Spring Insight", url: "/o/31", application_url: "https://firm.example/apply", parent_organisation_title: "PwC", application_deadline_date: String(soon), opportunity_type: "Insight programme" },
+    ],
+  });
+  const { entries } = await targetjobs.fetch();
+  const e = entries.find((x) => x.id === "job-31");
+  assert.equal(e.company, "PwC");
+  assert.equal(e.url, "https://firm.example/apply");
+  assert.equal(e.deadline, new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/London" }).format(new Date(soon * 1000)));
+  assert.equal(e.kind, "Insight programme");
+});
+
+test("targetjobs: an answer in a format it doesn't know fails loudly instead of listing nothing", async () => {
+  fakeTargetjobs({ opportunities: [{ id: 1, name: "Spring Insight", link: "/o/1" }] });
+  await assert.rejects(targetjobs.fetch(), /format we don't know/);
+});
+
+test("efc: reads further pages until one has nothing for students, and says so when it stops short", async () => {
+  const asked = [];
+  const job = (i, title) => efcJob({ id: String(i), title });
+  agent
+    .get("https://job-search-api.efinancialcareers.com")
+    .intercept({ path: (p) => p.startsWith("/v1/efc/jobs/search?"), method: "GET" })
+    .reply(200, ({ path }) => {
+      const params = new URL(path, "https://x").searchParams;
+      const page = Number(params.get("page"));
+      asked.push(`${params.get("q")}:${page}`);
+      // "spring week": a full page of spring weeks, then one with nothing for students.
+      if (params.get("q") === "spring week" && page === 1) return { data: Array.from({ length: 100 }, (_, i) => job(i, "Spring Week 2027")) };
+      if (params.get("q") === "spring week" && page === 2) return { data: Array.from({ length: 100 }, (_, i) => job(100 + i, "Java Developer")) };
+      // "summer analyst": every page full of students' listings.
+      if (params.get("q") === "summer analyst") return { data: Array.from({ length: 100 }, (_, i) => job(`${page}-${i}`, "Summer Analyst 2027")) };
+      return { data: [] };
+    })
+    .persist();
+  const { entries, warnings, partial } = await efc.fetch();
+  assert.deepEqual(asked.filter((a) => a.startsWith("spring week:")), ["spring week:1", "spring week:2"]);
+  assert.equal(asked.filter((a) => a.startsWith("summer analyst:")).length, 5);
+  assert.equal(entries.filter((e) => e.title === "Spring Week 2027").length, 100);
+  assert.equal(partial, true);
+  assert.match(warnings[0], /"summer analyst" search still had listings for students after 5 pages/);
+});

@@ -38,7 +38,9 @@ import {
   syncPeople,
   uploadListings,
   fetchTracked,
+  claimMorningEmails,
   fetchCronRuns,
+  releaseMorningEmails,
   fetchLinkRequests,
   describeSignIns,
 } from "./site.js";
@@ -459,6 +461,23 @@ async function emailFromSite({ current, sections, freshKeys, warnings, done, sta
     );
   }
 
+  // One morning's emails a day, whatever happens to the saved state: a
+  // second run that day (the backup schedule, or a re-run after one that
+  // died before saving) finds the day taken and sends nothing. If the
+  // website can't say, the emails go anyway: better twice than not at all.
+  let claimed = false;
+  if (!TEST_EMAIL) {
+    try {
+      claimed = await claimMorningEmails(site, today());
+      if (!claimed) {
+        console.log(`Today's morning emails (${today()}) have already gone out, so this run sends none.`);
+        return { ...delivery, alreadySent: true };
+      }
+    } catch (err) {
+      console.warn(`Warning: couldn't record today's morning emails on the website, so they're sent without that check: ${err.message}`);
+    }
+  }
+
   for (const person of people) {
     try {
       await emailPerson(person);
@@ -467,6 +486,10 @@ async function emailFromSite({ current, sections, freshKeys, warnings, done, sta
       console.warn(`Warning: couldn't prepare the email for ${maskAddress(person.email)}: ${err.message}`);
       process.exitCode = 1;
     }
+  }
+  // Not one email went out: the day goes back, so the next run tries again.
+  if (claimed && delivery.due > 0 && delivery.sent === 0) {
+    await releaseMorningEmails(site, today()).catch((err) => console.warn(`Warning: couldn't give today back for the next run to retry: ${err.message}`));
   }
   if (!TEST_EMAIL && skipped.size) {
     console.log(`Not emailed today: ${[...skipped.values()].reduce((n, list) => n + list.length, 0)}.`);

@@ -10,7 +10,7 @@ import {
   isUnwantedTitle,
   kindFromTitle,
 } from "../filters.js";
-import { monthRangeIsOver, monthYearIsOver, parseDayMonthYear, singleDate, spellMonthYear, toIsoDate } from "../dates.js";
+import { monthRangeIsOver, monthYearIsOver, parseDayMonthYear, singleDate, spellMonthYear, today as londonToday, toIsoDate } from "../dates.js";
 import { fromTrackr } from "../application.js";
 import { readYears } from "../years.js";
 import { cleanUrl, isTrackrLink } from "../links.js";
@@ -60,7 +60,7 @@ export default {
 
   async fetch() {
     const season = currentSeason();
-    const today = new Date().toISOString().slice(0, 10);
+    const today = londonToday();
     const entries = new Map();
     const companies = new Set();
     // Some programmes are listed under two types with different ids.
@@ -170,12 +170,13 @@ function eligibilityLabel(p) {
 }
 
 function day(value) {
-  return typeof value === "string" && /^\d{4}-\d{2}-\d{2}/.test(value) ? value.slice(0, 10) : null;
+  return toIsoDate(value);
 }
 
 /** Applications closed, or (for events) the event date has passed. */
 function isOver(p, today) {
-  if (p.closingDate && p.closingDate.slice(0, 10) < today) return true;
+  const closes = toIsoDate(p.closingDate);
+  if (closes && closes < today) return true;
   const eventDay = singleDate(p.eventDate);
   if (eventDay !== null) return eventDay < today;
   // "Sep - Oct": a series whose last month has passed.

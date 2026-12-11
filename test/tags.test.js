@@ -67,3 +67,12 @@ test("every tag the daily run gives is one the site knows, and tags carry their 
   assert.match(tagWords(["Investment banking"]), /\bib\b.*\bmergers\b/);
   assert.equal(tagWords(undefined), "");
 });
+
+test("'IT' only in capitals, 'impact' only as in impact investing, and corporate finance isn't accounting", () => {
+  assert.deepEqual(tags("Deloitte", "IT Audit Industrial Placement 2027"), ["Audit and accounting", "Technology", "Big Four"]);
+  assert.deepEqual(tags("Acme", "Make it count: Summer Internship"), []);
+  assert.deepEqual(tags("KKR", "2027 Off Cycle Intern - Private Equity - Global Impact"), ["Private equity", "Sustainability", "Private equity or VC"]);
+  assert.deepEqual(tags("Acme", "Impact Week 2027"), []);
+  assert.deepEqual(tags("Ardian", "Corporate Finance Intern - January 2027"), ["Investment banking", "Private equity or VC"]);
+  assert.deepEqual(tags("NatWest Group", "Finance - Internship"), ["Audit and accounting", "Bank"]);
+});

@@ -132,6 +132,19 @@ export async function fetchTracked(cfg) {
 }
 
 /** The website scheduler's last firings, newest first: { at, londonHour, started, reason }. */
+/**
+ * Claims `day` (London's date) for the morning emails: true the first time
+ * that day, false if a run already did. See morningEmails in site/src/worker.js.
+ */
+export async function claimMorningEmails(cfg, day) {
+  return (await admin(cfg, "POST", "/api/admin/morning-emails", { day, action: "claim" })).claimed === true;
+}
+
+/** Gives `day` back, after a run that couldn't send any email, so the next run tries again. */
+export async function releaseMorningEmails(cfg, day) {
+  await admin(cfg, "POST", "/api/admin/morning-emails", { day, action: "release" });
+}
+
 export async function fetchCronRuns(cfg) {
   return (await admin(cfg, "GET", "/api/admin/cron-runs")).runs;
 }

@@ -2,7 +2,7 @@ import { fetchJson as plainFetchJson, mapWithConcurrency } from "../http.js";
 import { isFirstYearTitle, isUkLocation, kindFromTitle, studentRoleKind } from "../filters.js";
 import { fromText } from "../application.js";
 import { readYears } from "../years.js";
-import { deadlineFromText } from "../dates.js";
+import { deadlineFromText, today as londonToday, toIsoDate } from "../dates.js";
 import { readFileSync } from "node:fs";
 
 // Smaller trading firms, hedge funds and boutiques often post spring/insight
@@ -224,7 +224,7 @@ export const PROGRAMMES = [
 
 /** The hand-checked programme pages still in season. They aren't on The Trackr. */
 export function programmePages(now = new Date()) {
-  const today = now.toISOString().slice(0, 10);
+  const today = londonToday(now);
   return PROGRAMMES.filter((p) => today <= p.until).map(({ until, ...p }) => ({ ...p, direct: true, handKept: true, deadline: p.deadline ?? null, notOnTrackr: true }));
 }
 
@@ -295,8 +295,8 @@ function forStudents(title) {
  * those are ignored; past dates are real (the posting has closed) and kept.
  */
 function plausibleDeadline(value) {
-  const iso = typeof value === "string" ? value.slice(0, 10) : null;
-  if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
+  const iso = typeof value === "string" ? toIsoDate(value) : null;
+  if (!iso) return null;
   const days = (Date.parse(iso) - Date.now()) / 86_400_000;
   return days >= -365 && days <= 300 ? iso : null;
 }
@@ -415,7 +415,7 @@ const ADAPTERS = {
   },
   async janestreet() {
     const site = "https://www.janestreet.com";
-    const today = new Date().toISOString().slice(0, 10);
+    const today = londonToday();
     const programmes = await fetchJson(`${site}/jobs/programs-endpoint.json`);
     // University programmes in London still taking applications.
     return programmes

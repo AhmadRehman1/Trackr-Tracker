@@ -1665,3 +1665,15 @@ test("a front page made without its listings (the database failing) isn't kept i
     delete globalThis.caches;
   }
 });
+
+test("the morning emails can be claimed once a day, and given back for a retry", async () => {
+  const { admin } = site();
+  const claim = async (day, action = "claim") => (await admin("POST", "/api/admin/morning-emails", { day, action })).data;
+  assert.deepEqual(await claim("2026-12-11"), { claimed: true });
+  assert.deepEqual(await claim("2026-12-11"), { claimed: false }, "a second run that day sends nothing");
+  assert.deepEqual(await claim("2026-12-12"), { claimed: true });
+  assert.deepEqual(await claim("2026-12-11", "release"), { released: true });
+  assert.deepEqual(await claim("2026-12-11"), { claimed: true }, "after a run that sent nothing, the next run may");
+  assert.equal((await admin("POST", "/api/admin/morning-emails", { day: "11/12/2026", action: "claim" })).status, 400);
+  assert.equal((await admin("POST", "/api/admin/morning-emails", { day: "2026-12-11" })).status, 400);
+});

@@ -14,6 +14,7 @@
 import { htmlToText } from "./application.js";
 import { academicStartYear } from "./filters.js";
 import { fetchJson, fetchText, mapWithConcurrency } from "./http.js";
+import { today as londonToday } from "./dates.js";
 
 // ------------------------------------------------------------ the words
 
@@ -211,7 +212,7 @@ const RECHECK_DAYS = 30;
  * is tried another day. Returns the memory to save (current listings only).
  */
 export async function readYearsFromPages(entries, memory = {}, { pageOf = listingText, now = new Date(), limit = PAGES_PER_RUN } = {}) {
-  const today = now.toISOString().slice(0, 10);
+  const today = londonToday(now);
   const kept = {};
   const due = [];
   for (const e of entries) {
