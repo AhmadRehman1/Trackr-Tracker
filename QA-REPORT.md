@@ -319,6 +319,22 @@ to the baseline in test/bundle-size.test.js.
 The app's JavaScript grew by 389 bytes gzipped (48,946 to 49,335), added
 to the baseline in test/bundle-size.test.js.
 
+### Fuller first screens
+
+- **Front page shot**: the laptop picture is 720 by 720 (was 720 by 530),
+  so it shows whole cards under the summary and Up next. The same picture
+  replaces the small phone shot on /signup and sits beside How it works'
+  heading, each in the screenshot mat.
+- **Live figures beside headings**: a firm's page (listed, taking
+  applications, days to the next closing date), the A to Z (firms with
+  programmes, taking applications now) and Test preparation (firms, test
+  providers, free practice links), as large figures under a 2px ink rule,
+  so the right half of the first screen isn't empty on a computer.
+- **Questions** in two columns from 1024px: the heading stays in view on
+  the left, the questions run down the right.
+- **Phones**: the My applications figures share one row, labels wrapping
+  under them, instead of spilling onto a second row.
+
 ## Held back (not fixed here)
 
 - **The list page is heavy with a full list.** With 1,500 listings,

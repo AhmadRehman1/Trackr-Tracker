@@ -1,5 +1,6 @@
 import { Fragment } from "react";
 import Page from "../components/Page.jsx";
+import HeadFigures from "../components/HeadFigures.jsx";
 import { slugOf } from "../lib/firms.js";
 import { FIRMS } from "../../../../src/firm-tests.js";
 import { PROVIDERS } from "../../../../src/practice.js";
@@ -95,6 +96,9 @@ function ProviderRow({ provider: p }) {
   );
 }
 
+// Every distinct practice link on the page: the firms' own advice and the providers' practice.
+const PRACTICE_LINKS = new Set([...FIRMS.flatMap((f) => f.prep.map((p) => p.url)), ...PROVIDERS.filter((p) => p.url).map((p) => p.url)]).size;
+
 export default function TestPrep() {
   const groups = GROUPS.map((g) => [g, firmsIn(g)]);
   return (
@@ -104,6 +108,7 @@ export default function TestPrep() {
       path="/test-prep"
       closing
     >
+      <div className="page-top">
       <section className="page-head" aria-labelledby="page-title">
         <p className="kicker">Test preparation</p>
         <h1 id="page-title">Know the test before the invite arrives.</h1>
@@ -122,6 +127,8 @@ export default function TestPrep() {
           ])}
         </nav>
       </section>
+      <HeadFigures items={[[FIRMS.length, "firms’ tests"], [PROVIDERS.length, "test providers"], [PRACTICE_LINKS, "free official practice links"]]} />
+      </div>
       {groups.map(([[id, title], firms]) => (
         <section className="prep-group" id={id} aria-labelledby={`${id}-title`} key={id}>
           <h2 className="section-title" id={`${id}-title`}>

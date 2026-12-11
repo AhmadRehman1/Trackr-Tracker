@@ -206,10 +206,18 @@ function applySection(firm) {
 </section>`;
 }
 
+/** Live figures beside a page's heading: [number, label] pairs, as large figures under an ink rule. */
+function headFigures(items) {
+  const shown = items.filter(([n]) => Number.isFinite(n));
+  if (!shown.length) return "";
+  return `<dl class="head-figures">${shown.map(([n, label]) => `<div><dt>${esc(label)}</dt><dd>${n.toLocaleString("en-GB")}</dd></div>`).join("")}</dl>`;
+}
+
 /** The page's own content: what goes in faq.html's <main>, before its closing call to action. */
 export function firmBody(firm, { sharedKey = null, now = today(), year = cycleYear() } = {}) {
   const open = firm.listings.filter((l) => isOpen(l, now));
   const next = open.find((l) => l.deadline);
+  const daysLeft = next ? Math.round((Date.parse(next.deadline) - Date.parse(now)) / 86_400_000) : NaN;
   const shared = sharedKey ? firm.listings.find((l) => l.key === sharedKey) : null;
   const counts = firm.listings.length
     ? `${firm.listings.length} ${firm.listings.length === 1 ? "programme" : "programmes"} listed${open.length ? `, ${open.length} taking applications now` : ", none taking applications yet"}${next ? `. Next closing date: ${day(next.deadline)}` : ""}.`
@@ -229,12 +237,15 @@ ${rows.map((l) => row(l, firm, now, l === shared)).join("\n")}
     )
     .join("\n");
   return `<nav class="crumbs" aria-label="Breadcrumb"><a href="/firms">Firms</a> <span aria-hidden="true">/</span> <span aria-current="page">${esc(firm.name)}</span></nav>
+<div class="page-top">
 <section class="page-head firm-intro" aria-labelledby="page-title">
   <p class="kicker">Firm</p>
   <h1 id="page-title">${esc(firm.name)} ${esc(whatItHas(firm))} ${year}</h1>
   <p class="lede">${esc(counts)}</p>
   <p class="button-row"><a href="/signup" class="button" data-start>Email me before they close</a> <a class="button quiet" href="/opportunities?q=${encodeURIComponent(firm.name)}" rel="nofollow">Track them in my list</a></p>
 </section>
+${firm.listings.length ? headFigures([[firm.listings.length, "listed"], [open.length, "taking applications"], [daysLeft > 0 ? daysLeft : NaN, daysLeft === 1 ? "day to the next closing date" : "days to the next closing date"]]) : ""}
+</div>
 <div class="firm-layout">
 <div class="firm-main">
 ${
@@ -290,11 +301,15 @@ ${fs
 </section>`,
     )
     .join("\n");
-  return `<section class="page-head" aria-labelledby="page-title">
+  const openFirms = list.filter((f) => f.listings.some((l) => isOpen(l, now))).length;
+  return `<div class="page-top">
+<section class="page-head" aria-labelledby="page-title">
   <p class="kicker">Firms</p>
   <h1 id="page-title">Every firm, A to Z.</h1>
   <p class="lede">${withListings} firms with spring weeks, internships and placements listed for ${year}, checked every morning. Each page has closing dates, what the application involves and links to apply.</p>
 </section>
+${headFigures([[withListings, "firms with programmes listed"], [openFirms, "taking applications now"]])}
+</div>
 <nav class="az-jump" aria-label="Jump to a letter">${jump}</nav>
 ${blocks}`;
 }

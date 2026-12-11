@@ -9,11 +9,19 @@ export default function HowItWorks() {
       path="/how-it-works"
       closing
     >
+      <div className="page-top">
       <section className="page-head" aria-labelledby="page-title">
         <p className="kicker">How it works</p>
         <h1 id="page-title">From the first opening to your last interview.</h1>
         <p className="lede">One list of spring weeks, internships, placements and insight days, a place to track your applications, and a short email each morning so nothing closes without you knowing.</p>
       </section>
+      <figure className="shot head-shot">
+        <picture>
+          <source srcSet="/shots/app-desktop-dark.png" media="(prefers-color-scheme: dark)" />
+          <img src="/shots/app-desktop-light.png" width="720" height="720" alt="The tracker on a laptop: a summary of your applications, what’s due next, and each application on a board by stage." />
+        </picture>
+      </figure>
+      </div>
       <section className="how" id="steps" aria-labelledby="how-title">
         <h2 id="how-title" className="section-title">Three steps, about a minute</h2>
         <ol className="steps">
