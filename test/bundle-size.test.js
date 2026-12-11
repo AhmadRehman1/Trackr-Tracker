@@ -30,8 +30,11 @@ import { gzipSync } from "node:zlib";
  * checked its date (QA-REPORT.md, Where each listing stands), and 1,271 the
  * same day for the filters in the address and search that copes with "M&G",
  * typos and old names (QA-REPORT.md, Search and filters you can share).
+ * Plus 389 on 11 December 2026 for the calmer My applications board: its
+ * "Add test date" and "Practice" buttons, stage notes and figures band
+ * (QA-REPORT.md, A calmer My applications board).
  */
-export const BASELINE = 34_234 + 1_549 + 729 + 1_129 + 754 + 344 + 1_344 + 1_290 + 373 + 856 + 218 + 672 + 1_271;
+export const BASELINE = 34_234 + 1_549 + 729 + 1_129 + 754 + 344 + 1_344 + 1_290 + 373 + 856 + 218 + 672 + 1_271 + 389;
 export const BUDGET = Math.round(BASELINE * 1.1);
 
 const assets = new URL("../site/dist/assets/", import.meta.url);

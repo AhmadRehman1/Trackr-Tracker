@@ -77,6 +77,8 @@ export const NEXT_STEP_LABELS = {
   online_test: ["Test due", "Test due"],
   interview: ["Interview on", "Interview"],
 };
+// On the board the date field stays folded behind this until there's a date.
+export const ADD_DATE_LABELS = { applied: "Add next step", online_test: "Add test date", interview: "Add interview date" };
 
 // type "auto": the tab for what you're applying for (see resolveType).
 // area and firm: a tag from TAG_GROUPS (lib/tags.js), or "" for any.

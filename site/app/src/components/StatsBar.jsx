@@ -2,10 +2,11 @@ import { useApp } from "../App.jsx";
 import { STAT_LABELS } from "../lib/constants.js";
 import { kindsFor, matchingListings, resolveType } from "../lib/listings.js";
 
-/** "154 to do · 1 closing this week · 2 applied …": counts that tick when they change. */
-export default function StatsBar() {
+/** With `band` (My applications), large figures over their labels under an ink rule. "154 to do · 1 closing this week · 2 applied …": counts that tick when they change. */
+export default function StatsBar({ band = false }) {
   const { data, demo, view } = useApp();
-  if (!data) return <div id="stats" className="stats" aria-label="Summary" />;
+  const cls = band ? "stats band" : "stats";
+  if (!data) return <div id="stats" className={cls} aria-label="Summary" />;
   const statusOf = (key) => data.progress[key]?.status ?? "not_started";
   // "To do" counts what you're applying for, not every internship on the site.
   const mine = kindsFor(data.me?.types);
@@ -26,13 +27,13 @@ export default function StatsBar() {
       .map(([s, [one, many]]) => [s, counts[s], counts[s] === 1 ? one : many]),
   ];
   return (
-    <div id="stats" className="stats" aria-label="Summary">
+    <div id="stats" className={cls} aria-label="Summary">
       {items.map(([id, n, label, tone]) => (
         <span key={id} className={tone ? `stat a-fade ${tone}` : "stat a-fade"}>
           <strong key={n} className="a-tick">
             {n}
           </strong>{" "}
-          {label}
+          <span className="stat-label">{label}</span>
         </span>
       ))}
     </div>

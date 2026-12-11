@@ -301,6 +301,24 @@ From Ahmad's check of the live site the same day:
 The app's JavaScript grew by 1,271 bytes gzipped (47,715 to 48,986), added
 to the baseline in test/bundle-size.test.js.
 
+## A calmer My applications board (11 December 2026)
+
+- **Firm names stay whole**: on the board the closing date goes under the
+  firm, so a narrow column no longer breaks "AlphaSights" or "Citadel"
+  mid-word.
+- **Said once, not on every card**: "Tests usually expire 2–7 days after
+  the invite" sits under the Online test heading. The date field waits
+  behind "Add test date" (or "Add next step", "Add interview date") until
+  there's a date, and practice links behind "Practice".
+- **The summary is a figures band**: large figures over their labels under
+  a 2px ink rule, as on the front page (My applications only; the list
+  keeps the one-line summary).
+- **Empty stages say what goes there** ("No interviews yet. Move a card
+  here when you’re invited."), not "None yet."
+
+The app's JavaScript grew by 389 bytes gzipped (48,946 to 49,335), added
+to the baseline in test/bundle-size.test.js.
+
 ## Held back (not fixed here)
 
 - **The list page is heavy with a full list.** With 1,500 listings,
