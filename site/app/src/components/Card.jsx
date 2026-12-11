@@ -1,5 +1,5 @@
 import { memo, useRef, useState } from "react";
-import { NEXT_STAGE, NEXT_STEP_LABELS, STATUS_LABELS } from "../lib/constants.js";
+import { ADD_DATE_LABELS, NEXT_STAGE, NEXT_STEP_LABELS, STATUS_LABELS } from "../lib/constants.js";
 import { checkedLabel, countdown, daysUntil, deadlineStatus, describeWhen, displayTitle, dueLabel, isRegisterInterest, notOpenYet, openedLabel, verifiedLabel } from "../lib/dates.js";
 import { SOON_DAYS } from "../lib/constants.js";
 import { isNew, statusMatches } from "../lib/listings.js";
@@ -14,6 +14,22 @@ import { firstYearsOf, WIDE_KINDS } from "../lib/tags.js";
 // shut under your finger.
 const openRows = new Set();
 const openNotes = new Set();
+// On the board: the date field and practice links, opened by hand.
+const openDates = new Set();
+const openPractice = new Set();
+
+/** A boolean kept in one of the sets above, so it survives the card being drawn again. */
+function useKept(set, key, initial = false) {
+  const [on, setOn] = useState(() => initial || set.has(key));
+  return [
+    on,
+    (next) => {
+      if (next) set.add(key);
+      else set.delete(key);
+      setOn(next);
+    },
+  ];
+}
 
 /**
  * One listing: firm, title (linking to the firm's page), what it is, how to
@@ -32,6 +48,8 @@ function Card({ listing, progress, firstUpload, listStatus, saveProgress, showTo
     setNoteOpenState(open);
   };
   const card = useRef(null);
+  const [dateOpen, setDateOpen] = useKept(openDates, listing.key);
+  const [practiceOpen, setPracticeOpen] = useKept(openPractice, listing.key);
   // In a firm's list a listing is one row; "Details" opens the rest.
   const [more, setMoreState] = useState(() => openRows.has(listing.key));
   const setMore = (open) => {
@@ -217,6 +235,30 @@ function Card({ listing, progress, firstUpload, listStatus, saveProgress, showTo
       Add note
     </button>
   );
+  // On the board a card stays short: the date field and practice links wait behind a text button.
+  const nextStep = progress?.nextStep ?? null;
+  const hasPractice = ["online_test", "interview"].includes(status) && listing.apply?.practice?.length > 0;
+  const showDate = !!NEXT_STEP_LABELS[status] && (!board || !!nextStep || dateOpen);
+  const showPractice = hasPractice && (!board || practiceOpen);
+  const addDate = board && NEXT_STEP_LABELS[status] && !nextStep && !dateOpen && (
+    <button
+      className="note-toggle"
+      type="button"
+      onClick={() => {
+        setDateOpen(true);
+        requestAnimationFrame(() => document.getElementById(`next-${listing.key}`)?.focus());
+      }}
+    >
+      {ADD_DATE_LABELS[status]}
+      <span className="visually-hidden">: {displayTitle(listing)}</span>
+    </button>
+  );
+  const practiceToggle = board && hasPractice && (
+    <button className="note-toggle" type="button" aria-expanded={practiceOpen} onClick={() => setPracticeOpen(!practiceOpen)}>
+      Practice
+      <span className="visually-hidden"> for {displayTitle(listing)}</span>
+    </button>
+  );
 
   return (
     <li ref={card} id={board ? `card-${listing.key}` : undefined} data-flip={leaving ? undefined : listing.key} className={compact ? `${classes} compact` : board ? `${classes} board-card` : classes} style={stagger(index, 10)}>
@@ -281,16 +323,18 @@ function Card({ listing, progress, firstUpload, listStatus, saveProgress, showTo
             {statusSelect}
             {moveButton}
             {followButton}
+            {addDate}
+            {practiceToggle}
             {addNote}
             {!board && shareButton}
             {!board && reportButton}
           </div>
         </>
       )}
-      <Reveal show={!!NEXT_STEP_LABELS[status]} className="next-row">
-        {NEXT_STEP_LABELS[status] && <NextStep listing={listing} status={status} nextStep={progress?.nextStep ?? null} saveProgress={saveProgress} />}
+      <Reveal show={showDate} className="next-row">
+        {showDate && <NextStep listing={listing} status={status} nextStep={nextStep} saveProgress={saveProgress} hint={!board} />}
       </Reveal>
-      <Reveal show={["online_test", "interview"].includes(status) && listing.apply?.practice?.length > 0} className="practice-quick">
+      <Reveal show={showPractice} className="practice-quick">
         <span className="label">Practice </span>
         {listing.apply?.practice?.map((p) => (
           <PracticeItem key={p.label} p={p} />
@@ -323,22 +367,22 @@ export default memo(
 const FIRST_YEARS = { yes: "First years can apply.", no: "First years can’t apply.", unclear: "Not stated whether first years can apply." };
 
 /** "Next step" date for listings in progress: when the test is due or the interview is. */
-function NextStep({ listing, status, nextStep, saveProgress }) {
+function NextStep({ listing, status, nextStep, saveProgress, hint = true }) {
   const [label] = NEXT_STEP_LABELS[status];
   const days = nextStep ? daysUntil(nextStep) : null;
   return (
     <>
       <label className="next">
         <span className="next-label">{label}</span>
-        <input type="date" defaultValue={nextStep ?? ""} onChange={(e) => saveProgress(listing.key, { nextStep: e.target.value || null })} />
+        <input id={`next-${listing.key}`} type="date" defaultValue={nextStep ?? ""} onChange={(e) => saveProgress(listing.key, { nextStep: e.target.value || null })} />
       </label>
       {nextStep ? (
         <span key={nextStep} className={`next-badge a-fade${days <= 1 ? " urgent" : ""}`}>
           {dueLabel(nextStep)}
         </span>
       ) : (
-        // Test invites don't wait: say so while there's no date yet.
-        status === "online_test" && <span className="next-hint">Tests usually expire 2–7 days after the invite.</span>
+        // Test invites don't wait: say so while there's no date yet (on the board, once, under the stage's heading).
+        hint && status === "online_test" && <span className="next-hint">Tests usually expire 2–7 days after the invite.</span>
       )}
     </>
   );

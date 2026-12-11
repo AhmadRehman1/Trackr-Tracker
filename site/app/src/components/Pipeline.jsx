@@ -12,6 +12,15 @@ import StatsBar from "./StatsBar.jsx";
 const CLOSED = ["rejected", "not_interested"];
 // Furthest along first on phones; read left to right on wide screens (styles.css orders them).
 const ACTIVE = PIPELINE.filter((s) => !CLOSED.includes(s));
+// Said once under a stage's heading, not on every card in it.
+const STAGE_NOTES = { online_test: "Tests usually expire 2–7 days after the invite." };
+// What an empty stage is for (wide screens show every stage, so the board keeps its shape).
+const STAGE_EMPTY = {
+  applied: "Nothing applied for yet. Set a listing to Applied and it lands here.",
+  online_test: "No tests yet. Move a card here when the invite arrives.",
+  interview: "No interviews yet. Move a card here when you’re invited.",
+  offer: "No offers yet. This is where they land.",
+};
 
 /** My applications: what you're still in for, one column per stage. Cards glide between stages. */
 export default function Pipeline() {
@@ -42,6 +51,7 @@ export default function Pipeline() {
           {items.length}
         </span>
       </h2>
+      {STAGE_NOTES[status] && items.length > 0 && <p className="stage-note">{STAGE_NOTES[status]}</p>}
       {items.length ? (
         <ol className="cards">
           {items.map((l, i) => (
@@ -49,13 +59,13 @@ export default function Pipeline() {
           ))}
         </ol>
       ) : (
-        <p className="stage-empty">None yet.</p>
+        <p className="stage-empty">{STAGE_EMPTY[status] ?? "Nothing here yet."}</p>
       )}
     </section>
   );
   return (
     <section id="mine" role="tabpanel" aria-labelledby="tab-mine">
-      <StatsBar />
+      <StatsBar band />
       {active.length > 0 && <UpNext items={active.filter((l) => nextStepOf(l.key) && daysUntil(nextStepOf(l.key)) <= SOON_DAYS).sort(byNextStep)} statusOf={statusOf} nextStepOf={nextStepOf} />}
       {active.length > 0 && (
         // Phones stack the stages, so a long Applied list would bury Interview and Offer: jump to each.
