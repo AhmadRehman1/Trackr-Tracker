@@ -93,6 +93,8 @@ jobs:
         working-directory: .
         run: npm ci --omit=dev
 
+      # Named "Deploy": smoke.yml checks this step ran before checking the
+      # live site (test/workflows.test.js).
       # Checks the setup (with plain-English errors), creates the database
       # the first time, migrates, deploys, sets the admin token and checks
       # the live site. See site/deploy.sh.

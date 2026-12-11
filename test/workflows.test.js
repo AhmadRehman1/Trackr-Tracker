@@ -33,3 +33,21 @@ test("workflows install packages with npm ci", () => {
   const loose = workflows.filter(({ text }) => /\bnpm install\b(?!-)/.test(text)).map((w) => w.name);
   assert.deepEqual(loose, []);
 });
+
+// The live-site checks run after a deploy only if its "Deploy" step ran
+// (smoke.yml asks GitHub), so renaming that step would quietly stop them.
+test("the deploy step keeps the name the live-site checks look for", () => {
+  const deploy = workflows.find((w) => w.name === "deploy-site.yml").text;
+  const smoke = workflows.find((w) => w.name === "smoke.yml").text;
+  assert.match(deploy, /\n      - name: Deploy\n/);
+  assert.match(smoke, /select\(\.name == "Deploy"/);
+});
+
+// A scheduled job that fails opens an issue (scripts/report-run.sh); the
+// watcher's 6am run mustn't be held up by the test suite.
+test("the morning watcher reports failures and doesn't run the tests", () => {
+  const watcher = workflows.find((w) => w.name === "spring-week-check.yml").text;
+  assert.match(watcher, /scripts\/report-run\.sh failed/);
+  assert.match(watcher, /scripts\/report-run\.sh passed/);
+  assert.doesNotMatch(watcher, /run: npm test/);
+});

@@ -79,7 +79,9 @@ export default {
   // Cloudflare's scheduler (crons in wrangler.toml): start the daily GitHub
   // run on time, since GitHub's own schedule often runs hours late. The
   // crons fire at 04:45 and 05:45 UTC; only the one that's 05:45 in London
-  // (BST or GMT) starts the run, so emails arrive by 6am all year.
+  // (BST or GMT) starts the run, so emails arrive by 6am all year. Two more,
+  // at 05:15 and 06:15 UTC, check at 06:15 London that the emails went out,
+  // and start the run again if they didn't (see onSchedule).
   // Every firing is recorded (GET /api/admin/cron-runs), so a missed 6am
   // email shows whether Cloudflare fired at all and what GitHub said.
   async scheduled(event, env, ctx) {
@@ -1085,15 +1087,27 @@ export async function alertIfNotStarted(env, result) {
   }).catch((err) => console.error("dispatch alert", err));
 }
 
-/** One scheduler firing: starts the daily run if it's the London run time, and records it. */
+/**
+ * One scheduler firing, recorded: at 05:45 London it starts the daily run;
+ * at 06:15 it starts it again if today's morning emails haven't gone out
+ * (the 05:45 start failed, GitHub dropped or stuck the run, or it died
+ * before emailing). A second run that day can't email twice: the watcher
+ * skips a day that's already done, and the emails are claimed once a day
+ * (morning_emails).
+ */
 export async function onSchedule(env, date) {
   const runTime = isLondonRunTime(date);
+  const retryTime = !runTime && isLondonRetryTime(date);
   let result = null;
-  if (runTime) {
+  let reason = runTime ? null : "not the run time";
+  if (runTime || (retryTime && !(await morningEmailsSent(env, londonDate(date))))) {
     result = await startDailyRun(env).catch((err) => ({ started: false, reason: `couldn't reach GitHub: ${err.message}` }));
+    if (retryTime && result.started) result.reason = "retry: no morning emails by 06:15";
+  } else if (retryTime) {
+    reason = "morning emails already sent";
   }
   await env.DB?.prepare("INSERT INTO cron_runs (at, london_hour, started, reason) VALUES (?1, ?2, ?3, ?4)")
-    .bind(date.toISOString(), londonHour(date), result ? (result.started ? 1 : 0) : null, result?.reason ?? (runTime ? null : "not the run time"))
+    .bind(date.toISOString(), londonHour(date), result ? (result.started ? 1 : 0) : null, result?.reason ?? reason)
     .run()
     .catch((err) => console.error("cron_runs", err));
   if (result) await alertIfNotStarted(env, result).catch((err) => console.error("dispatch alert", err));
@@ -1189,9 +1203,33 @@ function londonHour(date) {
   return Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", hour: "numeric", hourCycle: "h23" }).format(date));
 }
 
-/** True when it's 5am-something in London: the hour the daily run starts. */
+function londonMinute(date) {
+  return Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", minute: "numeric" }).format(date));
+}
+
+function londonDate(date) {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/London", year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
+}
+
+/** True at 05:30-05:59 in London: when the daily run starts (the 05:45 cron). */
 export function isLondonRunTime(date) {
-  return londonHour(date) === 5;
+  return londonHour(date) === 5 && londonMinute(date) >= 30;
+}
+
+/** True at 06:00-06:29 in London: when the scheduler checks the emails went out (the 06:15 cron). */
+export function isLondonRetryTime(date) {
+  return londonHour(date) === 6 && londonMinute(date) < 30;
+}
+
+/** Whether today's morning emails have been claimed by a run (it errs towards yes, so a database hiccup can't start a second run). */
+async function morningEmailsSent(env, day) {
+  if (!env.DB) return true;
+  try {
+    return Boolean(await env.DB.prepare("SELECT 1 AS sent FROM morning_emails WHERE day = ?1").bind(day).first());
+  } catch (err) {
+    console.error("morning_emails", err);
+    return true;
+  }
 }
 
 /** Asks GitHub to run the daily watcher now (the scheduled trigger). */

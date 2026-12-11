@@ -23,6 +23,8 @@ on:
 
 permissions:
   contents: read
+  actions: read # to see whether the deploy deployed
+  issues: write # the issue while the live site is failing
 
 # One at a time; a run that starts while another is going waits for it
 # (so the morning check can't cancel a post-deploy one).
@@ -31,9 +33,26 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # After a deploy, only when it deployed: a failed deploy has already said
+  # so, and one that skipped itself (a newer merge deploys instead) changed nothing.
+  deployed:
+    if: github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      yes: ${{ steps.deploy.outputs.yes }}
+    steps:
+      - id: deploy
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.event.workflow_run.id }}
+        run: |
+          ran=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN/jobs" --jq '[.jobs[].steps[] | select(.name == "Deploy" and .conclusion == "success")] | length')
+          if [ "$ran" -gt 0 ]; then echo "yes=true" >> "$GITHUB_OUTPUT"; else echo "::notice::That deploy run didn't deploy, so there's nothing new to check."; fi
+
   live:
-    # After a deploy, only when it worked (a failed deploy has already said so).
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    needs: deployed
+    if: always() && (github.event_name != 'workflow_run' || needs.deployed.outputs.yes == 'true')
     runs-on: ubuntu-latest
     # The checks take a minute.
     timeout-minutes: 10
@@ -72,3 +91,27 @@ jobs:
           name: live-site-traces
           path: test-results/
           retention-days: 14
+
+  # One issue while the live site is failing its checks (commented on each
+  # time), closed when it passes again. Not for pull requests, whose checks
+  # show on the pull request. Its own job: Playwright's image has no gh.
+  report:
+    needs: live
+    if: always() && github.event_name != 'pull_request' && (needs.live.result == 'success' || needs.live.result == 'failure')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: scripts
+
+      - name: Open, update or close the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESULT: ${{ needs.live.result }}
+        run: |
+          if [ "$RESULT" = failure ]; then
+            scripts/report-run.sh failed "The live site is failing its checks" "The live site failed its checks three times in a row. The run's log (and its traces) say which page and why."
+          else
+            scripts/report-run.sh passed "The live site is failing its checks"
+          fi

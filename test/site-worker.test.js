@@ -855,6 +855,46 @@ test("the daily run starts at 05:45 London time, summer and winter", async () =>
   assert.equal(isLondonRunTime(new Date("2026-12-01T04:45:00Z")), false);
 });
 
+test("at 06:15 London the scheduler starts the run again only if the morning emails haven't gone out", async () => {
+  const { isLondonRunTime, isLondonRetryTime } = await import("../site/src/worker.js");
+  // Each cron's London time, summer and winter: only one starts, only one checks.
+  assert.equal(isLondonRetryTime(new Date("2026-07-01T05:15:00Z")), true, "BST: 05:15 UTC is 06:15");
+  assert.equal(isLondonRetryTime(new Date("2026-12-01T06:15:00Z")), true, "GMT");
+  assert.equal(isLondonRetryTime(new Date("2026-07-01T06:15:00Z")), false, "BST: 07:15");
+  assert.equal(isLondonRetryTime(new Date("2026-12-01T05:15:00Z")), false, "GMT: 05:15");
+  assert.equal(isLondonRunTime(new Date("2026-12-01T05:15:00Z")), false, "05:15 London doesn't start the run");
+  assert.equal(isLondonRetryTime(new Date("2026-07-01T05:45:00Z")), false, "BST: 06:45 is neither");
+
+  const dispatches = [];
+  const gh = createServer((req, res) => {
+    dispatches.push(req.url);
+    res.writeHead(204).end();
+  });
+  await new Promise((r) => gh.listen(0, r));
+  let last;
+  const fire = (at, e) => worker.scheduled({ scheduledTime: Date.parse(at) }, e, { waitUntil: (p) => (last = p) }).then(() => last);
+  try {
+    const env = { DB: fakeD1(), ADMIN_TOKEN: "admin-secret", DISPATCH_TOKEN: "x", GITHUB_REPO: "o/r", GITHUB_API_URL: `http://127.0.0.1:${gh.address().port}` };
+    // No emails claimed for 1 December by 06:15: started again.
+    await fire("2026-12-01T06:15:00Z", env);
+    assert.equal(dispatches.length, 1);
+    // Claimed on 2 December: left alone.
+    await env.DB.prepare("INSERT INTO morning_emails (day, claimed_at) VALUES ('2026-12-02', 'x')").run();
+    await fire("2026-12-02T06:15:00Z", env);
+    assert.equal(dispatches.length, 1);
+    const { runs } = await (await worker.fetch(new Request("https://t.test/api/admin/cron-runs", { headers: { Authorization: "Bearer admin-secret" } }), env)).json();
+    assert.deepEqual(
+      runs.map((r) => [r.started, r.reason]),
+      [
+        [null, "morning emails already sent"],
+        [true, "retry: no morning emails by 06:15"],
+      ],
+    );
+  } finally {
+    gh.close();
+  }
+});
+
 test("every scheduler firing is recorded, with what GitHub said", async () => {
   // Each firing finishes before the next, as they're hours apart.
   const fire = (at, e) => worker.scheduled({ scheduledTime: Date.parse(at) }, e, { waitUntil: (p) => (last = p) }).then(() => last);

@@ -99,12 +99,14 @@ if [ -n "$LIMIT" ]; then
 fi
 # 6am emails: with a DISPATCH_TOKEN (a GitHub token that can start
 # workflows), Cloudflare's scheduler starts the daily run at 05:45 London
-# time (two crons, 04:45 and 05:45 UTC; the Worker picks the right one).
+# time (two crons, 04:45 and 05:45 UTC; the Worker picks the right one),
+# and checks at 06:15 that the emails went out, starting the run again if
+# not (05:15 and 06:15 UTC).
 DISPATCH="$(printf '%s' "${DISPATCH_TOKEN:-}" | tr -d '[:space:]')"
 REPO="${GITHUB_REPOSITORY:-}"
 if [ -n "$DISPATCH" ] && [ -n "$REPO" ]; then
   VARS="${VARS}GITHUB_REPO = \"$REPO\"\n"
-  printf '\n[triggers]\ncrons = ["45 4 * * *", "45 5 * * *"]\n' >> wrangler.toml
+  printf '\n[triggers]\ncrons = ["45 4 * * *", "45 5 * * *", "15 5 * * *", "15 6 * * *"]\n' >> wrangler.toml
 fi
 # "Find programmes for you" (site/src/suggest.js): another Workers AI model
 # than the Worker's default, from the AI_MODEL GitHub variable.
@@ -228,12 +230,12 @@ echo "Sign-in emails: ${ORDER:-no provider set up}. Morning emails: the same wit
 if [ -n "$DISPATCH" ] && [ -n "$REPO" ]; then
   echo "Setting the GitHub token for 6am emails..."
   printf '%s' "$DISPATCH" | $WRANGLER secret put DISPATCH_TOKEN
-  # Check Cloudflare actually holds both schedules: a missing one means no
+  # Check Cloudflare actually holds every schedule: a missing one means no
   # 6am emails, and nothing else would say so.
   res="$(cf GET "/accounts/$ACCOUNT/workers/scripts/$WORKER_NAME/schedules")"
   if ok "$res"; then
     CRONS="$(jq -r '[.result.schedules[]?.cron] | join(", ")' <<<"$res")"
-    for c in "45 4 * * *" "45 5 * * *"; do
+    for c in "45 4 * * *" "45 5 * * *" "15 5 * * *" "15 6 * * *"; do
       jq -e --arg c "$c" '[.result.schedules[]?.cron] | index($c) != null' >/dev/null <<<"$res" ||
         fail "Cloudflare's scheduler doesn't have the \"$c\" schedule (it has: ${CRONS:-none}), so the 6am emails wouldn't start. Re-run this workflow; if it happens again, check Workers & Pages → $WORKER_NAME → Settings → Trigger events."
     done
@@ -241,7 +243,7 @@ if [ -n "$DISPATCH" ] && [ -n "$REPO" ]; then
   else
     echo "::warning::Couldn't read the Worker's schedules to check them ($(errors "$res"))."
   fi
-  echo "Daily emails will start at 05:45 UK time from Cloudflare's scheduler."
+  echo "Daily emails will start at 05:45 UK time from Cloudflare's scheduler (checked again at 06:15)."
 else
   echo "6am scheduler is off (no DISPATCH_TOKEN secret): GitHub's own schedule runs the daily emails, sometimes late."
 fi
