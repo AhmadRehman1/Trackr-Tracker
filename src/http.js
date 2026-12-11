@@ -119,6 +119,54 @@ export async function fetchStatus(url, timeoutMs = 15_000) {
 }
 
 /**
+ * A page for checking a listing's link: { status, finalUrl, text, failure }.
+ * `status` is the HTTP status after redirects (null if the site didn't
+ * answer), `finalUrl` where the redirects ended, and `text` the start of an
+ * HTML or text page that loaded (2xx), up to `maxBytes`, else "". `failure`
+ * is "timeout" for a slow site, "network" for one that didn't answer at all,
+ * else null. Never throws.
+ */
+export async function fetchPage(url, { timeoutMs = 15_000, maxBytes = 1_500_000 } = {}) {
+  let response;
+  try {
+    response = await fetch(url, {
+      headers: { "User-Agent": USER_AGENT, Accept: "text/html,application/xhtml+xml;q=0.9,*/*;q=0.5" },
+      redirect: "follow",
+      dispatcher: /^http:\/\/(localhost|127\.0\.0\.1)[:/]/.test(url) ? undefined : dispatcher,
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+  } catch (err) {
+    return { status: null, finalUrl: null, text: "", failure: err?.name === "TimeoutError" ? "timeout" : "network" };
+  }
+  const page = { status: response.status, finalUrl: response.url || url, text: "", failure: null };
+  const type = response.headers.get("content-type") ?? "";
+  if (!response.ok || !/text\/html|application\/xhtml|text\/plain/i.test(type) || !response.body) {
+    response.body?.cancel().catch(() => {});
+    return page;
+  }
+  // Only the first `maxBytes`: enough for a job page's text, without
+  // downloading a huge page in full.
+  const reader = response.body.getReader();
+  const chunks = [];
+  let size = 0;
+  try {
+    while (size < maxBytes) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      chunks.push(value);
+      size += value.byteLength;
+    }
+  } catch (err) {
+    // Cut off part-way: a slow page is judged on what arrived, if anything did.
+    if (chunks.length === 0) return { ...page, failure: err?.name === "TimeoutError" ? "timeout" : "network" };
+  } finally {
+    reader.cancel().catch(() => {});
+  }
+  page.text = new TextDecoder().decode(Buffer.concat(chunks.map((c) => Buffer.from(c)))).slice(0, maxBytes);
+  return page;
+}
+
+/**
  * Where a page ends up after its redirects, or null if the site doesn't
  * answer. For job boards that send a taken-down job to an error page.
  */

@@ -66,6 +66,9 @@ export default {
     // Some programmes are listed under two types with different ids.
     const seenNames = new Set();
     const warnings = [];
+    // Set when an optional feed couldn't be read: then none of The Trackr's
+    // listings count as closed for being missing today (see fullyLoaded).
+    let partial = false;
 
     for (const feed of FEEDS) {
       const params = new URLSearchParams({ region: "UK", industry: feed.industry ?? "Finance", season, type: feed.type });
@@ -75,6 +78,7 @@ export default {
       } catch (err) {
         if (!feed.optional) throw err;
         warnings.push(`couldn't read its ${feed.industry ?? "Finance"} ${feed.type} list (${err.message})`);
+        partial = true;
         continue;
       }
       const programmes = data.programmes ?? [];
@@ -133,7 +137,7 @@ export default {
       }
     }
 
-    return { entries: [...entries.values()], companies, warnings };
+    return { entries: [...entries.values()], companies, warnings, partial };
   },
 };
 

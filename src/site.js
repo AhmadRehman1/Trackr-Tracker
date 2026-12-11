@@ -65,9 +65,11 @@ function admin(cfg, method, path, body) {
  * (kept for anyone tracking them). `sourceNames` maps a source id to its
  * name; `sources` lists the ids of the websites that loaded this run, so only
  * their missing listings count as closed. `merges` is [[fromKey, toKey]] for
- * listings now shown under another site's copy.
+ * listings now shown under another site's copy. `retire` lists keys found
+ * closed this run (a dead link, a posting taken down), retired even when
+ * their source wasn't read in full.
  */
-export async function uploadListings(cfg, entries, sourceNames = {}, sources = undefined, merges = []) {
+export async function uploadListings(cfg, entries, sourceNames = {}, sources = undefined, merges = [], retire = []) {
   const seenAt = new Date().toISOString();
   const listings = entries.map((e) => toListing(e, sourceNames));
   for (let i = 0; i < listings.length; i += CHUNK) {
@@ -78,7 +80,7 @@ export async function uploadListings(cfg, entries, sourceNames = {}, sources = u
   for (let i = 0; i < merges.length; i += CHUNK) {
     await admin(cfg, "POST", "/api/admin/listings/merge", { pairs: merges.slice(i, i + CHUNK) });
   }
-  const { retired } = await admin(cfg, "POST", "/api/admin/listings/retire", { seenAt, sources });
+  const { retired } = await admin(cfg, "POST", "/api/admin/listings/retire", { seenAt, sources, ...(retire.length && { keys: retire }) });
   return { uploaded: listings.length, retired };
 }
 

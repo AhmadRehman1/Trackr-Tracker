@@ -72,6 +72,43 @@ export function dropRemovedOnRequest(results, removed = REMOVED_ON_REQUEST) {
 }
 
 /**
+ * Takes `dropped` listings out of every source's results. A copy of one on
+ * another site (marked as its duplicate) would otherwise vanish with it, so
+ * the first copy left takes its place and any others become its copies.
+ */
+export function dropListings(results, dropped) {
+  const gone = new Set(dropped);
+  if (gone.size === 0) return;
+  for (const r of results) if (!r.error) r.entries = r.entries.filter((e) => !gone.has(e));
+  const replacements = new Map();
+  for (const e of results.flatMap((r) => (r.error ? [] : r.entries))) {
+    let original = e.duplicateOf;
+    while (original && gone.has(original) && original.duplicateOf) original = original.duplicateOf;
+    if (!original || !gone.has(original)) {
+      if (original !== e.duplicateOf) e.duplicateOf = original;
+      continue;
+    }
+    const replacement = replacements.get(original);
+    if (replacement) {
+      e.duplicateOf = replacement;
+    } else {
+      replacements.set(original, e);
+      e.duplicate = false;
+      delete e.duplicateOf;
+    }
+  }
+}
+
+/**
+ * The ids of the sources read in full this run: no error, and no part of
+ * them left unread (`partial`). Only these sources' missing listings may be
+ * retired on the website; a source read only in part keeps its listings.
+ */
+export function fullyLoaded(results) {
+  return results.filter((r) => !r.error && !r.partial?.length).map((r) => r.source.id);
+}
+
+/**
  * Drops listings whose closing date has passed (some sites keep closed
  * postings up), and the same programme on any other site, which may not
  * say it's closed.

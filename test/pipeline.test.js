@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { decodeEntities, dropClosed, dropCrossSourceDuplicates, dropRemovedOnRequest, tidyEntry } from "../src/pipeline.js";
+import { decodeEntities, dropClosed, dropCrossSourceDuplicates, dropListings, dropRemovedOnRequest, fullyLoaded, tidyEntry } from "../src/pipeline.js";
 
 const NOW = new Date("2026-10-14T05:00:00Z");
 const L = (key, company, title, extra = {}) => ({ key, company, title, url: `https://x.example/${key}`, deadline: null, eventDate: null, ...extra });
@@ -258,4 +258,35 @@ test("the listing kept says which other sites list it, and its opening dates go 
     { via: "Higherin", url: "https://x.example/higherin:1" },
   ]);
   assert.deepEqual(listing.opening, { opens: null, lastYear: "2025-10-20" });
+});
+
+test("dropListings: a dropped listing's copy on another site takes its place, and further copies follow it", () => {
+  const original = L("trackr:1", "UBS", "Spring Insight");
+  const copy = L("higherin:1", "UBS", "Spring Insight", { duplicate: true, duplicateOf: original });
+  const copy2 = L("targetjobs:1", "UBS", "Spring Insight", { duplicate: true, duplicateOf: original });
+  const kept = L("trackr:2", "PwC", "Insight Day");
+  const keptCopy = L("higherin:2", "PwC", "Insight Day", { duplicate: true, duplicateOf: kept });
+  const results = [
+    { source: { id: "trackr" }, entries: [original, kept] },
+    { source: { id: "higherin" }, entries: [copy, keptCopy] },
+    { source: { id: "targetjobs" }, entries: [copy2] },
+    { source: { id: "efinancialcareers" }, error: new Error("down") },
+  ];
+  dropListings(results, [original]);
+  assert.deepEqual(results[0].entries, [kept]);
+  assert.equal(copy.duplicate, false);
+  assert.ok(!("duplicateOf" in copy));
+  assert.equal(copy2.duplicateOf, copy);
+  assert.equal(keptCopy.duplicateOf, kept);
+});
+
+test("fullyLoaded: only sources read in full, so a source read in part keeps its listings on the website", () => {
+  const results = [
+    { source: { id: "trackr" }, entries: [], partial: [] },
+    { source: { id: "higherin" }, entries: [], partial: ["higherin:"] },
+    { source: { id: "firms" }, entries: [], partial: ["firms:greenhouse-x-"] },
+    { source: { id: "targetjobs" }, entries: [] },
+    { source: { id: "efinancialcareers" }, error: new Error("down") },
+  ];
+  assert.deepEqual(fullyLoaded(results), ["trackr", "targetjobs"]);
 });

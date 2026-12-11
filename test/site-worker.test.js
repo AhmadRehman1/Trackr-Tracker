@@ -179,6 +179,17 @@ test("retiring only touches websites that loaded this run", async () => {
   assert.equal((await admin("POST", "/api/admin/listings/retire", { seenAt: "x", sources: "trackr" })).status, 400);
 });
 
+test("retiring closes listings the run found closed by key, even from a website that didn't load in full", async () => {
+  const { call, admin, me } = await setUp();
+  await admin("POST", "/api/admin/listings", { listings: [LISTINGS[1]], seenAt: "2026-10-14T06:00:00Z" });
+  // Only Higherin loaded in full; The Trackr's listing had a dead link.
+  const { data } = await admin("POST", "/api/admin/listings/retire", { seenAt: "2026-10-14T06:00:00Z", sources: ["higherin"], keys: ["trackr:a"] });
+  assert.equal(data.retired, 1);
+  const keys = (await call("GET", "/api/me", { token: me.token })).data.listings.map((l) => [l.key, l.active]).sort();
+  assert.deepEqual(keys, [["higherin:b", true]]);
+  assert.equal((await admin("POST", "/api/admin/listings/retire", { seenAt: "x", keys: "trackr:a" })).status, 400);
+});
+
 test("retiring closes anything past its date, even from a website that didn't load", async () => {
   const { call, admin, me } = await setUp();
   // The Trackr is down on the 21st, the day after Blackstone's closing date.

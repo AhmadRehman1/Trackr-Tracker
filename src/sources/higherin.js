@@ -31,6 +31,9 @@ export default {
   async fetch() {
     const entries = new Map();
     const warnings = [];
+    // Set when a section couldn't be read in full: then none of Higherin's
+    // listings count as closed for being missing today (see fullyLoaded).
+    let partial = false;
 
     for (const section of SECTIONS) {
       roles: for (const role of section.roles ?? ROLE_SLUGS) {
@@ -43,6 +46,7 @@ export default {
           } catch (err) {
             if (!section.optional) throw err;
             warnings.push(`couldn't read its ${section.path} (${err.message})`);
+            partial = true;
             break roles;
           }
 
@@ -80,6 +84,10 @@ export default {
           }
 
           if (!data.meta?.pagination?.hasMorePages) break;
+          if (page === MAX_PAGES) {
+            warnings.push(`its ${section.path}/${role} search has more than ${MAX_PAGES} pages; only those were read`);
+            partial = true;
+          }
         }
       }
     }
@@ -99,7 +107,7 @@ export default {
       }
     });
 
-    return { entries: list, warnings };
+    return { entries: list, warnings, partial };
   },
 };
 
