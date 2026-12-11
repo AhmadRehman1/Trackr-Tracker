@@ -565,12 +565,14 @@ async function deleteMe(db, me) {
 /** Your stats page (the owner only): sign-ups, activity and feedback. */
 async function stats(db, me) {
   if (me.is_owner !== 1) throw new HttpError(403, "Only the owner can see stats");
-  const weekAgo = new Date(Date.now() - 7 * 86_400_000).toISOString();
-  // The last eight weeks (Monday to Sunday, UTC), this week last.
+  // The last eight weeks (Monday to Sunday, UTC), this week last. "This
+  // week" on the page is since Monday, as in "New people each week", not
+  // the last 7 days (which on a Friday still counts last Friday to Sunday).
   const now = new Date();
   const monday = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - ((now.getUTCDay() + 6) % 7));
   const weekStarts = Array.from({ length: 8 }, (_, i) => new Date(monday - (7 - i) * 7 * 86_400_000).toISOString());
-  const [people, signupsThisWeek, tracking, statuses, top, feedback, activeThisWeek, recent, offs, following, topFollowed, referrals, years] = await Promise.all([
+  const thisWeek = weekStarts[7];
+  const [people, tracking, statuses, top, feedback, activeThisWeek, recent, offs, following, topFollowed, referrals, years] = await Promise.all([
     db
       .prepare(
         `SELECT COUNT(*) AS total, SUM(active) AS active, SUM(source = 'signup') AS signups,
@@ -579,7 +581,6 @@ async function stats(db, me) {
          FROM people`,
       )
       .first(),
-    db.prepare("SELECT COUNT(*) AS n FROM people WHERE source = 'signup' AND created_at > ?1").bind(weekAgo).first(),
     db.prepare("SELECT COUNT(DISTINCT person_id) AS n FROM progress WHERE status != 'not_started'").first(),
     db.prepare("SELECT status, COUNT(*) AS n FROM progress WHERE status != 'not_started' GROUP BY status").all(),
     db
@@ -589,9 +590,9 @@ async function stats(db, me) {
       )
       .all(),
     db.prepare("SELECT email, message, created_at FROM feedback ORDER BY id DESC LIMIT 50").all(),
-    // Anyone who changed a status, note or date in the last 7 days. Only each
+    // Anyone who changed a status, note or date since Monday. Only each
     // listing's latest change is kept, so earlier weeks can't be counted.
-    db.prepare("SELECT COUNT(DISTINCT person_id) AS n FROM progress WHERE updated_at > ?1").bind(weekAgo).first(),
+    db.prepare("SELECT COUNT(DISTINCT person_id) AS n FROM progress WHERE updated_at >= ?1").bind(thisWeek).first(),
     db.prepare("SELECT created_at, source, signup_from FROM people WHERE created_at >= ?1").bind(weekStarts[0]).all(),
     db.prepare("SELECT email, created_at, emails_off_at, emails_off_via FROM people WHERE active = 1 AND emails_off = 1").all(),
     // "Tell me when it opens": who follows something, and what.
@@ -655,7 +656,7 @@ async function stats(db, me) {
       total: people.total ?? 0,
       active: people.active ?? 0,
       signups: people.signups ?? 0,
-      signupsThisWeek: signupsThisWeek.n,
+      signupsThisWeek: recent.results.filter((p) => p.source === "signup" && p.created_at >= thisWeek).length,
       emailsOff: people.emails_off ?? 0,
       weekly: people.weekly ?? 0,
       followsOnly: people.follows_only ?? 0,
