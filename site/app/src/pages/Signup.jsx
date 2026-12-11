@@ -56,7 +56,7 @@ export default function Signup() {
             <li><strong>A short email at 6am.</strong> What opened and what’s about to close, daily or weekly, or off.</li>
             <li><strong>Your dates in your calendar.</strong> Tests and interviews in Apple or Google Calendar, with a reminder the evening before.</li>
           </ul>
-          <figure className="shot signup-shot"><picture> <source srcSet="/shots/app-phone-dark.png" media="(prefers-color-scheme: dark)" /> <img src="/shots/app-phone-light.png" width="390" height="780" loading="lazy" alt="The tracker on a phone: applications grouped by stage, with test and interview dates." /> </picture></figure>
+          <figure className="shot signup-shot"><picture> <source srcSet="/shots/app-desktop-dark.png" media="(prefers-color-scheme: dark)" /> <img src="/shots/app-desktop-light.png" width="720" height="720" loading="lazy" alt="The tracker on a laptop: a summary of your applications, what’s due next, and each one on a board by stage." /> </picture></figure>
         </aside>
       </section>
     </Page>

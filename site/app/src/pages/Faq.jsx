@@ -9,6 +9,8 @@ export default function Faq() {
       path="/faq"
       closing
     >
+      {/* On wide screens the heading stays in view on the left, the questions on the right. */}
+      <div className="faq-layout">
       <section className="page-head" aria-labelledby="page-title">
         <p className="kicker">Questions</p>
         <h1 id="page-title">Questions, answered.</h1>
@@ -52,6 +54,7 @@ export default function Faq() {
           <p>Ahmad, a student, built it for friends and coursemates going through spring week season. Ideas and bug reports are welcome: <a href="/#feedback">send feedback</a>.</p>
         </details>
       </section>
+      </div>
     </Page>
   );
 }
