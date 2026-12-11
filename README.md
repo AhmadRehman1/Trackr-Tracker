@@ -367,9 +367,12 @@ cheaper and less knowing about firms).
 ### Emails at 6am sharp
 
 GitHub's own schedule often runs hours late, so Cloudflare's free scheduler
-starts the daily run at **05:45 UK time** (BST or GMT) instead. GitHub's schedule (07:00 UTC)
-stays as a backup and does nothing if that day's run already happened, so no
-one gets two emails. To switch it on:
+starts the daily run at **05:45 UK time** (BST or GMT) instead. At 06:15 it
+checks the morning emails went out, and starts the run again if they didn't
+(the start failed, or GitHub dropped the run). GitHub's own schedule (07:00
+UTC) is only the last resort, for when Cloudflare's scheduler doesn't fire at
+all. A run on a day whose emails have gone out does nothing, so no one gets
+two emails. To switch it on:
 
 1. GitHub: your profile picture → **Settings → Developer settings →
    Personal access tokens → Fine-grained tokens → Generate new token**.
@@ -378,7 +381,7 @@ one gets two emails. To switch it on:
 2. This repo: **Settings → Secrets and variables → Actions → New repository
    secret** `DISPATCH_TOKEN` with that token.
 3. Run **Deploy tracker website**. Its log says "Daily emails will start at
-   05:45 UK time from Cloudflare's scheduler."
+   05:45 UK time from Cloudflare's scheduler (checked again at 06:15)."
 
 Fine-grained tokens expire (you choose when, up to a year): make a new one and
 update the secret before then. If it lapses, GitHub's backup schedule still
@@ -786,9 +789,16 @@ override it, set `TRACKR_SEASON`.
 
 ### Scheduling
 
-`.github/workflows/spring-week-check.yml` runs the check daily at 06:00 UTC
-(and on demand from the Actions tab). It commits `data/` back to the repo
-whenever anything changed.
+`.github/workflows/spring-week-check.yml` runs the check each morning
+(started by the website's scheduler at 05:45 UK time, see "Emails at 6am
+sharp", and on demand from the Actions tab). It commits `data/` back to the
+repo whenever anything changed.
+
+If the morning run fails, it opens an issue titled "The morning watcher is
+failing" (or comments on it if it's already open), and closes it once a run
+works again. The live-site checks do the same with "The live site is failing
+its checks". Watch the repository's issues (or turn on GitHub's issue
+notifications) to hear about them.
 
 To see the email now, run the workflow from the Actions tab with **"Send a
 test email"** ticked. It sends what a run would send (new listings plus
@@ -796,5 +806,5 @@ what's coming up), even if a normal run wouldn't email today, with
 "[Test]" in the subject, and doesn't change the saved state. (Locally:
 `npm run check -- --test-email`.)
 
-The workflow needs `issues: write` permission for the tracker issue. It has
+The workflow needs `issues: write` permission for the tracker issue and those alerts. It has
 that through its built-in `GITHUB_TOKEN`, so there's nothing to set up.

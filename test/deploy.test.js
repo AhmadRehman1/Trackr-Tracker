@@ -12,7 +12,7 @@ import { adminTokenFor } from "../src/site.js";
 
 const SITE_DIR = new URL("../site/", import.meta.url).pathname;
 
-async function fakeCloudflare({ token = "cf-token", subdomain = "ahmad", databases = [], acceptAdmin = true, zones = [], schedules = ["45 4 * * *", "45 5 * * *"], dns = [], resendDomains = [{ name: "ahmadstrackr.me", status: "verified" }] } = {}) {
+async function fakeCloudflare({ token = "cf-token", subdomain = "ahmad", databases = [], acceptAdmin = true, zones = [], schedules = ["45 4 * * *", "45 5 * * *", "15 5 * * *", "15 6 * * *"], dns = [], resendDomains = [{ name: "ahmadstrackr.me", status: "verified" }] } = {}) {
   const calls = [];
   const added = [];
   const server = createServer((req, res) => {
@@ -267,7 +267,7 @@ test("6am emails: with a dispatch token, the scheduler and repo are set up", asy
     const r = await run(cf, { TRACKER_DOMAIN: "ahmadstrackr.me", DISPATCH_TOKEN: "github_pat_x\n", GITHUB_REPOSITORY: "o/r" });
     assert.equal(r.code, 0, r.out);
     assert.ok(r.wrangler.includes("secret put DISPATCH_TOKEN <<< github_pat_x"), r.wrangler.join("\n"));
-    assert.match(r.toml, /\n\[triggers\]\ncrons = \["45 4 \* \* \*", "45 5 \* \* \*"\]\n/);
+    assert.match(r.toml, /\n\[triggers\]\ncrons = \["45 4 \* \* \*", "45 5 \* \* \*", "15 5 \* \* \*", "15 6 \* \* \*"\]\n/);
     assert.match(r.toml, /\n\[vars\]\nMAIL_DOMAIN = "ahmadstrackr\.me"\nSES_ENABLED = "false"\nGITHUB_REPO = "o\/r"\n/);
     const off = await run(cf, { GITHUB_REPOSITORY: "o/r" });
     assert.ok(!off.toml.includes("[triggers]"));
@@ -290,7 +290,7 @@ test("6am emails: a deploy that leaves a schedule missing fails, saying so", asy
   try {
     const good = await run(cf2, { DISPATCH_TOKEN: "github_pat_x", GITHUB_REPOSITORY: "o/r" });
     assert.equal(good.code, 0, good.out);
-    assert.match(good.out, /Scheduler: 45 4 \* \* \*, 45 5 \* \* \*/);
+    assert.match(good.out, /Scheduler: 45 4 \* \* \*, 45 5 \* \* \*, 15 5 \* \* \*, 15 6 \* \* \*/);
   } finally {
     await cf2.close();
   }

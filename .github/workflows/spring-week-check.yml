@@ -20,12 +20,12 @@ on:
         description: "Update the website's listings now (closed ones out, new ones in), without emailing anyone"
         type: boolean
         default: false
-  # The website's scheduler starts this at 05:45 London time (see site/deploy.sh);
-  # GitHub's schedule is a backup (it often runs late), and skips itself if
-  # today's run already happened: 06:15 UTC (after 05:45 London in both
-  # summer and winter time), then 07:00.
+  # The website's scheduler starts this at 05:45 London time, and again at
+  # 06:15 if the emails haven't gone out (see onSchedule in site/src/worker.js).
+  # GitHub's schedule is only the last resort, for when Cloudflare's scheduler
+  # doesn't fire at all: it often runs hours late, and skips itself if
+  # today's run already happened.
   schedule:
-    - cron: "15 6 * * *"
     - cron: "0 7 * * *"
 
 # One run at a time, so a backup run waits and then sees today's saved state.
@@ -55,9 +55,9 @@ jobs:
           node-version: 22
           cache: npm
 
+      # No test suite here: main's tests passed before it was merged and
+      # deployed, and a flaky test shouldn't stop the morning's emails.
       - run: npm ci
-
-      - run: npm test
 
       - name: Run watcher
         env:
@@ -112,3 +112,18 @@ jobs:
           else
             echo "No changes in data/"
           fi
+
+      # One issue while the watcher is failing (commented on each day it
+      # fails), closed when it works again. A source that failed but let the
+      # others through counts too: the owner's email says which.
+      - name: Open an issue if the watcher failed
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/report-run.sh failed "The morning watcher is failing" "Open the run to see which step failed. If it's the watcher, its log starts each problem with Warning:. Today's emails may not have gone out."
+
+      - name: Close the issue if it's working again
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/report-run.sh passed "The morning watcher is failing"
