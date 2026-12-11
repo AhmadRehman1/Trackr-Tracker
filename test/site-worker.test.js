@@ -951,7 +951,7 @@ test("a malformed listing key is a 400, not a crash", async () => {
   assert.equal((await call("PUT", "/api/progress/%E0%A4%A", { token: me.token, body: { status: "applied" } })).status, 400);
 });
 
-test("/opportunities serves the front page's file, /signin the sign-up page; other unknown pages get the 404 page", async () => {
+test("/opportunities serves the front page's file, /signin its own page; other unknown pages get the 404 page", async () => {
   const seen = [];
   const ASSETS = {
     fetch: async (req) => {
@@ -969,7 +969,7 @@ test("/opportunities serves the front page's file, /signin the sign-up page; oth
   assert.equal(missing.status, 404);
   assert.match(await missing.text(), /404 page/);
   assert.equal(missing.headers.get("Content-Security-Policy"), "default-src 'self'", "keeps the security headers");
-  assert.deepEqual(seen, ["/", "/signup", "/404.html"]);
+  assert.deepEqual(seen, ["/", "/signin", "/404.html"]);
 });
 
 const SHELL = `<!doctype html><html><head><title>Ahmad's Trackr</title>

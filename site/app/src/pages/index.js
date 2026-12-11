@@ -6,7 +6,7 @@ import Faq from "./Faq.jsx";
 import HowItWorks from "./HowItWorks.jsx";
 import NotFound from "./NotFound.jsx";
 import Privacy from "./Privacy.jsx";
-import Signup from "./Signup.jsx";
+import Signup, { SigninPage } from "./Signup.jsx";
 import Terms from "./Terms.jsx";
 import TestPrep from "./TestPrep.jsx";
 
@@ -17,6 +17,7 @@ export const PAGES = {
   "faq.html": Faq,
   "how-it-works.html": HowItWorks,
   "privacy.html": Privacy,
+  "signin.html": SigninPage,
   "signup.html": Signup,
   "terms.html": Terms,
   "test-prep.html": TestPrep,

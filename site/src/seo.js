@@ -2,6 +2,7 @@ import { firmName, namesAFirm, slugOf } from "./firms.js";
 import { justInPicks, liveNumbers, londonDay, proofLine } from "../app/src/lib/live.js";
 import { describeWhen, displayTitle } from "../app/src/lib/dates.js";
 import { PRODUCT, RESOURCES } from "../app/src/lib/nav.js";
+import { pack } from "../app/src/lib/pack.js";
 // What search engines (and anyone without JavaScript) get for the two app
 // pages, / and /opportunities: the page's own title, description and
 // canonical link, and the listings themselves as plain HTML, filled into
@@ -201,8 +202,8 @@ export function renderPage(html, page, data, origin, dataText = null, kept = nul
   const description = typeof info.description === "function" ? info.description(liveNumbers(listings).listed) : info.description;
   const url = `${origin}${page === "home" ? "/" : "/opportunities"}`;
   // In a <script type="application/json"> block, "</script>" must never appear.
-  // `dataText` is `data` already written out (and escaped), so it isn't written out again.
-  const json = dataText ?? JSON.stringify(data).replace(/</g, "\\u003c");
+  // `dataText` is `data` already packed and written out (bootText), so it isn't written out again.
+  const json = dataText ?? bootText(data);
   const ld = page === "home" ? `<script type="application/ld+json">${JSON.stringify(structuredData(origin)).replace(/</g, "\\u003c")}</script>\n` : "";
   return html
     .replace(/<title>[^<]*<\/title>/, `<title>${esc(info.title)}</title>`)
@@ -212,6 +213,11 @@ export function renderPage(html, page, data, origin, dataText = null, kept = nul
     // Kept per day in London, so the proof's "today" is never a day out.
     .replace(/<!--ssr-->[\s\S]*<!--\/ssr-->/, () => `<!--ssr-->\n${kept ? (kept[`${page}:${today()}:${londonDay()}`] ??= pageBody(page, data)) : pageBody(page, data)}\n<!--/ssr-->`)
     .replace("</body>", () => `<script type="application/json" id="boot-data">${json}</script>\n</body>`);
+}
+
+/** The listings as the page's #boot-data: packed (app/src/lib/pack.js) and safe inside a <script>. */
+export function bootText(data) {
+  return JSON.stringify(pack(data)).replace(/</g, "\\u003c");
 }
 
 /** /sitemap.xml: the site's pages, with the listing pages dated by the last daily update. */

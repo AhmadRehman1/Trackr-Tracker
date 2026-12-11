@@ -8,13 +8,17 @@ export function daysUntil(iso) {
   return Math.round((Date.UTC(y, m - 1, d) - start) / 86_400_000);
 }
 
+// Two formatters, made once: toLocaleDateString makes a new one for every
+// date, and the list formats a few thousand, which was most of its start-up
+// time (the same fix as site/src/seo.js's `day`).
+const DAY_MONTH = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+const DAY_MONTH_YEAR = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+
 /** "6 Nov", or "6 Nov 2027" in another year. */
 export function formatDate(iso) {
   const [y, m, d] = iso.split("-").map(Number);
   const date = new Date(Date.UTC(y, m - 1, d));
-  const opts = { day: "numeric", month: "short", timeZone: "UTC" };
-  if (y !== new Date().getFullYear()) opts.year = "numeric";
-  return date.toLocaleDateString("en-GB", opts);
+  return (y !== new Date().getFullYear() ? DAY_MONTH_YEAR : DAY_MONTH).format(date);
 }
 
 /** A next step's date as how urgent it is: "Overdue", "Today", "Tomorrow", "In 3 days", or "17 Oct". */
