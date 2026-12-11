@@ -37,7 +37,7 @@ jobs:
       WRANGLER_SEND_METRICS: "false"
     steps:
       # The commit that was tested, not whatever main is now.
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
@@ -56,7 +56,7 @@ jobs:
             echo "skip=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         if: steps.newest.outputs.skip != 'true'
         with:
           node-version: 22
