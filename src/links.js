@@ -22,8 +22,14 @@ export function isTrackrLink(url) {
 
 /** The URL without tracking parameters (utm_*, The Trackr's), or null if it isn't a web address. */
 export function cleanUrl(url) {
-  const raw = typeof url === "string" ? url.trim() : "";
+  let raw = typeof url === "string" ? url.trim() : "";
   if (!/^https?:\/\//i.test(raw)) return null;
+  // A link pasted onto the end of another ("https://www.bgf.co.uk/careers/https:/www.bgf.co.uk/careers/"):
+  // the pasted one is the real one.
+  // Only the same site's address, in the path: other links carry a whole
+  // address on purpose (?next=https://..., web.archive.org/web/.../https://...).
+  const pasted = /^https?:\/\/([^/?#]+)\/[^?#]*?(https?):\/+\1(?=[/?#]|$)/i.exec(raw);
+  if (pasted) raw = `${pasted[2]}://${raw.slice(pasted[0].length - pasted[1].length)}`;
   try {
     const u = new URL(raw);
     // utm_* tags, and The Trackr's own (iis=Trackr, source=Trackr, gh_src=Trackr...).
@@ -140,7 +146,17 @@ export function programmeLink(html, e) {
 
 /** A link to a careers site's search results rather than one programme. */
 export function isSearchPage(url) {
-  return /[?&](keyword|keywords|q|query|search|searchText)=/i.test(url ?? "");
+  const u = url ?? "";
+  // A search box's words, a page number of results, or a list of filters (program[]=73, %5B%5D encoded).
+  return /[?&](keyword|keywords|q|query|search|searchText|paged)=/i.test(u) || /[?&][^=&]*(?:\[\]|%5B%5D)/i.test(decodeOnce(u));
+}
+
+function decodeOnce(u) {
+  try {
+    return decodeURIComponent(u);
+  } catch {
+    return u;
+  }
 }
 
 /**
@@ -382,6 +398,8 @@ export async function checkLinks(entries, { pageOf = fetchPage, hostExists = dns
             return { state: "unknown", reason: page.failure ?? "no answer" };
           }
           if (page.status >= 300) return { state: "unknown", reason: `answered ${page.status}` };
+          // A bot check stood in for the page: it says nothing about the job.
+          if (botCheck(page.finalUrl)) return { state: "unknown", reason: `a bot check (${hostOf(page.finalUrl)})` };
           const landing = genericLanding(url, page.finalUrl);
           if (landing) return { state: "dead", reason: `redirects to the site's ${landing} (${page.finalUrl})` };
           if (!scan) return { state: "ok" };
@@ -427,6 +445,25 @@ function scanText(e) {
   return !e.opening && !e.checkedOpen && !isSearchPage(e.url);
 }
 
+// Link shorteners: where they lead is the link the listing meant, so a short
+// link that leads to a firm's home page was a home page link all along.
+const SHORTENER = /^(?:bit\.ly|bitly\.com|tinyurl\.com|ow\.ly|buff\.ly|t\.co|lnkd\.in|rebrand\.ly|shorturl\.at|tiny\.cc|is\.gd|goo\.gl|cutt\.ly|rb\.gy)$/i;
+// Bot checks a site can send a visitor to instead of the page (Radware's
+// ShieldSquare, Cloudflare's challenge, PerimeterX, DataDome, captchas).
+const BOT_CHECK = /(?:^|\.)(?:perfdrive\.com|captcha-delivery\.com|px-cdn\.net|perimeterx\.net|hcaptcha\.com)$|^validate\.|^challenges\.cloudflare\.com$/i;
+
+function hostOf(url) {
+  try {
+    return new URL(url).hostname;
+  } catch {
+    return "";
+  }
+}
+
+function botCheck(url) {
+  return Boolean(url) && BOT_CHECK.test(hostOf(url));
+}
+
 // Sign-in pages a closed job's link can be sent to.
 const LOGIN_HOST = /^(login\.microsoftonline\.com|accounts\.google\.com|login\.[^.]+\..+|[^.]+\.okta\.com|sso\.[^.]+\..+|auth\.[^.]+\..+)$/i;
 const LOGIN_PATH = /\/(?:login|log-in|signin|sign-in|sign_in|logon|sso|saml2?|oauth2?|auth|authenticate|session\/new|account\/login|users\/sign_in)(?:[/.?]|$)/i;
@@ -447,6 +484,7 @@ export function genericLanding(url, finalUrl) {
     return null;
   }
   if (from.href === to.href) return null;
+  if (SHORTENER.test(from.hostname)) return null;
   const isLogin = (u) => LOGIN_HOST.test(u.hostname) || LOGIN_PATH.test(u.pathname);
   if (isLogin(to) && !isLogin(from)) return "sign-in page";
   if (HOME_PATH.test(to.pathname) && !HOME_PATH.test(from.pathname)) return "home page";
@@ -516,10 +554,11 @@ export function deadLinkWarnings(dead, unsure = []) {
   const mixed = unsure.filter(({ entry: e }) => !e.duplicate);
   const lines = [];
   if (fixable.length) {
-    lines.push(`Check: ${fixable.length} listing${fixable.length === 1 ? " was" : "s were"} left out because ${fixable.length === 1 ? "its link is" : "their links are"} dead (${examples(fixable)}). Find the firm's page now and add it in src/hand-checked.js.`);
+    const all = fixable.length > 5 ? ` Every one, with its link, is in today's run log under "Dropped ${dead.length} listing${dead.length === 1 ? "" : "s"} with a dead link".` : "";
+    lines.push(`Check: ${fixable.length} listing${fixable.length === 1 ? " was" : "s were"} left out because ${fixable.length === 1 ? "its link is" : "their links are"} dead (${examples(fixable)}). Find the firm's page now and add it in src/hand-checked.js.${all}`);
   }
   if (mixed.length) {
-    lines.push(`Check: ${mixed.length} listing${mixed.length === 1 ? "'s page says" : "s' pages say"} applications have closed but also invite${mixed.length === 1 ? "s" : ""} them, so ${mixed.length === 1 ? "it was" : "they were"} kept (${examples(mixed)}). If closed, add ${mixed.length === 1 ? "it" : "them"} to src/hand-checked.js.`);
+    lines.push(`Check: ${mixed.length} listing${mixed.length === 1 ? "'s page says" : "s' pages say"} applications have closed but also invite${mixed.length === 1 ? "s" : ""} them, so ${mixed.length === 1 ? "it was" : "they were"} kept (${examples(mixed)}). If closed, add ${mixed.length === 1 ? "it" : "them"} to src/hand-checked.js. ${mixed.length === 1 ? "Its link is" : "Their links are"} in today's run log under "Pages that say both closed and open".`);
   }
   return lines;
 }

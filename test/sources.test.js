@@ -510,17 +510,39 @@ test("efc: reads further pages until one has nothing for students, and says so w
       const page = Number(params.get("page"));
       asked.push(`${params.get("q")}:${page}`);
       // "spring week": a full page of spring weeks, then one with nothing for students.
-      if (params.get("q") === "spring week" && page === 1) return { data: Array.from({ length: 100 }, (_, i) => job(i, "Spring Week 2027")) };
+      if (params.get("q") === "spring week" && page === 1) return { data: Array.from({ length: 100 }, (_, i) => efcJob({ id: String(i), description: `Desk ${i}` })) };
       if (params.get("q") === "spring week" && page === 2) return { data: Array.from({ length: 100 }, (_, i) => job(100 + i, "Java Developer")) };
       // "summer analyst": every page full of students' listings.
-      if (params.get("q") === "summer analyst") return { data: Array.from({ length: 100 }, (_, i) => job(`${page}-${i}`, "Summer Analyst 2027")) };
+      if (params.get("q") === "summer analyst") return { data: Array.from({ length: 100 }, (_, i) => efcJob({ id: `${page}-${i}`, title: "Summer Analyst 2027", description: `Desk ${page}-${i}` })) };
       return { data: [] };
     })
     .persist();
-  const { entries, warnings, partial } = await efc.fetch();
+  const logged = [];
+  const log = console.log;
+  console.log = (line) => logged.push(line);
+  let result;
+  try {
+    result = await efc.fetch();
+  } finally {
+    console.log = log;
+  }
+  const { entries, warnings, partial } = result;
   assert.deepEqual(asked.filter((a) => a.startsWith("spring week:")), ["spring week:1", "spring week:2"]);
-  assert.equal(asked.filter((a) => a.startsWith("summer analyst:")).length, 5);
+  assert.equal(asked.filter((a) => a.startsWith("summer analyst:")).length, 10);
   assert.equal(entries.filter((e) => e.title === "Spring Week 2027").length, 100);
   assert.equal(partial, true);
-  assert.match(warnings[0], /"summer analyst" search still had listings for students after 5 pages/);
+  // Nothing the owner can act on: the run's log says so, not their email.
+  assert.deepEqual(warnings, []);
+  assert.ok(logged.some((l) => /"summer analyst" search still had listings for students after 10 pages/.test(l)));
+});
+
+test("efc: the same job posted again under a new id is listed once, the newer posting", async () => {
+  fakeEfc([
+    efcJob({ id: "old", title: "Project Controls Intern, Summer 2027", companyName: "Burns & McDonnell", description: "Join our T&D team.", postedDate: "2026-10-01T09:00:00Z" }),
+    efcJob({ id: "new", title: "Project Controls Intern, Summer 2027", companyName: "Burns & McDonnell", description: "Join our  T&D team.", postedDate: "2026-11-20T09:00:00Z" }),
+    // Same title and place, another team's description: a different job.
+    efcJob({ id: "other", title: "Project Controls Intern, Summer 2027", companyName: "Burns & McDonnell", description: "Join our rail team.", postedDate: "2026-10-05T09:00:00Z" }),
+  ]);
+  const { entries } = await efc.fetch();
+  assert.deepEqual(entries.map((e) => e.id).sort(), ["new", "other"]);
 });

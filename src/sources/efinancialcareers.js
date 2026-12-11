@@ -31,7 +31,9 @@ const QUERIES = [
 ];
 
 const PAGE_SIZE = 100;
-const MAX_PAGES = 5;
+// "summer internship" and "summer analyst" still had student roles on page 5
+// (11 December), so 10: at most 65 more requests a day, one at a time.
+const MAX_PAGES = 10;
 
 export default {
   id: "efinancialcareers",
@@ -39,6 +41,8 @@ export default {
 
   async fetch() {
     const entries = new Map();
+    // The same job posted again under a new id: firm, title and place.
+    const reposts = new Map();
     const warnings = [];
     // Set when a query still had listings for students on its last page
     // read: then none of eFC's listings count as closed for being missing
@@ -50,11 +54,13 @@ export default {
         const params = new URLSearchParams({ q, countryCode2: "GB", page: String(page), pageSize: String(PAGE_SIZE), language: "en" });
         const jobs = (await fetchJson(`${SEARCH_URL}?${params}`)).data ?? [];
         let relevant = 0;
-        for (const job of jobs) if (addJob(entries, job)) relevant++;
+        for (const job of jobs) if (addJob(entries, reposts, job)) relevant++;
         // The last page, or a page with nothing for students: nothing further down will have any.
         if (jobs.length < PAGE_SIZE || relevant === 0) break;
+        // Nothing for the owner to do about it, so the run's log says so, not
+        // their email; `partial` keeps eFC's unread listings from being retired.
         if (page === MAX_PAGES) {
-          warnings.push(`its "${q}" search still had listings for students after ${MAX_PAGES} pages; only those were read`);
+          console.log(`eFinancialCareers: its "${q}" search still had listings for students after ${MAX_PAGES} pages; only those were read.`);
           partial = true;
         }
       }
@@ -64,14 +70,26 @@ export default {
   },
 };
 
-/** Adds one search result to `entries` when it's for students in the UK; true if it was one (even if already added). */
-function addJob(entries, job) {
+/**
+ * Adds one search result to `entries` when it's for students in the UK; true
+ * if it was one (even if already added). A job posted again under a new id
+ * (same firm, title, place and description) is kept once: the newer posting.
+ */
+function addJob(entries, reposts, job) {
   const location = job.jobLocation?.displayName ?? "";
   const firstYear = isFirstYearTitle(job.title);
   const wideKind = firstYear ? null : studentRoleKind(job.title);
   if (!firstYear && !wideKind) return false;
   if (!isUkLocation(location) || isLawFirmPosting(job)) return false;
   if (entries.has(job.id)) return true;
+  // The description too: two teams can post the same title in the same city.
+  const repost = [job.companyName || job.clientBrandName, job.title, location, job.description].map((s) => String(s ?? "").replace(/\s+/g, " ").trim().toLowerCase()).join("|");
+  const earlier = reposts.get(repost);
+  if (earlier) {
+    if ((job.postedDate ?? "") <= (earlier.postedDate ?? "")) return true;
+    entries.delete(earlier.id);
+  }
+  reposts.set(repost, { id: job.id, postedDate: job.postedDate });
   entries.set(job.id, {
     id: job.id,
     ...companyAndTitle(job),
