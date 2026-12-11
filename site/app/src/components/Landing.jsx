@@ -8,6 +8,8 @@ import { firmPath } from "../lib/firms.js";
 import { InView, reducedMotion, stagger, Words } from "../lib/motion.jsx";
 import Story, { storyRows } from "./Story.jsx";
 import { arrivalForSignup } from "../lib/arrival.js";
+// The same file /signup.js loads (site/public/email-typo.js), so both forms catch the same slips.
+import { suggestEmail } from "../../../public/email-typo.js";
 import { justInPicks, liveNumbers, proofLine, storyPicks } from "../lib/live.js";
 import { MAIL_FROM } from "../lib/constants.js";
 
@@ -157,6 +159,12 @@ function JoinForm({ proof }) {
   const { joinNote, setJoinNote } = useApp();
   const [busy, setBusy] = useState(false);
   const email = useRef(null);
+  const askedAbout = useRef("");
+  const fixButton = useRef(null);
+  // The "Send to …" button takes the focus when it appears, so a keyboard user lands on it.
+  useEffect(() => {
+    if (joinNote?.fix) fixButton.current?.focus();
+  }, [joinNote]);
   const onSubmit = async (e) => {
     e.preventDefault();
     const form = e.currentTarget;
@@ -164,6 +172,13 @@ function JoinForm({ proof }) {
     if (!address || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(address)) {
       setJoinNote({ text: address ? "That email address doesn't look right. Check it and try again." : "Enter your email address.", tone: "error" });
       email.current?.focus();
+      return;
+    }
+    // "Did you mean …@gmail.com?" (/email-typo.js, shared with /signup.js): asked once per address.
+    const meant = address === askedAbout.current ? null : suggestEmail(address);
+    if (meant) {
+      askedAbout.current = address;
+      setJoinNote({ text: `Did you mean ${meant}?`, after: ` Or send it again to use ${address} as it is.`, fix: meant, tone: "error" });
       return;
     }
     setBusy(true);
@@ -205,6 +220,24 @@ function JoinForm({ proof }) {
       {/* Only a changed note fades in: the first one is there at first paint. */}
       <p key={note.text} id="join-note" className={`join-note${joinNote ? " a-fade" : ""} ${note.tone}`.trim()} role="status" aria-live="polite">
         {note.text}
+        {note.fix && (
+          <>
+            {" "}
+            <button
+              type="button"
+              className="link-button"
+              ref={fixButton}
+              onClick={(e) => {
+                const form = e.currentTarget.ownerDocument.getElementById("join-form");
+                form.email.value = note.fix;
+                form.requestSubmit();
+              }}
+            >
+              Send to {note.fix}
+            </button>
+            {note.after}
+          </>
+        )}
       </p>
       <p className="hint signup-legal">
         By signing up you agree to our <a href="/terms">terms</a> and <a href="/privacy">privacy policy</a>.

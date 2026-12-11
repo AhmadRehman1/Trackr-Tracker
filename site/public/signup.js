@@ -98,12 +98,35 @@
       body: JSON.stringify({ email, trap: $("signup-trap").value, from: arrival(), follow: follow || undefined }),
     }).then(async (res) => ({ ok: res.ok, data: await res.json().catch(() => ({})) }));
 
+  // "Did you mean …@gmail.com?" (/email-typo.js): asked once per address; sent as typed if it's sent again.
+  let askedAbout = "";
+  const suggestion = async (email) => {
+    try {
+      return (await import("/email-typo.js")).suggestEmail(email);
+    } catch {
+      return null; // offline or blocked: send what was typed
+    }
+  };
+
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const email = $("signup-email").value.trim();
     if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
       say(email ? "That email address doesn't look right. Check it and try again." : "Enter your email address.", "error");
       $("signup-email").focus();
+      return;
+    }
+    const meant = email === askedAbout ? null : await suggestion(email);
+    if (meant) {
+      askedAbout = email;
+      const use = Object.assign(document.createElement("button"), { type: "button", className: "link-button", textContent: `Send to ${meant}` });
+      use.addEventListener("click", () => {
+        $("signup-email").value = meant;
+        form.requestSubmit();
+      });
+      note.className = "join-note error";
+      note.replaceChildren(`Did you mean ${meant}? `, use, ` Or send it again to use ${email} as it is.`);
+      use.focus();
       return;
     }
     const button = $("signup-button");

@@ -335,6 +335,29 @@ to the baseline in test/bundle-size.test.js.
 - **Phones**: the My applications figures share one row, labels wrapping
   under them, instead of spilling onto a second row.
 
+## Catching mistyped email addresses (11 December 2026)
+
+The morning run's log listed people who signed up as …@gmail.con and
+…@icloud.coml and never opened their link: an address like that passes the
+form's check but can't receive mail, so the sign-up is lost.
+
+- **"Did you mean …?"** on all three sign-up forms (the front page,
+  /signup and /signin). A mistyped ending on any address (.con, .cmo,
+  .co.ul, .ac.ul) or a misspelt big provider (gmial, hotmial, outlok,
+  icould) gets "Did you mean sam@gmail.com?" with a "Send to
+  sam@gmail.com" button that sends it there. Sending again sends the
+  address as typed: the person knows best.
+- **Left alone**: real providers a letter away from a big one (mail.com,
+  gmx.com, ymail.com, me.com), other real endings (hotmail.fr) and
+  university addresses. test/email-typo.test.js lists them.
+- **One list of slips**: site/public/email-typo.js, which /signup.js loads
+  when a form is sent and the front page's app bundles.
+
+The app's JavaScript grew by 759 bytes gzipped (49,248 to 50,007), added
+to the baseline in test/bundle-size.test.js. Loading it only when a form
+is sent came out bigger (921 bytes), because the build wraps any dynamic
+import in a preloading helper.
+
 ## Held back (not fixed here)
 
 - **The list page is heavy with a full list.** With 1,500 listings,
