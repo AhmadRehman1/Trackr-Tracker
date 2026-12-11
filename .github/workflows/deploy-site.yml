@@ -8,7 +8,10 @@ name: Deploy tracker website
 on:
   push:
     branches: [main]
-    paths: ["site/**", "trackr_ref_codes.json", ".github/workflows/deploy-site.yml"]
+    # The Worker also bundles shared rules from src/ (filters, firm tests,
+    # first-year rules) and aws4fetch from the root package, so a change to
+    # those must redeploy it too.
+    paths: ["site/**", "src/**", "trackr_ref_codes.json", "package-lock.json", ".github/workflows/deploy-site.yml"]
   workflow_dispatch:
 
 permissions:
