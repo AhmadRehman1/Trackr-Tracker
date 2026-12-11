@@ -73,18 +73,19 @@ jobs:
   browser:
     name: browser (${{ matrix.project }})
     runs-on: ubuntu-latest
-    # The iPhone tests take about 8 minutes, plus up to 11 for a slow install.
-    timeout-minutes: 25
+    # The iPhone tests take about 8 minutes.
+    timeout-minutes: 20
+    # Playwright's own image: the browsers and the Ubuntu packages they need
+    # are already in it, so nothing is installed from Ubuntu's package servers
+    # (which were often slow or down, and failed or timed out these jobs).
+    # Its version must match package-lock.json's playwright (test/workflows.test.js checks).
+    container:
+      image: mcr.microsoft.com/playwright:v1.63.0-noble
+      options: --ipc=host
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - project: desktop
-            engine: chromium
-          - project: android
-            engine: chromium
-          - project: iphone
-            engine: webkit
+        project: [desktop, android, iphone]
     steps:
       - uses: actions/checkout@v5
 
@@ -100,11 +101,6 @@ jobs:
 
       - run: npm ci
         working-directory: site/app
-
-      # Retries, with a time limit on each try, when Ubuntu's package servers
-      # are down or slow (see the script).
-      - name: Install the browser
-        run: scripts/install-browser.sh ${{ matrix.engine }}
 
       - run: npx playwright test --project ${{ matrix.project }}
 
@@ -130,6 +126,13 @@ jobs:
   speed:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # Playwright's own image: the browsers and the Ubuntu packages they need
+    # are already in it, so nothing is installed from Ubuntu's package servers
+    # (which were often slow or down, and failed or timed out these jobs).
+    # Its version must match package-lock.json's playwright (test/workflows.test.js checks).
+    container:
+      image: mcr.microsoft.com/playwright:v1.63.0-noble
+      options: --ipc=host
     steps:
       - uses: actions/checkout@v5
 
@@ -145,10 +148,5 @@ jobs:
 
       - run: npm ci
         working-directory: site/app
-
-      # Retries, with a time limit on each try, when Ubuntu's package servers
-      # are down or slow (see the script).
-      - name: Install the browser
-        run: scripts/install-browser.sh chromium
 
       - run: npx playwright test -c playwright.perf.config.js

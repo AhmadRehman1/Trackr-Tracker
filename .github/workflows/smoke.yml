@@ -19,7 +19,7 @@ on:
   workflow_dispatch:
   # A change to the checks themselves is tried against the live site before it's merged.
   pull_request:
-    paths: ["e2e/smoke/**", "e2e/helpers.js", "e2e/seed.js", "playwright.smoke.config.js", "package-lock.json", "scripts/install-browser.sh", ".github/workflows/smoke.yml"]
+    paths: ["e2e/smoke/**", "e2e/helpers.js", "e2e/seed.js", "playwright.smoke.config.js", "package-lock.json", ".github/workflows/smoke.yml"]
 
 permissions:
   contents: read
@@ -35,8 +35,15 @@ jobs:
     # After a deploy, only when it worked (a failed deploy has already said so).
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
-    # The checks take a minute; a slow browser install can take up to 11.
-    timeout-minutes: 15
+    # The checks take a minute.
+    timeout-minutes: 10
+    # Playwright's own image: the browsers and the Ubuntu packages they need
+    # are already in it, so nothing is installed from Ubuntu's package servers
+    # (which were often slow or down, and failed or timed out these jobs).
+    # Its version must match package-lock.json's playwright (test/workflows.test.js checks).
+    container:
+      image: mcr.microsoft.com/playwright:v1.63.0-noble
+      options: --ipc=host
     env:
       # The live site; a repository variable SMOKE_URL points the checks elsewhere.
       SMOKE_URL: ${{ vars.SMOKE_URL || 'https://ahmadstrackr.me' }}
@@ -49,11 +56,6 @@ jobs:
           cache: npm
 
       - run: npm ci
-
-      # Retries, with a time limit on each try, when Ubuntu's package servers
-      # are down or slow (see the script).
-      - name: Install the browser
-        run: scripts/install-browser.sh chromium
 
       - name: Check the live site
         id: check

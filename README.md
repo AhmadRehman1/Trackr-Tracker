@@ -655,8 +655,8 @@ re-emailed. The run then exits non-zero, so GitHub shows it as failed.
    **Account → D1 → Edit**. Copy the token, and your **Account ID** (shown on
    the Workers & Pages overview page).
 3. Add the repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
-4. Run **Deploy tracker website** from the Actions tab (it also runs whenever
-   `site/` changes on main). `site/deploy.sh` checks the setup first, creates
+4. Run **Deploy tracker website** from the Actions tab (it also runs after
+   every merge to main, once that merge's tests have passed). `site/deploy.sh` checks the setup first, creates
    the database, applies migrations, deploys the site, sets its admin token
    (derived from the API token, so there's no extra secret) and checks the
    live site.
