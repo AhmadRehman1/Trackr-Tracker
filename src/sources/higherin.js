@@ -101,7 +101,10 @@ export default {
       try {
         const description = jobPostingDescription(await fetchText(entry.url));
         entry.application = fromText(description);
-        entry.years ??= readYears(description);
+        // What the advert itself says wins over Higherin's "relevant for"
+        // boxes, which employers tick for most years on most internships.
+        const said = readYears(description);
+        if (said) entry.years = said;
         entry.described = !!description;
       } catch {
         entry.application = null;

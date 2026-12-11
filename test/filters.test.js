@@ -342,3 +342,16 @@ test("locationCountry: UK places win, look-alikes abroad aren't the UK, vague pl
   for (const l of ["Sydney, New South Wales", "Paris, Europe", "Frankfurt, EMEA", "Cambridge, MA", "Boston, New England", "London, Ontario, Canada", "Dublin, Ireland", "New York, NY"]) assert.equal(locationCountry(l), "abroad", l);
   for (const l of ["", "EMEA", "Europe", "Remote", "Multiple Locations"]) assert.equal(locationCountry(l), "unknown", l);
 });
+
+test("hasFirstYearSignal: a 'not', a master's first year, a graduation year or an academic year isn't a signal", () => {
+  for (const [title, extra] of [
+    ["Summer Internship 2027", "Not open to first years"],
+    ["Summer Internship 2027", "Expected graduation 2028"],
+    ["Off-Cycle Internship 2027/28", ""],
+    ["Summer Internship 2027", "1st year master's students"],
+    ["2028 Grads Summer Internship", ""],
+  ]) {
+    assert.ok(!hasFirstYearSignal(title, extra, OCT_2026), `${title} | ${extra}`);
+  }
+  assert.ok(hasFirstYearSignal("Summer Analyst 2028", "", OCT_2026));
+});

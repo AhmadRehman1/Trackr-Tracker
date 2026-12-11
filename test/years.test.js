@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 delete process.env.HTTPS_PROXY;
 delete process.env.https_proxy;
 const { MockAgent, setGlobalDispatcher, getGlobalDispatcher } = await import("undici");
-const { firstYearsOf, firstYearsSince, fromRelevantFor, listingText, pageWords, readYears, readYearsFromPages, shareYears } = await import("../src/years.js");
+const { YEARS_RULES, firstYearsOf, firstYearsSince, fromRelevantFor, listingText, pageWords, readYears, readYearsFromPages, shareYears } = await import("../src/years.js");
 
 const original = getGlobalDispatcher();
 after(() => setGlobalDispatcher(original));
@@ -169,9 +169,9 @@ test("readYearsFromPages: each internship's page is read once, and remembered", 
   assert.equal(first[1].years, undefined);
   assert.equal(first[2].years.first, false);
   assert.deepEqual(memory, {
-    "trackr:a": { at: "2026-11-29", first: true, quote: "Open to first and second year students." },
-    "trackr:b": { at: "2026-11-29", first: null },
-    "trackr:c": { at: "2026-11-29", first: false, quote: "Penultimate year students only." },
+    "trackr:a": { at: "2026-11-29", first: true, quote: "Open to first and second year students.", v: YEARS_RULES },
+    "trackr:b": { at: "2026-11-29", first: null, v: YEARS_RULES },
+    "trackr:c": { at: "2026-11-29", first: false, quote: "Penultimate year students only.", v: YEARS_RULES },
   });
 
   // The next day: what was found is used without reading again; only the page that was down is tried.
@@ -217,4 +217,39 @@ test("listingText reads a job board's own API, else the page's JobPosting or its
   const words = pageWords("<html><nav>Menu for first years</nav><script>var x='first year'</script><main><p>Open to second years.</p></main></html>");
   assert.doesNotMatch(words, /Menu|var x/);
   assert.equal(readYears(words, NOW).first, false);
+});
+
+test("readYearsFromPages: an answer read with older rules is judged again from its quote, and its page read again", async () => {
+  const read = [];
+  const pageOf = async (url) => {
+    read.push(url);
+    return "<p>Freshmen, sophomores, and seniors will not be considered.</p>";
+  };
+  const memory = {
+    // Saved as a yes before the rules learnt that this "not" covers the list.
+    "trackr:old": { at: "2026-11-01", first: true, quote: "freshmen, sophomores, and seniors will not be considered." },
+    "trackr:new": { at: "2026-11-29", first: true, quote: "Open to first-year students.", v: YEARS_RULES },
+  };
+  const entries = [
+    { key: "trackr:old", kind: "Summer internship", url: "https://firm.example/jobs/1234-intern" },
+    { key: "trackr:new", kind: "Summer internship", url: "https://firm.example/jobs/5678-intern" },
+  ];
+  const kept = await readYearsFromPages(entries, memory, { pageOf, now: NOW });
+  assert.deepEqual(read, ["https://firm.example/jobs/1234-intern"]);
+  assert.equal(entries[0].years.first, false);
+  assert.equal(kept["trackr:old"].v, YEARS_RULES);
+  assert.equal(entries[1].years.first, true);
+});
+
+test("readYears: a master's first year, 'not' after a list, events, and four-year degrees aren't first years", () => {
+  const now = new Date("2026-12-11T12:00:00Z");
+  const says = (text) => readYears(text, now)?.first ?? null;
+  assert.equal(says("A penultimate year undergraduate/junior or 1st year master's or PhD student"), false);
+  assert.equal(says("Freshmen, sophomores, and seniors will not be considered."), false);
+  assert.equal(says("Pre-internship events range from one day to a few weeks and are meant for college freshman, sophomores and juniors."), null);
+  assert.equal(says("Candidates must be studying an undergraduate degree, which includes a placement with an expected graduation year of 2029."), false);
+  assert.equal(says("Applicants on a sandwich degree. Expected graduation in 2029."), false);
+  assert.equal(says("Expected graduation in 2029."), true);
+  assert.equal(says("First years are welcome to apply, though places are not guaranteed."), true);
+  assert.equal(says("Be an undergraduate: first-year applications are welcome"), true);
 });

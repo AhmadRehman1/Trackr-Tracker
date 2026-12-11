@@ -1,3 +1,5 @@
+import { readYears } from "./years.js";
+
 // Shared heuristics for deciding whether a listing is aimed at (or open to)
 // first-year undergraduates. Each source applies these to whatever fields it
 // has; aggregator searches are fuzzy, so titles are re-checked locally.
@@ -148,17 +150,23 @@ export function isForWomen(title, eligibility = null) {
 }
 
 /**
- * True when a listing says it's open to first years: in its title, its
- * eligibility or notes ("Open to first-year students", "2029 Grads"), or a
- * summer two years away (first years apply now for summer 2028).
+ * True when a listing says it's open to first years: its title ("Spring
+ * Week", "Step into Summer", "2029 Grads"), what its eligibility or notes
+ * say, read sentence by sentence as a description is (src/years.js: "Not
+ * open to first years" and "1st year master's" don't count), or a title
+ * naming a summer two years away (first years apply now for summer 2028).
+ * A graduation year ("graduating 2028") counts only as readYears reads it,
+ * and an academic year ("Placement 2027/28") by the year it starts.
  */
 export function hasFirstYearSignal(title, extra = "", now = new Date()) {
   if (isFirstYearTitle(title, now)) return true;
-  const text = `${title} ${extra}`;
-  if (/first[\s-]*years?|1st[\s-]*years?|all year groups|step into|immersion/i.test(text)) return true;
-  const years = [...text.matchAll(/\b(20\d\d)\b/g)].map((m) => Number(m[1]));
+  const said = readYears([title, extra].filter(Boolean).join(". "), now);
+  if (said) return said.first;
+  if (/\bstep into\b|\bimmersion\b/i.test(title)) return true;
+  // A summer or internship two years away, named in the title (not a graduation year, which readYears has had).
+  if (/grad|class of|leavers?/i.test(title)) return false;
   const start = academicStartYear(now);
-  if (/grads?\b|class of/i.test(text) && years.some((y) => y >= start + 3)) return true;
+  const years = [...String(title).matchAll(/\b(20\d\d)(?:\s*[/–-]\s*(?:20)?\d\d)?\b/g)].map((m) => Number(m[1]));
   return years.some((y) => y >= start + 2);
 }
 
