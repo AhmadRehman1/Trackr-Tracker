@@ -53,6 +53,8 @@ export const FIXED_7_DEC = [
   { firm: "LSE AIC", title: "LSE Alternative Investments Conference 2027", url: "https://apptrkr.io/lse-aic-2027", newUrl: "https://www.lseaic.com/" },
   // Its sign-up is a ticketing site (getmotive.uk); lseaic.com's own page links to it.
   { firm: "LSE AIC", title: "AIC Startup Competition", url: "https://getmotive.uk/e/v4swmp", newUrl: "https://www.lseaic.com/other-events" },
+  // Explore HRT opened (Ahmad, 12 Dec 2026): its own job page, not the campus-recruiting hub.
+  { firm: "Hudson River Trading", title: "Explore HRT", url: "https://www.hudsonrivertrading.com/campus-recruiting/", newUrl: "https://www.hudsonrivertrading.com/hrt-job/explore-hrt/" },
 ];
 
 // Checked 24 Nov 2026, one page at a time in a browser.

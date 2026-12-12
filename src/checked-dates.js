@@ -105,6 +105,8 @@ export const CHECKED_DATES = [
   // at 23:55", and the online assessments must be done by then too.
   { firm: "Fidelity International", title: "2027 Spring Insight Programme", url: "https://fidelityinternational.tal.net/vx/lang-en-GB/mobile-0/brand-5/candidate/so/pm/1/pl/1/opp/1451-2027-Spring-Insight-Programme-London-UK/en-GB", deadline: "2027-01-31", verified: ON_7_DEC },
   { firm: "Fidelity International", title: "2027 Women in Investment Management Spring Insight Programme", url: "https://fidelityinternational.tal.net/vx/lang-en-GB/mobile-0/brand-5/candidate/so/pm/1/pl/1/opp/1452-2027-Women-in-Investment-Management-Spring-Insight-Programme-London-UK/en-GB", deadline: "2027-01-31", verified: ON_7_DEC },
+  // Explore HRT is taking applications (Ahmad, 12 Dec 2026; last year it opened 6 Feb).
+  { firm: "Hudson River Trading", title: "Explore HRT", url: "https://www.hudsonrivertrading.com/campus-recruiting/", open: true, opened: "2026-12-12" },
   // Ahmad's check of the "May be open now" listings (after the firm-page checks above, which win).
   ...CHECKED_7_DEC,
 ];
