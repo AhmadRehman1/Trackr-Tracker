@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-12T05:52:04.101Z",
+  "updatedAt": "2026-12-13T05:51:59.509Z",
   "trackerIssue": null,
   "siteImported": true,
-  "lastDailyRun": "2026-12-12",
+  "lastDailyRun": "2026-12-13",
   "widened": [
     "efinancialcareers",
     "firm-boards",
@@ -98,7 +98,6 @@
     "trackr:dqd22e6a43",
     "trackr:dqogaxtilo",
     "trackr:dte8zcepf8",
-    "trackr:dth1z6oygc",
     "trackr:dyyl9ib68p",
     "trackr:e12nt8oquq",
     "trackr:e18aos5dt7",
@@ -479,6 +478,14 @@
       "label": "Citi — Chief Operating Office - Summer Analyst, UK - Belfast, 2027"
     },
     {
+      "id": "efinancialcareers:2a3GXAHpFAfJ8pYj",
+      "label": "Azets — Audit Summer Intern, Leeds, 2027"
+    },
+    {
+      "id": "efinancialcareers:2OLHK1RWe120yIgH",
+      "label": "Azets — Audit 12-Month Placement, Stockport, September 2027"
+    },
+    {
       "id": "efinancialcareers:2P05HrcTypfgBKjD",
       "label": "Marsh McLennan — Marsh Summer Internship Programme 2027 - WEX Programme Fast Track"
     },
@@ -561,6 +568,10 @@
     {
       "id": "efinancialcareers:avDGlf9kEiG703iS",
       "label": "Goldman Sachs — 2027 | EMEA | London | FICC & Equities (Structuring) | Seasonal/Off Cycle Internship"
+    },
+    {
+      "id": "efinancialcareers:bDKEqiI94krIHLiP",
+      "label": "Visa — Finance Intern"
     },
     {
       "id": "efinancialcareers:BIKKFajaEqBqFufm",
@@ -731,6 +742,10 @@
       "label": "Balyasny Asset Management — Quantitative Developer - Commodities Investment Team (Summer Internship)"
     },
     {
+      "id": "efinancialcareers:ij9ZpVwpFCU3OCrN",
+      "label": "Azets — Public Sector External Audit 12-Month Placement, Birmingham, September 2027"
+    },
+    {
       "id": "efinancialcareers:iNMCrGMaW9JqMsUC",
       "label": "LCP — Pensions Actuarial Consulting - Summer Internship 2027 (Winchester Only)"
     },
@@ -767,12 +782,20 @@
       "label": "Scotiabank — 2027 UK Technology Summer Internship (London (UK), ENG, GB)"
     },
     {
+      "id": "efinancialcareers:jJ7MFwx3yPOMOsuS",
+      "label": "Barings — 2027 UK High Yield Summer Internship"
+    },
+    {
       "id": "efinancialcareers:JpjNjZJRgOo81qqn",
       "label": "Marsh McLennan — Oliver Wyman - Data & Analytics Summer Internship 2027 - Newcastle"
     },
     {
       "id": "efinancialcareers:JtOqlcvCQeuaonoX",
       "label": "CFC — CFC Summer Internship 2027"
+    },
+    {
+      "id": "efinancialcareers:jwuoAtG6NNDqExy6",
+      "label": "Azets — Audit 12-Month Placement, Leeds, September 2027"
     },
     {
       "id": "efinancialcareers:k3slzu62fGI83yqk",
@@ -809,6 +832,14 @@
     {
       "id": "efinancialcareers:llTmJ4RsodsZQZs3",
       "label": "Nationwide — Business Operations & Improvement Industrial Placement - Retail"
+    },
+    {
+      "id": "efinancialcareers:lUb6BiQ4qqJKinzr",
+      "label": "Centrica — Engineering Coordinator - Military and Athlete Placement"
+    },
+    {
+      "id": "efinancialcareers:m8l1OBjOdGg5hG1x",
+      "label": "Azets — Audit 12-Month Placement, Newcastle, September 2027"
     },
     {
       "id": "efinancialcareers:meR1vnZ4heqgEX1P",
@@ -859,6 +890,10 @@
       "label": "Blackstone — 2027 Blackstone Strategic Partners Off Cycle Intern (London)"
     },
     {
+      "id": "efinancialcareers:Q0dEqAsFmzZPoWML",
+      "label": "Azets — Audit 12-Month Placement, York, September 2027"
+    },
+    {
       "id": "efinancialcareers:q0OQkMLphIUQQVUa",
       "label": "Scotiabank — 2027 UK Global Wholesale Operations Summer Internship (London (UK), ENG, GB)"
     },
@@ -895,6 +930,10 @@
       "label": "Citi — Banking, Investment Banking - Financial Institution Group (FIG), Summer Analyst, London, United Kingdom 2027"
     },
     {
+      "id": "efinancialcareers:qV0gqfrnEFUp7Ddi",
+      "label": "Azets — Corporate Finance 12-Month Placement, Guildford, September 2027"
+    },
+    {
       "id": "efinancialcareers:s6GQYZus0PEgdyJn",
       "label": "The Carlyle Group — Intern - CETP Benelux"
     },
@@ -925,6 +964,10 @@
     {
       "id": "efinancialcareers:T2gNIhtH8hG36bZ1",
       "label": "Goldman Sachs — 2027 | EMEA | London | The Core Quantitative Strats | Summer Analyst"
+    },
+    {
+      "id": "efinancialcareers:T2JX6gjEEKRWMKLD",
+      "label": "Burns & McDonnell — Project Controls Intern, Summer 2027 - T&D Construction (Multiple Locations, UK)"
     },
     {
       "id": "efinancialcareers:tCjmALi0u9UD4mT4",
@@ -1001,6 +1044,10 @@
     {
       "id": "efinancialcareers:vZKzlSoHPKRJT2pn",
       "label": "Liberty Specialty Markets — Supply Placement Student Programme 2027"
+    },
+    {
+      "id": "efinancialcareers:w413LBaoxoVW8Ni9",
+      "label": "Azets — Audit Summer Intern, York, 2027"
     },
     {
       "id": "efinancialcareers:w4dPjDax6IZftKmC",
@@ -3435,10 +3482,6 @@
       "label": "Institute of Fiscal Studies — Economic Research Summer Intern"
     },
     {
-      "id": "trackr:29w3vzeyip",
-      "label": "IBM — Software Developer Intern 2027 (12 month Placement)"
-    },
-    {
       "id": "trackr:3c32n2t5m6",
       "label": "Scotiabank — 2027 UK Finance Summer Internship"
     },
@@ -3457,10 +3500,6 @@
     {
       "id": "trackr:3r9lyyu4n7",
       "label": "JLL — Building Surveying Intern (July 2027 Start)"
-    },
-    {
-      "id": "trackr:40kcyd07g9",
-      "label": "Corient — 2027 Wealth Management Summer Intern Programme"
     },
     {
       "id": "trackr:4sqpbsmz71",
@@ -5159,10 +5198,6 @@
       "label": "Tower Research Capital — Quantitative Research Internship - 6 Months, Central Execution Research"
     },
     {
-      "id": "trackr:p3f1encxvp",
-      "label": "Epic Games — Web Engineer Intern"
-    },
-    {
       "id": "trackr:p5zkd4k1tv",
       "label": "Triodos Bank — Intern 2027-2028"
     },
@@ -6482,10 +6517,6 @@
     },
     "higherin:47751": {
       "at": "2026-12-09",
-      "first": null
-    },
-    "trackr:29w3vzeyip": {
-      "at": "2026-12-02",
       "first": null
     },
     "trackr:4sqpbsmz71": {
