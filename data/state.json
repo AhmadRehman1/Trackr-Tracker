@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-15T05:52:04.439Z",
+  "updatedAt": "2026-12-16T05:51:23.509Z",
   "trackerIssue": null,
   "siteImported": true,
-  "lastDailyRun": "2026-12-15",
+  "lastDailyRun": "2026-12-16",
   "widened": [
     "efinancialcareers",
     "firm-boards",
@@ -167,6 +167,7 @@
     "trackr:hsm1m5skbf",
     "trackr:ht629bblea",
     "trackr:hugjzottfd",
+    "trackr:hv6xwln0l1",
     "trackr:i5ftppy4ky",
     "trackr:i5ir6yuj3c",
     "trackr:i8zjev9bg9",
@@ -229,6 +230,7 @@
     "trackr:ls80h3yvi5",
     "trackr:lyf3wh7xr1",
     "trackr:m2klxegu38",
+    "trackr:m4i6m8yfi1",
     "trackr:m4lwofxtb4",
     "trackr:ma6dlwvi1w",
     "trackr:ma6o8gsa4g",
@@ -779,6 +781,10 @@
       "label": "Aon — London Work Insights Programme"
     },
     {
+      "id": "efinancialcareers:IQrJEfkGlSIwhOtR",
+      "label": "Point72 — Macro Data Analyst Internship"
+    },
+    {
       "id": "efinancialcareers:iuBt11sUmQLT9RBA",
       "label": "Ryan — Summer 2027 Intern, Property Tax"
     },
@@ -1124,7 +1130,7 @@
     },
     {
       "id": "efinancialcareers:xct6Dx9i6NG1Uu0L",
-      "label": "Nationwide — Change Industrial Placement"
+      "label": "Nationwide — Business Change Industrial Placement"
     },
     {
       "id": "efinancialcareers:XShj2006Izv7uOEJ",
@@ -1211,10 +1217,6 @@
       "label": "Goldman Sachs — 2027 | EMEA | Birmingham | Internal Audit | Summer Analyst"
     },
     {
-      "id": "firm-boards:goldman-gs-181882_GS_CAMPUS",
-      "label": "Goldman Sachs — 2027 | EMEA | London | Internal Audit | Summer Analyst"
-    },
-    {
       "id": "firm-boards:goldman-gs-183954_GS_CAMPUS",
       "label": "Goldman Sachs — 2027 | EMEA | London | Asset Management, Infrastructure Private Equity | Seasonal/Off-Cycle"
     },
@@ -1275,10 +1277,6 @@
       "label": "GSA Capital — General Trading & Technology Insight Programme - 2027"
     },
     {
-      "id": "firm-boards:greenhouse-jumptrading-8000323",
-      "label": "Jump Trading — Campus Systems Engineer (Intern)"
-    },
-    {
       "id": "firm-boards:greenhouse-jumptrading-8050772",
       "label": "Jump Trading — Campus Quantitative Trader (Intern)"
     },
@@ -1305,10 +1303,6 @@
     {
       "id": "firm-boards:greenhouse-quadraturecapital-4255974",
       "label": "Quadrature — Internships"
-    },
-    {
-      "id": "firm-boards:greenhouse-quberesearchandtechnologies-8623972002",
-      "label": "Qube Research & Technologies — 2027 - Internship, Data Engineering"
     },
     {
       "id": "firm-boards:greenhouse-quberesearchandtechnologies-8773084002",
@@ -1409,10 +1403,6 @@
     {
       "id": "firm-boards:lek-london-summer-associate-2027",
       "label": "L.E.K. Consulting — London Office - Summer Associate 2027"
-    },
-    {
-      "id": "firm-boards:oracle-jpmc-210775780",
-      "label": "J.P. Morgan — 2027 Quantitative Research Markets Associate Program – Off-Cycle Internship – London"
     },
     {
       "id": "firm-boards:oracle-jpmc-210800615",
@@ -1711,10 +1701,6 @@
       "label": "RSM — Audit Placement - Hull - September 2027"
     },
     {
-      "id": "higherin:44570",
-      "label": "RSM — Consulting Placement - Liverpool - September 2027"
-    },
-    {
       "id": "higherin:44598",
       "label": "RSM — Audit Placement - Preston - September 2027"
     },
@@ -1827,20 +1813,12 @@
       "label": "Capgemini — Consulting or Technical Placement 2027"
     },
     {
-      "id": "higherin:46486",
-      "label": "EY — Discover EY – Black Heritage in Business (Assurance) – April 2027 intake"
-    },
-    {
       "id": "higherin:46499",
       "label": "EY — Audit Summer Internship – July 2027"
     },
     {
       "id": "higherin:46503",
       "label": "EY — Audit Summer Internship – July 2027"
-    },
-    {
-      "id": "higherin:46516",
-      "label": "EY — Extended Assurance Summer Internship – July 2027 - London"
     },
     {
       "id": "higherin:46532",
@@ -1947,10 +1925,6 @@
       "label": "Financial Conduct Authority — 2027 Regulatory Summer Internship - London"
     },
     {
-      "id": "higherin:47042",
-      "label": "M&G — Asset Management Chief Operating Office (COO) Internship 2027 - London"
-    },
-    {
       "id": "higherin:47046",
       "label": "M&G — Finance Internship: Actuarial 2027 - Stirling"
     },
@@ -2019,10 +1993,6 @@
       "label": "Cummins — Placement Student - Finance: Warehousing & Transportation 2027"
     },
     {
-      "id": "higherin:47631",
-      "label": "RSM — Audit Internship - Reading - June 2027"
-    },
-    {
       "id": "higherin:47632",
       "label": "RSM — Tax Internship - Preston - June 2027"
     },
@@ -2043,36 +2013,16 @@
       "label": "RSM — Tax Internship - Birmingham - June 2027"
     },
     {
-      "id": "higherin:47638",
-      "label": "RSM — Tax Internship - London - June 2027"
-    },
-    {
-      "id": "higherin:47639",
-      "label": "RSM — Audit Internship - Manchester - June 2027"
-    },
-    {
       "id": "higherin:47640",
       "label": "RSM — Audit Internship - Newcastle - June 2027"
-    },
-    {
-      "id": "higherin:47641",
-      "label": "RSM — Audit Internship - Bristol - June 2027"
     },
     {
       "id": "higherin:47642",
       "label": "RSM — Tax Internship - Stoke - June 2027"
     },
     {
-      "id": "higherin:47643",
-      "label": "RSM — Audit Internship - Leicester - June 2027"
-    },
-    {
       "id": "higherin:47644",
       "label": "RSM — Tax Internship - Newcastle - June 2027"
-    },
-    {
-      "id": "higherin:47645",
-      "label": "RSM — Audit Internship - Gatwick - June 2027"
     },
     {
       "id": "higherin:47646",
@@ -2083,40 +2033,16 @@
       "label": "RSM — Audit Internship - Southampton - June 2027"
     },
     {
-      "id": "higherin:47648",
-      "label": "RSM — Audit Internship - Guildford - June 2027"
-    },
-    {
       "id": "higherin:47649",
       "label": "RSM — Tax Internship - Milton Keynes - June 2027"
-    },
-    {
-      "id": "higherin:47650",
-      "label": "RSM — Audit Internship - Edinburgh - June 2027"
-    },
-    {
-      "id": "higherin:47651",
-      "label": "RSM — Audit Internship - Glasgow - June 2027"
     },
     {
       "id": "higherin:47652",
       "label": "RSM — Tax Internship - Leicester - June 2027"
     },
     {
-      "id": "higherin:47653",
-      "label": "RSM — Audit Internship - Milton Keynes - June 2027"
-    },
-    {
-      "id": "higherin:47654",
-      "label": "RSM — Audit Internship - Belfast - June 2027"
-    },
-    {
       "id": "higherin:47655",
       "label": "RSM — Audit Internship - Leeds - June 2027"
-    },
-    {
-      "id": "higherin:47656",
-      "label": "RSM — Audit Internship - Nottingham - June 2027"
     },
     {
       "id": "higherin:47657",
@@ -2141,10 +2067,6 @@
     {
       "id": "higherin:47662",
       "label": "RSM — Audit Internship - Stoke - June 2027"
-    },
-    {
-      "id": "higherin:47663",
-      "label": "RSM — Audit Internship - Birmingham - June 2027"
     },
     {
       "id": "higherin:47685",
@@ -2223,10 +2145,6 @@
       "label": "Isam Securities — Quantitative Research Internship"
     },
     {
-      "id": "targetjobs:job-237975",
-      "label": "Schroders — 2027 Client Group Internship Programme"
-    },
-    {
       "id": "targetjobs:job-239959",
       "label": "Cooper Parry — Audit Placement Year, Birmingham, September 2027"
     },
@@ -2297,10 +2215,6 @@
     {
       "id": "targetjobs:job-240799",
       "label": "J.P. Morgan — 2027 Commercial & Investment Banking - Global Markets - Summer Internship"
-    },
-    {
-      "id": "targetjobs:job-240803",
-      "label": "J.P. Morgan — 2027 Quantitative Research Markets Associate Program - Off-Cycle Internship"
     },
     {
       "id": "targetjobs:job-240831",
@@ -2531,10 +2445,6 @@
       "label": "Barclays — Client Data and Engineering Group Summer Internship Programme 2027"
     },
     {
-      "id": "targetjobs:job-254439",
-      "label": "Amazon — Associate Solutions Architect Internship 2027"
-    },
-    {
       "id": "targetjobs:job-254713",
       "label": "Cooper Parry — Finance Placement, July 2027"
     },
@@ -2659,10 +2569,6 @@
       "label": "M&G — Finance Internship (Edinburgh)"
     },
     {
-      "id": "targetjobs:job-257101",
-      "label": "M&G — Asset Management: COO Internship (London)"
-    },
-    {
       "id": "targetjobs:job-257341",
       "label": "Paragon — Finance Undergraduate Placement"
     },
@@ -2739,22 +2645,6 @@
       "label": "Scotiabank — 2027 UK Business Risk Management Summer Internship"
     },
     {
-      "id": "targetjobs:job-258381",
-      "label": "M&G — Asset Management: COO Internship"
-    },
-    {
-      "id": "targetjobs:job-258383",
-      "label": "M&G — Asset Management: Client Group & Product Internship"
-    },
-    {
-      "id": "targetjobs:job-258385",
-      "label": "M&G — Asset Management: Equities Internship"
-    },
-    {
-      "id": "targetjobs:job-258387",
-      "label": "M&G — Asset Management: Private Markets Internship"
-    },
-    {
       "id": "targetjobs:job-258489",
       "label": "M&G — Finance Actuarial Internship"
     },
@@ -2813,10 +2703,6 @@
     {
       "id": "targetjobs:job-259229",
       "label": "M&G — Risk & Compliance Internship"
-    },
-    {
-      "id": "targetjobs:job-259353",
-      "label": "Lloyds Banking Group — Imperial Work Placements"
     },
     {
       "id": "targetjobs:job-259503",
@@ -3027,10 +2913,6 @@
       "label": "Credit Agricole CIB — Industrial Placement Programme 2027 - Global Markets Division"
     },
     {
-      "id": "targetjobs:job-260977",
-      "label": "Credit Agricole CIB — Industrial Placement Programme 2027 - Global Compliance Division"
-    },
-    {
       "id": "targetjobs:job-261147",
       "label": "Credit Agricole CIB — 12 Month Internship - Compliance Surveillance"
     },
@@ -3147,10 +3029,6 @@
       "label": "RSM — Audit Internship - June 2027"
     },
     {
-      "id": "targetjobs:job-261917",
-      "label": "JLL — Capital Markets Intern - London (July 2027 Start)"
-    },
-    {
       "id": "targetjobs:job-262111",
       "label": "Azets — Audit Summer Intern, York, 2027"
     },
@@ -3259,10 +3137,6 @@
       "label": "WTW — 2027 Retirement Actuarial Trainee Consultant Internship Programme, Reigate"
     },
     {
-      "id": "targetjobs:job-263773",
-      "label": "PAI Partners — UK Investment Team internship"
-    },
-    {
       "id": "targetjobs:job-263831",
       "label": "Aspect Capital — Finance Assistant – Placement"
     },
@@ -3273,10 +3147,6 @@
     {
       "id": "targetjobs:job-263847",
       "label": "Susquehanna International Group — Quantitative Trading Internship: Summer 2027"
-    },
-    {
-      "id": "targetjobs:job-264179",
-      "label": "Deloitteie Early — 2027 Audit & Assurance Summer Internship Programme"
     },
     {
       "id": "targetjobs:job-264189",
@@ -3307,32 +3177,12 @@
       "label": "KPIT — Placement Student -Finance: Warehousing & Transportation"
     },
     {
-      "id": "targetjobs:job-264351",
-      "label": "KPIT — Placement Student-ESG (Environmental, Social, and Governance) Regulatory Compliance"
-    },
-    {
       "id": "targetjobs:job-264389",
       "label": "Severn Trent — Summer Placement - Finance"
     },
     {
-      "id": "targetjobs:job-264449",
-      "label": "Enterprise Rent-A-Car — Insurance Claims Internship / Placement- One Year"
-    },
-    {
-      "id": "targetjobs:job-264453",
-      "label": "Davidson Kempner Capital Management — London Masters Internship Programme"
-    },
-    {
-      "id": "targetjobs:job-264561",
-      "label": "Cummins — Placement Student- Finance, Costing and Inventory"
-    },
-    {
       "id": "targetjobs:job-264569",
       "label": "SAS — Insurance Industry Consultant Intern"
-    },
-    {
-      "id": "targetjobs:job-264633",
-      "label": "KPIT — Placement Student- Finance, Costing and Inventory"
     },
     {
       "id": "targetjobs:job-264707",
@@ -3347,16 +3197,20 @@
       "label": "Cummins — Placement Student- Finance, Costing and Inventory"
     },
     {
+      "id": "targetjobs:job-264947",
+      "label": "BDO Global — Explore BDO Insight Programme"
+    },
+    {
+      "id": "targetjobs:job-265013",
+      "label": "Deloitte — Technology (Tax Technology & Engineering) - Industrial Placement - Birmingham"
+    },
+    {
       "id": "trackr:01zy4m51hk",
       "label": "The Carlyle Group — Intern - CETP Benelux"
     },
     {
       "id": "trackr:055vp26wcd",
       "label": "Pinterest — Machine Learning Intern 2027"
-    },
-    {
-      "id": "trackr:08bgg66ol7",
-      "label": "JLL — Asset Management Intern (July 2027 Start)"
     },
     {
       "id": "trackr:0fpzhfqi3z",
@@ -3423,10 +3277,6 @@
       "label": "Addepar — Data Intern - Summer 2027"
     },
     {
-      "id": "trackr:5h1pssmfuf",
-      "label": "Bending Spoons — First Venture"
-    },
-    {
       "id": "trackr:5xehmwogqj",
       "label": "RBC Capital Markets — 2027 Summer Analyst - Quantitative Analyst"
     },
@@ -3463,16 +3313,8 @@
       "label": "Crédit Agricole — 12 Month Internship - Leveraged Finance"
     },
     {
-      "id": "trackr:96ao3zuftf",
-      "label": "Engelhart — AI & Agentic Platform Intern (sandwich placement year)"
-    },
-    {
       "id": "trackr:9lnktlwn9h",
       "label": "St James's Place — 2027 Investment Internship Programme"
-    },
-    {
-      "id": "trackr:9nfopnxd0k",
-      "label": "Astorg — Private Equity Internship - MidCap Healthcare"
     },
     {
       "id": "trackr:9xqxksw2z5",
@@ -4351,6 +4193,10 @@
       "label": "Crédit Agricole — Industrial Placement Programme 2027 - Global Compliance Division"
     },
     {
+      "id": "trackr:hv6xwln0l1",
+      "label": "bet365 — Technology Industrial Placement"
+    },
+    {
       "id": "trackr:hyt2ot2izo",
       "label": "Jefferies — 2027 Investment Banking Off Cycle Internship Programme London - Energy"
     },
@@ -4521,10 +4367,6 @@
     {
       "id": "trackr:jwo6u2rgog",
       "label": "StoneX — Intern - Developer (Front Office Metals)"
-    },
-    {
-      "id": "trackr:jwst5gscw3",
-      "label": "Axon — 2027 Software Engineering Internship"
     },
     {
       "id": "trackr:jxjtqqbiwa",
@@ -4767,6 +4609,10 @@
       "label": "Tower Research Capital — Software Developer Intern (Summer 2027)"
     },
     {
+      "id": "trackr:m4i6m8yfi1",
+      "label": "Baker Hughes — Emerging Talent - Finance 2027 Opportunities"
+    },
+    {
       "id": "trackr:m4lwofxtb4",
       "label": "New Balance — IT Placement (Undergraduate)"
     },
@@ -4897,10 +4743,6 @@
     {
       "id": "trackr:niw3zsn28z",
       "label": "Gartner — Account Management Internship, Summer 2027"
-    },
-    {
-      "id": "trackr:njh66pwkvk",
-      "label": "JLL — Capital Markets Intern (July 2027 Start)"
     },
     {
       "id": "trackr:njmrrv1z68",
@@ -6364,10 +6206,6 @@
       "at": "2026-12-01",
       "first": null
     },
-    "firm-boards:goldman-gs-181882_GS_CAMPUS": {
-      "at": "2026-12-01",
-      "first": null
-    },
     "firm-boards:goldman-gs-183954_GS_CAMPUS": {
       "at": "2026-12-01",
       "first": null
@@ -6416,17 +6254,6 @@
     "trackr:8oc8njs1l1": {
       "at": "2026-11-30",
       "first": null
-    },
-    "trackr:96ao3zuftf": {
-      "at": "2026-12-11",
-      "first": false,
-      "quote": "This 13-month sandwich placement offers a penultimate-year undergraduate the opportunity to gain hands-on experience developing, testing and improving AI agents using…",
-      "v": 2
-    },
-    "trackr:9nfopnxd0k": {
-      "at": "2026-12-12",
-      "first": null,
-      "v": 2
     },
     "trackr:a3h8i35m23": {
       "at": "2026-11-30",
@@ -6587,10 +6414,6 @@
       "quote": "freshmen, sophomores, and seniors will not be considered.",
       "v": 2
     },
-    "trackr:jwst5gscw3": {
-      "at": "2026-12-01",
-      "first": null
-    },
     "trackr:kioih9k2qe": {
       "at": "2026-11-30",
       "first": null
@@ -6639,6 +6462,11 @@
     },
     "trackr:lypiiz16nn": {
       "at": "2026-12-12",
+      "first": null,
+      "v": 2
+    },
+    "trackr:m4i6m8yfi1": {
+      "at": "2026-12-16",
       "first": null,
       "v": 2
     },
