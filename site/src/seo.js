@@ -17,7 +17,7 @@ import { pack } from "../app/src/lib/pack.js";
 
 const PAGES = {
   home: {
-    title: "Ahmad's Trackr: free UK spring week, internship and placement tracker",
+    title: "Ahmad's Trackr",
     // Under 160 characters, so search results show all of it.
     description:
       "Ahmad's Trackr is a free tracker for UK spring weeks, internships, placements and insight days. Track your applications and get an email before deadlines.",
