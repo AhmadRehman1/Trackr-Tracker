@@ -219,6 +219,22 @@ export const PROGRAMMES = [
     eventDate: "2027-03-16",
     verified: { on: "2026-12-10", by: "firm" },
     until: "2027-01-18",
+  },  // Opened by 17 Dec 2026 (Ahmad). Dates from Citadel Securities' own London page, read
+  // through a web search (the session can't open the site): 30 March to 1 April 2027,
+  // deadline 19 February 2027, reviewed on a rolling basis. It's a pathway to the 2028
+  // quant trading internship; the page doesn't say which UK years can apply.
+  {
+    id: "citadel-securities-spark-london-2027",
+    company: "Citadel Securities",
+    title: "Citadel Securities Spark - London",
+    url: "https://www.citadelsecurities.com/careers/programs-and-events/citadel-securities-spark/apply-london/",
+    kind: "Spring week",
+    details: "London · In person, 30 March – 1 April 2027 · Pathway to the 2028 Quantitative Trading internship · Rolling, so apply early",
+    deadline: "2027-02-19",
+    mayCloseEarly: true,
+    eventDate: "2027-03-30",
+    verified: { on: "2026-12-17", by: "firm" },
+    until: "2027-02-19",
   },
 ];
 
