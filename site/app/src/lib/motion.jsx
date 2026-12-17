@@ -130,7 +130,7 @@ export function useGlide(ref) {
       const dx = was.x - at.x;
       const dy = was.y - at.y;
       // Not moved, or from so far away it would only streak across the screen.
-      if (Math.abs(dx) + Math.abs(dy) < 2 || Math.abs(dy) > innerHeight * 1.5) continue;
+      if (Math.abs(dx) + Math.abs(dy) < 2 || Math.abs(dy) > Math.min(120, innerHeight / 4)) continue;
       // Only what can be seen, before or after.
       if (box.bottom < 0 && box.bottom + dy < 0) continue;
       if (box.top > innerHeight && box.top + dy > innerHeight) continue;

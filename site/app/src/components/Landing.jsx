@@ -35,20 +35,24 @@ export default function Landing() {
           <h1 id="hero-title">
             Spring weeks, internships and placements, <span className="hero-mark">in one place.</span>
           </h1>
+          <p className="hero-intro">Track your applications and get a reminder before deadlines.</p>
         </div>
         <div className="hero-copy">
           <div>
             <JoinForm proof={proof} />
             <PasteForm />
+            <a className="browse-open" href={numbers?.taking ? "/opportunities?type=all&open-now=1" : "/opportunities?type=all"}>
+              {numbers?.taking ? `Browse open programmes (${numbers.taking.toLocaleString("en-GB")})` : "Browse programmes"}
+            </a>
           </div>
           <JustIn picks={data ? justInPicks(data.listings, data.firstUpload) : []} />
         </div>
         <figure className="shot hero-shot">
           <picture>
-            <source srcSet="/shots/app-phone-dark.png" media="(max-width: 560px) and (prefers-color-scheme: dark)" />
-            <source srcSet="/shots/app-phone-light.png" media="(max-width: 560px)" />
+            <source srcSet="/shots/app-phone-dark.png" width="390" height="484" media="(max-width: 560px) and (prefers-color-scheme: dark)" />
+            <source srcSet="/shots/app-phone-light.png" width="390" height="484" media="(max-width: 560px)" />
             <source srcSet="/shots/app-desktop-dark.png" media="(prefers-color-scheme: dark)" />
-            <img src="/shots/app-desktop-light.png" width="720" height="720" alt="The tracker on a laptop: a summary of your applications, what’s due next, and each one on a board by stage: applied, online test and interview." />
+            <img src="/shots/app-desktop-light.png" width="1040" height="930" alt="The tracker on a laptop: a summary of your applications, what’s due next, and each one on a board by stage: applied, online test and interview." />
           </picture>
         </figure>
         <HeroStats numbers={numbers} />
@@ -196,7 +200,7 @@ function JoinForm({ proof }) {
       setBusy(false);
     }
   };
-  const note = joinNote ?? { text: "No password: we email you a link. Signed up before? Use the same box.", tone: "" };
+  const note = joinNote ?? { text: "We’ll email you a link to sign in. No password needed.", tone: "" };
   return (
     <>
       <form className="join-form" id="join-form" noValidate onSubmit={onSubmit}>

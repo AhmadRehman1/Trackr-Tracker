@@ -440,7 +440,7 @@ export default function App({ boot }) {
   // The same listings the list shows before any filter: campus events at other
   // universities are hidden, so they're not counted either.
   // The same count as the front page's ("1,264 live programmes"): open listings, closed since the morning left out.
-  const listCount = data ? liveNumbers(data.listings, data.firstUpload).listed : null;
+  const totals = data ? liveNumbers(data.listings, data.firstUpload) : null;
 
   return (
     <AppContext.Provider value={ctx}>
@@ -479,9 +479,12 @@ export default function App({ boot }) {
               {guest && (
                 <div className="tracker-head" id="tracker">
                   <h1 className="section-title a-rise">
-                    {tab === "mine" ? "Your applications, saved on this device" : listCount === null ? "Every opportunity, live" : `${listCount.toLocaleString("en-GB")} live opportunities`}
+                    {tab === "mine" ? "Your applications, saved on this device" : totals ? `${totals.listed.toLocaleString("en-GB")} listed opportunities` : "Opportunities"}
                   </h1>
-                  <p>Mark anything as applied and it’s saved on this device. Get your free tracker to keep it everywhere.</p>
+                  <p>
+                    {tab === "browse" && totals && <strong className="open-count">{totals.taking.toLocaleString("en-GB")} taking applications now. </strong>}
+                    Track on this device or <a href={signupHref()}>sign up free</a> to sync across devices.
+                  </p>
                   <div className="tracker-tabs">
                     <Tabs tab={tab} owner={false} />
                   </div>

@@ -374,3 +374,10 @@ test("internships just found to take first years have a group of their own, sayi
   assert.doesNotMatch(text, /via Now open/);
   assert.match(html, /Internships that take first years/);
 });
+
+test("urgent reminders precede new listings in HTML, without repeating the section", () => {
+  const { html } = renderEmail({ sections: SECTIONS, outstanding: OUTSTANDING, now: NOW });
+  const headings = [...html.matchAll(/<h2[^>]*>([^<]+)/g)].map((match) => match[1].trim());
+  assert.equal(headings[0], "Coming up");
+  assert.equal(headings.filter((label) => label === "Coming up").length, 1);
+});

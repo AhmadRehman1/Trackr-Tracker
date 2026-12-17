@@ -25,7 +25,7 @@ const PAGES = {
   opportunities: {
     title: "Spring weeks and insight days open now: Ahmad's Trackr",
     description: (n) =>
-      `${n} live UK spring weeks, internships, placements and insight days, live: closing dates, how to apply and each firm's own page. Updated every morning.`,
+      `${n} live UK spring weeks, internships, placements and insight days with closing dates, how to apply and each firm's own page. Updated every morning.`,
   },
 };
 
@@ -104,13 +104,14 @@ export function heroHtml({ listings, firstUpload = null, lastChecked = null }, n
   const stat = (value, label) => `<div class="hero-stat"><dt>${label}</dt><dd>${value}</dd></div>`;
   return `<div class="landing" id="landing"><section class="hero" id="hero" aria-labelledby="hero-title">
 <div class="hero-head"><p class="kicker live-line"><span>Free for UK students</span>${n.fresh ? `<span class="live-new">${n.fresh} new this week</span>` : ""}</p>
-<h1 id="hero-title">Spring weeks, internships and placements, <span class="hero-mark">in one place.</span></h1></div>
+<h1 id="hero-title">Spring weeks, internships and placements, <span class="hero-mark">in one place.</span></h1><p class="hero-intro">Track your applications and get a reminder before deadlines.</p></div>
 <div class="hero-copy"><div><form class="join-form" id="join-form" novalidate><div class="join-field"><label for="join-email">Email address</label><p class="hint" id="join-email-hint">Any email address works</p><input id="join-email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com" aria-describedby="join-email-hint" required></div><input class="trap" name="trap" tabindex="-1" autocomplete="off" aria-hidden="true" hidden><button type="submit" id="join-button" class="lift">Get my tracker</button></form>
 <p class="join-proof" id="join-proof">${esc(proof)}</p>
-<p id="join-note" class="join-note" role="status" aria-live="polite">No password: we email you a link. Signed up before? Use the same box.</p>
-<p class="hint signup-legal">By signing up you agree to our <a href="/terms">terms</a> and <a href="/privacy">privacy policy</a>.</p></div>
+<p id="join-note" class="join-note" role="status" aria-live="polite">We’ll email you a link to sign in. No password needed.</p>
+<p class="hint signup-legal">By signing up you agree to our <a href="/terms">terms</a> and <a href="/privacy">privacy policy</a>.</p>
+<a class="browse-open" href="/opportunities?type=all${n.taking ? "&amp;open-now=1" : ""}">${n.taking ? `Browse open programmes (${n.taking.toLocaleString("en-GB")})` : "Browse programmes"}</a></div>
 ${justInHtml(justInPicks(listings, firstUpload))}</div>
-<figure class="shot hero-shot"><picture><source srcset="/shots/app-phone-dark.png" media="(max-width: 560px) and (prefers-color-scheme: dark)"><source srcset="/shots/app-phone-light.png" media="(max-width: 560px)"><source srcset="/shots/app-desktop-dark.png" media="(prefers-color-scheme: dark)"><img src="/shots/app-desktop-light.png" width="720" height="720" alt="The tracker on a laptop: a summary of your applications, what’s due next, and each one on a board by stage: applied, online test and interview."></picture></figure>
+<figure class="shot hero-shot"><picture><source srcset="/shots/app-phone-dark.png" width="390" height="484" media="(max-width: 560px) and (prefers-color-scheme: dark)"><source srcset="/shots/app-phone-light.png" width="390" height="484" media="(max-width: 560px)"><source srcset="/shots/app-desktop-dark.png" media="(prefers-color-scheme: dark)"><img src="/shots/app-desktop-light.png" width="1040" height="930" alt="The tracker on a laptop: a summary of your applications, what’s due next, and each one on a board by stage: applied, online test and interview."></picture></figure>
 <dl id="hero-stats" class="hero-stats">${stat(n.listed, "listed")}${stat(n.taking, "taking applications")}${stat(n.firms, "firms")}</dl>
 </section></div>`;
 }
@@ -136,11 +137,11 @@ ${heroHtml(Array.isArray(data) ? { listings } : data)}
 <p class="lede">Ahmad's Trackr gathers listings at hundreds of firms from The Trackr, TargetJobs, Higherin, eFinancialCareers and over 100 firms' own careers sites, checked every morning. Keep track of what you've applied to, and get an email before anything closes.</p>
 <h2 id="ssr-open-title">Taking applications now</h2>
 ${list(open.slice(0, 25))}
-<p><a href="/opportunities">See all ${liveNumbers(listings).listed} live opportunities</a> · <a href="/signup">Get your free tracker</a></p>
+<p><a href="/opportunities">See all ${liveNumbers(listings).listed} listed opportunities</a> · <a href="/signup">Get your free tracker</a></p>
 </section>
 </main></div>`;
   }
-  const main = `<h1>${liveNumbers(listings).listed.toLocaleString("en-GB")} live opportunities</h1>
+  const main = `<h1>${liveNumbers(listings).listed.toLocaleString("en-GB")} listed opportunities</h1>
 <p class="lede">Every UK spring week, internship, placement and insight day we can find, checked every morning, with closing dates and links to each firm's own page.</p>
 <h2>Taking applications (${open.length})</h2>
 ${list(open)}
