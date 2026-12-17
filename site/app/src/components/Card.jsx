@@ -395,9 +395,7 @@ function Apply({ app }) {
   return (
     <div className="apply">
       <button type="button" className="apply-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
-        <span className="apply-caret" aria-hidden="true">
-          ▸
-        </span>
+        <span className="apply-caret" aria-hidden="true"></span>
         {summary}
       </button>
       <Reveal show={open} className="apply-wrap">

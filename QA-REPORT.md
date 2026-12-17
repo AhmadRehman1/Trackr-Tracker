@@ -358,6 +358,34 @@ to the baseline in test/bundle-size.test.js. Loading it only when a form
 is sent came out bigger (921 bytes), because the build wraps any dynamic
 import in a preloading helper.
 
+## Past the front page, and your tracker once signed in (17 December 2026)
+
+- **Your tracker's own top**: once you open your link, the page starts with
+  today's date, a greeting ("Good evening, Sam."), one line on what matters
+  this week (your next test or interview, what closes, what's new), "This
+  week" (dated next steps, then what you haven't applied to that closes,
+  each taking you to its card) and your figures under a 2px ink rule, every stage shown even at 0. The
+  same on both tabs; the tabs now sit right under it, above what they
+  switch, and "Up next" moved up into "This week".
+- **A header like the rest of the site**: no rule until the page scrolls,
+  Firms, Test prep and Help beside Settings on computers, and the same
+  width and margins as the visitor pages (up to 1760px).
+- **Your emails and feedback** on one ruled row above the footer.
+- **Menus** draw their own chevron and are as tall as a field; disclosure
+  carets are a drawn chevron rather than a text triangle.
+- **The list**: a larger title, "6 taking applications now." without the
+  stray gap before the full stop (tabular figures had widened the stop),
+  more room per firm, and each firm's page link quieter.
+- **/signup**: the page title matches the others (700, up to 72px), and
+  "What you get" runs in four ruled columns under the form and the shot,
+  so the left half isn't empty under the form.
+- **Test preparation**: firm names larger, practice links at normal
+  weight, each firm's programmes link quieter, and link underlines a
+  little lighter than the words site-wide (full colour on hover).
+
+The app's JavaScript grew by 849 bytes gzipped (50,437 to 51,286), added
+to the baseline in test/bundle-size.test.js.
+
 ## Held back (not fixed here)
 
 - **The list page is heavy with a full list.** With 1,500 listings,

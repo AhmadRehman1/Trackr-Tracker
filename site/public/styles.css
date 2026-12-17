@@ -2150,3 +2150,179 @@ a.firm:hover { text-decoration: underline; }
   .browse .row-main .when { flex-basis: 100%; }
   .browse .card.compact, .browse .firm-page-link { padding-left: 4px; }
 }
+
+/* ------------------------------------- past the front page, finished */
+
+/* Links: the underline sits a little lighter than the word, so a paragraph
+   with several links reads as text, and fills in to the full colour on hover. */
+a { text-decoration-color: color-mix(in oklab, currentColor 45%, transparent); transition: text-decoration-color 200ms var(--ease-out); }
+a:hover { text-decoration-color: currentColor; }
+
+/* Menus: our own chevron in place of the browser's, the same height as a field. */
+:root { --chevron: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='10'%20height='6'%3E%3Cpath%20d='M1%201l4%204%204-4'%20fill='none'%20stroke='%235d616b'%20stroke-width='1.5'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3C/svg%3E"); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --chevron: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='10'%20height='6'%3E%3Cpath%20d='M1%201l4%204%204-4'%20fill='none'%20stroke='%23a0a4ad'%20stroke-width='1.5'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3C/svg%3E"); }
+}
+:root[data-theme="dark"] { --chevron: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='10'%20height='6'%3E%3Cpath%20d='M1%201l4%204%204-4'%20fill='none'%20stroke='%23a0a4ad'%20stroke-width='1.5'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3C/svg%3E"); }
+select:not([multiple]) {
+  appearance: none; -webkit-appearance: none; cursor: pointer; font-family: inherit;
+  background-image: var(--chevron); background-repeat: no-repeat; background-position: right 14px center; background-size: 10px 6px;
+  padding-right: 36px !important;
+  transition: border-color 200ms var(--ease-out);
+}
+select:hover { border-color: color-mix(in oklab, var(--ink) 35%, transparent); }
+.browse .controls select, .uni-row select, .field select { min-height: 44px; padding-block: 10px; padding-left: 16px; }
+
+/* Disclosure carets: a drawn chevron rather than a text triangle. Points
+   right when closed; the existing rotate turns it down when open. */
+.apply-caret {
+  display: inline-block; flex: none; width: 7px; height: 7px; font-size: 0;
+  border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
+  transform: translateX(-2px) rotate(-45deg); transform-origin: 50% 50%;
+}
+.browse .firm-head .apply-caret { margin-top: 9px; }
+
+/* The list. */
+.tracker-head .open-count { font-variant-numeric: normal; }
+.tracker-head .open-count .num { font-variant-numeric: tabular-nums; }
+.tracker-head p { font-size: 17px; line-height: 1.5; }
+.list-page .tracker-head .section-title { font-size: clamp(40px, 5vw, 72px); line-height: 1; letter-spacing: -0.045em; }
+.browse .firm-head button { padding-block: 18px; }
+.browse .firm-head .firm { font-size: clamp(18px, 1.5vw, 22px); }
+.browse .rows { margin-bottom: 8px; }
+.browse .firm-page-link { padding-bottom: 18px; font-size: 13px; }
+.browse .firm-page-link a { color: var(--muted); text-decoration-color: var(--border); }
+.browse .firm-page-link a:hover { color: var(--text); text-decoration-color: currentColor; }
+.browse .type-tab { transition: background-color 200ms var(--ease-out), border-color 200ms var(--ease-out), color 200ms var(--ease-out); }
+
+/* Page headings: every page title at the same weight and tracking as the rest. */
+.signup h1 { font-weight: 700; letter-spacing: -0.045em; font-size: clamp(40px, 5.2vw, 72px); line-height: 1; text-wrap: balance; }
+.signup .lede { margin-top: 20px; }
+
+/* /signup: what you get runs under the form and the shot, in ruled columns. */
+.signup-points { padding-top: 24px; border-top: 2px solid var(--ink); }
+.signup-points .side-title { color: var(--accent); margin-bottom: 16px; }
+.signup-points .email-points { margin: 0; display: grid; gap: 0 40px; }
+.signup-points .email-points li { border-top: 0; padding: 0 0 24px; }
+.signup-points .email-points strong { margin-bottom: 6px; font-size: 18px; line-height: 1.3; letter-spacing: -0.01em; }
+.signup-shot { margin-bottom: 0; }
+@media (min-width: 640px) { .signup-points .email-points { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 900px) {
+  .signup { row-gap: 96px; align-items: center; }
+  .signup-points { grid-column: 1 / -1; }
+}
+@media (min-width: 1200px) {
+  .signup-points .email-points { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .signup-points .email-points li + li { padding-left: 24px; border-left: 1px solid var(--border); }
+}
+
+/* How it works: the product shot gets the room it needs to be read. */
+@media (min-width: 1024px) {
+  .page-top:has(> .head-shot) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
+}
+
+/* Test preparation: each firm as an entry with its name large, the firm's
+   own advice as plain links, and the way to its programmes quietly last. */
+.jump { gap: 4px 24px; margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--border); }
+@media (pointer: fine) { .jump a { padding: 4px 0; } }
+.prep-list > div { padding: 24px 0 28px; }
+.prep-list dt { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-size: 20px; letter-spacing: -0.015em; }
+.prep-list .tests { margin-left: 0; }
+.prep-list dd { margin-top: 8px; }
+.prep-list dd .prep-links { gap: 4px 20px; margin-top: 10px; }
+.prep-links a { font-weight: 400; }
+.prep-firm a { color: var(--muted); text-decoration-color: var(--border); }
+.prep-firm a:hover { color: var(--text); text-decoration-color: currentColor; }
+@media (min-width: 1024px) { .prep-list { gap: 0 64px; } }
+
+/* --------------------------------------- your tracker, once signed in */
+
+/* The same width and margins as the visitor pages, and the same quiet
+   header: no rule until the page scrolls under it. */
+.app-page:not(.guest) .top .wrap, .app-page:not(.guest) main.wrap { max-width: 1760px; padding-left: clamp(16px, 4vw, 80px); padding-right: clamp(16px, 4vw, 80px); }
+.app-page:not(.guest) .top { border-bottom-color: transparent; transition: border-color 200ms var(--ease-out); }
+html.scrolled body.app-page:not(.guest) .top { border-bottom-color: var(--border); }
+.app-page:not(.guest) .brand { padding: 16px 0; gap: 24px; }
+.app-page:not(.guest) .save { margin-left: 0; }
+.app-page:not(.guest) .gear { padding: 8px 16px; font-size: 14px; transition: border-color 200ms var(--ease-out), background-color 200ms var(--ease-out), color 200ms var(--ease-out); }
+.app-page:not(.guest) .gear:hover:not([aria-expanded="true"]) { border-color: var(--ink); }
+.app-nav { display: none; margin-left: auto; gap: 24px; font-size: 15px; }
+.app-nav a { position: relative; color: var(--muted); text-decoration: none; padding: 4px 0; transition: color 200ms var(--ease-out); }
+.app-nav a::after { content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 2px; background: var(--ink); scale: 0 1; transition: scale 200ms var(--ease-out); }
+.app-nav a:hover { color: var(--text); }
+.app-nav a:hover::after { scale: 1 1; }
+@media (min-width: 768px) { .app-nav { display: flex; } }
+@media (max-width: 767px) { .app-page:not(.guest) .save { margin-left: auto; } }
+
+/* The top of the tracker: date, greeting and one line on the left; this
+   week's dates on the right; your figures across both under a 2px rule. */
+.welcome { display: grid; gap: 40px 64px; padding-top: clamp(32px, 5vw, 88px); }
+.welcome .kicker { margin-bottom: 16px; font-variant-numeric: tabular-nums; }
+.welcome-title { margin: 0; font-size: clamp(40px, 4.6vw, 84px); font-weight: 700; letter-spacing: -0.045em; line-height: 1; text-wrap: balance; }
+.welcome-lede { margin: 20px 0 0; max-width: 34em; color: var(--muted); font-size: clamp(17px, 1.35vw, 20px); line-height: 1.5; text-wrap: pretty; }
+.this-week { align-self: end; padding-top: 12px; border-top: 2px solid var(--ink); }
+.this-week h2 { margin: 0 0 4px; font-size: 12px; font-weight: 700; line-height: 1.5; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.this-week ol { list-style: none; margin: 0; padding: 0; }
+.this-week li {
+  display: grid; grid-template-columns: 88px 64px minmax(0, 1fr); align-items: baseline; gap: 0 16px;
+  padding: 12px 0; border-bottom: 1px solid var(--border); font-size: 15px; line-height: 1.5;
+}
+.this-week li:last-child { border-bottom: 0; }
+.this-week .due { font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.this-week .due.urgent { color: var(--alert); }
+.this-week .what { font-size: 13px; color: var(--muted); }
+.this-week-go {
+  appearance: none; border: 0; background: none; padding: 0; cursor: pointer; font: inherit; color: inherit; text-align: left;
+  display: flex; align-items: baseline; gap: 4px 12px; min-width: 0; min-height: 24px;
+}
+.this-week-firm { flex: none; font-weight: 600; color: var(--text); text-decoration: underline 1px transparent; text-underline-offset: 0.2em; transition: text-decoration-color 200ms var(--ease-out); }
+.this-week-go:hover .this-week-firm { text-decoration-color: currentColor; }
+.this-week-title { min-width: 0; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.this-week-empty { padding: 12px 0 0; }
+.this-week-empty p { margin: 0 0 16px; color: var(--muted); line-height: 1.5; text-wrap: pretty; }
+.this-week-empty strong { display: block; color: var(--text); font-weight: 600; }
+.this-week-empty .button.quiet { border: 1px solid var(--border); }
+.welcome-figures .stats.band { margin-top: 0; }
+.welcome-figures .stats.band .stat { padding-top: 20px; padding-bottom: 24px; }
+.welcome-figures .stats.band .stat strong { font-size: clamp(40px, 4.4vw, 72px); letter-spacing: -0.045em; }
+.welcome-figures .stats.band .stat-label { font-size: 14px; }
+@media (min-width: 1024px) {
+  .welcome { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+  .welcome-figures { grid-column: 1 / -1; }
+  .welcome-figures .stats.band .stat { flex: 1 1 0; }
+}
+@media (max-width: 640px) {
+  .this-week li { grid-template-columns: auto minmax(0, 1fr); gap: 0 12px; }
+  .this-week .what { grid-column: 2; grid-row: 1; }
+  .this-week-go { grid-column: 1 / -1; flex-wrap: wrap; }
+  .this-week-title { white-space: normal; flex-basis: 100%; }
+  .welcome-figures .stats.band .stat strong { font-size: 32px; }
+  .welcome-figures .stats.band .stat-label { font-size: 12px; }
+}
+
+/* The tabs, right above what they switch. */
+.app-tabs { margin-top: clamp(48px, 5vw, 72px); }
+.app-tabs .tabs { gap: 24px; border-bottom: 1px solid var(--border); }
+.app-tabs .tabs button { padding: 12px 0; font-size: 16px; }
+.app-tabs .tabs button:hover:not([aria-selected="true"]) { color: var(--text); }
+
+/* My applications: the stages read as columns of one board. */
+.app-page:not(.guest) .stage h2 { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.25; }
+.app-page:not(.guest) .stage h2 .count { font-size: 13px; font-variant-numeric: tabular-nums; }
+.app-page:not(.guest) #pipeline { margin-top: 24px; }
+
+/* Your emails and feedback on one ruled row above the footer. */
+.foot-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 32px; padding-bottom: 24px; margin-bottom: 40px; border-bottom: 1px solid var(--border); }
+.foot-tools:empty { display: none; }
+.foot-tools #emails-line { margin: 0; }
+.foot-tools .feedback { margin: 0; }
+.foot-tools .feedback:has(> [aria-expanded="true"]) { flex-basis: 100%; }
+/* A stage with nothing in it yet keeps its place in the band, its figure fainter. */
+.welcome-figures .stat.zero strong { color: var(--faint); }
+@media (max-width: 640px) {
+  /* Phones: three figures to a row, so labels don't wrap a word to a line. */
+  .welcome-figures .stats.band { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .welcome-figures .stats.band .stat { padding: 14px 8px 16px 12px; }
+  .welcome-figures .stats.band .stat:nth-child(3n + 1) { padding-left: 0; border-left: 0; }
+  .welcome-figures .stats.band .stat:nth-child(n + 4) { border-top: 1px solid var(--border); }
+}

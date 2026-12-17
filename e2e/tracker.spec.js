@@ -102,7 +102,7 @@ test("a wrong personal link shows nobody's tracker", async ({ page }) => {
   await page.goto("/opportunities#t=not-a-real-token");
   // It falls back to the front page, where anyone can look.
   await expect(page.getByRole("link", { name: "Get started" }).first()).toBeVisible();
-  await expect(page.getByText(/^Hi Tester/)).toHaveCount(0);
+  await expect(page.getByText(/^Good (morning|afternoon|evening), Tester/)).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Settings" })).toHaveCount(0);
 });
 

@@ -61,6 +61,8 @@ export default function Footer() {
 
   return (
     <footer className="foot" id="foot">
+      {/* Your emails and feedback on one ruled row above the site's footer. */}
+      <div className="foot-tools">
       {/* Not while setting up, which asks how often itself. */}
       {me && !onboarding && (
         <p id="emails-line">
@@ -72,12 +74,11 @@ export default function Footer() {
       )}
       <div className="feedback" id="feedback" ref={box}>
         <button type="button" className="feedback-toggle" aria-expanded={feedbackOpen} onClick={() => setFeedbackOpen(!feedbackOpen)}>
-          <span className="apply-caret" aria-hidden="true">
-            ▸
-          </span>
+          <span className="apply-caret" aria-hidden="true"></span>
           Suggest something or report a problem
         </button>
         <FeedbackForm open={feedbackOpen} token={tokenRef.current} draft={draft} />
+      </div>
       </div>
       <FootMain />
       <FootBase />

@@ -114,6 +114,6 @@ test("the button is on the list and in your tracker, not floating over the front
   await expect(page.getByRole("dialog", { name: "Find programmes for you" })).toBeVisible();
   await expect(page).toHaveURL(/\/opportunities$/);
   await page.goto(`/#t=${tokens.reader}`);
-  await expect(page.getByText(/^Hi Tester/)).toBeVisible();
+  await expect(page.getByText(/^Good (morning|afternoon|evening), Tester/)).toBeVisible();
   await expect(launcherOf(page)).toBeVisible();
 });

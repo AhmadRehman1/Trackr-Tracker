@@ -18,7 +18,7 @@ import StatsBar from "./StatsBar.jsx";
  * Search and the other filters are in a sticky sidebar on wide screens.
  */
 export default function Browse() {
-  const { data, view, updateView, demo, setUniversity, saveProgress, showToast } = useApp();
+  const { data, view, updateView, demo, guest, setUniversity, saveProgress, showToast } = useApp();
   const [showAll, setShowAll] = useState(false);
   const type = resolveType(view, data?.me);
   const shownView = useMemo(() => ({ ...view, type }), [view, type]);
@@ -214,7 +214,8 @@ export default function Browse() {
           </button>
         ))}
       </div>
-      <StatsBar />
+      {/* Signed in, your figures are at the top of the tracker (Welcome.jsx). */}
+      {guest && <StatsBar />}
       <div className="summary-row">
         <p className="summary" id="summary">
           {matches ? `${matches.length} ${matches.length === 1 ? "listing" : "listings"}${firms.length > 1 ? ` at ${firms.length} firms` : ""}` : "Loading listings"}
@@ -319,9 +320,7 @@ function Firm({ firm, open, onToggle, showKind, data, listStatus, saveProgress, 
     <li className={`firm-group a-card${open ? " open" : ""}`} data-flip={`firm:${firm.company}`} style={{ "--i": Math.min(index, 10) }}>
       <h3 className="firm-head">
         <button type="button" aria-expanded={open} aria-controls={id} onClick={onToggle}>
-          <span className="apply-caret" aria-hidden="true">
-            ▸
-          </span>
+          <span className="apply-caret" aria-hidden="true"></span>
           <span className="firm-info">
             <span className="firm">{firm.company}</span>
             {fresh && <span className="badge new">New</span>}

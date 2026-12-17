@@ -50,7 +50,7 @@ test("offline mode is set up on the page someone stays on, not one sending them 
   });
   await page.goto(`/opportunities#t=${tokens.reader}`);
   await expect(page).toHaveURL(/127\.0\.0\.1:\d+\/(#.*)?$/);
-  await expect(page.getByText(/^Hi Tester/)).toBeVisible();
+  await expect(page.getByText(/^Good (morning|afternoon|evening), Tester/)).toBeVisible();
   await expect.poll(() => page.evaluate(() => JSON.parse(sessionStorage.getItem("registered") ?? "[]"))).toEqual(["/"]);
 });
 
