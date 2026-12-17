@@ -71,7 +71,7 @@ export function Signup({ signIn = false }) {
         </div>
         <aside className="signup-side" hidden={signIn}>
           {/* Level with the form on computers; hidden on phones. */}
-          <figure className="shot signup-shot"><picture> <source srcSet="/shots/app-desktop-dark.png" media="(prefers-color-scheme: dark)" /> <img src="/shots/app-desktop-light.png" width="720" height="720" alt="The tracker on a laptop: a summary of your applications, what’s due next, and each one on a board by stage." /> </picture></figure>
+          <figure className="shot signup-shot"><picture> <source srcSet="/shots/app-desktop-dark.png" media="(prefers-color-scheme: dark)" /> <img src="/shots/app-desktop-light.png" width="1040" height="1171" alt="The tracker on a laptop: a summary of your applications, what’s due next, and each one on a board by stage." /> </picture></figure>
         </aside>
         {/* Under both on computers, in four ruled columns. */}
         <section className="signup-points" aria-labelledby="side-title" hidden={signIn}>

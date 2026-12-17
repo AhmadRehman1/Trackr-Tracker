@@ -383,6 +383,12 @@ import in a preloading helper.
   weight, each firm's programmes link quieter, and link underlines a
   little lighter than the words site-wide (full colour on hover).
 
+- **Product screenshots** retaken (scripts/screenshots.mjs): the laptop
+  shot is now 1040 by 1171 (the new top, then the board), and the phone
+  shot 390 by 662, ending at a row of "This week". Their width and height
+  match on the front page (Landing.jsx and the Worker's hero), How it
+  works and /signup.
+
 The app's JavaScript grew by 849 bytes gzipped (50,437 to 51,286), added
 to the baseline in test/bundle-size.test.js.
 
