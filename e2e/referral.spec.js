@@ -69,12 +69,12 @@ test("from /?ref=test: See all, a firm, the menu and sign-up all keep the label,
   for (const href of rawLinks.filter((h) => h.startsWith("/"))) expect(href, href).toMatch(/[?&](amp;)?ref=test/);
   for (const href of rawLinks.filter((h) => /^https?:/.test(h))) expect(href, href).not.toContain("ref=");
   expect(ssr).toMatch(/<dt>listed<\/dt><dd>[1-9]\d*<\/dd>/);
-  expect(ssr).toMatch(/<p class="join-proof" id="join-proof">[\d,]+ live programmes, checked at \d{1,2}(:\d\d)?[ap]m today<\/p>/);
+  expect(ssr).toMatch(/<p class="join-proof" id="join-proof">[\d,]+ listed programmes, checked at \d{1,2}(:\d\d)?[ap]m today<\/p>/);
 
   await page.goto("/?ref=test");
   // The real numbers from the first paint, never 0.
   await expect(page.locator("#hero-stats dd").first()).not.toHaveText("0");
-  await expect(page.locator("#join-proof")).toHaveText(/live programmes, checked at .* today/);
+  await expect(page.locator("#join-proof")).toHaveText(/listed programmes, checked at .* today/);
 
   // See all
   await seeAll(page);
@@ -99,7 +99,7 @@ test("from /?ref=test: See all, a firm, the menu and sign-up all keep the label,
   // Get started, then sign up.
   await page.locator(".guest-nav").getByRole("link", { name: "Get started" }).click();
   await expect(page).toHaveURL(/\/signup\?.*ref=test/);
-  await expect(page.locator("#signup-proof")).toHaveText(/live programmes, checked at .* today/);
+  await expect(page.locator("#signup-proof")).toHaveText(/listed programmes, checked at .* today/);
   const address = newAddress("ref-test", testInfo);
   await page.getByLabel("Email address").fill(address);
   await page.getByRole("button", { name: "Get my tracker" }).click();

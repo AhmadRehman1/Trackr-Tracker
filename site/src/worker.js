@@ -10,6 +10,7 @@
 //   the list of people in sync and reads everyone's progress for the emails.
 // Calendar apps fetch /cal/<calendar token>.ics (src/calendar.js).
 
+import { linkEmail } from "../../src/link-email.js";
 import { calendarFeed } from "./calendar.js";
 import { canSend, send } from "./mail.js";
 import { bootText, isOpen, isPast, renderPage, sitemap, today } from "./seo.js";
@@ -249,7 +250,7 @@ ${preview}
   return new Response(request.method === "HEAD" ? null : html, { status: 200, headers });
 }
 
-/** "1,433 live programmes, checked at 5:52am today", worked out once a day per snapshot (null if there are none). */
+/** "1,433 listed programmes, checked at 5:52am today", worked out once a day per snapshot (null if there are none). */
 async function proofNow(db) {
   if (!db) return null;
   const data = await openListings(db);
@@ -1647,27 +1648,6 @@ export function sourceLabel(json, referrers = new Map()) {
   if (from.site) return SITES.find(([re]) => re.test(from.site))?.[1] ?? from.site;
   // No referrer: typed in, a bookmark, or an app that doesn't pass one on (WhatsApp, iMessage, email).
   return "Direct (group chats, apps, typed in)";
-}
-
-function linkEmail(link, name) {
-  const hello = name ? `Hi ${name},` : "Hi,";
-  const intro = "Here's your link to Ahmad's Trackr: spring weeks, internships, placements and insight days, with your own statuses, next steps and notes. Open it once to confirm it's you, and your morning emails start the next day.";
-  const privateNote = "This link is just for you: anyone with it can see and change your tracker, so don't share it. If you didn't ask for this, you can ignore this email. Questions? Reply to this email.";
-  const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-  return {
-    subject: "Your Ahmad's Trackr link",
-    text: `${hello}\n\n${intro}\n\n${link}\n\n${privateNote}\n`,
-    html: `<!doctype html><html lang="en"><body style="margin:0;padding:24px 12px;background:#fafaf8;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;margin:0 auto;background:#fffffe;border:1px solid #e6e6e1;border-radius:4px;border-collapse:separate;">
-<tr><td style="padding:20px;font-size:14px;line-height:1.5;color:#14161a;">
-<p style="margin:0 0 10px;font-family:Georgia,'Times New Roman',serif;font-size:20px;font-weight:bold;">Ahmad's <s style="color:#5d616b;font-style:italic;text-decoration-color:#1e3a8a;">Trackr</s></p>
-<p style="margin:0 0 10px;">${esc(hello)}</p>
-<p style="margin:0 0 16px;">${esc(intro)}</p>
-<p style="margin:0 0 16px;"><a href="${esc(link)}" style="display:inline-block;padding:10px 16px;border-radius:4px;background:#1e3a8a;color:#ffffff;font-weight:700;text-decoration:none;">Open your tracker</a></p>
-<p style="margin:0 0 16px;font-size:12px;color:#5d616b;">Or copy this link into your browser:<br><a href="${esc(link)}" style="color:#1e3a8a;word-break:break-all;">${esc(link)}</a></p>
-<p style="margin:0;font-size:12px;color:#5d616b;">${esc(privateNote)}</p>
-</td></tr></table></body></html>`,
-  };
 }
 
 // ------------------------------------------------------------------- admin

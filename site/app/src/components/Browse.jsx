@@ -322,10 +322,12 @@ function Firm({ firm, open, onToggle, showKind, data, listStatus, saveProgress, 
           <span className="apply-caret" aria-hidden="true">
             ▸
           </span>
-          <span className="firm">{firm.company}</span>
-          {fresh && <span className="badge new">New</span>}
-          <span className="firm-count">
-            {n} {n === 1 ? "programme" : "programmes"}
+          <span className="firm-info">
+            <span className="firm">{firm.company}</span>
+            {fresh && <span className="badge new">New</span>}
+            <span className="firm-count">
+              {n} {n === 1 ? "programme" : "programmes"}
+            </span>
           </span>
           {/* Folded, the firm shows its soonest date; open, each programme shows its own. */}
           {when && !open && (

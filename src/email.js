@@ -1,3 +1,4 @@
+import { linkEmail } from "./link-email.js";
 import { daysUntil, formatDate } from "./dates.js";
 import { describeApplication } from "./application.js";
 
@@ -146,6 +147,7 @@ export function renderEmail({
 
   const words = trackerWords(trackerKind, personal || !!trackerUrl);
   const view = {
+    edition: alertsOnly ? (followed.length ? "Opening alert" : "Tracker reminder") : welcome ? "Your first update" : weekly ? "Weekly roundup" : "Morning update",
     groups,
     comingUp,
     later,
@@ -397,7 +399,7 @@ function moreLine(hidden, trackerUrl) {
 function moreRow(hidden, trackerUrl) {
   if (hidden <= 0) return "";
   const text = `and ${hidden} more`;
-  return `<tr><td style="padding:12px 16px;border-top:1px solid #efefeb;font-family:${FONT};font-size:13px;color:#5d616b;">${
+  return `<tr><td style="padding:12px 16px;border-top:1px solid #e6e6e1;font-family:${FONT};font-size:13px;color:#5d616b;">${
     trackerUrl ? `${text} <a href="${esc(trackerUrl)}" style="color:#1e3a8a;font-weight:600;text-decoration:none;">on your tracker</a>` : text
   }</td></tr>`;
 }
@@ -494,21 +496,22 @@ function practiceHeading(practice) {
 
 // ---------------------------------------------------------------- html
 
-function renderHtml({ groups, comingUp, later, trackerUrl, words, headline, highlights, intro, welcome, brandImage, applications, warnings, reportUrl, personal, stopUrl, stopText, whyNote, now }) {
+function renderHtml({ edition, groups, comingUp, later, trackerUrl, words, headline, highlights, intro, welcome, brandImage, applications, warnings, reportUrl, personal, stopUrl, stopText, whyNote, now }) {
   const firms = [...new Set([...groups.flatMap((g) => g.entries), ...comingUp].map((e) => e.company))];
   const preheader = [...highlights, firms.slice(0, 6).join(", ")].filter(Boolean).join(" · ");
 
-  const pills = highlights
-    .map((h) => {
-      const colour = h.includes("closing") ? "#a1262b" : "#5d616b";
-      return `<span style="color:${colour};font-size:14px;font-weight:600;">${esc(h)}</span>`;
-    })
-    .join(` <span style="color:#e6e6e1;">&middot;</span> `);
+  const summary = highlights.map((h) =>
+    `<span style="display:inline-block;margin:4px 14px 0 0;color:${h.includes("closing") ? "#a1262b" : "#5d616b"};font-size:14px;font-weight:600;">${esc(h)}</span>`,
+  ).join("");
 
+  // Give imminent deadlines priority without duplicating any rows.
+  const upcoming = renderComingUp(comingUp, trackerUrl, words, now);
+  const urgent = comingUp.some((entry) => describeWhen(entry, now)?.urgent);
   const body =
     renderReminders(applications?.reminders ?? [], trackerUrl) +
+    (urgent ? upcoming : "") +
     groups.map((g) => renderGroup(g, now, trackerUrl)).join("") +
-    renderComingUp(comingUp, trackerUrl, words, now) +
+    (urgent ? "" : upcoming) +
     renderLater(later, trackerUrl, words) +
     renderApplicationsSummary(applications, trackerUrl);
 
@@ -520,6 +523,8 @@ function renderHtml({ groups, comingUp, later, trackerUrl, words, headline, high
       `<p style="margin:0 0 12px;"><a href="${esc(reportUrl)}" style="color:#1e3a8a;font-weight:600;text-decoration:none;">See every open opportunity</a></p>`,
     warnings.length > 0 &&
       `<p style="margin:0 0 4px;color:#a1262b;">To look at (only you see this):</p><ul style="margin:0 0 12px;padding-left:18px;color:#a1262b;">${warnings.map((w) => `<li>${esc(w)}</li>`).join("")}</ul>`,
+    groups.some((g) => g.entries.some((e) => !e.application)) &&
+      `<p style="margin:0 0 8px;">Where requirements are missing, check the employer’s listing before you apply.</p>`,
     `<p style="margin:0;">Sources: The Trackr, firms' own careers pages, Higherin, TargetJobs and eFinancialCareers.</p>`,
     `<p style="margin:8px 0 0;">Questions? Reply to this email.</p>`,
     !personal && `<p style="margin:12px 0 0;">${esc(whyNote ?? FRIEND_NOTE)}</p>`,
@@ -536,22 +541,34 @@ function renderHtml({ groups, comingUp, later, trackerUrl, words, headline, high
 <meta name="color-scheme" content="light">
 <meta name="supported-color-schemes" content="light">
 <title>${esc(headline)}</title>
+<style>
+@media only screen and (max-width:480px) {
+  .deadline { display:block !important; text-align:left !important; padding:6px 0 0 !important; }
+  .detail { display:block !important; }
+  .masthead { padding:16px 0 !important; }
+  .masthead h1 { font-size:26px !important; }
+}
+</style>
 </head>
 <body style="margin:0;padding:0;background:#fafaf8;">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;">${esc(preheader)}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#fafaf8;">
 <tr><td align="center" style="padding:24px 12px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:640px;font-family:${FONT};">
-<tr><td style="padding:0 4px 8px;">
-${wordmark(brandImage)}
-<div style="margin-top:2px;font-size:12px;letter-spacing:0.06em;text-transform:uppercase;color:#5d616b;">${esc(formatDate(now.toISOString().slice(0, 10)))}</div>
-<div style="margin-top:4px;font-family:${FONT};font-size:26px;line-height:1.2;font-weight:700;letter-spacing:-0.02em;color:#14161a;">${esc(headline)}</div>
-${pills ? `<div style="margin-top:8px;">${pills}</div>` : ""}
-${intro ? `<div style="margin-top:10px;font-size:13px;line-height:1.5;color:#5d616b;">${esc(intro)}</div>` : ""}
+<tr><td style="padding:0 2px 16px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+<td>${wordmark(brandImage)}</td>
+<td align="right" style="font:600 12px ${FONT};letter-spacing:0.07em;text-transform:uppercase;color:#5d616b;">${esc(formatDate(now.toISOString().slice(0, 10)))}</td>
+</tr></table></td></tr>
+<tr><td class="masthead" style="padding:18px 2px;border-top:2px solid #14161a;border-bottom:1px solid #e6e6e1;color:#14161a;">
+<div style="font-size:12px;letter-spacing:0.12em;font-weight:700;text-transform:uppercase;color:#1e3a8a;">${esc(edition)}</div>
+<h1 style="margin:8px 0 0;font-family:${FONT};font-size:32px;line-height:1.16;font-weight:700;letter-spacing:-0.04em;color:#14161a;">${esc(headline)}</h1>
+${summary ? `<div style="margin-top:9px;line-height:1.45;">${summary}</div>` : ""}
+${intro ? `<div style="margin-top:12px;font-size:14px;line-height:1.5;color:#5d616b;">${esc(intro)}</div>` : ""}
 </td></tr>
 ${welcome ? renderWelcome(welcome, trackerUrl) : ""}
 ${body}
-<tr><td style="padding:20px 4px 0;font-size:12px;line-height:1.5;color:#5d616b;">${footer}</td></tr>
+<tr><td style="padding:24px 4px 8px;font-size:13px;line-height:1.6;color:#5d616b;">${footer}</td></tr>
 </table>
 </td></tr>
 </table>
@@ -564,12 +581,9 @@ function renderGroup(group, now, trackerUrl) {
   const [bg, border] = ["#fffffe", "#e6e6e1"];
   const shown = group.entries.slice(0, group.limit ?? group.entries.length);
   const rows = shown.map((e, i) => renderEntry(e, i, now, group.highlight)).join("") + moreRow(group.entries.length - shown.length, trackerUrl);
-  return `<tr><td style="padding:20px 4px 8px;">
-<div style="font-family:${FONT};font-size:18px;font-weight:700;letter-spacing:-0.01em;color:#14161a;">${esc(group.title)} <span style="font-weight:400;color:#5d616b;">&middot; ${group.entries.length}</span></div>
-${group.note ? `<div style="margin-top:2px;font-size:13px;color:#5d616b;">${esc(group.note)}</div>` : ""}
-</td></tr>
+  return `${sectionHeading(group.title, group.entries.length, group.note)}
 <tr><td>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${bg};border:1px solid ${border};border-radius:4px;border-collapse:separate;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${bg};border:1px solid ${border};border-radius:6px;border-collapse:separate;">
 ${rows}
 </table>
 </td></tr>
@@ -582,14 +596,14 @@ function renderEntry(entry, index, now, highlight) {
     .map((m) => `<span style="color:#5d616b;">${esc(m)}</span>`)
     .join(` <span style="color:#e6e6e1;">&middot;</span> `);
 
-  return `<tr><td style="padding:14px 16px;${index > 0 ? "border-top:1px solid #efefeb;" : ""}">
+  return `<tr><td style="padding:17px 16px;${index > 0 ? "border-top:1px solid #e6e6e1;" : ""}">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
-<td valign="top" style="font-family:${FONT};">
-<div style="font-family:${FONT};font-size:16px;font-weight:700;color:#14161a;">${esc(entry.company)}</div>
-<div style="margin-top:2px;font-size:14px;line-height:1.4;"><a href="${esc(entry.url)}" style="color:#1e3a8a;text-decoration:none;">${esc(entry.title)}</a></div>
-<div style="margin-top:6px;font-size:12px;line-height:1.6;">${entry.kind ? `<span style="font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:#14161a;font-weight:700;">${esc(entry.kind)}</span>${meta ? " " : ""}` : ""}${meta}</div>
+<td class="detail" valign="top" style="font-family:${FONT};overflow-wrap:anywhere;">
+<div style="font-family:${FONT};font-size:17px;line-height:1.35;font-weight:700;color:#14161a;">${esc(entry.company)}</div>
+<div style="margin-top:3px;font-size:15px;line-height:1.45;font-weight:600;"><a href="${esc(entry.url)}" style="color:#1e3a8a;text-decoration:none;">${esc(entry.title)}</a></div>
+<div style="margin-top:7px;font-size:13px;line-height:1.6;">${entry.kind ? `<span style="display:inline-block;margin-right:5px;font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:#5d616b;font-weight:700;">${esc(entry.kind)}</span>${meta ? " " : ""}` : ""}${meta}</div>
 </td>
-${when ? `<td valign="top" align="right" style="padding-left:12px;white-space:nowrap;font-family:${FONT};"><span style="font-size:13px;${whenStyle(when)}">${esc(when.label)}</span></td>` : ""}
+${when ? `<td class="deadline" valign="top" align="right" style="padding-left:12px;white-space:nowrap;font-family:${FONT};"><span style="font-size:13px;${whenStyle(when)}">${esc(when.label)}</span></td>` : ""}
 </tr>
 ${renderApplication(entry.application, highlight, when ? 2 : 1)}
 </table>
@@ -609,20 +623,20 @@ function renderComingUp(entries, trackerUrl, words, now) {
       const meta = e.places
         ? `Event · ${seriesSummary(e)}`
         : [e.kind, applyWith && `Apply with ${applyWith}`].filter(Boolean).join(" · ");
-      return `<tr><td style="padding:10px 16px;${i > 0 ? "border-top:1px solid #efefeb;" : ""}">
+      return `<tr><td style="padding:15px 16px;${i > 0 ? "border-top:1px solid #e6e6e1;" : ""}">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
-<td valign="top" style="font-family:${FONT};font-size:14px;line-height:1.4;">
-<strong style="color:#14161a;">${esc(e.company)}</strong> <span style="color:#8a8e97;">&middot;</span> <a href="${esc(e.url)}" style="color:#1e3a8a;text-decoration:none;">${esc(e.title)}</a>
+<td class="detail" valign="top" style="font-family:${FONT};overflow-wrap:anywhere;font-size:14px;line-height:1.4;">
+<strong style="color:#14161a;">${esc(e.company)}</strong> <span style="color:#5d616b;">&middot;</span> <a href="${esc(e.url)}" style="color:#1e3a8a;text-decoration:none;">${esc(e.title)}</a>
 ${meta ? `<div style="margin-top:2px;font-size:12px;color:#5d616b;">${esc(meta)}</div>` : ""}
 </td>
-${when ? `<td valign="top" align="right" style="padding-left:12px;white-space:nowrap;font-family:${FONT};"><span style="font-size:13px;${whenStyle(when)}">${esc(when.label)}</span></td>` : ""}
+${when ? `<td class="deadline" valign="top" align="right" style="padding-left:12px;white-space:nowrap;font-family:${FONT};"><span style="font-size:13px;${whenStyle(when)}">${esc(when.label)}</span></td>` : ""}
 </tr></table>
 </td></tr>`;
     })
     .join("\n") + moreRow(all.length - MAX_COMING_UP, trackerUrl);
   return `${sectionHeading("Coming up", entries.length, comingUpNote(words), trackerUrl && words && checklistLink(trackerUrl, words.update))}
 <tr><td>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#fffffe;border:1px solid #e6e6e1;border-radius:4px;border-collapse:separate;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#fffffe;border:1px solid #e6e6e1;border-radius:6px;border-collapse:separate;">
 ${rows}
 </table>
 </td></tr>
@@ -649,7 +663,7 @@ function wordmark(brandImage) {
   if (brandImage) {
     return `<img src="${esc(brandImage)}" width="173" height="34" alt="${esc(BRAND)}" style="display:block;border:0;width:173px;height:34px;">`;
   }
-  return `<div style="font-family:${SERIF};font-size:20px;font-weight:bold;color:#14161a;">Ahmad's <s style="color:#1e3a8a;font-style:italic;text-decoration-color:#1e3a8a;text-decoration-thickness:2px;">Trackr</s></div>`;
+  return `<div style="font-family:${SERIF};font-size:23px;font-weight:bold;color:#14161a;">Ahmad's <s style="color:#1e3a8a;font-style:italic;text-decoration-color:#1e3a8a;text-decoration-thickness:2px;">Trackr</s></div>`;
 }
 
 // "Your next steps": tests and interviews due today or tomorrow, at the top.
@@ -662,18 +676,18 @@ function renderReminders(reminders, trackerUrl) {
         .map((p) => (p.url ? `<a href="${esc(p.url)}" style="color:#1e3a8a;text-decoration:none;font-weight:600;">${esc(p.label)}</a>` : esc(p.label)))
         .join(` <span style="color:#e6e6e1;">&middot;</span> `);
       const title = r.url ? `<a href="${esc(r.url)}" style="color:#1e3a8a;text-decoration:none;">${esc(r.title)}</a>` : esc(r.title);
-      return `<tr><td style="padding:12px 16px;${i > 0 ? "border-top:1px solid #efefeb;" : ""}font-family:${FONT};font-size:14px;line-height:1.4;">
+      return `<tr><td style="padding:12px 16px;${i > 0 ? "border-top:1px solid #e6e6e1;" : ""}font-family:${FONT};font-size:14px;line-height:1.4;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
-<td valign="top"><strong style="color:#14161a;">${esc(r.company)}</strong> <span style="color:#8a8e97;">&middot;</span> ${title}
+<td class="detail" valign="top" style="overflow-wrap:anywhere;"><strong style="color:#14161a;">${esc(r.company)}</strong> <span style="color:#5d616b;">&middot;</span> ${title}
 ${links ? `<div style="margin-top:4px;font-size:12px;color:#5d616b;">Practice: ${links}</div>` : ""}</td>
-<td valign="top" align="right" style="padding-left:12px;white-space:nowrap;"><span style="font-size:13px;color:#a1262b;font-weight:700;">${esc(reminderLabel(r))}</span></td>
+<td class="deadline" valign="top" align="right" style="padding-left:12px;white-space:nowrap;"><span style="font-size:13px;color:#a1262b;font-weight:700;">${esc(reminderLabel(r))}</span></td>
 </tr></table>
 </td></tr>`;
     })
     .join("\n");
   return `${sectionHeading("Your next steps", reminders.length, "Due today or tomorrow, from the dates on your tracker.", trackerUrl && checklistLink(myApplicationsUrl(trackerUrl), "My applications"))}
 <tr><td>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#fffffe;border:1px solid #e6e6e1;border-radius:4px;border-collapse:separate;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#fffffe;border:1px solid #e6e6e1;border-radius:6px;border-collapse:separate;">
 ${rows}
 </table>
 </td></tr>
@@ -690,12 +704,12 @@ function renderApplicationsSummary(applications, trackerUrl) {
 // First email after joining: what the tracker is, and a big button.
 function renderWelcome(welcome, trackerUrl) {
   return `<tr><td style="padding:12px 0 4px;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#fffffe;border:1px solid #e6e6e1;border-radius:4px;border-collapse:separate;">
-<tr><td style="padding:16px;font-family:${FONT};font-size:14px;line-height:1.5;color:#14161a;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#fffffe;border:1px solid #e6e6e1;border-radius:6px;border-collapse:separate;">
+<tr><td style="padding:20px;font-family:${FONT};font-size:15px;line-height:1.5;color:#14161a;">
 <div>${esc(welcome)}</div>
 ${
   trackerUrl
-    ? `<div style="margin-top:12px;"><a href="${esc(trackerUrl)}" style="display:inline-block;padding:10px 16px;border-radius:4px;background:#1e3a8a;color:#ffffff;font-weight:700;text-decoration:none;">Open your tracker</a></div>
+    ? `<div style="margin-top:12px;"><a href="${esc(trackerUrl)}" style="display:inline-block;padding:13px 22px;border-radius:6px;background:#1e3a8a;color:#fffffe;font-weight:700;text-decoration:none;">Open your tracker</a></div>
 <div style="margin-top:10px;font-size:12px;color:#5d616b;">${esc(LINK_IS_PRIVATE)}</div>`
     : ""
 }
@@ -707,37 +721,13 @@ ${
 
 /** The email for someone who asked for a new link. */
 export function renderLinkEmail({ link, name }) {
-  const hello = name ? `Hi ${name},` : "Hi,";
-  const lines = [
-    hello,
-    "",
-    "Here's your new link to your tracker. Your old link has stopped working; your statuses and notes are all still there.",
-    "",
-    link,
-    "",
-    LINK_IS_PRIVATE,
-  ];
-  return {
-    subject: "Your new tracker link",
-    text: lines.join("\n") + "\n",
-    html: `<!doctype html><html lang="en"><body style="margin:0;padding:24px 12px;background:#fafaf8;font-family:${FONT};">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;margin:0 auto;background:#fffffe;border:1px solid #e6e6e1;border-radius:4px;border-collapse:separate;">
-<tr><td style="padding:20px;font-size:14px;line-height:1.5;color:#14161a;">
-${wordmark(null)}
-<p style="margin:12px 0 10px;">${esc(hello)}</p>
-<p style="margin:0 0 16px;">Here's your new link to your tracker. Your old link has stopped working; your statuses and notes are all still there.</p>
-<p style="margin:0 0 16px;"><a href="${esc(link)}" style="display:inline-block;padding:10px 16px;border-radius:4px;background:#1e3a8a;color:#ffffff;font-weight:700;text-decoration:none;">Open your tracker</a></p>
-<p style="margin:0;font-size:12px;color:#5d616b;">${esc(LINK_IS_PRIVATE)}</p>
-</td></tr></table>
-</body></html>
-`,
-  };
+  return linkEmail(link, name, { replacement: true });
 }
 
 function sectionHeading(title, count, note, link) {
-  return `<tr><td style="padding:24px 4px 8px;">
-<div style="font-family:${FONT};font-size:18px;font-weight:700;letter-spacing:-0.01em;color:#14161a;">${esc(title)}${count === null ? "" : ` <span style="font-weight:400;color:#5d616b;">&middot; ${count}</span>`}</div>
-<div style="margin-top:2px;font-size:13px;line-height:1.5;color:#5d616b;">${esc(note)}${link ? ` ${link}` : ""}</div>
+  return `<tr><td style="padding:26px 2px 10px;">
+<h2 style="margin:0;font-family:${FONT};font-size:19px;line-height:1.3;font-weight:700;letter-spacing:-0.02em;color:#14161a;">${esc(title)}${count === null ? "" : ` <span style="font-size:15px;font-weight:500;color:#5d616b;">&middot; ${count}</span>`}</h2>
+${note || link ? `<div style="margin-top:4px;font-size:14px;line-height:1.5;color:#5d616b;">${esc(note ?? "")}${link ? ` ${link}` : ""}</div>` : ""}
 </td></tr>
 `;
 }
@@ -756,9 +746,8 @@ function whenStyle(when) {
 // rolling deadlines and fast-track rates.
 function renderApplication(application, highlight, colspan) {
   const app = describeApplication(application);
-  if (!app) {
-    return `<tr><td colspan="${colspan}" style="padding-top:8px;font-family:${FONT};font-size:12px;color:#8a8e97;">${NOT_LISTED}</td></tr>`;
-  }
+  // Mention missing requirements once in the footer instead of repeating it on every row.
+  if (!app) return "";
   const label = (text) => `<span style="color:#5d616b;">${text}</span>`;
   const pill = ([bg, fg], text) =>
     `<span style="display:inline-block;margin:2px 10px 0 0;color:${fg};font-weight:600;">${esc(text)}</span>`;
@@ -778,12 +767,12 @@ function renderApplication(application, highlight, colspan) {
             : `<span style="color:#3a3d44;">${esc(p.label)}</span>`,
         )
         .join(` <span style="color:#e6e6e1;">&middot;</span> `)}</div>`,
-    app.inferred && `<div style="margin-top:2px;color:#8a8e97;">From the listing text, so double-check</div>`,
-    app.credit && `<div style="margin-top:2px;color:#8a8e97;">${esc(app.credit)}</div>`,
+    app.inferred && `<div style="margin-top:2px;color:#5d616b;">From the listing text, so double-check</div>`,
+    app.credit && `<div style="margin-top:2px;color:#5d616b;">${esc(app.credit)}</div>`,
   ].filter(Boolean);
 
   return `<tr><td colspan="${colspan}" style="padding-top:10px;font-family:${FONT};">
-<div style="padding:8px 10px;border-radius:4px;background:#f4f4f1;font-size:12px;line-height:1.7;color:#3a3d44;">${lines.join("")}</div>
+<div style="padding:8px 10px;border-radius:4px;background:#fafaf8;font-size:12px;line-height:1.7;color:#3a3d44;">${lines.join("")}</div>
 </td></tr>`;
 }
 

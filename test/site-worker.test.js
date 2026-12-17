@@ -1055,6 +1055,7 @@ test("/ and /opportunities come with their listings in the HTML, for search engi
   assert.equal(site.name, "Ahmad's Trackr");
   assert.ok(site.alternateName.includes("Ahmads Trackr"));
   assert.equal(site.url, "https://ahmadstrackr.me/");
+  assert.ok(html.includes('href="/opportunities?type=all&amp;open-now=1"'));
   assert.match(html, /<h1 id="hero-title">Spring weeks, internships and placements/);
   assert.match(html, /<strong>Blackstone<\/strong>/);
   assert.doesNotMatch(html, /<strong>Gone Ltd/, "closed listings are left out");
@@ -1064,7 +1065,7 @@ test("/ and /opportunities come with their listings in the HTML, for search engi
   assert.equal(JSON.parse(boot[1]).listings.length, 4, "the app gets all the listings");
 
   const all = await (await get("/opportunities")).text();
-  assert.match(all, /<h1>3 live opportunities<\/h1>/);
+  assert.match(all, /<h1>3 listed opportunities<\/h1>/);
   assert.match(all, /<meta name="description" content="3 live UK spring weeks, internships/);
   assert.doesNotMatch(all, /application\/ld\+json/, "the site's description is on the front page only");
   assert.match(all, /href="https:\/\/ahmadstrackr.me\/opportunities"/);

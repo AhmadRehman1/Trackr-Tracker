@@ -150,7 +150,7 @@ test("the front page's HTML has the real hero: numbers, the sign-up form and the
   assert.match(html, /<dl id="hero-stats" class="hero-stats"><div class="hero-stat"><dt>listed<\/dt><dd>3<\/dd><\/div><div class="hero-stat"><dt>taking applications<\/dt><dd>2<\/dd><\/div><div class="hero-stat"><dt>firms<\/dt><dd>3<\/dd><\/div><\/dl>/);
   assert.doesNotMatch(html, /<dd>0<\/dd>/);
   assert.match(html, /<label for="join-email">Email address<\/label><p class="hint" id="join-email-hint">Any email address works<\/p><input id="join-email"[^>]*placeholder="name@example.com" aria-describedby="join-email-hint"/);
-  assert.match(html, /<p class="join-proof" id="join-proof">3 live programmes, checked at \d{1,2}(:\d\d)?[ap]m today<\/p>/);
+  assert.match(html, /<p class="join-proof" id="join-proof">3 listed programmes, checked at \d{1,2}(:\d\d)?[ap]m today<\/p>/);
   assert.doesNotMatch(html, /class="boot"|a-rise|words-in|a-hero-shot/, "no skeleton, and nothing in the hero waits to fade in");
   // They're all new this week (first seen just now, after an earlier upload), so the live line says so.
   assert.match(html, /<span class="live-new">\d+ new this week<\/span>|<span>Free for UK students<\/span><\/p>/);
@@ -161,10 +161,10 @@ test("the front page's HTML has the real hero: numbers, the sign-up form and the
 test("/signup's HTML has the proof under its button, the same for every label, and empty if the listings can't be read", async () => {
   const { get, env } = await liveSite();
   const html = await (await get("/signup?ref=li-dec&from=%2F")).text();
-  assert.match(html, /<p class="join-proof" id="signup-proof">3 live programmes, checked at \d{1,2}(:\d\d)?[ap]m today<\/p>/);
+  assert.match(html, /<p class="join-proof" id="signup-proof">3 listed programmes, checked at \d{1,2}(:\d\d)?[ap]m today<\/p>/);
   assert.match(html, /placeholder="name@example.com" aria-describedby="signup-email-hint"/);
   assert.match(html, /from noreply@ahmadstrackr\.me\. Check your spam folder if it’s not there in a minute\./);
-  assert.match(await (await get("/signin")).text(), /id="signup-proof">3 live programmes/);
+  assert.match(await (await get("/signin")).text(), /id="signup-proof">3 listed programmes/);
 
   env.DB = { prepare: () => { throw new Error("D1 down"); }, batch: () => { throw new Error("D1 down"); } };
   const down = await get("/signup");
@@ -174,13 +174,13 @@ test("/signup's HTML has the proof under its button, the same for every label, a
 
 test("the proof never says today when the last update wasn't today (in London)", () => {
   const now = new Date("2026-12-05T10:00:00Z");
-  assert.equal(proofLine(1433, "2026-12-05T05:52:30Z", now), "1,433 live programmes, checked at 5:52am today");
-  assert.equal(proofLine(1433, "2026-12-04T06:00:00Z", now), "1,433 live programmes, checked yesterday at 6am");
-  assert.equal(proofLine(1433, "2026-12-01T06:05:00Z", now), "1,433 live programmes, checked on 1 Dec at 6:05am");
+  assert.equal(proofLine(1433, "2026-12-05T05:52:30Z", now), "1,433 listed programmes, checked at 5:52am today");
+  assert.equal(proofLine(1433, "2026-12-04T06:00:00Z", now), "1,433 listed programmes, checked yesterday at 6am");
+  assert.equal(proofLine(1433, "2026-12-01T06:05:00Z", now), "1,433 listed programmes, checked on 1 Dec at 6:05am");
   // Summer time: 05:00 UTC is 6am in London; 23:30 UTC is already tomorrow there.
-  assert.equal(proofLine(2, "2026-07-01T05:00:00Z", new Date("2026-07-01T09:00:00Z")), "2 live programmes, checked at 6am today");
-  assert.equal(proofLine(2, "2026-07-01T05:00:00Z", new Date("2026-07-01T23:30:00Z")), "2 live programmes, checked yesterday at 6am");
-  assert.equal(proofLine(1, null, now), "1 live programme");
+  assert.equal(proofLine(2, "2026-07-01T05:00:00Z", new Date("2026-07-01T09:00:00Z")), "2 listed programmes, checked at 6am today");
+  assert.equal(proofLine(2, "2026-07-01T05:00:00Z", new Date("2026-07-01T23:30:00Z")), "2 listed programmes, checked yesterday at 6am");
+  assert.equal(proofLine(1, null, now), "1 listed programme");
   assert.equal(proofLine(0, "2026-12-05T05:52:30Z", now), null, "no count, no line");
 });
 
