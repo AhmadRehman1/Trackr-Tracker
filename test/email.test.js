@@ -381,3 +381,10 @@ test("urgent reminders precede new listings in HTML, without repeating the secti
   assert.equal(headings[0], "Coming up");
   assert.equal(headings.filter((label) => label === "Coming up").length, 1);
 });
+
+test("closing dates stay on one line in the HTML email", () => {
+  const { html } = renderEmail({ sections: SECTIONS, outstanding: OUTSTANDING, now: NOW });
+  const cells = [...html.matchAll(/<td class="deadline"[^>]*style="([^"]*)"/g)].map((m) => m[1]);
+  assert.ok(cells.length > 0);
+  for (const style of cells) assert.match(style, /white-space:nowrap/);
+});

@@ -439,7 +439,7 @@ export default function App({ boot }) {
   const switched = firstTab.current === null;
   // The same listings the list shows before any filter: campus events at other
   // universities are hidden, so they're not counted either.
-  // The same count as the front page's ("1,264 live programmes"): open listings, closed since the morning left out.
+  // The same count as the front page's ("1,264 listed programmes"): open listings, closed since the morning left out.
   const totals = data ? liveNumbers(data.listings, data.firstUpload) : null;
 
   return (

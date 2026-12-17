@@ -67,14 +67,14 @@ function clock(date) {
 }
 
 /**
- * "1,433 live programmes, checked at 5:52am today": the live count and when
+ * "1,433 listed programmes, checked at 5:52am today": the live count and when
  * the listings were last checked (the morning update's upload). Says
  * "yesterday" or the date when that wasn't today in London, never "today"
  * when it isn't. Null without a count.
  */
 export function proofLine(count, lastChecked, now = new Date()) {
   if (!count) return null;
-  const what = `${COUNT.format(count)} live ${count === 1 ? "programme" : "programmes"}`;
+  const what = `${COUNT.format(count)} listed ${count === 1 ? "programme" : "programmes"}`;
   const at = lastChecked ? new Date(lastChecked) : null;
   if (!at || Number.isNaN(at.getTime())) return what;
   const day = londonDay(at);

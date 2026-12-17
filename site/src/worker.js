@@ -250,7 +250,7 @@ ${preview}
   return new Response(request.method === "HEAD" ? null : html, { status: 200, headers });
 }
 
-/** "1,433 live programmes, checked at 5:52am today", worked out once a day per snapshot (null if there are none). */
+/** "1,433 listed programmes, checked at 5:52am today", worked out once a day per snapshot (null if there are none). */
 async function proofNow(db) {
   if (!db) return null;
   const data = await openListings(db);

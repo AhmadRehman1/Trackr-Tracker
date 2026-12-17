@@ -603,7 +603,7 @@ function renderEntry(entry, index, now, highlight) {
 <div style="margin-top:3px;font-size:15px;line-height:1.45;font-weight:600;"><a href="${esc(entry.url)}" style="color:#1e3a8a;text-decoration:none;">${esc(entry.title)}</a></div>
 <div style="margin-top:7px;font-size:13px;line-height:1.6;">${entry.kind ? `<span style="display:inline-block;margin-right:5px;font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:#5d616b;font-weight:700;">${esc(entry.kind)}</span>${meta ? " " : ""}` : ""}${meta}</div>
 </td>
-${when ? `<td class="deadline" valign="top" align="right" style="padding-left:12px;font-family:${FONT};"><span style="font-size:13px;${whenStyle(when)}">${esc(when.label)}</span></td>` : ""}
+${when ? `<td class="deadline" valign="top" align="right" style="padding-left:12px;white-space:nowrap;font-family:${FONT};"><span style="font-size:13px;${whenStyle(when)}">${esc(when.label)}</span></td>` : ""}
 </tr>
 ${renderApplication(entry.application, highlight, when ? 2 : 1)}
 </table>
@@ -629,7 +629,7 @@ function renderComingUp(entries, trackerUrl, words, now) {
 <strong style="color:#14161a;">${esc(e.company)}</strong> <span style="color:#5d616b;">&middot;</span> <a href="${esc(e.url)}" style="color:#1e3a8a;text-decoration:none;">${esc(e.title)}</a>
 ${meta ? `<div style="margin-top:2px;font-size:12px;color:#5d616b;">${esc(meta)}</div>` : ""}
 </td>
-${when ? `<td class="deadline" valign="top" align="right" style="padding-left:12px;font-family:${FONT};"><span style="font-size:13px;${whenStyle(when)}">${esc(when.label)}</span></td>` : ""}
+${when ? `<td class="deadline" valign="top" align="right" style="padding-left:12px;white-space:nowrap;font-family:${FONT};"><span style="font-size:13px;${whenStyle(when)}">${esc(when.label)}</span></td>` : ""}
 </tr></table>
 </td></tr>`;
     })
@@ -680,7 +680,7 @@ function renderReminders(reminders, trackerUrl) {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
 <td class="detail" valign="top" style="overflow-wrap:anywhere;"><strong style="color:#14161a;">${esc(r.company)}</strong> <span style="color:#5d616b;">&middot;</span> ${title}
 ${links ? `<div style="margin-top:4px;font-size:12px;color:#5d616b;">Practice: ${links}</div>` : ""}</td>
-<td class="deadline" valign="top" align="right" style="padding-left:12px;"><span style="font-size:13px;color:#a1262b;font-weight:700;">${esc(reminderLabel(r))}</span></td>
+<td class="deadline" valign="top" align="right" style="padding-left:12px;white-space:nowrap;"><span style="font-size:13px;color:#a1262b;font-weight:700;">${esc(reminderLabel(r))}</span></td>
 </tr></table>
 </td></tr>`;
     })
