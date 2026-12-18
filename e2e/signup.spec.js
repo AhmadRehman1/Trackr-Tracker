@@ -76,7 +76,7 @@ test("someone from a LinkedIn post signs up on the front page, sets up their ema
   await expectAccessible();
   await page.getByRole("button", { name: "Open my tracker" }).click();
   await expect(page.getByText("You’re all set. Your roundup comes on Mondays.")).toBeVisible();
-  await expect(page.getByText("Hi Priya")).toBeVisible();
+  await expect(page.getByText(/Good (morning|afternoon|evening), Priya\./)).toBeVisible();
   await expect(page.getByRole("tab", { name: /My applications/ })).toBeVisible();
   const token = link.split("#t=")[1];
   expect((await savedTracker(request, token)).me).toMatchObject({ year: "second", frequency: "weekly", types: ["spring", "insight", "events", "internships", "placements"], chosen: true });

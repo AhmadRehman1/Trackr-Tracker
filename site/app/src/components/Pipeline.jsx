@@ -1,11 +1,9 @@
 import { useRef, useState } from "react";
 import { useApp } from "../App.jsx";
-import { NEXT_STEP_LABELS, PIPELINE, SOON_DAYS, STATUS_LABELS } from "../lib/constants.js";
-import { daysUntil, displayTitle, dueLabel } from "../lib/dates.js";
+import { PIPELINE, STATUS_LABELS } from "../lib/constants.js";
 import { SORTS } from "../lib/listings.js";
 import { flash, Reveal, reducedMotion, useGlide } from "../lib/motion.jsx";
 import Card, { SkeletonCard } from "./Card.jsx";
-import StatsBar from "./StatsBar.jsx";
 
 // The stages still in play. Rejected and Not interested are out of the way,
 // behind one quiet button under the board.
@@ -65,8 +63,6 @@ export default function Pipeline() {
   );
   return (
     <section id="mine" role="tabpanel" aria-labelledby="tab-mine">
-      <StatsBar band />
-      {active.length > 0 && <UpNext items={active.filter((l) => nextStepOf(l.key) && daysUntil(nextStepOf(l.key)) <= SOON_DAYS).sort(byNextStep)} statusOf={statusOf} nextStepOf={nextStepOf} />}
       {active.length > 0 && (
         // Phones stack the stages, so a long Applied list would bury Interview and Offer: jump to each.
         <nav className="stage-jump" aria-label="Stages">
@@ -98,9 +94,7 @@ export default function Pipeline() {
       {closed.length > 0 && (
         <div className="closed-stages">
           <button type="button" className="closed-toggle" aria-expanded={showClosed} onClick={() => setShowClosed(!showClosed)}>
-            <span className="apply-caret" aria-hidden="true">
-              ▸
-            </span>
+            <span className="apply-caret" aria-hidden="true"></span>
             Rejected and not interested <span className="count">{closed.length}</span>
           </button>
           <Reveal show={showClosed} className="closed-wrap">
@@ -118,30 +112,4 @@ function go(id) {
   const el = document.getElementById(id);
   el?.scrollIntoView({ block: "center", behavior: reducedMotion() ? "auto" : "smooth" });
   if (id.startsWith("card-")) flash(el);
-}
-
-/** "Up next": tests, interviews and other next steps that are overdue or due in the next week, soonest first. */
-function UpNext({ items, statusOf, nextStepOf }) {
-  if (!items.length) return null;
-  return (
-    <section className="up-next a-fade" aria-labelledby="up-next-h">
-      <h2 id="up-next-h">Up next</h2>
-      <ol>
-        {items.map((l) => {
-          const day = nextStepOf(l.key);
-          return (
-            <li key={l.key}>
-              <span className={`due${daysUntil(day) <= 1 ? " urgent" : ""}`}>{dueLabel(day)}</span>
-              <span className="what">{NEXT_STEP_LABELS[statusOf(l.key)][1]}</span>
-              <button type="button" className="up-next-go" onClick={() => go(`card-${l.key}`)}>
-                {l.company}
-                <span className="visually-hidden">: {displayTitle(l)}</span>
-              </button>
-              <span className="up-next-title">{displayTitle(l)}</span>
-            </li>
-          );
-        })}
-      </ol>
-    </section>
-  );
 }

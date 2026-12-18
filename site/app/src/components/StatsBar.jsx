@@ -2,8 +2,8 @@ import { useApp } from "../App.jsx";
 import { STAT_LABELS } from "../lib/constants.js";
 import { kindsFor, matchingListings, resolveType } from "../lib/listings.js";
 
-/** With `band` (My applications), large figures over their labels under an ink rule. "154 to do · 1 closing this week · 2 applied …": counts that tick when they change. */
-export default function StatsBar({ band = false }) {
+/** With `full` (the top of your tracker) every stage shows, at 0 too. With `band`, large figures over their labels under an ink rule. "154 to do · 1 closing this week · 2 applied …": counts that tick when they change. */
+export default function StatsBar({ band = false, full = false }) {
   const { data, demo, view } = useApp();
   const cls = band ? "stats band" : "stats";
   if (!data) return <div id="stats" className={cls} aria-label="Summary" />;
@@ -21,15 +21,15 @@ export default function StatsBar({ band = false }) {
   const soon = matchingListings(data, { ...view, type: resolveType(view, data.me), soon: true, status: "todo" }).length;
   const items = [
     ...(demo ? [] : [["todo", counts.not_started ?? 0, "to do"]]),
-    ...(soon ? [["soon", soon, "closing this week", "alert"]] : []),
+    ...(soon || full ? [["soon", soon, "closing this week", soon ? "alert" : null]] : []),
     ...Object.entries(STAT_LABELS)
-      .filter(([s]) => counts[s])
-      .map(([s, [one, many]]) => [s, counts[s], counts[s] === 1 ? one : many]),
+      .filter(([s]) => counts[s] || full)
+      .map(([s, [one, many]]) => [s, counts[s] ?? 0, counts[s] === 1 ? one : many]),
   ];
   return (
     <div id="stats" className={cls} aria-label="Summary">
       {items.map(([id, n, label, tone]) => (
-        <span key={id} className={tone ? `stat a-fade ${tone}` : "stat a-fade"}>
+        <span key={id} className={`stat a-fade${tone ? ` ${tone}` : ""}${n ? "" : " zero"}`}>
           <strong key={n} className="a-tick">
             {n}
           </strong>{" "}

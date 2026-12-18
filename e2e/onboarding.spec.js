@@ -45,7 +45,7 @@ test("setting up with the keyboard alone", async ({ page, request }, testInfo) =
   await page.keyboard.press("ArrowUp");
   await expect(page.getByRole("radio", { name: /^Every morning/ })).toBeChecked();
   await page.keyboard.press("Enter");
-  await expect(page.getByText("Hi Kai")).toBeVisible();
+  await expect(page.getByText(/Good (morning|afternoon|evening), Kai\./)).toBeVisible();
   expect((await savedTracker(request, token)).me).toMatchObject({ year: "second", frequency: "daily", chosen: true });
   expect((await savedTracker(request, token)).me.types).toContain("spring");
 });

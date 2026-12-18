@@ -14,7 +14,7 @@ for (const colorScheme of ["light", "dark"]) {
 
     test("a personal tracker has no accessibility violations", async ({ page, tokens, expectAccessible }) => {
       await page.goto(`/opportunities#t=${tokens.reader}`);
-      await page.getByText("Hi Tester reader").waitFor();
+      await page.getByText(/Good (morning|afternoon|evening), Tester reader\./).waitFor();
       await expectAccessible();
     });
   });

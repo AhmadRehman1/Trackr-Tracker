@@ -10,6 +10,7 @@ import { createSaver } from "./lib/saver.js";
 import { InView, Reveal, Words } from "./lib/motion.jsx";
 import { signupHref } from "./lib/arrival.js";
 import Header from "./components/Header.jsx";
+import Welcome from "./components/Welcome.jsx";
 import Landing from "./components/Landing.jsx";
 import Tabs from "./components/Tabs.jsx";
 import Browse from "./components/Browse.jsx";
@@ -441,15 +442,24 @@ export default function App({ boot }) {
   // universities are hidden, so they're not counted either.
   // The same count as the front page's ("1,264 listed programmes"): open listings, closed since the morning left out.
   const totals = data ? liveNumbers(data.listings, data.firstUpload) : null;
+  // Your tracker's own top: a greeting, this week, your figures. Not while setting up.
+  const showWelcome = !guest && !!data && !message && !onboarding && tab !== "stats";
 
   return (
     <AppContext.Provider value={ctx}>
       <a className="skip" id="skip" href={home ? "#hero" : guest ? "#tracker" : "#panel"}>
         Skip to {home ? "sign-up" : onboarding && !guest ? "setting up" : "listings"}
       </a>
-      <Header tabs={guest || onboarding ? null : <Tabs tab={tab} owner={owner} />} />
+      <Header />
       <main className="wrap">
-        {!guest && (
+        {showWelcome && <Welcome tab={tab} />}
+        {/* Signed in, the tabs sit right above what they switch, under the greeting. */}
+        {!guest && !onboarding && !message && (
+          <div className="tracker-tabs app-tabs">
+            <Tabs tab={tab} owner={owner} />
+          </div>
+        )}
+        {!guest && !showWelcome && (
           <h1 className="visually-hidden" id="app-title">
             Your tracker
           </h1>
@@ -482,7 +492,11 @@ export default function App({ boot }) {
                     {tab === "mine" ? "Your applications, saved on this device" : totals ? `${totals.listed.toLocaleString("en-GB")} listed opportunities` : "Opportunities"}
                   </h1>
                   <p>
-                    {tab === "browse" && totals && <strong className="open-count">{totals.taking.toLocaleString("en-GB")} taking applications now. </strong>}
+                    {tab === "browse" && totals && (
+                      <>
+                        <strong className="open-count"><span className="num">{totals.taking.toLocaleString("en-GB")}</span> taking applications now.</strong>{" "}
+                      </>
+                    )}
                     Track on this device or <a href={signupHref()}>sign up free</a> to sync across devices.
                   </p>
                   <div className="tracker-tabs">

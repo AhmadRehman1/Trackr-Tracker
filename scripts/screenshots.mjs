@@ -109,10 +109,11 @@ try {
           input.value = `${d}/${m}/${y}`;
         }
       });
-      // Show the whole board on desktop. On phones end at a card’s edge.
+      // Show the whole board on desktop. On phones end at a card’s edge, or a
+      // row of "This week" (the top of the tracker fills a phone's first screen).
       const clip = await page.evaluate((desktop) => {
         if (desktop) return { x: 0, y: 0, width: innerWidth, height: Math.ceil(document.querySelector("#pipeline").getBoundingClientRect().bottom + 12) };
-        const bottoms = [...document.querySelectorAll("#pipeline .card")].map((c) => c.getBoundingClientRect().bottom).filter((b) => b <= innerHeight - 8);
+        const bottoms = [...document.querySelectorAll("#pipeline .card, .this-week li")].map((c) => c.getBoundingClientRect().bottom).filter((b) => b <= innerHeight - 8);
         return { x: 0, y: 0, width: innerWidth, height: Math.round(Math.max(...bottoms, innerHeight * 0.6) + 16) };
       }, name === "desktop");
       await page.screenshot({ path: join(OUT, `app-${name}-${scheme}.png`), fullPage: name === "desktop", clip });

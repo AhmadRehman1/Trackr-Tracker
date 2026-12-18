@@ -69,9 +69,12 @@ export function Signup({ signIn = false }) {
           </p>
           <p className="hint signup-legal" hidden={signIn}>By signing up you agree to our <a href="/terms">terms</a> and <a href="/privacy">privacy policy</a>.</p>
         </div>
-        <aside className="signup-side" aria-labelledby="side-title" hidden={signIn}>
+        <aside className="signup-side" hidden={signIn}>
           {/* Level with the form on computers; hidden on phones. */}
-          <figure className="shot signup-shot"><picture> <source srcSet="/shots/app-desktop-dark.png" media="(prefers-color-scheme: dark)" /> <img src="/shots/app-desktop-light.png" width="720" height="720" alt="The tracker on a laptop: a summary of your applications, what’s due next, and each one on a board by stage." /> </picture></figure>
+          <figure className="shot signup-shot"><picture> <source srcSet="/shots/app-desktop-dark.png" media="(prefers-color-scheme: dark)" /> <img src="/shots/app-desktop-light.png" width="1040" height="1171" alt="The tracker on a laptop: a summary of your applications, what’s due next, and each one on a board by stage." /> </picture></figure>
+        </aside>
+        {/* Under both on computers, in four ruled columns. */}
+        <section className="signup-points" aria-labelledby="side-title" hidden={signIn}>
           <h2 id="side-title" className="side-title">What you get</h2>
           <ul className="email-points">
             <li><strong>Every listing in one place.</strong> Hundreds of firms, from the big student job boards and over 100 firms’ own careers sites, checked every morning.</li>
@@ -79,7 +82,7 @@ export function Signup({ signIn = false }) {
             <li><strong>A short email at 6am.</strong> What opened and what’s about to close, daily or weekly, or off.</li>
             <li><strong>Your dates in your calendar.</strong> Tests and interviews in Apple or Google Calendar, with a reminder the evening before.</li>
           </ul>
-        </aside>
+        </section>
       </section>
     </Page>
   );

@@ -17,6 +17,7 @@
     $("signup-note").textContent = SIGN_IN_NOTE;
     // Already signed up: no pitch, no terms to agree to.
     document.querySelector(".signup-side").hidden = true;
+    document.querySelector(".signup-points").hidden = true;
     document.querySelector(".signup-legal").hidden = true;
     document.querySelector(".signup").classList.add("single");
     $("signup-switch").replaceChildren("New here? ", Object.assign(document.createElement("a"), { href: "/signup", textContent: "Get started" }));

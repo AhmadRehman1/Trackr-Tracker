@@ -5,10 +5,11 @@ import { Presence } from "../lib/motion.jsx";
 import { signupHref } from "../lib/arrival.js";
 
 /** The header: wordmark, greeting, save status, settings, and (for visitors) the site menus. */
-export default function Header({ tabs }) {
+export default function Header() {
   const { guest, demo, data, save, settingsOpen, setSettingsOpen, onboarding } = useApp();
   // Visitors get the same header as every other page (no line under the name).
-  const hello = guest ? null : data?.me?.name ? `Hi ${data.me.name}` : "Your spring weeks, insights and events";
+  // Signed in, the greeting is the tracker's heading (Welcome.jsx); the header keeps it only while setting up.
+  const hello = guest || !onboarding ? null : data?.me?.name ? `Hi ${data.me.name}` : "Your spring weeks, insights and events";
   const [sheet, setSheet] = useState(false);
   return (
     <header className="top">
@@ -26,6 +27,13 @@ export default function Header({ tabs }) {
               </p>
             )}
           </div>
+          {!guest && (
+            <nav className="app-nav" aria-label="Site">
+              <a href="/firms">Firms</a>
+              <a href="/test-prep">Test prep</a>
+              <a href="/faq">Help</a>
+            </nav>
+          )}
           <span id="save" className={`save${save.error ? " error" : ""}`} role="status" aria-live="polite">
             {save.text && (
               <span key={save.text} className={/^saved\b/i.test(save.text) ? "a-nudge a-pulse" : "a-nudge"}>
@@ -53,7 +61,6 @@ export default function Header({ tabs }) {
         </div>
         {/* On phones, the Menu sheet opens below the header row, as on the other pages. */}
         <MenuSheet open={sheet} close={() => setSheet(false)} />
-        {tabs}
       </div>
     </header>
   );
