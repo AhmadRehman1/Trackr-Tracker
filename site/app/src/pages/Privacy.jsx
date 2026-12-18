@@ -229,6 +229,10 @@ export default function Privacy() {
               <td>my-university</td>
               <td>Your university, if you choose one without signing up.</td>
             </tr>
+            <tr>
+              <td>trackr-practice</td>
+              <td>Your scores on the online test practice drills, so you can see your best and your weak spots. This stays on your device and is never sent to us.</td>
+            </tr>
           </tbody>
         </table>
       </div>

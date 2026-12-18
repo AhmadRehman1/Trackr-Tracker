@@ -114,7 +114,7 @@ export default function TestPrep() {
         <h1 id="page-title">Know the test before the invite arrives.</h1>
         <p className="lede">
           What {FIRMS.length} firms usually ask spring week and insight applicants to sit, with their own advice and free official practice. Firms change their tests from year to year, so the invite always wins. Your
-          tracker shows the same thing on each application.
+          tracker shows the same thing on each application. To practise the formats themselves, try the <a href="/practice">timed online test drills</a>.
         </p>
         <nav className="jump" aria-label="On this page">
           {spaced([

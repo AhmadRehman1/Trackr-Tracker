@@ -5,17 +5,21 @@ import Accessibility from "./Accessibility.jsx";
 import Faq from "./Faq.jsx";
 import HowItWorks from "./HowItWorks.jsx";
 import NotFound from "./NotFound.jsx";
+import Practice from "./Practice.jsx";
+import { DRILL_PAGES } from "./Drill.jsx";
 import Privacy from "./Privacy.jsx";
 import Signup, { SigninPage } from "./Signup.jsx";
 import Terms from "./Terms.jsx";
 import TestPrep from "./TestPrep.jsx";
 
-/** Each page's file in site/public, and its component. */
+/** Each page's file in site/public, and its component (drill pages are in practice/). */
 export const PAGES = {
   "404.html": NotFound,
   "accessibility.html": Accessibility,
   "faq.html": Faq,
   "how-it-works.html": HowItWorks,
+  "practice.html": Practice,
+  ...DRILL_PAGES,
   "privacy.html": Privacy,
   "signin.html": SigninPage,
   "signup.html": Signup,
