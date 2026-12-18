@@ -11,6 +11,7 @@ import { InView, Reveal, Words } from "./lib/motion.jsx";
 import { signupHref } from "./lib/arrival.js";
 import Header from "./components/Header.jsx";
 import Welcome from "./components/Welcome.jsx";
+import HeadFigures from "./components/HeadFigures.jsx";
 import Landing from "./components/Landing.jsx";
 import Tabs from "./components/Tabs.jsx";
 import Browse from "./components/Browse.jsx";
@@ -452,13 +453,6 @@ export default function App({ boot }) {
       </a>
       <Header />
       <main className="wrap">
-        {showWelcome && <Welcome tab={tab} />}
-        {/* Signed in, the tabs sit right above what they switch, under the greeting. */}
-        {!guest && !onboarding && !message && (
-          <div className="tracker-tabs app-tabs">
-            <Tabs tab={tab} owner={owner} />
-          </div>
-        )}
         {!guest && !showWelcome && (
           <h1 className="visually-hidden" id="app-title">
             Your tracker
@@ -474,6 +468,14 @@ export default function App({ boot }) {
           <Settings />
         </Reveal>
 
+        {showWelcome && <Welcome tab={tab} />}
+        {/* Signed in, the tabs sit right above what they switch, under the greeting. */}
+        {!guest && !onboarding && !message && (
+          <div className="tracker-tabs app-tabs">
+            <Tabs tab={tab} owner={owner} />
+          </div>
+        )}
+
         {message ? (
           <div className="message a-fade" id="message">
             <h2>{message.title}</h2>
@@ -488,17 +490,18 @@ export default function App({ boot }) {
             <>
               {guest && (
                 <div className="tracker-head" id="tracker">
+                  <div className="list-top">
+                  <div className="list-intro">
                   <h1 className="section-title a-rise">
                     {tab === "mine" ? "Your applications, saved on this device" : totals ? `${totals.listed.toLocaleString("en-GB")} listed opportunities` : "Opportunities"}
                   </h1>
                   <p>
-                    {tab === "browse" && totals && (
-                      <>
-                        <strong className="open-count"><span className="num">{totals.taking.toLocaleString("en-GB")}</span> taking applications now.</strong>{" "}
-                      </>
-                    )}
-                    Track on this device or <a href={signupHref()}>sign up free</a> to sync across devices.
+                    Every spring week, internship and placement we can find, checked every morning. Track on this device or <a href={signupHref()}>sign up free</a> to sync across devices.
                   </p>
+                  </div>
+                  {/* The live numbers beside the title on computers, as on the front page. */}
+                  {tab === "browse" && totals && <HeadFigures items={[[totals.taking, "taking applications"], [totals.firms, "firms"], [totals.fresh, "new this week"]]} />}
+                  </div>
                   <div className="tracker-tabs">
                     <Tabs tab={tab} owner={false} />
                   </div>

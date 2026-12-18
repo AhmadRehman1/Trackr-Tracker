@@ -2326,3 +2326,47 @@ html.scrolled body.app-page:not(.guest) .top { border-bottom-color: var(--border
   .welcome-figures .stats.band .stat:nth-child(3n + 1) { padding-left: 0; border-left: 0; }
   .welcome-figures .stats.band .stat:nth-child(n + 4) { border-top: 1px solid var(--border); }
 }
+
+/* Settings, once signed in: a panel of its own at the top of the page, with
+   a large title and a way to close it, clear of the header when it opens. */
+.app-page:not(.guest) .settings {
+  margin: clamp(24px, 3vw, 40px) 0 0; padding: clamp(24px, 3vw, 48px);
+  background: var(--surface); border: 1px solid var(--border); border-radius: calc(var(--radius) + 12px);
+  scroll-margin-top: 96px;
+}
+.app-page:not(.guest) .settings-inner { padding: 0; }
+.settings-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 32px; padding-bottom: 16px; border-bottom: 2px solid var(--ink); }
+.app-page:not(.guest) .settings-head h2 { margin: 0; font-size: clamp(28px, 3vw, 40px); font-weight: 700; letter-spacing: -0.04em; line-height: 1.1; }
+.settings-close { font-size: 15px; font-weight: 600; color: var(--muted); text-decoration: none; min-height: 24px; }
+.settings-close:hover { color: var(--text); text-decoration: underline 1px; text-underline-offset: 0.2em; }
+.app-page:not(.guest) .settings h3 { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.25; }
+.app-page:not(.guest) .field { font-size: 15px; margin-bottom: 20px; }
+.app-page:not(.guest) .field input[type="text"] { min-height: 44px; padding: 10px 20px; }
+.app-page:not(.guest) .settings .hint { font-size: 13px; line-height: 1.5; }
+@media (min-width: 1024px) {
+  .settings-inner > .settings-head { grid-column: 1 / -1; }
+}
+
+/* Signed in, the header is one row, so the filters stick just under it; they
+   fade at their foot when there's more below. */
+@media (min-width: 1024px) {
+  .app-page:not(.guest) .browse .controls { top: 88px; max-height: calc(100vh - 104px); max-height: calc(100dvh - 104px); }
+  .browse .controls { padding-bottom: 32px; -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 32px), transparent); }
+}
+.app-page:not(.guest) .settings :is(input[type="text"], select) { background-color: var(--bg); }
+@media (min-width: 1024px) {
+  /* The right-hand sections sit one under the other; the spare height goes below them. */
+  .settings-inner { grid-template-rows: auto repeat(4, auto) 1fr; }
+  .settings-inner > form { grid-row: 2 / span 5; }
+  .settings-head + form + .install { margin-top: 0; padding-top: 0; border-top: 0; }
+}
+
+/* The public list's top: its title and one line on the left, the live
+   numbers on the right on computers. */
+.list-top { display: grid; gap: 24px 64px; margin-bottom: 32px; }
+.list-top .head-figures dd { font-size: clamp(36px, 4vw, 64px); }
+.tracker-head .list-intro p { max-width: 36em; text-wrap: pretty; }
+@media (min-width: 1024px) {
+  .list-top { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: end; }
+  .tracker-head .list-intro p { margin-bottom: 0; }
+}

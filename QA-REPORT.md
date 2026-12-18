@@ -392,6 +392,20 @@ import in a preloading helper.
 The app's JavaScript grew by 849 bytes gzipped (50,437 to 51,286), added
 to the baseline in test/bundle-size.test.js.
 
+## Settings as a panel, and live numbers on the list (18 December 2026)
+
+- **Settings** opens as a panel of its own at the top of the page (above
+  the greeting), clear of the header, with a large title, "Close settings"
+  (focus goes back to the Settings button), fields on the page colour and
+  the right-hand sections one under the other. The button says "Save
+  changes".
+- **The filters** stick just under the signed-in header (it's one row
+  now), so they no longer stop short, and fade at their foot when there's
+  more below.
+- **The public list** has its live numbers (taking applications, firms,
+  new this week) beside its title on computers, as large figures under a
+  2px ink rule, and under it on phones.
+
 ## Held back (not fixed here)
 
 - **The list page is heavy with a full list.** With 1,500 listings,
