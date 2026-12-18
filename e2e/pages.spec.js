@@ -251,24 +251,32 @@ test("the bot-catching fields are fully hidden, so browsers' autofill leaves the
   }
 });
 
-test("the practice page shows firms, and a firm opens on its own with its drills", async ({ page }) => {
+test("the practice page shows firms, and a firm opens below its row, one at a time", async ({ page }) => {
   await page.goto("/practice");
   const barclays = page.locator('#firms button[title="Barclays"]');
-  await expect(barclays).toBeVisible();
   const panel = page.locator("#firm-barclays");
+  await expect(barclays).toHaveAttribute("aria-expanded", "false");
   await expect(panel).toBeHidden();
 
   await barclays.click();
   await expect(panel).toBeVisible();
+  await expect(barclays).toHaveAttribute("aria-expanded", "true");
   await expect(panel.getByRole("heading", { name: "Barclays" })).toBeVisible();
   await expect(panel.getByRole("link", { name: /Situational judgement/ })).toBeVisible();
-  await expect(page.locator(".firm-panel:popover-open")).toHaveCount(1);
-  await panel.getByRole("button", { name: "Close" }).click();
+  // In the page, after the last tile on Barclays' row, the width of the grid.
+  expect(await panel.evaluate((p) => p.previousElementSibling.offsetTop === document.querySelector('#firms button[title="Barclays"]').closest("li").offsetTop)).toBe(true);
+
+  // Another firm closes it; Close shuts that one and goes back to its tile.
+  await page.locator('#firms button[title="HSBC"]').click();
   await expect(panel).toBeHidden();
+  await expect(page.locator(".firm-panel:not([hidden])")).toHaveCount(1);
+  await page.locator("#firm-hsbc").getByRole("button", { name: "Close" }).click();
+  await expect(page.locator(".firm-panel:not([hidden])")).toHaveCount(0);
+  await expect(page.locator('#firms button[title="HSBC"]')).toBeFocused();
 
   // Searching narrows the firms; Enter opens the first.
   await page.getByLabel("Find your firm or test").fill("hsbc");
-  await expect(page.locator(".firm-grid li:not([hidden])")).toHaveCount(1);
+  await expect(page.locator(".firm-grid > li:not(.firm-panel):not([hidden])")).toHaveCount(1);
   await page.getByLabel("Find your firm or test").press("Enter");
   await expect(page.locator("#firm-hsbc")).toBeVisible();
 
