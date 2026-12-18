@@ -1,11 +1,33 @@
 import { linkEmail } from "./link-email.js";
-import { daysUntil, formatDate } from "./dates.js";
+import { daysUntil, formatDate, today } from "./dates.js";
 import { describeApplication } from "./application.js";
 
 // Renders the digest email. Layout is tables with inline styles, which is
 // what iCloud Mail, Gmail and phone mail apps reliably render.
 
 const SOON_DAYS = 7;
+
+/**
+ * One-off notes: each goes in the emails sent on its own day (London time)
+ * and in no others. `path` is a page on the site, linked from the note.
+ */
+export const NOTES = [
+  {
+    on: "2026-12-19",
+    title: "New: online test practice",
+    text: "Free timed drills for the tests firms send: numerical, verbal and logical reasoning, situational judgement, trading maths and games. Pick your firm to see which test it usually sends, and the drills that train it. Your scores stay on your device.",
+    path: "/practice",
+    linkText: "Practise your firm’s test",
+  },
+];
+
+/** Today's one-off note, if there is one, with its full link. */
+export function noteFor(now, trackerUrl, notes = NOTES) {
+  const note = notes.find((n) => n.on === today(now));
+  if (!note) return null;
+  const site = /^https:\/\/(?!github\.com)/.test(trackerUrl ?? "") ? new URL(trackerUrl).origin : "https://ahmadstrackr.me";
+  return { ...note, url: `${site}${note.path}` };
+}
 const FONT = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
 
 // Type labels are small capitals in ink, not coloured pills. The serif is
@@ -165,6 +187,7 @@ export function renderEmail({
     stopUrl,
     stopText: alertsOnly ? "Change or stop these emails" : weekly ? "Stop these weekly emails" : "Fewer emails? Switch to weekly, or stop them",
     whyNote,
+    note: noteFor(now, trackerUrl),
     now,
   };
   return {
@@ -318,11 +341,12 @@ function seriesSummary(row) {
 
 const NOT_LISTED = "Requirements not listed, so check the listing";
 
-function renderText({ groups, comingUp, later, trackerUrl, words, headline, highlights, intro, welcome, applications, warnings, reportUrl, personal, stopUrl, stopText, whyNote, now }) {
+function renderText({ groups, comingUp, later, trackerUrl, words, headline, highlights, intro, welcome, applications, warnings, reportUrl, personal, stopUrl, stopText, whyNote, note, now }) {
   const out = [headline];
   if (highlights.length > 0) out.push(highlights.join(" · "));
   if (welcome) out.push("", welcome, ...(trackerUrl ? [`Your tracker: ${trackerUrl}`, LINK_IS_PRIVATE] : []));
   if (intro) out.push("", intro);
+  if (note) out.push("", "", note.title.toUpperCase(), note.text, `${note.linkText}: ${note.url}`);
   const reminders = applications?.reminders ?? [];
   if (reminders.length > 0) {
     out.push("", "", `YOUR NEXT STEPS (${reminders.length})`);
@@ -496,7 +520,7 @@ function practiceHeading(practice) {
 
 // ---------------------------------------------------------------- html
 
-function renderHtml({ edition, groups, comingUp, later, trackerUrl, words, headline, highlights, intro, welcome, brandImage, applications, warnings, reportUrl, personal, stopUrl, stopText, whyNote, now }) {
+function renderHtml({ edition, groups, comingUp, later, trackerUrl, words, headline, highlights, intro, welcome, brandImage, applications, warnings, reportUrl, personal, stopUrl, stopText, whyNote, note, now }) {
   const firms = [...new Set([...groups.flatMap((g) => g.entries), ...comingUp].map((e) => e.company))];
   const preheader = [...highlights, firms.slice(0, 6).join(", ")].filter(Boolean).join(" · ");
 
@@ -569,6 +593,7 @@ ${trackerUrl && words && !welcome ? `<div style="margin-top:18px;">${button(trac
 ${summary}
 </td></tr>
 ${welcome ? renderWelcome(welcome, trackerUrl) : ""}
+${note ? renderNote(note) : ""}
 ${body}
 <tr><td style="padding:40px 2px 8px;"><div style="padding-top:16px;border-top:1px solid #e6e6e1;font-size:13px;line-height:1.6;color:#5d616b;">${footer}</div></td></tr>
 </table>
@@ -715,6 +740,20 @@ ${
 <div style="margin-top:10px;font-size:12px;color:#5d616b;">${esc(LINK_IS_PRIVATE)}</div>`
     : ""
 }
+</td></tr>
+</table>
+</td></tr>
+`;
+}
+
+// A one-off note (NOTES): a quiet panel under the masthead, with its link.
+function renderNote(note) {
+  return `<tr><td style="padding:28px 0 4px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#fffffe;border:1px solid #e6e6e1;border-radius:10px;border-collapse:separate;">
+<tr><td style="padding:20px;font-family:${FONT};color:#14161a;">
+<div style="font-size:12px;letter-spacing:0.07em;font-weight:700;text-transform:uppercase;color:#1e3a8a;">${esc(note.title)}</div>
+<div style="margin-top:8px;font-size:15px;line-height:1.55;color:#3a3d44;">${esc(note.text)}</div>
+<div style="margin-top:12px;"><a href="${esc(note.url)}" style="color:#1e3a8a;font-size:15px;font-weight:700;text-decoration:none;">${esc(note.linkText)}</a></div>
 </td></tr>
 </table>
 </td></tr>

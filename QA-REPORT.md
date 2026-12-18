@@ -508,3 +508,7 @@ If any step doesn't work, say which and what you saw.
 5. The footer's Reviews link starts hidden and is shown once /api/reviews/any (new, cached five minutes) says a review is shown; nav.js does this on static pages and Footer.jsx in the app, once a visit. /signup's header has no Get started (Sign in stays), and its phone menu doesn't copy one.
 - Bundle BASELINE + 540 for the title tidy-up and the reviews check. npm test 492 passing; Playwright desktop and Android 204 passing.
 - Practice page: a firm now opens as a dropdown in the page, not a pop-up. Its details appear as a full-width panel straight after the last tile on its row (moved there by practice/hub.js, and again on resize or search), one firm at a time; tapping the tile again, another firm, Close or Esc shuts it. Tiles are buttons with aria-expanded and aria-controls. The browser test now covers the placement, one-at-a-time, Close returning focus, search and #firm- links. Playwright desktop and Android 204 passing.
+
+## One-time note about online test practice (18 Dec 2026)
+
+- src/email.js gains NOTES: one-off notes, each shown only in the emails sent on its own London date. The first, for 19 Dec 2026, introduces the online test practice and links to /practice (on the site's own domain, taken from the tracker link, else ahmadstrackr.me). It's a quiet panel under the masthead, and a short section in the plain-text email. Weekly emails only go out on Mondays, so weekly readers won't see it. Tested: present on 19 Dec, absent on 18 and 20 Dec. npm test 493 passing.

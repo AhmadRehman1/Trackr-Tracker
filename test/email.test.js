@@ -388,3 +388,20 @@ test("closing dates stay on one line in the HTML email", () => {
   assert.ok(cells.length > 0);
   for (const style of cells) assert.match(style, /white-space:nowrap/);
 });
+
+test("a one-off note goes in the emails sent on its own day, and in no others", async () => {
+  const { NOTES, noteFor } = await import("../src/email.js");
+  const note = NOTES.find((n) => n.path === "/practice");
+  assert.ok(note, "the online test practice note");
+  const send = (iso) => renderEmail({ sections: [], outstanding: [], trackerUrl: "https://ahmadstrackr.me/#t=abc", trackerKind: "site", now: new Date(iso) });
+  const on = send(`${note.on}T05:45:00Z`);
+  assert.ok(on.html.includes(note.title) && on.html.includes('href="https://ahmadstrackr.me/practice"'));
+  assert.ok(on.text.includes(`${note.linkText}: https://ahmadstrackr.me/practice`));
+  assert.doesNotMatch(on.html, /style="[^"]*"[A-Za-z]/);
+  for (const iso of ["2026-12-18T05:45:00Z", "2026-12-20T05:45:00Z"]) {
+    const off = send(iso);
+    assert.ok(!off.html.includes(note.title) && !off.text.includes(note.title), iso);
+  }
+  // Without a site link (the GitHub checklist), it links to the site itself.
+  assert.equal(noteFor(new Date(`${note.on}T05:45:00Z`), "https://github.com/x/y/issues/1").url, "https://ahmadstrackr.me/practice");
+});
