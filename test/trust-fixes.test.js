@@ -32,6 +32,23 @@ test("corrections: the firm's own date replaces a wrong one on every copy, and c
   assert.equal(results[0].entries.find((e) => e.key === "trackr:other").deadline, "2026-12-31", "another job at the same firm is left alone");
 });
 
+test("corrections: Currie & Brown's apprenticeship goes, under both of the names TargetJobs gives the firm", () => {
+  const title = "Finance Assistant - Year in Industry placement";
+  const results = [
+    {
+      source: { id: "targetjobs" },
+      entries: [
+        L("targetjobs:job-265253", "Currie & Brown Holdings", title, { url: "https://careers.curriebrown.com/vacancies/22654/finance-assistant--year-in-industry-placement.html" }),
+        L("targetjobs:job-265265", "Currie & Brown", title, { url: "https://careers.curriebrown.com/vacancies/22654/x.html" }),
+        L("targetjobs:other", "Currie & Brown", "Quantity Surveying Summer Internship"),
+      ],
+    },
+  ];
+  const { dropped } = applyCorrections(results, { now: new Date("2026-12-18T05:00:00Z") });
+  assert.deepEqual(dropped.map((e) => e.key), ["targetjobs:job-265253", "targetjobs:job-265265"]);
+  assert.deepEqual(keys(results), ["targetjobs:other"]);
+});
+
 test("corrections: none apply after their date, and each one names a listing", () => {
   const results = [{ source: { id: "trackr" }, entries: [L("trackr:x", "MUFG", "2027 UK MUFG Work Experience Programme")] }];
   applyCorrections(results, { now: new Date("2027-04-01T05:00:00Z") });

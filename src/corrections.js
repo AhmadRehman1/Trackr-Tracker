@@ -74,6 +74,16 @@ export const CORRECTIONS = [
     closed: "for Year 12 and 13 school pupils",
     checked: "2026-12-07, MUFG's advert",
   },
+  // An apprenticeship, which this site doesn't list: TargetJobs calls it work
+  // experience and its advert never says so, so it's named here. It's listed
+  // twice (once as Currie & Brown Holdings); the firm and title catch both.
+  {
+    firm: "Currie & Brown",
+    title: "Finance Assistant - Year in Industry placement",
+    url: "https://careers.curriebrown.com/vacancies/22654/finance-assistant--year-in-industry-placement.html",
+    closed: "an apprenticeship, not a student placement",
+    checked: "2026-12-18, reported by the site's owner",
+  },
   // Bank of America's London 2027 Spring Insights: aggregators said rolling with
   // no deadline, but BofA's own pages say "Application Deadline December 6 2026.
   // This Program is closed to applications" (checked 7 Dec 2026), so the 6 Dec
