@@ -192,7 +192,7 @@ test("umbrella listings: one stream on another site is enough when the umbrella 
   assert.deepEqual(keys(results), ["trackr:visa", "trackr:visa-tech", "trackr:aon", "trackr:gt", "trackr:lazard", "higherin:ey", "higherin:aon", "higherin:gt", "higherin:old"]);
 });
 
-test("the same site listing one programme twice, on two pages, with the same title and closing date, is one listing", () => {
+test("the same site listing one programme twice, on two pages, with the same title and closing date (or no dates and the same office), is one listing", () => {
   const title = "Placement Student-ESG (Environmental, Social, and Governance) Regulatory Compliance";
   const results = [
     {
@@ -205,9 +205,19 @@ test("the same site listing one programme twice, on two pages, with the same tit
         L("tj:4", "Cooper Parry", "Audit Placement Year", { kind: "Placement" }),
         L("tj:5", "Arup", "Engineering Placement", { kind: "Placement", deadline: "2026-12-20" }),
         L("tj:6", "Arup", "Engineering Placement", { kind: "Placement", deadline: "2027-01-31" }),
+        // No dates, but plainly reposted: the same place, or a title that says it's in several.
+        L("tj:7", "TJX Companies", "Risk & Compliance Placement Programme", { kind: "Placement", details: "Watford" }),
+        L("tj:8", "TJX Companies", "Risk & Compliance Placement Programme", { kind: "Placement", details: "Watford" }),
+        L("efc:1", "PA Consulting", "2027 Industrial Placement - Belfast", { kind: "Placement", details: "Belfast City · Posted 16 Dec" }),
+        L("efc:2", "PA Consulting", "2027 Industrial Placement - Belfast", { kind: "Placement", details: "Belfast City · Posted 24 Oct" }),
+        L("efc:3", "Burns & McDonnell", "Project Controls Intern (Multiple Locations, UK)", { kind: "Summer internship", details: "Birmingham · Posted 16 Dec" }),
+        L("efc:4", "Burns & McDonnell", "Project Controls Intern (Multiple Locations, UK)", { kind: "Summer internship", details: "Glasgow · Posted 13 Oct" }),
+        // Different places, and the title doesn't say several: kept, they may be separate offices.
+        L("tj:9", "Grant Thornton", "Audit Placement", { kind: "Placement", details: "Leeds" }),
+        L("tj:10", "Grant Thornton", "Audit Placement", { kind: "Placement", details: "Bristol" }),
       ],
     },
   ];
   dropCrossSourceDuplicates(results);
-  assert.deepEqual(keys(results), ["tj:1", "tj:3", "tj:4", "tj:5", "tj:6"]);
+  assert.deepEqual(keys(results), ["tj:1", "tj:3", "tj:4", "tj:5", "tj:6", "tj:7", "efc:1", "efc:3", "tj:9", "tj:10"]);
 });
