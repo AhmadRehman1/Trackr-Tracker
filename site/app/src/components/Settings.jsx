@@ -7,7 +7,7 @@ import UniversitySelect from "./UniversitySelect.jsx";
 
 /** Settings: your name, university, year and emails, the app, your calendar, a new link, and deleting your tracker. */
 export default function Settings() {
-  const { data, setData, call } = useApp();
+  const { data, setData, call, setSettingsOpen } = useApp();
   const me = data?.me;
   const [note, setNote] = useState(null);
   // The form starts again from your saved settings when they change
@@ -47,7 +47,19 @@ export default function Settings() {
   return (
     <section className="settings settings-panel" id="settings" aria-label="Settings">
       <div className="settings-inner">
-        <h2>Settings</h2>
+        <div className="settings-head">
+          <h2>Settings</h2>
+          <button
+            type="button"
+            className="link-button settings-close"
+            onClick={() => {
+              setSettingsOpen(false);
+              document.getElementById("gear")?.focus();
+            }}
+          >
+            Close settings
+          </button>
+        </div>
         <form id="settings-form" onSubmit={onSubmit} key={version}>
           <label className="field">
             Your first name
@@ -89,7 +101,7 @@ export default function Settings() {
           </fieldset>
           <div className="settings-actions">
             <button type="submit" className="primary lift">
-              Save
+              Save changes
             </button>
             {note && (
               <span key={note.text} id="settings-note" className="a-fade" role="status" style={note.error ? { color: "var(--alert)" } : undefined}>
