@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useApp } from "../App.jsx";
 import { store } from "../lib/storage.js";
 import { daysUntil } from "../lib/dates.js";
-import { EMAIL_TYPES, FREQUENCY_OPTIONS, YEARS } from "../lib/constants.js";
+import { EMAIL_TYPES, FREQUENCY_OPTIONS, YEARS, pickType, typePicked } from "../lib/constants.js";
 import UniversitySelect from "./UniversitySelect.jsx";
 
 /** Settings: your name, university, year and emails, the app, your calendar, a new link, and deleting your tracker. */
@@ -27,7 +27,7 @@ export default function Settings() {
     e.preventDefault();
     const form = e.currentTarget;
     const chosen = form.querySelector('input[name="frequency"]:checked')?.value ?? "daily";
-    const types = [...form.querySelectorAll('input[name="types"]:checked')].map((c) => c.value);
+    const types = EMAIL_TYPES.reduce((all, t) => pickType(all, t, !!form.querySelector(`input[name="types"][value="${t.id}"]:checked`)), []);
     if (types.length === 0) {
       setNote({ text: "Pick at least one type.", error: true });
       return;
@@ -61,43 +61,70 @@ export default function Settings() {
           </button>
         </div>
         <form id="settings-form" onSubmit={onSubmit} key={version}>
-          <label className="field">
-            Your first name
-            <input id="set-name" name="name" type="text" maxLength={40} autoComplete="given-name" placeholder="e.g. Sam" defaultValue={me.name ?? ""} />
-          </label>
-          <label className="field">
-            Your university
-            <UniversitySelect id="set-university" name="university" defaultValue={me.university ?? ""} />
-            <span className="hint">Campus events (like &quot;Meet PwC at Durham University&quot;) only show for your university, on the site and in your emails.</span>
-          </label>
-          <label className="field">
-            Your year
-            <select id="set-year" name="year" defaultValue={me.year ?? ""}>
-              <option value="">Not chosen</option>
-              {YEARS.map((y) => (
-                <option key={y.id} value={y.id}>
-                  {y.label}
-                </option>
+          {/* About you: who the greeting is for, and which campus events you see. */}
+          <div className="set-group">
+            <div className="set-group-head">
+              <h3>About you</h3>
+              <p>For your greeting, and the campus events you see.</p>
+            </div>
+            <div className="set-group-body">
+              <div className="set-pair">
+                <label className="field">
+                  Your first name
+                  <input id="set-name" name="name" type="text" maxLength={40} autoComplete="given-name" placeholder="e.g. Sam" defaultValue={me.name ?? ""} />
+                </label>
+                <label className="field">
+                  Your year
+                  <select id="set-year" name="year" defaultValue={me.year ?? ""}>
+                    <option value="">Not chosen</option>
+                    {YEARS.map((y) => (
+                      <option key={y.id} value={y.id}>
+                        {y.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+              <label className="field">
+                Your university
+                <UniversitySelect id="set-university" name="university" defaultValue={me.university ?? ""} />
+                <span className="hint">Campus events (like &quot;Meet PwC at Durham University&quot;) only show for your university, on the site and in your emails.</span>
+              </label>
+            </div>
+          </div>
+          <fieldset className="set-group">
+            <div className="set-group-head">
+              <legend>Emails</legend>
+              <p>Reminders for your own test and interview dates come whichever you pick, unless emails are off.</p>
+            </div>
+            <div className="set-group-body onb-options two">
+              {FREQUENCY_OPTIONS.map((o) => (
+                <label className="onb-option" key={o.id}>
+                  <input type="radio" name="frequency" value={o.id} defaultChecked={frequency === o.id} />
+                  <span className="onb-text">
+                    <strong>{o.label}</strong>
+                    <span>{o.note}</span>
+                  </span>
+                </label>
               ))}
-            </select>
-          </label>
-          <fieldset className="field">
-            <legend>Emails</legend>
-            {FREQUENCY_OPTIONS.map((o) => (
-              <label key={o.id}>
-                <input type="radio" name="frequency" value={o.id} defaultChecked={frequency === o.id} /> {o.label}
-              </label>
-            ))}
-            <p className="hint">Reminders for your own test and interview dates come whichever you pick (unless off).</p>
+            </div>
           </fieldset>
-          <fieldset className="field">
-            <legend>What you’re applying for</legend>
-            <p className="hint">Your list opens on these, and your emails only cover them. With spring weeks, insight days, work experience or events, they also bring internships that take first years.</p>
-            {EMAIL_TYPES.map((t) => (
-              <label key={t.id}>
-                <input type="checkbox" name="types" value={t.id} defaultChecked={(me.types ?? []).includes(t.id)} /> {t.label}
-              </label>
-            ))}
+          <fieldset className="set-group">
+            <div className="set-group-head">
+              <legend>What you’re applying for</legend>
+              <p>Your list opens on these and your emails only cover them. The first three also bring internships that take first years.</p>
+            </div>
+            <div className="set-group-body onb-options two">
+              {EMAIL_TYPES.map((t) => (
+                <label className="onb-option" key={t.id}>
+                  <input type="checkbox" name="types" value={t.id} defaultChecked={typePicked(t, me.types ?? [])} />
+                  <span className="onb-text">
+                    <strong>{t.label}</strong>
+                    <span>{t.note}</span>
+                  </span>
+                </label>
+              ))}
+            </div>
           </fieldset>
           <div className="settings-actions">
             <button type="submit" className="primary lift">
@@ -110,9 +137,12 @@ export default function Settings() {
             )}
           </div>
         </form>
-        <Install />
-        <Calendar />
-        <NewLink />
+        {/* The app, your calendar and your link as cards; deleting kept apart, at the foot. */}
+        <div className="settings-tools">
+          <Install />
+          <Calendar />
+          <NewLink />
+        </div>
         <Delete />
       </div>
     </section>
@@ -162,7 +192,7 @@ function Calendar() {
   const { call, token, data } = useApp();
   const [feed, setFeed] = useState(null);
   const [all, setAll] = useState(false);
-  const [note, setNote] = useState("Outlook and others: copy the link and add it as an internet calendar. Making a new link (below) stops this one.");
+  const [note, setNote] = useState("Outlook and others: copy the link and add it as an internet calendar. Making a new link stops this one.");
   useEffect(() => {
     let live = true;
     setFeed(null);

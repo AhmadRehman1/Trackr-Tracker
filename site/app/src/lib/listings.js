@@ -131,10 +131,12 @@ export function isNew(l, firstUpload) {
  * tab picked looks through everything.
  */
 export function resolveType(view, me) {
+  // A saved or linked "insight" view opens Spring weeks, where those now are.
+  if (view.type === "insight") return "spring";
   if (view.type !== "auto" && TYPES.some((t) => t.id === view.type)) return view.type;
   if (view.q.trim()) return "all";
-  const mine = me?.types ?? DEFAULT_TYPES;
-  return TYPES.find((t) => mine.includes(t.id))?.id ?? "spring";
+  const mine = (me?.types ?? DEFAULT_TYPES).map((id) => (id === "insight" ? "spring" : id));
+  return TYPES.find((t) => t.tab !== false && mine.includes(t.id))?.id ?? "spring";
 }
 
 /** The kinds of listing someone is applying for (from their types), as the tabs group them. */

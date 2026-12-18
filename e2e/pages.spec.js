@@ -29,7 +29,9 @@ test("the live list shows open listings before ones opening later", async ({ pag
 test("the list opens on spring weeks, with a tab for each type and its count, and firms that open to their programmes", async ({ page }) => {
   await page.goto("/opportunities");
   const tabs = page.locator("#type-chips");
-  await expect(tabs.getByRole("button", { name: /^Spring weeks 2$/ })).toHaveAttribute("aria-pressed", "true");
+  // Two spring weeks and an insight programme: insight days and programmes are under Spring weeks, with no tab of their own.
+  await expect(tabs.getByRole("button", { name: /^Spring weeks 3$/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(tabs.getByRole("button", { name: /^Insight/ })).toHaveCount(0);
   await expect(tabs.getByRole("button", { name: /^Events 1$/ })).toBeVisible();
   // Only spring weeks to begin with: the event is a tab away.
   await expect(page.getByText("KPMG", { exact: true })).toHaveCount(0);

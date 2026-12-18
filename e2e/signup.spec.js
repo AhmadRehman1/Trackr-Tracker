@@ -59,14 +59,17 @@ test("someone from a LinkedIn post signs up on the front page, sets up their ema
   await expect(page.getByRole("heading", { name: /What do you want emails about\?/ })).toBeVisible();
   await expect(page.getByText("We’ve ticked what second years usually apply for.")).toBeVisible();
   await expect(page.getByRole("checkbox", { name: /^Summer and off-cycle internships/ })).toBeChecked();
-  await expect(page.getByRole("checkbox", { name: /^Spring weeks/ })).not.toBeChecked();
-  await page.getByRole("checkbox", { name: /^Spring weeks/ }).check();
+  // Insight days are what second years usually apply for, and they're one choice with spring weeks.
+  const spring = page.getByRole("checkbox", { name: /^Spring weeks and insight days/ });
+  await expect(spring).toBeChecked();
+  await spring.uncheck();
   // Going back keeps the answers.
   await page.getByRole("button", { name: "Go back" }).click();
   await expect(page.getByRole("radio", { name: "Second year" })).toBeChecked();
   await expect(page.getByLabel("First name (optional)")).toHaveValue("Priya");
   await page.getByRole("button", { name: "Choose topics" }).click();
-  await expect(page.getByRole("checkbox", { name: /^Spring weeks/ })).toBeChecked();
+  await expect(spring).not.toBeChecked();
+  await spring.check();
   await page.getByRole("button", { name: "Choose how often" }).click();
 
   // How often, then their tracker, greeting them by name.

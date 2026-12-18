@@ -35,9 +35,14 @@ test("setting up with the keyboard alone", async ({ page, request }, testInfo) =
   // Enter goes on to the next question, whose heading takes the focus.
   await expect(page.getByRole("heading", { name: /Step 2 of 3/ })).toBeFocused();
   await page.keyboard.press("Tab");
-  // Spring weeks isn’t ticked for a second year: Space ticks it.
+  // Spring weeks and insight days is ticked for a second year (insight days are
+  // what they usually apply for): Space unticks it, and again ticks it.
+  const spring = page.getByRole("checkbox", { name: /^Spring weeks and insight days/ });
+  await expect(spring).toBeChecked();
   await page.keyboard.press("Space");
-  await expect(page.getByRole("checkbox", { name: /^Spring weeks/ })).toBeChecked();
+  await expect(spring).not.toBeChecked();
+  await page.keyboard.press("Space");
+  await expect(spring).toBeChecked();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("heading", { name: /Step 3 of 3/ })).toBeFocused();
   await page.keyboard.press("Tab");
@@ -67,8 +72,8 @@ test("skipping halfway keeps what was picked; leaving before that asks again nex
   await expect(page.getByText("Set up your emails any time in Settings.")).toBeVisible();
   // What they'd picked so far is kept; how often stays as it was.
   expect((await savedTracker(request, token)).me).toMatchObject({ year: "second", types: ["insight", "events", "internships"], frequency: "weekly", emailsOn: true, chosen: true });
-  // The list opens on the first of them.
-  await expect(page.locator(".type-tab[aria-pressed='true']")).toHaveAttribute("data-type", "insight");
+  // The list opens on the first of them: insight days are under Spring weeks.
+  await expect(page.locator(".type-tab[aria-pressed='true']")).toHaveAttribute("data-type", "spring");
 });
 
 test("a save that fails says so, keeps the answers, and works when tried again", async ({ page, request }, testInfo) => {
