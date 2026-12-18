@@ -2986,3 +2986,15 @@ div.peg { cursor: default; }
   .prep-list > .prep-card { padding: 18px 18px 14px; }
   .prep-site { display: none; }
 }
+
+/* Opportunities and My applications: the page's two halves, so they read
+   as headings you switch between rather than a strip of small links. */
+.app-tabs .tabs { gap: clamp(20px, 3vw, 36px); margin-bottom: 12px; border-bottom: 1px solid var(--border); }
+.app-tabs .tabs button {
+  padding: 0 0 14px; font-size: clamp(20px, 2.2vw, 28px); font-weight: 700; letter-spacing: -0.03em; line-height: 1.15;
+  color: var(--muted); transition: color 150ms var(--ease-out);
+}
+.app-tabs .tabs button[aria-selected="true"] { color: var(--text); }
+.app-tabs .tabs .count { margin-left: 4px; font-size: 0.6em; letter-spacing: 0; color: var(--muted); font-variant-numeric: tabular-nums; vertical-align: 0.35em; }
+.app-tabs .tab-line { bottom: -1px; height: 2px; }
+@media (max-width: 640px) { .app-tabs .tabs button { min-height: 44px; } }
