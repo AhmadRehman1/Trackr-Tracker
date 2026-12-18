@@ -300,7 +300,8 @@ ${fs
   .map((f) => {
     const open = f.listings.filter((l) => isOpen(l, now)).length;
     const note = open ? `${open} open` : f.listings.length ? "Opening later" : "Nothing listed yet";
-    return `    <li><a href="/firms/${f.slug}">${esc(f.name)}</a> <span class="az-note${open ? " is-open" : ""}">${note}</span></li>`;
+    // Open ones stand out; firms with nothing listed are quieter.
+    return `    <li class="${open ? "is-open" : f.listings.length ? "is-later" : "is-empty"}"><a href="/firms/${f.slug}">${esc(f.name)}</a> <span class="az-note${open ? " is-open" : ""}">${note}</span></li>`;
   })
   .join("\n")}
   </ul>
