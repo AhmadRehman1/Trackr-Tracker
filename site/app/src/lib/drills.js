@@ -636,3 +636,29 @@ export const DRILLS = [
 ];
 
 export const drillBySlug = (slug) => DRILLS.find((d) => d.slug === slug);
+
+// Which drills train each test provider's tests (names as in src/practice.js).
+export const BY_PROVIDER = {
+  SHL: ["shl-verify", "numerical-reasoning", "shl-verbal", "shl-deductive", "inductive-reasoning", "figure-series", "situational-judgement"],
+  Cappfinity: ["capp-style", "numerical-reasoning", "situational-judgement", "shl-verbal"],
+  "Watson Glaser": ["watson-glaser", "logical-statements"],
+  "Arctic Shores": ["arctic-shores-style", "arrows", "sequence-memory", "balloons"],
+  Sova: ["situational-judgement", "numerical-reasoning", "shl-verbal"],
+  Saville: ["numerical-reasoning", "shl-verbal", "figure-series", "inductive-reasoning"],
+  Criteria: ["wonderlic", "sequences", "numerical-reasoning", "logical-statements"],
+  Clevry: ["numerical-reasoning", "situational-judgement"],
+  Pymetrics: ["pymetrics-style", "balloons", "towers", "arrows"],
+  Aon: ["data-statements", "verbal-statements", "switch", "grid-gap", "operators", "inductive-reasoning"],
+  "Korn Ferry": ["numerical-reasoning", "figure-series", "inductive-reasoning"],
+};
+
+/** The drills for one firm: those that name it, then those for its test providers. */
+export function drillsForFirm(firm) {
+  const named = DRILLS.filter((d) => [...d.providers, ...(d.firms || [])].some((n) => n.toLowerCase() === firm.name.toLowerCase()));
+  const viaTests = firm.tests.flatMap((t) => BY_PROVIDER[t] || []);
+  const slugs = [...new Set([...named.map((d) => d.slug), ...viaTests])];
+  return slugs.map((s) => DRILLS.find((d) => d.slug === s)).filter(Boolean);
+}
+
+/** A firm's name as the practice page's ids have it: "firm-" + this ("Optiver" → "optiver"). */
+export const firmSlug = (name) => name.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");

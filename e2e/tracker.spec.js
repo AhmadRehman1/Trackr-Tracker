@@ -179,3 +179,17 @@ test("Settings says when there are changes to save, then saves them", async ({ p
   await expect(settings.getByText("Unsaved changes")).toHaveCount(0);
   await expect.poll(async () => (await savedTracker(request, token)).me.name).toBe(`Tester ${testInfo.project.name}`);
 });
+
+test("moving an application to Online test shows this site's drills for the firm's test", async ({ page, request, tokens }, testInfo) => {
+  const token = await freshTracker(request, tokens[`practice-${testInfo.project.name}`]);
+  // Applied to Lazard (its test is usually Criteria's): on the board, then moved on.
+  expect((await request.put(`/api/progress/${encodeURIComponent("trackr:6")}`, { headers: { Authorization: `Bearer ${token}` }, data: { status: "applied" } })).ok()).toBe(true);
+  await page.goto(`/opportunities#t=${token}`);
+  await page.getByRole("tab", { name: /^My applications/ }).click();
+  await card(page, "Lazard").getByRole("button", { name: "Move to Online test" }).click();
+
+  const lazard = card(page, "Lazard");
+  await expect(lazard.getByText("Practise here")).toBeVisible();
+  await expect(lazard.locator('a[href="/practice/wonderlic"]')).toBeVisible();
+  await expect(lazard.getByRole("link", { name: "All 4 for Lazard" })).toHaveAttribute("href", "/practice#firm-lazard");
+});

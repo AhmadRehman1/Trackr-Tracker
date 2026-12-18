@@ -522,3 +522,10 @@ If any step doesn't work, say which and what you saw.
 - Closed and open: PwC's summer internships still open are audit in Aberdeen, Bristol, Cardiff and Newcastle; advisory and consulting in Belfast, Cardiff, Leeds and Bristol; strategy in Belfast. Audit & Assurance in Cambridge, East Midlands, Leeds, Southampton, Reading and Watford are marked closed. The generic PwC listings stay (some locations are open). Energia's trading placement is open in a browser (Apply, December job description); it stays.
 - J.P. Morgan's Oracle feed answered 302 with Oracle's "x-oracle-rats-data: unplanned-outage" header; BNY's and Lazard's Oracle feeds answered normally. Oracle's outage, no change.
 - Duplicates: the same site's undated reposts are now one listing when they're plainly the same office (same place in the details, or a title saying "Multiple Locations"); undated copies in different places are still kept. On 18 Dec's data that merges 8: TJX, PA Consulting, Burns & McDonnell (4), Blackstone. Test in test/trust-fixes.test.js. npm test 493 passing.
+
+## Practice drills on applications at the online test stage (18 Dec 2026)
+
+- An application at Online test, at a firm we have drills for (28 firms, from src/firm-tests.js and lib/drills.js), shows "Practise here": its first three drills by name and a link to that firm on /practice ("All 15 for Optiver", or "More on J.P. Morgan's test"). The test provider's own practice stays beneath, as "From the test provider". On the board, moving a card to Online test opens this straight away; the Practice button still closes it.
+- The firm-to-drills map is built in by vite.config.js (__FIRM_DRILLS__, read by lib/firm-drills.js), so the app doesn't carry every drill and firm. BY_PROVIDER, drillsForFirm and firmSlug moved from pages/Practice.jsx to lib/drills.js for this.
+- Bundle BASELINE + 1,500: the map is about 1.25 KB gzipped (28 firms, 39 drills), plus the card's code.
+- New browser test: Lazard moved to Online test on the board shows its drills and "All 4 for Lazard" (a "practice" test person per browser). npm test 493 passing; Playwright desktop and Android 206 passing.

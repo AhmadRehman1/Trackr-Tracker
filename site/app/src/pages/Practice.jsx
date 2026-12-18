@@ -1,7 +1,7 @@
 import { Fragment } from "react";
 import Page from "../components/Page.jsx";
 import HeadFigures from "../components/HeadFigures.jsx";
-import { DRILLS, GROUPS } from "../lib/drills.js";
+import { DRILLS, GROUPS, BY_PROVIDER, drillsForFirm, firmSlug } from "../lib/drills.js";
 import { LOGOS } from "../lib/logos.js";
 import { FIRMS } from "../../../../src/firm-tests.js";
 import { slugOf } from "../lib/firms.js";
@@ -11,31 +11,7 @@ import { slugOf } from "../lib/firms.js";
 // in by /practice/progress.js). The drills are in lib/drills.js; change
 // them and run `npm run pages` in site/app.
 
-// Which drills train each test provider's tests (names as in src/practice.js).
-export const BY_PROVIDER = {
-  SHL: ["shl-verify", "numerical-reasoning", "shl-verbal", "shl-deductive", "inductive-reasoning", "figure-series", "situational-judgement"],
-  Cappfinity: ["capp-style", "numerical-reasoning", "situational-judgement", "shl-verbal"],
-  "Watson Glaser": ["watson-glaser", "logical-statements"],
-  "Arctic Shores": ["arctic-shores-style", "arrows", "sequence-memory", "balloons"],
-  Sova: ["situational-judgement", "numerical-reasoning", "shl-verbal"],
-  Saville: ["numerical-reasoning", "shl-verbal", "figure-series", "inductive-reasoning"],
-  Criteria: ["wonderlic", "sequences", "numerical-reasoning", "logical-statements"],
-  Clevry: ["numerical-reasoning", "situational-judgement"],
-  Pymetrics: ["pymetrics-style", "balloons", "towers", "arrows"],
-  Aon: ["data-statements", "verbal-statements", "switch", "grid-gap", "operators", "inductive-reasoning"],
-  "Korn Ferry": ["numerical-reasoning", "figure-series", "inductive-reasoning"],
-};
-
-/** The drills for one firm: those that name it, then those for its test providers. */
-export function drillsForFirm(firm) {
-  const named = DRILLS.filter((d) => [...d.providers, ...(d.firms || [])].some((n) => n.toLowerCase() === firm.name.toLowerCase()));
-  const viaTests = firm.tests.flatMap((t) => BY_PROVIDER[t] || []);
-  const slugs = [...new Set([...named.map((d) => d.slug), ...viaTests])];
-  return slugs.map((s) => DRILLS.find((d) => d.slug === s)).filter(Boolean);
-}
-
 const FIRM_ROWS = FIRMS.map((f) => [f, drillsForFirm(f)]);
-export const firmSlug = (name) => name.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 // Everything a search for a firm should match: its name, its tests' providers and its drills.
 const searchText = (f, drills) => [f.name, ...f.tests.filter((t) => t !== "own"), ...drills.map((d) => d.name)].join(" ").toLowerCase();
 const PROVIDER_COUNT = new Set([...Object.keys(BY_PROVIDER), ...FIRM_ROWS.flatMap(([f]) => f.tests.filter((t) => t !== "own"))]).size;
