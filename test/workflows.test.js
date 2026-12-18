@@ -51,3 +51,13 @@ test("the morning watcher reports failures and doesn't run the tests", () => {
   assert.match(watcher, /scripts\/report-run\.sh passed/);
   assert.doesNotMatch(watcher, /run: npm test/);
 });
+
+// The browser and speed jobs use most of the Actions minutes; a merged commit
+// already passed them on its pull request, so main doesn't run them again.
+test("the browser and speed jobs run on pull requests only", () => {
+  const tests = workflows.find((w) => w.name === "test.yml").text;
+  for (const job of ["browser", "speed"]) {
+    const body = tests.split(new RegExp(`\\n  ${job}:\\n`))[1]?.split(/\n  [a-z-]+:\n/)[0] ?? "";
+    assert.match(body, /(^|\n)    if: github\.event_name == 'pull_request'\n/, `${job} job`);
+  }
+});
