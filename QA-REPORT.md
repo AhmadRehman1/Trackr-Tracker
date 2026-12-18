@@ -468,3 +468,10 @@ If any step doesn't work, say which and what you saw.
 - **Front page.** The firms listed today are small white cards that go to each firm's page, and "What's coming up" is a white card with rows inside.
 - **Readability.** A firm's programmes no longer fade in as you scroll: on a phone they started out see-through, and on the white card that text failed contrast (found by the accessibility check on Android).
 - Checked: `npm test` 484 passing; Playwright desktop and Android passing (accessibility 58 of 58 after the fix); no sideways scrolling at 390 or 1280, light or dark.
+
+## Sign up, finished (18 December 2026)
+
+- The form is in one white card: a filled email field and the button at the same height, what happens next under them, and "Already signed up?" with the terms at its foot under a hairline. "Check your inbox" appears in the same card.
+- Sign in is that card alone, in the middle of the page on computers.
+- "What you get" is numbered 01 to 04, like the front page's story.
+- Checked: `npm test` passing; Playwright desktop and Android 200 passing; no sideways scrolling at 390 or 1280, light or dark.

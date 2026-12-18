@@ -27,6 +27,8 @@ export function Signup({ signIn = false }) {
           <p className="lede" id="signup-lede">
             {signIn ? SIGN_IN.lede : "Spring weeks, internships and placements, your applications in one place, and an email before anything closes."}
           </p>
+          {/* The form, what happens next and the way to sign in instead, in one white card. */}
+          <div className="signup-card">
           <p className="signup-have" id="signup-have" hidden>You already have a tracker on this device. <a href="/">Open my tracker</a></p>
           <form className="join-form signup-form" id="signup-form" noValidate>
             <div className="join-field">
@@ -68,6 +70,7 @@ export function Signup({ signIn = false }) {
             )}
           </p>
           <p className="hint signup-legal" hidden={signIn}>By signing up you agree to our <a href="/terms">terms</a> and <a href="/privacy">privacy policy</a>.</p>
+          </div>
         </div>
         <aside className="signup-side" hidden={signIn}>
           {/* Level with the form on computers; hidden on phones. */}
