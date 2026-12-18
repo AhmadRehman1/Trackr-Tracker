@@ -36,8 +36,11 @@ import { gzipSync } from "node:zlib";
  * for "Did you mean …?" on the sign-up form (QA-REPORT.md, Catching
  * mistyped email addresses). Plus 849 on 17 December 2026 for the top of
  * your tracker once signed in (QA-REPORT.md, Past the front page).
+ * Plus 175 on 18 December 2026 for the filters in three sections, insight
+ * days under Spring weeks and Settings in groups with option cards
+ * (QA-REPORT.md, The list redrawn, and Settings organised).
  */
-export const BASELINE = 34_234 + 1_549 + 729 + 1_129 + 754 + 344 + 1_344 + 1_290 + 373 + 856 + 218 + 672 + 1_271 + 389 + 759 + 849;
+export const BASELINE = 34_234 + 1_549 + 729 + 1_129 + 754 + 344 + 1_344 + 1_290 + 373 + 856 + 218 + 672 + 1_271 + 389 + 759 + 849 + 175;
 export const BUDGET = Math.round(BASELINE * 1.1);
 
 const assets = new URL("../site/dist/assets/", import.meta.url);

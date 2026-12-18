@@ -29,14 +29,24 @@ export { TYPES, YEARS } from "./types.js";
 // What someone can hear about (setting up, and Settings): the same ids as
 // the list's tabs. The list opens on these, and the emails only cover them.
 // Any of the first four also brings internships that take first years (src/years.js).
+// Spring weeks and insight days are one choice (as on the list): ticking it
+// ticks both ids, and either id on its own shows it ticked.
 export const EMAIL_TYPES = [
-  { id: "spring", label: "Spring weeks", note: "A week inside a firm, mostly for first years" },
-  { id: "insight", label: "Insight days and programmes", note: "A day or a few, often online" },
+  { id: "spring", ids: ["spring", "insight"], label: "Spring weeks and insight days", note: "A week, or a day or two, inside a firm. Mostly for first years" },
   { id: "work", label: "Work experience and first-year internships", note: "Paid or unpaid, a few weeks" },
   { id: "events", label: "Events", note: "Talks, networking and campus visits" },
   { id: "internships", label: "Summer and off-cycle internships", note: "Mostly for penultimate years" },
   { id: "placements", label: "Placement years", note: "A year in industry" },
 ];
+const TYPE_ORDER = ["spring", "insight", "work", "events", "internships", "placements"];
+/** True when any of this choice's ids is in `types`. */
+export const typePicked = (t, types = []) => (t.ids ?? [t.id]).some((id) => types.includes(id));
+/** `types` with this choice's ids added or taken out, in the usual order. */
+export function pickType(types = [], t, on) {
+  const ids = t.ids ?? [t.id];
+  const next = on ? [...new Set([...types, ...ids])] : types.filter((id) => !ids.includes(id));
+  return TYPE_ORDER.filter((id) => next.includes(id));
+}
 // Until someone says, they get the first-year types (as the Worker does).
 export const DEFAULT_TYPES = ["spring", "insight", "work", "events"];
 

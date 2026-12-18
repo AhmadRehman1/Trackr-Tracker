@@ -34,7 +34,7 @@ export default function Browse() {
   // Blame the search when it's the reason nothing shows (the filters alone would show something).
   const q = view.q.trim();
   const searchIsWhy = useMemo(() => !!(q && data && matches?.length === 0 && matchingListings(data, { ...shownView, q: "" }).length > 0), [q, data, shownView, matches]);
-  const elsewhere = counts && matches?.length === 0 ? TYPES.filter((t) => t.kinds && counts[t.id] > 0) : [];
+  const elsewhere = counts && matches?.length === 0 ? TYPES.filter((t) => t.kinds && t.tab !== false && counts[t.id] > 0) : [];
   const emptyText = searchIsWhy ? `Nothing matches "${q}".` : filtered ? "Nothing matches these filters." : "Nothing here yet.";
   const filterCount = [!!view.allCampuses, !!view.myCampus, view.firstYears, !!view.area, !!view.firm, !!view.group, !!view.city, view.early, view.opening, view.openNow, view.soon, view.fresh, view.status !== "todo"].filter(Boolean).length;
   // The tags on today's list, with how many listings have each, for the Area and Firm type menus.
@@ -143,14 +143,18 @@ export default function Browse() {
           {filtersOpen ? "Hide filters" : filterCount ? `Filters (${filterCount})` : "Filters and sort"}
         </button>
         <div className="filter-body" id="filter-body">
+        <div className="filter-section">
         <p className="side-label" aria-hidden="true">Show only</p>
-        <div className="chips" role="group" aria-label="Show only">
+        <div className="chips checklist" role="group" aria-label="Show only">
           {TOGGLES.filter((t) => (t.id !== "myCampus" || data?.me?.university)).map((t) => (
             <Chip key={t.id} pressed={!!view[t.id]} onClick={() => updateView({ [t.id]: !view[t.id] })} data-toggle={t.id}>
               {t.label}
             </Chip>
           ))}
         </div>
+        </div>
+        <div className="filter-section">
+        <p className="side-label" aria-hidden="true">Narrow down</p>
         <div className="uni-row">
           <label className="uni-label" htmlFor="uni-filter">
             Your university
@@ -183,6 +187,11 @@ export default function Browse() {
               </select>
             </label>
           )}
+        </div>
+        </div>
+        <div className="filter-section">
+        <p className="side-label" aria-hidden="true">Order</p>
+        <div className="row">
           <label>
             Show{" "}
             <select id="status-filter" value={view.status} onChange={(e) => updateView({ status: e.target.value })}>
@@ -204,10 +213,11 @@ export default function Browse() {
           </label>
         </div>
         </div>
+        </div>
       </aside>
       <div className="browse-main">
       <div className="type-tabs" id="type-chips" role="group" aria-label="Type">
-        {TYPES.filter((t) => t.id === type || t.id === "all" || !counts || counts[t.id] > 0).map((t) => (
+        {TYPES.filter((t) => t.tab !== false).filter((t) => t.id === type || t.id === "all" || !counts || counts[t.id] > 0).map((t) => (
           <button key={t.id} type="button" className="type-tab press" aria-pressed={type === t.id} data-type={t.id} onClick={() => updateView({ type: t.id })}>
             {t.label}
             {counts && <span className="count"> {counts[t.id]}</span>}
@@ -271,7 +281,8 @@ export default function Browse() {
                     firm={firm}
                     open={isOpen(firm.company)}
                     onToggle={() => setToggled((t) => ({ ...t, [firm.company]: !isOpen(firm.company) }))}
-                    showKind={type === "all" || TYPES.find((t) => t.id === type)?.kinds?.length > 1}
+                    // Under Spring weeks only the insight days and programmes say what they are.
+                    showKind={type === "all" || (type === "spring" ? "notSpring" : TYPES.find((t) => t.id === type)?.kinds?.length > 1)}
                     data={data}
                     listStatus={view.status}
                     saveProgress={saveProgress}
@@ -340,7 +351,7 @@ function Firm({ firm, open, onToggle, showKind, data, listStatus, saveProgress, 
       {open && (
         <ol className="rows" id={id}>
           {firm.rows.map(({ item: l, leaving }, i) => (
-            <Card key={l.key} compact showKind={showKind} listing={l} progress={data.progress[l.key]} firstUpload={data.firstUpload} listStatus={listStatus} saveProgress={saveProgress} showToast={showToast} index={i} leaving={leaving} demo={demo} onTag={onTag} />
+            <Card key={l.key} compact showKind={showKind === "notSpring" ? l.kind !== "Spring week" : showKind} listing={l} progress={data.progress[l.key]} firstUpload={data.firstUpload} listStatus={listStatus} saveProgress={saveProgress} showToast={showToast} index={i} leaving={leaving} demo={demo} onTag={onTag} />
           ))}
         </ol>
       )}

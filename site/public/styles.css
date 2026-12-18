@@ -2416,3 +2416,162 @@ a.firm:hover { color: var(--accent); }
   #pipeline .stage { padding: 14px; border-radius: calc(var(--radius) + 14px); }
   #pipeline .stage h2 { padding: 2px 2px 0; }
 }
+
+/* --------------------------------------------- The list, redrawn */
+
+/* Type: one segmented control, the chosen type raised on a white face. */
+.browse .type-tabs {
+  display: inline-flex; flex-wrap: nowrap; gap: 2px; max-width: 100%; margin: 4px 0 0; padding: 4px;
+  background: var(--surface-2); border-radius: calc(var(--radius) + 4px); overflow-x: auto; scrollbar-width: none;
+}
+.browse .type-tabs::-webkit-scrollbar { display: none; }
+.browse .type-tab { flex: none; min-height: 36px; padding: 6px 16px; border: 1px solid transparent; border-radius: var(--radius); background: none; color: var(--muted); font-size: 15px; }
+.browse .type-tab:hover:not([aria-pressed="true"]) { border-color: transparent; color: var(--text); }
+.browse .type-tab[aria-pressed="true"] { background: var(--surface); border-color: var(--border); color: var(--text); }
+.browse .type-tab[aria-pressed="true"] .count { color: var(--accent); opacity: 1; }
+.browse .type-tab .count { margin-left: 4px; font-size: 13px; }
+
+/* Filters: three short sections under small-caps headings, split by hairlines. */
+.browse .filter-section { display: grid; gap: 10px; }
+.browse .filter-section + .filter-section { margin-top: 6px; padding-top: 16px; border-top: 1px solid var(--border); }
+.browse .filter-section .side-label { display: block; margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.browse .filter-section .uni-row { margin: 0; gap: 6px; }
+.browse .filter-section .uni-label,
+.browse .filter-section .row label { display: grid; gap: 6px; font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--text); }
+.browse .filter-section .row { display: grid; gap: 12px; margin: 0; }
+.browse .filter-section select { width: 100%; min-height: 40px; padding: 7px 36px 7px 12px; font-size: 14px; }
+.browse .filter-section .hint { font-size: 13px; line-height: 1.45; color: var(--muted); }
+
+/* "Show only" as a checklist: a box that fills and ticks when on. */
+.browse .chips.checklist { display: grid; gap: 0; margin: 0 -8px; padding: 0; overflow: visible; mask-image: none; -webkit-mask-image: none; }
+.browse .checklist .chip {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 34px; padding: 6px 8px;
+  border: 0; border-radius: var(--radius); background: none; color: var(--text); font-size: 14px; font-weight: 500; text-align: left;
+}
+.browse .checklist .chip::before {
+  content: ""; flex: none; width: 16px; height: 16px; box-sizing: border-box; border-radius: 4px;
+  border: 1.5px solid color-mix(in oklab, var(--ink) 35%, transparent); background: var(--surface);
+  transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out);
+}
+.browse .checklist .chip::after {
+  content: ""; position: absolute; width: 5px; height: 9px; margin: -2px 0 0 5.5px; box-sizing: border-box;
+  border: solid var(--surface); border-width: 0 2px 2px 0; rotate: 45deg; scale: 0; transition: scale 150ms var(--ease-out);
+}
+.browse .checklist .chip { position: relative; }
+.browse .checklist .chip::after { left: 8px; top: 50%; translate: 0 -50%; margin: -1px 0 0 5.5px; }
+.browse .checklist .chip:hover { translate: none; background: var(--surface-2); }
+.browse .checklist .chip[aria-pressed="true"] { background: none; color: var(--text); border-color: transparent; }
+.browse .checklist .chip[aria-pressed="true"]:hover { background: var(--surface-2); }
+.browse .checklist .chip[aria-pressed="true"]::before { background: var(--accent); border-color: var(--accent); }
+.browse .checklist .chip[aria-pressed="true"]::after { scale: 1; }
+@media (pointer: coarse) { .browse .checklist .chip { min-height: 44px; } }
+@media (max-width: 1023px) and (min-width: 480px) { .browse .chips.checklist { grid-template-columns: 1fr 1fr; } }
+
+/* The sidebar scrolls without a bar beside it; it fades out at the foot. */
+@media (min-width: 1024px) {
+  .browse .controls { padding-top: 4px; padding-bottom: 24px; scrollbar-width: none; overscroll-behavior: contain; mask-image: linear-gradient(to bottom, #000 calc(100% - 24px), transparent); -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 24px), transparent); }
+  .browse .controls::-webkit-scrollbar { display: none; }
+}
+
+/* Firms: each a white card; its programmes as rows inside, split by hairlines. */
+.browse-main .cards.firms-list { gap: 10px; border-top: 0; }
+.browse .firm-group { background: var(--surface); border: 1px solid var(--border); border-radius: calc(var(--radius) + 6px); overflow: hidden; transition: border-color 200ms var(--ease-out); }
+.browse .firm-group:hover { border-color: color-mix(in oklab, var(--ink) 18%, transparent); }
+.browse .firm-head button { padding: 16px 20px; }
+.browse .firm-head .firm { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
+.browse .firm-group.open > .firm-head button { padding-bottom: 10px; }
+.browse .rows { margin: 0; border-top: 1px solid var(--border); }
+.browse .card.compact { padding: 12px 20px 12px 38px; }
+.browse .card.compact:hover { background: color-mix(in oklab, var(--surface-2) 50%, transparent); }
+.browse .row-title .title { font-weight: 600; }
+.browse .row-main .status select { min-height: 34px; padding-top: 5px; padding-bottom: 5px; }
+.browse .firm-page-link { padding: 10px 20px 12px 38px; border-top: 1px solid var(--border); font-size: 13px; }
+.browse .firm-page-link a { color: var(--muted); text-decoration-color: color-mix(in oklab, currentColor 35%, transparent); }
+.browse .firm-page-link a:hover { color: var(--accent); }
+.browse .group-head { margin: 28px 0 12px; }
+.browse .group-head:first-child { margin-top: 12px; }
+@media (max-width: 640px) {
+  .browse .firm-head button { padding: 14px 16px; }
+  .browse .card.compact, .browse .firm-page-link { padding-left: 16px; padding-right: 16px; }
+}
+@media (max-width: 1023px) {
+  .browse .type-tabs { margin: 4px 0 0; padding: 4px; }
+  .browse .type-tab { min-height: 40px; }
+}
+
+/* Search: one filled field, no shouting label (it is still read out), a quiet
+   "/" hint, and the field lifting to white with an accent edge while you type. */
+.browse .search { gap: 8px; }
+.browse .search-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.browse .search input {
+  min-height: 44px; padding: 10px 40px 10px 40px; border: 1px solid transparent; border-radius: calc(var(--radius) + 4px);
+  background: var(--surface-2); font-size: 15px; font-weight: 500;
+}
+.browse .search input::placeholder { color: var(--muted); font-weight: 400; opacity: 1; }
+.browse .search input:hover { border-color: var(--border); }
+.browse .search input:focus { border-color: var(--accent); background: var(--surface); }
+.browse .search-box.has-text input { padding-right: 68px; }
+.browse .search-icon { left: 14px; stroke-width: 2; }
+.browse .search-key { right: 12px; min-width: 20px; height: 20px; padding: 0 5px; border: 0; border-radius: 5px; background: var(--surface); font-size: 12px; }
+.browse .search-clear { right: 8px; }
+@media (max-width: 1023px) { .browse .search input { font-size: 16px; } }
+
+/* "Find programmes for you": a calm white card under the search, the accent saved for hover. */
+.browse .assistant-launcher {
+  margin-top: 0; padding: 12px 14px; border: 1px solid var(--border); border-radius: calc(var(--radius) + 4px);
+  background: var(--surface); color: var(--text);
+}
+.browse .assistant-launcher .launcher-label { font-size: 14px; }
+.browse .assistant-launcher .launcher-hint { font-size: 13px; }
+.browse .assistant-launcher:hover { border-color: var(--accent); background: var(--surface); }
+.browse .assistant-launcher:hover .launcher-label { color: var(--accent); }
+.browse .assistant-launcher[aria-expanded="true"] { border-color: var(--accent); }
+.browse .search + .filters-toggle, .browse .search ~ .filter-body { margin-top: 8px; }
+@media (max-width: 560px) { .browse .type-tabs { padding-right: 4px; -webkit-mask-image: none; mask-image: none; } }
+
+/* ------------------------------------------------- Settings, organised */
+
+/* The form in three groups: the name of each and a line about it on the
+   left, its fields or option cards on the right; one column on phones. */
+.settings-inner > form { display: grid; }
+.set-group { margin: 0; padding: 24px 0; border: 0; border-top: 1px solid var(--border); min-width: 0; }
+.set-group:first-child { padding-top: 0; border-top: 0; }
+.set-group-head { margin-bottom: 16px; }
+.set-group-head h3, .set-group-head legend { float: none; display: block; margin: 0; padding: 0; font-family: var(--display); font-size: 18px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.3; color: var(--text); }
+.set-group-head p { margin: 4px 0 0; max-width: 46ch; font-size: 14px; line-height: 1.5; color: var(--muted); }
+.set-group-body.onb-options { margin: 0; }
+.set-group-body .field:last-child { margin-bottom: 0; }
+.set-pair { display: grid; gap: 0 16px; }
+@media (min-width: 640px) { .set-pair { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.settings .onb-option { align-items: flex-start; padding: 14px 16px; border-radius: calc(var(--radius) + 4px); background: var(--surface); }
+.settings .onb-option input { margin-top: 2px; }
+.settings .onb-text strong { font-size: 15px; }
+.settings .onb-text > span { font-size: 13px; line-height: 1.45; color: var(--muted); }
+.app-page:not(.guest) .settings .onb-option:has(input:checked) { background: color-mix(in srgb, var(--accent) 6%, var(--surface)); }
+.settings-actions { padding-top: 24px; border-top: 1px solid var(--border); }
+
+/* The app, your calendar and a new link as three cards side by side on
+   computers; deleting your tracker on its own line under them. */
+.settings-tools { display: grid; gap: 12px; margin-top: 40px; }
+.settings-tools > .install { margin: 0; padding: 20px; border: 0; border-radius: calc(var(--radius) + 6px); background: var(--surface-2); }
+.settings-tools > .install h3 { margin-bottom: 6px; }
+.settings-tools > .install p { margin: 0 0 12px; font-size: 14px; line-height: 1.5; color: var(--muted); }
+.settings-tools .cal-actions { flex-wrap: wrap; }
+.settings .danger-zone { margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--border); }
+
+@media (min-width: 1024px) {
+  .app-page .settings-inner { display: block; }
+  .app-page .settings-inner > form { grid-row: auto; }
+  .set-group { display: grid; grid-template-columns: minmax(0, 280px) minmax(0, 1fr); gap: 48px; padding: 32px 0; }
+  .set-group-head { margin: 0; }
+  .settings-actions { padding-left: calc(280px + 48px); }
+  .settings-tools { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; }
+  .settings .danger-zone { display: grid; grid-template-columns: minmax(0, 280px) minmax(0, 1fr); gap: 0 48px; align-items: start; }
+  .settings .danger-zone h3 { grid-row: span 2; }
+  .settings .danger-zone p { margin-top: 0; }
+  .settings .danger-zone > :is(button, span) { grid-column: 2; justify-self: start; }
+}
+.app-page:not(.guest) .settings .set-group-body :is(input[type="text"], select) { min-height: 44px; box-sizing: border-box; padding-top: 10px; padding-bottom: 10px; font-size: 15px; }
+.app-page:not(.guest) .settings .settings-tools > .install h3 { font-size: 17px; }
+.settings .set-group-body .field { align-content: start; }
+.settings .set-group-body .field :is(select, input[type="text"]) { width: 100%; max-width: 100%; margin: 0; height: 44px; }

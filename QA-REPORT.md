@@ -443,3 +443,14 @@ If any step doesn't work, say which and what you saw.
 - An empty stage is a dashed space saying what goes there; stage counts are in figures.
 - Product screenshots regenerated; the app shots are now 1040×1318 (desktop) and 390×702 (phone), and the sizes on the front page, How it works and sign-up pages match.
 - Checked: `npm test` 484 passing; Playwright desktop and Android 200 passing; no sideways scrolling at 390 or 1280, light or dark.
+
+## The list redrawn, and Settings organised (18 December 2026)
+
+- **Insight days under Spring weeks.** The list has no Insight tab: insight days and programmes are under Spring weeks, and only those rows say what they are. A saved or linked Insight view opens Spring weeks. In setting up and Settings, "Spring weeks and insight days" is one choice that ticks both. Emails, the Worker and "Find programmes for you" still know the two ids apart, so nothing anyone saved changes.
+- **Search.** A filled field with no shouting label (still read out to screen readers), a quiet "/" hint, and the field lifting to white with an accent edge while you type. "Find programmes for you" is a calm white card under it.
+- **Filters.** Three sections under small-caps headings (Show only, Narrow down, Order). "Show only" is a checklist with a box that ticks, not a heap of chips. The sidebar scrolls with no scrollbar beside it.
+- **Firms.** The type tabs are one segmented control. Each firm is a white card with its programmes as rows inside.
+- **Settings.** Three groups (About you, Emails, What you're applying for), each named on the left with a line about it. The choices are option cards with the one-line description that was there but never shown. Home screen, calendar and a new link are three cards; deleting stays on its own line at the foot.
+- Tests changed on purpose: second years now get Spring weeks and insight days ticked (insight days are what they usually apply for), and the Spring weeks tab counts insight programmes too.
+- JavaScript budget raised by 175 bytes (test/bundle-size.test.js).
+- Checked: `npm test` 484 passing; Playwright desktop and Android passing; no sideways scrolling at 390 or 1280, light or dark.

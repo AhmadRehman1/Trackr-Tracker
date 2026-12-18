@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useApp } from "../App.jsx";
-import { DEFAULT_TYPES, EMAIL_TYPES, FREQUENCY_OPTIONS, YEARS } from "../lib/constants.js";
+import { DEFAULT_TYPES, EMAIL_TYPES, FREQUENCY_OPTIONS, YEARS, pickType, typePicked } from "../lib/constants.js";
 
 // Setting up, the first time someone opens their link. Signing up only asks
 // for an email; once they're in, three short questions, one at a time: the
@@ -82,9 +82,9 @@ export default function Onboarding({ onDone }) {
     finish(false);
   };
 
-  const toggle = (id, on) => {
+  const toggle = (t, on) => {
     setError(null);
-    setPicked(on ? EMAIL_TYPES.map((t) => t.id).filter((t) => t === id || types.includes(t)) : types.filter((t) => t !== id));
+    setPicked(pickType(types, t, on));
   };
 
   return (
@@ -148,7 +148,7 @@ export default function Onboarding({ onDone }) {
             <div className="onb-options two" role="group" aria-labelledby="onb-title">
               {EMAIL_TYPES.map((t) => (
                 <label className="onb-option" key={t.id}>
-                  <input type="checkbox" name="types" value={t.id} checked={types.includes(t.id)} onChange={(e) => toggle(t.id, e.currentTarget.checked)} />
+                  <input type="checkbox" name="types" value={t.id} checked={typePicked(t, types)} onChange={(e) => toggle(t, e.currentTarget.checked)} />
                   <span className="onb-text">
                     <strong>{t.label}</strong>
                     <span>{t.note}</span>
