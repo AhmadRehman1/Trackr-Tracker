@@ -80,9 +80,42 @@ export function isRegisterInterest(l) {
   return /^Register interest\b/.test(l.details ?? "") || REGISTER_TITLE.test(l.title ?? "");
 }
 
-/** The title without a "Register Your Interest -" prefix. */
+/** The title as shown: without a "Register Your Interest -" prefix, and tidied if it's pipe-separated. The stored title is unchanged. */
 export function displayTitle(l) {
-  return (l.title ?? "").replace(REGISTER_TITLE, "");
+  return tidyTitle((l.title ?? "").replace(REGISTER_TITLE, ""));
+}
+
+// Parts of a pipe-separated title ("2027 | EMEA | London | Engineering | Summer Analyst",
+// as some firms' careers sites write them) that say something shown elsewhere.
+const TITLE_YEAR = /^20\d\d(?:\s*[/–-]\s*\d{2,4})?$/;
+const TITLE_REGION = /^(?:EMEA|APAC|AMER|Americas|Europe|Global)$/i;
+const TITLE_PLACE = /^(?:London|Birmingham|Manchester|Edinburgh|Glasgow|Leeds|Bristol|Belfast|Cardiff|Dublin|Paris|Frankfurt|Milan|Madrid|Zurich|Geneva|Amsterdam|Luxembourg|New York|Hong Kong|Singapore)$/i;
+// The programme itself, when it comes last: "Summer Analyst", "Seasonal/Off-Cycle", "Internship".
+const TITLE_ROLE = /\b(?:analyst|intern|internship|placement|programme|program|off[\s-]?cycle|insight|spring week)s?$/i;
+
+/**
+ * "2027 | EMEA | Birmingham | Engineering | Summer Analyst" becomes
+ * "Engineering Summer Analyst 2027 - Birmingham": the year goes after the
+ * programme, the region is dropped, and the place goes last. Titles without
+ * pipes are left as they are.
+ */
+export function tidyTitle(title) {
+  if (!title.includes("|")) return title;
+  const parts = title.split("|").map((p) => p.trim()).filter(Boolean);
+  const year = parts.find((p) => TITLE_YEAR.test(p));
+  const place = parts.find((p) => TITLE_PLACE.test(p));
+  let rest = parts.filter((p) => p !== year && p !== place && !TITLE_REGION.test(p));
+  if (!rest.length) return title;
+  rest = rest.map((p) => p.replace(/^seasonal\s*\/\s*off[\s-]?cycle(?:\s+internship)?$/i, "Off-cycle Internship"));
+  let name;
+  if (rest.length > 1 && TITLE_ROLE.test(rest.at(-1))) {
+    // "Asset Management | Private Credit | Off-cycle Internship" → "Asset Management (Private Credit) Off-cycle Internship"
+    const [team, ...focus] = rest.slice(0, -1);
+    name = `${team}${focus.length ? ` (${focus.join(", ")})` : ""} ${rest.at(-1)}`;
+  } else {
+    name = rest.join(" - ");
+  }
+  return [`${name}${year && !name.includes(year) ? ` ${year}` : ""}`, place].filter(Boolean).join(" - ");
 }
 
 /** Not taking applications yet: "Not open yet", "Opens 3 Nov", an opening date still ahead, or register-interest only. */

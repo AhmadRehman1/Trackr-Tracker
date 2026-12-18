@@ -157,3 +157,22 @@ test("countdown, opened and who checked the date", () => {
   assert.equal(verifiedLabel({ verified: { on: "2026-10-07", by: "aggregator" } }), "Date from other trackers, not yet confirmed by the firm");
   assert.equal(verifiedLabel({}), null);
 });
+
+test("pipe-separated titles from firms' careers sites read as a sentence; others are left alone", async () => {
+  const { tidyTitle, displayTitle } = await import("../site/app/src/lib/dates.js");
+  for (const [raw, shown] of [
+    ["2027 | EMEA | Birmingham | Engineering | Summer Analyst", "Engineering Summer Analyst 2027 - Birmingham"],
+    ["2027 | EMEA | London | Asset Management | Private Credit | Seasonal/Off-Cycle", "Asset Management (Private Credit) Off-cycle Internship 2027 - London"],
+    ["2027 | EMEA | London | FICC & Equities (Sales & Trading) | Seasonal/OffCycle", "FICC & Equities (Sales & Trading) Off-cycle Internship 2027 - London"],
+    ["2027 | Year Long Internship Program | DA Engineer", "Year Long Internship Program - DA Engineer 2027"],
+    ["DealCloud Internship | London | 6-months", "DealCloud Internship - 6-months - London"],
+    ["Year in Industry Placement | Finance", "Year in Industry Placement - Finance"],
+    ["2027 | EMEA", "2027 | EMEA"],
+    ["Spring Insight Programme 2027", "Spring Insight Programme 2027"],
+    ["Analyst - Programme | ", "Analyst - Programme"],
+  ]) assert.equal(tidyTitle(raw), shown, raw);
+  // Shown tidied, after the register-interest prefix comes off; the stored title is untouched.
+  const l = { title: "Register interest - 2027 | EMEA | London | Engineering | Summer Analyst" };
+  assert.equal(displayTitle(l), "Engineering Summer Analyst 2027 - London");
+  assert.equal(l.title, "Register interest - 2027 | EMEA | London | Engineering | Summer Analyst");
+});

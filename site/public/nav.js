@@ -104,11 +104,14 @@
     section.append(el("p", "sheet-title", title), $(id).querySelector("ul").cloneNode(true));
     sheet.append(section);
   }
+  // The header's Get started, when it has one (not on /signup itself).
   const headerStart = document.querySelector(".guest-nav .button");
-  const start = el("a", "button sheet-start", headerStart?.textContent ?? "Get started");
-  start.href = headerStart?.getAttribute("href") ?? "/signup";
-  if (headerStart?.hasAttribute("data-start")) start.setAttribute("data-start", "");
-  sheet.append(start);
+  if (headerStart) {
+    const start = el("a", "button sheet-start", headerStart.textContent);
+    start.href = headerStart.getAttribute("href");
+    if (headerStart.hasAttribute("data-start")) start.setAttribute("data-start", "");
+    sheet.append(start);
+  }
   // Hidden from the header on phones, so it's here instead (gone once you have a tracker).
   if ($("sign-in")) {
     const signIn = el("a", "sheet-signin", "Sign in");
@@ -143,4 +146,30 @@
   document.addEventListener("click", (e) => {
     for (const t of triggers) if (!t.closest(".menu-group").contains(e.target)) close(t);
   });
+})();
+
+// The footer's Reviews link stays hidden until a review is shown on /reviews
+// (asked once a visit; the app's footer does the same, revealReviewsLink in FooterLinks.jsx).
+(() => {
+  const links = document.querySelectorAll("[data-reviews-link]");
+  if (!links.length) return;
+  const show = (any) => any && links.forEach((li) => (li.hidden = false));
+  let known = null;
+  try {
+    known = sessionStorage.getItem("reviews-any");
+  } catch {
+    // storage blocked: ask each time
+  }
+  if (known !== null) return show(known === "1");
+  fetch("/api/reviews/any")
+    .then((r) => (r.ok ? r.json() : { any: false }))
+    .then(({ any }) => {
+      try {
+        sessionStorage.setItem("reviews-any", any ? "1" : "0");
+      } catch {
+        // storage blocked
+      }
+      show(any);
+    })
+    .catch(() => {});
 })();

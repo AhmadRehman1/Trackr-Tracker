@@ -23,7 +23,10 @@ test("every static page has the same site menu and loads nav.js", () => {
   const first = navOf(read(PAGES[0]));
   assert.ok(first);
   for (const page of PAGES) {
-    assert.equal(navOf(read(page)), first, `${page}'s menu differs from ${PAGES[0]}'s`);
+    // /signup leaves out its own Get started button; otherwise the same.
+    const start = /<a href="\/signup" class="button small" data-start>Get started<\/a>/;
+    if (page === "signup.html") assert.doesNotMatch(navOf(read(page)), start, "no Get started on /signup");
+    assert.equal(navOf(read(page)), page === "signup.html" ? first.replace(start, "") : first, `${page}'s menu differs from ${PAGES[0]}'s`);
     assert.match(read(page), /<script src="\/nav\.js" defer><\/script>/, page);
     assert.equal((read(page).match(/<h1[\s>]/g) ?? []).length, 1, `${page}: one h1`);
   }

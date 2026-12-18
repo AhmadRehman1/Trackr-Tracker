@@ -10,7 +10,7 @@
 
 import { namesAFirm, slugOf } from "../app/src/lib/firms.js";
 import { firstYearsOf, WIDE_KINDS } from "../app/src/lib/tags.js";
-import { deadlineStatus } from "../app/src/lib/dates.js";
+import { deadlineStatus, displayTitle } from "../app/src/lib/dates.js";
 import { FIRMS, firmTests } from "../../src/firm-tests.js";
 import { companyKey, firmDisplayName } from "../../src/filters.js";
 import { PROVIDERS } from "../../src/practice.js";
@@ -151,7 +151,7 @@ export const indexedFirms = (firms) => listedFirms(firms).filter((f) => f.listin
 
 const typeOf = (l) => TYPES.find((t) => t.kinds?.includes(l.kind)) ?? null;
 const anchor = (key) => `l-${String(key).replace(/[^A-Za-z0-9_-]/g, "-")}`;
-const titleOf = (l) => (l.title ?? "").replace(/^\s*register\s+(?:your\s+)?interest\s*[-–:]\s*/i, "") || l.kind || "Programme";
+const titleOf = (l) => displayTitle(l) || l.kind || "Programme";
 const external = (url) => /^https?:\/\//i.test(url ?? "");
 
 /** "spring weeks, internships and placements" for what a firm has listed. */
@@ -174,18 +174,22 @@ function whenOf(l, now) {
   return null;
 }
 
+// No closing date anywhere and not rolling: shown as "date not confirmed", not open or opening later.
+const unconfirmed = (l, now) => !isOpen(l, now) && deadlineStatus({ ...l, active: l.active ?? true }).id === "unconfirmed";
+// Not taking applications yet ("Opening soon", or "May be open now" going by last year).
+const notYet = (l) => ["opening", "due"].includes(deadlineStatus({ ...l, active: l.active ?? true }).id);
+
 function row(l, firm, now, shared) {
   const when = whenOf(l, now);
-  const open = isOpen(l, now);
   // An internship or placement says whether first years can apply (src/years.js), when it's known.
   const years = WIDE_KINDS.includes(l.kind) ? { yes: "Open to first years", no: "Not for first years" }[firstYearsOf(l)] : null;
-  const details = [l.kind, years, (l.details ?? "").replace(/^Register interest( · )?/, ""), open || when?.text.startsWith("May be open") ? null : "Opening later"].filter(Boolean);
+  const details = [l.kind, years, (l.details ?? "").replace(/^Register interest( · )?/, ""), notYet(l) && !when?.text.startsWith("May be open") ? "Opening later" : null].filter(Boolean);
   const title = external(l.url) ? `<a class="title" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(titleOf(l))}<span class="visually-hidden"> (opens in a new tab)</span></a>` : `<span class="title">${esc(titleOf(l))}</span>`;
   const share = `/firms/${firm.slug}?l=${encodeURIComponent(l.key)}`;
   // "Tell me when it opens": a link to sign up that follows it (nav.js adds
   // where the visit came from); share.js makes it follow straight away for
   // someone with a tracker on this device.
-  const follow = open
+  const follow = !notYet(l)
     ? ""
     : `<p class="follow-line"><a class="follow-toggle" href="/signup?from=${encodeURIComponent(`/firms/${firm.slug}`)}&amp;follow=${encodeURIComponent(l.key)}" rel="nofollow" data-follow="${esc(l.key)}">Tell me when it opens<span class="visually-hidden">: ${esc(titleOf(l))}</span></a></p>`;
   return `<li class="firm-row${shared ? " is-shared" : ""}" id="${anchor(l.key)}">
@@ -222,11 +226,12 @@ function headFigures(items) {
 /** The page's own content: what goes in faq.html's <main>, before its closing call to action. */
 export function firmBody(firm, { sharedKey = null, now = today(), year = cycleYear() } = {}) {
   const open = firm.listings.filter((l) => isOpen(l, now));
+  const unsure = firm.listings.filter((l) => unconfirmed(l, now)).length;
   const next = open.find((l) => l.deadline);
   const daysLeft = next ? Math.round((Date.parse(next.deadline) - Date.parse(now)) / 86_400_000) : NaN;
   const shared = sharedKey ? firm.listings.find((l) => l.key === sharedKey) : null;
   const counts = firm.listings.length
-    ? `${firm.listings.length} ${firm.listings.length === 1 ? "programme" : "programmes"} listed${open.length ? `, ${open.length} taking applications now` : ", none taking applications yet"}${next ? `. Next closing date: ${day(next.deadline)}` : ""}.`
+    ? `${firm.listings.length} ${firm.listings.length === 1 ? "programme" : "programmes"} listed${open.length ? `, ${open.length} taking applications now` : ", none taking applications yet"}${unsure ? `, ${unsure} ${unsure === 1 ? "date" : "dates"} not confirmed` : ""}${next ? `. Next closing date: ${day(next.deadline)}` : ""}.`
     : `Nothing from ${firm.name} is listed right now. Programmes usually open between September and January, and we check every morning.`;
   const groups = TYPES
     .map((t) => [t, firm.listings.filter((l) => typeOf(l) === t)])
@@ -299,7 +304,7 @@ export function firmsIndexBody(firms, { now = today(), year = cycleYear() } = {}
 ${fs
   .map((f) => {
     const open = f.listings.filter((l) => isOpen(l, now)).length;
-    const note = open ? `${open} open` : f.listings.length ? "Opening later" : "Nothing listed yet";
+    const note = open ? `${open} open` : f.listings.some((l) => unconfirmed(l, now)) ? "Dates not confirmed" : f.listings.length ? "Opening later" : "Nothing listed yet";
     // Open ones stand out; firms with nothing listed are quieter.
     return `    <li class="${open ? "is-open" : f.listings.length ? "is-later" : "is-empty"}"><a href="/firms/${f.slug}">${esc(f.name)}</a> <span class="az-note${open ? " is-open" : ""}">${note}</span></li>`;
   })

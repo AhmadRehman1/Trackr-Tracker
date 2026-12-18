@@ -1217,7 +1217,7 @@ const FIRM_LISTINGS = [
   { key: "trackr:gs1", company: "Goldman Sachs", title: "2027 Spring Programme", kind: "Spring week", deadline: "2099-11-25", url: "https://example.com/gs", details: "London" },
   { key: "workday:gs2", company: "Goldman Sachs", title: "2027 Summer Analyst", kind: "Summer internship", details: "Not open yet" },
   { key: "x:jpm", company: "JPMC", title: "Markets Spring Week", kind: "Spring week", deadline: "2099-12-01" },
-  { key: "x:junk", company: "Summer Analyst", title: "Summer Analyst", kind: "Summer internship" },
+  { key: "x:junk", company: "Summer Analyst", title: "Summer Analyst", kind: "Summer internship", deadline: "2099-12-10" },
   { key: "x:old", company: "Gone Ltd", title: "Closed", kind: "Spring week", deadline: "2020-01-01" },
   { key: "x:evil", company: "Evil <Co>", title: "</script><b>", kind: "Event", eventDate: "2099-01-01" },
 ];

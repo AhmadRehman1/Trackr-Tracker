@@ -13,13 +13,14 @@
 import { linkEmail } from "../../src/link-email.js";
 import { calendarFeed } from "./calendar.js";
 import { canSend, send } from "./mail.js";
-import { bootText, isOpen, isPast, renderPage, sitemap, today } from "./seo.js";
+import { bootText, isPast, renderPage, sitemap, today } from "./seo.js";
 import { reviewInput, reviewsBody } from "./reviews.js";
 import { breadcrumbs, firmBody, firmMeta, firmsIndexBody, firmsOf, hasPage, indexedFirms, inTemplate } from "./firms.js";
 import { MAX_PICKS, askModel, asksAsFirstYear, isAllowanceError, kindsOf, pickInput, readPicks, readRequest, readSearch, searchInput, shortlist, wordsPlan } from "./suggest.js";
 import { YEARS } from "../app/src/lib/types.js";
 import { CARRIED, carriedFrom, carryLinks } from "../app/src/lib/carry.js";
 import { liveNumbers, londonDay, proofLine } from "../app/src/lib/live.js";
+import { deadlineStatus } from "../app/src/lib/dates.js";
 import { CODE, normCode, refFor, refReport } from "./refs.js";
 
 export const STATUSES = ["not_started", "applied", "online_test", "interview", "offer", "rejected", "not_interested"];
@@ -315,6 +316,11 @@ async function route(request, env, url) {
   if (method === "POST" && path === "/api/ref-visit") return json(await refVisit(db, await body(request)));
   if (method === "POST" && path === "/api/feedback") return json(await sendFeedback(request, env, await body(request)));
   if (method === "POST" && path === "/api/reviews") return json(await leaveReview(request, env, await body(request)));
+  // Whether any review is shown, so the footer's Reviews link only appears once there's one to read.
+  if (method === "GET" && path === "/api/reviews/any") {
+    const row = await db.prepare("SELECT 1 AS n FROM reviews WHERE status = 'shown' LIMIT 1").first();
+    return json({ any: !!row }, 200, { "Cache-Control": "public, max-age=300" });
+  }
   // With or without a personal link (the live list has it too).
   if (method === "POST" && path === "/api/suggest") return json(await suggest(request, env, await body(request)));
 
@@ -642,10 +648,11 @@ async function stats(db, me) {
     following: {
       people: following?.people ?? 0,
       total: following?.n ?? 0,
-      // Still waiting: listed, not open, and not past its closing date (follows are kept after it opens).
+      // Still waiting: listed as not open yet, and not past its closing date (follows are kept after it
+      // opens). One with no closing date confirmed isn't waiting to open, so it isn't counted.
       top: topFollowed.results
         .map((r) => ({ ...JSON.parse(r.data), key: r.key, count: r.n }))
-        .filter((l) => !isOpen(l, today()) && !isPast(l, today()))
+        .filter((l) => ["opening", "due"].includes(deadlineStatus({ ...l, active: true }).id) && !isPast(l, today()))
         .slice(0, 10)
         .map((l) => ({ key: l.key, company: l.company, title: l.title, count: l.count })),
     },
