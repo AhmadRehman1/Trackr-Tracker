@@ -6,7 +6,11 @@ import { fmt, h } from "../engine.js";
 
 const PIPS = ["", "⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
 
-function game(ctx, { rounds, secs, dice, hidden, width }) {
+/**
+ * A quoting game: each round deal(r) gives { show: Node, aria, fair, why },
+ * the dealer quotes around fair value and you buy, sell or pass.
+ */
+export function quoteGame(ctx, { rounds, secs, width, deal }) {
   const { r, stage } = ctx;
   let round = 0, pnl = 0, good = 0;
   const log = [];
@@ -27,11 +31,8 @@ function game(ctx, { rounds, secs, dice, hidden, width }) {
       });
     }
     round++;
-    const n = r.int(dice[0], dice[1]);
-    const nh = Math.min(n - 1, r.int(hidden[0], hidden[1]));
-    const faces = Array.from({ length: n }, () => r.int(1, 6));
-    const shown = faces.slice(nh);
-    const fair = shown.reduce((a, b) => a + b, 0) + 3.5 * nh;
+    const d = deal(r);
+    const fair = d.fair;
     const w = r.pick(width);
     const skew = r.pick([-3, -2, -1.5, -1, 0, 0, 0, 1, 1.5, 2, 3]);
     const mid = fair + skew;
@@ -53,7 +54,7 @@ function game(ctx, { rounds, secs, dice, hidden, width }) {
       pnl += gain;
       const ok = choice === right;
       if (ok) good++;
-      log.push({ n: round, ok, skipped: choice === "timeout", stem: `Dice ${shown.join(", ")} with ${nh} hidden; quote ${fmt(bid, 1)} – ${fmt(ask, 1)}.`, yours: choice, right, explain: `Fair value ${fmt(fair, 1)} (${nh} × 3.5 for the hidden dice). ${choice === "buy" || choice === "sell" ? `That trade made ${fmt(gain, 1)}.` : ""}` });
+      log.push({ n: round, ok, skipped: choice === "timeout", stem: `${d.aria} Quote ${fmt(bid, 1)} – ${fmt(ask, 1)}.`, yours: choice, right, explain: `Fair value ${fmt(fair, 2)}: ${d.why} ${choice === "buy" || choice === "sell" ? `That trade made ${fmt(gain, 2)}.` : ""}`.trim() });
       board.classList.add(ok ? "is-ok" : "is-miss");
       ctx.after(450, () => {
         board.classList.remove("is-ok", "is-miss");
@@ -61,7 +62,7 @@ function game(ctx, { rounds, secs, dice, hidden, width }) {
       });
     };
     board.replaceChildren(
-      h("div", { class: "dice-row", role: "img", "aria-label": `Face up: ${shown.join(", ")}. ${nh} hidden.` }, [...Array(nh)].map(() => h("span", { class: "die is-hidden" }, "?")), shown.map((f) => h("span", { class: "die" }, h("span", { class: "die-face", "aria-hidden": "true" }, PIPS[f]), h("span", { class: "die-num" }, String(f))))),
+      d.show,
       h("p", { class: "quote" }, h("span", {}, "Bid ", h("strong", {}, fmt(bid, 1))), h("span", {}, "Ask ", h("strong", {}, fmt(ask, 1)))),
       h(
         "div",
@@ -91,7 +92,22 @@ function game(ctx, { rounds, secs, dice, hidden, width }) {
   next();
 }
 
-const fmtSpec = (id, label, facts, opts) => ({ id, label, facts, play: (ctx) => game(ctx, opts) });
+function diceDeal({ dice, hidden }) {
+  return (r) => {
+    const n = r.int(dice[0], dice[1]);
+    const nh = Math.min(n - 1, r.int(hidden[0], hidden[1]));
+    const shown = Array.from({ length: n - nh }, () => r.int(1, 6));
+    const aria = `Dice face up: ${shown.join(", ")}; ${nh} hidden.`;
+    return {
+      fair: shown.reduce((a, b) => a + b, 0) + 3.5 * nh,
+      aria,
+      why: `the face-up dice plus ${nh} × 3.5 for the hidden ones.`,
+      show: h("div", { class: "dice-row", role: "img", "aria-label": aria }, [...Array(nh)].map(() => h("span", { class: "die is-hidden" }, "?")), shown.map((f) => h("span", { class: "die" }, h("span", { class: "die-face", "aria-hidden": "true" }, PIPS[f]), h("span", { class: "die-num" }, String(f))))),
+    };
+  };
+}
+
+const fmtSpec = (id, label, facts, opts) => ({ id, label, facts, play: (ctx) => quoteGame(ctx, { ...opts, deal: diceDeal(opts) }) });
 
 export default {
   id: "dice-markets",

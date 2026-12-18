@@ -46,7 +46,7 @@ function tableOf(d, cols) {
 
 const pct = (v) => `${fmt(v, 1)}%`;
 
-const KINDS = {
+export const KINDS = {
   largest(r) {
     const d = makeData(r);
     const by = r.pick(["increase", "fall", "b"]);
