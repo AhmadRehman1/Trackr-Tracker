@@ -1984,8 +1984,9 @@ a.firm:hover { text-decoration: underline; }
        of the screen would look faded and take a tap a little off. Its rows
        arrive with the list instead (a-card). */
 
-    /* The other pages: their sections, steps, questions and test groups rise in. */
-    .content-page main :is(.how .steps > li, .faq details, .calendar-section, .prep-group, .feature-list > div, .doc h2, .firm-section, .az-group) {
+    /* The other pages: their sections, steps, questions and test groups rise in.
+       Not a firm's programmes: their card is white, and faded text on it is hard to read. */
+    .content-page main :is(.how .steps > li, .faq details, .calendar-section, .prep-group, .feature-list > div, .doc h2, .az-group) {
       animation: sd-rise var(--ease-out) both; animation-timeline: view(); animation-range: entry 5% cover 25%;
     }
 
@@ -2577,3 +2578,77 @@ a.firm:hover { color: var(--accent); }
 .settings .set-group-body .field :is(select, input[type="text"]) { width: 100%; max-width: 100%; margin: 0; height: 44px; }
 /* A section with nothing to offer today (no areas or firm types on the list) hides its heading too. */
 .browse .filter-section:not(:has(label, select, button)) { display: none; }
+
+/* ---------------------------------------------------- Firm pages */
+
+/* A to Z: the letters in a sticky track; each letter in its own column on
+   computers, its firms as cells beside it. Open firms lead; firms with
+   nothing listed are quieter. */
+.az-jump {
+  top: 84px; gap: 2px; margin: 48px 0 0; padding: 4px; border: 0;
+  background: var(--surface-2); border-radius: calc(var(--radius) + 4px);
+}
+.az-jump a { min-width: 34px; min-height: 34px; border-radius: var(--radius); color: var(--muted); transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out); }
+.az-jump a:hover { background: var(--surface); color: var(--text); }
+.az-group { margin: 0; padding: 32px 0; border-top: 1px solid var(--border); }
+.az-jump + .az-group { margin-top: 32px; border-top: 0; }
+.az-letter { padding: 0 0 12px; border: 0; font-size: 32px; font-weight: 700; letter-spacing: -0.03em; line-height: 1; }
+.az-list { gap: 6px; column-gap: 6px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.az-list li {
+  position: relative; align-items: center; min-height: 52px; padding: 12px 14px; border: 1px solid var(--border);
+  border-radius: calc(var(--radius) + 4px); background: var(--surface); transition: border-color 150ms var(--ease-out);
+}
+.az-list li:hover { border-color: color-mix(in oklab, var(--ink) 22%, transparent); }
+.az-list a { font-size: 15px; }
+.az-list a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.az-list a:hover { text-decoration: none; }
+.az-list li.is-empty { background: none; border-style: dashed; }
+.az-list li.is-empty a { font-weight: 500; color: var(--muted); }
+.az-list li.is-empty:hover a { color: var(--text); }
+.az-list li.is-open { border-color: color-mix(in oklab, var(--ok) 35%, var(--border)); }
+@media (min-width: 1024px) {
+  .az-group { display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: start; }
+  .az-letter { position: sticky; top: 148px; padding: 10px 0 0; }
+}
+
+/* One firm: its programmes in a white card, rows inside; what the
+   application involves in a card of its own beside them. */
+.firm-section .firm-rows { margin-top: 16px; padding: 0 20px; background: var(--surface); border: 1px solid var(--border); border-radius: calc(var(--radius) + 6px); }
+.firm-section .firm-row:last-child { border-bottom: 0; }
+.firm-section .section-title { padding-bottom: 0; border-bottom: 0; }
+.firm-section .section-title .count { color: var(--muted); font-weight: 600; }
+.firm-aside .firm-apply { margin-top: 64px; padding: 24px; background: var(--surface-2); border-radius: calc(var(--radius) + 6px); }
+.firm-aside .firm-apply .section-title { font-size: 20px; }
+.firm-aside .firm-apply .section-lede { margin-top: 10px; font-size: 15px; }
+.firm-aside .firm-links { margin-top: 16px; }
+.firm-back { margin-top: 20px; font-size: 14px; }
+.firm-back a { color: var(--muted); }
+.firm-back a:hover { color: var(--accent); }
+@media (max-width: 640px) {
+  .firm-section .firm-rows { padding: 0 16px; }
+  .firm-aside .firm-apply { padding: 20px; }
+}
+@media (max-width: 1023px) {
+  .az-jump { top: 72px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .az-jump::-webkit-scrollbar { display: none; }
+  .az-jump a { flex: none; min-width: 40px; min-height: 40px; }
+}
+
+/* --------------------------------------------- Front page, finished */
+
+/* Firms listed today: each a small white card that goes to its page. */
+.firms ul { gap: 8px; margin-top: 16px; }
+.firms li { font-family: inherit; font-size: 15px; font-weight: 600; letter-spacing: 0; color: var(--text); }
+.firms li:not(:last-child)::after, .firms li:has(+ li.more)::after { content: none; }
+.firms li a {
+  display: inline-flex; align-items: center; min-height: 40px; padding: 8px 14px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: calc(var(--radius) + 4px);
+  transition: border-color 150ms var(--ease-out), color 150ms var(--ease-out);
+}
+.firms li a:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
+.firms li.more { display: inline-flex; align-items: center; min-height: 40px; padding: 0 6px; font-weight: 500; color: var(--muted); }
+
+/* What's coming up: the closing dates in a white card, rows inside. */
+.landing .preview-list { padding: 0 20px; background: var(--surface); border: 1px solid var(--border); border-radius: calc(var(--radius) + 6px); }
+.landing .preview-list li:last-child { border-bottom: 0; }
+@media (max-width: 640px) { .landing .preview-list { padding: 0 16px; } }

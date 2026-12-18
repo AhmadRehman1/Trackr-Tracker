@@ -460,3 +460,11 @@ If any step doesn't work, say which and what you saw.
 - The "Your university" picker is gone from the list's filters. Your university is set in Settings (and when setting up), and campus events still follow it; with it set, "Show every university's events" stays under Narrow down.
 - A filter section with nothing to offer that day hides its heading too.
 - Checked: `npm test` 484 passing; Playwright desktop and Android 200 passing.
+
+## Firm pages and the front page, finished (18 December 2026)
+
+- **Firms A to Z.** The letters sit in a sticky track (one swipeable row on phones). On computers each letter has its own column with its firms beside it as cells. Firms taking applications have a green edge; firms with nothing listed are dashed and quieter.
+- **A firm's page.** Its programmes are in a white card with rows inside, and "What the application involves" is a card of its own beside them.
+- **Front page.** The firms listed today are small white cards that go to each firm's page, and "What's coming up" is a white card with rows inside.
+- **Readability.** A firm's programmes no longer fade in as you scroll: on a phone they started out see-through, and on the white card that text failed contrast (found by the accessibility check on Android).
+- Checked: `npm test` 484 passing; Playwright desktop and Android passing (accessibility 58 of 58 after the fix); no sideways scrolling at 390 or 1280, light or dark.
