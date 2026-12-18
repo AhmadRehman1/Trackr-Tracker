@@ -435,3 +435,11 @@ live, on your iPhone in Safari:
    icon again. The list should still show, as last seen.
 
 If any step doesn't work, say which and what you saw.
+
+## The My applications board, polished (18 December 2026)
+
+- Each card on the board has more room and a larger firm name. The stage and "Move to …" now sit side by side and fill the row, with "Move to …" as a quiet outlined button.
+- "Add next step", "Practice" and "Add note" moved to the foot of the card under a hairline, so a date you've set sits straight under the stage, in its own small panel with a small-caps label.
+- An empty stage is a dashed space saying what goes there; stage counts are in figures.
+- Product screenshots regenerated; the app shots are now 1040×1318 (desktop) and 390×702 (phone), and the sizes on the front page, How it works and sign-up pages match.
+- Checked: `npm test` 484 passing; Playwright desktop and Android 200 passing; no sideways scrolling at 390 or 1280, light or dark.

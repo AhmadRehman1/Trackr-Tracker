@@ -49,10 +49,10 @@ export default function Landing() {
         </div>
         <figure className="shot hero-shot">
           <picture>
-            <source srcSet="/shots/app-phone-dark.png" width="390" height="662" media="(max-width: 560px) and (prefers-color-scheme: dark)" />
-            <source srcSet="/shots/app-phone-light.png" width="390" height="662" media="(max-width: 560px)" />
+            <source srcSet="/shots/app-phone-dark.png" width="390" height="702" media="(max-width: 560px) and (prefers-color-scheme: dark)" />
+            <source srcSet="/shots/app-phone-light.png" width="390" height="702" media="(max-width: 560px)" />
             <source srcSet="/shots/app-desktop-dark.png" media="(prefers-color-scheme: dark)" />
-            <img src="/shots/app-desktop-light.png" width="1040" height="1171" alt="The tracker on a laptop: a summary of your applications, what’s due next, and each one on a board by stage: applied, online test and interview." />
+            <img src="/shots/app-desktop-light.png" width="1040" height="1318" alt="The tracker on a laptop: a summary of your applications, what’s due next, and each one on a board by stage: applied, online test and interview." />
           </picture>
         </figure>
         <HeroStats numbers={numbers} />

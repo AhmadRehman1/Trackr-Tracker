@@ -2370,3 +2370,49 @@ html.scrolled body.app-page:not(.guest) .top { border-bottom-color: var(--border
   .list-top { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: end; }
   .tracker-head .list-intro p { margin-bottom: 0; }
 }
+
+/* ----------------------------------------- My applications: the board */
+
+/* Cards: more room, the firm larger, and an accent edge as you point at one. */
+.board-card { padding: 16px 16px 14px; transition: border-color 200ms var(--ease-out), translate 200ms var(--ease-out); }
+.board-card .firm { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.25; color: var(--text); text-decoration: none; }
+a.firm:hover { color: var(--accent); }
+.board-card .when { font-size: 13px; line-height: 1.5; }
+.board-card .title { margin-top: 6px; font-size: 15px; line-height: 1.4; }
+
+/* The stage and the next one on the first row; adding a date, practice
+   and a note quieter under a hairline. */
+.board-card .board-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+.board-actions > * { flex: 1 1 auto; }
+.board-actions .status { margin: 0; }
+.board-actions .status select { width: 100%;  min-height: 36px; padding-top: 6px; padding-bottom: 6px; font-size: 14px; }
+.board-card .move-toggle {
+  position: relative; min-height: 36px; padding: 6px 14px; border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--bg); color: var(--accent); font-size: 14px; font-weight: 600;
+  transition: border-color 200ms var(--ease-out), background-color 200ms var(--ease-out);
+}
+.board-card .move-toggle:hover { border-color: var(--accent); text-decoration: none; }
+.board-card .actions-more { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; margin-top: 14px; padding-top: 8px; border-top: 1px solid var(--border); }
+.board-card .actions-more .note-toggle { padding: 4px 0; font-size: 13px; }
+@media (pointer: coarse) {
+  .board-card .move-toggle::after { content: ""; position: absolute; inset: -4px 0; min-height: 44px; }
+}
+
+/* A dated next step reads as one small panel: what it is, the date, how soon. */
+.board-card .next-row { margin-top: 12px; padding: 10px 12px; gap: 6px 12px; background: var(--surface-2); border-radius: var(--radius); }
+.board-card .next { gap: 4px 10px; }
+.board-card .next-label { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.board-card .next input { min-height: 32px; padding: 4px 10px; font-size: 14px; font-variant-numeric: tabular-nums; background: var(--surface); }
+.board-card .next-badge { font-size: 14px; }
+.board-card .practice-quick, .board-card > .note { margin-top: 12px; }
+
+/* Stages: the name and its count on the baseline, the count in figures; an
+   empty stage is a dashed space saying what goes there. */
+.app-page:not(.guest) .stage h2 { justify-content: space-between; }
+.app-page:not(.guest) .stage h2 .count { font-size: 15px; font-weight: 600; color: var(--muted); }
+.stage-empty { padding: 14px 12px; border: 1px dashed color-mix(in oklab, var(--ink) 18%, transparent); border-radius: var(--radius); }
+@media (min-width: 1024px) {
+  #pipeline { gap: 20px; }
+  #pipeline .stage { padding: 14px; border-radius: calc(var(--radius) + 14px); }
+  #pipeline .stage h2 { padding: 2px 2px 0; }
+}

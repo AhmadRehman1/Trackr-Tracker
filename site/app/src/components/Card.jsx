@@ -319,16 +319,21 @@ function Card({ listing, progress, firstUpload, listStatus, saveProgress, showTo
           {!board && yearsLine}
           {!board && tagsLine}
           {!board && <Apply app={listing.apply} />}
-          <div className="actions">
-            {statusSelect}
-            {moveButton}
-            {followButton}
-            {addDate}
-            {practiceToggle}
-            {addNote}
-            {!board && shareButton}
-            {!board && reportButton}
-          </div>
+          {board ? (
+            // On the board: the stage and one tap to the next first; the extras wait quietly at the foot of the card.
+            <div className="actions board-actions">
+              {statusSelect}
+              {moveButton}
+            </div>
+          ) : (
+            <div className="actions">
+              {statusSelect}
+              {followButton}
+              {addNote}
+              {shareButton}
+              {reportButton}
+            </div>
+          )}
         </>
       )}
       <Reveal show={showDate} className="next-row">
@@ -351,6 +356,14 @@ function Card({ listing, progress, firstUpload, listStatus, saveProgress, showTo
               onChange={(e) => saveProgress(listing.key, { note: e.target.value }, 700)}
             />
       </Reveal>
+      {board && (followButton || addDate || practiceToggle || addNote) && (
+        <div className="actions-more">
+          {followButton}
+          {addDate}
+          {practiceToggle}
+          {addNote}
+        </div>
+      )}
     </li>
   );
 }
