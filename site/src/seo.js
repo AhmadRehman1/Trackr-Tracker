@@ -3,6 +3,7 @@ import { justInPicks, liveNumbers, londonDay, proofLine } from "../app/src/lib/l
 import { describeWhen, displayTitle } from "../app/src/lib/dates.js";
 import { PRODUCT, RESOURCES } from "../app/src/lib/nav.js";
 import { pack } from "../app/src/lib/pack.js";
+import { DRILLS } from "../app/src/lib/drills.js";
 // What search engines (and anyone without JavaScript) get for the two app
 // pages, / and /opportunities: the page's own title, description and
 // canonical link, and the listings themselves as plain HTML, filled into
@@ -30,7 +31,7 @@ const PAGES = {
 };
 
 // Pages listed in the sitemap; the static ones are files in site/public.
-const SITEMAP = ["/", "/opportunities", "/firms", "/how-it-works", "/test-prep", "/faq", "/reviews", "/signup", "/privacy", "/terms", "/accessibility"];
+const SITEMAP = ["/", "/opportunities", "/firms", "/how-it-works", "/test-prep", "/practice", ...DRILLS.map((d) => `/practice/${d.slug}`), "/faq", "/reviews", "/signup", "/privacy", "/terms", "/accessibility"];
 
 export const esc = (text) =>
   String(text ?? "")

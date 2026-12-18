@@ -8,6 +8,7 @@ export const PRODUCT = [
   ["/how-it-works#calendar", "Calendar", "Your test and interview dates in Apple or Google Calendar, with reminders."],
   ["/how-it-works#features", "Opening alerts", "See when last year’s programmes opened, and hear when they open again."],
   ["/test-prep", "Test preparation", "What each application asks for, and where to practise."],
+  ["/practice", "Online test practice", "Timed drills for numerical, verbal, logical, trading and game-based tests."],
 ];
 
 export const RESOURCES = [

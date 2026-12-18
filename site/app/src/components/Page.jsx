@@ -19,8 +19,9 @@ const ORIGIN = "https://ahmadstrackr.me";
  * - `doc`: a long read (privacy, terms), set as a narrow column.
  * - `closing`: ends with the closing call to action.
  * - `scripts`: the page's own scripts, after /nav.js.
+ * - `modules`: the page's own ES module scripts (type="module").
  */
-export default function Page({ title, description, path, doc = false, bodyClass = "", closing = false, scripts = [], children }) {
+export default function Page({ title, description, path, doc = false, bodyClass = "", closing = false, scripts = [], modules = [], children }) {
   const fullTitle = `${title}: Ahmad's Trackr`;
   const url = path && `${ORIGIN}${path}`;
   return (
@@ -51,6 +52,9 @@ export default function Page({ title, description, path, doc = false, bodyClass 
         <script src="/vt.js"></script>
         {["/carry.js", "/nav.js", ...scripts].map((src) => (
           <script key={src} src={src} defer></script>
+        ))}
+        {modules.map((src) => (
+          <script key={src} type="module" src={src}></script>
         ))}
       </head>
       <body className={["guest", doc ? "doc-page" : "content-page", bodyClass].filter(Boolean).join(" ")}>

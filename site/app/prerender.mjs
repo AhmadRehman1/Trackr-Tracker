@@ -5,7 +5,7 @@
 //
 //   npm run pages                 write them (npm run build does this first)
 //   npm run pages -- --check      fail if any is out of date with its JSX (CI)
-import { readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { runnerImport } from "vite";
 
@@ -95,7 +95,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     }
     if (current === html) continue;
     stale.push(file);
-    if (!check) writeFileSync(path, html);
+    if (!check) {
+      mkdirSync(new URL(".", path), { recursive: true });
+      writeFileSync(path, html);
+    }
   }
   if (check && stale.length) {
     console.error(`Out of date with their JSX: ${stale.join(", ")}. Run \`npm run pages\` in site/app and commit the result.`);

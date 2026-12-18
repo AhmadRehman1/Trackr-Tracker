@@ -81,7 +81,8 @@ const appPackages = existsSync(new URL("../site/app/node_modules/preact-render-t
 test("every static page is up to date with its JSX", { skip: !appPackages && "site/app's packages aren't installed (npm ci in site/app)" }, async () => {
   const { renderPages } = await import("../site/app/prerender.mjs");
   const pages = await renderPages();
-  assert.deepEqual(Object.keys(pages).sort(), [...PAGES].sort(), "every page in site/public is in site/app/src/pages/index.js, and the other way round");
+  const DRILLS = readdirSync(new URL("practice/", DIR)).filter((f) => f.endsWith(".html")).map((f) => `practice/${f}`);
+  assert.deepEqual(Object.keys(pages).sort(), [...PAGES, ...DRILLS].sort(), "every page in site/public (and site/public/practice) is in site/app/src/pages/index.js, and the other way round");
   for (const [file, html] of Object.entries(pages)) assert.equal(read(file), html, `${file} is out of date: run npm run pages in site/app`);
 });
 

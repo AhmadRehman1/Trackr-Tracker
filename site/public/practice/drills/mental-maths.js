@@ -1,0 +1,76 @@
+import { sprintSum, examChoice, examTyped } from "./_arith.js";
+
+const sprint = (secs, label) => ({
+  id: `sprint-${secs}`,
+  label,
+  facts: [`${secs < 60 ? `${secs} seconds` : `${secs / 60} minute${secs > 60 ? "s" : ""}`}`, "type the answer", "as many as you can"],
+  blurb: "The four operations one at a time. A sum clears itself the instant you type the right answer, and a wrong keystroke costs nothing, so only speed counts.",
+  endless: true,
+  time: secs,
+  skip: false,
+  autoSubmit: true,
+  liveScore: true,
+  unit: "sums cleared",
+  next: (r) => sprintSum(r),
+  review: false,
+});
+
+const ALL = ["product", "decimal", "fraction", "percent", "missing", "negative", "divide"];
+
+export default {
+  id: "mental-maths",
+  name: "Mental maths",
+  kind: "paper",
+  formats: [
+    sprint(120, "Sprint: 2 minutes"),
+    sprint(60, "Sprint: 1 minute"),
+    sprint(300, "Sprint: 5 minutes"),
+    {
+      id: "80in8",
+      label: "80 in 8",
+      facts: ["80 questions", "8:00", "multiple choice", "−1 for a wrong answer", "no skip"],
+      blurb: "Two-digit products, decimals, fraction conversions, awkward percentages and answers that go negative, at six seconds a question. Each needs an answer before the next appears.",
+      time: 480,
+      skip: false,
+      autoAdvance: true,
+      marking: { right: 1, wrong: -1 },
+      liveScore: true,
+      build: (r) => Array.from({ length: 80 }, () => examChoice(r, ALL)),
+    },
+    {
+      id: "80in8-typed",
+      label: "80 in 8, typed",
+      facts: ["80 questions", "8:00", "type the answer", "−1 for a wrong answer", "no skip"],
+      blurb: "The same pace and difficulty, but you type every answer (press Enter) and there are no fractions.",
+      time: 480,
+      skip: false,
+      marking: { right: 1, wrong: -1 },
+      liveScore: true,
+      build: (r) => Array.from({ length: 80 }, () => examTyped(r, ["product", "decimal", "percent", "missing", "negative", "divide"])),
+    },
+    {
+      id: "50in5",
+      label: "50 in 5",
+      facts: ["50 questions", "5:00", "multiple choice", "−1 for a wrong answer"],
+      blurb: "Heavy on percentages and percentage change, with no paper: everything in your head.",
+      time: 300,
+      skip: true,
+      autoAdvance: true,
+      marking: { right: 1, wrong: -1 },
+      liveScore: true,
+      build: (r) => Array.from({ length: 50 }, () => examChoice(r, ["pctchange", "pctchange", "percent", "percent", "product", "divide", "decimal"])),
+    },
+    {
+      id: "60in6",
+      label: "60 in 6",
+      facts: ["60 questions", "6:00", "multiple choice", "−1 for a wrong answer", "no skip"],
+      blurb: "Six seconds a question, heavy on two- and three-digit multiplication and fraction conversions.",
+      time: 360,
+      skip: false,
+      autoAdvance: true,
+      marking: { right: 1, wrong: -1 },
+      liveScore: true,
+      build: (r) => Array.from({ length: 60 }, () => examChoice(r, ["product", "bigproduct", "bigproduct", "fraction", "fraction", "square", "missing"])),
+    },
+  ],
+};
