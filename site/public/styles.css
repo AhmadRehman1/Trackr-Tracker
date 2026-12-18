@@ -1984,9 +1984,9 @@ a.firm:hover { text-decoration: underline; }
        of the screen would look faded and take a tap a little off. Its rows
        arrive with the list instead (a-card). */
 
-    /* The other pages: their sections, steps, questions and test groups rise in.
-       Not a firm's programmes: their card is white, and faded text on it is hard to read. */
-    .content-page main :is(.how .steps > li, .faq details, .calendar-section, .prep-group, .feature-list > div, .doc h2, .az-group) {
+    /* The other pages: their sections, steps and questions rise in.
+       Not a firm's programmes or the test prep cards: they are white, and faded text on them is hard to read. */
+    .content-page main :is(.how .steps > li, .faq details, .calendar-section, .feature-list > div, .doc h2, .az-group) {
       animation: sd-rise var(--ease-out) both; animation-timeline: view(); animation-range: entry 5% cover 25%;
     }
 
@@ -2938,3 +2938,63 @@ div.peg { cursor: default; }
   font-size: 12px; font-weight: 700; letter-spacing: 0.06em; color: var(--muted); font-variant-numeric: tabular-nums;
 }
 .signup-card .sent-actions { margin: 20px 0 12px; }
+
+/* ---------------------------------------------------- Test prep */
+
+/* The kinds of firm in a sticky track, as on the A to Z; each firm in a
+   white card: its tests, what to expect, then its practice as rows that say
+   whose site they open. */
+.prep-jump {
+  position: sticky; top: 84px; z-index: 2; display: flex; gap: 2px; margin: 48px 0 0; padding: 4px;
+  background: var(--surface-2); border-radius: calc(var(--radius) + 4px); overflow-x: auto; scrollbar-width: none;
+}
+.prep-jump::-webkit-scrollbar { display: none; }
+.prep-jump a {
+  flex: none; display: inline-grid; place-items: center; min-height: 36px; padding: 0 14px; border-radius: var(--radius);
+  font-size: 14px; font-weight: 600; color: var(--muted); text-decoration: none; white-space: nowrap;
+  transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out);
+}
+.prep-jump a:hover { background: var(--surface); color: var(--text); }
+.prep-group { margin: 64px 0 0; scroll-margin-top: 148px; }
+.prep-group .section-title { margin: 0; font-size: clamp(26px, 3vw, 36px); letter-spacing: -0.035em; line-height: 1.1; }
+.prep-group .section-title .count { margin-left: 4px; font-size: inherit; letter-spacing: inherit; vertical-align: baseline; color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; }
+.prep-group .section-lede { margin-top: 10px; }
+.prep-list { margin: 20px 0 0; gap: 12px; align-items: start; }
+.prep-list > .prep-card {
+  display: flex; flex-direction: column; height: 100%; padding: 22px 24px 18px; border: 1px solid var(--border);
+  border-radius: calc(var(--radius) + 6px); background: var(--surface); scroll-margin-top: 148px;
+  transition: border-color 150ms var(--ease-out);
+}
+.prep-list > .prep-card:hover { border-color: color-mix(in oklab, var(--ink) 22%, transparent); }
+.prep-list > .prep-card:target { border-color: var(--accent); }
+.prep-card dt { font-size: 19px; gap: 6px 12px; }
+.prep-card dd { display: flex; flex-direction: column; flex: 1; margin: 10px 0 0; }
+.prep-card .prep-what { font-size: 15px; line-height: 1.6; color: var(--muted); }
+.prep-list dd ul.prep-links { display: block; list-style: none; margin: 16px 0 0; padding: 0; font-size: 15px; }
+.prep-links li { display: flex; justify-content: space-between; align-items: baseline; gap: 4px 16px; border-top: 1px solid var(--border); }
+.prep-list dd .prep-links a { flex: 1; min-width: 0; padding: 11px 0; color: var(--text); font-weight: 500; text-decoration: none; }
+.prep-list dd .prep-links a:hover { color: var(--accent); text-decoration: underline; }
+.prep-site { flex: none; font-size: 13px; color: var(--muted); }
+.prep-card .prep-firm { margin: auto 0 0; padding-top: 14px; font-size: 14px; }
+.prep-card .prep-links + .prep-firm { border-top: 1px solid var(--border); padding-top: 4px; }
+.prep-card .prep-firm a { padding: 10px 0; }
+.prep-card dd > :only-child { margin-bottom: 0; }
+/* The providers are short: three across on computers. */
+@media (min-width: 1024px) { #providers .prep-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 640px) {
+  .prep-jump { top: 72px; margin-top: 32px; }
+  .prep-list > .prep-card { padding: 18px 18px 14px; }
+  .prep-site { display: none; }
+}
+
+/* Opportunities and My applications: the page's two halves, so they read
+   as headings you switch between rather than a strip of small links. */
+.app-tabs .tabs { gap: clamp(20px, 3vw, 36px); margin-bottom: 12px; border-bottom: 1px solid var(--border); }
+.app-tabs .tabs button {
+  padding: 0 0 14px; font-size: clamp(20px, 2.2vw, 28px); font-weight: 700; letter-spacing: -0.03em; line-height: 1.15;
+  color: var(--muted); transition: color 150ms var(--ease-out);
+}
+.app-tabs .tabs button[aria-selected="true"] { color: var(--text); }
+.app-tabs .tabs .count { margin-left: 4px; font-size: 0.6em; letter-spacing: 0; color: var(--muted); font-variant-numeric: tabular-nums; vertical-align: 0.35em; }
+.app-tabs .tab-line { bottom: -1px; height: 2px; }
+@media (max-width: 640px) { .app-tabs .tabs button { min-height: 44px; } }

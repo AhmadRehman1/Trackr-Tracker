@@ -24,9 +24,10 @@ export function linkEmail(link, name, { replacement = false } = {}) {
 <tr><td align="center" style="padding:28px 12px;">
 <!--[if mso]><table role="presentation" width="560" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;table-layout:fixed;border-collapse:separate;">
-<tr><td align="left" style="padding:0 4px 18px;font:700 23px/30px Georgia,'Times New Roman',serif;color:#14161a;">Ahmad's <s style="color:#1e3a8a;font-style:italic;">Trackr</s></td></tr>
-<tr><td align="left" bgcolor="#fffffe" style="padding:26px 22px;border:1px solid #e6e6e1;border-radius:6px;font-family:${font};font-size:16px;line-height:24px;color:#14161a;overflow-wrap:anywhere;">
-<h1 style="margin:0 0 18px;font-size:26px;line-height:32px;letter-spacing:-0.7px;color:#14161a;">${heading}</h1>
+<tr><td align="left" style="padding:0 2px 16px;border-bottom:2px solid #14161a;font:700 23px/30px Georgia,'Times New Roman',serif;color:#14161a;">Ahmad's <s style="color:#1e3a8a;font-style:italic;">Trackr</s></td></tr>
+<tr><td style="height:20px;line-height:20px;font-size:0;">&nbsp;</td></tr>
+<tr><td align="left" bgcolor="#fffffe" style="padding:28px 24px;border:1px solid #e6e6e1;border-radius:10px;font-family:${font};font-size:16px;line-height:24px;color:#14161a;overflow-wrap:anywhere;">
+<h1 style="margin:0 0 18px;font-size:30px;line-height:34px;font-weight:700;letter-spacing:-1.2px;color:#14161a;">${heading}</h1>
 <p style="margin:0 0 6px;">${esc(hello)}</p>
 <p style="margin:0 0 20px;">${intro}</p>
 <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>

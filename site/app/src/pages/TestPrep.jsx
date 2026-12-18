@@ -43,30 +43,37 @@ const spaced = (items) =>
     </Fragment>
   ));
 
-const Out = ({ url, label }) => (
-  <a href={url} target="_blank" rel="noopener noreferrer">
-    {label}
-  </a>
+/** The site a link goes to, as people know it: "hirevue.com". */
+const siteOf = (url) => new URL(url).hostname.replace(/^www\./, "");
+
+/** Practice links as rows: what it is, and whose site it's on. */
+const Links = ({ links }) => (
+  <ul className="prep-links">
+    {links.map((p) => (
+      <li key={p.url}>
+        <a href={p.url} target="_blank" rel="noopener noreferrer">
+          {p.label}
+        </a>
+        <span className="prep-site">{siteOf(p.url)}</span>
+      </li>
+    ))}
+  </ul>
 );
+
+const Tests = ({ tests }) => tests.length > 0 && <span className="tests">{tests.join(" · ")}</span>;
 
 function FirmRow({ firm }) {
   const tests = firm.tests.filter((t) => t !== "own");
   const practice = PROVIDERS.filter((p) => tests.includes(p.name) && p.url);
-  const links = [...firm.prep, ...practice].map((p) => <Out url={p.url} label={p.label} />);
+  const links = [...firm.prep, ...practice];
   return (
-    <div id={anchorOf(firm.name)}>
+    <div className="prep-card" id={anchorOf(firm.name)}>
       <dt>
-        {firm.name}
-        {tests.length > 0 && (
-          <>
-            {" "}
-            <span className="tests">{tests.join(" · ")}</span>
-          </>
-        )}
+        {firm.name} <Tests tests={tests} />
       </dt>
       <dd>
-        <p>{firm.what}</p>
-        {links.length > 0 && <p className="prep-links">{spaced(links)}</p>}
+        <p className="prep-what">{firm.what}</p>
+        {links.length > 0 && <Links links={links} />}
         <p className="prep-firm">
           <a href={`/firms/${slugOf(firm.name)}`}>{firm.name}’s programmes and closing dates</a>
         </p>
@@ -79,19 +86,11 @@ function ProviderRow({ provider: p }) {
   // Providers with no official practice have a tip instead: "Pymetrics games: there's no..."
   const tip = p.url ? null : p.label.split(": ").slice(1).join(": ");
   return (
-    <div>
+    <div className="prep-card">
       <dt>
         {p.name} <span className="tests">{p.stage}</span>
       </dt>
-      <dd>
-        {p.url ? (
-          <p className="prep-links">
-            <Out url={p.url} label={p.label} />
-          </p>
-        ) : (
-          <p>{`${tip.charAt(0).toUpperCase()}${tip.slice(1)}.`}</p>
-        )}
-      </dd>
+      <dd>{p.url ? <Links links={[p]} /> : <p className="prep-what">{`${tip.charAt(0).toUpperCase()}${tip.slice(1)}.`}</p>}</dd>
     </div>
   );
 }
@@ -116,23 +115,24 @@ export default function TestPrep() {
           What {FIRMS.length} firms usually ask spring week and insight applicants to sit, with their own advice and free official practice. Firms change their tests from year to year, so the invite always wins. Your
           tracker shows the same thing on each application. To practise the formats themselves, try the <a href="/practice">timed online test drills</a>.
         </p>
-        <nav className="jump" aria-label="On this page">
-          {spaced([
-            ...groups.map(([[id, title]]) => (
-              <a href={`#${id}`} key={id}>
-                {title}
-              </a>
-            )),
-            <a href="#providers">Practice by test</a>,
-          ])}
-        </nav>
       </section>
       <HeadFigures items={[[FIRMS.length, "firms’ tests"], [PROVIDERS.length, "test providers"], [PRACTICE_LINKS, "free official practice links"]]} />
       </div>
+      <div className="prep-body">
+      <nav className="prep-jump" aria-label="On this page">
+        {spaced([
+          ...groups.map(([[id, title]]) => (
+            <a href={`#${id}`} key={id}>
+              {title}
+            </a>
+          )),
+          <a href="#providers">Practice by test</a>,
+        ])}
+      </nav>
       {groups.map(([[id, title], firms]) => (
         <section className="prep-group" id={id} aria-labelledby={`${id}-title`} key={id}>
           <h2 className="section-title" id={`${id}-title`}>
-            {title}
+            {title} <span className="count">{firms.length}</span>
           </h2>
           <dl className="prep-list">
             {firms.map((firm) => (
@@ -143,7 +143,7 @@ export default function TestPrep() {
       ))}
       <section className="prep-group" id="providers" aria-labelledby="providers-title">
         <h2 className="section-title" id="providers-title">
-          Practice by test
+          Practice by test <span className="count">{PROVIDERS.length}</span>
         </h2>
         <p className="section-lede">When you know which company runs the test, practise on its own site. When you don't, SHL and Cappfinity are the most common for spring weeks.</p>
         <dl className="prep-list">
@@ -152,6 +152,7 @@ export default function TestPrep() {
           ))}
         </dl>
       </section>
+      </div>
     </Page>
   );
 }

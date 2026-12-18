@@ -500,9 +500,7 @@ function renderHtml({ edition, groups, comingUp, later, trackerUrl, words, headl
   const firms = [...new Set([...groups.flatMap((g) => g.entries), ...comingUp].map((e) => e.company))];
   const preheader = [...highlights, firms.slice(0, 6).join(", ")].filter(Boolean).join(" · ");
 
-  const summary = highlights.map((h) =>
-    `<span style="display:inline-block;margin:4px 14px 0 0;color:${h.includes("closing") ? "#a1262b" : "#5d616b"};font-size:14px;font-weight:600;">${esc(h)}</span>`,
-  ).join("");
+  const summary = renderFigures(highlights);
 
   // Give imminent deadlines priority without duplicating any rows.
   const upcoming = renderComingUp(comingUp, trackerUrl, words, now);
@@ -546,7 +544,10 @@ function renderHtml({ edition, groups, comingUp, later, trackerUrl, words, headl
   .deadline { display:block !important; text-align:left !important; padding:6px 0 0 !important; }
   .detail { display:block !important; }
   .masthead { padding:16px 0 !important; }
-  .masthead h1 { font-size:26px !important; }
+  .masthead h1 { font-size:28px !important; }
+  .figure { padding:12px 8px 12px 0 !important; }
+  .figure + .figure { padding-left:10px !important; }
+  .figure strong { font-size:26px !important; }
 }
 </style>
 </head>
@@ -560,15 +561,16 @@ function renderHtml({ edition, groups, comingUp, later, trackerUrl, words, headl
 <td>${wordmark(brandImage)}</td>
 <td align="right" style="font:600 12px ${FONT};letter-spacing:0.07em;text-transform:uppercase;color:#5d616b;">${esc(formatDate(now.toISOString().slice(0, 10)))}</td>
 </tr></table></td></tr>
-<tr><td class="masthead" style="padding:18px 2px;border-top:2px solid #14161a;border-bottom:1px solid #e6e6e1;color:#14161a;">
+<tr><td class="masthead" style="padding:22px 2px 8px;border-top:2px solid #14161a;color:#14161a;">
 <div style="font-size:12px;letter-spacing:0.12em;font-weight:700;text-transform:uppercase;color:#1e3a8a;">${esc(edition)}</div>
-<h1 style="margin:8px 0 0;font-family:${FONT};font-size:32px;line-height:1.16;font-weight:700;letter-spacing:-0.04em;color:#14161a;">${esc(headline)}</h1>
-${summary ? `<div style="margin-top:9px;line-height:1.45;">${summary}</div>` : ""}
-${intro ? `<div style="margin-top:12px;font-size:14px;line-height:1.5;color:#5d616b;">${esc(intro)}</div>` : ""}
+<h1 style="margin:10px 0 0;font-family:${FONT};font-size:36px;line-height:1.1;font-weight:700;letter-spacing:-0.045em;color:#14161a;">${esc(headline)}</h1>
+${intro ? `<div style="margin-top:12px;font-size:15px;line-height:1.5;color:#5d616b;">${esc(intro)}</div>` : ""}
+${trackerUrl && words && !welcome ? `<div style="margin-top:18px;">${button(trackerUrl, words.open)}</div>` : ""}
+${summary}
 </td></tr>
 ${welcome ? renderWelcome(welcome, trackerUrl) : ""}
 ${body}
-<tr><td style="padding:24px 4px 8px;font-size:13px;line-height:1.6;color:#5d616b;">${footer}</td></tr>
+<tr><td style="padding:40px 2px 8px;"><div style="padding-top:16px;border-top:1px solid #e6e6e1;font-size:13px;line-height:1.6;color:#5d616b;">${footer}</div></td></tr>
 </table>
 </td></tr>
 </table>
@@ -583,7 +585,7 @@ function renderGroup(group, now, trackerUrl) {
   const rows = shown.map((e, i) => renderEntry(e, i, now, group.highlight)).join("") + moreRow(group.entries.length - shown.length, trackerUrl);
   return `${sectionHeading(group.title, group.entries.length, group.note)}
 <tr><td>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${bg};border:1px solid ${border};border-radius:6px;border-collapse:separate;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${bg};border:1px solid ${border};border-radius:10px;border-collapse:separate;">
 ${rows}
 </table>
 </td></tr>
@@ -596,7 +598,7 @@ function renderEntry(entry, index, now, highlight) {
     .map((m) => `<span style="color:#5d616b;">${esc(m)}</span>`)
     .join(` <span style="color:#e6e6e1;">&middot;</span> `);
 
-  return `<tr><td style="padding:17px 16px;${index > 0 ? "border-top:1px solid #e6e6e1;" : ""}">
+  return `<tr><td style="padding:18px 20px;${index > 0 ? "border-top:1px solid #e6e6e1;" : ""}">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
 <td class="detail" valign="top" style="font-family:${FONT};overflow-wrap:anywhere;">
 <div style="font-family:${FONT};font-size:17px;line-height:1.35;font-weight:700;color:#14161a;">${esc(entry.company)}</div>
@@ -623,7 +625,7 @@ function renderComingUp(entries, trackerUrl, words, now) {
       const meta = e.places
         ? `Event · ${seriesSummary(e)}`
         : [e.kind, applyWith && `Apply with ${applyWith}`].filter(Boolean).join(" · ");
-      return `<tr><td style="padding:15px 16px;${i > 0 ? "border-top:1px solid #e6e6e1;" : ""}">
+      return `<tr><td style="padding:15px 20px;${i > 0 ? "border-top:1px solid #e6e6e1;" : ""}">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
 <td class="detail" valign="top" style="font-family:${FONT};overflow-wrap:anywhere;font-size:14px;line-height:1.4;">
 <strong style="color:#14161a;">${esc(e.company)}</strong> <span style="color:#5d616b;">&middot;</span> <a href="${esc(e.url)}" style="color:#1e3a8a;text-decoration:none;">${esc(e.title)}</a>
@@ -636,7 +638,7 @@ ${when ? `<td class="deadline" valign="top" align="right" style="padding-left:12
     .join("\n") + moreRow(all.length - MAX_COMING_UP, trackerUrl);
   return `${sectionHeading("Coming up", entries.length, comingUpNote(words), trackerUrl && words && checklistLink(trackerUrl, words.update))}
 <tr><td>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#fffffe;border:1px solid #e6e6e1;border-radius:6px;border-collapse:separate;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#fffffe;border:1px solid #e6e6e1;border-radius:10px;border-collapse:separate;">
 ${rows}
 </table>
 </td></tr>
@@ -676,7 +678,7 @@ function renderReminders(reminders, trackerUrl) {
         .map((p) => (p.url ? `<a href="${esc(p.url)}" style="color:#1e3a8a;text-decoration:none;font-weight:600;">${esc(p.label)}</a>` : esc(p.label)))
         .join(` <span style="color:#e6e6e1;">&middot;</span> `);
       const title = r.url ? `<a href="${esc(r.url)}" style="color:#1e3a8a;text-decoration:none;">${esc(r.title)}</a>` : esc(r.title);
-      return `<tr><td style="padding:12px 16px;${i > 0 ? "border-top:1px solid #e6e6e1;" : ""}font-family:${FONT};font-size:14px;line-height:1.4;">
+      return `<tr><td style="padding:14px 20px;${i > 0 ? "border-top:1px solid #e6e6e1;" : ""}font-family:${FONT};font-size:14px;line-height:1.4;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
 <td class="detail" valign="top" style="overflow-wrap:anywhere;"><strong style="color:#14161a;">${esc(r.company)}</strong> <span style="color:#5d616b;">&middot;</span> ${title}
 ${links ? `<div style="margin-top:4px;font-size:12px;color:#5d616b;">Practice: ${links}</div>` : ""}</td>
@@ -687,7 +689,7 @@ ${links ? `<div style="margin-top:4px;font-size:12px;color:#5d616b;">Practice: $
     .join("\n");
   return `${sectionHeading("Your next steps", reminders.length, "Due today or tomorrow, from the dates on your tracker.", trackerUrl && checklistLink(myApplicationsUrl(trackerUrl), "My applications"))}
 <tr><td>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#fffffe;border:1px solid #e6e6e1;border-radius:6px;border-collapse:separate;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#fffffe;border:1px solid #e6e6e1;border-radius:10px;border-collapse:separate;">
 ${rows}
 </table>
 </td></tr>
@@ -704,12 +706,12 @@ function renderApplicationsSummary(applications, trackerUrl) {
 // First email after joining: what the tracker is, and a big button.
 function renderWelcome(welcome, trackerUrl) {
   return `<tr><td style="padding:12px 0 4px;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#fffffe;border:1px solid #e6e6e1;border-radius:6px;border-collapse:separate;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#fffffe;border:1px solid #e6e6e1;border-radius:10px;border-collapse:separate;">
 <tr><td style="padding:20px;font-family:${FONT};font-size:15px;line-height:1.5;color:#14161a;">
 <div>${esc(welcome)}</div>
 ${
   trackerUrl
-    ? `<div style="margin-top:12px;"><a href="${esc(trackerUrl)}" style="display:inline-block;padding:13px 22px;border-radius:6px;background:#1e3a8a;color:#fffffe;font-weight:700;text-decoration:none;">Open your tracker</a></div>
+    ? `<div style="margin-top:14px;">${button(trackerUrl, "Open your tracker")}</div>
 <div style="margin-top:10px;font-size:12px;color:#5d616b;">${esc(LINK_IS_PRIVATE)}</div>`
     : ""
 }
@@ -725,11 +727,38 @@ export function renderLinkEmail({ link, name }) {
 }
 
 function sectionHeading(title, count, note, link) {
-  return `<tr><td style="padding:26px 2px 10px;">
-<h2 style="margin:0;font-family:${FONT};font-size:19px;line-height:1.3;font-weight:700;letter-spacing:-0.02em;color:#14161a;">${esc(title)}${count === null ? "" : ` <span style="font-size:15px;font-weight:500;color:#5d616b;">&middot; ${count}</span>`}</h2>
+  return `<tr><td style="padding:36px 2px 12px;">
+<h2 style="margin:0;padding-top:12px;border-top:2px solid #14161a;font-family:${FONT};font-size:21px;line-height:1.25;font-weight:700;letter-spacing:-0.03em;color:#14161a;">${esc(title)}${count === null ? "" : ` <span style="font-weight:600;color:#5d616b;">${count}</span>`}</h2>
 ${note || link ? `<div style="margin-top:4px;font-size:14px;line-height:1.5;color:#5d616b;">${esc(note ?? "")}${link ? ` ${link}` : ""}</div>` : ""}
 </td></tr>
 `;
+}
+
+/** The one filled button an email has: open the tracker. */
+function button(url, text) {
+  return `<a href="${esc(url)}" style="display:inline-block;padding:13px 22px;border-radius:6px;background:#1e3a8a;color:#fffffe;font-family:${FONT};font-size:15px;font-weight:700;text-decoration:none;">${esc(text)}</a>`;
+}
+
+/**
+ * The masthead's highlights ("2 closing within 7 days") as a ruled row of
+ * figures, as on the site. One without a number in front, or more than four,
+ * and they stay a line of words.
+ */
+function renderFigures(highlights) {
+  if (highlights.length === 0) return "";
+  const split = highlights.map((h) => /^(\d+) (.+)$/.exec(h));
+  if (highlights.length > 4 || split.some((m) => !m)) {
+    return `<div style="margin-top:16px;font-size:14px;line-height:1.6;font-weight:600;color:#5d616b;">${highlights.map((h) => `<span style="${h.includes("closing") ? "color:#a1262b;" : ""}">${esc(h)}</span>`).join(" &middot; ")}</div>`;
+  }
+  const cells = split
+    .map(([, n, label], i) => {
+      const colour = label.startsWith("closing") ? "#a1262b" : "#14161a";
+      return `<td class="figure" valign="top" width="${Math.floor(100 / split.length)}%" style="padding:14px 16px 14px ${i ? "16px" : "0"};${i ? "border-left:1px solid #e6e6e1;" : ""}font-family:${FONT};">
+<strong style="display:block;font-size:34px;line-height:1;font-weight:700;letter-spacing:-0.04em;color:${colour};">${esc(n)}</strong>
+<span style="display:block;margin-top:8px;font-size:13px;line-height:1.35;color:#5d616b;">${esc(label)}</span></td>`;
+    })
+    .join("");
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:24px;border-top:1px solid #e6e6e1;border-bottom:1px solid #e6e6e1;"><tr>${cells}</tr></table>`;
 }
 
 function checklistLink(url, text) {
@@ -772,7 +801,7 @@ function renderApplication(application, highlight, colspan) {
   ].filter(Boolean);
 
   return `<tr><td colspan="${colspan}" style="padding-top:10px;font-family:${FONT};">
-<div style="padding:8px 10px;border-radius:4px;background:#fafaf8;font-size:12px;line-height:1.7;color:#3a3d44;">${lines.join("")}</div>
+<div style="padding:10px 12px;border-radius:6px;background:#f3f3ef;font-size:12px;line-height:1.7;color:#3a3d44;">${lines.join("")}</div>
 </td></tr>`;
 }
 
