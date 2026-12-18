@@ -4,6 +4,7 @@ import HeadFigures from "../components/HeadFigures.jsx";
 import { DRILLS, GROUPS } from "../lib/drills.js";
 import { LOGOS } from "../lib/logos.js";
 import { FIRMS } from "../../../../src/firm-tests.js";
+import { slugOf } from "../lib/firms.js";
 
 // /practice: every online test drill, grouped by the kind of test, which
 // firms send something like each, and your scores on this device (filled
@@ -38,7 +39,9 @@ export const firmSlug = (name) => name.toLowerCase().replace(/&/g, "and").replac
 // Everything a search for a firm should match: its name, its tests' providers and its drills.
 const searchText = (f, drills) => [f.name, ...f.tests.filter((t) => t !== "own"), ...drills.map((d) => d.name)].join(" ").toLowerCase();
 const PROVIDER_COUNT = new Set([...Object.keys(BY_PROVIDER), ...FIRM_ROWS.flatMap(([f]) => f.tests.filter((t) => t !== "own"))]).size;
-const WALL = FIRM_ROWS.filter(([f]) => LOGOS[firmSlug(f.name)]);
+// The test preparation page's anchor for a firm (as TestPrep.jsx makes it).
+const prepAnchor = (name) => name.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const testsOf = (f) => f.tests.filter((t) => t !== "own");
 const MATCHED = FIRM_ROWS.filter(([, d]) => d.length).length;
 // What to say for a firm with nothing to practise here.
 function noDrills(f) {
@@ -48,13 +51,58 @@ function noDrills(f) {
   return "We haven’t found which online test it sends. The numerical and situational judgement drills are the safest start.";
 }
 
-const joinLinks = (drills) =>
-  drills.map((d, i) => (
-    <Fragment key={d.slug}>
-      {i > 0 && ", "}
-      <a href={`/practice/${d.slug}`}>{d.name}</a>
-    </Fragment>
-  ));
+/** A firm's tile: its logo where we have one, else its name. Opens its panel. */
+function FirmTile({ f, drills }) {
+  const logo = LOGOS[firmSlug(f.name)];
+  return (
+    <li data-search={searchText(f, drills)}>
+      <button type="button" className={logo ? "firm-tile has-logo" : "firm-tile"} popovertarget={`firm-${firmSlug(f.name)}`} title={f.name}>
+        {logo ? <img src={`/practice/logos/${logo}`} alt={f.name} loading="lazy" decoding="async" /> : <span>{f.name}</span>}
+      </button>
+    </li>
+  );
+}
+
+/** One firm, opened from its tile: what it sends, and the drills that train it. */
+function FirmPanel({ f, drills }) {
+  const id = `firm-${firmSlug(f.name)}`;
+  const tests = testsOf(f);
+  return (
+    <div className="firm-panel" id={id} popover="auto" role="dialog" aria-labelledby={`${id}-name`}>
+      <div className="firm-panel-head">
+        <div>
+          <h3 id={`${id}-name`}>{f.name}</h3>
+          {tests.length > 0 && <p className="tests">{tests.join(" · ")}</p>}
+        </div>
+        <button type="button" className="firm-panel-close" popovertarget={id} popovertargetaction="hide">
+          Close
+        </button>
+      </div>
+      <p className="firm-panel-what">{f.what}</p>
+      {drills.length > 0 ? (
+        <>
+          <p className="firm-panel-label">Drills that train it</p>
+          <ul className="firm-panel-drills">
+            {drills.map((d) => (
+              <li key={d.slug}>
+                <a href={`/practice/${d.slug}`}>
+                  <strong>{d.name}</strong>
+                  <span>{d.short}</span>
+                </a>
+                <span className="drill-card-best" data-best={d.slug}></span>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : (
+        <p className="firm-panel-none">{noDrills(f)}</p>
+      )}
+      <p className="firm-panel-more">
+        <a href={`/firms/${slugOf(f.name)}`}>Programmes and closing dates</a> <a href={`/test-prep#${prepAnchor(f.name)}`}>Its own advice</a>
+      </p>
+    </div>
+  );
+}
 
 export default function Practice() {
   return (
@@ -69,7 +117,7 @@ export default function Practice() {
         <section className="page-head practice-head" aria-labelledby="page-title">
           <p className="kicker">Online test practice</p>
           <h1 id="page-title">Which online assessment does your firm send?</h1>
-          <p className="lede">Pick the firm, see who builds its test, and start the drills that train it. Every question is written or generated for this site, and your scores stay on this device.</p>
+          <p className="lede">Pick your firm to see which test it sends and the drills that train it. Every question is written or generated for this site, and your scores stay on this device.</p>
         </section>
         <HeadFigures items={[[DRILLS.length, "drills"], [FIRM_ROWS.length, "firms"], [PROVIDER_COUNT, "test providers"]]} />
         <div className="firm-find" role="search">
@@ -78,57 +126,17 @@ export default function Practice() {
           </label>
           <div className="firm-find-row">
             <input id="firm-q" className="firm-find-input" type="search" placeholder="Barclays, SHL, Pymetrics, Motion…" autoComplete="off" aria-describedby="firm-count" />
-            <a className="firm-find-all" href="#firms">
-              See all {FIRM_ROWS.length} firms
-            </a>
           </div>
           <p className="firm-count" id="firm-count" aria-live="polite"></p>
         </div>
-        <ul className="logo-wall" aria-label="Firms">
-          {WALL.map(([f, drills]) => (
-            <li key={f.name} data-search={searchText(f, drills)}>
-              <a href={`#firm-${firmSlug(f.name)}`} title={f.name}>
-                <img src={`/practice/logos/${LOGOS[firmSlug(f.name)]}`} alt={f.name} loading="lazy" decoding="async" />
-              </a>
-            </li>
-          ))}
-        </ul>
-        <nav className="jump" aria-label="On this page">
-          {GROUPS.map(([id, title], i) => (
-            <Fragment key={id}>
-              {i > 0 && " "}
-              <a href={`#${id}`}>{title}</a>
-            </Fragment>
-          ))}{" "}
-          <a href="#firms">By firm</a> <a href="#progress">Your progress</a>
-        </nav>
       </div>
 
-      <section className="prep-group" id="firms" aria-labelledby="firms-title">
-        <h2 className="section-title" id="firms-title">
-          Firms and the drills for them
-        </h2>
-        <p className="section-lede">
-          {MATCHED} of {FIRM_ROWS.length} firms send a test we have drills for. This is from the tests each firm usually sends (see <a href="/test-prep">Test preparation</a> for the sources and the firms’ own advice). Firms change their tests from year to year, so check the invite.
-        </p>
-        <dl className="prep-list firm-rows-list">
+      <section className="practice-firms" id="firms" aria-label="Firms">
+        <ul className="firm-grid">
           {FIRM_ROWS.map(([f, drills]) => (
-            <div key={f.name} id={`firm-${firmSlug(f.name)}`} data-search={searchText(f, drills)}>
-              <dt>
-                {f.name}
-                {f.tests.filter((t) => t !== "own").length > 0 && (
-                  <>
-                    {" "}
-                    <span className="tests">{f.tests.filter((t) => t !== "own").join(" · ")}</span>
-                  </>
-                )}
-              </dt>
-              <dd>
-                <p className={drills.length ? "prep-links" : "prep-links is-none"}>{drills.length ? joinLinks(drills) : noDrills(f)}</p>
-              </dd>
-            </div>
+            <FirmTile f={f} drills={drills} key={f.name} />
           ))}
-        </dl>
+        </ul>
         <div className="empty-note firm-empty" id="firm-empty" hidden>
           <p>
             No firm matches “<span id="firm-empty-q"></span>”.
@@ -140,6 +148,26 @@ export default function Practice() {
             </button>
           </p>
         </div>
+        <p className="firm-grid-note">
+          {MATCHED} of {FIRM_ROWS.length} firms send a test we have drills for, going by the tests each firm usually sends. Firms change their tests from year to year, so check the invite.
+        </p>
+        {FIRM_ROWS.map(([f, drills]) => (
+          <FirmPanel f={f} drills={drills} key={f.name} />
+        ))}
+      </section>
+      <section className="practice-kinds" aria-labelledby="kinds-title">
+        <h2 className="practice-kinds-title" id="kinds-title">
+          Or practise by kind of test
+        </h2>
+      <nav className="prep-jump practice-jump" aria-label="On this page">
+        {GROUPS.map(([id, title], i) => (
+          <Fragment key={id}>
+            {i > 0 && " "}
+            <a href={`#${id}`}>{title}</a>
+          </Fragment>
+        ))}{" "}
+        <a href="#progress">Your progress</a>
+      </nav>
       </section>
 
       {GROUPS.map(([id, title, text]) => (
