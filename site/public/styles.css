@@ -2652,3 +2652,44 @@ a.firm:hover { color: var(--accent); }
 .landing .preview-list { padding: 0 20px; background: var(--surface); border: 1px solid var(--border); border-radius: calc(var(--radius) + 6px); }
 .landing .preview-list li:last-child { border-bottom: 0; }
 @media (max-width: 640px) { .landing .preview-list { padding: 0 16px; } }
+
+/* ------------------------------------------------ Sign up, finished */
+
+/* The form in one white card: a filled field and the button at the same
+   height, what happens next under them, and signing in (or the terms) at
+   its foot under a hairline. */
+.signup-card {
+  margin-top: 32px; max-width: 36em; padding: clamp(20px, 3vw, 32px);
+  background: var(--surface); border: 1px solid var(--border); border-radius: calc(var(--radius) + 10px);
+}
+.signup-card .signup-form { margin-top: 0; max-width: none; }
+.signup-card .join-field label { font-size: 15px; font-weight: 600; }
+.signup-card .signup-form input {
+  min-height: 52px; border: 1px solid transparent; border-radius: calc(var(--radius) + 4px);
+  background: var(--surface-2); font-size: 16px;
+  transition: border-color 200ms var(--ease-out), background-color 200ms var(--ease-out);
+}
+.signup-card .signup-form input:hover { border-color: var(--border); }
+.signup-card .signup-form input:focus { border-color: var(--accent); background: var(--surface); }
+.signup-card .signup-form button { min-height: 52px; border-radius: calc(var(--radius) + 4px); }
+.signup-card .join-proof:empty { display: none; }
+.signup-card .join-note { margin-top: 14px; font-size: 13px; line-height: 1.5; color: var(--muted); }
+.signup-card .signup-have { margin: 0 0 20px; background: var(--surface-2); border: 0; border-radius: calc(var(--radius) + 4px); }
+.signup-card .signup-sent { margin-top: 0; max-width: none; padding: 0; border: 0; background: none; }
+.signup-card .signup-switch { margin: 24px 0 0; padding-top: 16px; border-top: 1px solid var(--border); font-size: 14px; color: var(--muted); }
+.signup-card .signup-legal { margin-top: 6px; }
+
+/* Signing in: one card in the middle of the page. */
+@media (min-width: 1024px) {
+  .signup.single { grid-template-columns: minmax(0, 560px); justify-content: center; padding-top: 120px; }
+}
+.signup.single .signup-card { max-width: none; }
+
+/* What you get: numbered like the front page's story. */
+.signup-points .email-points { counter-reset: point; }
+.signup-points .email-points li { counter-increment: point; }
+.signup-points .email-points li::before {
+  content: counter(point, decimal-leading-zero); display: block; margin-bottom: 10px;
+  font-size: 12px; font-weight: 700; letter-spacing: 0.06em; color: var(--muted); font-variant-numeric: tabular-nums;
+}
+.signup-card .sent-actions { margin: 20px 0 12px; }
