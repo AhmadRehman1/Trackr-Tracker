@@ -2575,3 +2575,5 @@ a.firm:hover { color: var(--accent); }
 .app-page:not(.guest) .settings .settings-tools > .install h3 { font-size: 17px; }
 .settings .set-group-body .field { align-content: start; }
 .settings .set-group-body .field :is(select, input[type="text"]) { width: 100%; max-width: 100%; margin: 0; height: 44px; }
+/* A section with nothing to offer today (no areas or firm types on the list) hides its heading too. */
+.browse .filter-section:not(:has(label, select, button)) { display: none; }

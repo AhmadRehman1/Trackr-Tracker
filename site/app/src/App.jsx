@@ -381,27 +381,7 @@ export default function App({ boot }) {
   const showToast = useCallback((text, undo) => setToast({ id: Date.now(), text, undo }), []);
   const hideToast = useCallback(() => setToast(null), []);
 
-  /** Your university: kept on this device in the demo, saved with your tracker otherwise. */
-  const setUniversity = useCallback(
-    async (university) => {
-      const value = university || null;
-      setData((d) => ({ ...d, me: { ...d.me, university: value } }));
-      if (demo) {
-        store("my-university", value);
-        return;
-      }
-      try {
-        const me = await api(tokenRef.current, "PUT", "/api/me/settings", { university: value });
-        setData((d) => ({ ...d, me }));
-      } catch {
-        setSave("Couldn't save your university", true);
-      }
-    },
-    [demo, setSave],
-  );
-
   const ctx = {
-    setUniversity,
     token,
     tokenRef,
     setToken,

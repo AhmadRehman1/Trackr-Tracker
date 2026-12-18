@@ -5,7 +5,6 @@ import { describeWhen, OPEN_SECTIONS } from "../lib/dates.js";
 import { firmPath } from "../lib/firms.js";
 import { byFirm, campusOf, cityCounts, soonestOf, filtersOn, isNew, matchingListings, openRank, resolveType, tagCounts, typeCounts } from "../lib/listings.js";
 import { TAG_GROUPS, TAGS } from "../lib/tags.js";
-import UniversitySelect from "./UniversitySelect.jsx";
 import { Launcher } from "./Assistant.jsx";
 import { useGlide, useLinger } from "../lib/motion.jsx";
 import Card, { SkeletonCard } from "./Card.jsx";
@@ -18,7 +17,7 @@ import StatsBar from "./StatsBar.jsx";
  * Search and the other filters are in a sticky sidebar on wide screens.
  */
 export default function Browse() {
-  const { data, view, updateView, demo, guest, setUniversity, saveProgress, showToast } = useApp();
+  const { data, view, updateView, demo, guest, saveProgress, showToast } = useApp();
   const [showAll, setShowAll] = useState(false);
   const type = resolveType(view, data?.me);
   const shownView = useMemo(() => ({ ...view, type }), [view, type]);
@@ -155,20 +154,12 @@ export default function Browse() {
         </div>
         <div className="filter-section">
         <p className="side-label" aria-hidden="true">Narrow down</p>
-        <div className="uni-row">
-          <label className="uni-label" htmlFor="uni-filter">
-            Your university
+        {/* Your university is set in Settings; with it set, other campuses' events can still be shown. */}
+        {campusCount > 0 && (
+          <label className="check">
+            <input type="checkbox" id="all-campuses" checked={!!view.allCampuses} onChange={(e) => updateView({ allCampuses: e.target.checked })} /> Show every university&apos;s events ({campusCount})
           </label>
-          <UniversitySelect id="uni-filter" value={data?.me?.university ?? ""} onChange={setUniversity} />
-          <span className="hint">
-            {data?.me?.university ? "Campus events at other universities are hidden." : "Choose yours to see the events on your campus."}
-          </span>
-          {campusCount > 0 && (
-            <label className="check">
-              <input type="checkbox" id="all-campuses" checked={!!view.allCampuses} onChange={(e) => updateView({ allCampuses: e.target.checked })} /> Show every university&apos;s events ({campusCount})
-            </label>
-          )}
-        </div>
+        )}
         <div className="row">
           <TagSelect id="area-filter" label="Area" any="Any area" groups={TAG_GROUPS.filter((g) => g.id === "area")} counts={tags} value={view.area} onChange={(area) => updateView({ area })} />
           <TagSelect id="firm-filter" label="Firm type" any="Any kind of firm" groups={TAG_GROUPS.filter((g) => g.id === "firm")} counts={tags} value={view.firm} onChange={(firm) => updateView({ firm })} />
