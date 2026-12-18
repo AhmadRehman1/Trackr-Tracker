@@ -10,6 +10,8 @@ export default function Settings() {
   const { data, setData, call, setSettingsOpen } = useApp();
   const me = data?.me;
   const [note, setNote] = useState(null);
+  // Something changed since the last save, so the save bar says so.
+  const [dirty, setDirty] = useState(false);
   // The form starts again from your saved settings when they change
   // elsewhere (the footer's emails switch), not after you save it here,
   // so focus stays on Save.
@@ -19,7 +21,10 @@ export default function Settings() {
   const shape = `${me?.name}|${frequency}|${(me?.types ?? []).join()}|${me?.university}|${me?.year}`;
   useEffect(() => {
     if (savedHere.current) savedHere.current = false;
-    else setVersion((v) => v + 1);
+    else {
+      setVersion((v) => v + 1);
+      setDirty(false);
+    }
   }, [shape]);
   if (!me) return null;
 
@@ -38,6 +43,7 @@ export default function Settings() {
       const updated = await call("PUT", "/api/me/settings", body);
       savedHere.current = true;
       setData((d) => ({ ...d, me: updated }));
+      setDirty(false);
       setNote({ text: "Saved" });
     } catch (err) {
       setNote({ text: err.status === 400 ? "Check the name (40 characters max) and pick at least one type." : "Couldn't save: check your connection.", error: true });
@@ -60,7 +66,15 @@ export default function Settings() {
             Close settings
           </button>
         </div>
-        <form id="settings-form" onSubmit={onSubmit} key={version}>
+        <form
+          id="settings-form"
+          onSubmit={onSubmit}
+          key={version}
+          onInput={() => {
+            setDirty(true);
+            setNote(null);
+          }}
+        >
           {/* About you: who the greeting is for, and which campus events you see. */}
           <div className="set-group">
             <div className="set-group-head">
@@ -126,22 +140,31 @@ export default function Settings() {
               ))}
             </div>
           </fieldset>
-          <div className="settings-actions">
+          {/* Stays at the foot of the screen while you scroll the form. */}
+          <div className={`settings-actions${dirty ? " is-dirty" : ""}`}>
             <button type="submit" className="primary lift">
               Save changes
             </button>
-            {note && (
+            {note ? (
               <span key={note.text} id="settings-note" className="a-fade" role="status" style={note.error ? { color: "var(--alert)" } : undefined}>
                 {note.text}
               </span>
+            ) : (
+              dirty && <span className="settings-unsaved a-fade">Unsaved changes</span>
             )}
           </div>
         </form>
-        {/* The app, your calendar and your link as cards; deleting kept apart, at the foot. */}
-        <div className="settings-tools">
-          <Install />
-          <Calendar />
-          <NewLink />
+        {/* The app, your calendar and your link as rows of one card; deleting kept apart, at the foot. */}
+        <div className="set-group">
+          <div className="set-group-head">
+            <h3>Your tracker, elsewhere</h3>
+            <p>On your phone’s home screen, in your calendar, and the private link that opens it.</p>
+          </div>
+          <div className="set-group-body settings-tools">
+            <Install />
+            <Calendar />
+            <NewLink />
+          </div>
         </div>
         <Delete />
       </div>

@@ -164,3 +164,18 @@ test("\"Tell me when it opens\" on something not open yet: on, saved, still on a
   await on.click();
   await expect.poll(async () => (await savedTracker(request, token)).progress["higherin:4"]?.follow ?? false).toBe(false);
 });
+
+test("Settings says when there are changes to save, then saves them", async ({ page, request, tokens }, testInfo) => {
+  const token = tokens[`settings-${testInfo.project.name}`];
+  await page.goto(`/opportunities#t=${token}`);
+  await page.locator("#gear").click();
+  const settings = page.locator("#settings");
+  await expect(settings.getByText("Unsaved changes")).toHaveCount(0);
+
+  await settings.getByLabel("Your first name").fill(`Tester ${testInfo.project.name}`);
+  await expect(settings.getByText("Unsaved changes")).toBeVisible();
+  await settings.getByRole("button", { name: "Save changes" }).click();
+  await expect(settings.getByRole("status").filter({ hasText: "Saved" })).toBeVisible();
+  await expect(settings.getByText("Unsaved changes")).toHaveCount(0);
+  await expect.poll(async () => (await savedTracker(request, token)).me.name).toBe(`Tester ${testInfo.project.name}`);
+});

@@ -484,3 +484,9 @@ If any step doesn't work, say which and what you saw.
 - Emails: the morning email's highlights are a ruled row of figures, with an "Open your tracker" button under the headline. Section headings have a 2px ink rule above, cards are rounder, and the footer is ruled off. The sign-in email matches. Checked at 640 and 375 wide.
 - Shots regenerated: the desktop shot is now 1040x1310, updated in Landing, HowItWorks, Signup and seo.js.
 - npm test 490 passing; Playwright desktop and Android 200 passing (6 skipped).
+
+## Settings polish (18 Dec 2026)
+
+- Save is in a bar that sticks to the foot of the screen while the form is in view. It says "Unsaved changes", with an ink rule above, once anything is edited. It listens for `input`: Preact's `onChange` is the browser's change event, which a text box only fires when it loses focus. Covered by a new browser test (a "settings" test person per browser in e2e/seed.js).
+- The home screen, calendar and new link tools are rows of one white card under "Your tracker, elsewhere", in the same two-column layout as the other groups, instead of three grey boxes of uneven height.
+- npm test 490 passing; Playwright desktop and Android 202 passing (6 skipped). CI could not run: the account's GitHub Actions minutes are used up.
