@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-17T05:51:26.904Z",
+  "updatedAt": "2026-12-18T10:11:27.859Z",
   "trackerIssue": null,
   "siteImported": true,
-  "lastDailyRun": "2026-12-17",
+  "lastDailyRun": "2026-12-18",
   "widened": [
     "efinancialcareers",
     "firm-boards",
@@ -164,6 +164,7 @@
     "trackr:hdg6u6fiw5",
     "trackr:hhn53i0160",
     "trackr:hlfo33pbr2",
+    "trackr:hmgo9d61vo",
     "trackr:hsm1m5skbf",
     "trackr:ht629bblea",
     "trackr:hugjzottfd",
@@ -390,6 +391,7 @@
     "trackr:wl8r1ttffy",
     "trackr:wnx6fy54ln",
     "trackr:wondig4q53",
+    "trackr:woq9xr022y",
     "trackr:wpk3sp582s",
     "trackr:wq6slkf7z2",
     "trackr:x0vqrrhz6p",
@@ -455,6 +457,10 @@
       "label": "Burns & McDonnell — Environmental Services Intern, Summer 2027 (Birmingham, UK)"
     },
     {
+      "id": "efinancialcareers:0X2BsYHa9HyH17nS",
+      "label": "Credit Agricole CIB — 12 Month Internship - Agency and Transaction Management (ATM)"
+    },
+    {
       "id": "efinancialcareers:1eHmf9aFBAmVnq0U",
       "label": "Burns & McDonnell — Project Controls Intern, Summer 2027 - T&D Construction (Multiple Locations, UK)"
     },
@@ -495,6 +501,10 @@
       "label": "Goldman Sachs — 2027 | EMEA | London | Global Investment Research | Macro Research, Economics | Seasonal/Off-cycle Internship"
     },
     {
+      "id": "efinancialcareers:39g96KGUTGN3pCCe",
+      "label": "Man Group — 2027 Systematic Quant Researcher Internship (6-Month Off-Cycle)"
+    },
+    {
       "id": "efinancialcareers:42ZvS43f8lZDWthj",
       "label": "Credit Agricole CIB — Industrial Placement Programme 2027 - Global Compliance Division"
     },
@@ -505,6 +515,10 @@
     {
       "id": "efinancialcareers:5gGT7OUwT1prGVi9",
       "label": "MUFG — 2027 MUFG UK Summer Analyst Programme: Japanese Corporate Banking"
+    },
+    {
+      "id": "efinancialcareers:5KWwVCVmf8sxzi8u",
+      "label": "Gallagher — Actuarial Internship - Summer 2027 - Tonbridge"
     },
     {
       "id": "efinancialcareers:5LzZm1aqy9G5xvJn",
@@ -607,12 +621,20 @@
       "label": "Credit Agricole CIB — 12 Month Internship - Compliance Surveillance H/F"
     },
     {
+      "id": "efinancialcareers:crL78SzHE1tEfATD",
+      "label": "Jack Henry & Associates — Security Compliance & Assurance Intern - Summer 2027"
+    },
+    {
       "id": "efinancialcareers:Cs0Ha0O3txSPsbRr",
       "label": "Nationwide — Mortgages Summer Internship 2027"
     },
     {
       "id": "efinancialcareers:CUgEGQxBKL9HhWrc",
       "label": "Blackstone — 2027 Blackstone Credit and Insurance, Private Credit Strategies Summer Analyst (London)"
+    },
+    {
+      "id": "efinancialcareers:cVLrXOp0hVawTYR8",
+      "label": "Blackstone — 2027 Blackstone Real Estate Asset Management Summer Analyst (London)"
     },
     {
       "id": "efinancialcareers:cZJqCwwKqz7nIeVN",
@@ -745,6 +767,10 @@
     {
       "id": "efinancialcareers:hfYLcE7kBAfDc7zs",
       "label": "PA Consulting — 2027 Industrial Placement - Consulting (Delivery) - Belfast"
+    },
+    {
+      "id": "efinancialcareers:HGGa7dQPfUI3fARL",
+      "label": "Gallagher — Actuarial Internship - Summer 2027 - Peterborough"
     },
     {
       "id": "efinancialcareers:hHMT2g7KAaWum592",
@@ -1159,6 +1185,10 @@
       "label": "Blackstone — 2027 Blackstone Strategic Partners Real Estate Secondaries Summer Analyst (London)"
     },
     {
+      "id": "efinancialcareers:Z5wQxm7MP7lGo1HB",
+      "label": "TD Securities — 2027 Technology Industry Placement - Belfast (12 Month Placement)"
+    },
+    {
       "id": "efinancialcareers:ZRNCtMMnJguAAkUx",
       "label": "Scotiabank — 2027 UK Audit Summer Internship (London (UK), ENG, GB)"
     },
@@ -1291,6 +1321,10 @@
       "label": "Man Group — Technology Summer Internship"
     },
     {
+      "id": "firm-boards:greenhouse-mangroup-5082551101",
+      "label": "Man Group — 2027 Systematic Quant Researcher Internship (6-Month Off-Cycle)"
+    },
+    {
       "id": "firm-boards:greenhouse-optiverus-8713435002",
       "label": "Optiver — Software Engineer Internship (2027 Start)"
     },
@@ -1339,10 +1373,6 @@
       "label": "Qube Research & Technologies — 2027 – Placement Year Internship, Networks Site Reliability Engineer"
     },
     {
-      "id": "firm-boards:greenhouse-squarepointcapital-243853",
-      "label": "Squarepoint Capital — Intern Quant Researcher"
-    },
-    {
       "id": "firm-boards:greenhouse-squarepointcapital-7231006",
       "label": "Squarepoint Capital — Intern Software Developer - London - 2027"
     },
@@ -1381,6 +1411,10 @@
     {
       "id": "firm-boards:greenhouse-williamblair-5326167007",
       "label": "William Blair — London Investment Banking Summer Analyst, Secondary Advisory"
+    },
+    {
+      "id": "firm-boards:greenhouse-williamblair-5329362007",
+      "label": "William Blair — London Investment Banking Summer Analyst, Fund Placement"
     },
     {
       "id": "firm-boards:greenhouse-xantium-4360768009",
@@ -1921,10 +1955,6 @@
     {
       "id": "higherin:47046",
       "label": "M&G — Finance Internship: Actuarial 2027 - Stirling"
-    },
-    {
-      "id": "higherin:47047",
-      "label": "M&G — Finance Internship 2027 - Stirling"
     },
     {
       "id": "higherin:47048",
@@ -2573,10 +2603,6 @@
     {
       "id": "targetjobs:job-257089",
       "label": "M&G — Finance Internship (Stirling)"
-    },
-    {
-      "id": "targetjobs:job-257091",
-      "label": "M&G — Finance Internship (Edinburgh)"
     },
     {
       "id": "targetjobs:job-257341",
@@ -3247,14 +3273,6 @@
       "label": "J.P. Morgan — 2027 – Equity Research – Off-Cycle Internship Program"
     },
     {
-      "id": "targetjobs:job-265253",
-      "label": "Currie & Brown Holdings — Finance Assistant - Year in Industry placement"
-    },
-    {
-      "id": "targetjobs:job-265265",
-      "label": "Currie & Brown Holdings — Finance Assistant - Year in Industry placement"
-    },
-    {
       "id": "targetjobs:job-265301",
       "label": "J.P. Morgan — 2027 - Equity Research - Off-Cycle Internship Program"
     },
@@ -3287,10 +3305,6 @@
       "label": "Qube Research & Technologies — Internship, Surveillance"
     },
     {
-      "id": "targetjobs:job-265553",
-      "label": "Barclays — Quantitative Analytics Associate Off Cycle Internship Programme 2027"
-    },
-    {
       "id": "targetjobs:job-265597",
       "label": "Nova Founders Capital — Entrepreneur in Residence Internship"
     },
@@ -3305,6 +3319,14 @@
     {
       "id": "targetjobs:job-265675",
       "label": "Motorola Solutions — Finance & Process Innovation - Intern Placement 12 Months - Summer 27"
+    },
+    {
+      "id": "targetjobs:job-265763",
+      "label": "National Grid — Audit Summer Internship, Warwick"
+    },
+    {
+      "id": "targetjobs:job-265879",
+      "label": "Procter & Gamble — Finance & Accounting Summer Internship 2027"
     },
     {
       "id": "trackr:01zy4m51hk",
@@ -4299,6 +4321,10 @@
       "label": "Ardian — Corporate Finance Intern - January 2027"
     },
     {
+      "id": "trackr:hmgo9d61vo",
+      "label": "AXA Investment Managers — Infrastructure Debt: Professional Placement Year Internship"
+    },
+    {
       "id": "trackr:hsm1m5skbf",
       "label": "GPFS — Professional Placement"
     },
@@ -4943,10 +4969,6 @@
       "label": "DRW — 2027 Software Developer Intern"
     },
     {
-      "id": "trackr:o13uzyd9vb",
-      "label": "Revaia — Private Equity Investment Intern, Technology, January 2027"
-    },
-    {
       "id": "trackr:o24h39ciou",
       "label": "Charles River Associates — 2027 Summer Intern (Antitrust & Competition Economics Practice)"
     },
@@ -5179,10 +5201,6 @@
       "label": "UBS — 12 month Industrial Placement - GOTO Technology"
     },
     {
-      "id": "trackr:q4i7zp6y7b",
-      "label": "KBRA UK — 2027 Intern - Funds"
-    },
-    {
       "id": "trackr:q506q7skiz",
       "label": "Optiver — FutureFocus: Quants 2027"
     },
@@ -5241,10 +5259,6 @@
     {
       "id": "trackr:qhh2ifgjfi",
       "label": "Ares Management — Exploring Ares: Diversity in Alternative Investing"
-    },
-    {
-      "id": "trackr:qhq0lohbtv",
-      "label": "CommonAI CIC — Software Engineer (Summer 2027 Internship)"
     },
     {
       "id": "trackr:qkcvypi1yz",
@@ -5941,6 +5955,10 @@
     {
       "id": "trackr:wondig4q53",
       "label": "Snyk — Software Engineer Intern"
+    },
+    {
+      "id": "trackr:woq9xr022y",
+      "label": "AXA — Intern (IDA - Data Science and AI)"
     },
     {
       "id": "trackr:wpk3sp582s",
@@ -6687,10 +6705,6 @@
       "first": null,
       "v": 2
     },
-    "trackr:o13uzyd9vb": {
-      "at": "2026-11-30",
-      "first": null
-    },
     "trackr:oh7y43zboi": {
       "at": "2026-12-10",
       "first": null
@@ -6722,11 +6736,6 @@
     },
     "trackr:pzc3nkipwb": {
       "at": "2026-12-12",
-      "first": null,
-      "v": 2
-    },
-    "trackr:q4i7zp6y7b": {
-      "at": "2026-12-17",
       "first": null,
       "v": 2
     },
