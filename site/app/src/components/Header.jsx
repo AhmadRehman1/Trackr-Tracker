@@ -31,6 +31,7 @@ export default function Header() {
             <nav className="app-nav" aria-label="Site">
               <a href="/firms">Firms</a>
               <a href="/test-prep">Test prep</a>
+              <a href="/practice">Practice</a>
               <a href="/faq">Help</a>
             </nav>
           )}

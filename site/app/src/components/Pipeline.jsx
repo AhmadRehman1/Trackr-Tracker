@@ -49,7 +49,17 @@ export default function Pipeline() {
           {items.length}
         </span>
       </h2>
-      {STAGE_NOTES[status] && items.length > 0 && <p className="stage-note">{STAGE_NOTES[status]}</p>}
+      {STAGE_NOTES[status] && items.length > 0 && (
+        <p className="stage-note">
+          {STAGE_NOTES[status]}
+          {status === "online_test" && (
+            <>
+              {" "}
+              <a href="/practice">Practise with timed drills</a>
+            </>
+          )}
+        </p>
+      )}
       {items.length ? (
         <ol className="cards">
           {items.map((l, i) => (

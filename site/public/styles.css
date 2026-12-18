@@ -2265,7 +2265,7 @@ html.scrolled body.app-page:not(.guest) .top { border-bottom-color: var(--border
 .this-week h2 { margin: 0 0 4px; font-size: 12px; font-weight: 700; line-height: 1.5; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .this-week ol { list-style: none; margin: 0; padding: 0; }
 .this-week li {
-  display: grid; grid-template-columns: 88px 64px minmax(0, 1fr); align-items: baseline; gap: 0 16px;
+  display: grid; grid-template-columns: 88px 64px minmax(0, 1fr) auto; align-items: baseline; gap: 0 16px;
   padding: 12px 0; border-bottom: 1px solid var(--border); font-size: 15px; line-height: 1.5;
 }
 .this-week li:last-child { border-bottom: 0; }
@@ -3170,3 +3170,11 @@ div.peg { cursor: default; }
 /* Deleting, ruled off and in the alert colour only on its button. */
 .settings .danger-zone { margin-top: 0; padding: 32px 0 8px; }
 .settings .danger-zone h3 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
+
+/* A test due this week links straight to the timed drills. */
+.this-week-practise { font-size: 14px; font-weight: 600; color: var(--accent); text-decoration: none; white-space: nowrap; }
+.this-week-practise:hover { text-decoration: underline; }
+.stage-note a { color: var(--accent); font-weight: 600; }
+@media (max-width: 640px) {
+  .this-week-practise { grid-column: 1 / -1; display: inline-block; padding: 6px 0 0; justify-self: start; }
+}

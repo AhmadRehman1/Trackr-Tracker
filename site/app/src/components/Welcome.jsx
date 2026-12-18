@@ -38,7 +38,7 @@ export default function Welcome({ tab }) {
   const { fresh } = liveNumbers(data.listings, data.firstUpload);
 
   const rows = [
-    ...steps.map((l) => ({ l, day: stepOf(l.key), what: NEXT_STEP_LABELS[statusOf(l.key)][1], tab: "mine" })),
+    ...steps.map((l) => ({ l, day: stepOf(l.key), what: NEXT_STEP_LABELS[statusOf(l.key)][1], tab: "mine", test: statusOf(l.key) === "online_test" })),
     ...closing.filter((l) => l.deadline).sort((a, b) => a.deadline.localeCompare(b.deadline)).map((l) => ({ l, day: l.deadline, what: "Closes", tab: "browse" })),
   ].slice(0, 4);
 
@@ -95,6 +95,12 @@ export default function Welcome({ tab }) {
                     <span className="this-week-firm">{row.l.company}</span>
                     <span className="this-week-title">{displayTitle(row.l)}</span>
                   </button>
+                  {/* A test coming up: the timed drills are one tap away. */}
+                  {row.test && (
+                    <a className="this-week-practise" href="/practice">
+                      Practise
+                    </a>
+                  )}
                 </li>
               );
             })}
