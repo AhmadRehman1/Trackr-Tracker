@@ -2265,7 +2265,7 @@ html.scrolled body.app-page:not(.guest) .top { border-bottom-color: var(--border
 .this-week h2 { margin: 0 0 4px; font-size: 12px; font-weight: 700; line-height: 1.5; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .this-week ol { list-style: none; margin: 0; padding: 0; }
 .this-week li {
-  display: grid; grid-template-columns: 88px 64px minmax(0, 1fr); align-items: baseline; gap: 0 16px;
+  display: grid; grid-template-columns: 88px 64px minmax(0, 1fr) auto; align-items: baseline; gap: 0 16px;
   padding: 12px 0; border-bottom: 1px solid var(--border); font-size: 15px; line-height: 1.5;
 }
 .this-week li:last-child { border-bottom: 0; }
@@ -3170,3 +3170,79 @@ div.peg { cursor: default; }
 /* Deleting, ruled off and in the alert colour only on its button. */
 .settings .danger-zone { margin-top: 0; padding: 32px 0 8px; }
 .settings .danger-zone h3 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
+
+/* A test due this week links straight to the timed drills. */
+.this-week-practise { font-size: 14px; font-weight: 600; color: var(--accent); text-decoration: none; white-space: nowrap; }
+.this-week-practise:hover { text-decoration: underline; }
+.stage-note a { color: var(--accent); font-weight: 600; }
+@media (max-width: 640px) {
+  .this-week-practise { grid-column: 1 / -1; display: inline-block; padding: 6px 0 0; justify-self: start; }
+}
+
+/* ---------------------------------------------------- Practice: firms */
+
+/* Every firm as a tile (its logo, or its name where there's no logo); a
+   tile opens that firm's panel and nothing else. */
+.practice-firms { margin: 24px 0 0; }
+.firm-grid { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 0; padding: 0; }
+.firm-grid li[hidden] { display: none; }
+.firm-tile {
+  appearance: none; display: grid; place-items: center; width: 100%; height: 76px; padding: 12px 14px; cursor: pointer;
+  border: 1px solid var(--border); border-radius: calc(var(--radius) + 4px); background: var(--surface); color: var(--text);
+  font: inherit; font-size: 15px; font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; text-align: center;
+  transition: border-color 150ms var(--ease-out), scale 150ms var(--ease-out);
+}
+.firm-tile:hover { border-color: var(--accent); }
+.firm-tile:active { scale: 0.97; }
+.firm-tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.firm-tile img { display: block; max-width: 100%; max-height: 32px; width: auto; height: auto; filter: grayscale(1) contrast(1.15); opacity: 0.82; transition: opacity 150ms var(--ease-out); }
+.firm-tile:hover img { opacity: 1; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .firm-tile img { filter: grayscale(1) invert(1) brightness(1.4); } }
+:root[data-theme="dark"] .firm-tile img { filter: grayscale(1) invert(1) brightness(1.4); }
+.firm-grid-note { margin: 16px 0 0; max-width: 680px; font-size: 14px; line-height: 1.5; color: var(--muted); }
+
+/* One firm's panel: centred over the page on computers, a sheet from the
+   bottom on phones. */
+.firm-panel {
+  width: min(600px, calc(100vw - 32px)); max-height: min(80vh, 760px); margin: auto; padding: 0; overflow: auto; overscroll-behavior: contain;
+  border: 1px solid var(--border); border-top: 2px solid var(--ink); border-radius: calc(var(--radius) + 6px);
+  background: var(--surface); color: var(--text);
+}
+.firm-panel::backdrop { background: rgb(20 22 26 / 0.45); }
+.firm-panel:popover-open { animation: firm-panel-in 220ms var(--ease-out); }
+@keyframes firm-panel-in { from { opacity: 0; translate: 0 12px; } }
+@media (prefers-reduced-motion: reduce) { .firm-panel:popover-open { animation: none; } }
+.firm-panel-head { position: sticky; top: 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 22px 24px 14px; background: var(--surface); }
+.firm-panel-head h3 { margin: 0; font-family: var(--display); font-size: 26px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; }
+.firm-panel-head .tests { margin: 6px 0 0; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+.firm-panel-close {
+  flex: none; appearance: none; min-height: 44px; padding: 0 14px; cursor: pointer; border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--surface); color: var(--text); font: inherit; font-size: 14px; font-weight: 600;
+}
+.firm-panel-close:hover { border-color: color-mix(in oklab, var(--ink) 30%, transparent); }
+.firm-panel-what { margin: 0; padding: 0 24px; font-size: 15px; line-height: 1.6; color: var(--muted); }
+.firm-panel-label { margin: 20px 0 0; padding: 0 24px; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.firm-panel-drills { list-style: none; margin: 8px 0 0; padding: 0 24px; }
+.firm-panel-drills li { display: flex; justify-content: space-between; align-items: baseline; gap: 4px 16px; border-top: 1px solid var(--border); }
+.firm-panel-drills a { flex: 1; min-width: 0; display: block; padding: 12px 0; color: var(--text); text-decoration: none; }
+.firm-panel-drills a strong { display: block; font-size: 16px; font-weight: 600; color: var(--accent); }
+.firm-panel-drills a span { display: block; margin-top: 2px; font-size: 14px; line-height: 1.45; color: var(--muted); }
+.firm-panel-drills a:hover strong { text-decoration: underline; }
+.firm-panel-drills .drill-card-best { flex: none; margin: 0; }
+.firm-panel-none { margin: 16px 24px 0; padding: 14px 16px; border-radius: var(--radius); background: var(--surface-2); font-size: 15px; line-height: 1.5; }
+.firm-panel-more { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 16px 0 0; padding: 12px 24px 20px; border-top: 1px solid var(--border); font-size: 14px; }
+.firm-panel-more a { display: inline-block; padding: 8px 0; color: var(--muted); }
+.firm-panel-more a:hover { color: var(--text); }
+@media (max-width: 640px) {
+  .firm-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .firm-panel { width: 100vw; max-width: none; max-height: 88vh; margin: auto 0 0; border-radius: calc(var(--radius) + 6px) calc(var(--radius) + 6px) 0 0; }
+  .firm-panel:popover-open { animation-name: firm-sheet-in; }
+  @keyframes firm-sheet-in { from { translate: 0 40px; opacity: 0; } }
+  .firm-panel-head, .firm-panel-what, .firm-panel-label, .firm-panel-drills, .firm-panel-more { padding-left: 18px; padding-right: 18px; }
+  .firm-panel-none { margin-left: 18px; margin-right: 18px; }
+}
+
+/* The kinds of test, after the firms. */
+.practice-kinds { margin: 56px 0 0; }
+.practice-kinds-title { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.practice-jump { position: static; margin-top: 10px; }

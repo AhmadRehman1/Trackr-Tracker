@@ -128,7 +128,7 @@ export function pageBody(page, data) {
   const open = current.filter((l) => isOpen(l, today())).sort((a, b) => nextDate(a).localeCompare(nextDate(b)));
   const later = current.filter((l) => !isOpen(l, today())).sort((a, b) => a.company.localeCompare(b.company));
   const header = `<header class="top"><div class="wrap"><div class="brand"><a href="/" class="wordmark-link"><span class="wordmark">Ahmad's <span class="struck">Trackr</span></span></a>
-<nav class="seo-nav" aria-label="Site"><a href="/opportunities">Opportunities</a> <a href="/firms">Firms</a> <a href="/how-it-works">How it works</a> <a href="/test-prep">Test preparation</a> <a href="/faq">Questions</a> <a href="/signup">Get started</a></nav></div></div></header>`;
+<nav class="seo-nav" aria-label="Site"><a href="/opportunities">Opportunities</a> <a href="/firms">Firms</a> <a href="/how-it-works">How it works</a> <a href="/test-prep">Test preparation</a> <a href="/practice">Test practice</a> <a href="/faq">Questions</a> <a href="/signup">Get started</a></nav></div></div></header>`;
   if (page === "home") {
     return `<div class="ssr"><a class="skip" href="#hero">Skip to sign-up</a>
 ${siteHeader()}

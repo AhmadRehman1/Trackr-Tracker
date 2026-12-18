@@ -490,3 +490,11 @@ If any step doesn't work, say which and what you saw.
 - Save is in a bar that sticks to the foot of the screen while the form is in view. It says "Unsaved changes", with an ink rule above, once anything is edited. It listens for `input`: Preact's `onChange` is the browser's change event, which a text box only fires when it loses focus. Covered by a new browser test (a "settings" test person per browser in e2e/seed.js).
 - The home screen, calendar and new link tools are rows of one white card under "Your tracker, elsewhere", in the same two-column layout as the other groups, instead of three grey boxes of uneven height.
 - npm test 490 passing; Playwright desktop and Android 202 passing (6 skipped). CI could not run: the account's GitHub Actions minutes are used up.
+
+## Online test practice made findable (18 Dec 2026)
+
+- The signed-in header had no way to the practice drills. It now links Practice (beside Test prep), and so do the footer and the front page's nav (seo.js).
+- A test due this week shows a "Practise" link beside it, and the Online test column on My applications says "Practise with timed drills".
+- Bundle BASELINE + 130: the settings save bar and these links took the app 65 bytes over its budget.
+- npm test 490 passing; Playwright desktop and Android 202 passing.
+- Practice page: the 52 firms are one grid of tiles (logo, or name where there's no logo) instead of a long list. A tile opens only that firm, in a popover panel (centred on computers, a sheet from the bottom on phones): its tests, what it sends, the drills that train it with your best score, and links to its programmes and its own advice. Search filters the tiles and Enter opens the first; /practice#firm-<name> opens that firm. The old list's links had also broken (commas and wrapped links) since the test prep restyle shared its styles; the list is gone. The test-type links moved below the firms. New browser test in e2e/pages.spec.js; Playwright desktop and Android 204 passing.

@@ -66,7 +66,7 @@
     <section class="page-head practice-head" aria-labelledby="page-title">
       <p class="kicker">Online test practice</p>
       <h1 id="page-title">Which online assessment does your firm send?</h1>
-      <p class="lede">Pick the firm, see who builds its test, and start the drills that train it. Every question is written or generated for this site, and your scores stay on this device.</p>
+      <p class="lede">Pick your firm to see which test it sends and the drills that train it. Every question is written or generated for this site, and your scores stay on this device.</p>
     </section>
     <dl class="head-figures">
       <div>
@@ -83,359 +83,783 @@
       </div>
     </dl>
     <div class="firm-find" role="search"><label class="firm-find-label" for="firm-q">Find your firm or test</label>
-      <div class="firm-find-row"><input id="firm-q" class="firm-find-input" type="search" placeholder="Barclays, SHL, Pymetrics, Motion…" autocomplete="off" aria-describedby="firm-count"><a class="firm-find-all" href="#firms">See all 52 firms</a></div>
+      <div class="firm-find-row"><input id="firm-q" class="firm-find-input" type="search" placeholder="Barclays, SHL, Pymetrics, Motion…" autocomplete="off" aria-describedby="firm-count"></div>
       <p class="firm-count" id="firm-count" aria-live="polite"></p>
     </div>
-    <ul class="logo-wall" aria-label="Firms">
-      <li data-search="goldman sachs hirevue hackerrank"><a href="#firm-goldman-sachs" title="Goldman Sachs"><img src="/practice/logos/goldman-sachs.svg" alt="Goldman Sachs" loading="lazy" decoding="async"></a></li>
-      <li data-search="morgan stanley hirevue data statements"><a href="#firm-morgan-stanley" title="Morgan Stanley"><img src="/practice/logos/morgan-stanley.svg" alt="Morgan Stanley" loading="lazy" decoding="async"></a></li>
-      <li data-search="citi"><a href="#firm-citi" title="Citi"><img src="/practice/logos/citi.svg" alt="Citi" loading="lazy" decoding="async"></a></li>
-      <li data-search="bank of america hirevue"><a href="#firm-bank-of-america" title="Bank of America"><img src="/practice/logos/bank-of-america.svg" alt="Bank of America" loading="lazy" decoding="async"></a></li>
-      <li data-search="barclays situational judgement"><a href="#firm-barclays" title="Barclays"><img src="/practice/logos/barclays.svg" alt="Barclays" loading="lazy" decoding="async"></a></li>
-      <li data-search="deutsche bank"><a href="#firm-deutsche-bank" title="Deutsche Bank"><img src="/practice/logos/deutsche-bank.svg" alt="Deutsche Bank" loading="lazy" decoding="async"></a></li>
-      <li data-search="hsbc cappfinity situational judgement strengths-based assessment numerical reasoning verbal reasoning"><a href="#firm-hsbc" title="HSBC"><img src="/practice/logos/hsbc.svg" alt="HSBC" loading="lazy" decoding="async"></a></li>
-      <li data-search="nomura aon data statements verbal statements switch grid gap operators inductive reasoning"><a href="#firm-nomura" title="Nomura"><img src="/practice/logos/nomura.svg" alt="Nomura" loading="lazy" decoding="async"></a></li>
-      <li data-search="santander"><a href="#firm-santander" title="Santander"><img src="/practice/logos/santander.svg" alt="Santander" loading="lazy" decoding="async"></a></li>
-      <li data-search="standard chartered"><a href="#firm-standard-chartered" title="Standard Chartered"><img src="/practice/logos/standard-chartered.svg" alt="Standard Chartered" loading="lazy" decoding="async"></a></li>
-      <li data-search="houlihan lokey logical statements"><a href="#firm-houlihan-lokey" title="Houlihan Lokey"><img src="/practice/logos/houlihan-lokey.svg" alt="Houlihan Lokey" loading="lazy" decoding="async"></a></li>
-      <li data-search="pwc shl mixed reasoning screen numerical reasoning verbal reasoning deductive scheduling inductive reasoning figure series situational judgement"><a href="#firm-pwc" title="PwC"><img src="/practice/logos/pwc.svg" alt="PwC" loading="lazy" decoding="async"></a></li>
-      <li data-search="deloitte cappfinity strengths-based assessment numerical reasoning situational judgement verbal reasoning"><a href="#firm-deloitte" title="Deloitte"><img src="/practice/logos/deloitte.svg" alt="Deloitte" loading="lazy" decoding="async"></a></li>
-      <li data-search="ey cappfinity professional services assessment strengths-based assessment numerical reasoning situational judgement verbal reasoning"><a href="#firm-ey" title="EY"><img src="/practice/logos/ey.svg" alt="EY" loading="lazy" decoding="async"></a></li>
-      <li data-search="kpmg cappfinity shl strengths-based assessment numerical reasoning situational judgement verbal reasoning mixed reasoning screen deductive scheduling inductive reasoning figure series"><a href="#firm-kpmg" title="KPMG"><img src="/practice/logos/kpmg.svg" alt="KPMG" loading="lazy" decoding="async"></a></li>
-      <li data-search="mckinsey case maths case exhibits"><a href="#firm-mckinsey" title="McKinsey"><img src="/practice/logos/mckinsey.svg" alt="McKinsey" loading="lazy" decoding="async"></a></li>
-      <li data-search="bcg case maths case exhibits"><a href="#firm-bcg" title="BCG"><img src="/practice/logos/bcg.svg" alt="BCG" loading="lazy" decoding="async"></a></li>
-      <li data-search="bain sova case maths case exhibits situational judgement numerical reasoning verbal reasoning"><a href="#firm-bain" title="Bain"><img src="/practice/logos/bain.svg" alt="Bain" loading="lazy" decoding="async"></a></li>
-      <li data-search="bdo arctic shores arctic shores-style tasks arrows sequence memory balloons"><a href="#firm-bdo" title="BDO"><img src="/practice/logos/bdo.svg" alt="BDO" loading="lazy" decoding="async"></a></li>
-      <li data-search="blackrock hirevue"><a href="#firm-blackrock" title="BlackRock"><img src="/practice/logos/blackrock.svg" alt="BlackRock" loading="lazy" decoding="async"></a></li>
-      <li data-search="jane street probability probability (harder) make a market"><a href="#firm-jane-street" title="Jane Street"><img src="/practice/logos/jane-street.svg" alt="Jane Street" loading="lazy" decoding="async"></a></li>
-      <li data-search="optiver mental maths fast fractions number sequences number sequences (hard) sequences paper probability fermi estimation intervals digit match towers probability (harder) most likely make a market card markets orderbooks"><a href="#firm-optiver" title="Optiver"><img src="/practice/logos/optiver.svg" alt="Optiver" loading="lazy" decoding="async"></a></li>
-      <li data-search="sky cappfinity strengths-based assessment numerical reasoning situational judgement verbal reasoning"><a href="#firm-sky" title="Sky"><img src="/practice/logos/sky.svg" alt="Sky" loading="lazy" decoding="async"></a></li>
-      <li data-search="p&amp;g"><a href="#firm-pandg" title="P&amp;G"><img src="/practice/logos/pandg.svg" alt="P&amp;G" loading="lazy" decoding="async"></a></li>
-    </ul>
-    <nav class="jump" aria-label="On this page"><a href="#speed">Speed and numeracy</a> <a href="#reasoning">Numerical and verbal reasoning</a> <a href="#abstract">Abstract and logical reasoning</a> <a href="#judgement">Situational judgement</a> <a href="#markets">Markets and estimation</a> <a href="#games">Games, memory and reaction</a> <a href="#assessments">Full assessments</a> <a href="#firms">By firm</a> <a href="#progress">Your progress</a></nav>
   </div>
-  <section class="prep-group" id="firms" aria-labelledby="firms-title">
-    <h2 class="section-title" id="firms-title">Firms and the drills for them</h2>
-    <p class="section-lede">28 of 52 firms send a test we have drills for. This is from the tests each firm usually sends (see <a href="/test-prep">Test preparation</a> for the sources and the firms’ own advice). Firms change their tests from year to year, so check the invite.</p>
-    <dl class="prep-list firm-rows-list">
-      <div id="firm-goldman-sachs" data-search="goldman sachs hirevue hackerrank">
-        <dt>Goldman Sachs <span class="tests">HireVue · HackerRank</span></dt>
-        <dd>
-          <p class="prep-links is-none">Usually a HireVue video interview first (and a coding test for technology roles): there’s no aptitude test to practise.</p>
-        </dd>
-      </div>
-      <div id="firm-j-p-morgan" data-search="j.p. morgan hirevue hackerrank balloons pymetrics-style games">
-        <dt>J.P. Morgan <span class="tests">HireVue · HackerRank</span></dt>
-        <dd>
-          <p class="prep-links"><a href="/practice/balloons">Balloons</a>, <a href="/practice/pymetrics-style">Pymetrics-style games</a></p>
-        </dd>
-      </div>
-      <div id="firm-morgan-stanley" data-search="morgan stanley hirevue data statements">
-        <dt>Morgan Stanley <span class="tests">HireVue</span></dt>
-        <dd>
-          <p class="prep-links"><a href="/practice/data-statements">Data statements</a></p>
-        </dd>
-      </div>
-      <div id="firm-citi" data-search="citi">
-        <dt>Citi</dt>
-        <dd>
-          <p class="prep-links is-none">We haven’t found which online test it sends. The numerical and situational judgement drills are the safest start.</p>
-        </dd>
-      </div>
-      <div id="firm-bank-of-america" data-search="bank of america hirevue">
-        <dt>Bank of America <span class="tests">HireVue</span></dt>
-        <dd>
-          <p class="prep-links is-none">Usually a HireVue video interview first: there’s no aptitude test to practise.</p>
-        </dd>
-      </div>
-      <div id="firm-barclays" data-search="barclays situational judgement">
-        <dt>Barclays</dt>
-        <dd>
-          <p class="prep-links"><a href="/practice/situational-judgement">Situational judgement</a></p>
-        </dd>
-      </div>
-      <div id="firm-deutsche-bank" data-search="deutsche bank">
-        <dt>Deutsche Bank</dt>
-        <dd>
-          <p class="prep-links is-none">We haven’t found which online test it sends. The numerical and situational judgement drills are the safest start.</p>
-        </dd>
-      </div>
-      <div id="firm-ubs" data-search="ubs aon data statements inductive reasoning verbal statements switch grid gap operators">
-        <dt>UBS <span class="tests">Aon</span></dt>
-        <dd>
-          <p class="prep-links"><a href="/practice/data-statements">Data statements</a>, <a href="/practice/inductive-reasoning">Inductive reasoning</a>, <a href="/practice/verbal-statements">Verbal statements</a>, <a href="/practice/switch">Switch</a>, <a href="/practice/grid-gap">Grid gap</a>, <a href="/practice/operators">Operators</a></p>
-        </dd>
-      </div>
-      <div id="firm-hsbc" data-search="hsbc cappfinity situational judgement strengths-based assessment numerical reasoning verbal reasoning">
-        <dt>HSBC <span class="tests">Cappfinity</span></dt>
-        <dd>
-          <p class="prep-links"><a href="/practice/situational-judgement">Situational judgement</a>, <a href="/practice/capp-style">Strengths-based assessment</a>, <a href="/practice/numerical-reasoning">Numerical reasoning</a>, <a href="/practice/shl-verbal">Verbal reasoning</a></p>
-        </dd>
-      </div>
-      <div id="firm-nomura" data-search="nomura aon data statements verbal statements switch grid gap operators inductive reasoning">
-        <dt>Nomura <span class="tests">Aon</span></dt>
-        <dd>
-          <p class="prep-links"><a href="/practice/data-statements">Data statements</a>, <a href="/practice/verbal-statements">Verbal statements</a>, <a href="/practice/switch">Switch</a>, <a href="/practice/grid-gap">Grid gap</a>, <a href="/practice/operators">Operators</a>, <a href="/practice/inductive-reasoning">Inductive reasoning</a></p>
-        </dd>
-      </div>
-      <div id="firm-bnp-paribas" data-search="bnp paribas aon data statements verbal statements switch grid gap operators inductive reasoning">
-        <dt>BNP Paribas <span class="tests">Aon</span></dt>
-        <dd>
-          <p class="prep-links"><a href="/practice/data-statements">Data statements</a>, <a href="/practice/verbal-statements">Verbal statements</a>, <a href="/practice/switch">Switch</a>, <a href="/practice/grid-gap">Grid gap</a>, <a href="/practice/operators">Operators</a>, <a href="/practice/inductive-reasoning">Inductive reasoning</a></p>
-        </dd>
-      </div>
-      <div id="firm-lloyds-banking-group" data-search="lloyds banking group cappfinity strengths-based assessment numerical reasoning situational judgement verbal reasoning">
-        <dt>Lloyds Banking Group <span class="tests">Cappfinity</span></dt>
-        <dd>
-          <p class="prep-links"><a href="/practice/capp-style">Strengths-based assessment</a>, <a href="/practice/numerical-reasoning">Numerical reasoning</a>, <a href="/practice/situational-judgement">Situational judgement</a>, <a href="/practice/shl-verbal">Verbal reasoning</a></p>
-        </dd>
-      </div>
-      <div id="firm-santander" data-search="santander">
-        <dt>Santander</dt>
-        <dd>
-          <p class="prep-links is-none">We haven’t found which online test it sends. The numerical and situational judgement drills are the safest start.</p>
-        </dd>
-      </div>
-      <div id="firm-standard-chartered" data-search="standard chartered">
-        <dt>Standard Chartered</dt>
-        <dd>
-          <p class="prep-links is-none">We haven’t found which online test it sends. The numerical and situational judgement drills are the safest start.</p>
-        </dd>
-      </div>
-      <div id="firm-scotiabank" data-search="scotiabank">
-        <dt>Scotiabank</dt>
-        <dd>
-          <p class="prep-links is-none">We haven’t found which online test it sends. The numerical and situational judgement drills are the safest start.</p>
-        </dd>
-      </div>
-      <div id="firm-macquarie" data-search="macquarie">
-        <dt>Macquarie</dt>
-        <dd>
-          <p class="prep-links is-none">We haven’t found which online test it sends. The numerical and situational judgement drills are the safest start.</p>
-        </dd>
-      </div>
-      <div id="firm-lazard" data-search="lazard criteria fifty in twelve number sequences numerical reasoning logical statements">
-        <dt>Lazard <span class="tests">Criteria</span></dt>
-        <dd>
-          <p class="prep-links"><a href="/practice/wonderlic">Fifty in twelve</a>, <a href="/practice/sequences">Number sequences</a>, <a href="/practice/numerical-reasoning">Numerical reasoning</a>, <a href="/practice/logical-statements">Logical statements</a></p>
-        </dd>
-      </div>
-      <div id="firm-rothschild-and-co" data-search="rothschild &amp; co situational judgement">
-        <dt>Rothschild &amp; Co</dt>
-        <dd>
-          <p class="prep-links"><a href="/practice/situational-judgement">Situational judgement</a></p>
-        </dd>
-      </div>
-      <div id="firm-pjt-partners" data-search="pjt partners logical statements">
-        <dt>PJT Partners</dt>
-        <dd>
-          <p class="prep-links"><a href="/practice/logical-statements">Logical statements</a></p>
-        </dd>
-      </div>
-      <div id="firm-moelis" data-search="moelis">
-        <dt>Moelis</dt>
-        <dd>
-          <p class="prep-links is-none">We haven’t found which online test it sends. The numerical and situational judgement drills are the safest start.</p>
-        </dd>
-      </div>
-      <div id="firm-houlihan-lokey" data-search="houlihan lokey logical statements">
-        <dt>Houlihan Lokey</dt>
-        <dd>
-          <p class="prep-links"><a href="/practice/logical-statements">Logical statements</a></p>
-        </dd>
-      </div>
-      <div id="firm-perella-weinberg" data-search="perella weinberg">
-        <dt>Perella Weinberg</dt>
-        <dd>
-          <p class="prep-links is-none">We haven’t found which online test it sends. The numerical and situational judgement drills are the safest start.</p>
-        </dd>
-      </div>
-      <div id="firm-piper-sandler" data-search="piper sandler hirevue">
-        <dt>Piper Sandler <span class="tests">HireVue</span></dt>
-        <dd>
-          <p class="prep-links is-none">Usually a HireVue video interview first: there’s no aptitude test to practise.</p>
-        </dd>
-      </div>
-      <div id="firm-pwc" data-search="pwc shl mixed reasoning screen numerical reasoning verbal reasoning deductive scheduling inductive reasoning figure series situational judgement">
-        <dt>PwC <span class="tests">SHL</span></dt>
-        <dd>
-          <p class="prep-links"><a href="/practice/shl-verify">Mixed reasoning screen</a>, <a href="/practice/numerical-reasoning">Numerical reasoning</a>, <a href="/practice/shl-verbal">Verbal reasoning</a>, <a href="/practice/shl-deductive">Deductive scheduling</a>, <a href="/practice/inductive-reasoning">Inductive reasoning</a>, <a href="/practice/figure-series">Figure series</a>, <a href="/practice/situational-judgement">Situational judgement</a></p>
-        </dd>
-      </div>
-      <div id="firm-deloitte" data-search="deloitte cappfinity strengths-based assessment numerical reasoning situational judgement verbal reasoning">
-        <dt>Deloitte <span class="tests">Cappfinity</span></dt>
-        <dd>
-          <p class="prep-links"><a href="/practice/capp-style">Strengths-based assessment</a>, <a href="/practice/numerical-reasoning">Numerical reasoning</a>, <a href="/practice/situational-judgement">Situational judgement</a>, <a href="/practice/shl-verbal">Verbal reasoning</a></p>
-        </dd>
-      </div>
-      <div id="firm-ey" data-search="ey cappfinity professional services assessment strengths-based assessment numerical reasoning situational judgement verbal reasoning">
-        <dt>EY <span class="tests">Cappfinity</span></dt>
-        <dd>
-          <p class="prep-links"><a href="/practice/ey-style">Professional services assessment</a>, <a href="/practice/capp-style">Strengths-based assessment</a>, <a href="/practice/numerical-reasoning">Numerical reasoning</a>, <a href="/practice/situational-judgement">Situational judgement</a>, <a href="/practice/shl-verbal">Verbal reasoning</a></p>
-        </dd>
-      </div>
-      <div id="firm-kpmg" data-search="kpmg cappfinity shl strengths-based assessment numerical reasoning situational judgement verbal reasoning mixed reasoning screen deductive scheduling inductive reasoning figure series">
-        <dt>KPMG <span class="tests">Cappfinity · SHL</span></dt>
-        <dd>
-          <p class="prep-links"><a href="/practice/capp-style">Strengths-based assessment</a>, <a href="/practice/numerical-reasoning">Numerical reasoning</a>, <a href="/practice/situational-judgement">Situational judgement</a>, <a href="/practice/shl-verbal">Verbal reasoning</a>, <a href="/practice/shl-verify">Mixed reasoning screen</a>, <a href="/practice/shl-deductive">Deductive scheduling</a>, <a href="/practice/inductive-reasoning">Inductive reasoning</a>, <a href="/practice/figure-series">Figure series</a></p>
-        </dd>
-      </div>
-      <div id="firm-mckinsey" data-search="mckinsey case maths case exhibits">
-        <dt>McKinsey</dt>
-        <dd>
-          <p class="prep-links"><a href="/practice/case-maths">Case maths</a>, <a href="/practice/case-exhibits">Case exhibits</a></p>
-        </dd>
-      </div>
-      <div id="firm-bcg" data-search="bcg case maths case exhibits">
-        <dt>BCG</dt>
-        <dd>
-          <p class="prep-links"><a href="/practice/case-maths">Case maths</a>, <a href="/practice/case-exhibits">Case exhibits</a></p>
-        </dd>
-      </div>
-      <div id="firm-bain" data-search="bain sova case maths case exhibits situational judgement numerical reasoning verbal reasoning">
-        <dt>Bain <span class="tests">Sova</span></dt>
-        <dd>
-          <p class="prep-links"><a href="/practice/case-maths">Case maths</a>, <a href="/practice/case-exhibits">Case exhibits</a>, <a href="/practice/situational-judgement">Situational judgement</a>, <a href="/practice/numerical-reasoning">Numerical reasoning</a>, <a href="/practice/shl-verbal">Verbal reasoning</a></p>
-        </dd>
-      </div>
-      <div id="firm-forvis-mazars" data-search="forvis mazars">
-        <dt>Forvis Mazars</dt>
-        <dd>
-          <p class="prep-links is-none">We haven’t found which online test it sends. The numerical and situational judgement drills are the safest start.</p>
-        </dd>
-      </div>
-      <div id="firm-bdo" data-search="bdo arctic shores arctic shores-style tasks arrows sequence memory balloons">
-        <dt>BDO <span class="tests">Arctic Shores</span></dt>
-        <dd>
-          <p class="prep-links"><a href="/practice/arctic-shores-style">Arctic Shores-style tasks</a>, <a href="/practice/arrows">Arrows</a>, <a href="/practice/sequence-memory">Sequence memory</a>, <a href="/practice/balloons">Balloons</a></p>
-        </dd>
-      </div>
-      <div id="firm-pkf" data-search="pkf">
-        <dt>PKF</dt>
-        <dd>
-          <p class="prep-links is-none">We haven’t found which online test it sends. The numerical and situational judgement drills are the safest start.</p>
-        </dd>
-      </div>
-      <div id="firm-zs" data-search="zs">
-        <dt>ZS</dt>
-        <dd>
-          <p class="prep-links is-none">We haven’t found which online test it sends. The numerical and situational judgement drills are the safest start.</p>
-        </dd>
-      </div>
-      <div id="firm-frontier-economics" data-search="frontier economics">
-        <dt>Frontier Economics</dt>
-        <dd>
-          <p class="prep-links is-none">We haven’t found which online test it sends. The numerical and situational judgement drills are the safest start.</p>
-        </dd>
-      </div>
-      <div id="firm-blackrock" data-search="blackrock hirevue">
-        <dt>BlackRock <span class="tests">HireVue</span></dt>
-        <dd>
-          <p class="prep-links is-none">Usually a HireVue video interview first: there’s no aptitude test to practise.</p>
-        </dd>
-      </div>
-      <div id="firm-fidelity-international" data-search="fidelity international">
-        <dt>Fidelity International</dt>
-        <dd>
-          <p class="prep-links is-none">We haven’t found which online test it sends. The numerical and situational judgement drills are the safest start.</p>
-        </dd>
-      </div>
-      <div id="firm-schroders" data-search="schroders switch">
-        <dt>Schroders</dt>
-        <dd>
-          <p class="prep-links"><a href="/practice/switch">Switch</a></p>
-        </dd>
-      </div>
-      <div id="firm-mandg" data-search="m&amp;g cappfinity strengths-based assessment numerical reasoning situational judgement verbal reasoning">
-        <dt>M&amp;G <span class="tests">Cappfinity</span></dt>
-        <dd>
-          <p class="prep-links"><a href="/practice/capp-style">Strengths-based assessment</a>, <a href="/practice/numerical-reasoning">Numerical reasoning</a>, <a href="/practice/situational-judgement">Situational judgement</a>, <a href="/practice/shl-verbal">Verbal reasoning</a></p>
-        </dd>
-      </div>
-      <div id="firm-pimco" data-search="pimco">
-        <dt>PIMCO</dt>
-        <dd>
-          <p class="prep-links is-none">We haven’t found which online test it sends. The numerical and situational judgement drills are the safest start.</p>
-        </dd>
-      </div>
-      <div id="firm-jane-street" data-search="jane street probability probability (harder) make a market">
-        <dt>Jane Street</dt>
-        <dd>
-          <p class="prep-links"><a href="/practice/probability">Probability</a>, <a href="/practice/probability-hard">Probability (harder)</a>, <a href="/practice/make-market">Make a market</a></p>
-        </dd>
-      </div>
-      <div id="firm-optiver" data-search="optiver mental maths fast fractions number sequences number sequences (hard) sequences paper probability fermi estimation intervals digit match towers probability (harder) most likely make a market card markets orderbooks">
-        <dt>Optiver</dt>
-        <dd>
-          <p class="prep-links"><a href="/practice/mental-maths">Mental maths</a>, <a href="/practice/fast-fractions">Fast fractions</a>, <a href="/practice/sequences">Number sequences</a>, <a href="/practice/sequences-hard">Number sequences (hard)</a>, <a href="/practice/sequences-test">Sequences paper</a>, <a href="/practice/probability">Probability</a>, <a href="/practice/fermi">Fermi estimation</a>, <a href="/practice/intervals">Intervals</a>, <a href="/practice/digit-match">Digit match</a>, <a href="/practice/towers">Towers</a>, <a href="/practice/probability-hard">Probability (harder)</a>, <a href="/practice/likelihood-list">Most likely</a>, <a href="/practice/make-market">Make a market</a>, <a href="/practice/card-markets">Card markets</a>, <a href="/practice/orderbooks">Orderbooks</a></p>
-        </dd>
-      </div>
-      <div id="firm-imc" data-search="imc mental maths fast fractions probability (harder) most likely make a market card markets orderbooks">
-        <dt>IMC</dt>
-        <dd>
-          <p class="prep-links"><a href="/practice/mental-maths">Mental maths</a>, <a href="/practice/fast-fractions">Fast fractions</a>, <a href="/practice/probability-hard">Probability (harder)</a>, <a href="/practice/likelihood-list">Most likely</a>, <a href="/practice/make-market">Make a market</a>, <a href="/practice/card-markets">Card markets</a>, <a href="/practice/orderbooks">Orderbooks</a></p>
-        </dd>
-      </div>
-      <div id="firm-g-research" data-search="g-research quant research test">
-        <dt>G-Research</dt>
-        <dd>
-          <p class="prep-links"><a href="/practice/sig-style-research">Quant research test</a></p>
-        </dd>
-      </div>
-      <div id="firm-hudson-river-trading" data-search="hudson river trading hackerrank codility">
-        <dt>Hudson River Trading <span class="tests">HackerRank · Codility</span></dt>
-        <dd>
-          <p class="prep-links is-none">Usually a coding test, which these drills don’t cover.</p>
-        </dd>
-      </div>
-      <div id="firm-drw" data-search="drw codility">
-        <dt>DRW <span class="tests">Codility</span></dt>
-        <dd>
-          <p class="prep-links is-none">Usually a coding test, which these drills don’t cover.</p>
-        </dd>
-      </div>
-      <div id="firm-da-vinci" data-search="da vinci orderbooks">
-        <dt>Da Vinci</dt>
-        <dd>
-          <p class="prep-links"><a href="/practice/orderbooks">Orderbooks</a></p>
-        </dd>
-      </div>
-      <div id="firm-capula" data-search="capula">
-        <dt>Capula</dt>
-        <dd>
-          <p class="prep-links is-none">We haven’t found which online test it sends. The numerical and situational judgement drills are the safest start.</p>
-        </dd>
-      </div>
-      <div id="firm-bp" data-search="bp">
-        <dt>bp</dt>
-        <dd>
-          <p class="prep-links is-none">We haven’t found which online test it sends. The numerical and situational judgement drills are the safest start.</p>
-        </dd>
-      </div>
-      <div id="firm-sky" data-search="sky cappfinity strengths-based assessment numerical reasoning situational judgement verbal reasoning">
-        <dt>Sky <span class="tests">Cappfinity</span></dt>
-        <dd>
-          <p class="prep-links"><a href="/practice/capp-style">Strengths-based assessment</a>, <a href="/practice/numerical-reasoning">Numerical reasoning</a>, <a href="/practice/situational-judgement">Situational judgement</a>, <a href="/practice/shl-verbal">Verbal reasoning</a></p>
-        </dd>
-      </div>
-      <div id="firm-pandg" data-search="p&amp;g">
-        <dt>P&amp;G</dt>
-        <dd>
-          <p class="prep-links is-none">We haven’t found which online test it sends. The numerical and situational judgement drills are the safest start.</p>
-        </dd>
-      </div>
-      <div id="firm-british-airways" data-search="british airways">
-        <dt>British Airways</dt>
-        <dd>
-          <p class="prep-links is-none">We haven’t found which online test it sends. The numerical and situational judgement drills are the safest start.</p>
-        </dd>
-      </div>
-    </dl>
+  <section class="practice-firms" id="firms" aria-label="Firms">
+    <ul class="firm-grid">
+      <li data-search="goldman sachs hirevue hackerrank"><button type="button" class="firm-tile has-logo" popovertarget="firm-goldman-sachs" title="Goldman Sachs"><img src="/practice/logos/goldman-sachs.svg" alt="Goldman Sachs" loading="lazy" decoding="async"></button></li>
+      <li data-search="j.p. morgan hirevue hackerrank balloons pymetrics-style games"><button type="button" class="firm-tile" popovertarget="firm-j-p-morgan" title="J.P. Morgan"><span>J.P. Morgan</span></button></li>
+      <li data-search="morgan stanley hirevue data statements"><button type="button" class="firm-tile has-logo" popovertarget="firm-morgan-stanley" title="Morgan Stanley"><img src="/practice/logos/morgan-stanley.svg" alt="Morgan Stanley" loading="lazy" decoding="async"></button></li>
+      <li data-search="citi"><button type="button" class="firm-tile has-logo" popovertarget="firm-citi" title="Citi"><img src="/practice/logos/citi.svg" alt="Citi" loading="lazy" decoding="async"></button></li>
+      <li data-search="bank of america hirevue"><button type="button" class="firm-tile has-logo" popovertarget="firm-bank-of-america" title="Bank of America"><img src="/practice/logos/bank-of-america.svg" alt="Bank of America" loading="lazy" decoding="async"></button></li>
+      <li data-search="barclays situational judgement"><button type="button" class="firm-tile has-logo" popovertarget="firm-barclays" title="Barclays"><img src="/practice/logos/barclays.svg" alt="Barclays" loading="lazy" decoding="async"></button></li>
+      <li data-search="deutsche bank"><button type="button" class="firm-tile has-logo" popovertarget="firm-deutsche-bank" title="Deutsche Bank"><img src="/practice/logos/deutsche-bank.svg" alt="Deutsche Bank" loading="lazy" decoding="async"></button></li>
+      <li data-search="ubs aon data statements inductive reasoning verbal statements switch grid gap operators"><button type="button" class="firm-tile" popovertarget="firm-ubs" title="UBS"><span>UBS</span></button></li>
+      <li data-search="hsbc cappfinity situational judgement strengths-based assessment numerical reasoning verbal reasoning"><button type="button" class="firm-tile has-logo" popovertarget="firm-hsbc" title="HSBC"><img src="/practice/logos/hsbc.svg" alt="HSBC" loading="lazy" decoding="async"></button></li>
+      <li data-search="nomura aon data statements verbal statements switch grid gap operators inductive reasoning"><button type="button" class="firm-tile has-logo" popovertarget="firm-nomura" title="Nomura"><img src="/practice/logos/nomura.svg" alt="Nomura" loading="lazy" decoding="async"></button></li>
+      <li data-search="bnp paribas aon data statements verbal statements switch grid gap operators inductive reasoning"><button type="button" class="firm-tile" popovertarget="firm-bnp-paribas" title="BNP Paribas"><span>BNP Paribas</span></button></li>
+      <li data-search="lloyds banking group cappfinity strengths-based assessment numerical reasoning situational judgement verbal reasoning"><button type="button" class="firm-tile" popovertarget="firm-lloyds-banking-group" title="Lloyds Banking Group"><span>Lloyds Banking Group</span></button></li>
+      <li data-search="santander"><button type="button" class="firm-tile has-logo" popovertarget="firm-santander" title="Santander"><img src="/practice/logos/santander.svg" alt="Santander" loading="lazy" decoding="async"></button></li>
+      <li data-search="standard chartered"><button type="button" class="firm-tile has-logo" popovertarget="firm-standard-chartered" title="Standard Chartered"><img src="/practice/logos/standard-chartered.svg" alt="Standard Chartered" loading="lazy" decoding="async"></button></li>
+      <li data-search="scotiabank"><button type="button" class="firm-tile" popovertarget="firm-scotiabank" title="Scotiabank"><span>Scotiabank</span></button></li>
+      <li data-search="macquarie"><button type="button" class="firm-tile" popovertarget="firm-macquarie" title="Macquarie"><span>Macquarie</span></button></li>
+      <li data-search="lazard criteria fifty in twelve number sequences numerical reasoning logical statements"><button type="button" class="firm-tile" popovertarget="firm-lazard" title="Lazard"><span>Lazard</span></button></li>
+      <li data-search="rothschild &amp; co situational judgement"><button type="button" class="firm-tile" popovertarget="firm-rothschild-and-co" title="Rothschild &amp; Co"><span>Rothschild &amp; Co</span></button></li>
+      <li data-search="pjt partners logical statements"><button type="button" class="firm-tile" popovertarget="firm-pjt-partners" title="PJT Partners"><span>PJT Partners</span></button></li>
+      <li data-search="moelis"><button type="button" class="firm-tile" popovertarget="firm-moelis" title="Moelis"><span>Moelis</span></button></li>
+      <li data-search="houlihan lokey logical statements"><button type="button" class="firm-tile has-logo" popovertarget="firm-houlihan-lokey" title="Houlihan Lokey"><img src="/practice/logos/houlihan-lokey.svg" alt="Houlihan Lokey" loading="lazy" decoding="async"></button></li>
+      <li data-search="perella weinberg"><button type="button" class="firm-tile" popovertarget="firm-perella-weinberg" title="Perella Weinberg"><span>Perella Weinberg</span></button></li>
+      <li data-search="piper sandler hirevue"><button type="button" class="firm-tile" popovertarget="firm-piper-sandler" title="Piper Sandler"><span>Piper Sandler</span></button></li>
+      <li data-search="pwc shl mixed reasoning screen numerical reasoning verbal reasoning deductive scheduling inductive reasoning figure series situational judgement"><button type="button" class="firm-tile has-logo" popovertarget="firm-pwc" title="PwC"><img src="/practice/logos/pwc.svg" alt="PwC" loading="lazy" decoding="async"></button></li>
+      <li data-search="deloitte cappfinity strengths-based assessment numerical reasoning situational judgement verbal reasoning"><button type="button" class="firm-tile has-logo" popovertarget="firm-deloitte" title="Deloitte"><img src="/practice/logos/deloitte.svg" alt="Deloitte" loading="lazy" decoding="async"></button></li>
+      <li data-search="ey cappfinity professional services assessment strengths-based assessment numerical reasoning situational judgement verbal reasoning"><button type="button" class="firm-tile has-logo" popovertarget="firm-ey" title="EY"><img src="/practice/logos/ey.svg" alt="EY" loading="lazy" decoding="async"></button></li>
+      <li data-search="kpmg cappfinity shl strengths-based assessment numerical reasoning situational judgement verbal reasoning mixed reasoning screen deductive scheduling inductive reasoning figure series"><button type="button" class="firm-tile has-logo" popovertarget="firm-kpmg" title="KPMG"><img src="/practice/logos/kpmg.svg" alt="KPMG" loading="lazy" decoding="async"></button></li>
+      <li data-search="mckinsey case maths case exhibits"><button type="button" class="firm-tile has-logo" popovertarget="firm-mckinsey" title="McKinsey"><img src="/practice/logos/mckinsey.svg" alt="McKinsey" loading="lazy" decoding="async"></button></li>
+      <li data-search="bcg case maths case exhibits"><button type="button" class="firm-tile has-logo" popovertarget="firm-bcg" title="BCG"><img src="/practice/logos/bcg.svg" alt="BCG" loading="lazy" decoding="async"></button></li>
+      <li data-search="bain sova case maths case exhibits situational judgement numerical reasoning verbal reasoning"><button type="button" class="firm-tile has-logo" popovertarget="firm-bain" title="Bain"><img src="/practice/logos/bain.svg" alt="Bain" loading="lazy" decoding="async"></button></li>
+      <li data-search="forvis mazars"><button type="button" class="firm-tile" popovertarget="firm-forvis-mazars" title="Forvis Mazars"><span>Forvis Mazars</span></button></li>
+      <li data-search="bdo arctic shores arctic shores-style tasks arrows sequence memory balloons"><button type="button" class="firm-tile has-logo" popovertarget="firm-bdo" title="BDO"><img src="/practice/logos/bdo.svg" alt="BDO" loading="lazy" decoding="async"></button></li>
+      <li data-search="pkf"><button type="button" class="firm-tile" popovertarget="firm-pkf" title="PKF"><span>PKF</span></button></li>
+      <li data-search="zs"><button type="button" class="firm-tile" popovertarget="firm-zs" title="ZS"><span>ZS</span></button></li>
+      <li data-search="frontier economics"><button type="button" class="firm-tile" popovertarget="firm-frontier-economics" title="Frontier Economics"><span>Frontier Economics</span></button></li>
+      <li data-search="blackrock hirevue"><button type="button" class="firm-tile has-logo" popovertarget="firm-blackrock" title="BlackRock"><img src="/practice/logos/blackrock.svg" alt="BlackRock" loading="lazy" decoding="async"></button></li>
+      <li data-search="fidelity international"><button type="button" class="firm-tile" popovertarget="firm-fidelity-international" title="Fidelity International"><span>Fidelity International</span></button></li>
+      <li data-search="schroders switch"><button type="button" class="firm-tile" popovertarget="firm-schroders" title="Schroders"><span>Schroders</span></button></li>
+      <li data-search="m&amp;g cappfinity strengths-based assessment numerical reasoning situational judgement verbal reasoning"><button type="button" class="firm-tile" popovertarget="firm-mandg" title="M&amp;G"><span>M&amp;G</span></button></li>
+      <li data-search="pimco"><button type="button" class="firm-tile" popovertarget="firm-pimco" title="PIMCO"><span>PIMCO</span></button></li>
+      <li data-search="jane street probability probability (harder) make a market"><button type="button" class="firm-tile has-logo" popovertarget="firm-jane-street" title="Jane Street"><img src="/practice/logos/jane-street.svg" alt="Jane Street" loading="lazy" decoding="async"></button></li>
+      <li data-search="optiver mental maths fast fractions number sequences number sequences (hard) sequences paper probability fermi estimation intervals digit match towers probability (harder) most likely make a market card markets orderbooks"><button type="button" class="firm-tile has-logo" popovertarget="firm-optiver" title="Optiver"><img src="/practice/logos/optiver.svg" alt="Optiver" loading="lazy" decoding="async"></button></li>
+      <li data-search="imc mental maths fast fractions probability (harder) most likely make a market card markets orderbooks"><button type="button" class="firm-tile" popovertarget="firm-imc" title="IMC"><span>IMC</span></button></li>
+      <li data-search="g-research quant research test"><button type="button" class="firm-tile" popovertarget="firm-g-research" title="G-Research"><span>G-Research</span></button></li>
+      <li data-search="hudson river trading hackerrank codility"><button type="button" class="firm-tile" popovertarget="firm-hudson-river-trading" title="Hudson River Trading"><span>Hudson River Trading</span></button></li>
+      <li data-search="drw codility"><button type="button" class="firm-tile" popovertarget="firm-drw" title="DRW"><span>DRW</span></button></li>
+      <li data-search="da vinci orderbooks"><button type="button" class="firm-tile" popovertarget="firm-da-vinci" title="Da Vinci"><span>Da Vinci</span></button></li>
+      <li data-search="capula"><button type="button" class="firm-tile" popovertarget="firm-capula" title="Capula"><span>Capula</span></button></li>
+      <li data-search="bp"><button type="button" class="firm-tile" popovertarget="firm-bp" title="bp"><span>bp</span></button></li>
+      <li data-search="sky cappfinity strengths-based assessment numerical reasoning situational judgement verbal reasoning"><button type="button" class="firm-tile has-logo" popovertarget="firm-sky" title="Sky"><img src="/practice/logos/sky.svg" alt="Sky" loading="lazy" decoding="async"></button></li>
+      <li data-search="p&amp;g"><button type="button" class="firm-tile has-logo" popovertarget="firm-pandg" title="P&amp;G"><img src="/practice/logos/pandg.svg" alt="P&amp;G" loading="lazy" decoding="async"></button></li>
+      <li data-search="british airways"><button type="button" class="firm-tile" popovertarget="firm-british-airways" title="British Airways"><span>British Airways</span></button></li>
+    </ul>
     <div class="empty-note firm-empty" id="firm-empty" hidden>
       <p>No firm matches “<span id="firm-empty-q"></span>”.</p>
       <p>Try the test provider named in your invite, such as SHL or Cappfinity, or the kind of test.</p>
       <p><button type="button" class="button quiet" id="firm-clear">Clear the search</button></p>
     </div>
+    <p class="firm-grid-note">28 of 52 firms send a test we have drills for, going by the tests each firm usually sends. Firms change their tests from year to year, so check the invite.</p>
+    <div class="firm-panel" id="firm-goldman-sachs" popover="auto" role="dialog" aria-labelledby="firm-goldman-sachs-name">
+      <div class="firm-panel-head">
+        <div>
+          <h3 id="firm-goldman-sachs-name">Goldman Sachs</h3>
+          <p class="tests">HireVue · HackerRank</p>
+        </div>
+        <button type="button" class="firm-panel-close" popovertarget="firm-goldman-sachs" popovertargetaction="hide">Close</button></div>
+      <p class="firm-panel-what">A HireVue video interview of about 30 minutes after you apply; engineering applicants also take a HackerRank coding test.</p>
+      <p class="firm-panel-none">Usually a HireVue video interview first (and a coding test for technology roles): there’s no aptitude test to practise.</p>
+      <p class="firm-panel-more"><a href="/firms/goldman-sachs">Programmes and closing dates</a> <a href="/test-prep#goldman-sachs">Its own advice</a></p>
+    </div>
+    <div class="firm-panel" id="firm-j-p-morgan" popover="auto" role="dialog" aria-labelledby="firm-j-p-morgan-name">
+      <div class="firm-panel-head">
+        <div>
+          <h3 id="firm-j-p-morgan-name">J.P. Morgan</h3>
+          <p class="tests">HireVue · HackerRank</p>
+        </div>
+        <button type="button" class="firm-panel-close" popovertarget="firm-j-p-morgan" popovertargetaction="hide">Close</button></div>
+      <p class="firm-panel-what">The first round is a recorded HireVue video interview. Technology applicants also get a HackerRank coding test.</p>
+      <p class="firm-panel-label">Drills that train it</p>
+      <ul class="firm-panel-drills">
+        <li><a href="/practice/balloons"><strong>Balloons</strong><span>Pump to earn, bank before it bursts. Each colour bursts somewhere different.</span></a><span class="drill-card-best" data-best="balloons"></span></li>
+        <li><a href="/practice/pymetrics-style"><strong>Pymetrics-style games</strong><span>Eight games in a row: towers, cards, key presses, effort, lengths, magnitudes, stop and money exchange.</span></a><span class="drill-card-best" data-best="pymetrics-style"></span></li>
+      </ul>
+      <p class="firm-panel-more"><a href="/firms/jp-morgan">Programmes and closing dates</a> <a href="/test-prep#j-p-morgan">Its own advice</a></p>
+    </div>
+    <div class="firm-panel" id="firm-morgan-stanley" popover="auto" role="dialog" aria-labelledby="firm-morgan-stanley-name">
+      <div class="firm-panel-head">
+        <div>
+          <h3 id="firm-morgan-stanley-name">Morgan Stanley</h3>
+          <p class="tests">HireVue</p>
+        </div>
+        <button type="button" class="firm-panel-close" popovertarget="firm-morgan-stanley" popovertargetaction="hide">Close</button></div>
+      <p class="firm-panel-what">Usually a recorded HireVue video interview before live interviews. Morgan Stanley doesn't publish its UK test steps, so check your invite.</p>
+      <p class="firm-panel-label">Drills that train it</p>
+      <ul class="firm-panel-drills">
+        <li><a href="/practice/data-statements"><strong>Data statements</strong><span>One company’s figures in six tabs: true, false or cannot say, at about 20 seconds a statement.</span></a><span class="drill-card-best" data-best="data-statements"></span></li>
+      </ul>
+      <p class="firm-panel-more"><a href="/firms/morgan-stanley">Programmes and closing dates</a> <a href="/test-prep#morgan-stanley">Its own advice</a></p>
+    </div>
+    <div class="firm-panel" id="firm-citi" popover="auto" role="dialog" aria-labelledby="firm-citi-name">
+      <div class="firm-panel-head">
+        <div>
+          <h3 id="firm-citi-name">Citi</h3>
+        </div>
+        <button type="button" class="firm-panel-close" popovertarget="firm-citi" popovertargetaction="hide">Close</button></div>
+      <p class="firm-panel-what">After you apply, an online skills survey (technology roles get a coding test), then a one-to-one interview.</p>
+      <p class="firm-panel-none">We haven’t found which online test it sends. The numerical and situational judgement drills are the safest start.</p>
+      <p class="firm-panel-more"><a href="/firms/citi">Programmes and closing dates</a> <a href="/test-prep#citi">Its own advice</a></p>
+    </div>
+    <div class="firm-panel" id="firm-bank-of-america" popover="auto" role="dialog" aria-labelledby="firm-bank-of-america-name">
+      <div class="firm-panel-head">
+        <div>
+          <h3 id="firm-bank-of-america-name">Bank of America</h3>
+          <p class="tests">HireVue</p>
+        </div>
+        <button type="button" class="firm-panel-close" popovertarget="firm-bank-of-america" popovertargetaction="hide">Close</button></div>
+      <p class="firm-panel-what">Your application and a HireVue video interview must both be done by the deadline. Do the practice questions first.</p>
+      <p class="firm-panel-none">Usually a HireVue video interview first: there’s no aptitude test to practise.</p>
+      <p class="firm-panel-more"><a href="/firms/bank-of-america">Programmes and closing dates</a> <a href="/test-prep#bank-of-america">Its own advice</a></p>
+    </div>
+    <div class="firm-panel" id="firm-barclays" popover="auto" role="dialog" aria-labelledby="firm-barclays-name">
+      <div class="firm-panel-head">
+        <div>
+          <h3 id="firm-barclays-name">Barclays</h3>
+        </div>
+        <button type="button" class="firm-panel-close" popovertarget="firm-barclays" popovertargetaction="hide">Close</button></div>
+      <p class="firm-panel-what">Two short interactive online assessments you can do on your phone, with practice tests on Barclays' own platform.</p>
+      <p class="firm-panel-label">Drills that train it</p>
+      <ul class="firm-panel-drills">
+        <li><a href="/practice/situational-judgement"><strong>Situational judgement</strong><span>15 scenarios from a spring week or internship: rank four responses from best to worst.</span></a><span class="drill-card-best" data-best="situational-judgement"></span></li>
+      </ul>
+      <p class="firm-panel-more"><a href="/firms/barclays">Programmes and closing dates</a> <a href="/test-prep#barclays">Its own advice</a></p>
+    </div>
+    <div class="firm-panel" id="firm-deutsche-bank" popover="auto" role="dialog" aria-labelledby="firm-deutsche-bank-name">
+      <div class="firm-panel-head">
+        <div>
+          <h3 id="firm-deutsche-bank-name">Deutsche Bank</h3>
+        </div>
+        <button type="button" class="firm-panel-close" popovertarget="firm-deutsche-bank" popovertargetaction="hide">Close</button></div>
+      <p class="firm-panel-what">An online situational judgement test, then reasoning tests and a recorded video interview: two minutes to prepare, two to answer, one attempt.</p>
+      <p class="firm-panel-none">We haven’t found which online test it sends. The numerical and situational judgement drills are the safest start.</p>
+      <p class="firm-panel-more"><a href="/firms/deutsche-bank">Programmes and closing dates</a> <a href="/test-prep#deutsche-bank">Its own advice</a></p>
+    </div>
+    <div class="firm-panel" id="firm-ubs" popover="auto" role="dialog" aria-labelledby="firm-ubs-name">
+      <div class="firm-panel-head">
+        <div>
+          <h3 id="firm-ubs-name">UBS</h3>
+          <p class="tests">Aon</p>
+        </div>
+        <button type="button" class="firm-panel-close" popovertarget="firm-ubs" popovertargetaction="hide">Close</button></div>
+      <p class="firm-panel-what">Online reasoning tests and a Culture Match test within seven days (no retakes), then a recorded video interview.</p>
+      <p class="firm-panel-label">Drills that train it</p>
+      <ul class="firm-panel-drills">
+        <li><a href="/practice/data-statements"><strong>Data statements</strong><span>One company’s figures in six tabs: true, false or cannot say, at about 20 seconds a statement.</span></a><span class="drill-card-best" data-best="data-statements"></span></li>
+        <li><a href="/practice/inductive-reasoning"><strong>Inductive reasoning</strong><span>Nine tiles, eight follow a hidden rule: find the one that doesn’t.</span></a><span class="drill-card-best" data-best="inductive-reasoning"></span></li>
+        <li><a href="/practice/verbal-statements"><strong>Verbal statements</strong><span>Six passages in tabs and thirty quick statements about them.</span></a><span class="drill-card-best" data-best="verbal-statements"></span></li>
+        <li><a href="/practice/switch"><strong>Switch</strong><span>A row of symbols goes in and comes out rearranged: which four-digit code did it?</span></a><span class="drill-card-best" data-best="switch"></span></li>
+        <li><a href="/practice/grid-gap"><strong>Grid gap</strong><span>No shape repeats in a row or column. Which one goes in the gap?</span></a><span class="drill-card-best" data-best="grid-gap"></span></li>
+        <li><a href="/practice/operators"><strong>Operators</strong><span>Shapes go through operators. Work out what each does and fill the gap.</span></a><span class="drill-card-best" data-best="operators"></span></li>
+      </ul>
+      <p class="firm-panel-more"><a href="/firms/ubs">Programmes and closing dates</a> <a href="/test-prep#ubs">Its own advice</a></p>
+    </div>
+    <div class="firm-panel" id="firm-hsbc" popover="auto" role="dialog" aria-labelledby="firm-hsbc-name">
+      <div class="firm-panel-head">
+        <div>
+          <h3 id="firm-hsbc-name">HSBC</h3>
+          <p class="tests">Cappfinity</p>
+        </div>
+        <button type="button" class="firm-panel-close" popovertarget="firm-hsbc" popovertargetaction="hide">Close</button></div>
+      <p class="firm-panel-what">One online assessment of about 40 minutes with short written and video answers.</p>
+      <p class="firm-panel-label">Drills that train it</p>
+      <ul class="firm-panel-drills">
+        <li><a href="/practice/situational-judgement"><strong>Situational judgement</strong><span>15 scenarios from a spring week or internship: rank four responses from best to worst.</span></a><span class="drill-card-best" data-best="situational-judgement"></span></li>
+        <li><a href="/practice/capp-style"><strong>Strengths-based assessment</strong><span>Ranked scenarios, work-style questions and timed numerical items in one sitting.</span></a><span class="drill-card-best" data-best="capp-style"></span></li>
+        <li><a href="/practice/numerical-reasoning"><strong>Numerical reasoning</strong><span>12 table questions in 18 minutes, with a calculator: shares, changes, rates and conversions.</span></a><span class="drill-card-best" data-best="numerical-reasoning"></span></li>
+        <li><a href="/practice/shl-verbal"><strong>Verbal reasoning</strong><span>Ten passages, three statements each: true, false or cannot say.</span></a><span class="drill-card-best" data-best="shl-verbal"></span></li>
+      </ul>
+      <p class="firm-panel-more"><a href="/firms/hsbc">Programmes and closing dates</a> <a href="/test-prep#hsbc">Its own advice</a></p>
+    </div>
+    <div class="firm-panel" id="firm-nomura" popover="auto" role="dialog" aria-labelledby="firm-nomura-name">
+      <div class="firm-panel-head">
+        <div>
+          <h3 id="firm-nomura-name">Nomura</h3>
+          <p class="tests">Aon</p>
+        </div>
+        <button type="button" class="firm-panel-close" popovertarget="firm-nomura" popovertargetaction="hide">Close</button></div>
+      <p class="firm-panel-what">Aon online assessments within five days of the invite, then a phone interview.</p>
+      <p class="firm-panel-label">Drills that train it</p>
+      <ul class="firm-panel-drills">
+        <li><a href="/practice/data-statements"><strong>Data statements</strong><span>One company’s figures in six tabs: true, false or cannot say, at about 20 seconds a statement.</span></a><span class="drill-card-best" data-best="data-statements"></span></li>
+        <li><a href="/practice/verbal-statements"><strong>Verbal statements</strong><span>Six passages in tabs and thirty quick statements about them.</span></a><span class="drill-card-best" data-best="verbal-statements"></span></li>
+        <li><a href="/practice/switch"><strong>Switch</strong><span>A row of symbols goes in and comes out rearranged: which four-digit code did it?</span></a><span class="drill-card-best" data-best="switch"></span></li>
+        <li><a href="/practice/grid-gap"><strong>Grid gap</strong><span>No shape repeats in a row or column. Which one goes in the gap?</span></a><span class="drill-card-best" data-best="grid-gap"></span></li>
+        <li><a href="/practice/operators"><strong>Operators</strong><span>Shapes go through operators. Work out what each does and fill the gap.</span></a><span class="drill-card-best" data-best="operators"></span></li>
+        <li><a href="/practice/inductive-reasoning"><strong>Inductive reasoning</strong><span>Nine tiles, eight follow a hidden rule: find the one that doesn’t.</span></a><span class="drill-card-best" data-best="inductive-reasoning"></span></li>
+      </ul>
+      <p class="firm-panel-more"><a href="/firms/nomura">Programmes and closing dates</a> <a href="/test-prep#nomura">Its own advice</a></p>
+    </div>
+    <div class="firm-panel" id="firm-bnp-paribas" popover="auto" role="dialog" aria-labelledby="firm-bnp-paribas-name">
+      <div class="firm-panel-head">
+        <div>
+          <h3 id="firm-bnp-paribas-name">BNP Paribas</h3>
+          <p class="tests">Aon</p>
+        </div>
+        <button type="button" class="firm-panel-close" popovertarget="firm-bnp-paribas" popovertargetaction="hide">Close</button></div>
+      <p class="firm-panel-what">Spring insight applicants send a CV and take Aon online tests, then have an interview.</p>
+      <p class="firm-panel-label">Drills that train it</p>
+      <ul class="firm-panel-drills">
+        <li><a href="/practice/data-statements"><strong>Data statements</strong><span>One company’s figures in six tabs: true, false or cannot say, at about 20 seconds a statement.</span></a><span class="drill-card-best" data-best="data-statements"></span></li>
+        <li><a href="/practice/verbal-statements"><strong>Verbal statements</strong><span>Six passages in tabs and thirty quick statements about them.</span></a><span class="drill-card-best" data-best="verbal-statements"></span></li>
+        <li><a href="/practice/switch"><strong>Switch</strong><span>A row of symbols goes in and comes out rearranged: which four-digit code did it?</span></a><span class="drill-card-best" data-best="switch"></span></li>
+        <li><a href="/practice/grid-gap"><strong>Grid gap</strong><span>No shape repeats in a row or column. Which one goes in the gap?</span></a><span class="drill-card-best" data-best="grid-gap"></span></li>
+        <li><a href="/practice/operators"><strong>Operators</strong><span>Shapes go through operators. Work out what each does and fill the gap.</span></a><span class="drill-card-best" data-best="operators"></span></li>
+        <li><a href="/practice/inductive-reasoning"><strong>Inductive reasoning</strong><span>Nine tiles, eight follow a hidden rule: find the one that doesn’t.</span></a><span class="drill-card-best" data-best="inductive-reasoning"></span></li>
+      </ul>
+      <p class="firm-panel-more"><a href="/firms/bnp-paribas">Programmes and closing dates</a> <a href="/test-prep#bnp-paribas">Its own advice</a></p>
+    </div>
+    <div class="firm-panel" id="firm-lloyds-banking-group" popover="auto" role="dialog" aria-labelledby="firm-lloyds-banking-group-name">
+      <div class="firm-panel-head">
+        <div>
+          <h3 id="firm-lloyds-banking-group-name">Lloyds Banking Group</h3>
+          <p class="tests">Cappfinity</p>
+        </div>
+        <button type="button" class="firm-panel-close" popovertarget="firm-lloyds-banking-group" popovertargetaction="hide">Close</button></div>
+      <p class="firm-panel-what">A 60-minute online assessment, then a job insight assessment with video and written answers.</p>
+      <p class="firm-panel-label">Drills that train it</p>
+      <ul class="firm-panel-drills">
+        <li><a href="/practice/capp-style"><strong>Strengths-based assessment</strong><span>Ranked scenarios, work-style questions and timed numerical items in one sitting.</span></a><span class="drill-card-best" data-best="capp-style"></span></li>
+        <li><a href="/practice/numerical-reasoning"><strong>Numerical reasoning</strong><span>12 table questions in 18 minutes, with a calculator: shares, changes, rates and conversions.</span></a><span class="drill-card-best" data-best="numerical-reasoning"></span></li>
+        <li><a href="/practice/situational-judgement"><strong>Situational judgement</strong><span>15 scenarios from a spring week or internship: rank four responses from best to worst.</span></a><span class="drill-card-best" data-best="situational-judgement"></span></li>
+        <li><a href="/practice/shl-verbal"><strong>Verbal reasoning</strong><span>Ten passages, three statements each: true, false or cannot say.</span></a><span class="drill-card-best" data-best="shl-verbal"></span></li>
+      </ul>
+      <p class="firm-panel-more"><a href="/firms/lloyds-banking-group">Programmes and closing dates</a> <a href="/test-prep#lloyds-banking-group">Its own advice</a></p>
+    </div>
+    <div class="firm-panel" id="firm-santander" popover="auto" role="dialog" aria-labelledby="firm-santander-name">
+      <div class="firm-panel-head">
+        <div>
+          <h3 id="firm-santander-name">Santander</h3>
+        </div>
+        <button type="button" class="firm-panel-close" popovertarget="firm-santander" popovertargetaction="hide">Close</button></div>
+      <p class="firm-panel-what">Some roles use three short online games and a recorded video interview of 4 to 5 questions, done within 7 days.</p>
+      <p class="firm-panel-none">We haven’t found which online test it sends. The numerical and situational judgement drills are the safest start.</p>
+      <p class="firm-panel-more"><a href="/firms/santander">Programmes and closing dates</a> <a href="/test-prep#santander">Its own advice</a></p>
+    </div>
+    <div class="firm-panel" id="firm-standard-chartered" popover="auto" role="dialog" aria-labelledby="firm-standard-chartered-name">
+      <div class="firm-panel-head">
+        <div>
+          <h3 id="firm-standard-chartered-name">Standard Chartered</h3>
+        </div>
+        <button type="button" class="firm-panel-close" popovertarget="firm-standard-chartered" popovertargetaction="hide">Close</button></div>
+      <p class="firm-panel-what">A Skills Insight Assessment (behaviour and reasoning), then a recorded Workplace Scenarios video interview.</p>
+      <p class="firm-panel-none">We haven’t found which online test it sends. The numerical and situational judgement drills are the safest start.</p>
+      <p class="firm-panel-more"><a href="/firms/standard-chartered">Programmes and closing dates</a> <a href="/test-prep#standard-chartered">Its own advice</a></p>
+    </div>
+    <div class="firm-panel" id="firm-scotiabank" popover="auto" role="dialog" aria-labelledby="firm-scotiabank-name">
+      <div class="firm-panel-head">
+        <div>
+          <h3 id="firm-scotiabank-name">Scotiabank</h3>
+        </div>
+        <button type="button" class="firm-panel-close" popovertarget="firm-scotiabank" popovertargetaction="hide">Close</button></div>
+      <p class="firm-panel-what">Apply with a CV, then a recorded video interview, a virtual panel interview and an assessment centre.</p>
+      <p class="firm-panel-none">We haven’t found which online test it sends. The numerical and situational judgement drills are the safest start.</p>
+      <p class="firm-panel-more"><a href="/firms/scotiabank">Programmes and closing dates</a> <a href="/test-prep#scotiabank">Its own advice</a></p>
+    </div>
+    <div class="firm-panel" id="firm-macquarie" popover="auto" role="dialog" aria-labelledby="firm-macquarie-name">
+      <div class="firm-panel-head">
+        <div>
+          <h3 id="firm-macquarie-name">Macquarie</h3>
+        </div>
+        <button type="button" class="firm-panel-close" popovertarget="firm-macquarie" popovertargetaction="hide">Close</button></div>
+      <p class="firm-panel-what">An online psychometric test (your recruiter sends a practice link), then a recorded video interview.</p>
+      <p class="firm-panel-none">We haven’t found which online test it sends. The numerical and situational judgement drills are the safest start.</p>
+      <p class="firm-panel-more"><a href="/firms/macquarie">Programmes and closing dates</a> <a href="/test-prep#macquarie">Its own advice</a></p>
+    </div>
+    <div class="firm-panel" id="firm-lazard" popover="auto" role="dialog" aria-labelledby="firm-lazard-name">
+      <div class="firm-panel-head">
+        <div>
+          <h3 id="firm-lazard-name">Lazard</h3>
+          <p class="tests">Criteria</p>
+        </div>
+        <button type="button" class="firm-panel-close" popovertarget="firm-lazard" popovertargetaction="hide">Close</button></div>
+      <p class="firm-panel-what">About 35 to 40 minutes of Criteria tests: a 15-minute aptitude test (no calculator), a behavioural questionnaire and a recorded video.</p>
+      <p class="firm-panel-label">Drills that train it</p>
+      <ul class="firm-panel-drills">
+        <li><a href="/practice/wonderlic"><strong>Fifty in twelve</strong><span>Fifty mixed questions in twelve minutes: words, sums, series, dates and logic.</span></a><span class="drill-card-best" data-best="wonderlic"></span></li>
+        <li><a href="/practice/sequences"><strong>Number sequences</strong><span>Type the next term. Differences, ratios, squares, primes, alternating and interleaved runs.</span></a><span class="drill-card-best" data-best="sequences"></span></li>
+        <li><a href="/practice/numerical-reasoning"><strong>Numerical reasoning</strong><span>12 table questions in 18 minutes, with a calculator: shares, changes, rates and conversions.</span></a><span class="drill-card-best" data-best="numerical-reasoning"></span></li>
+        <li><a href="/practice/logical-statements"><strong>Logical statements</strong><span>A few rules about a group, then a claim: always true, sometimes true or never true?</span></a><span class="drill-card-best" data-best="logical-statements"></span></li>
+      </ul>
+      <p class="firm-panel-more"><a href="/firms/lazard">Programmes and closing dates</a> <a href="/test-prep#lazard">Its own advice</a></p>
+    </div>
+    <div class="firm-panel" id="firm-rothschild-and-co" popover="auto" role="dialog" aria-labelledby="firm-rothschild-and-co-name">
+      <div class="firm-panel-head">
+        <div>
+          <h3 id="firm-rothschild-and-co-name">Rothschild &amp; Co</h3>
+        </div>
+        <button type="button" class="firm-panel-close" popovertarget="firm-rothschild-and-co" popovertargetaction="hide">Close</button></div>
+      <p class="firm-panel-what">An untimed online assessment arrives within 3 working days of applying and must be finished by the deadline. No extensions.</p>
+      <p class="firm-panel-label">Drills that train it</p>
+      <ul class="firm-panel-drills">
+        <li><a href="/practice/situational-judgement"><strong>Situational judgement</strong><span>15 scenarios from a spring week or internship: rank four responses from best to worst.</span></a><span class="drill-card-best" data-best="situational-judgement"></span></li>
+      </ul>
+      <p class="firm-panel-more"><a href="/firms/rothschild-and-co">Programmes and closing dates</a> <a href="/test-prep#rothschild-and-co">Its own advice</a></p>
+    </div>
+    <div class="firm-panel" id="firm-pjt-partners" popover="auto" role="dialog" aria-labelledby="firm-pjt-partners-name">
+      <div class="firm-panel-head">
+        <div>
+          <h3 id="firm-pjt-partners-name">PJT Partners</h3>
+        </div>
+        <button type="button" class="firm-panel-close" popovertarget="firm-pjt-partners" popovertargetaction="hide">Close</button></div>
+      <p class="firm-panel-what">A Suited online assessment, linked in the job description, as part of your application.</p>
+      <p class="firm-panel-label">Drills that train it</p>
+      <ul class="firm-panel-drills">
+        <li><a href="/practice/logical-statements"><strong>Logical statements</strong><span>A few rules about a group, then a claim: always true, sometimes true or never true?</span></a><span class="drill-card-best" data-best="logical-statements"></span></li>
+      </ul>
+      <p class="firm-panel-more"><a href="/firms/pjt-partners">Programmes and closing dates</a> <a href="/test-prep#pjt-partners">Its own advice</a></p>
+    </div>
+    <div class="firm-panel" id="firm-moelis" popover="auto" role="dialog" aria-labelledby="firm-moelis-name">
+      <div class="firm-panel-head">
+        <div>
+          <h3 id="firm-moelis-name">Moelis</h3>
+        </div>
+        <button type="button" class="firm-panel-close" popovertarget="firm-moelis" popovertargetaction="hide">Close</button></div>
+      <p class="firm-panel-what">A 30-minute Suited assessment. You take it once and can share the result with other firms that use Suited.</p>
+      <p class="firm-panel-none">We haven’t found which online test it sends. The numerical and situational judgement drills are the safest start.</p>
+      <p class="firm-panel-more"><a href="/firms/moelis">Programmes and closing dates</a> <a href="/test-prep#moelis">Its own advice</a></p>
+    </div>
+    <div class="firm-panel" id="firm-houlihan-lokey" popover="auto" role="dialog" aria-labelledby="firm-houlihan-lokey-name">
+      <div class="firm-panel-head">
+        <div>
+          <h3 id="firm-houlihan-lokey-name">Houlihan Lokey</h3>
+        </div>
+        <button type="button" class="firm-panel-close" popovertarget="firm-houlihan-lokey" popovertargetaction="hide">Close</button></div>
+      <p class="firm-panel-what">No online test is listed: a phone interview after you apply, then in-person interviews.</p>
+      <p class="firm-panel-label">Drills that train it</p>
+      <ul class="firm-panel-drills">
+        <li><a href="/practice/logical-statements"><strong>Logical statements</strong><span>A few rules about a group, then a claim: always true, sometimes true or never true?</span></a><span class="drill-card-best" data-best="logical-statements"></span></li>
+      </ul>
+      <p class="firm-panel-more"><a href="/firms/houlihan-lokey">Programmes and closing dates</a> <a href="/test-prep#houlihan-lokey">Its own advice</a></p>
+    </div>
+    <div class="firm-panel" id="firm-perella-weinberg" popover="auto" role="dialog" aria-labelledby="firm-perella-weinberg-name">
+      <div class="firm-panel-head">
+        <div>
+          <h3 id="firm-perella-weinberg-name">Perella Weinberg</h3>
+        </div>
+        <button type="button" class="firm-panel-close" popovertarget="firm-perella-weinberg" popovertargetaction="hide">Close</button></div>
+      <p class="firm-panel-what">No online test when you apply. The final assessment day includes verbal and numerical tests, interviews and a case study.</p>
+      <p class="firm-panel-none">We haven’t found which online test it sends. The numerical and situational judgement drills are the safest start.</p>
+      <p class="firm-panel-more"><a href="/firms/perella-weinberg">Programmes and closing dates</a> <a href="/test-prep#perella-weinberg">Its own advice</a></p>
+    </div>
+    <div class="firm-panel" id="firm-piper-sandler" popover="auto" role="dialog" aria-labelledby="firm-piper-sandler-name">
+      <div class="firm-panel-head">
+        <div>
+          <h3 id="firm-piper-sandler-name">Piper Sandler</h3>
+          <p class="tests">HireVue</p>
+        </div>
+        <button type="button" class="firm-panel-close" popovertarget="firm-piper-sandler" popovertargetaction="hide">Close</button></div>
+      <p class="firm-panel-what">A recorded HireVue video interview first (with prep time and a re-record), then live interviews.</p>
+      <p class="firm-panel-none">Usually a HireVue video interview first: there’s no aptitude test to practise.</p>
+      <p class="firm-panel-more"><a href="/firms/piper-sandler">Programmes and closing dates</a> <a href="/test-prep#piper-sandler">Its own advice</a></p>
+    </div>
+    <div class="firm-panel" id="firm-pwc" popover="auto" role="dialog" aria-labelledby="firm-pwc-name">
+      <div class="firm-panel-head">
+        <div>
+          <h3 id="firm-pwc-name">PwC</h3>
+          <p class="tests">SHL</p>
+        </div>
+        <button type="button" class="firm-panel-close" popovertarget="firm-pwc" popovertargetaction="hide">Close</button></div>
+      <p class="firm-panel-what">A two-part SHL online test (a behavioural profile, then a timed thinking test), then an on-demand video interview on SHL.</p>
+      <p class="firm-panel-label">Drills that train it</p>
+      <ul class="firm-panel-drills">
+        <li><a href="/practice/shl-verify"><strong>Mixed reasoning screen</strong><span>Numerical, deductive and inductive questions in turn: 36 in 36 minutes.</span></a><span class="drill-card-best" data-best="shl-verify"></span></li>
+        <li><a href="/practice/numerical-reasoning"><strong>Numerical reasoning</strong><span>12 table questions in 18 minutes, with a calculator: shares, changes, rates and conversions.</span></a><span class="drill-card-best" data-best="numerical-reasoning"></span></li>
+        <li><a href="/practice/shl-verbal"><strong>Verbal reasoning</strong><span>Ten passages, three statements each: true, false or cannot say.</span></a><span class="drill-card-best" data-best="shl-verbal"></span></li>
+        <li><a href="/practice/shl-deductive"><strong>Deductive scheduling</strong><span>Five people, five days, a handful of clues: who is on which day?</span></a><span class="drill-card-best" data-best="shl-deductive"></span></li>
+        <li><a href="/practice/inductive-reasoning"><strong>Inductive reasoning</strong><span>Nine tiles, eight follow a hidden rule: find the one that doesn’t.</span></a><span class="drill-card-best" data-best="inductive-reasoning"></span></li>
+        <li><a href="/practice/figure-series"><strong>Figure series</strong><span>Figures change by fixed rules. Pick the one that comes next.</span></a><span class="drill-card-best" data-best="figure-series"></span></li>
+        <li><a href="/practice/situational-judgement"><strong>Situational judgement</strong><span>15 scenarios from a spring week or internship: rank four responses from best to worst.</span></a><span class="drill-card-best" data-best="situational-judgement"></span></li>
+      </ul>
+      <p class="firm-panel-more"><a href="/firms/pwc">Programmes and closing dates</a> <a href="/test-prep#pwc">Its own advice</a></p>
+    </div>
+    <div class="firm-panel" id="firm-deloitte" popover="auto" role="dialog" aria-labelledby="firm-deloitte-name">
+      <div class="firm-panel-head">
+        <div>
+          <h3 id="firm-deloitte-name">Deloitte</h3>
+          <p class="tests">Cappfinity</p>
+        </div>
+        <button type="button" class="firm-panel-close" popovertarget="firm-deloitte" popovertargetaction="hide">Close</button></div>
+      <p class="firm-panel-what">An immersive online assessment, then a job simulation with recorded video answers. Spring into Deloitte ends after the job simulation.</p>
+      <p class="firm-panel-label">Drills that train it</p>
+      <ul class="firm-panel-drills">
+        <li><a href="/practice/capp-style"><strong>Strengths-based assessment</strong><span>Ranked scenarios, work-style questions and timed numerical items in one sitting.</span></a><span class="drill-card-best" data-best="capp-style"></span></li>
+        <li><a href="/practice/numerical-reasoning"><strong>Numerical reasoning</strong><span>12 table questions in 18 minutes, with a calculator: shares, changes, rates and conversions.</span></a><span class="drill-card-best" data-best="numerical-reasoning"></span></li>
+        <li><a href="/practice/situational-judgement"><strong>Situational judgement</strong><span>15 scenarios from a spring week or internship: rank four responses from best to worst.</span></a><span class="drill-card-best" data-best="situational-judgement"></span></li>
+        <li><a href="/practice/shl-verbal"><strong>Verbal reasoning</strong><span>Ten passages, three statements each: true, false or cannot say.</span></a><span class="drill-card-best" data-best="shl-verbal"></span></li>
+      </ul>
+      <p class="firm-panel-more"><a href="/firms/deloitte">Programmes and closing dates</a> <a href="/test-prep#deloitte">Its own advice</a></p>
+    </div>
+    <div class="firm-panel" id="firm-ey" popover="auto" role="dialog" aria-labelledby="firm-ey-name">
+      <div class="firm-panel-head">
+        <div>
+          <h3 id="firm-ey-name">EY</h3>
+          <p class="tests">Cappfinity</p>
+        </div>
+        <button type="button" class="firm-panel-close" popovertarget="firm-ey" popovertargetaction="hide">Close</button></div>
+      <p class="firm-panel-what">Online assessments: a realistic job preview, then a behavioural skills test. Practise first in the prep hub in EY's portal.</p>
+      <p class="firm-panel-label">Drills that train it</p>
+      <ul class="firm-panel-drills">
+        <li><a href="/practice/ey-style"><strong>Professional services assessment</strong><span>Most and least likely responses, work-style questions and numerical items.</span></a><span class="drill-card-best" data-best="ey-style"></span></li>
+        <li><a href="/practice/capp-style"><strong>Strengths-based assessment</strong><span>Ranked scenarios, work-style questions and timed numerical items in one sitting.</span></a><span class="drill-card-best" data-best="capp-style"></span></li>
+        <li><a href="/practice/numerical-reasoning"><strong>Numerical reasoning</strong><span>12 table questions in 18 minutes, with a calculator: shares, changes, rates and conversions.</span></a><span class="drill-card-best" data-best="numerical-reasoning"></span></li>
+        <li><a href="/practice/situational-judgement"><strong>Situational judgement</strong><span>15 scenarios from a spring week or internship: rank four responses from best to worst.</span></a><span class="drill-card-best" data-best="situational-judgement"></span></li>
+        <li><a href="/practice/shl-verbal"><strong>Verbal reasoning</strong><span>Ten passages, three statements each: true, false or cannot say.</span></a><span class="drill-card-best" data-best="shl-verbal"></span></li>
+      </ul>
+      <p class="firm-panel-more"><a href="/firms/ey">Programmes and closing dates</a> <a href="/test-prep#ey">Its own advice</a></p>
+    </div>
+    <div class="firm-panel" id="firm-kpmg" popover="auto" role="dialog" aria-labelledby="firm-kpmg-name">
+      <div class="firm-panel-head">
+        <div>
+          <h3 id="firm-kpmg-name">KPMG</h3>
+          <p class="tests">Cappfinity · SHL</p>
+        </div>
+        <button type="button" class="firm-panel-close" popovertarget="firm-kpmg" popovertargetaction="hide">Close</button></div>
+      <p class="firm-panel-what">Two online assessments (about 60 minutes in total) sent after you apply, then a recorded video interview of six questions.</p>
+      <p class="firm-panel-label">Drills that train it</p>
+      <ul class="firm-panel-drills">
+        <li><a href="/practice/capp-style"><strong>Strengths-based assessment</strong><span>Ranked scenarios, work-style questions and timed numerical items in one sitting.</span></a><span class="drill-card-best" data-best="capp-style"></span></li>
+        <li><a href="/practice/numerical-reasoning"><strong>Numerical reasoning</strong><span>12 table questions in 18 minutes, with a calculator: shares, changes, rates and conversions.</span></a><span class="drill-card-best" data-best="numerical-reasoning"></span></li>
+        <li><a href="/practice/situational-judgement"><strong>Situational judgement</strong><span>15 scenarios from a spring week or internship: rank four responses from best to worst.</span></a><span class="drill-card-best" data-best="situational-judgement"></span></li>
+        <li><a href="/practice/shl-verbal"><strong>Verbal reasoning</strong><span>Ten passages, three statements each: true, false or cannot say.</span></a><span class="drill-card-best" data-best="shl-verbal"></span></li>
+        <li><a href="/practice/shl-verify"><strong>Mixed reasoning screen</strong><span>Numerical, deductive and inductive questions in turn: 36 in 36 minutes.</span></a><span class="drill-card-best" data-best="shl-verify"></span></li>
+        <li><a href="/practice/shl-deductive"><strong>Deductive scheduling</strong><span>Five people, five days, a handful of clues: who is on which day?</span></a><span class="drill-card-best" data-best="shl-deductive"></span></li>
+        <li><a href="/practice/inductive-reasoning"><strong>Inductive reasoning</strong><span>Nine tiles, eight follow a hidden rule: find the one that doesn’t.</span></a><span class="drill-card-best" data-best="inductive-reasoning"></span></li>
+        <li><a href="/practice/figure-series"><strong>Figure series</strong><span>Figures change by fixed rules. Pick the one that comes next.</span></a><span class="drill-card-best" data-best="figure-series"></span></li>
+      </ul>
+      <p class="firm-panel-more"><a href="/firms/kpmg">Programmes and closing dates</a> <a href="/test-prep#kpmg">Its own advice</a></p>
+    </div>
+    <div class="firm-panel" id="firm-mckinsey" popover="auto" role="dialog" aria-labelledby="firm-mckinsey-name">
+      <div class="firm-panel-head">
+        <div>
+          <h3 id="firm-mckinsey-name">McKinsey</h3>
+        </div>
+        <button type="button" class="firm-panel-close" popovertarget="firm-mckinsey" popovertargetaction="hide">Close</button></div>
+      <p class="firm-panel-what">Solve, McKinsey's own problem-solving game (about 70 minutes, on a PC or Mac), usually sent after you apply.</p>
+      <p class="firm-panel-label">Drills that train it</p>
+      <ul class="firm-panel-drills">
+        <li><a href="/practice/case-maths"><strong>Case maths</strong><span>The sums a consulting case asks for out loud: percentages, growth, break-even, market sizing.</span></a><span class="drill-card-best" data-best="case-maths"></span></li>
+        <li><a href="/practice/case-exhibits"><strong>Case exhibits</strong><span>Charts and tables from a consulting case, one a minute: the sum, what it shows, or what to look at next.</span></a><span class="drill-card-best" data-best="case-exhibits"></span></li>
+      </ul>
+      <p class="firm-panel-more"><a href="/firms/mckinsey">Programmes and closing dates</a> <a href="/test-prep#mckinsey">Its own advice</a></p>
+    </div>
+    <div class="firm-panel" id="firm-bcg" popover="auto" role="dialog" aria-labelledby="firm-bcg-name">
+      <div class="firm-panel-head">
+        <div>
+          <h3 id="firm-bcg-name">BCG</h3>
+        </div>
+        <button type="button" class="firm-panel-close" popovertarget="firm-bcg" popovertargetaction="hide">Close</button></div>
+      <p class="firm-panel-what">Usually Casey, BCG's own chatbot case (about 25 to 35 minutes, ending with a short recorded recommendation). Some offices use other tests.</p>
+      <p class="firm-panel-label">Drills that train it</p>
+      <ul class="firm-panel-drills">
+        <li><a href="/practice/case-maths"><strong>Case maths</strong><span>The sums a consulting case asks for out loud: percentages, growth, break-even, market sizing.</span></a><span class="drill-card-best" data-best="case-maths"></span></li>
+        <li><a href="/practice/case-exhibits"><strong>Case exhibits</strong><span>Charts and tables from a consulting case, one a minute: the sum, what it shows, or what to look at next.</span></a><span class="drill-card-best" data-best="case-exhibits"></span></li>
+      </ul>
+      <p class="firm-panel-more"><a href="/firms/bcg">Programmes and closing dates</a> <a href="/test-prep#bcg">Its own advice</a></p>
+    </div>
+    <div class="firm-panel" id="firm-bain" popover="auto" role="dialog" aria-labelledby="firm-bain-name">
+      <div class="firm-panel-head">
+        <div>
+          <h3 id="firm-bain-name">Bain</h3>
+          <p class="tests">Sova</p>
+        </div>
+        <button type="button" class="firm-panel-close" popovertarget="firm-bain" popovertargetaction="hide">Close</button></div>
+      <p class="firm-panel-what">A digital assessment of about 30 to 40 minutes on Sova or TestGorilla; your invite says which. London candidates usually get Sova.</p>
+      <p class="firm-panel-label">Drills that train it</p>
+      <ul class="firm-panel-drills">
+        <li><a href="/practice/case-maths"><strong>Case maths</strong><span>The sums a consulting case asks for out loud: percentages, growth, break-even, market sizing.</span></a><span class="drill-card-best" data-best="case-maths"></span></li>
+        <li><a href="/practice/case-exhibits"><strong>Case exhibits</strong><span>Charts and tables from a consulting case, one a minute: the sum, what it shows, or what to look at next.</span></a><span class="drill-card-best" data-best="case-exhibits"></span></li>
+        <li><a href="/practice/situational-judgement"><strong>Situational judgement</strong><span>15 scenarios from a spring week or internship: rank four responses from best to worst.</span></a><span class="drill-card-best" data-best="situational-judgement"></span></li>
+        <li><a href="/practice/numerical-reasoning"><strong>Numerical reasoning</strong><span>12 table questions in 18 minutes, with a calculator: shares, changes, rates and conversions.</span></a><span class="drill-card-best" data-best="numerical-reasoning"></span></li>
+        <li><a href="/practice/shl-verbal"><strong>Verbal reasoning</strong><span>Ten passages, three statements each: true, false or cannot say.</span></a><span class="drill-card-best" data-best="shl-verbal"></span></li>
+      </ul>
+      <p class="firm-panel-more"><a href="/firms/bain">Programmes and closing dates</a> <a href="/test-prep#bain">Its own advice</a></p>
+    </div>
+    <div class="firm-panel" id="firm-forvis-mazars" popover="auto" role="dialog" aria-labelledby="firm-forvis-mazars-name">
+      <div class="firm-panel-head">
+        <div>
+          <h3 id="firm-forvis-mazars-name">Forvis Mazars</h3>
+        </div>
+        <button type="button" class="firm-panel-close" popovertarget="firm-forvis-mazars" popovertargetaction="hide">Close</button></div>
+      <p class="firm-panel-what">A five-minute strengths assessment that needs no preparation, then a live video interview with the recruitment team at a time you book.</p>
+      <p class="firm-panel-none">We haven’t found which online test it sends. The numerical and situational judgement drills are the safest start.</p>
+      <p class="firm-panel-more"><a href="/firms/forvis-mazars">Programmes and closing dates</a> <a href="/test-prep#forvis-mazars">Its own advice</a></p>
+    </div>
+    <div class="firm-panel" id="firm-bdo" popover="auto" role="dialog" aria-labelledby="firm-bdo-name">
+      <div class="firm-panel-head">
+        <div>
+          <h3 id="firm-bdo-name">BDO</h3>
+          <p class="tests">Arctic Shores</p>
+        </div>
+        <button type="button" class="firm-panel-close" popovertarget="firm-bdo" popovertargetaction="hide">Close</button></div>
+      <p class="firm-panel-what">A puzzle-style assessment that needs no revision, then a recorded video interview with scenario questions and a practice question first.</p>
+      <p class="firm-panel-label">Drills that train it</p>
+      <ul class="firm-panel-drills">
+        <li><a href="/practice/arctic-shores-style"><strong>Arctic Shores-style tasks</strong><span>Seven tasks in a row: balloons, arrows, sequences, tickets, a dial, token search and patterns.</span></a><span class="drill-card-best" data-best="arctic-shores-style"></span></li>
+        <li><a href="/practice/arrows"><strong>Arrows</strong><span>Which way does the middle arrow point? Answer the opposite when the arrows are red.</span></a><span class="drill-card-best" data-best="arrows"></span></li>
+        <li><a href="/practice/sequence-memory"><strong>Sequence memory</strong><span>Squares light up in turn; click them back in the same order.</span></a><span class="drill-card-best" data-best="sequence-memory"></span></li>
+        <li><a href="/practice/balloons"><strong>Balloons</strong><span>Pump to earn, bank before it bursts. Each colour bursts somewhere different.</span></a><span class="drill-card-best" data-best="balloons"></span></li>
+      </ul>
+      <p class="firm-panel-more"><a href="/firms/bdo">Programmes and closing dates</a> <a href="/test-prep#bdo">Its own advice</a></p>
+    </div>
+    <div class="firm-panel" id="firm-pkf" popover="auto" role="dialog" aria-labelledby="firm-pkf-name">
+      <div class="firm-panel-head">
+        <div>
+          <h3 id="firm-pkf-name">PKF</h3>
+        </div>
+        <button type="button" class="firm-panel-close" popovertarget="firm-pkf" popovertargetaction="hide">Close</button></div>
+      <p class="firm-panel-what">A numerical and verbal reasoning online test after you apply, then a phone interview.</p>
+      <p class="firm-panel-none">We haven’t found which online test it sends. The numerical and situational judgement drills are the safest start.</p>
+      <p class="firm-panel-more"><a href="/firms/pkf">Programmes and closing dates</a> <a href="/test-prep#pkf">Its own advice</a></p>
+    </div>
+    <div class="firm-panel" id="firm-zs" popover="auto" role="dialog" aria-labelledby="firm-zs-name">
+      <div class="firm-panel-head">
+        <div>
+          <h3 id="firm-zs-name">ZS</h3>
+        </div>
+        <button type="button" class="firm-panel-close" popovertarget="firm-zs" popovertargetaction="hide">Close</button></div>
+      <p class="firm-panel-what">Some roles have an online reasoning assessment, then case and behavioural interviews. Practise with ZS's own sample cases.</p>
+      <p class="firm-panel-none">We haven’t found which online test it sends. The numerical and situational judgement drills are the safest start.</p>
+      <p class="firm-panel-more"><a href="/firms/zs">Programmes and closing dates</a> <a href="/test-prep#zs">Its own advice</a></p>
+    </div>
+    <div class="firm-panel" id="firm-frontier-economics" popover="auto" role="dialog" aria-labelledby="firm-frontier-economics-name">
+      <div class="firm-panel-head">
+        <div>
+          <h3 id="firm-frontier-economics-name">Frontier Economics</h3>
+        </div>
+        <button type="button" class="firm-panel-close" popovertarget="firm-frontier-economics" popovertargetaction="hide">Close</button></div>
+      <p class="firm-panel-what">No online test or video interview: after shortlisting, one case-study interview, with background material sent beforehand.</p>
+      <p class="firm-panel-none">We haven’t found which online test it sends. The numerical and situational judgement drills are the safest start.</p>
+      <p class="firm-panel-more"><a href="/firms/frontier-economics">Programmes and closing dates</a> <a href="/test-prep#frontier-economics">Its own advice</a></p>
+    </div>
+    <div class="firm-panel" id="firm-blackrock" popover="auto" role="dialog" aria-labelledby="firm-blackrock-name">
+      <div class="firm-panel-head">
+        <div>
+          <h3 id="firm-blackrock-name">BlackRock</h3>
+          <p class="tests">HireVue</p>
+        </div>
+        <button type="button" class="firm-panel-close" popovertarget="firm-blackrock" popovertargetaction="hide">Close</button></div>
+      <p class="firm-panel-what">A recorded pre-interview assessment (HireVue) sent after you apply. Applications aren't considered until it's done.</p>
+      <p class="firm-panel-none">Usually a HireVue video interview first: there’s no aptitude test to practise.</p>
+      <p class="firm-panel-more"><a href="/firms/blackrock">Programmes and closing dates</a> <a href="/test-prep#blackrock">Its own advice</a></p>
+    </div>
+    <div class="firm-panel" id="firm-fidelity-international" popover="auto" role="dialog" aria-labelledby="firm-fidelity-international-name">
+      <div class="firm-panel-head">
+        <div>
+          <h3 id="firm-fidelity-international-name">Fidelity International</h3>
+        </div>
+        <button type="button" class="firm-panel-close" popovertarget="firm-fidelity-international" popovertargetaction="hide">Close</button></div>
+      <p class="firm-panel-what">Thinking tests and/or a personality questionnaire (20 to 30 minutes, within 5 days), then a first-round video interview.</p>
+      <p class="firm-panel-none">We haven’t found which online test it sends. The numerical and situational judgement drills are the safest start.</p>
+      <p class="firm-panel-more"><a href="/firms/fidelity-international">Programmes and closing dates</a> <a href="/test-prep#fidelity-international">Its own advice</a></p>
+    </div>
+    <div class="firm-panel" id="firm-schroders" popover="auto" role="dialog" aria-labelledby="firm-schroders-name">
+      <div class="firm-panel-head">
+        <div>
+          <h3 id="firm-schroders-name">Schroders</h3>
+        </div>
+        <button type="button" class="firm-panel-close" popovertarget="firm-schroders" popovertargetaction="hide">Close</button></div>
+      <p class="firm-panel-what">Three online stages: a thinking test, a motivation questionnaire, then workplace scenarios with a short recorded video answer.</p>
+      <p class="firm-panel-label">Drills that train it</p>
+      <ul class="firm-panel-drills">
+        <li><a href="/practice/switch"><strong>Switch</strong><span>A row of symbols goes in and comes out rearranged: which four-digit code did it?</span></a><span class="drill-card-best" data-best="switch"></span></li>
+      </ul>
+      <p class="firm-panel-more"><a href="/firms/schroders">Programmes and closing dates</a> <a href="/test-prep#schroders">Its own advice</a></p>
+    </div>
+    <div class="firm-panel" id="firm-mandg" popover="auto" role="dialog" aria-labelledby="firm-mandg-name">
+      <div class="firm-panel-head">
+        <div>
+          <h3 id="firm-mandg-name">M&amp;G</h3>
+          <p class="tests">Cappfinity</p>
+        </div>
+        <button type="button" class="firm-panel-close" popovertarget="firm-mandg" popovertargetaction="hide">Close</button></div>
+      <p class="firm-panel-what">An untimed Cappfinity online assessment (allow 45 minutes, 5 days to finish), then a Cappfinity video interview.</p>
+      <p class="firm-panel-label">Drills that train it</p>
+      <ul class="firm-panel-drills">
+        <li><a href="/practice/capp-style"><strong>Strengths-based assessment</strong><span>Ranked scenarios, work-style questions and timed numerical items in one sitting.</span></a><span class="drill-card-best" data-best="capp-style"></span></li>
+        <li><a href="/practice/numerical-reasoning"><strong>Numerical reasoning</strong><span>12 table questions in 18 minutes, with a calculator: shares, changes, rates and conversions.</span></a><span class="drill-card-best" data-best="numerical-reasoning"></span></li>
+        <li><a href="/practice/situational-judgement"><strong>Situational judgement</strong><span>15 scenarios from a spring week or internship: rank four responses from best to worst.</span></a><span class="drill-card-best" data-best="situational-judgement"></span></li>
+        <li><a href="/practice/shl-verbal"><strong>Verbal reasoning</strong><span>Ten passages, three statements each: true, false or cannot say.</span></a><span class="drill-card-best" data-best="shl-verbal"></span></li>
+      </ul>
+      <p class="firm-panel-more"><a href="/firms/m-and-g">Programmes and closing dates</a> <a href="/test-prep#mandg">Its own advice</a></p>
+    </div>
+    <div class="firm-panel" id="firm-pimco" popover="auto" role="dialog" aria-labelledby="firm-pimco-name">
+      <div class="firm-panel-head">
+        <div>
+          <h3 id="firm-pimco-name">PIMCO</h3>
+        </div>
+        <button type="button" class="firm-panel-close" popovertarget="firm-pimco" popovertargetaction="hide">Close</button></div>
+      <p class="firm-panel-what">After the CV screen, a one-way video interview and assessment, then live video interviews.</p>
+      <p class="firm-panel-none">We haven’t found which online test it sends. The numerical and situational judgement drills are the safest start.</p>
+      <p class="firm-panel-more"><a href="/firms/pimco">Programmes and closing dates</a> <a href="/test-prep#pimco">Its own advice</a></p>
+    </div>
+    <div class="firm-panel" id="firm-jane-street" popover="auto" role="dialog" aria-labelledby="firm-jane-street-name">
+      <div class="firm-panel-head">
+        <div>
+          <h3 id="firm-jane-street-name">Jane Street</h3>
+        </div>
+        <button type="button" class="firm-panel-close" popovertarget="firm-jane-street" popovertargetaction="hide">Close</button></div>
+      <p class="firm-panel-what">Phone or video interviews rather than an online test. Use Jane Street's free guides to practise probability and mental maths.</p>
+      <p class="firm-panel-label">Drills that train it</p>
+      <ul class="firm-panel-drills">
+        <li><a href="/practice/probability"><strong>Probability</strong><span>Cards, dice, coins, Bayes and expected value, with five options and negative marking.</span></a><span class="drill-card-best" data-best="probability"></span></li>
+        <li><a href="/practice/probability-hard"><strong>Probability (harder)</strong><span>Thirty harder questions, 90 seconds each: expected values, conditional probability, waits and random walks.</span></a><span class="drill-card-best" data-best="probability-hard"></span></li>
+        <li><a href="/practice/make-market"><strong>Make a market</strong><span>Quote a bid and an ask on the total of hidden dice while informed and random traders hit you.</span></a><span class="drill-card-best" data-best="make-market"></span></li>
+      </ul>
+      <p class="firm-panel-more"><a href="/firms/jane-street">Programmes and closing dates</a> <a href="/test-prep#jane-street">Its own advice</a></p>
+    </div>
+    <div class="firm-panel" id="firm-optiver" popover="auto" role="dialog" aria-labelledby="firm-optiver-name">
+      <div class="firm-panel-head">
+        <div>
+          <h3 id="firm-optiver-name">Optiver</h3>
+        </div>
+        <button type="button" class="firm-panel-close" popovertarget="firm-optiver" popovertargetaction="hide">Close</button></div>
+      <p class="firm-panel-what">Optiver's own online assessments, starting with a timed mental maths test (no calculator). You can only sit them once every 8 months.</p>
+      <p class="firm-panel-label">Drills that train it</p>
+      <ul class="firm-panel-drills">
+        <li><a href="/practice/mental-maths"><strong>Mental maths</strong><span>Four operations as fast as you can type, plus the 80 in 8, 50 in 5 and 60 in 6 exam formats.</span></a><span class="drill-card-best" data-best="mental-maths"></span></li>
+        <li><a href="/practice/fast-fractions"><strong>Fast fractions</strong><span>A fraction and five decimals: pick the match before the clock runs down.</span></a><span class="drill-card-best" data-best="fast-fractions"></span></li>
+        <li><a href="/practice/sequences"><strong>Number sequences</strong><span>Type the next term. Differences, ratios, squares, primes, alternating and interleaved runs.</span></a><span class="drill-card-best" data-best="sequences"></span></li>
+        <li><a href="/practice/sequences-hard"><strong>Number sequences (hard)</strong><span>No warm-ups: cycles of operations, recurrences, fraction runs and prime steps.</span></a><span class="drill-card-best" data-best="sequences-hard"></span></li>
+        <li><a href="/practice/sequences-test"><strong>Sequences paper</strong><span>26 sequences with five options on one 25-minute clock, with negative marking.</span></a><span class="drill-card-best" data-best="sequences-test"></span></li>
+        <li><a href="/practice/probability"><strong>Probability</strong><span>Cards, dice, coins, Bayes and expected value, with five options and negative marking.</span></a><span class="drill-card-best" data-best="probability"></span></li>
+        <li><a href="/practice/fermi"><strong>Fermi estimation</strong><span>Give a range you’re 90% sure of. A hit scores more the tighter it is.</span></a><span class="drill-card-best" data-best="fermi"></span></li>
+        <li><a href="/practice/intervals"><strong>Intervals</strong><span>Chances, expected values, sums too long to finish and dots to count: give a low and a high.</span></a><span class="drill-card-best" data-best="intervals"></span></li>
+        <li><a href="/practice/digit-match"><strong>Digit match</strong><span>A seven-digit code and five near copies. Find the exact match in seconds.</span></a><span class="drill-card-best" data-best="digit-match"></span></li>
+        <li><a href="/practice/towers"><strong>Towers</strong><span>Move coloured blocks between three pegs to match a target, in as few moves as you can.</span></a><span class="drill-card-best" data-best="towers"></span></li>
+        <li><a href="/practice/probability-hard"><strong>Probability (harder)</strong><span>Thirty harder questions, 90 seconds each: expected values, conditional probability, waits and random walks.</span></a><span class="drill-card-best" data-best="probability-hard"></span></li>
+        <li><a href="/practice/likelihood-list"><strong>Most likely</strong><span>Four outcomes, one minute: which is most likely? Dice, cards, coins and birthdays.</span></a><span class="drill-card-best" data-best="likelihood-list"></span></li>
+        <li><a href="/practice/make-market"><strong>Make a market</strong><span>Quote a bid and an ask on the total of hidden dice while informed and random traders hit you.</span></a><span class="drill-card-best" data-best="make-market"></span></li>
+        <li><a href="/practice/card-markets"><strong>Card markets</strong><span>Buy, sell or pass on hidden cards against a price, as fast as you can judge fair value.</span></a><span class="drill-card-best" data-best="card-markets"></span></li>
+        <li><a href="/practice/orderbooks"><strong>Orderbooks</strong><span>Boards of quotes on goods and bundles: find the trades that lock in a profit.</span></a><span class="drill-card-best" data-best="orderbooks"></span></li>
+      </ul>
+      <p class="firm-panel-more"><a href="/firms/optiver">Programmes and closing dates</a> <a href="/test-prep#optiver">Its own advice</a></p>
+    </div>
+    <div class="firm-panel" id="firm-imc" popover="auto" role="dialog" aria-labelledby="firm-imc-name">
+      <div class="firm-panel-head">
+        <div>
+          <h3 id="firm-imc-name">IMC</h3>
+        </div>
+        <button type="button" class="firm-panel-close" popovertarget="firm-imc" popovertargetaction="hide">Close</button></div>
+      <p class="firm-panel-what">An assessment after the CV review that varies by role. Ask your recruiter for the format, then prepare.</p>
+      <p class="firm-panel-label">Drills that train it</p>
+      <ul class="firm-panel-drills">
+        <li><a href="/practice/mental-maths"><strong>Mental maths</strong><span>Four operations as fast as you can type, plus the 80 in 8, 50 in 5 and 60 in 6 exam formats.</span></a><span class="drill-card-best" data-best="mental-maths"></span></li>
+        <li><a href="/practice/fast-fractions"><strong>Fast fractions</strong><span>A fraction and five decimals: pick the match before the clock runs down.</span></a><span class="drill-card-best" data-best="fast-fractions"></span></li>
+        <li><a href="/practice/probability-hard"><strong>Probability (harder)</strong><span>Thirty harder questions, 90 seconds each: expected values, conditional probability, waits and random walks.</span></a><span class="drill-card-best" data-best="probability-hard"></span></li>
+        <li><a href="/practice/likelihood-list"><strong>Most likely</strong><span>Four outcomes, one minute: which is most likely? Dice, cards, coins and birthdays.</span></a><span class="drill-card-best" data-best="likelihood-list"></span></li>
+        <li><a href="/practice/make-market"><strong>Make a market</strong><span>Quote a bid and an ask on the total of hidden dice while informed and random traders hit you.</span></a><span class="drill-card-best" data-best="make-market"></span></li>
+        <li><a href="/practice/card-markets"><strong>Card markets</strong><span>Buy, sell or pass on hidden cards against a price, as fast as you can judge fair value.</span></a><span class="drill-card-best" data-best="card-markets"></span></li>
+        <li><a href="/practice/orderbooks"><strong>Orderbooks</strong><span>Boards of quotes on goods and bundles: find the trades that lock in a profit.</span></a><span class="drill-card-best" data-best="orderbooks"></span></li>
+      </ul>
+      <p class="firm-panel-more"><a href="/firms/imc">Programmes and closing dates</a> <a href="/test-prep#imc">Its own advice</a></p>
+    </div>
+    <div class="firm-panel" id="firm-g-research" popover="auto" role="dialog" aria-labelledby="firm-g-research-name">
+      <div class="firm-panel-head">
+        <div>
+          <h3 id="firm-g-research-name">G-Research</h3>
+        </div>
+        <button type="button" class="firm-panel-close" popovertarget="firm-g-research" popovertargetaction="hide">Close</button></div>
+      <p class="firm-panel-what">Quant research interns take an online quantitative aptitude test; engineering interns take an online skills test. Then interviews.</p>
+      <p class="firm-panel-label">Drills that train it</p>
+      <ul class="firm-panel-drills">
+        <li><a href="/practice/sig-style-research"><strong>Quant research test</strong><span>Twenty-four questions in 24 minutes: half maths, half judgement about data and models.</span></a><span class="drill-card-best" data-best="sig-style-research"></span></li>
+      </ul>
+      <p class="firm-panel-more"><a href="/firms/g-research">Programmes and closing dates</a> <a href="/test-prep#g-research">Its own advice</a></p>
+    </div>
+    <div class="firm-panel" id="firm-hudson-river-trading" popover="auto" role="dialog" aria-labelledby="firm-hudson-river-trading-name">
+      <div class="firm-panel-head">
+        <div>
+          <h3 id="firm-hudson-river-trading-name">Hudson River Trading</h3>
+          <p class="tests">HackerRank · Codility</p>
+        </div>
+        <button type="button" class="firm-panel-close" popovertarget="firm-hudson-river-trading" popovertargetaction="hide">Close</button></div>
+      <p class="firm-panel-what">A timed coding test, usually on HackerRank or Codility, before phone screens and interviews.</p>
+      <p class="firm-panel-none">Usually a coding test, which these drills don’t cover.</p>
+      <p class="firm-panel-more"><a href="/firms/hudson-river-trading">Programmes and closing dates</a> <a href="/test-prep#hudson-river-trading">Its own advice</a></p>
+    </div>
+    <div class="firm-panel" id="firm-drw" popover="auto" role="dialog" aria-labelledby="firm-drw-name">
+      <div class="firm-panel-head">
+        <div>
+          <h3 id="firm-drw-name">DRW</h3>
+          <p class="tests">Codility</p>
+        </div>
+        <button type="button" class="firm-panel-close" popovertarget="firm-drw" popovertargetaction="hide">Close</button></div>
+      <p class="firm-panel-what">A timed challenge at home: a Codility coding test for software roles, or a probability and logic test for quant and trading.</p>
+      <p class="firm-panel-none">Usually a coding test, which these drills don’t cover.</p>
+      <p class="firm-panel-more"><a href="/firms/drw">Programmes and closing dates</a> <a href="/test-prep#drw">Its own advice</a></p>
+    </div>
+    <div class="firm-panel" id="firm-da-vinci" popover="auto" role="dialog" aria-labelledby="firm-da-vinci-name">
+      <div class="firm-panel-head">
+        <div>
+          <h3 id="firm-da-vinci-name">Da Vinci</h3>
+        </div>
+        <button type="button" class="firm-panel-close" popovertarget="firm-da-vinci" popovertargetaction="hide">Close</button></div>
+      <p class="firm-panel-what">A one-minute video introduction, then Da Vinci's own trading challenge, then technical and final interviews.</p>
+      <p class="firm-panel-label">Drills that train it</p>
+      <ul class="firm-panel-drills">
+        <li><a href="/practice/orderbooks"><strong>Orderbooks</strong><span>Boards of quotes on goods and bundles: find the trades that lock in a profit.</span></a><span class="drill-card-best" data-best="orderbooks"></span></li>
+      </ul>
+      <p class="firm-panel-more"><a href="/firms/da-vinci">Programmes and closing dates</a> <a href="/test-prep#da-vinci">Its own advice</a></p>
+    </div>
+    <div class="firm-panel" id="firm-capula" popover="auto" role="dialog" aria-labelledby="firm-capula-name">
+      <div class="firm-panel-head">
+        <div>
+          <h3 id="firm-capula-name">Capula</h3>
+        </div>
+        <button type="button" class="firm-panel-close" popovertarget="firm-capula" popovertargetaction="hide">Close</button></div>
+      <p class="firm-panel-what">No online test mentioned: a video interview with the talent team, then technical and trading-team rounds.</p>
+      <p class="firm-panel-none">We haven’t found which online test it sends. The numerical and situational judgement drills are the safest start.</p>
+      <p class="firm-panel-more"><a href="/firms/capula">Programmes and closing dates</a> <a href="/test-prep#capula">Its own advice</a></p>
+    </div>
+    <div class="firm-panel" id="firm-bp" popover="auto" role="dialog" aria-labelledby="firm-bp-name">
+      <div class="firm-panel-head">
+        <div>
+          <h3 id="firm-bp-name">bp</h3>
+        </div>
+        <button type="button" class="firm-panel-close" popovertarget="firm-bp" popovertargetaction="hide">Close</button></div>
+      <p class="firm-panel-what">Short online exercises (numerical, logical or situational), then an on-demand recorded video interview.</p>
+      <p class="firm-panel-none">We haven’t found which online test it sends. The numerical and situational judgement drills are the safest start.</p>
+      <p class="firm-panel-more"><a href="/firms/bp">Programmes and closing dates</a> <a href="/test-prep#bp">Its own advice</a></p>
+    </div>
+    <div class="firm-panel" id="firm-sky" popover="auto" role="dialog" aria-labelledby="firm-sky-name">
+      <div class="firm-panel-head">
+        <div>
+          <h3 id="firm-sky-name">Sky</h3>
+          <p class="tests">Cappfinity</p>
+        </div>
+        <button type="button" class="firm-panel-close" popovertarget="firm-sky" popovertargetaction="hide">Close</button></div>
+      <p class="firm-panel-what">Cappfinity online assessments (an immersive assessment and job simulation), a video interview, and sometimes numerical or coding tests.</p>
+      <p class="firm-panel-label">Drills that train it</p>
+      <ul class="firm-panel-drills">
+        <li><a href="/practice/capp-style"><strong>Strengths-based assessment</strong><span>Ranked scenarios, work-style questions and timed numerical items in one sitting.</span></a><span class="drill-card-best" data-best="capp-style"></span></li>
+        <li><a href="/practice/numerical-reasoning"><strong>Numerical reasoning</strong><span>12 table questions in 18 minutes, with a calculator: shares, changes, rates and conversions.</span></a><span class="drill-card-best" data-best="numerical-reasoning"></span></li>
+        <li><a href="/practice/situational-judgement"><strong>Situational judgement</strong><span>15 scenarios from a spring week or internship: rank four responses from best to worst.</span></a><span class="drill-card-best" data-best="situational-judgement"></span></li>
+        <li><a href="/practice/shl-verbal"><strong>Verbal reasoning</strong><span>Ten passages, three statements each: true, false or cannot say.</span></a><span class="drill-card-best" data-best="shl-verbal"></span></li>
+      </ul>
+      <p class="firm-panel-more"><a href="/firms/sky">Programmes and closing dates</a> <a href="/test-prep#sky">Its own advice</a></p>
+    </div>
+    <div class="firm-panel" id="firm-pandg" popover="auto" role="dialog" aria-labelledby="firm-pandg-name">
+      <div class="firm-panel-head">
+        <div>
+          <h3 id="firm-pandg-name">P&amp;G</h3>
+        </div>
+        <button type="button" class="firm-panel-close" popovertarget="firm-pandg" popovertargetaction="hide">Close</button></div>
+      <p class="firm-panel-what">P&amp;G's own online tests: the PEAK Performance Assessment (about 20 minutes) and an Interactive Assessment (about 30 minutes), by role.</p>
+      <p class="firm-panel-none">We haven’t found which online test it sends. The numerical and situational judgement drills are the safest start.</p>
+      <p class="firm-panel-more"><a href="/firms/p-and-g">Programmes and closing dates</a> <a href="/test-prep#pandg">Its own advice</a></p>
+    </div>
+    <div class="firm-panel" id="firm-british-airways" popover="auto" role="dialog" aria-labelledby="firm-british-airways-name">
+      <div class="firm-panel-head">
+        <div>
+          <h3 id="firm-british-airways-name">British Airways</h3>
+        </div>
+        <button type="button" class="firm-panel-close" popovertarget="firm-british-airways" popovertargetaction="hide">Close</button></div>
+      <p class="firm-panel-what">Complete the Discover and Prep hub, apply, take an online assessment, then a video interview on motivation and fit.</p>
+      <p class="firm-panel-none">We haven’t found which online test it sends. The numerical and situational judgement drills are the safest start.</p>
+      <p class="firm-panel-more"><a href="/firms/british-airways">Programmes and closing dates</a> <a href="/test-prep#british-airways">Its own advice</a></p>
+    </div>
+  </section>
+  <section class="practice-kinds" aria-labelledby="kinds-title">
+    <h2 class="practice-kinds-title" id="kinds-title">Or practise by kind of test</h2>
+    <nav class="prep-jump practice-jump" aria-label="On this page"><a href="#speed">Speed and numeracy</a> <a href="#reasoning">Numerical and verbal reasoning</a> <a href="#abstract">Abstract and logical reasoning</a> <a href="#judgement">Situational judgement</a> <a href="#markets">Markets and estimation</a> <a href="#games">Games, memory and reaction</a> <a href="#assessments">Full assessments</a> <a href="#progress">Your progress</a></nav>
   </section>
   <section class="prep-group drill-group" id="speed" aria-labelledby="speed-title">
     <h2 class="section-title" id="speed-title">Speed and numeracy</h2>
@@ -832,6 +1256,7 @@
             <li><a href="/opportunities#tab=mine">Application tracker</a></li>
             <li><a href="/how-it-works">How it works</a></li>
             <li><a href="/test-prep">Test preparation</a></li>
+            <li><a href="/practice">Online test practice</a></li>
           </ul>
         </div>
         <div class="foot-col">

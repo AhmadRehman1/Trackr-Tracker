@@ -10,6 +10,7 @@ const COLUMNS = [
       ["/opportunities#tab=mine", "Application tracker"],
       ["/how-it-works", "How it works"],
       ["/test-prep", "Test preparation"],
+      ["/practice", "Online test practice"],
     ],
   ],
   [

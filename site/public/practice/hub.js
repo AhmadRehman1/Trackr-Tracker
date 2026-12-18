@@ -1,33 +1,29 @@
-// /practice: the firm search. Filters the logo wall and the firm list by
-// firm, test provider or drill name, says how many match, and offers the
-// drills whose names match too.
+// /practice: the firm search and the firm panels. The search filters the
+// firm tiles by firm, test provider or drill name, says how many match, and
+// offers the drills whose names match too. Each tile opens its firm's panel
+// (a popover); a link to /practice#firm-<name> opens that panel on arrival.
 const input = document.getElementById("firm-q");
 const count = document.getElementById("firm-count");
 const empty = document.getElementById("firm-empty");
 const emptyQ = document.getElementById("firm-empty-q");
-const rows = [...document.querySelectorAll(".firm-rows-list > div")];
-const logos = [...document.querySelectorAll(".logo-wall li")];
+const tiles = [...document.querySelectorAll(".firm-grid li")];
 const drills = [...document.querySelectorAll(".drill-card-title a")];
 
 function apply() {
   const q = input.value.trim().toLowerCase();
   const hit = (el) => !q || q.split(/\s+/).every((w) => el.dataset.search.includes(w));
   let n = 0;
-  for (const r of rows) {
-    const ok = hit(r);
-    r.hidden = !ok;
+  for (const t of tiles) {
+    const ok = hit(t);
+    t.hidden = !ok;
     if (ok) n++;
   }
-  for (const l of logos) l.hidden = !hit(l);
   empty.hidden = !q || n > 0;
   emptyQ.textContent = input.value.trim();
   count.replaceChildren();
   if (!q) return;
   const named = drills.filter((a) => a.textContent.toLowerCase().includes(q));
-  const firms = document.createElement("a");
-  firms.href = "#firms";
-  firms.textContent = `${n} firm${n === 1 ? "" : "s"} match`;
-  count.append(n ? firms : `No firm matches`);
+  count.append(n ? `${n} firm${n === 1 ? "" : "s"} match` : "No firm matches");
   if (named.length) {
     count.append(". Drills: ");
     named.slice(0, 4).forEach((a, i) => {
@@ -41,13 +37,19 @@ function apply() {
   count.append(".");
 }
 
+/** Opens a firm's panel, where the browser has popovers. */
+function openPanel(id) {
+  const panel = document.getElementById(id);
+  if (panel?.showPopover && !panel.matches(":popover-open")) panel.showPopover();
+}
+
 if (input) {
   input.addEventListener("input", apply);
   input.addEventListener("keydown", (e) => {
     if (e.key === "Escape") (input.value = ""), apply();
     if (e.key === "Enter") {
-      const first = rows.find((r) => !r.hidden);
-      if (first) location.hash = first.id;
+      const first = tiles.find((t) => !t.hidden)?.querySelector("button");
+      if (first) openPanel(first.getAttribute("popovertarget"));
     }
   });
   document.getElementById("firm-clear")?.addEventListener("click", () => {
@@ -59,3 +61,8 @@ if (input) {
     if (e.key === "/" && document.activeElement === document.body) (e.preventDefault(), input.focus());
   });
 }
+
+// A link straight to one firm opens its panel.
+const fromHash = () => location.hash.startsWith("#firm-") && openPanel(decodeURIComponent(location.hash.slice(1)));
+fromHash();
+addEventListener("hashchange", fromHash);
