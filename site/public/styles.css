@@ -2998,3 +2998,31 @@ div.peg { cursor: default; }
 .app-tabs .tabs .count { margin-left: 4px; font-size: 0.6em; letter-spacing: 0; color: var(--muted); font-variant-numeric: tabular-nums; vertical-align: 0.35em; }
 .app-tabs .tab-line { bottom: -1px; height: 2px; }
 @media (max-width: 640px) { .app-tabs .tabs button { min-height: 44px; } }
+
+/* ---------------------------------------------------- Settings */
+
+/* Save sits in a bar at the foot of the screen while the form is in view,
+   and says when there are changes to save. */
+.settings .settings-actions {
+  position: sticky; bottom: 0; z-index: 3; display: flex; align-items: center; gap: 16px;
+  margin: 0 -24px; padding: 14px 24px; border-top: 1px solid var(--border);
+  background: color-mix(in oklab, var(--surface) 92%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  font-size: 14px;
+}
+.settings .settings-actions.is-dirty { border-top-color: var(--ink); }
+.settings-unsaved { color: var(--text); font-weight: 600; }
+@media (min-width: 1024px) { .settings .settings-actions { padding-left: calc(24px + 280px + 48px); } }
+
+/* The app, your calendar and your link: rows of one white card. */
+.settings-tools { display: block; margin: 0; padding: 0 20px; border: 1px solid var(--border); border-radius: calc(var(--radius) + 6px); background: var(--surface); }
+.settings-tools > .install { margin: 0; padding: 20px 0; border: 0; border-radius: 0; background: none; }
+.settings-tools > .install + .install { border-top: 1px solid var(--border); }
+.settings-tools > .install h3 { margin: 0 0 4px; font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+.settings-tools > .install p { margin: 0 0 12px; max-width: 60ch; }
+.settings-tools > .install > :last-child { margin-bottom: 0; }
+.settings-tools .cal-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 10px; }
+@media (min-width: 1024px) { .settings-tools { grid-template-columns: none; } }
+
+/* Deleting, ruled off and in the alert colour only on its button. */
+.settings .danger-zone { margin-top: 0; padding: 32px 0 8px; }
+.settings .danger-zone h3 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
