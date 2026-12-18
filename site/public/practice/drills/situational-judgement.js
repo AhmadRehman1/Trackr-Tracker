@@ -4,7 +4,7 @@
 // ownership, honesty, asking early, keeping the right people informed,
 // working with others and resilience. Each has a short reason.
 
-const BANK = [
+export const BANK = [
   {
     s: "You notice that a figure you put in a client slide yesterday was wrong. The deck went to your manager this morning and hasn’t been sent to the client yet.",
     r: ["Tell your manager straight away, with the corrected figure and which slides it affects.", "Fix the figure in your copy and send your manager the updated deck with a note on what changed.", "Wait to see whether anyone notices before the deck goes out, then mention it if they do.", "Say nothing: it’s a small number and fixing it now would draw attention to your mistake."],

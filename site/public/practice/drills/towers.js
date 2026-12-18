@@ -66,27 +66,16 @@ function pegs(state, onPeg, held) {
 }
 const name = (b) => ({ a: "blue", b: "black", c: "red" })[b];
 
-function play(ctx) {
+/** Run the puzzles in `plan` (fewest moves each) in ctx.stage, then onDone(results). */
+export function playTowers(ctx, plan, onDone) {
   const { r, stage } = ctx;
-  const plan = [2, 3, 3, 4, 5, 5, 6, 7];
   const results = [];
   let level = 0;
   const hud = h("div", { class: "game-hud" });
   const area = h("div", { class: "towers" });
   stage.append(hud, area);
   function start() {
-    if (level >= plan.length) {
-      const perfect = results.filter((x) => x.moves === x.min).length;
-      const extra = results.reduce((s, x) => s + x.moves - x.min, 0);
-      return ctx.done({
-        score: perfect,
-        max: plan.length,
-        label: `${perfect} of ${plan.length}`,
-        unit: "in the fewest moves",
-        showPct: false,
-        lines: [["Extra moves in all", extra], ...results.map((x, k) => [`Puzzle ${k + 1}`, `${x.moves} moves (fewest ${x.min}), first move after ${(x.think / 1000).toFixed(1)}s`])],
-      });
-    }
+    if (level >= plan.length) return onDone(results);
     const pz = puzzle(r, plan[level]);
     let state = pz.from.map((p) => [...p]);
     let held = null, moves = 0;
@@ -117,6 +106,22 @@ function play(ctx) {
     draw();
   }
   start();
+}
+
+function play(ctx) {
+  const plan = [2, 3, 3, 4, 5, 5, 6, 7];
+  playTowers(ctx, plan, (results) => {
+    const perfect = results.filter((x) => x.moves === x.min).length;
+    const extra = results.reduce((s, x) => s + x.moves - x.min, 0);
+    ctx.done({
+      score: perfect,
+      max: plan.length,
+      label: `${perfect} of ${plan.length}`,
+      unit: "in the fewest moves",
+      showPct: false,
+      lines: [["Extra moves in all", extra], ...results.map((x, k) => [`Puzzle ${k + 1}`, `${x.moves} moves (fewest ${x.min}), first move after ${(x.think / 1000).toFixed(1)}s`])],
+    });
+  });
 }
 
 export default {

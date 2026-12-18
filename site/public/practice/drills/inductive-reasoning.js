@@ -90,7 +90,7 @@ function tileSvg(t, k) {
   return h("svg", { viewBox: "0 0 60 60", class: "tile-svg", role: "img", "aria-label": `Tile ${String.fromCharCode(65 + k)}: ${t.count} ${t.solid ? "filled" : "hollow"} ${t.tone === "ink" ? "black" : "blue"} ${t.shape}${t.count > 1 ? "s" : ""}` }, spots.map(([x, y]) => shapeEl(t.shape, x, y, t.count === 1 ? 16 : 9, { solid: t.solid, tone: t.tone })));
 }
 
-function question(r, n) {
+export function question(r, n) {
   const level = n < 8 ? 0 : 1;
   const { tiles, pos, rule } = set(r, level);
   return {

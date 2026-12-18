@@ -6,13 +6,13 @@ import { fmt, frac, gcd, numberOptions } from "../engine.js";
 // usual mistakes give (with replacement instead of without, the
 // complement, an order that shouldn't matter).
 
-const C = (n, k) => {
+export const C = (n, k) => {
   if (k < 0 || k > n) return 0;
   let v = 1;
   for (let i = 1; i <= k; i++) v = (v * (n - k + i)) / i;
   return Math.round(v);
 };
-const asFrac = (v, maxD = 100000) => {
+export const asFrac = (v, maxD = 100000) => {
   for (let d = 1; d <= maxD; d++) {
     const n = Math.round(v * d);
     if (Math.abs(n / d - v) < 1e-10) return frac(n, d);
@@ -25,7 +25,7 @@ function choice(r, value, traps, stem, explain, topic, show = asFrac) {
   return { stem, options, answer, explain, topic, optionsClass: "is-row" };
 }
 
-const FAM = {
+export const FAM = {
   diceSum(r) {
     const k = r.int(3, 11);
     const ways = 6 - Math.abs(7 - k);

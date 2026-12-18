@@ -216,6 +216,7 @@ export function runDrill(root, spec) {
       results(result);
     };
     if (spec.kind === "game") playGame(root, spec, state, r, finish);
+    else if (state.format.sections) sitSections(root, spec, state, r, finish);
     else sitPaper(root, spec, state, r, finish);
     root.scrollIntoView({ block: "start" });
   }
@@ -358,6 +359,80 @@ function playGame(root, spec, state, r, finish) {
     finish(result);
   }
   state.format.play(ctx);
+}
+
+/* ---------- a test in sections, each with its own brief and clock ---------- */
+
+function sitSections(root, spec, state, r, finish) {
+  const f = state.format;
+  const parts = [];
+  let k = 0;
+  const next = () => {
+    for (const fn of state.cleanup.splice(0)) fn();
+    root.replaceChildren();
+    if (k >= f.sections.length) return finish(combine(parts));
+    const sec = { ...(f.defaults || {}), ...f.sections[k] };
+    sec.label = sec.name;
+    const at = ++k;
+    const wait = sec.briefSecs ?? f.briefSecs ?? 30;
+    const left = h("span", { class: "brief-count" }, clock(wait));
+    const go = () => {
+      clearInterval(t);
+      root.replaceChildren();
+      sitPaper(root, { ...spec, name: `${spec.name} · ${sec.name}` }, { format: sec, cleanup: state.cleanup }, r, (res) => {
+        parts.push([sec, res]);
+        next();
+      });
+      root.scrollIntoView({ block: "start" });
+    };
+    const started = performance.now();
+    const t = setInterval(() => {
+      const remain = wait - (performance.now() - started) / 1000;
+      left.textContent = clock(remain);
+      if (remain <= 0) go();
+    }, 250);
+    state.cleanup.push(() => clearInterval(t));
+    root.append(
+      h(
+        "div",
+        { class: "section-brief" },
+        h("p", { class: "drill-label" }, `Section ${at} of ${f.sections.length}`),
+        h("h2", { class: "brief-title" }, sec.name),
+        sec.facts?.length ? h("p", { class: "fmt-facts" }, sec.facts.join(" · ")) : null,
+        sec.brief ? h("p", { class: "brief-text" }, sec.brief) : null,
+        h("p", { class: "q-hint" }, "Starts by itself in ", left, "."),
+        h("div", { class: "button-row" }, h("button", { type: "button", class: "button", onclick: go }, "Start this section")),
+      ),
+    );
+    root.querySelector(".section-brief .button").focus({ preventScroll: true });
+  };
+  next();
+}
+
+/** One result from a test's sections: scored sections add up; each gets a line. */
+function combine(parts) {
+  const scored = parts.filter(([sec]) => !sec.unscored);
+  const score = +scored.reduce((s, [, res]) => s + (res.score || 0), 0).toFixed(2);
+  const max = scored.every(([, res]) => res.max != null) ? scored.reduce((s, [, res]) => s + res.max, 0) : null;
+  const topics = {};
+  const review = [];
+  let n = 0;
+  for (const [sec, res] of scored) {
+    for (const [t, [ok, all]] of Object.entries(res.topics || {})) {
+      const x = (topics[`${sec.short || sec.name}: ${t}`] ||= [0, 0]);
+      x[0] += ok;
+      x[1] += all;
+    }
+    for (const item of res.review || []) review.push({ ...item, n: ++n, stem: `${sec.short || sec.name}. ${item.stem}` });
+  }
+  return {
+    score,
+    max,
+    label: max == null ? fmt(score) : null,
+    lines: parts.map(([sec, res]) => [sec.name, sec.unscored ? "Not scored" : res.label || (res.max != null ? `${fmt(res.score)} / ${fmt(res.max)}` : fmt(res.score))]),
+    topics,
+    review,
+  };
 }
 
 /* ---------- a paper: questions with a clock ---------- */
