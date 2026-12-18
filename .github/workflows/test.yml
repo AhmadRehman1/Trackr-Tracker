@@ -3,6 +3,11 @@ name: Tests
 # Runs the test suite on every pull request and push to main, so a broken
 # change shows up before it's merged (the watcher and the website deploy
 # would otherwise be the first to find out).
+#
+# The browser and speed jobs run on pull requests only: they use most of the
+# account's Actions minutes, and a merged commit has already passed them on
+# its pull request. On main, the unit tests and the site build still gate
+# the deploy (deploy-site.yml).
 
 on:
   pull_request:
@@ -72,6 +77,7 @@ jobs:
   # on an iPhone.
   browser:
     name: browser (${{ matrix.project }})
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     # The iPhone tests take about 8 minutes.
     timeout-minutes: 20
@@ -124,6 +130,7 @@ jobs:
   # Android phone, against budgets (e2e/perf.spec.js). Its own job and its
   # own database, so it can't slow down or mix with the tests above.
   speed:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     # Playwright's own image: the browsers and the Ubuntu packages they need
