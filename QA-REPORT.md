@@ -454,3 +454,9 @@ If any step doesn't work, say which and what you saw.
 - Tests changed on purpose: second years now get Spring weeks and insight days ticked (insight days are what they usually apply for), and the Spring weeks tab counts insight programmes too.
 - JavaScript budget raised by 175 bytes (test/bundle-size.test.js).
 - Checked: `npm test` 484 passing; Playwright desktop and Android passing; no sideways scrolling at 390 or 1280, light or dark.
+
+## No university picker on the list (18 December 2026)
+
+- The "Your university" picker is gone from the list's filters. Your university is set in Settings (and when setting up), and campus events still follow it; with it set, "Show every university's events" stays under Narrow down.
+- A filter section with nothing to offer that day hides its heading too.
+- Checked: `npm test` 484 passing; Playwright desktop and Android 200 passing.
