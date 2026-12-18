@@ -61,7 +61,7 @@ export default function Page({ title, description, path, doc = false, bodyClass 
         <a className="skip" href="#content">
           Skip to content
         </a>
-        <SiteHeader />
+        <SiteHeader path={path} />
         <main className={doc ? "wrap doc" : "wrap"} id="content">
           {children}
           {closing && <ClosingBand />}
@@ -80,7 +80,7 @@ export default function Page({ title, description, path, doc = false, bodyClass 
  * and an empty phone menu it fills from them. The app draws its own
  * (Header.jsx) from the same links.
  */
-function SiteHeader() {
+function SiteHeader({ path }) {
   return (
     <header className="top">
       <div className="wrap">
@@ -105,9 +105,12 @@ function SiteHeader() {
             <a href="/signin" className="nav-link" id="sign-in">
               Sign in
             </a>
-            <a href="/signup" className="button small" data-start="">
-              Get started
-            </a>
+            {/* Not on /signup itself: a button back to the page you're on. */}
+            {path !== "/signup" && (
+              <a href="/signup" className="button small" data-start="">
+                Get started
+              </a>
+            )}
             <button type="button" className="nav-link menu-button" id="menu-button" aria-expanded="false" aria-controls="mobile-menu">
               Menu
             </button>

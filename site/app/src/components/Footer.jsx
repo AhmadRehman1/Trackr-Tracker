@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useApp } from "../App.jsx";
 import { post } from "../lib/api.js";
 import { Reveal } from "../lib/motion.jsx";
-import { FootBase, FootMain } from "./FooterLinks.jsx";
+import { FootBase, FootMain, revealReviewsLink } from "./FooterLinks.jsx";
 
 /** Your email setting and feedback, then the footer every page has (FooterLinks.jsx). */
 export default function Footer() {
@@ -10,6 +10,10 @@ export default function Footer() {
   const me = !demo && data?.me;
   const on = me && me.emailsOn !== false;
   const box = useRef(null);
+
+  useEffect(() => {
+    revealReviewsLink();
+  }, []);
 
   useEffect(() => {
     // "Send feedback" in the menus links here ("/#feedback").

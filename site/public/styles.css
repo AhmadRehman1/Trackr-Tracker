@@ -1102,8 +1102,8 @@ body.guest .save { display: none; }
 @keyframes a-drop-out { to { opacity: 0; transform: translateY(-4px) scale(0.95); } }
 /* A brief pulse to confirm something saved. */
 @keyframes a-pulse { 40% { transform: scale(1.06); } }
-/* Text swapping for other text: the old blurs out, the new sharpens in. */
-@keyframes a-swap { from { opacity: 0; filter: blur(4px); } }
+/* Text swapping for other text: the new fades in. */
+@keyframes a-swap { from { opacity: 0; } }
 @keyframes a-item { from { opacity: 0; transform: translateY(10px); } }
 @keyframes a-tick { from { opacity: 0; transform: translateY(-8px) scale(0.8); } }
 @keyframes a-slide { from { opacity: 0; transform: translateX(24px); } }
@@ -1357,7 +1357,7 @@ html { overflow-x: clip; }
 .why { margin: 8px 0 0; font-size: 14px; line-height: 1.5; text-wrap: pretty; }
 .why-label { display: block; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
 .suggest-results { scroll-margin-top: 88px; }
-/* Working: what it's doing, a step at a time (the text blurs in as it
+/* Working: what it's doing, a step at a time (the text fades in as it
    changes), over a rail that fills in one slow run to nine tenths. It
    stops at the last step rather than looping. */
 .suggest-working { display: grid; gap: 8px; max-width: 420px; }
@@ -1367,9 +1367,6 @@ html { overflow-x: clip; }
   content: ""; display: block; height: 100%; background: var(--accent); transform-origin: left;
   animation: rail-run 6000ms var(--ease-out) both;
 }
-/* Once the swapped text has sharpened, drop the filter: kept at blur(0),
-   Chrome draws the text on a softer layer of its own. */
-.suggest .a-swap { animation-fill-mode: backwards; }
 /* The answer: the summary rises, then the cards one after another, and
    each reason writes itself in, word by word, once its card has landed. */
 .suggest-cards > .a-card { animation-delay: calc(120ms + var(--i, 0) * 90ms); }
@@ -1396,7 +1393,6 @@ html { overflow-x: clip; }
   transform-origin: left; scale: 0 1; opacity: 0; transition: opacity 160ms var(--ease-out);
 }
 .assistant-launcher.is-busy::after { opacity: 1; animation: rail-run 6000ms var(--ease-out) both; }
-.assistant-launcher .a-swap { animation-fill-mode: backwards; }
 .assistant-launcher .a-swap.a-pulse { animation: a-swap 200ms var(--ease-out) backwards, a-pulse 360ms var(--ease-out) 200ms; }
 @keyframes rail-run { from { scale: 0 1; } to { scale: 0.9 1; } }
 
@@ -3150,7 +3146,7 @@ div.peg { cursor: default; }
 .settings .settings-actions {
   position: sticky; bottom: 0; z-index: 3; display: flex; align-items: center; gap: 16px;
   margin: 0 -24px; padding: 14px 24px; border-top: 1px solid var(--border);
-  background: color-mix(in oklab, var(--surface) 92%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  background: var(--surface);
   font-size: 14px;
 }
 .settings .settings-actions.is-dirty { border-top-color: var(--ink); }
@@ -3201,18 +3197,18 @@ div.peg { cursor: default; }
 :root[data-theme="dark"] .firm-tile img { filter: grayscale(1) invert(1) brightness(1.4); }
 .firm-grid-note { margin: 16px 0 0; max-width: 680px; font-size: 14px; line-height: 1.5; color: var(--muted); }
 
-/* One firm's panel: centred over the page on computers, a sheet from the
-   bottom on phones. */
+/* One firm's details: a dropdown in the grid, the full width of the row,
+   straight after the row of the tile that opened it (practice/hub.js). */
+.firm-tile[aria-expanded="true"] { border-color: var(--accent); outline: 1px solid var(--accent); outline-offset: -2px; }
 .firm-panel {
-  width: min(600px, calc(100vw - 32px)); max-height: min(80vh, 760px); margin: auto; padding: 0; overflow: auto; overscroll-behavior: contain;
+  grid-column: 1 / -1; margin: 4px 0 8px; padding: 0;
   border: 1px solid var(--border); border-top: 2px solid var(--ink); border-radius: calc(var(--radius) + 6px);
   background: var(--surface); color: var(--text);
 }
-.firm-panel::backdrop { background: rgb(20 22 26 / 0.45); }
-.firm-panel:popover-open { animation: firm-panel-in 220ms var(--ease-out); }
-@keyframes firm-panel-in { from { opacity: 0; translate: 0 12px; } }
-@media (prefers-reduced-motion: reduce) { .firm-panel:popover-open { animation: none; } }
-.firm-panel-head { position: sticky; top: 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 22px 24px 14px; background: var(--surface); }
+.firm-panel:not([hidden]) { animation: firm-panel-in 200ms var(--ease-out); }
+@keyframes firm-panel-in { from { opacity: 0; translate: 0 -4px; } }
+@media (prefers-reduced-motion: reduce) { .firm-panel:not([hidden]) { animation: none; } }
+.firm-panel-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 22px 24px 14px; }
 .firm-panel-head h3 { margin: 0; font-family: var(--display); font-size: 26px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; }
 .firm-panel-head .tests { margin: 6px 0 0; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
 .firm-panel-close {
@@ -3220,26 +3216,25 @@ div.peg { cursor: default; }
   background: var(--surface); color: var(--text); font: inherit; font-size: 14px; font-weight: 600;
 }
 .firm-panel-close:hover { border-color: color-mix(in oklab, var(--ink) 30%, transparent); }
-.firm-panel-what { margin: 0; padding: 0 24px; font-size: 15px; line-height: 1.6; color: var(--muted); }
+.firm-panel-what { margin: 0; padding: 0 24px; max-width: 72ch; font-size: 15px; line-height: 1.6; color: var(--muted); }
 .firm-panel-label { margin: 20px 0 0; padding: 0 24px; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
-.firm-panel-drills { list-style: none; margin: 8px 0 0; padding: 0 24px; }
+.firm-panel-drills { list-style: none; margin: 8px 0 0; padding: 0 24px; display: grid; column-gap: 32px; }
+@media (min-width: 900px) { .firm-panel-drills { grid-template-columns: 1fr 1fr; } }
 .firm-panel-drills li { display: flex; justify-content: space-between; align-items: baseline; gap: 4px 16px; border-top: 1px solid var(--border); }
 .firm-panel-drills a { flex: 1; min-width: 0; display: block; padding: 12px 0; color: var(--text); text-decoration: none; }
 .firm-panel-drills a strong { display: block; font-size: 16px; font-weight: 600; color: var(--accent); }
 .firm-panel-drills a span { display: block; margin-top: 2px; font-size: 14px; line-height: 1.45; color: var(--muted); }
 .firm-panel-drills a:hover strong { text-decoration: underline; }
 .firm-panel-drills .drill-card-best { flex: none; margin: 0; }
-.firm-panel-none { margin: 16px 24px 0; padding: 14px 16px; border-radius: var(--radius); background: var(--surface-2); font-size: 15px; line-height: 1.5; }
-.firm-panel-more { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 16px 0 0; padding: 12px 24px 20px; border-top: 1px solid var(--border); font-size: 14px; }
+.firm-panel-none { margin: 16px 24px 0; padding: 14px 16px; max-width: 72ch; border-radius: var(--radius); background: var(--surface-2); font-size: 15px; line-height: 1.5; }
+.firm-panel-more { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 16px 0 0; padding: 12px 24px 18px; border-top: 1px solid var(--border); font-size: 14px; }
 .firm-panel-more a { display: inline-block; padding: 8px 0; color: var(--muted); }
 .firm-panel-more a:hover { color: var(--text); }
 @media (max-width: 640px) {
   .firm-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .firm-panel { width: 100vw; max-width: none; max-height: 88vh; margin: auto 0 0; border-radius: calc(var(--radius) + 6px) calc(var(--radius) + 6px) 0 0; }
-  .firm-panel:popover-open { animation-name: firm-sheet-in; }
-  @keyframes firm-sheet-in { from { translate: 0 40px; opacity: 0; } }
-  .firm-panel-head, .firm-panel-what, .firm-panel-label, .firm-panel-drills, .firm-panel-more { padding-left: 18px; padding-right: 18px; }
-  .firm-panel-none { margin-left: 18px; margin-right: 18px; }
+  .firm-panel-head, .firm-panel-what, .firm-panel-label, .firm-panel-drills, .firm-panel-more { padding-left: 16px; padding-right: 16px; }
+  .firm-panel-none { margin-left: 16px; margin-right: 16px; }
+  .firm-panel-head h3 { font-size: 22px; }
 }
 
 /* The kinds of test, after the firms. */

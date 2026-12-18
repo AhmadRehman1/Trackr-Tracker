@@ -51,30 +51,30 @@ function noDrills(f) {
   return "We haven’t found which online test it sends. The numerical and situational judgement drills are the safest start.";
 }
 
-/** A firm's tile: its logo where we have one, else its name. Opens its panel. */
+/** A firm's tile: its logo where we have one, else its name. Opens its details below its row (hub.js). */
 function FirmTile({ f, drills }) {
   const logo = LOGOS[firmSlug(f.name)];
   return (
     <li data-search={searchText(f, drills)}>
-      <button type="button" className={logo ? "firm-tile has-logo" : "firm-tile"} popovertarget={`firm-${firmSlug(f.name)}`} title={f.name}>
+      <button type="button" className={logo ? "firm-tile has-logo" : "firm-tile"} aria-expanded="false" aria-controls={`firm-${firmSlug(f.name)}`} title={f.name}>
         {logo ? <img src={`/practice/logos/${logo}`} alt={f.name} loading="lazy" decoding="async" /> : <span>{f.name}</span>}
       </button>
     </li>
   );
 }
 
-/** One firm, opened from its tile: what it sends, and the drills that train it. */
+/** One firm, opened from its tile as a dropdown in the grid: what it sends, and the drills that train it. */
 function FirmPanel({ f, drills }) {
   const id = `firm-${firmSlug(f.name)}`;
   const tests = testsOf(f);
   return (
-    <div className="firm-panel" id={id} popover="auto" role="dialog" aria-labelledby={`${id}-name`}>
+    <li className="firm-panel" id={id} role="region" aria-labelledby={`${id}-name`} hidden>
       <div className="firm-panel-head">
         <div>
           <h3 id={`${id}-name`}>{f.name}</h3>
           {tests.length > 0 && <p className="tests">{tests.join(" · ")}</p>}
         </div>
-        <button type="button" className="firm-panel-close" popovertarget={id} popovertargetaction="hide">
+        <button type="button" className="firm-panel-close">
           Close
         </button>
       </div>
@@ -100,7 +100,7 @@ function FirmPanel({ f, drills }) {
       <p className="firm-panel-more">
         <a href={`/firms/${slugOf(f.name)}`}>Programmes and closing dates</a> <a href={`/test-prep#${prepAnchor(f.name)}`}>Its own advice</a>
       </p>
-    </div>
+    </li>
   );
 }
 
@@ -136,6 +136,9 @@ export default function Practice() {
           {FIRM_ROWS.map(([f, drills]) => (
             <FirmTile f={f} drills={drills} key={f.name} />
           ))}
+          {FIRM_ROWS.map(([f, drills]) => (
+            <FirmPanel f={f} drills={drills} key={`${f.name}-panel`} />
+          ))}
         </ul>
         <div className="empty-note firm-empty" id="firm-empty" hidden>
           <p>
@@ -151,9 +154,6 @@ export default function Practice() {
         <p className="firm-grid-note">
           {MATCHED} of {FIRM_ROWS.length} firms send a test we have drills for, going by the tests each firm usually sends. Firms change their tests from year to year, so check the invite.
         </p>
-        {FIRM_ROWS.map(([f, drills]) => (
-          <FirmPanel f={f} drills={drills} key={f.name} />
-        ))}
       </section>
       <section className="practice-kinds" aria-labelledby="kinds-title">
         <h2 className="practice-kinds-title" id="kinds-title">

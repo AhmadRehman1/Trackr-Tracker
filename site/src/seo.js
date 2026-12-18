@@ -1,6 +1,6 @@
 import { firmName, namesAFirm, slugOf } from "./firms.js";
 import { justInPicks, liveNumbers, londonDay, proofLine } from "../app/src/lib/live.js";
-import { describeWhen, displayTitle } from "../app/src/lib/dates.js";
+import { deadlineStatus, describeWhen, displayTitle, isOpenNow } from "../app/src/lib/dates.js";
 import { PRODUCT, RESOURCES } from "../app/src/lib/nav.js";
 import { pack } from "../app/src/lib/pack.js";
 import { DRILLS } from "../app/src/lib/drills.js";
@@ -45,11 +45,14 @@ export const esc = (text) =>
 const DAY = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 export const day = (iso) => DAY.format(new Date(`${iso}T00:00:00Z`));
 
-/** Open now: not closed, not marked "Not open yet", "Opens 3 Nov" or "Register interest" (as the app decides). */
+/**
+ * Taking applications: a closing date still ahead, or rolling. The app's own
+ * rule (isOpenNow in site/app/src/lib/dates.js), so every count matches; a
+ * listing with no closing date anywhere is "date not confirmed", not open.
+ */
 export function isOpen(l, today) {
   if (l.deadline && l.deadline < today) return false;
-  // The same as the app's isOpenNow (site/app/src/lib/dates.js) and the daily run's REGISTER_INTEREST (src/filters.js).
-  return !/^(Not open yet|Opens \d|Register interest)/.test(l.details ?? "") && !/^\s*register\s+(?:your\s+)?interest\s*[-–:]\s*/i.test(l.title ?? "");
+  return isOpenNow(l);
 }
 
 // Closed, or an event that has happened: left out of the lists.
@@ -60,7 +63,7 @@ const currentOf = (listings) => listings.filter((l) => !isPast(l, today()));
 export const nextDate = (l) => l.deadline ?? l.eventDate ?? "9999";
 
 function item(l) {
-  const title = (l.title ?? "").replace(/^\s*register\s+(?:your\s+)?interest\s*[-–:]\s*/i, "");
+  const title = displayTitle(l);
   const when = l.deadline ? `Closes ${day(l.deadline)}` : l.eventDate ? day(l.eventDate) : null;
   const meta = [l.kind, when, l.details].filter(Boolean).map(esc).join(" · ");
   const link = /^https?:\/\//i.test(l.url ?? "") ? `<a href="${esc(l.url)}" rel="noopener">${esc(title)}</a>` : esc(title);
@@ -126,7 +129,10 @@ export function pageBody(page, data) {
   const listings = Array.isArray(data) ? data : data.listings;
   const current = currentOf(listings);
   const open = current.filter((l) => isOpen(l, today())).sort((a, b) => nextDate(a).localeCompare(nextDate(b)));
-  const later = current.filter((l) => !isOpen(l, today())).sort((a, b) => a.company.localeCompare(b.company));
+  // Not open: no closing date confirmed (as the app's list has it), or opening later.
+  const notOpen = current.filter((l) => !isOpen(l, today())).sort((a, b) => a.company.localeCompare(b.company));
+  const unconfirmed = notOpen.filter((l) => deadlineStatus({ ...l, active: true }).id === "unconfirmed");
+  const later = notOpen.filter((l) => !unconfirmed.includes(l));
   const header = `<header class="top"><div class="wrap"><div class="brand"><a href="/" class="wordmark-link"><span class="wordmark">Ahmad's <span class="struck">Trackr</span></span></a>
 <nav class="seo-nav" aria-label="Site"><a href="/opportunities">Opportunities</a> <a href="/firms">Firms</a> <a href="/how-it-works">How it works</a> <a href="/test-prep">Test preparation</a> <a href="/practice">Test practice</a> <a href="/faq">Questions</a> <a href="/signup">Get started</a></nav></div></div></header>`;
   if (page === "home") {
@@ -146,7 +152,9 @@ ${list(open.slice(0, 25))}
 <p class="lede">Every UK spring week, internship, placement and insight day we can find, checked every morning, with closing dates and links to each firm's own page.</p>
 <h2>Taking applications (${open.length})</h2>
 ${list(open)}
-<h2>Opening later (${later.length})</h2>
+${unconfirmed.length ? `<h2>Closing date not confirmed (${unconfirmed.length})</h2>
+${list(unconfirmed)}
+` : ""}<h2>Opening later (${later.length})</h2>
 ${list(later)}
 <p><a href="/signup">Get your free tracker</a> to save what you apply to and get an email before anything closes.</p>`;
   return `<div class="ssr">${header}\n<main class="wrap seo-page">\n${main}\n</main></div>`;

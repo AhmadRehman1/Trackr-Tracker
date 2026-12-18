@@ -42,7 +42,21 @@
   const say = (text, tone = "") => {
     note.textContent = text;
     note.className = `join-note ${tone}`.trim();
+    if (tone !== "error") invalid(false);
   };
+  // While the email is wrong, the field says so and points to the note that explains why.
+  const field = $("signup-email");
+  const HINT = field.getAttribute("aria-describedby");
+  const invalid = (on) => {
+    if (on) {
+      field.setAttribute("aria-invalid", "true");
+      field.setAttribute("aria-describedby", `${HINT} signup-note`);
+    } else {
+      field.removeAttribute("aria-invalid");
+      field.setAttribute("aria-describedby", HINT);
+    }
+  };
+  field.addEventListener("input", () => invalid(false));
   const sent = $("signup-sent");
 
   // Asking again only sends once the last email is two minutes old (see LOGIN_PER_EMAIL_MINUTES in the worker).
@@ -114,6 +128,7 @@
     const email = $("signup-email").value.trim();
     if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
       say(email ? "That email address doesn't look right. Check it and try again." : "Enter your email address.", "error");
+      invalid(true);
       $("signup-email").focus();
       return;
     }
