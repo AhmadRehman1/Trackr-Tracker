@@ -475,3 +475,12 @@ If any step doesn't work, say which and what you saw.
 - Sign in is that card alone, in the middle of the page on computers.
 - "What you get" is numbered 01 to 04, like the front page's story.
 - Checked: `npm test` passing; Playwright desktop and Android 200 passing; no sideways scrolling at 390 or 1280, light or dark.
+
+## Apprenticeship removed, test prep, tracker tabs and emails (18 Dec 2026)
+
+- Currie & Brown's "Finance Assistant - Year in Industry placement" is an apprenticeship. TargetJobs lists it as work experience and neither its text nor the firm's advert says apprenticeship, so it's dropped by name in src/corrections.js. Both copies go (one is under "Currie & Brown Holdings"), tested in test/trust-fixes.test.js. It leaves the live list at the next daily run.
+- Test prep: each firm is a white card; practice links are rows that name the site they open; the kinds of firm are a sticky track that stops at the end of the list; providers go three across. Its cards don't fade in (faint text on white fails contrast, as on the firm pages).
+- Tracker: Opportunities and My applications are heading-sized tabs, the inactive one muted.
+- Emails: the morning email's highlights are a ruled row of figures, with an "Open your tracker" button under the headline. Section headings have a 2px ink rule above, cards are rounder, and the footer is ruled off. The sign-in email matches. Checked at 640 and 375 wide.
+- Shots regenerated: the desktop shot is now 1040x1310, updated in Landing, HowItWorks, Signup and seo.js.
+- npm test 490 passing; Playwright desktop and Android 200 passing (6 skipped).
