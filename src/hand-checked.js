@@ -117,7 +117,38 @@ export const HAND_CHECKED = [
 ];
 
 /** Every check, newest first: a listing checked twice takes the newer answer. */
-export const HAND_CHECKS = [...FIXED_7_DEC, ...CHECKED_5_DEC, ...HAND_CHECKED];
+// Checked 18 Dec 2026 in a browser, from the run's "dead link" and "closed and
+// open" lists: where the programme moved, its page now; where the firm's own
+// page says it's closed, closed.
+export const CHECKED_18_DEC = [
+  // Citi's student pages moved to jobs.citi.com; its spring insights are on its events site.
+  // (Moved here from the 5 Dec check, which found it's for first years.)
+  { firm: "Citi", title: "2027, Spring Insight, 1st Year Programme", url: "https://careers.citigroup.com/students-and-graduates/", newUrl: "https://citi.eightfold.ai/events/open?domain=citi.com&q=Spring+Insight&page=1&eventCategories=Pre-Internship+Program", years: { first: true, quote: "open to first-year students" } },
+  { firm: "Citi", title: "2027 Citi Summer Insight Programme", url: "https://careers.citigroup.com/students-and-graduates/", newUrl: "https://jobs.citi.com/early-career-programs-pre-internships" },
+  // Rede's own page lists every programme as closed; there's no Spring into Rede on it.
+  { firm: "Rede Partners", title: "Spring into Rede Insight Programme 2027", url: "https://www.rede-partners.com/join-us/graduate-scheme/", closed: true },
+  { firm: "Rede Partners", title: "2027 Summer Intern Programme", url: "https://www.rede-partners.com/join-us/graduate-scheme/", closed: true },
+  { firm: "Rede Partners", title: "2027 Industrial Placement Programme", url: "https://www.rede-partners.com/join-us/graduate-scheme/", closed: true },
+  // "The application window is now closed", with no 2027 programme announced.
+  { firm: "Gneiss Energy", title: "Summer Internship 2027", url: "https://gneiss.energy/about-us/careers", closed: true },
+  // bet365's placements page: "Application closed" for its technology placement.
+  { firm: "bet365", title: "Technology Industrial Placement", url: "https://www.bet365careers.com/en/graduates/overview", closed: true },
+  { firm: "Baker Hughes", title: "Emerging Talent - Finance 2027 Opportunities", url: "https://careers.bakerhughes.com/global/en/early-careers-bh", newUrl: "https://careers.bakerhughes.com/global/en/Early-Careers-BakerHughes" },
+  { firm: "Kraft Heinz", title: "1-Year Internship 2027", url: "https://careers.kraftheinz.com/early-careers", newUrl: "https://careers.kraftheinzcompany.com/early-careers" },
+  // Knight Frank's early careers site; its internships open on 11 Jan 2027.
+  { firm: "Knight Frank", title: "Opening Doors to Property", url: "https://knightfrankearlycareers.com/jobs/opening-doors-to-property/", newUrl: "https://knightfrankearlycareers.com/internships/" },
+  // PwC's summer internships still open (jobs.pwc.co.uk): audit in Aberdeen, Bristol, Cardiff
+  // and Newcastle; advisory and consulting in Belfast, Cardiff, Leeds and Bristol; strategy in
+  // Belfast. Audit in these places isn't there any more.
+  ...["Cambridge", "East Midlands", "Leeds", "Southampton", "Reading", "Watford"].map((place) => ({
+    firm: "PwC",
+    title: `Summer Internship Programme 2027 - Audit & Assurance - ${place}`,
+    url: "https://pwc.to/4z906sX",
+    closed: true,
+  })),
+];
+
+export const HAND_CHECKS = [...CHECKED_18_DEC, ...FIXED_7_DEC, ...CHECKED_5_DEC, ...HAND_CHECKED];
 
 const page = (url) => (url ?? "").split(/[?#]/)[0].replace(/\/$/, "").toLowerCase();
 const words = (title) => (title ?? "").toLowerCase().replace(/\s+/g, " ").trim();

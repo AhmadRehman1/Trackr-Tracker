@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { applyHandChecks, FIXED_7_DEC, HAND_CHECKED, HAND_CHECKED_UNTIL, HAND_CHECKS } from "../src/hand-checked.js";
+import { applyHandChecks, CHECKED_18_DEC, FIXED_7_DEC, HAND_CHECKED, HAND_CHECKED_UNTIL, HAND_CHECKS } from "../src/hand-checked.js";
 import { CHECKED_5_DEC } from "../src/hand-checked-dec.js";
 import { firstYearsOf } from "../src/years.js";
 
@@ -41,7 +41,7 @@ test("applyHandChecks: checks go stale, so nothing applies after HAND_CHECKED_UN
 
 test("each check says what was found, once per listing; closed means nothing else", () => {
   assert.ok(NOW.toISOString().slice(0, 10) <= HAND_CHECKED_UNTIL);
-  for (const list of [HAND_CHECKED, CHECKED_5_DEC, FIXED_7_DEC]) {
+  for (const list of [HAND_CHECKED, CHECKED_5_DEC, FIXED_7_DEC, CHECKED_18_DEC]) {
     const seen = new Set();
     for (const c of list) {
       assert.ok(c.title && /^https?:\/\//.test(c.url), JSON.stringify(c));
@@ -54,11 +54,12 @@ test("each check says what was found, once per listing; closed means nothing els
       seen.add(key);
     }
   }
-  assert.equal(HAND_CHECKS[0], FIXED_7_DEC[0], "the newest check first");
+  assert.equal(HAND_CHECKS[0], CHECKED_18_DEC[0], "the newest check first");
   // A listing is in one list only, so the order never hides a check.
   const keys = (list) => new Set(list.map((c) => `${c.title} ${c.url}`));
-  const [a, b, c] = [FIXED_7_DEC, CHECKED_5_DEC, HAND_CHECKED].map(keys);
+  const [n, a, b, c] = [CHECKED_18_DEC, FIXED_7_DEC, CHECKED_5_DEC, HAND_CHECKED].map(keys);
   for (const k of a) assert.ok(!b.has(k) && !c.has(k), `in two lists: ${k}`);
+  for (const k of n) assert.ok(!a.has(k) && !b.has(k) && !c.has(k), `in two lists: ${k}`);
 });
 
 test("a hand check of who it's for wins over what the watcher read, and over the title", () => {

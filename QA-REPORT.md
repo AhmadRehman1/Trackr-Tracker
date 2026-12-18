@@ -512,3 +512,13 @@ If any step doesn't work, say which and what you saw.
 ## One-time note about online test practice (18 Dec 2026)
 
 - src/email.js gains NOTES: one-off notes, each shown only in the emails sent on its own London date. The first, for 19 Dec 2026, introduces the online test practice and links to /practice (on the site's own domain, taken from the tracker link, else ahmadstrackr.me). It's a quiet panel under the masthead, and a short section in the plain-text email. Weekly emails only go out on Mondays, so weekly readers won't see it. Tested: present on 19 Dec, absent on 18 and 20 Dec. npm test 493 passing.
+
+## Daily run report, 18 Dec 2026
+
+- Dead links: checked in a browser and recorded in src/hand-checked.js (CHECKED_18_DEC, newest first).
+  - Moved: Citi's two insight programmes (now on jobs.citi.com and Citi's events site; the 5 Dec first-years note moved with it), Baker Hughes, Kraft Heinz, Knight Frank (internships open 11 Jan 2027).
+  - Closed on the firm's own page: Rede Partners (all three), Gneiss Energy, bet365's technology placement.
+  - Left as dropped: RSM's 19 (its own search still lists other offices, not these), the 410s and "expired / filled / no longer accepting" pages, Astorg and Menzies (gone from their boards), and firm pages that block us or that couldn't be found (PIMCO, Barings, Goldman Sachs' Get Set for GS, Hamilton Lane, Alpha FMC, BGF, BTG Pactual, Enstar, Red Bull, HP, Lidl, Deloitte). Pictet's listing links to PIMCO's page: a source error, not fixed here.
+- Closed and open: PwC's summer internships still open are audit in Aberdeen, Bristol, Cardiff and Newcastle; advisory and consulting in Belfast, Cardiff, Leeds and Bristol; strategy in Belfast. Audit & Assurance in Cambridge, East Midlands, Leeds, Southampton, Reading and Watford are marked closed. The generic PwC listings stay (some locations are open). Energia's trading placement is open in a browser (Apply, December job description); it stays.
+- J.P. Morgan's Oracle feed answered 302 with Oracle's "x-oracle-rats-data: unplanned-outage" header; BNY's and Lazard's Oracle feeds answered normally. Oracle's outage, no change.
+- Duplicates: the same site's undated reposts are now one listing when they're plainly the same office (same place in the details, or a title saying "Multiple Locations"); undated copies in different places are still kept. On 18 Dec's data that merges 8: TJX, PA Consulting, Burns & McDonnell (4), Blackstone. Test in test/trust-fixes.test.js. npm test 493 passing.

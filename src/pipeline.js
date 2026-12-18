@@ -342,6 +342,14 @@ function sameTitle(a, b) {
   return wa.size > 0 && wa.size === wb.size && [...wa].every((w) => wb.has(w));
 }
 
+// Where a listing is, as the sites write it first in its details ("Watford", "Belfast City · Posted 16 Dec").
+const placeOf = (e) => (e.details ?? "").split(" · ")[0].trim().toLowerCase();
+/** The same office: both name the same place, or the title says it's in several. */
+function samePlace(a, b) {
+  if (/multiple locations/i.test(a.title ?? "")) return true;
+  return !!placeOf(a) && placeOf(a) === placeOf(b);
+}
+
 /** A link without its query, fragment or trailing slash, for comparing pages. */
 function page(url) {
   return (url ?? "").split(/[?#]/)[0].replace(/\/$/, "").toLowerCase();
@@ -363,7 +371,11 @@ export function dropCrossSourceDuplicates(results) {
         (job && [...seen, ...here].find((s) => jobPosting(s.url) === job)) ??
         seen.find((s) => isSameProgramme(e, s)) ??
         here.find((s) => page(s.url) === page(e.url) && s.deadline === e.deadline && isSameProgramme(e, s, { strict: true })) ??
-        here.find((s) => !!e.deadline && s.deadline === e.deadline && (s.eventDate ?? null) === (e.eventDate ?? null) && s.kind === e.kind && sameTitle(s, e));
+        here.find((s) => !!e.deadline && s.deadline === e.deadline && (s.eventDate ?? null) === (e.eventDate ?? null) && s.kind === e.kind && sameTitle(s, e)) ??
+        // Reposted with no dates (TargetJobs' two TJX "Risk & Compliance Placement Programme"
+        // in Watford): one listing only when it's clearly the same office, as both name the
+        // same place, or the title says it's in several.
+        here.find((s) => !e.deadline && !s.deadline && !e.eventDate && !s.eventDate && s.kind === e.kind && sameTitle(s, e) && samePlace(s, e));
       e.duplicate = !!e.duplicateOf;
       if (!e.duplicate) here.push(e);
     }
