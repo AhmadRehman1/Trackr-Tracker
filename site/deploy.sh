@@ -101,12 +101,13 @@ fi
 # workflows), Cloudflare's scheduler starts the daily run at 05:45 London
 # time (two crons, 04:45 and 05:45 UTC; the Worker picks the right one),
 # and checks at 06:15 that the emails went out, starting the run again if
-# not (05:15 and 06:15 UTC).
+# not (05:15 and 06:15 UTC). At 07:15 (06:15 and 07:15 UTC) it emails the
+# owner if there are still none.
 DISPATCH="$(printf '%s' "${DISPATCH_TOKEN:-}" | tr -d '[:space:]')"
 REPO="${GITHUB_REPOSITORY:-}"
 if [ -n "$DISPATCH" ] && [ -n "$REPO" ]; then
   VARS="${VARS}GITHUB_REPO = \"$REPO\"\n"
-  printf '\n[triggers]\ncrons = ["45 4 * * *", "45 5 * * *", "15 5 * * *", "15 6 * * *"]\n' >> wrangler.toml
+  printf '\n[triggers]\ncrons = ["45 4 * * *", "45 5 * * *", "15 5 * * *", "15 6 * * *", "15 7 * * *"]\n' >> wrangler.toml
 fi
 # "Find programmes for you" (site/src/suggest.js): another Workers AI model
 # than the Worker's default, from the AI_MODEL GitHub variable.

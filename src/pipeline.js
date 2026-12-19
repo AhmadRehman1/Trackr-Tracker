@@ -519,3 +519,17 @@ export function checkListings(results, now = new Date()) {
   if (noFirm.length) warnings.push(`Check: ${noFirm.length} listing${noFirm.length === 1 ? " has" : "s have"} a job title as the firm's name (${examples(noFirm, label)}).`);
   return { fixed, warnings };
 }
+
+/**
+ * How each source fared today, for the owner's Stats tab: loaded ("ok"),
+ * partly (a firm's board or a feed couldn't be read), "empty" (answered with
+ * nothing, so most likely changed) or "failed", with what it said.
+ */
+export function runHealth(results, empty = []) {
+  return results.map((r) => ({
+    name: r.source.name,
+    status: r.error ? "failed" : empty.includes(r) ? "empty" : r.partial?.length ? "partial" : "ok",
+    listed: r.error ? null : r.entries.filter((e) => !e.duplicate).length,
+    note: r.error ? r.error.message : (r.warnings ?? []).map(String)[0] ?? null,
+  }));
+}

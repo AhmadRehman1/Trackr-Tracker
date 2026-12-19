@@ -3248,3 +3248,7 @@ div.peg { cursor: default; }
 .practice-quick .practice-line > .label { display: block; }
 .practice-quick .practice-line > a { display: block; width: fit-content; margin-right: 0; padding: 3px 0; }
 .practice-quick .practice-ours > a:last-child { color: var(--muted); font-weight: 500; }
+
+/* The owner's Stats: a source that failed or listed nothing stands out. */
+.owner-health li.is-failed, .owner-health li.is-empty { color: var(--alert); font-weight: 600; }
+.owner-health li.is-partial { font-weight: 600; }

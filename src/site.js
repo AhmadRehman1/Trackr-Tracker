@@ -84,6 +84,11 @@ export async function uploadListings(cfg, entries, sourceNames = {}, sources = u
   return { uploaded: listings.length, retired };
 }
 
+/** How each source fared today, for the owner's Stats tab: [{ name, status, listed, note? }]. */
+export async function reportRunHealth(cfg, sources) {
+  return admin(cfg, "POST", "/api/admin/run-health", { sources });
+}
+
 export function toListing(e, sourceNames = {}) {
   const sourceId = e.key.split(":")[0];
   return {

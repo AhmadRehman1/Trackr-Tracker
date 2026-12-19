@@ -8,7 +8,7 @@ import { brevoMisses, describeBrevo, readBrevo } from "./brevo-report.js";
 import { applyCorrections } from "./corrections.js";
 import { checkLinks, cleanUrl, deadLinkWarnings, dropGonePostings, justOpened, recheckOverdue, settleLinks } from "./links.js";
 import { companyKey, isKnownCompany } from "./filters.js";
-import { checkListings, dropClosed, dropCrossSourceDuplicates, dropListings, dropPastRounds, dropRemovedOnRequest, fullyLoaded, tidyEntry } from "./pipeline.js";
+import { checkListings, dropClosed, dropCrossSourceDuplicates, dropListings, dropPastRounds, dropRemovedOnRequest, fullyLoaded, runHealth, tidyEntry } from "./pipeline.js";
 import { withFirmTests } from "./firm-tests.js";
 import { tagsFor } from "./tags.js";
 import { firstYearsOf, firstYearsSince, readYearsFromPages, shareYears } from "./years.js";
@@ -37,6 +37,7 @@ import {
   siteConfigured,
   syncPeople,
   uploadListings,
+  reportRunHealth,
   fetchTracked,
   claimMorningEmails,
   fetchCronRuns,
@@ -288,6 +289,7 @@ async function main() {
         done,
         state,
         sourceNames: sourceNamesOf(results),
+        health: runHealth(results, empty),
         // Sources checked in full today: only their missing listings count as closed.
         loaded: fullyLoaded(results),
         retireKeys,
@@ -366,7 +368,7 @@ async function main() {
  * own progress, with their own link. Throws (before emailing anyone) if the
  * site can't be reached; a failed email to one person only warns.
  */
-async function emailFromSite({ current, sections, freshKeys, warnings, done, state, sourceNames, loaded, retireKeys = [], previous, uploadOnlyKnown, merges, firstYearsOpen }) {
+async function emailFromSite({ current, sections, freshKeys, warnings, done, state, sourceNames, health = [], loaded, retireKeys = [], previous, uploadOnlyKnown, merges, firstYearsOpen }) {
   const site = await siteConfig();
   const owner = parseRecipients(process.env.NOTIFY_EMAIL_TO)[0];
   if (!owner) throw new Error("NOTIFY_EMAIL_TO isn't set");
@@ -380,6 +382,8 @@ async function emailFromSite({ current, sections, freshKeys, warnings, done, sta
     const toUpload = uploadOnlyKnown ? current.filter((e) => previous?.has(e.key)) : current;
     const { uploaded, retired } = await uploadListings(site, toUpload, sourceNames, loaded, merges, retireKeys);
     console.log(`Tracker website (${site.url}): ${uploaded} listings uploaded, ${retired} closed since last run.`);
+    // How each source fared, for the owner's Stats tab. Never worth failing the run over.
+    await reportRunHealth(site, health).catch((err) => console.error(`Couldn't send the sources' health to the website: ${err.message}`));
     if (REFRESH_ONLY) return { due: 0, sent: 0 };
     people = await syncPeople(site, [{ ...owner, owner: true }, ...friends]);
   }

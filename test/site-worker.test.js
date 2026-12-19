@@ -895,6 +895,38 @@ test("at 06:15 London the scheduler starts the run again only if the morning ema
   }
 });
 
+test("at 07:15 London, the owner is emailed if there are still no morning emails, and not otherwise", async () => {
+  const { isLondonAlarmTime } = await import("../site/src/worker.js");
+  assert.equal(isLondonAlarmTime(new Date("2026-12-01T07:15:00Z")), true, "GMT");
+  assert.equal(isLondonAlarmTime(new Date("2026-07-01T06:15:00Z")), true, "BST: 06:15 UTC is 07:15");
+  assert.equal(isLondonAlarmTime(new Date("2026-12-01T06:15:00Z")), false, "GMT: 06:15 is the retry");
+  const p = await fakeProviders();
+  let last;
+  const fire = (at, e) => worker.scheduled({ scheduledTime: Date.parse(at) }, e, { waitUntil: (x) => (last = x) }).then(() => last);
+  try {
+    const s = providerSite(p, { GITHUB_REPO: "o/r" });
+    await s.admin("POST", "/api/admin/people", { people: [{ email: "me@x.com", owner: true }] });
+    await s.env.DB.prepare("INSERT INTO cron_runs (at, london_hour, started, reason) VALUES ('2026-12-01T05:45:00.000Z', 5, 0, 'GitHub 403')").run();
+    // Nothing claimed for 1 December by 07:15: the owner hears, with what was tried.
+    await fire("2026-12-01T07:15:00Z", s.env);
+    const alarm = p.sent.find((m) => JSON.stringify(m.body).includes("Trackr: no morning emails by 07:15"));
+    assert.ok(alarm, "the owner is emailed");
+    assert.equal(recipient(alarm), "me@x.com");
+    const body = JSON.stringify(alarm.body);
+    assert.match(body, /05:45 UTC: couldn't start the run \(GitHub 403\)/);
+    assert.match(body, /github\.com\/o\/r\/actions\/workflows\/spring-week-check\.yml/);
+    // Emails out on 2 December: nobody is bothered.
+    await s.env.DB.prepare("INSERT INTO morning_emails (day, claimed_at) VALUES ('2026-12-02', 'x')").run();
+    const before = p.sent.length;
+    await fire("2026-12-02T07:15:00Z", s.env);
+    assert.equal(p.sent.length, before);
+    const { runs } = await (await worker.fetch(new Request("https://t.test/api/admin/cron-runs", { headers: { Authorization: "Bearer admin-secret" } }), s.env)).json();
+    assert.deepEqual(runs.slice(0, 2).map((r) => r.reason), ["alarm: morning emails sent", "alarm: no morning emails by 07:15, owner told"]);
+  } finally {
+    await p.close();
+  }
+});
+
 test("every scheduler firing is recorded, with what GitHub said", async () => {
   // Each firing finishes before the next, as they're hours apart.
   const fire = (at, e) => worker.scheduled({ scheduledTime: Date.parse(at) }, e, { waitUntil: (p) => (last = p) }).then(() => last);
@@ -1720,4 +1752,37 @@ test("the morning emails can be claimed once a day, and given back for a retry",
   assert.deepEqual(await claim("2026-12-11"), { claimed: true }, "after a run that sent nothing, the next run may");
   assert.equal((await admin("POST", "/api/admin/morning-emails", { day: "11/12/2026", action: "claim" })).status, 400);
   assert.equal((await admin("POST", "/api/admin/morning-emails", { day: "2026-12-11" })).status, 400);
+});
+
+test("the daily run's word on each source is kept per day and shown in the owner's stats", async () => {
+  const { runHealth } = await import("../src/pipeline.js");
+  const src = (id, name) => ({ id, name });
+  const empty = { source: src("higherin", "Higherin"), entries: [] };
+  const health = runHealth(
+    [
+      { source: src("trackr", "The Trackr"), entries: [{ key: "trackr:1" }, { key: "trackr:2", duplicate: true }], warnings: [] },
+      { source: src("firm-boards", "Firms' own careers pages"), entries: [{ key: "firm-boards:1" }], partial: ["firm-boards:jpmc"], warnings: ["J.P. Morgan: GET … failed: 302"] },
+      empty,
+      { source: src("targetjobs", "TargetJobs"), error: new Error("TargetJobs search: 503") },
+    ],
+    [empty],
+  );
+  assert.deepEqual(health.map((h) => [h.name, h.status, h.listed]), [
+    ["The Trackr", "ok", 1],
+    ["Firms' own careers pages", "partial", 1],
+    ["Higherin", "empty", 0],
+    ["TargetJobs", "failed", null],
+  ]);
+  assert.equal(health[1].note, "J.P. Morgan: GET … failed: 302");
+  assert.equal(health[3].note, "TargetJobs search: 503");
+
+  const s = signupSite({ url: "http://127.0.0.1:1" });
+  const owner = (await s.admin("POST", "/api/admin/people", { people: [{ email: "me@x.com", owner: true }] })).data.people[0];
+  assert.equal((await s.admin("POST", "/api/admin/run-health", { sources: [{ name: "X", status: "broken" }] })).status, 400);
+  assert.equal((await s.call("POST", "/api/admin/run-health", { body: { sources: health } })).status, 401);
+  assert.equal((await s.admin("POST", "/api/admin/run-health", { sources: health })).status, 200);
+  // A second run the same day replaces the first.
+  assert.equal((await s.admin("POST", "/api/admin/run-health", { sources: health.slice(0, 2) })).status, 200);
+  const stats = (await s.call("GET", "/api/stats", { token: owner.token })).data;
+  assert.deepEqual(stats.health.sources.map((h) => h.status), ["ok", "partial"]);
 });
