@@ -193,3 +193,22 @@ test("moving an application to Online test shows this site's drills for the firm
   await expect(lazard.locator('a[href="/practice/wonderlic"]')).toBeVisible();
   await expect(lazard.getByRole("link", { name: "All 4 for Lazard" })).toHaveAttribute("href", "/practice#firm-lazard");
 });
+
+test("signed in, the site's links are in the header on a computer and behind Menu on a phone", async ({ page, request, tokens }, testInfo) => {
+  const token = await freshTracker(request, tokens[`status-${testInfo.project.name}`]);
+  await page.goto(`/opportunities#t=${token}`);
+  await expect(page.getByRole("tab", { name: /^My applications/ })).toBeVisible();
+  const menu = page.locator("#app-menu-button");
+  if (testInfo.project.name === "desktop") {
+    await expect(menu).toBeHidden();
+    await expect(page.locator(".app-nav").getByRole("link", { name: "Practice" })).toBeVisible();
+    return;
+  }
+  await expect(menu).toBeVisible();
+  await menu.click();
+  await expect(menu).toHaveAttribute("aria-expanded", "true");
+  await expect(page.locator("#app-menu").getByRole("link", { name: /^Practice/ })).toHaveAttribute("href", "/practice");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#app-menu")).toBeHidden();
+  await expect(menu).toBeFocused();
+});

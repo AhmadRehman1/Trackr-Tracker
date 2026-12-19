@@ -3252,3 +3252,14 @@ div.peg { cursor: default; }
 /* The owner's Stats: a source that failed or listed nothing stands out. */
 .owner-health li.is-failed, .owner-health li.is-empty { color: var(--alert); font-weight: 600; }
 .owner-health li.is-partial { font-weight: 600; }
+
+/* Signed in, on phones: the header's links behind a Menu button, in a sheet like the visitors' one. */
+.app-menu-button { display: none; }
+.app-menu-button[aria-expanded="true"] { color: var(--text); }
+.app-menu { border-top: 1px solid var(--border); padding: 4px 0 16px; }
+.app-menu .panel-list a { padding: 12px 0; }
+@media (max-width: 767px) {
+  .app-page:not(.guest) .brand { gap: 8px; }
+  .app-page:not(.guest) .app-menu-button { display: inline-block; padding: 8px 2px 8px 8px; }
+}
+@media (min-width: 768px) { .app-menu { display: none; } }
