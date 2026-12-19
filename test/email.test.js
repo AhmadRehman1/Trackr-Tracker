@@ -146,7 +146,7 @@ test("renderEmail lists only what's coming up, and counts the rest", () => {
   assert.ok(text.includes("EVERYTHING ELSE (3)"));
   assert.ok(text.includes("1 spring week · 1 insight day or programme · 1 event"));
   assert.ok(!text.includes("Point72") && !text.includes("Capula"));
-  assert.ok(text.includes("Your checklist (tick off what you've done): https://github.test/issues/7"));
+  assert.ok(text.includes("Your checklist (tick off what you’ve done): https://github.test/issues/7"));
   assert.ok(html.includes('href="https://github.test/issues/7"'));
   assert.doesNotMatch(html, /style="[^"]*"[A-Za-z]/);
 });
@@ -211,13 +211,13 @@ test("with the tracker website, each person gets their own link and site wording
   assert.ok(friend.text.includes(`Your tracker (statuses, stages and notes): ${link}`));
   assert.ok(!/tick|checklist/i.test(friend.text), "no checklist wording");
   assert.ok(friend.text.includes("Ahmad added you"));
-  assert.ok(friend.text.includes("don't share it"));
+  assert.ok(friend.text.includes("don’t share it"));
   assert.ok(friend.html.includes("Open your tracker</a>"));
   assert.ok(friend.text.includes("a friend added you"));
   assert.doesNotMatch(friend.html, /style="[^"]*"[A-Za-z]/);
 
   const later = renderEmail({ sections: [], outstanding: OUTSTANDING, trackerUrl: link, trackerKind: "site", now: NOW });
-  assert.ok(!later.text.includes("don't share it"), "the welcome only comes once");
+  assert.ok(!later.text.includes("don’t share it"), "the welcome only comes once");
 });
 
 test("renderLinkEmail sends the new link", () => {
@@ -311,10 +311,10 @@ test("a long section is cut short with a count of the rest, so nobody gets hundr
   assert.doesNotMatch(text, /Firm 10: Programme 10\n/);
   assert.match(text, /and 4 more on your tracker: https:\/\/t\.example/);
   assert.match(text, /Firm 111: Programme 111\n/);
-  // Coming up: 15 of the 18.
-  assert.match(text, /Firm 214: Programme 214\n/);
-  assert.doesNotMatch(text, /Firm 215: Programme 215\n/);
-  assert.match(text, /and 3 more on your tracker/);
+  // Coming up: 10 of the 18.
+  assert.match(text, /Firm 209: Programme 209\n/);
+  assert.doesNotMatch(text, /Firm 210: Programme 210\n/);
+  assert.match(text, /and 8 more on your tracker/);
   assert.equal(html.match(/and \d+ more <a /g).length, 2);
 });
 
@@ -384,7 +384,7 @@ test("urgent reminders precede new listings in HTML, without repeating the secti
 
 test("closing dates stay on one line in the HTML email", () => {
   const { html } = renderEmail({ sections: SECTIONS, outstanding: OUTSTANDING, now: NOW });
-  const cells = [...html.matchAll(/<td class="deadline"[^>]*style="([^"]*)"/g)].map((m) => m[1]);
+  const cells = [...html.matchAll(/<td class="[^"]*\bdeadline\b[^"]*"[^>]*style="([^"]*)"/g)].map((m) => m[1]);
   assert.ok(cells.length > 0);
   for (const style of cells) assert.match(style, /white-space:nowrap/);
 });
@@ -408,4 +408,38 @@ test("a one-off note goes in the emails sent on its own day, and in no others", 
   assert.ok(!monday(false).html.includes(note.title));
   // Without a site link (the GitHub checklist), it links to the site itself.
   assert.equal(noteFor(new Date(`${note.on}T05:45:00Z`), "https://github.com/x/y/issues/1").url, "https://ahmadstrackr.me/practice");
+});
+
+test("coming up: a firm's programmes closing the same day share one row, in the HTML and the text", () => {
+  const lloyds = ["Actuarial Internship - Bristol", "Consumer Internship - Leeds", "Risk Internship", "Audit Internship"].map((title, i) => ({ key: `trackr:l${i}`, company: "Lloyds Banking Group", title, url: `https://x.test/l${i}`, kind: "Summer internship", deadline: "2026-11-04" }));
+  const other = { key: "trackr:m", company: "M&G", title: "Equities Internship", url: "https://x.test/m", kind: "Summer internship", deadline: "2026-11-04" };
+  const { html, text } = renderEmail({ sections: [], outstanding: [...lloyds, other], trackerUrl: "https://t.test/#t=a", trackerKind: "site", now: new Date("2026-11-03T06:00:00Z") });
+  assert.match(html, /Lloyds Banking Group<\/span><span[^>]*> &middot; 4 programmes<\/span>/);
+  assert.match(html, /and 1 more<\/div>/, "three titles, then a count");
+  assert.equal((html.match(/>Lloyds Banking Group<\/span>/g) ?? []).length, 1, "one row (the preview line names the firm too)");
+  assert.match(text, /Lloyds Banking Group: 4 programmes\n  Closes tomorrow\n  - Actuarial Internship - Bristol: https:\/\/x\.test\/l0/);
+  assert.match(text, /M&G: Equities Internship/, "one programme stays a row of its own");
+});
+
+test("every email follows the phone's dark mode where the mail app can, and the sign-in link loads no images", async () => {
+  const { linkEmail } = await import("../src/link-email.js");
+  const morning = renderEmail({ sections: SECTIONS, outstanding: OUTSTANDING, trackerUrl: "https://t.test/#t=a", trackerKind: "site", brandImage: "https://t.test/brand.png", now: NOW });
+  const link = linkEmail("https://t.test/#t=a", "Sam");
+  for (const html of [morning.html, link.html]) {
+    assert.match(html, /<meta name="color-scheme" content="light dark">/);
+    assert.match(html, /@media \(prefers-color-scheme: dark\)/);
+    assert.match(html, /class="t-bg"/);
+    assert.doesNotMatch(html, /style="[^"]*"[A-Za-z]/);
+  }
+  // The wordmark has its dark version beside it, hidden until dark mode.
+  assert.match(morning.html, /src="https:\/\/t\.test\/brand-dark\.png"/);
+  // Private links: no image, so opening the email tells no server anything.
+  assert.doesNotMatch(link.html, /<img/);
+});
+
+test("one figure alone is a line of words, not a ruled row of one", () => {
+  const one = { key: "trackr:o", company: "PwC", title: "Spring Week", url: "https://x.test/o", kind: "Spring week", deadline: "2026-11-05" };
+  const { html } = renderEmail({ sections: [{ name: "The Trackr", sourceId: "trackr", firstScan: false, entries: [one] }], outstanding: [], now: new Date("2026-11-03T06:00:00Z") });
+  assert.doesNotMatch(html, /class="t-figure/);
+  assert.match(html, /1 closing within 7 days/);
 });

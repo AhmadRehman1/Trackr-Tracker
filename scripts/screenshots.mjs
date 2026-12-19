@@ -22,6 +22,8 @@ const TOKEN = "sample-token-for-screenshots-0000000000";
 const playwright = await loadPlaywright();
 
 const day = (n) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
+// 8am (9am in summer) today, London time: when the shots are set.
+const MORNING = new Date(`${day(0)}T08:00:00Z`);
 // What the watcher stores (`application`, which the email reads); the site gets
 // it described (`apply`).
 const app = (applyWith, then, extra = {}) => ({ basis: "trackr", materials: applyWith.map((name) => ({ name, optional: false })), stages: then, noProcess: false, rolling: null, conversion: null, acceptance: null, note: null, tests: [], ...extra });
@@ -79,6 +81,9 @@ try {
   for (const scheme of ["light", "dark"]) {
     for (const [name, width, height] of [["desktop", 1040, 768], ["phone", 390, 780]]) {
       const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 2, colorScheme: scheme, reducedMotion: "reduce", locale: "en-GB", timezoneId: "Europe/London" });
+      // Morning, whenever this runs: the tracker as it looks after the 6am
+      // email ("Good morning, Sam."), not "Good evening" from a late run.
+      await page.clock.setFixedTime(MORNING);
       // "My applications": the applications grouped by stage.
       await page.addInitScript(() => {
         localStorage.clear();
@@ -130,6 +135,8 @@ try {
     trackerUrl: `https://ahmadstrackr.me/#t=${TOKEN}`,
     trackerKind: "site",
     brandImage: `${base}/brand.png`,
+    // Not today's one-off note, if there is one: the shot stays up for months.
+    notes: [],
     applications: {
       counts: { applied: 2, online_test: 1, interview: 1 },
       reminders: [{ ...LISTINGS[2], status: "online_test", nextStep: day(1), days: 1 }],
