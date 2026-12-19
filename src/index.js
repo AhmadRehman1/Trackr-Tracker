@@ -156,6 +156,10 @@ async function main() {
     console.log(`Dropped ${links.dead.length} listing${links.dead.length === 1 ? "" : "s"} with a dead link:`);
     for (const { entry: e, reason } of links.dead) console.log(`  ${e.company} (${e.title}) ${e.url}: ${reason}`);
   }
+  if (links.moved.length > 0) {
+    console.log("Careers pages that moved (kept, linked to the nearest page still up):");
+    for (const { entry: e, from, reason } of links.moved) console.log(`  ${e.company} (${e.title}) ${from}: ${reason}; now ${e.url}`);
+  }
   if (links.unsure.length > 0) {
     console.log("Pages that say both closed and open (kept):");
     for (const { entry: e, reason } of links.unsure) console.log(`  ${e.company} (${e.title}) ${e.url}: "${reason}"`);
@@ -226,7 +230,7 @@ async function main() {
     ...empty.map((r) => `${r.source.name}: found no listings today, so yesterday's were kept. Its site may have changed (or it's out of season): check it still lists programmes.`),
     ...results.flatMap((r) => (r.warnings ?? []).map((w) => `${r.source.name}: ${w}`)),
     ...checks.warnings,
-    ...deadLinkWarnings(links.dead, links.unsure),
+    ...deadLinkWarnings(links.dead, links.unsure, links.moved),
     ...checkWarnings,
   ];
   // GitHub's schedule is only the backup: if it's the run that sends today's

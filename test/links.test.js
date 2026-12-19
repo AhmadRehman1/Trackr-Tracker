@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { TRACKR_PAGE, checkLinks, cleanUrl, closedReason, deadLinkWarnings, dropGonePostings, genericLanding, isSearchPage, justOpened, openingNote, postingCheck, settleLinks } from "../src/links.js";
+import { TRACKR_PAGE, checkLinks, cleanUrl, closedReason, deadLinkWarnings, dropGonePostings, genericLanding, isCareersPage, isSearchPage, justOpened, openingNote, postingCheck, settleLinks } from "../src/links.js";
 
 const NOW = new Date("2026-10-13T06:00:00Z");
 
@@ -79,30 +79,57 @@ function pagesFrom(pages, asked = []) {
 }
 const quick = { retryDelayMs: 0, hostExists: async () => true };
 
-test("checkLinks: a page that's gone, or sent to the home or sign-in page, is dead; never swapped for the pages above it", async () => {
+test("checkLinks: a page that's gone, or sent to the home or sign-in page, is dead; a job's advert is never swapped for the pages above it", async () => {
   const pageOf = pagesFrom({
-    "https://dead.example/careers/students/2027": { status: 404 },
-    "https://dead.example/careers/students/": { status: 200 },
     "https://firm.example/jobs/123-spring-week": { status: 200, finalUrl: "https://firm.example/" },
     "https://firm.example/jobs/9": { status: 200, finalUrl: "https://login.microsoftonline.com/common/oauth2/authorize?x=1" },
     "https://firm.example/jobs/10": { status: 410 },
+    "https://firm.example/jobs/": { status: 200 },
     "https://walled.example/careers": { status: 403 },
     "https://ok.example/apply": { status: 200, finalUrl: "https://ok.example/apply/start" },
   });
   const entries = [
-    { url: "https://dead.example/careers/students/2027", opening: {} },
     { url: "https://firm.example/jobs/123-spring-week" },
     { url: "https://firm.example/jobs/9" },
     { url: "https://firm.example/jobs/10" },
     { url: "https://walled.example/careers" },
     { url: "https://ok.example/apply" },
   ];
-  const { dead, swapped } = await checkLinks(entries, { pageOf, ...quick });
+  const { dead, moved, swapped } = await checkLinks(entries, { pageOf, ...quick });
   assert.equal(swapped, 0);
-  assert.deepEqual(dead.map((d) => d.entry.url), ["https://dead.example/careers/students/2027", "https://firm.example/jobs/123-spring-week", "https://firm.example/jobs/9", "https://firm.example/jobs/10"]);
-  assert.match(dead[1].reason, /home page/);
-  assert.match(dead[2].reason, /sign-in page/);
-  assert.equal(entries[0].url, "https://dead.example/careers/students/2027", "no parent page instead");
+  assert.deepEqual(moved, []);
+  assert.deepEqual(dead.map((d) => d.entry.url), ["https://firm.example/jobs/123-spring-week", "https://firm.example/jobs/9", "https://firm.example/jobs/10"]);
+  assert.match(dead[0].reason, /home page/);
+  assert.match(dead[1].reason, /sign-in page/);
+  assert.equal(entries[2].url, "https://firm.example/jobs/10", "no parent page for a job's advert");
+});
+
+test("checkLinks: a firm's careers page that's gone has moved: the nearest page above it that's up stands in, and it's reported", async () => {
+  const pageOf = pagesFrom({
+    "https://bank.example/careers/students-and-graduates/": { status: 404 },
+    "https://bank.example/careers/": { status: 200 },
+    "https://gone.example/en/careers/early-careers": { status: 404 },
+    "https://gone.example/en/careers": { status: 404 },
+    "https://gone.example/en": { status: 404 },
+    "https://says.example/careers/students": { status: 200, text: "<p>Applications are now closed for this programme.</p>" },
+    "https://says.example/careers": { status: 200 },
+    "https://about.example/about/careers": { status: 404 },
+    "https://about.example/about/": { status: 200 },
+  });
+  const moving = { company: "Bank", title: "Spring Insight", url: "https://bank.example/careers/students-and-graduates/" };
+  const lost = { company: "Gone", title: "Internship", url: "https://gone.example/en/careers/early-careers" };
+  const closedHere = { company: "Says", title: "Placement", url: "https://says.example/careers/students" };
+  const notCareers = { company: "About", title: "Graduate Scheme", url: "https://about.example/about/careers" };
+  const { dead, moved } = await checkLinks([moving, lost, closedHere, notCareers], { pageOf, ...quick });
+  assert.equal(moving.url, "https://bank.example/careers/");
+  assert.deepEqual(moved.map((m) => [m.entry, m.from]), [[moving, "https://bank.example/careers/students-and-graduates/"]]);
+  // Every page above gone too, or the page itself saying it's closed: dead, as before.
+  // Every page above gone, the page itself saying it's closed, or only a page that isn't about careers above it: dead, as before.
+  assert.deepEqual(dead.map((d) => d.entry.company).sort(), ["About", "Gone", "Says"]);
+  assert.match(deadLinkWarnings(dead, [], moved).join(" "), /1 firm's careers page has moved, so its listing is kept, linked to the nearest page still up \(Bank: Spring Insight, now https:\/\/bank\.example\/careers\/\)/);
+  assert.equal(isCareersPage("https://firm.example/jobs/12345"), false);
+  assert.equal(isCareersPage("https://apply.firm.example/UKEarlyCareers/JobDetail/IT-Audit/23703"), false);
+  assert.equal(isCareersPage("https://firm.example/careers/early-careers"), true);
 });
 
 test("checkLinks: a dead link takes the listing's own backup only when the backup passes the same check", async () => {
