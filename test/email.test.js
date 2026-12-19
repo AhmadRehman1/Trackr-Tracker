@@ -402,6 +402,10 @@ test("a one-off note goes in the emails sent on its own day, and in no others", 
     const off = send(iso);
     assert.ok(!off.html.includes(note.title) && !off.text.includes(note.title), iso);
   }
+  // Monday's copy is for the weekly roundup only: the daily readers had it.
+  const monday = (weekly) => renderEmail({ sections: [], outstanding: [], trackerUrl: "https://ahmadstrackr.me/#t=abc", trackerKind: "site", weekly, now: new Date("2026-12-21T05:45:00Z") });
+  assert.ok(monday(true).html.includes(note.title));
+  assert.ok(!monday(false).html.includes(note.title));
   // Without a site link (the GitHub checklist), it links to the site itself.
   assert.equal(noteFor(new Date(`${note.on}T05:45:00Z`), "https://github.com/x/y/issues/1").url, "https://ahmadstrackr.me/practice");
 });

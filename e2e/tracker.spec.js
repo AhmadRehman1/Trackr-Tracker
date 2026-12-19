@@ -196,8 +196,9 @@ test("moving an application to Online test shows this site's drills for the firm
   await expect(lazard.getByRole("link", { name: "All 4 for Lazard" })).toHaveAttribute("href", "/practice#firm-lazard");
 });
 
-test("signed in, the site's links are in the header on a computer and behind Menu on a phone", async ({ page, request, tokens }, testInfo) => {
-  const token = await freshTracker(request, tokens[`status-${testInfo.project.name}`]);
+test("signed in, the site's links are in the header on a computer and behind Menu on a phone", async ({ page, tokens }, testInfo) => {
+  // Only reads: the shared reader, so no other test's person is touched.
+  const token = tokens.reader;
   await page.goto(`/opportunities#t=${token}`);
   await expect(page.getByRole("tab", { name: /^My applications/ })).toBeVisible();
   const menu = page.locator("#app-menu-button");

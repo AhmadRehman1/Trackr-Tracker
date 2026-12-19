@@ -10,6 +10,8 @@ const SOON_DAYS = 7;
 /**
  * One-off notes: each goes in the emails sent on its own day (London time)
  * and in no others. `path` is a page on the site, linked from the note.
+ * `weekly: true` puts it in that day's weekly roundups only (for the readers
+ * the daily emails' note didn't reach).
  */
 export const NOTES = [
   {
@@ -19,11 +21,19 @@ export const NOTES = [
     path: "/practice",
     linkText: "Practise your firm’s test",
   },
+  {
+    on: "2026-12-21",
+    weekly: true,
+    title: "New: online test practice",
+    text: "Free timed drills for the tests firms send: numerical, verbal and logical reasoning, situational judgement, trading maths and games. Pick your firm to see which test it usually sends, and the drills that train it. Your scores stay on your device.",
+    path: "/practice",
+    linkText: "Practise your firm’s test",
+  },
 ];
 
 /** Today's one-off note, if there is one, with its full link. */
-export function noteFor(now, trackerUrl, notes = NOTES) {
-  const note = notes.find((n) => n.on === today(now));
+export function noteFor(now, trackerUrl, notes = NOTES, { weekly = false } = {}) {
+  const note = notes.find((n) => n.on === today(now) && (!n.weekly || weekly));
   if (!note) return null;
   const site = /^https:\/\/(?!github\.com)/.test(trackerUrl ?? "") ? new URL(trackerUrl).origin : "https://ahmadstrackr.me";
   return { ...note, url: `${site}${note.path}` };
@@ -187,7 +197,7 @@ export function renderEmail({
     stopUrl,
     stopText: alertsOnly ? "Change or stop these emails" : weekly ? "Stop these weekly emails" : "Fewer emails? Switch to weekly, or stop them",
     whyNote,
-    note: noteFor(now, trackerUrl),
+    note: noteFor(now, trackerUrl, NOTES, { weekly }),
     now,
   };
   return {

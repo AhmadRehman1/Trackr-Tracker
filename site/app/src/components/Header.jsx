@@ -13,16 +13,12 @@ export default function Header() {
   const [sheet, setSheet] = useState(false);
   // Signed in, on phones: the site's links behind a Menu button (the header row has no room for them).
   const [appSheet, setAppSheet] = useState(false);
-  useEffect(() => {
-    if (!appSheet) return;
-    const onKey = (e) => {
-      if (e.key !== "Escape") return;
-      setAppSheet(false);
-      document.getElementById("app-menu-button")?.focus();
-    };
-    addEventListener("keydown", onKey);
-    return () => removeEventListener("keydown", onKey);
-  }, [appSheet]);
+  // Esc, on the button or in the sheet, closes it and goes back to the button.
+  const appSheetKey = (e) => {
+    if (e.key !== "Escape" || !appSheet) return;
+    setAppSheet(false);
+    document.getElementById("app-menu-button")?.focus();
+  };
   return (
     <header className="top">
       <div className="wrap">
@@ -71,7 +67,7 @@ export default function Header() {
             </button>
           )}
           {!guest && (
-            <button type="button" className="nav-link app-menu-button" id="app-menu-button" aria-expanded={appSheet} aria-controls="app-menu" onClick={() => setAppSheet(!appSheet)}>
+            <button type="button" className="nav-link app-menu-button" id="app-menu-button" aria-expanded={appSheet} aria-controls="app-menu" onClick={() => setAppSheet(!appSheet)} onKeyDown={appSheetKey}>
               <span key={appSheet ? "close" : "menu"} className="a-swap">
                 {appSheet ? "Close" : "Menu"}
               </span>
@@ -84,7 +80,7 @@ export default function Header() {
         {!guest && (
           <Presence show={appSheet}>
             {(exiting) => (
-              <nav className={`app-menu a-drop${exiting ? " is-exiting" : ""}`} id="app-menu" aria-label="Site" inert={exiting ? "" : undefined}>
+              <nav className={`app-menu a-drop${exiting ? " is-exiting" : ""}`} id="app-menu" aria-label="Site" inert={exiting ? "" : undefined} onKeyDown={appSheetKey}>
                 <LinkList links={APP_LINKS} onPick={() => setAppSheet(false)} />
               </nav>
             )}
