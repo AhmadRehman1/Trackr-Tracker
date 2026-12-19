@@ -3241,3 +3241,10 @@ div.peg { cursor: default; }
 .practice-kinds { margin: 56px 0 0; }
 .practice-kinds-title { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .practice-jump { position: static; margin-top: 10px; }
+
+/* At the online test stage: this site's drills for the firm's test, then the test provider's own practice. */
+.practice-quick .practice-line { display: block; }
+.practice-quick .practice-line + .practice-line { margin-top: 8px; }
+.practice-quick .practice-line > .label { display: block; }
+.practice-quick .practice-line > a { display: block; width: fit-content; margin-right: 0; padding: 3px 0; }
+.practice-quick .practice-ours > a:last-child { color: var(--muted); font-weight: 500; }

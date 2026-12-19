@@ -4,6 +4,7 @@ import { checkedLabel, countdown, daysUntil, deadlineStatus, describeWhen, displ
 import { SOON_DAYS } from "../lib/constants.js";
 import { isNew, statusMatches } from "../lib/listings.js";
 import { firmPath } from "../lib/firms.js";
+import { firmDrills } from "../lib/firm-drills.js";
 import { flash, Reveal, stagger, Words } from "../lib/motion.jsx";
 import { signupHref } from "../lib/arrival.js";
 import { firstYearsOf, WIDE_KINDS } from "../lib/tags.js";
@@ -62,6 +63,8 @@ function Card({ listing, progress, firstUpload, listStatus, saveProgress, showTo
     // Undo goes back to the status the card showed, even after two quick changes.
     const before = status;
     saveProgress(listing.key, { status: next });
+    // Moved to Online test, at a firm we have drills for: they show straight away.
+    if (next === "online_test" && firmDrills(listing.company)) setPracticeOpen(true);
     // A brief accent outline, so you see which card changed.
     flash(card.current);
     // If the card is about to leave this list (or moves on the board), say where it went, with an undo.
@@ -237,7 +240,9 @@ function Card({ listing, progress, firstUpload, listStatus, saveProgress, showTo
   );
   // On the board a card stays short: the date field and practice links wait behind a text button.
   const nextStep = progress?.nextStep ?? null;
-  const hasPractice = ["online_test", "interview"].includes(status) && listing.apply?.practice?.length > 0;
+  // At the online test stage, this site's drills for the firm's test (lib/firm-drills.js), if we have any.
+  const drills = status === "online_test" ? firmDrills(listing.company) : null;
+  const hasPractice = (["online_test", "interview"].includes(status) && listing.apply?.practice?.length > 0) || !!drills;
   const showDate = !!NEXT_STEP_LABELS[status] && (!board || !!nextStep || dateOpen);
   const showPractice = hasPractice && (!board || practiceOpen);
   const addDate = board && NEXT_STEP_LABELS[status] && !nextStep && !dateOpen && (
@@ -340,10 +345,27 @@ function Card({ listing, progress, firstUpload, listStatus, saveProgress, showTo
         {showDate && <NextStep listing={listing} status={status} nextStep={nextStep} saveProgress={saveProgress} hint={!board} />}
       </Reveal>
       <Reveal show={showPractice} className="practice-quick">
-        <span className="label">Practice </span>
-        {listing.apply?.practice?.map((p) => (
-          <PracticeItem key={p.label} p={p} />
-        ))}
+        {drills && (
+          <span className="practice-line practice-ours">
+            <span className="label">Practise here </span>
+            {drills.drills.slice(0, 3).map((d) => (
+              <a key={d.slug} href={`/practice/${d.slug}`}>
+                {d.name}
+              </a>
+            ))}
+            <a href={`/practice#firm-${drills.slug}`}>
+              {drills.drills.length > 3 ? `All ${drills.drills.length} for ${drills.name}` : `More on ${drills.name}’s test`}
+            </a>
+          </span>
+        )}
+        {["online_test", "interview"].includes(status) && listing.apply?.practice?.length > 0 && (
+          <span className="practice-line">
+            <span className="label">{drills ? "From the test provider " : "Practice "}</span>
+            {listing.apply.practice.map((p) => (
+              <PracticeItem key={p.label} p={p} />
+            ))}
+          </span>
+        )}
       </Reveal>
       <Reveal show={noteOpen} as="label" className="note">
             <span className="note-label">Notes</span>
