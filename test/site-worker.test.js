@@ -1833,3 +1833,25 @@ test("at 18:00 London, anyone with a test or interview tomorrow gets one reminde
     await p.close();
   }
 });
+
+test("the scheduler's cron lines start each job exactly once a day, in summer and winter time", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { isLondonRunTime, isLondonRetryTime, isLondonAlarmTime } = await import("../site/src/worker.js");
+  const { isLondonEveningTime } = await import("../site/src/reminders.js");
+  const script = readFileSync(new URL("../site/deploy.sh", import.meta.url), "utf8");
+  const crons = JSON.parse(/crons = (\[[^\]]*\])/.exec(script)[1]);
+  assert.ok(crons.length <= 5, "Cloudflare's free plan allows 5 cron triggers per account");
+  // Every UTC time the crons fire ("45 4,5 * * *" is 04:45 and 05:45).
+  const times = crons.flatMap((c) => {
+    const [minute, hours] = c.split(" ");
+    return hours.split(",").map((h) => [Number(h), Number(minute)]);
+  });
+  for (const day of ["2026-07-01", "2026-12-01"]) {
+    const firings = times.map(([h, m]) => new Date(`${day}T${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:00Z`));
+    const count = (is) => firings.filter(is).length;
+    assert.equal(count(isLondonRunTime), 1, `${day}: the run starts once`);
+    assert.equal(count(isLondonRetryTime), 1, `${day}: the retry check once`);
+    assert.equal(count(isLondonAlarmTime), 1, `${day}: the alarm once`);
+    assert.equal(count(isLondonEveningTime), 1, `${day}: the evening reminders once`);
+  }
+});

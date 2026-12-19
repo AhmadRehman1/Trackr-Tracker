@@ -103,12 +103,15 @@ fi
 # and checks at 06:15 that the emails went out, starting the run again if
 # not (05:15 and 06:15 UTC). At 07:15 (06:15 and 07:15 UTC) it emails the
 # owner if there are still none. At 18:00 (17:00 and 18:00 UTC) it sends the
-# evening reminders for tomorrow's tests and interviews.
+# evening reminders for tomorrow's tests and interviews. Cloudflare's free
+# plan allows 5 cron triggers per account, so the times share three
+# triggers, one per job's hours; the Worker works out from London time what
+# each firing is for (onSchedule).
 DISPATCH="$(printf '%s' "${DISPATCH_TOKEN:-}" | tr -d '[:space:]')"
 REPO="${GITHUB_REPOSITORY:-}"
 if [ -n "$DISPATCH" ] && [ -n "$REPO" ]; then
   VARS="${VARS}GITHUB_REPO = \"$REPO\"\n"
-  printf '\n[triggers]\ncrons = ["45 4 * * *", "45 5 * * *", "15 5 * * *", "15 6 * * *", "15 7 * * *", "0 17 * * *", "0 18 * * *"]\n' >> wrangler.toml
+  printf '\n[triggers]\ncrons = ["45 4,5 * * *", "15 5,6,7 * * *", "0 17,18 * * *"]\n' >> wrangler.toml
 fi
 # "Find programmes for you" (site/src/suggest.js): another Workers AI model
 # than the Worker's default, from the AI_MODEL GitHub variable.
@@ -140,12 +143,21 @@ echo "Applying database migrations..."
 $WRANGLER d1 migrations apply "$DB_NAME" --remote
 
 echo "Deploying..."
-if ! $WRANGLER deploy; then
+if ! $WRANGLER deploy 2>&1 | tee deploy.log; then
+  # Over Cloudflare's cron limit: that's not the AI, so deploying without it
+  # wouldn't help (it would only lose "Find programmes for you").
+  if grep -q "cron triggers" deploy.log; then
+    rm -f deploy.log
+    echo "::error::Cloudflare refused the scheduler times: its free plan allows 5 cron triggers per account. Fit them into fewer cron lines in site/deploy.sh (one line can list several hours), then run this again."
+    exit 1
+  fi
+  rm -f deploy.log
   # The site matters more than its AI: deploy without it, and say how to fix it.
   echo "::warning::Deploying with Workers AI failed, so deploying without it. \"Find programmes for you\" will match on words only. If the error above is about permissions, edit the Cloudflare API token, add Account → Workers AI → Read, and run this again."
   sed -i.bak '/^\[ai\]$/,/^binding = "AI"$/d' wrangler.toml && rm -f wrangler.toml.bak
   $WRANGLER deploy
 fi
+rm -f deploy.log
 
 # The daily watcher run works out the same token from the API token
 # (src/site.js, adminTokenFor), so there's no extra secret to manage.
