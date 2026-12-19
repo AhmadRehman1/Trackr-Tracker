@@ -84,7 +84,8 @@ function run(cf, env = {}) {
   writeFileSync(
     stub,
     // FAIL_AI_DEPLOY: refuse to deploy while wrangler.toml binds Workers AI, as Cloudflare does for a token without its permission.
-    `#!/usr/bin/env bash\nif [ "$1" = "deploy" ] && [ -n "$FAIL_AI_DEPLOY" ] && grep -q '^\\[ai\\]$' wrangler.toml; then echo "$* (refused: AI)" >> "${log}"; exit 1; fi\nif [ "$1 $2" = "secret put" ]; then echo "$* <<< $(cat)" >> "${log}"; else echo "$*" >> "${log}"; fi\n`,
+    // FAIL_CRON_LIMIT: refuse the scheduler times, as Cloudflare's free plan does past 5 cron triggers.
+    `#!/usr/bin/env bash\nif [ "$1" = "deploy" ] && [ -n "$FAIL_CRON_LIMIT" ]; then echo "$* (refused: crons)" >> "${log}"; echo "This account has reached the Workers Free limit of 5 cron triggers per account."; exit 1; fi\nif [ "$1" = "deploy" ] && [ -n "$FAIL_AI_DEPLOY" ] && grep -q '^\\[ai\\]$' wrangler.toml; then echo "$* (refused: AI)" >> "${log}"; exit 1; fi\nif [ "$1 $2" = "secret put" ]; then echo "$* <<< $(cat)" >> "${log}"; else echo "$*" >> "${log}"; fi\n`,
   );
   chmodSync(stub, 0o755);
   return new Promise((resolve) => {
@@ -267,7 +268,7 @@ test("6am emails: with a dispatch token, the scheduler and repo are set up", asy
     const r = await run(cf, { TRACKER_DOMAIN: "ahmadstrackr.me", DISPATCH_TOKEN: "github_pat_x\n", GITHUB_REPOSITORY: "o/r" });
     assert.equal(r.code, 0, r.out);
     assert.ok(r.wrangler.includes("secret put DISPATCH_TOKEN <<< github_pat_x"), r.wrangler.join("\n"));
-    assert.match(r.toml, /\n\[triggers\]\ncrons = \["45 4 \* \* \*", "45 5 \* \* \*", "15 5 \* \* \*", "15 6 \* \* \*", "15 7 \* \* \*", "0 17 \* \* \*", "0 18 \* \* \*"\]\n/);
+    assert.match(r.toml, /\n\[triggers\]\ncrons = \["45 4,5 \* \* \*", "15 5,6,7 \* \* \*", "0 17,18 \* \* \*"\]\n/);
     assert.match(r.toml, /\n\[vars\]\nMAIL_DOMAIN = "ahmadstrackr\.me"\nSES_ENABLED = "false"\nGITHUB_REPO = "o\/r"\n/);
     const off = await run(cf, { GITHUB_REPOSITORY: "o/r" });
     assert.ok(!off.toml.includes("[triggers]"));
@@ -312,6 +313,23 @@ test("suggestions: Cloudflare's free Workers AI is bound to the Worker, and anot
     const bad = await run(cf, { AI_MODEL: 'gpt"\n[x]' });
     assert.notEqual(bad.code, 0);
     assert.match(bad.out, /AI_MODEL should be a Workers AI model/);
+  } finally {
+    await cf.close();
+  }
+});
+
+test("over Cloudflare's cron limit, the deploy fails and says so, without dropping Workers AI; the times fit in the free plan's 5", async () => {
+  const cf = await fakeCloudflare();
+  try {
+    const r = await run(cf, { FAIL_CRON_LIMIT: "1", DISPATCH_TOKEN: "x", GITHUB_REPOSITORY: "o/r" });
+    assert.notEqual(r.code, 0);
+    assert.deepEqual(r.wrangler.filter((l) => l.startsWith("deploy")), ["deploy (refused: crons)"], "not retried without the AI");
+    assert.match(r.out, /free plan allows 5 cron triggers per account/);
+    assert.ok(r.toml.includes("[ai]"));
+    // The scheduler's own times: well under the free plan's 5 cron triggers.
+    const ok = await run(cf, { DISPATCH_TOKEN: "x", GITHUB_REPOSITORY: "o/r" });
+    const crons = JSON.parse(/\ncrons = (\[.*\])\n/.exec(ok.toml)[1]);
+    assert.ok(crons.length <= 3, `${crons.length} cron triggers`);
   } finally {
     await cf.close();
   }

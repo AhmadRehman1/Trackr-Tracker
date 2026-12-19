@@ -539,3 +539,9 @@ If any step doesn't work, say which and what you saw.
 5. Cards at Online test show your best score on each drill done on this device ("best 31 / 50"), by percentage where saved.
 6. The front page's sign-up field gets aria-invalid and aria-describedby="join-email-hint join-note" while its own errors show, as /signup does. The practice note goes in Monday 21 Dec's weekly roundups only (the daily readers had it on 19 Dec).
 - Bundle BASELINE + 500 (the Menu, best scores and field state). npm test 497 passing; Playwright desktop and Android 207 passing. One run had "where there's a share sheet (phones)" fail on Android under the full parallel load; it passed 3 of 3 alone and nothing here touches sharing.
+
+## Hotfix: the deploy failed on Cloudflare's cron limit (19 Dec 2026)
+
+- PR 178's deploy failed: Cloudflare's free plan allows 5 cron triggers per account, and site/deploy.sh asked for 7. The Worker's code and both migrations went out; the scheduler times were "only partially updated", and the deploy's fallback then redeployed without Workers AI, taking it for an AI permission error.
+- The seven times now share three cron lines (`45 4,5`, `15 5,6,7`, `0 17,18`); the Worker already works out each firing's job from London time. A new test checks the run, retry, alarm and evening reminders each start exactly once a day in both summer and winter time, from the lines deploy.sh sets, and that there are at most 5.
+- deploy.sh now fails with a clear message on the cron limit instead of retrying without Workers AI (tested with a stand-in wrangler). npm test 499 passing.
