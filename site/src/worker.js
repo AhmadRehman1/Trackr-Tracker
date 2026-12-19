@@ -22,6 +22,7 @@ import { CARRIED, carriedFrom, carryLinks } from "../app/src/lib/carry.js";
 import { liveNumbers, londonDay, proofLine } from "../app/src/lib/live.js";
 import { deadlineStatus } from "../app/src/lib/dates.js";
 import { CODE, normCode, refFor, refReport } from "./refs.js";
+import { eveningReminders, isLondonEveningTime } from "./reminders.js";
 
 export const STATUSES = ["not_started", "applied", "online_test", "interview", "offer", "rejected", "not_interested"];
 // Email settings: how often, and which types (the page's type filters).
@@ -83,7 +84,8 @@ export default {
   // crons fire at 04:45 and 05:45 UTC; only the one that's 05:45 in London
   // (BST or GMT) starts the run, so emails arrive by 6am all year. Two more,
   // at 05:15 and 06:15 UTC, check at 06:15 London that the emails went out,
-  // and start the run again if they didn't (see onSchedule).
+  // and start the run again if they didn't (see onSchedule). At 07:15 London
+  // (06:15 and 07:15 UTC) the owner is emailed if there are still none.
   // Every firing is recorded (GET /api/admin/cron-runs), so a missed 6am
   // email shows whether Cloudflare fired at all and what GitHub said.
   async scheduled(event, env, ctx) {
@@ -294,6 +296,7 @@ async function route(request, env, url) {
     if (method === "GET" && path === "/api/admin/listings/tracked") return json(await trackedListings(db));
     if (method === "GET" && path === "/api/admin/cron-runs") return json(await cronRuns(db));
     if (method === "POST" && path === "/api/admin/morning-emails") return json(await morningEmails(db, await body(request)));
+    if (method === "POST" && path === "/api/admin/run-health") return json(await saveRunHealth(db, await body(request)));
     if (method === "GET" && path === "/api/admin/link-requests") return json(await linkRequests(db, env));
     if (method === "GET" && path === "/api/admin/ref-codes") return json(await refCodes(db));
     if (method === "POST" && path === "/api/admin/test-email") return json(await testEmail(db, env, url, await body(request)));
@@ -630,7 +633,10 @@ async function stats(db, me) {
   const tally = (labels) => [...labels.reduce((m, l) => m.set(l, (m.get(l) ?? 0) + 1), new Map())].sort((a, b) => b[1] - a[1]);
   const daysIn = (p) => (Date.parse(p.emails_off_at) - Date.parse(p.created_at)) / 86_400_000;
   const signups = recent.results.filter((p) => p.source === "signup");
+  // How each source fared on the latest daily run (saveRunHealth).
+  const healthRow = await db.prepare("SELECT day, at, sources FROM run_health ORDER BY day DESC LIMIT 1").first().catch(() => null);
   return {
+    health: healthRow ? { day: healthRow.day, at: healthRow.at, sources: JSON.parse(healthRow.sources) } : null,
     // How the people whose emails are off turned them off, and how soon after joining.
     emailsOff: {
       total: offs.results.length,
@@ -1104,6 +1110,8 @@ export async function alertIfNotStarted(env, result) {
  * (morning_emails).
  */
 export async function onSchedule(env, date) {
+  if (isLondonAlarmTime(date)) return alarmIfNoEmails(env, date);
+  if (isLondonEveningTime(date)) return remindForTomorrow(env, date);
   const runTime = isLondonRunTime(date);
   const retryTime = !runTime && isLondonRetryTime(date);
   let result = null;
@@ -1222,6 +1230,61 @@ function londonDate(date) {
 /** True at 05:30-05:59 in London: when the daily run starts (the 05:45 cron). */
 export function isLondonRunTime(date) {
   return londonHour(date) === 5 && londonMinute(date) >= 30;
+}
+
+/** 18:00 London: the evening reminders for tomorrow (site/src/reminders.js), recorded like any firing. */
+export async function remindForTomorrow(env, date) {
+  const origin = `https://${env.MAIL_DOMAIN || "ahmadstrackr.me"}`;
+  const r = await eveningReminders(env, date, origin).catch((err) => ({ reason: `failed: ${err.message}` }));
+  const reason = r.reason ?? `evening reminders: ${r.sent} sent${r.failed ? `, ${r.failed} failed` : ""} (${r.people} with something tomorrow)`;
+  await env.DB?.prepare("INSERT INTO cron_runs (at, london_hour, started, reason) VALUES (?1, ?2, NULL, ?3)")
+    .bind(date.toISOString(), londonHour(date), reason)
+    .run()
+    .catch((err) => console.error("cron_runs", err));
+  return null;
+}
+
+/** True at 07:00-07:29 in London: when the scheduler tells the owner if there are still no emails (the 07:15 cron). */
+export function isLondonAlarmTime(date) {
+  return londonHour(date) === 7 && londonMinute(date) < 30;
+}
+
+/**
+ * 07:15 London: if today's morning emails still haven't gone out (the run
+ * and its retry both failed or never started), the owner is told, with what
+ * the scheduler tried today, so it doesn't go unnoticed. Recorded like any firing.
+ */
+export async function alarmIfNoEmails(env, date) {
+  const day = londonDate(date);
+  const sent = await morningEmailsSent(env, day);
+  let reason = sent ? "alarm: morning emails sent" : "alarm: no morning emails by 07:15";
+  if (!sent && canSend(env, "owner")) {
+    const owner = await env.DB.prepare("SELECT email FROM people WHERE is_owner = 1 AND active = 1 LIMIT 1").first().catch(() => null);
+    if (owner) {
+      const { results = [] } = await env.DB.prepare("SELECT at, started, reason FROM cron_runs WHERE at >= ?1 ORDER BY at")
+        .bind(new Date(date.getTime() - 3 * 60 * 60_000).toISOString())
+        .all()
+        .catch(() => ({}));
+      const tried = results.map((r) => `  ${r.at.slice(11, 16)} UTC: ${r.started === 1 ? "started the run" : r.started === 0 ? "couldn't start the run" : "checked"} (${r.reason ?? "no reason given"})`);
+      const runs = env.GITHUB_REPO ? `https://github.com/${env.GITHUB_REPO}/actions/workflows/spring-week-check.yml` : "GitHub Actions";
+      await send(env, "owner", {
+        to: owner.email,
+        subject: "Trackr: no morning emails by 07:15",
+        text: `Today's morning emails haven't gone out. What the scheduler did this morning:
+${tried.join("\n") || "  nothing recorded"}
+
+The run's log is in ${runs}. If it was turned away (billing, a token, GitHub down), run "First-year opportunity watcher" there by hand once it's fixed; it won't email anyone twice.
+`,
+      })
+        .then(() => (reason += ", owner told"))
+        .catch((err) => console.error("email alarm", err));
+    }
+  }
+  await env.DB?.prepare("INSERT INTO cron_runs (at, london_hour, started, reason) VALUES (?1, ?2, NULL, ?3)")
+    .bind(date.toISOString(), londonHour(date), reason)
+    .run()
+    .catch((err) => console.error("cron_runs", err));
+  return null;
 }
 
 /** True at 06:00-06:29 in London: when the scheduler checks the emails went out (the 06:15 cron). */
@@ -1746,6 +1809,24 @@ async function morningEmails(db, { day, action } = {}) {
   }
   const { meta } = await db.prepare("INSERT INTO morning_emails (day, claimed_at) VALUES (?1, ?2) ON CONFLICT (day) DO NOTHING").bind(day, new Date().toISOString()).run();
   return { claimed: (meta?.changes ?? 0) === 1 };
+}
+
+/**
+ * { sources: [{ name, status, listed, note? }] } from the daily run: how each
+ * source fared today (status "ok", "partial", "empty" or "failed"). Kept per
+ * London day, the latest run's winning; the owner's Stats tab shows it.
+ */
+const HEALTH = ["ok", "partial", "empty", "failed"];
+async function saveRunHealth(db, { sources }) {
+  if (!Array.isArray(sources) || !sources.every((s) => s && typeof s.name === "string" && HEALTH.includes(s.status))) {
+    throw new HttpError(400, `Expected { sources: [{ name, status }] }, status one of ${HEALTH.join(", ")}`);
+  }
+  const clean = sources.slice(0, 50).map((s) => ({ name: s.name.slice(0, 80), status: s.status, listed: Number.isFinite(s.listed) ? s.listed : null, note: typeof s.note === "string" ? s.note.slice(0, 300) : null }));
+  const now = new Date();
+  await db.prepare("INSERT INTO run_health (day, at, sources) VALUES (?1, ?2, ?3) ON CONFLICT (day) DO UPDATE SET at = ?2, sources = ?3")
+    .bind(londonDate(now), now.toISOString(), JSON.stringify(clean))
+    .run();
+  return { saved: clean.length };
 }
 
 async function retireListings(db, { seenAt, sources, keys }) {

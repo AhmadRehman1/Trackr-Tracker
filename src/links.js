@@ -1,7 +1,35 @@
 import { lookup } from "node:dns/promises";
 import { daysUntil } from "./dates.js";
 import { fetchFinalUrl, fetchJsonStatus, fetchPage, fetchStatus, fetchText, mapWithConcurrency } from "./http.js";
-import { companyKey, titleWords } from "./filters.js";
+import { companyKey, jobPosting, titleWords } from "./filters.js";
+
+// A firm's general careers page ("/careers/students-and-graduates/"), not a
+// job's own advert: no job board posting, no job number or id in the path,
+// and a path that's about careers. When one goes dead the firm has usually
+// moved its pages, not closed the programme.
+const CAREERS_WORDS = /careers?|students?|graduates?|early[-_]?careers?|internships?|placements?|join[-_]?us|programmes?|programs?|opportunities|emerging[-_]?talent|university/i;
+export function isCareersPage(url) {
+  let u;
+  try {
+    u = new URL(url);
+  } catch {
+    return false;
+  }
+  if (jobPosting(url) || u.search) return false;
+  const segments = u.pathname.split("/").filter(Boolean);
+  if (!segments.length || segments.some((s) => /\d{5,}|[0-9a-f]{8}-[0-9a-f]{4}|^(?:job|jobs|vacancies|postings?|position|advert)$/i.test(s))) return false;
+  return segments.some((s) => CAREERS_WORDS.test(s));
+}
+
+/** The pages above a careers page on the same site, nearest first, never the home page: /a/b/c → /a/b/, /a/. */
+function pagesAbove(url, levels = 3) {
+  const u = new URL(url);
+  const segments = u.pathname.split("/").filter(Boolean);
+  const slash = u.pathname.endsWith("/") ? "/" : "";
+  const out = [];
+  for (let k = segments.length - 1; k >= 1 && out.length < levels; k--) out.push(`${u.origin}/${segments.slice(0, k).join("/")}${slash}`);
+  return out;
+}
 
 // Making every listing link somewhere useful. The Trackr only has an
 // application link once a programme opens; before that, a listing links to
@@ -352,13 +380,16 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
  *  - its site no longer exists (no DNS record).
  * A dead link is replaced by the listing's own backup (`e.fallbacks`, such as
  * the TargetJobs page behind a firm's application link) when that passes the
- * same check; a link is never swapped for the pages above it.
+ * same check. A job's advert is never swapped for the pages above it; but a
+ * firm's general careers page that's gone (404, 410 or sent to the home page)
+ * has usually moved, so the nearest page above it that's still up stands in,
+ * and the listing is reported as `moved` for the owner to check.
  * Bot walls (403, 429), slow sites and server errors (5xx, tried twice) are
  * "unknown", not dead: people get through, or the site is down for a day.
  *
  * `pageOf(url)` is fetchPage (src/http.js) or a stand-in; `hostExists(host)`
  * asks DNS. Returns { dead: [{ entry, reason }], unsure: [{ entry, reason }],
- * swapped }: `unsure` are pages that say the job has closed but also invite
+ * moved: [{ entry, from, reason }], swapped }: `unsure` are pages that say the job has closed but also invite
  * applications, kept for the owner to check by hand.
  */
 export async function checkLinks(entries, { pageOf = fetchPage, hostExists = dnsHasHost, concurrency = 10, retryDelayMs = 2000 } = {}) {
@@ -414,6 +445,7 @@ export async function checkLinks(entries, { pageOf = fetchPage, hostExists = dns
 
   const dead = [];
   const unsure = [];
+  const moved = [];
   let swapped = 0;
   const toCheck = entries.filter((e) => e.url);
   await mapWithConcurrency(toCheck, concurrency, async (e) => {
@@ -428,10 +460,21 @@ export async function checkLinks(entries, { pageOf = fetchPage, hostExists = dns
         return;
       }
     }
+    // A general careers page that's gone, not one saying the programme has closed: moved, most likely.
+    if (isCareersPage(e.url) && !/^the page says/.test(verdict.reason)) {
+      // Only a page that's still about careers ("/careers/", not "/about/") stands in.
+      for (const above of pagesAbove(e.url).filter(isCareersPage)) {
+        if ((await judge(above, false)).state === "ok") {
+          moved.push({ entry: e, from: e.url, reason: verdict.reason });
+          e.url = above;
+          return;
+        }
+      }
+    }
     dead.push({ entry: e, reason: verdict.reason });
   });
   for (const e of entries) delete e.fallbacks;
-  return { dead, unsure, swapped };
+  return { dead, unsure, moved, swapped };
 }
 
 /**
@@ -548,11 +591,15 @@ async function dnsHasHost(host) {
  * firm's careers page that moved), and pages that say both closed and open.
  * `dead` and `unsure` are checkLinks's.
  */
-export function deadLinkWarnings(dead, unsure = []) {
+export function deadLinkWarnings(dead, unsure = [], moved = []) {
   const examples = (list) => list.slice(0, 5).map(({ entry: e, reason }) => `${e.company}: ${e.title} (${reason})`).join("; ") + (list.length > 5 ? `; and ${list.length - 5} more` : "");
   const fixable = dead.filter(({ entry: e }) => !e.duplicate && (e.handKept || e.opening));
   const mixed = unsure.filter(({ entry: e }) => !e.duplicate);
+  const shifted = moved.filter(({ entry: e }) => !e.duplicate);
   const lines = [];
+  if (shifted.length) {
+    lines.push(`Check: ${shifted.length} firm${shifted.length === 1 ? "'s careers page has" : "s' careers pages have"} moved, so ${shifted.length === 1 ? "its listing is" : "their listings are"} kept, linked to the nearest page still up (${shifted.slice(0, 5).map(({ entry: e }) => `${e.company}: ${e.title}, now ${e.url}`).join("; ")}${shifted.length > 5 ? `; and ${shifted.length - 5} more` : ""}). If you find the programme's own page, add it in src/hand-checked.js. They're in today's run log under "Careers pages that moved".`);
+  }
   if (fixable.length) {
     const all = fixable.length > 5 ? ` Every one, with its link, is in today's run log under "Dropped ${dead.length} listing${dead.length === 1 ? "" : "s"} with a dead link".` : "";
     lines.push(`Check: ${fixable.length} listing${fixable.length === 1 ? " was" : "s were"} left out because ${fixable.length === 1 ? "its link is" : "their links are"} dead (${examples(fixable)}). Find the firm's page now and add it in src/hand-checked.js.${all}`);

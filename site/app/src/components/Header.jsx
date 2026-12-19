@@ -11,6 +11,14 @@ export default function Header() {
   // Signed in, the greeting is the tracker's heading (Welcome.jsx); the header keeps it only while setting up.
   const hello = guest || !onboarding ? null : data?.me?.name ? `Hi ${data.me.name}` : "Your spring weeks, insights and events";
   const [sheet, setSheet] = useState(false);
+  // Signed in, on phones: the site's links behind a Menu button (the header row has no room for them).
+  const [appSheet, setAppSheet] = useState(false);
+  // Esc, on the button or in the sheet, closes it and goes back to the button.
+  const appSheetKey = (e) => {
+    if (e.key !== "Escape" || !appSheet) return;
+    setAppSheet(false);
+    document.getElementById("app-menu-button")?.focus();
+  };
   return (
     <header className="top">
       <div className="wrap">
@@ -58,10 +66,26 @@ export default function Header() {
               Settings
             </button>
           )}
+          {!guest && (
+            <button type="button" className="nav-link app-menu-button" id="app-menu-button" aria-expanded={appSheet} aria-controls="app-menu" onClick={() => setAppSheet(!appSheet)} onKeyDown={appSheetKey}>
+              <span key={appSheet ? "close" : "menu"} className="a-swap">
+                {appSheet ? "Close" : "Menu"}
+              </span>
+            </button>
+          )}
           <GuestNav sheet={sheet} setSheet={setSheet} />
         </div>
         {/* On phones, the Menu sheet opens below the header row, as on the other pages. */}
         <MenuSheet open={sheet} close={() => setSheet(false)} />
+        {!guest && (
+          <Presence show={appSheet}>
+            {(exiting) => (
+              <nav className={`app-menu a-drop${exiting ? " is-exiting" : ""}`} id="app-menu" aria-label="Site" inert={exiting ? "" : undefined} onKeyDown={appSheetKey}>
+                <LinkList links={APP_LINKS} onPick={() => setAppSheet(false)} />
+              </nav>
+            )}
+          </Presence>
+        )}
       </div>
     </header>
   );
@@ -174,6 +198,14 @@ function GuestNav({ sheet, setSheet }) {
     </>
   );
 }
+
+// The signed-in phone menu: where the header's links go on a computer.
+const APP_LINKS = [
+  ["/firms", "Firms", "Every firm's programmes, closing dates and tests."],
+  ["/test-prep", "Test prep", "What each firm asks you to sit, and its own advice."],
+  ["/practice", "Practice", "Timed drills for the online tests firms send."],
+  ["/faq", "Help", "Questions, privacy and how it works."],
+];
 
 /** The phone menu: the same links as the dropdowns, Get started and Sign in. */
 function MenuSheet({ open, close }) {

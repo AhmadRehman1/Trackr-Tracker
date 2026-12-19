@@ -76,6 +76,7 @@ export default function OwnerStats() {
                 </div>
               ))}
             </div>
+            <SourceHealth health={s.health} />
             <OwnerRefs />
             <Referrals />
             <OwnerReviews />
@@ -156,5 +157,32 @@ export default function OwnerStats() {
         )}
       </div>
     </section>
+  );
+}
+
+const HEALTH_LABELS = { ok: "Loaded", partial: "Partly loaded", empty: "Listed nothing", failed: "Failed" };
+
+/** How each source fared on the last daily run: a dropped source shows here, not just in the run's log. */
+function SourceHealth({ health }) {
+  if (!health) return null;
+  const bad = health.sources.filter((x) => x.status !== "ok").length;
+  return (
+    <>
+      <h2>Sources on the last run</h2>
+      <p>
+        {new Date(health.at).toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/London" })}
+        {" · "}
+        {bad ? `${bad} of ${health.sources.length} need a look` : `all ${health.sources.length} loaded`}
+      </p>
+      <ol className="owner-list owner-health">
+        {health.sources.map((x) => (
+          <li key={x.name} className={`is-${x.status}`}>
+            {x.name}: {HEALTH_LABELS[x.status] ?? x.status}
+            {x.listed != null && ` · ${x.listed} listed`}
+            {x.note && <span className="muted">{x.note}</span>}
+          </li>
+        ))}
+      </ol>
+    </>
   );
 }

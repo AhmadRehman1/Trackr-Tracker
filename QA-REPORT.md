@@ -529,3 +529,13 @@ If any step doesn't work, say which and what you saw.
 - The firm-to-drills map is built in by vite.config.js (__FIRM_DRILLS__, read by lib/firm-drills.js), so the app doesn't carry every drill and firm. BY_PROVIDER, drillsForFirm and firmSlug moved from pages/Practice.jsx to lib/drills.js for this.
 - Bundle BASELINE + 1,500: the map is about 1.25 KB gzipped (28 firms, 39 drills), plus the card's code.
 - New browser test: Lazard moved to Online test on the board shows its drills and "All 4 for Lazard" (a "practice" test person per browser). npm test 493 passing; Playwright desktop and Android 206 passing.
+
+## Six improvements: reliability, reminders, phones, practice (19 Dec 2026)
+
+1. Missed emails and failing sources: at 07:15 London (a new cron, "15 7 * * *" in site/deploy.sh; 06:15 UTC already covers summer) the Worker emails the owner if no morning emails have gone out, with what the scheduler tried and a link to the run. The daily run reports each source as loaded, partly loaded, empty or failed (POST /api/admin/run-health, table run_health, migration 0023); the owner's Stats tab shows the last run's ("Sources on the last run").
+2. Dead links: a firm's general careers page that's gone (404, 410, sent to the home page) now stands in with the nearest page above it that's still up and still about careers, and the run reports it as moved ("Careers pages that moved"). A job's advert is still never swapped for the pages above it. On 18 Dec's 58 dead links this would have kept 2 (Hamilton Lane, Goldman's Get Set for GS); Barings stays dead (only /about/ above it).
+3. Evening reminders: at 18:00 London (crons "0 17" and "0 18") the Worker emails anyone with an online test or interview tomorrow, with the firm's drills for a test, plus anything they follow that closes tomorrow. Not to people with emails off or who haven't opened their link; once a day each (reminder_emails, migration 0024; a failed send gives its claim back).
+4. Phones: the signed-in header gets a Menu (Firms, Test prep, Practice, Help); fits at 360px; Esc closes it and returns to the button.
+5. Cards at Online test show your best score on each drill done on this device ("best 31 / 50"), by percentage where saved.
+6. The front page's sign-up field gets aria-invalid and aria-describedby="join-email-hint join-note" while its own errors show, as /signup does. The practice note goes in Monday 21 Dec's weekly roundups only (the daily readers had it on 19 Dec).
+- Bundle BASELINE + 500 (the Menu, best scores and field state). npm test 497 passing; Playwright desktop and Android 207 passing. One run had "where there's a share sheet (phones)" fail on Android under the full parallel load; it passed 3 of 3 alone and nothing here touches sharing.

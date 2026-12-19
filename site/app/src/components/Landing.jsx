@@ -174,7 +174,7 @@ function JoinForm({ proof }) {
     const form = e.currentTarget;
     const address = form.email.value.trim();
     if (!address || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(address)) {
-      setJoinNote({ text: address ? "That email address doesn't look right. Check it and try again." : "Enter your email address.", tone: "error" });
+      setJoinNote({ text: address ? "That email address doesn't look right. Check it and try again." : "Enter your email address.", tone: "error", invalid: true });
       email.current?.focus();
       return;
     }
@@ -209,7 +209,20 @@ function JoinForm({ proof }) {
           <p className="hint" id="join-email-hint">
             Any email address works
           </p>
-          <input id="join-email" name="email" ref={email} type="email" inputMode="email" autoComplete="email" placeholder="name@example.com" aria-describedby="join-email-hint" required />
+          {/* While the address is wrong, the field says so and points to the note that explains why (as /signup does). */}
+          <input
+            id="join-email"
+            name="email"
+            ref={email}
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            placeholder="name@example.com"
+            aria-describedby={joinNote?.invalid ? "join-email-hint join-note" : "join-email-hint"}
+            aria-invalid={joinNote?.invalid ? "true" : undefined}
+            onInput={() => joinNote?.invalid && setJoinNote(null)}
+            required
+          />
         </div>
         {/* Hidden from people; bots fill it in. */}
         {/* Not "website": Safari's AutoFill fills that from your contact card, and real people looked like bots. */}

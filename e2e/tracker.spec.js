@@ -182,6 +182,8 @@ test("Settings says when there are changes to save, then saves them", async ({ p
 
 test("moving an application to Online test shows this site's drills for the firm's test", async ({ page, request, tokens }, testInfo) => {
   const token = await freshTracker(request, tokens[`practice-${testInfo.project.name}`]);
+  // A Wonderlic-style run done before on this device: its best shows beside it.
+  await page.addInitScript(() => localStorage.setItem("trackr-practice", JSON.stringify({ wonderlic: [{ f: "full", s: 31, m: 50, p: 62, l: "31 / 50", t: 1 }, { f: "full", s: 24, m: 50, p: 48, l: "24 / 50", t: 2 }] })));
   // Applied to Lazard (its test is usually Criteria's): on the board, then moved on.
   expect((await request.put(`/api/progress/${encodeURIComponent("trackr:6")}`, { headers: { Authorization: `Bearer ${token}` }, data: { status: "applied" } })).ok()).toBe(true);
   await page.goto(`/opportunities#t=${token}`);
@@ -190,6 +192,26 @@ test("moving an application to Online test shows this site's drills for the firm
 
   const lazard = card(page, "Lazard");
   await expect(lazard.getByText("Practise here")).toBeVisible();
-  await expect(lazard.locator('a[href="/practice/wonderlic"]')).toBeVisible();
+  await expect(lazard.locator('a[href="/practice/wonderlic"]')).toContainText("best 31 / 50");
   await expect(lazard.getByRole("link", { name: "All 4 for Lazard" })).toHaveAttribute("href", "/practice#firm-lazard");
+});
+
+test("signed in, the site's links are in the header on a computer and behind Menu on a phone", async ({ page, tokens }, testInfo) => {
+  // Only reads: the shared reader, so no other test's person is touched.
+  const token = tokens.reader;
+  await page.goto(`/opportunities#t=${token}`);
+  await expect(page.getByRole("tab", { name: /^My applications/ })).toBeVisible();
+  const menu = page.locator("#app-menu-button");
+  if (testInfo.project.name === "desktop") {
+    await expect(menu).toBeHidden();
+    await expect(page.locator(".app-nav").getByRole("link", { name: "Practice" })).toBeVisible();
+    return;
+  }
+  await expect(menu).toBeVisible();
+  await menu.click();
+  await expect(menu).toHaveAttribute("aria-expanded", "true");
+  await expect(page.locator("#app-menu").getByRole("link", { name: /^Practice/ })).toHaveAttribute("href", "/practice");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#app-menu")).toBeHidden();
+  await expect(menu).toBeFocused();
 });

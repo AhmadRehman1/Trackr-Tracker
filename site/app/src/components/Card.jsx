@@ -4,7 +4,7 @@ import { checkedLabel, countdown, daysUntil, deadlineStatus, describeWhen, displ
 import { SOON_DAYS } from "../lib/constants.js";
 import { isNew, statusMatches } from "../lib/listings.js";
 import { firmPath } from "../lib/firms.js";
-import { firmDrills } from "../lib/firm-drills.js";
+import { bestRun, firmDrills } from "../lib/firm-drills.js";
 import { flash, Reveal, stagger, Words } from "../lib/motion.jsx";
 import { signupHref } from "../lib/arrival.js";
 import { firstYearsOf, WIDE_KINDS } from "../lib/tags.js";
@@ -348,11 +348,16 @@ function Card({ listing, progress, firstUpload, listStatus, saveProgress, showTo
         {drills && (
           <span className="practice-line practice-ours">
             <span className="label">Practise here </span>
-            {drills.drills.slice(0, 3).map((d) => (
-              <a key={d.slug} href={`/practice/${d.slug}`}>
-                {d.name}
-              </a>
-            ))}
+            {drills.drills.slice(0, 3).map((d) => {
+              // Done before on this device: your best so far beside it.
+              const best = bestRun(d.slug);
+              return (
+                <a key={d.slug} href={`/practice/${d.slug}`}>
+                  {d.name}
+                  {best && <span className="practice-best"> · best {best}</span>}
+                </a>
+              );
+            })}
             <a href={`/practice#firm-${drills.slug}`}>
               {drills.drills.length > 3 ? `All ${drills.drills.length} for ${drills.name}` : `More on ${drills.name}’s test`}
             </a>
