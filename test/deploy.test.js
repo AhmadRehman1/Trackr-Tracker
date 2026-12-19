@@ -11,8 +11,10 @@ import { adminTokenFor } from "../src/site.js";
 // that records its arguments (and what's piped to it), and a fake live site.
 
 const SITE_DIR = new URL("../site/", import.meta.url).pathname;
+// The schedules deploy.sh asks for: what Cloudflare holds after a good deploy.
+const SCHEDULES = JSON.parse(/\nSCHEDULES='(\[[^\]]*\])'\n/.exec(readFileSync(join(SITE_DIR, "deploy.sh"), "utf8"))[1]);
 
-async function fakeCloudflare({ token = "cf-token", subdomain = "ahmad", databases = [], acceptAdmin = true, zones = [], schedules = ["45 4 * * *", "45 5 * * *", "15 5 * * *", "15 6 * * *"], dns = [], resendDomains = [{ name: "ahmadstrackr.me", status: "verified" }] } = {}) {
+async function fakeCloudflare({ token = "cf-token", subdomain = "ahmad", databases = [], acceptAdmin = true, zones = [], schedules = SCHEDULES, dns = [], resendDomains = [{ name: "ahmadstrackr.me", status: "verified" }] } = {}) {
   const calls = [];
   const added = [];
   const server = createServer((req, res) => {
@@ -279,11 +281,11 @@ test("6am emails: with a dispatch token, the scheduler and repo are set up", asy
 });
 
 test("6am emails: a deploy that leaves a schedule missing fails, saying so", async () => {
-  const cf = await fakeCloudflare({ schedules: ["45 5 * * *"] });
+  const cf = await fakeCloudflare({ schedules: ["45 4,5 * * *"] });
   try {
     const r = await run(cf, { DISPATCH_TOKEN: "github_pat_x", GITHUB_REPOSITORY: "o/r" });
     assert.notEqual(r.code, 0);
-    assert.match(r.out, /doesn't have the "45 4 \* \* \*" schedule \(it has: 45 5 \* \* \*\)/);
+    assert.match(r.out, /doesn't have the "15 5,6,7 \* \* \*" schedule \(it has: 45 4,5 \* \* \*\)/);
   } finally {
     await cf.close();
   }
@@ -291,7 +293,10 @@ test("6am emails: a deploy that leaves a schedule missing fails, saying so", asy
   try {
     const good = await run(cf2, { DISPATCH_TOKEN: "github_pat_x", GITHUB_REPOSITORY: "o/r" });
     assert.equal(good.code, 0, good.out);
-    assert.match(good.out, /Scheduler: 45 4 \* \* \*, 45 5 \* \* \*, 15 5 \* \* \*, 15 6 \* \* \*/);
+    // Checked against the schedules it deployed, not an old list (the
+    // 19 Dec deploy went live with the right ones and still failed here).
+    assert.match(good.out, /Scheduler: 45 4,5 \* \* \*, 15 5,6,7 \* \* \*, 0 17,18 \* \* \*\n/);
+    assert.deepEqual(JSON.parse(/\ncrons = (\[.*\])\n/.exec(good.toml)[1]), SCHEDULES);
   } finally {
     await cf2.close();
   }
