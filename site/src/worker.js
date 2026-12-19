@@ -22,6 +22,7 @@ import { CARRIED, carriedFrom, carryLinks } from "../app/src/lib/carry.js";
 import { liveNumbers, londonDay, proofLine } from "../app/src/lib/live.js";
 import { deadlineStatus } from "../app/src/lib/dates.js";
 import { CODE, normCode, refFor, refReport } from "./refs.js";
+import { eveningReminders, isLondonEveningTime } from "./reminders.js";
 
 export const STATUSES = ["not_started", "applied", "online_test", "interview", "offer", "rejected", "not_interested"];
 // Email settings: how often, and which types (the page's type filters).
@@ -1110,6 +1111,7 @@ export async function alertIfNotStarted(env, result) {
  */
 export async function onSchedule(env, date) {
   if (isLondonAlarmTime(date)) return alarmIfNoEmails(env, date);
+  if (isLondonEveningTime(date)) return remindForTomorrow(env, date);
   const runTime = isLondonRunTime(date);
   const retryTime = !runTime && isLondonRetryTime(date);
   let result = null;
@@ -1228,6 +1230,18 @@ function londonDate(date) {
 /** True at 05:30-05:59 in London: when the daily run starts (the 05:45 cron). */
 export function isLondonRunTime(date) {
   return londonHour(date) === 5 && londonMinute(date) >= 30;
+}
+
+/** 18:00 London: the evening reminders for tomorrow (site/src/reminders.js), recorded like any firing. */
+export async function remindForTomorrow(env, date) {
+  const origin = `https://${env.MAIL_DOMAIN || "ahmadstrackr.me"}`;
+  const r = await eveningReminders(env, date, origin).catch((err) => ({ reason: `failed: ${err.message}` }));
+  const reason = r.reason ?? `evening reminders: ${r.sent} sent${r.failed ? `, ${r.failed} failed` : ""} (${r.people} with something tomorrow)`;
+  await env.DB?.prepare("INSERT INTO cron_runs (at, london_hour, started, reason) VALUES (?1, ?2, NULL, ?3)")
+    .bind(date.toISOString(), londonHour(date), reason)
+    .run()
+    .catch((err) => console.error("cron_runs", err));
+  return null;
 }
 
 /** True at 07:00-07:29 in London: when the scheduler tells the owner if there are still no emails (the 07:15 cron). */

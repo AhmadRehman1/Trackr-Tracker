@@ -1786,3 +1786,50 @@ test("the daily run's word on each source is kept per day and shown in the owner
   const stats = (await s.call("GET", "/api/stats", { token: owner.token })).data;
   assert.deepEqual(stats.health.sources.map((h) => h.status), ["ok", "partial"]);
 });
+
+test("at 18:00 London, anyone with a test or interview tomorrow gets one reminder, with the firm's drills", async () => {
+  const { isLondonEveningTime } = await import("../site/src/reminders.js");
+  assert.equal(isLondonEveningTime(new Date("2026-12-01T18:00:00Z")), true, "GMT");
+  assert.equal(isLondonEveningTime(new Date("2026-07-01T17:00:00Z")), true, "BST: 17:00 UTC is 18:00");
+  assert.equal(isLondonEveningTime(new Date("2026-12-01T17:00:00Z")), false, "GMT: 17:00");
+  const p = await fakeProviders();
+  let last;
+  const fire = (at, e) => worker.scheduled({ scheduledTime: Date.parse(at) }, e, { waitUntil: (x) => (last = x) }).then(() => last);
+  try {
+    const s = providerSite(p);
+    const people = (await s.admin("POST", "/api/admin/people", { people: [{ email: "me@x.com", owner: true }, { email: "sam@x.com", name: "Sam" }, { email: "kim@x.com" }] })).data.people;
+    const token = (email) => people.find((x) => x.email === email).token;
+    await s.admin("POST", "/api/admin/listings", {
+      seenAt: "2026-12-01T06:00:00Z",
+      listings: [
+        { key: "trackr:opt", company: "Optiver", title: "FutureFocus: Quants 2027", kind: "Insight programme", url: "https://optiver.com/ff" },
+        { key: "trackr:gs", company: "Goldman Sachs", title: "Summer Analyst", kind: "Summer internship", url: "https://gs.com/sa" },
+        { key: "trackr:jpm", company: "J.P. Morgan", title: "Spring Week", kind: "Spring week", url: "https://jpm.com/sw", deadline: "2026-12-02" },
+      ],
+    });
+    const put = (email, key, body) => s.call("PUT", `/api/progress/${encodeURIComponent(key)}`, { token: token(email), body });
+    await put("sam@x.com", "trackr:opt", { status: "online_test", nextStep: "2026-12-02" });
+    await put("sam@x.com", "trackr:gs", { status: "interview", nextStep: "2026-12-02" });
+    await put("sam@x.com", "trackr:jpm", { follow: true });
+    // Kim's test is the day after: nothing tonight.
+    await put("kim@x.com", "trackr:opt", { status: "online_test", nextStep: "2026-12-03" });
+
+    await fire("2026-12-01T18:00:00Z", s.env);
+    const sent = p.sent.filter((m) => recipient(m) !== "me@x.com");
+    assert.deepEqual(sent.map(recipient), ["sam@x.com"]);
+    const body = JSON.stringify(sent[0].body);
+    assert.match(body, /Tomorrow: 3 things for your applications/);
+    assert.match(body, /Online test due tomorrow/);
+    assert.match(body, /Interview tomorrow/);
+    assert.match(body, /Closes tomorrow/);
+    assert.match(body, /https:\/\/ahmadstrackr\.me\/practice\/mental-maths/, "Optiver's drills");
+    assert.match(body, /practice#firm-optiver/);
+    // Fired again the same evening: nobody gets a second one.
+    await fire("2026-12-01T18:30:00Z", s.env);
+    assert.equal(p.sent.filter((m) => recipient(m) === "sam@x.com").length, 1);
+    const { runs } = await (await worker.fetch(new Request("https://t.test/api/admin/cron-runs", { headers: { Authorization: "Bearer admin-secret" } }), s.env)).json();
+    assert.match(runs[1].reason, /evening reminders: 1 sent \(1 with something tomorrow\)/);
+  } finally {
+    await p.close();
+  }
+});
