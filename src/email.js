@@ -203,8 +203,24 @@ export function renderEmail({
   return {
     subject: [headline, ...highlights].join(" · "),
     text: renderText(view),
-    html: renderHtml(view),
+    html: withinGmailLimit(view),
   };
+}
+
+// Gmail cuts an email off past 102 KB of HTML ("[Message clipped]"), hiding
+// the bottom: the footer, with the links to change or stop these emails.
+export const HTML_BUDGET = 95_000;
+
+/**
+ * The HTML, shown in full if it fits; on a very big day, each group shows
+ * fewer rows (the rest are "and N more on your tracker") until it does.
+ */
+function withinGmailLimit(view) {
+  let html = renderHtml(view);
+  for (let limit = 8; html.length > HTML_BUDGET && limit >= 2; limit = Math.floor(limit / 2)) {
+    html = renderHtml({ ...view, groups: view.groups.map((g) => ({ ...g, limit: Math.min(g.limit ?? g.entries.length, limit) })) });
+  }
+  return html;
 }
 
 /**

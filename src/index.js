@@ -187,6 +187,11 @@ async function main() {
   logFirstYears(everything, yearsRead);
   // Before anything goes live: past dates, HTML codes, one firm under several names, duplicates.
   const checks = checkListings(results);
+  // Every one, with its link and date, so the owner's check can see if a firm extended it.
+  if (checks.fixed.past.length) {
+    console.log("Past their date but still listed (left out):");
+    for (const e of checks.fixed.past) console.log(`  ${e.company} (${e.title}) ${e.url}: ${e.deadline ? `closed ${e.deadline}` : `event ${e.eventDate}`}`);
+  }
 
   const sections = [];
   const floods = [];

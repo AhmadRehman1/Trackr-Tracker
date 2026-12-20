@@ -215,6 +215,13 @@ test("checkLinks asks once for a page several listings share", async () => {
   assert.equal(asked.length, 1);
 });
 
+test("genericLanding: an ad link landing on the firm's job search isn't its home page (EY, 20 Dec)", () => {
+  const ey = "https://ukstudents.ey.com/?jobs=%26program%5B%5D%3D41%26location%5B%5D%3D440&paged=1&AA_tsrc=display&dclid=x&gad_source=7";
+  assert.equal(genericLanding("https://ad.doubleclick.net/ddm/trackclk/N284201.140092TARGETJOBS/B36918713;dc_trk_aid=1", ey), null);
+  // Only ad tags on the home page: still the home page.
+  assert.equal(genericLanding("https://firm.example/careers/job/1", "https://firm.example/?utm_source=x&gclid=1"), "home page");
+});
+
 test("genericLanding: a page of its own sent to the home or sign-in page, not one that was already there", () => {
   assert.equal(genericLanding("https://firm.example/careers/job/1", "https://firm.example/en-gb/"), "home page");
   assert.equal(genericLanding("https://firm.example/careers/job/1", "https://www.firm.example/index.html"), "home page");

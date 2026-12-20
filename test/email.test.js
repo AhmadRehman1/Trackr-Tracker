@@ -443,3 +443,22 @@ test("one figure alone is a line of words, not a ruled row of one", () => {
   assert.doesNotMatch(html, /class="t-figure/);
   assert.match(html, /1 closing within 7 days/);
 });
+
+test("on a very big day the email stays under Gmail's clipping size, footer and all", async () => {
+  const { HTML_BUDGET } = await import("../src/email.js");
+  const kinds = ["Spring week", "Summer internship", "Placement", "Insight event", "Off-cycle internship"];
+  const entries = Array.from({ length: 400 }, (_, i) => ({
+    key: `k${i}`,
+    company: `Firm ${i}`,
+    title: `A long programme title for a big day, number ${i} of many`,
+    url: `https://firm${i}.example/careers/students/programmes/${i}?ref=board`,
+    kind: kinds[i % kinds.length],
+    details: "Applications just opened · London · Apply with CV and written answers",
+    deadline: "2027-01-20",
+  }));
+  const tracker = "https://tracker.example/#t=abc";
+  const email = renderEmail({ sections: [{ name: "The Trackr", sourceId: "trackr", firstScan: false, entries }], outstanding: entries.slice(0, 200), trackerUrl: tracker, trackerKind: "site", stopUrl: `${tracker}&stop=1`, now: new Date("2027-01-02T06:00:00Z") });
+  assert.ok(email.html.length <= HTML_BUDGET, `${email.html.length} bytes`);
+  assert.match(email.html, /stop=1/, "the footer's links are still there");
+  assert.match(email.html, /and \d+ more/);
+});
