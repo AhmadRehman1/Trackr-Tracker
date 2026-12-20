@@ -530,8 +530,19 @@ export function genericLanding(url, finalUrl) {
   if (SHORTENER.test(from.hostname)) return null;
   const isLogin = (u) => LOGIN_HOST.test(u.hostname) || LOGIN_PATH.test(u.pathname);
   if (isLogin(to) && !isLogin(from)) return "sign-in page";
-  if (HOME_PATH.test(to.pathname) && !HOME_PATH.test(from.pathname)) return "home page";
+  if (HOME_PATH.test(to.pathname) && !HOME_PATH.test(from.pathname) && !searchQuery(to)) return "home page";
   return null;
+}
+
+// Ad and campaign tags, which don't make a home page anything else.
+const TRACKING_PARAM = /^(?:utm_.*|gclid|dclid|fbclid|msclkid|gad_.*|wt_mc_id|aa_tsrc|_ga|mc_[ce]id|ref|src|source|cid|paged)$/i;
+
+/**
+ * A home page with a real query ("/?jobs=...&program[]=41"): a job search on
+ * the firm's site, which an ad link can land on, not a dead end.
+ */
+function searchQuery(u) {
+  return [...u.searchParams.keys()].some((k) => !TRACKING_PARAM.test(k));
 }
 
 // What a closed job's page says. Never "expired" on its own: pages also say

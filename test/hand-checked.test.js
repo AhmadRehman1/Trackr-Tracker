@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { applyHandChecks, CHECKED_18_DEC, FIXED_7_DEC, HAND_CHECKED, HAND_CHECKED_UNTIL, HAND_CHECKS } from "../src/hand-checked.js";
+import { applyHandChecks, CHECKED_18_DEC, CHECKED_20_DEC, FIXED_7_DEC, HAND_CHECKED, HAND_CHECKED_UNTIL, HAND_CHECKS } from "../src/hand-checked.js";
 import { CHECKED_5_DEC } from "../src/hand-checked-dec.js";
 import { firstYearsOf } from "../src/years.js";
 
@@ -41,23 +41,25 @@ test("applyHandChecks: checks go stale, so nothing applies after HAND_CHECKED_UN
 
 test("each check says what was found, once per listing; closed means nothing else", () => {
   assert.ok(NOW.toISOString().slice(0, 10) <= HAND_CHECKED_UNTIL);
-  for (const list of [HAND_CHECKED, CHECKED_5_DEC, FIXED_7_DEC, CHECKED_18_DEC]) {
+  for (const list of [HAND_CHECKED, CHECKED_5_DEC, FIXED_7_DEC, CHECKED_18_DEC, CHECKED_20_DEC]) {
     const seen = new Set();
     for (const c of list) {
       assert.ok(c.title && /^https?:\/\//.test(c.url), JSON.stringify(c));
       if (c.closed) assert.deepEqual(Object.keys(c).filter((k) => !["firm", "title", "url", "closed"].includes(k)), [], JSON.stringify(c));
       else assert.ok(c.newUrl || c.company || c.years || c.kind, JSON.stringify(c));
-      if (c.newUrl) assert.match(c.newUrl, /^https?:\/\//, JSON.stringify(c));
+      // A whole link, nothing after it ("/s/ (REQ8478)" was saved once, and went to a 404).
+      if (c.newUrl) assert.ok(/^https?:\/\//.test(c.newUrl) && !/\s/.test(c.newUrl) && URL.canParse(c.newUrl), JSON.stringify(c));
       if (c.years) assert.ok(typeof c.years.first === "boolean" && c.years.quote, JSON.stringify(c));
       const key = `${c.title} ${c.url}`;
       assert.ok(!seen.has(key), `twice: ${key}`);
       seen.add(key);
     }
   }
-  assert.equal(HAND_CHECKS[0], CHECKED_18_DEC[0], "the newest check first");
+  assert.equal(HAND_CHECKS[0], CHECKED_20_DEC[0], "the newest check first");
   // A listing is in one list only, so the order never hides a check.
   const keys = (list) => new Set(list.map((c) => `${c.title} ${c.url}`));
-  const [n, a, b, c] = [CHECKED_18_DEC, FIXED_7_DEC, CHECKED_5_DEC, HAND_CHECKED].map(keys);
+  const [m, n, a, b, c] = [CHECKED_20_DEC, CHECKED_18_DEC, FIXED_7_DEC, CHECKED_5_DEC, HAND_CHECKED].map(keys);
+  for (const k of m) assert.ok(!n.has(k) && !a.has(k) && !b.has(k) && !c.has(k), `in two lists: ${k}`);
   for (const k of a) assert.ok(!b.has(k) && !c.has(k), `in two lists: ${k}`);
   for (const k of n) assert.ok(!a.has(k) && !b.has(k) && !c.has(k), `in two lists: ${k}`);
 });
@@ -137,7 +139,7 @@ test("applyHandChecks: a date checked on the firm's page replaces the site's, an
     assert.match(d.url, /^https:\/\//, d.title);
     if (d.closed || d.notOpen) continue;
     // Found open with no closing date (or rolling): nothing to date.
-    if (d.open && !d.deadline) continue;
+    if ((d.open || d.rolling) && !d.deadline) continue;
     assert.match(d.deadline, /^202[67]-\d\d-\d\d$/, d.title);
     assert.ok(!Number.isNaN(Date.parse(d.deadline)), d.title);
     assert.ok(["firm", "aggregator"].includes(d.verified?.by), d.title);
@@ -158,4 +160,14 @@ test("a listing found open by hand loses its \"not open yet\"; one found still s
   assert.deepEqual([open.opening, open.details, open.deadline], [null, "London", "2026-12-18"]);
   assert.deepEqual([rolling.opening, rolling.details, rolling.mayCloseEarly], [null, null, true]);
   assert.deepEqual([shut.opening, shut.checkedNotOpen], [{ opens: null, lastYear: "2025-12-01" }, true]);
+});
+
+test("applyHandChecks: a date found rolling clears a site's past date, so it isn't left out as past", async () => {
+  const { CHECKED_DATES } = await import("../src/checked-dates.js");
+  const rsm = { company: "RSM", title: "Tax Internship - Hull - June 2027", url: "https://www.rsmuk.com/careers/jobs/ec365", deadline: "2026-12-18", application: { rolling: null } };
+  applyHandChecks([{ entries: [rsm] }], { checks: [], now: NOW });
+  assert.equal(rsm.deadline, null);
+  assert.equal(rsm.mayCloseEarly, true);
+  assert.equal(rsm.application.rolling, true);
+  assert.ok(CHECKED_DATES.some((d) => d.firm === "Deloitte" && d.rolling));
 });

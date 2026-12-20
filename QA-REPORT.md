@@ -558,3 +558,16 @@ If any step doesn't work, say which and what you saw.
 - The app shots were behind: they now show the header's Practice link (Menu on the phone) and the Practise links from PR 177. scripts/screenshots.mjs sets the browser's clock to the morning, so they always say "Good morning" whenever they're taken. The phone shots are 390x729 (Landing.jsx, seo.js).
 - scripts/brand.mjs drew the site's dark paper grain into brand-dark.png, a faint box behind the logo; the page's background is now kept clear. The other brand images are unchanged.
 - Tests: grouping by firm and day, dark-mode support in the morning and sign-in emails, no images in the sign-in email, one figure as words. npm test 502 passing; Playwright desktop and Android 208 passing. Checked in Chromium at 640 and 375 wide, light and dark, for every email.
+
+## Listings the 20 Dec run flagged, two checker bugs, and Gmail's size limit (20 Dec 2026)
+
+- 14 listings were hidden as "past their date" though their own pages are still taking applications: RSM's 13 tax internships (the pages said 18 Dec on 7 Dec; now "reviewed on a rolling basis", with Apply) and Deloitte's tax Summer Vacation Scheme ("There is no specific deadline for this role"; a site had 10 Dec). src/checked-dates.js has a new `rolling` check that clears a site's date. The three still left out (Tesco, Sky, a Lloyds placement) really have closed, or Tesco's page turns automated visitors away.
+- The run log now lists every listing left out as past its date, with its link and date (the warning only named five).
+- EY's Tax Technology & Transformation internship was dropped as "redirects to the site's home page": its ad link lands on EY's job search (`/?jobs=...&program[]=41`). A home page with a real query (not just ad tags) is no longer a dead end (src/links.js, tested).
+- Balyasny's Quantitative Researcher - Risk internship went to a 404 because the 5 Dec hand check saved its link as "https://bambusdev.my.site.com/s/ (REQ8478)"; REQ8477 was the same. Both now use the job-page form the other Balyasny checks use, and a test refuses a hand-checked link with a space in it.
+- Pictet's Equities Business Management internship had PIMCO's students page as its link: it now goes to Pictet's internships page. Goldman's Get Set for GS and Hamilton Lane's Summer Intern go to the pages theirs moved to.
+- Energia's Trading Placement is open (closes in a month); "no longer available" is template text on the page. PwC's are as the 18 Dec check found.
+- Not found anywhere for 2027: PIMCO Prep, Barings' See the Possibilities, Alpha FMC's diversity internship, BTG Pactual, Enstar, BGF; their listings stay dropped.
+- Gmail clips an email past 102 KB of HTML, hiding the footer and its stop links. On a very big day the morning email now shows fewer rows per group ("and N more") until it's under 95 KB; 80 new listings had made 103 KB, now 74 KB. Tested with 400.
+- Workday: not changed. Its "Security Check" turns away cloud servers on purpose, so reading it through the website's server instead would be getting around it; the boards (last read 7 Dec) need `npm run workday` on Ahmad's computer, or the Chrome check.
+- npm test 505 passing.

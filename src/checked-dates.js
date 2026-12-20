@@ -8,6 +8,8 @@
 //   opens          when applications will open, for one that isn't open yet
 //   mayCloseEarly  the firm reads applications as they arrive and may close
 //                  before the deadline
+//   rolling        no closing date any more ("reviewed on a rolling basis"):
+//                  a site's date is cleared, so it isn't hidden as past
 //   verified       { on, by }: when the date was checked, and whether on the
 //                  firm's own page ("firm") or only on other trackers
 //                  ("aggregator": the firm's page didn't say)
@@ -29,10 +31,10 @@ const ON_7_DEC = { on: "2026-12-07", by: "firm" };
 // from the job sites, and two placements had dates a few weeks out either way.
 const LLOYDS_20_DEC = { deadline: "2026-12-20", mayCloseEarly: true, verified: ON_7_DEC };
 
-// RSM's own job pages (rsmuk.com/careers/jobs/ec358 to ec371): "this role will
-// close on Friday 18 December 2026 ... The role may close earlier than this
-// date if we receive high demand." The same for every office.
-const RSM_TAX_18_DEC = { firm: "RSM", deadline: "2026-12-18", mayCloseEarly: true, verified: ON_7_DEC };
+// RSM's own job pages (rsmuk.com/careers/jobs/ec358 to ec371) said on 7 Dec
+// they'd close on 18 December; on 20 Dec they're still up, with Apply, and say
+// "Applications for this opportunity are being reviewed on a rolling basis".
+const RSM_TAX_18_DEC = { firm: "RSM", rolling: true, verified: { on: "2026-12-20", by: "firm" } };
 const RSM_TAX = [
   ["Preston", 367],
   ["Reading", 370],
@@ -64,6 +66,8 @@ export const CHECKED_DATES = [
   { firm: "Moelis & Co", title: "2027 Investment Banking Spring Insight", url: "https://moelis-careers.tal.net/vx/lang-en-GB/mobile-0/appcentre-1/brand-4/candidate/so/pm/1/pl/2/opp/508-2027-Investment-Banking-Spring-Insight-London/en-GB", closed: true },
 
   ...RSM_TAX,
+  // Deloitte's job page (20 Dec): "There is no specific deadline for this role" (a site had 10 Dec).
+  { firm: "Deloitte", title: "Summer Vacation Scheme", url: "https://apply.deloitte.co.uk/UKEarlyCareers/JobDetail/Tax-Consulting/22650", rolling: true, verified: { on: "2026-12-20", by: "firm" } },
 
   { firm: "Lloyds Banking Group", title: "Actuarial Intern", url: "https://lbg.wd3.myworkdayjobs.com/en-US/Undergraduate_careers/jobs", ...LLOYDS_20_DEC, opened: "2026-11-27" },
   { firm: "Lloyds Banking Group", title: "Actuarial Intern - Edinburgh", url: "https://lbg.wd3.myworkdayjobs.com/Undergraduate_careers/job/Edinburgh/Actuarial-Intern--Edinburgh-_164912", ...LLOYDS_20_DEC, opened: "2026-11-27" },
