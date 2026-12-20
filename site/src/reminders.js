@@ -5,8 +5,7 @@
 // doesn't wait on the daily run. Everyone gets it whatever their email
 // setting (as Settings says), unless their emails are off or they haven't
 // opened their link yet; at most once a day each (reminder_emails).
-import { FIRMS } from "../../src/firm-tests.js";
-import { drillsForFirm } from "../app/src/lib/drills.js";
+import { drillsFor } from "../../src/firm-drills.js";
 import { canSend, send } from "./mail.js";
 import { C, FONT, button, card, cardRow, esc, layout, link, rowHead } from "../../src/email-kit.js";
 const LONDON = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/London", year: "numeric", month: "2-digit", day: "2-digit" });
@@ -18,14 +17,7 @@ export function isLondonEveningTime(date) {
   return londonHour(date) === 18;
 }
 
-/** The firm's drills on this site, for a test: [{ slug, name }] (up to three), and its id on /practice. */
-export function drillsFor(company) {
-  const firm = FIRMS.find((f) => f.match.test(company ?? ""));
-  const drills = firm ? drillsForFirm(firm) : [];
-  if (!drills.length) return null;
-  const slug = firm.name.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-  return { firm: firm.name, slug, count: drills.length, drills: drills.slice(0, 3).map((d) => ({ slug: d.slug, name: d.name })) };
-}
+export { drillsFor };
 
 const WHAT = { online_test: "Online test due tomorrow", interview: "Interview tomorrow", closes: "Closes tomorrow" };
 

@@ -148,6 +148,9 @@ export const CHECKED_18_DEC = [
   })),
 ];
 
+const PWC_LINK = "https://pwc.to/4z906sX";
+const PWC_SEARCH = "https://jobs.pwc.co.uk/uk/en/search-results?keywords=Summer%20Internship";
+
 // Checked 20 Dec 2026, from the run's "dead link" and "careers pages that moved" lists.
 export const CHECKED_20_DEC = [
   // The listing had PIMCO's students page as its link (a site's mix-up); Pictet's own internships page.
@@ -157,6 +160,32 @@ export const CHECKED_20_DEC = [
   { firm: "Goldman Sachs", title: "Get Set for GS Spring Insight Programme", url: "https://www.goldmansachs.com/careers/students/programs/emea/get-set-for-gs-spring-insight-programme.html", newUrl: "https://www.goldmansachs.com/careers/students/programs-and-internships" },
   // Hamilton Lane's entry-level page has gone; its careers page lists the internships.
   { firm: "Hamilton Lane", title: "Summer Intern, Portfolio Management Group", url: "https://www.hamiltonlane.com/en-us/careers/entry-level-programs", newUrl: "https://www.hamiltonlane.com/en-us/careers" },
+  // PwC's summer internships (jobs.pwc.co.uk, checked in Chrome 20 Dec): 9 open, each with
+  // Apply. Every listing went to one page whose "closed" text is hidden template text. Open
+  // ones go to their own job page (or the search, for one that's several places); business
+  // areas PwC no longer lists (Audit & Assurance under that name, Finance, Business
+  // Application and Customer Consulting) are closed. Audit in Aberdeen, Bristol, Cardiff and
+  // Newcastle is now "Audit, Accounting, Tax and Finance".
+  ...[
+    ["Summer Internship Programme 2027", PWC_SEARCH],
+    ["Summer Internship Programme 2027 - Audit, Accounting, Tax and Finance", PWC_SEARCH],
+    ["Summer Internship Programme 2027 - Advisory and Consulting", PWC_SEARCH],
+    ["Summer Internship Programme 2027 - Strategy", "https://jobs.pwc.co.uk/uk/en/job/768276WD/Summer-Internship-Strategy-Belfast"],
+    ["Summer Internship Programme 2027 - Audit & Assurance - Aberdeen", "https://jobs.pwc.co.uk/uk/en/job/EC202643/Summer-Internship-Audit-Accounting-Tax-and-Finance-Aberdeen"],
+    ["Summer Internship Programme 2027 - Audit & Assurance - Bristol", "https://jobs.pwc.co.uk/uk/en/job/EC202646/Summer-Internship-Audit-Accounting-Tax-and-Finance-Bristol"],
+    ["Summer Internship Programme 2027 - Audit & Assurance - Cardiff", "https://jobs.pwc.co.uk/uk/en/job/EC202648/Summer-Internship-Audit-Accounting-Tax-and-Finance-Cardiff"],
+    ["Summer Internship Programme 2027 - Audit & Assurance - Newcastle", "https://jobs.pwc.co.uk/uk/en/job/EC202655/Summer-Internship-Audit-Accounting-Tax-and-Finance-Newcastle"],
+  ].map(([title, newUrl]) => ({ firm: "PwC", title, url: PWC_LINK, newUrl })),
+  ...[
+    "Summer Internship Programme 2027 - Finance Consulting",
+    "Summer Internship Programme 2027 - Business Application Consulting",
+    "Summer Internship Programme 2027 - Customer Consulting",
+    "Summer Internship Programme 2027 - Customer Consulting - Cardiff",
+    "Summer Internship Programme 2027 - Customer Consulting - Bristol",
+    "Summer Internship Programme 2027 - Audit & Assurance",
+  ].map((title) => ({ firm: "PwC", title, url: PWC_LINK, closed: true })),
+  // Tesco's internships search (Chrome, 20 Dec): 9 internships, none in finance.
+  { firm: "Tesco", title: "Finance Internship", url: "https://www.tesco.com/careers/en-GB/our-teams/early-careers/internships", closed: true },
 ];
 
 export const HAND_CHECKS = [...CHECKED_20_DEC, ...CHECKED_18_DEC, ...FIXED_7_DEC, ...CHECKED_5_DEC, ...HAND_CHECKED];

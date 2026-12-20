@@ -1,6 +1,7 @@
 import { linkEmail } from "./link-email.js";
 import { daysUntil, formatDate, today } from "./dates.js";
 import { describeApplication } from "./application.js";
+import { drillsFor } from "./firm-drills.js";
 import { C, FONT, card, cardRow, esc, label, layout, link, rowHead, sectionHead } from "./email-kit.js";
 
 export { BRAND } from "./email-kit.js";
@@ -377,7 +378,7 @@ function renderText({ groups, comingUp, later, trackerUrl, words, headline, high
   if (reminders.length > 0) {
     out.push("", "", `YOUR NEXT STEPS (${reminders.length})`);
     for (const r of reminders) {
-      out.push("", `${r.company}: ${r.title}`, `  ${reminderLabel(r)}`, ...practiceFor(r).map((line) => `  ${line}`), ...(r.url ? [`  ${r.url}`] : []));
+      out.push("", `${r.company}: ${r.title}`, `  ${reminderLabel(r)}`, ...practiceFor(r, trackerUrl).map((line) => `  ${line}`), ...(r.url ? [`  ${r.url}`] : []));
     }
   }
 
@@ -489,8 +490,33 @@ function reminderLabel(r) {
   return `${REMINDER_LABELS[r.status] ?? "Next step"} ${r.days === 0 ? "today" : "tomorrow"}`;
 }
 
-function practiceFor(r) {
-  const practice = r.status === "online_test" || r.status === "interview" ? (describeApplication(r.application)?.practice ?? []) : [];
+/**
+ * Practice for a next step: [{ label, url }]. For an online test at a firm
+ * the site has drills for, those (as the evening reminder has); else the test
+ * provider's own practice, or general practice.
+ */
+function practiceLinks(r, trackerUrl) {
+  if (r.status !== "online_test" && r.status !== "interview") return [];
+  const origin = siteOrigin(trackerUrl);
+  const drills = r.status === "online_test" && origin ? drillsFor(r.company) : null;
+  if (drills) {
+    return [...drills.drills.map((d) => ({ label: d.name, url: `${origin}/practice/${d.slug}` })), { label: `All ${drills.count} for ${drills.firm}`, url: `${origin}/practice#firm-${drills.slug}` }];
+  }
+  return describeApplication(r.application)?.practice ?? [];
+}
+
+// The site's address, from a personal tracker link (".../#t=..."); null for the GitHub checklist.
+function siteOrigin(trackerUrl) {
+  if (!trackerUrl || !/#t=/.test(trackerUrl)) return null;
+  try {
+    return new URL(trackerUrl).origin;
+  } catch {
+    return null;
+  }
+}
+
+function practiceFor(r, trackerUrl) {
+  const practice = practiceLinks(r, trackerUrl);
   return practice.length > 0 ? [`Practice: ${practice.map((p) => (p.url ? `${p.label} ${p.url}` : p.label)).join(" · ")}`] : [];
 }
 
@@ -681,7 +707,7 @@ function renderLater(later, trackerUrl, words) {
 function renderReminders(reminders, trackerUrl) {
   if (reminders.length === 0) return "";
   const rows = reminders.map((r, i) => {
-    const practice = r.status === "online_test" || r.status === "interview" ? (describeApplication(r.application)?.practice ?? []) : [];
+    const practice = practiceLinks(r, trackerUrl);
     const links = practice.map((p) => (p.url ? link(p.url, p.label) : esc(p.label))).join(" &middot; ");
     const left = `<div class="t-ink" style="font-size:16px;line-height:22px;font-weight:700;color:${C.ink};">${esc(r.company)}</div>
 <div style="margin-top:2px;font-size:15px;line-height:22px;">${r.url ? link(r.url, r.title) : `<span class="t-ink" style="color:${C.ink};">${esc(r.title)}</span>`}</div>`;

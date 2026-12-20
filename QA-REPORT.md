@@ -571,3 +571,14 @@ If any step doesn't work, say which and what you saw.
 - Gmail clips an email past 102 KB of HTML, hiding the footer and its stop links. On a very big day the morning email now shows fewer rows per group ("and N more") until it's under 95 KB; 80 new listings had made 103 KB, now 74 KB. Tested with 400.
 - Workday: not changed. Its "Security Check" turns away cloud servers on purpose, so reading it through the website's server instead would be getting around it; the boards (last read 7 Dec) need `npm run workday` on Ahmad's computer, or the Chrome check.
 - npm test 505 passing.
+
+## The Chrome check, and four small fixes (20 Dec 2026)
+
+- Workday boards read again in Chrome (Claude for Chrome, docs/chrome-workday-check-prompt.md): data/workday.json now holds 34 open programmes from 43 boards, read 20 Dec (was 7 Dec), via scripts/workday-from-csv.mjs. 10 are new (Brevan Howard, Houlihan Lokey's Black Heritage M&A Insight Day, MUFG's Work Experience Programme, TD's Belfast placement, G-Research and others); 18 have gone, nine of them Citi's UK summer and placement analyst programmes, which Citi's own job site (jobs.citi.com) doesn't list either.
+- PwC (jobs.pwc.co.uk, 20 Dec): 9 summer internships open, each with Apply. Open listings go to their own job page or PwC's search; business areas PwC no longer lists are closed. The "applications are closed" the checker read is hidden template text on the page every listing linked to.
+- Tesco's Finance Internship isn't on Tesco's internships search any more (9 internships, none in finance): closed.
+- Goldman's Get Set for GS was under "New at smaller firms" ("firms the big trackers miss"): the hand-kept programme pages were all marked as off The Trackr, whatever the firm. That's now decided by firm, as for every other listing.
+- A careers site's title given as the firm ("Candidate Experience Site", Oracle's default) becomes the firm where the site is known (Tradeweb's).
+- Brevo's delivery report gave up on a "429 Too Many Requests" (20 Dec's run); each request now waits and asks again, up to three times.
+- The morning email's "Your next steps" links the site's own drills for an online test at a firm that has them, as the evening reminder does; other next steps keep the provider's practice.
+- npm test 509 passing; a dry run of the daily check: 2 listings past their date (Sky, Lloyds: both closed), no PwC "closed and open", no Workday "last read" warning.
