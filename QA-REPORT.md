@@ -582,3 +582,7 @@ If any step doesn't work, say which and what you saw.
 - Brevo's delivery report gave up on a "429 Too Many Requests" (20 Dec's run); each request now waits and asks again, up to three times.
 - The morning email's "Your next steps" links the site's own drills for an online test at a firm that has them, as the evening reminder does; other next steps keep the provider's practice.
 - npm test 509 passing; a dry run of the daily check: 2 listings past their date (Sky, Lloyds: both closed), no PwC "closed and open", no Workday "last read" warning.
+
+## Straight to the firm's page, not through an ad tracker (20 Dec 2026)
+
+- Some job-site listings (EY's on TargetJobs) link through an ad server (ad.doubleclick.net) before reaching the firm. The morning check already follows each link; now, for a link on an ad server, the listing keeps the firm's page it lands on, without the ad and campaign tags (dclid, gad_*, AA_tsrc, utm_*...). Students go straight to EY's own page, and the ad server isn't told who clicked. The run log says how many ("Linked N listings straight to the firm's page"). Tested.
