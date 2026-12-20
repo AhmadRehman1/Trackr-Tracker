@@ -433,10 +433,11 @@ export async function checkLinks(entries, { pageOf = fetchPage, hostExists = dns
           if (botCheck(page.finalUrl)) return { state: "unknown", reason: `a bot check (${hostOf(page.finalUrl)})` };
           const landing = genericLanding(url, page.finalUrl);
           if (landing) return { state: "dead", reason: `redirects to the site's ${landing} (${page.finalUrl})` };
-          if (!scan) return { state: "ok" };
+          const landed = page.finalUrl ?? null;
+          if (!scan) return { state: "ok", finalUrl: landed };
           const closed = closedReason(page.text);
-          if (!closed) return { state: "ok" };
-          return closed.alsoOpen ? { state: "unsure", reason: closed.quote } : { state: "dead", reason: `the page says "${closed.quote}"` };
+          if (!closed) return { state: "ok", finalUrl: landed };
+          return closed.alsoOpen ? { state: "unsure", reason: closed.quote, finalUrl: landed } : { state: "dead", reason: `the page says "${closed.quote}"` };
         })().catch((err) => ({ state: "unknown", reason: err?.message ?? String(err) })),
       );
     }
@@ -447,10 +448,19 @@ export async function checkLinks(entries, { pageOf = fetchPage, hostExists = dns
   const unsure = [];
   const moved = [];
   let swapped = 0;
+  let untracked = 0;
   const toCheck = entries.filter((e) => e.url);
   await mapWithConcurrency(toCheck, concurrency, async (e) => {
     const scan = scanText(e);
     const verdict = await judge(e.url, scan);
+    // An ad link (EY's on TargetJobs go through doubleclick.net): the firm's page it lands on, without the ad tags.
+    if (verdict.finalUrl && AD_TRACKER.test(hostOf(e.url) ?? "")) {
+      const real = withoutAdTags(verdict.finalUrl);
+      if (real && !AD_TRACKER.test(hostOf(real) ?? "")) {
+        e.url = real;
+        untracked++;
+      }
+    }
     if (verdict.state === "unsure") unsure.push({ entry: e, reason: verdict.reason });
     if (verdict.state !== "dead") return;
     for (const backup of (e.fallbacks ?? []).filter((u) => u !== e.url)) {
@@ -474,7 +484,7 @@ export async function checkLinks(entries, { pageOf = fetchPage, hostExists = dns
     dead.push({ entry: e, reason: verdict.reason });
   });
   for (const e of entries) delete e.fallbacks;
-  return { dead, unsure, moved, swapped };
+  return { dead, unsure, moved, swapped, untracked };
 }
 
 /**
@@ -512,6 +522,19 @@ const LOGIN_HOST = /^(login\.microsoftonline\.com|accounts\.google\.com|login\.[
 const LOGIN_PATH = /\/(?:login|log-in|signin|sign-in|sign_in|logon|sso|saml2?|oauth2?|auth|authenticate|session\/new|account\/login|users\/sign_in)(?:[/.?]|$)/i;
 // A home page: "/", "/en", "/en-gb/", "/home", "/index.html".
 const HOME_PATH = /^\/(?:[a-z]{2}(?:[-_][a-z]{2})?\/?)?(?:home\/?|index\.html?)?$/i;
+
+// Ad servers a listing's link can go through before reaching the firm's page.
+const AD_TRACKER = /(^|\.)(?:doubleclick\.net|googleadservices\.com|clickserve\.dartsearch\.net|atdmt\.com|adform\.net|flashtalking\.com)$/i;
+const AD_TAG = /^(?:utm_.*|gclid|dclid|fbclid|msclkid|gad_.*|gbraid|wbraid|wt_mc_id|aa_tsrc|_ga|mc_[ce]id)$/i;
+
+/** A page's address without ad and campaign tags (and The Trackr's own), or null. */
+export function withoutAdTags(url) {
+  const clean = cleanUrl(url);
+  if (!clean) return null;
+  const u = new URL(clean);
+  for (const key of [...u.searchParams.keys()]) if (AD_TAG.test(key)) u.searchParams.delete(key);
+  return u.toString();
+}
 
 /**
  * "home page" or "sign-in page" when `url`, a page of its own, was sent to

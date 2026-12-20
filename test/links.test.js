@@ -433,3 +433,16 @@ test("programmeLink reads links however their address is quoted", async () => {
   assert.equal(programmeLink("<a class=x href=/jobs/67890>Spring Insight Programme</a>", e), "https://acme.example/jobs/67890");
   assert.equal(programmeLink('<a href="javascript:void(0)">Spring Insight</a><a href="mailto:x@acme.example">Spring Insight</a>', e), null);
 });
+
+test("checkLinks: an ad link becomes the firm's page it lands on, without the ad tags", async () => {
+  const ad = "https://ad.doubleclick.net/ddm/trackclk/N284201.140092TARGETJOBS/B36918713.457494061;dc_trk_aid=1";
+  const landed = "https://ukstudents.ey.com/?jobs=%26program%5B%5D%3D41&AA_tsrc=display&dclid=x&gad_source=7&gad_campaignid=9";
+  const pageOf = pagesFrom({ [ad]: { status: 200, finalUrl: landed }, "https://firm.example/jobs/1": { status: 200, finalUrl: "https://firm.example/jobs/1?gclid=x" } });
+  const ey = { url: ad };
+  const plain = { url: "https://firm.example/jobs/1" };
+  const { dead, untracked } = await checkLinks([ey, plain], { pageOf, ...quick });
+  assert.deepEqual(dead, []);
+  assert.equal(untracked, 1);
+  assert.equal(ey.url, "https://ukstudents.ey.com/?jobs=%26program%5B%5D%3D41");
+  assert.equal(plain.url, "https://firm.example/jobs/1", "a firm's own link is left as it is");
+});

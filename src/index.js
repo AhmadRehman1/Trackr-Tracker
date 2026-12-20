@@ -152,6 +152,7 @@ async function main() {
   const deadLinks = links.dead.map((d) => d.entry);
   dropListings(results, deadLinks);
   if (links.swapped > 0) console.log(`Swapped ${links.swapped} dead link${links.swapped === 1 ? "" : "s"} for the listing's own backup page.`);
+  if (links.untracked > 0) console.log(`Linked ${links.untracked} listing${links.untracked === 1 ? "" : "s"} straight to the firm's page, not through an ad tracker.`);
   if (links.dead.length > 0) {
     console.log(`Dropped ${links.dead.length} listing${links.dead.length === 1 ? "" : "s"} with a dead link:`);
     for (const { entry: e, reason } of links.dead) console.log(`  ${e.company} (${e.title}) ${e.url}: ${reason}`);
