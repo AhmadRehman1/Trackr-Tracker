@@ -290,3 +290,11 @@ test("fullyLoaded: only sources read in full, so a source read in part keeps its
   ];
   assert.deepEqual(fullyLoaded(results), ["trackr", "targetjobs"]);
 });
+
+test("tidyEntry: a careers site's title given as the firm becomes the firm (Tradeweb on Oracle)", async () => {
+  const { tidyEntry } = await import("../src/pipeline.js");
+  const e = tidyEntry({ company: "Candidate Experience Site", title: "Summer Internship 2027 – Corporate Division", url: "https://ecnf.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX/job/301899" });
+  assert.equal(e.company, "Tradeweb");
+  assert.equal(tidyEntry({ company: "Candidate Experience Site", title: "X", url: "https://other.example/" }).company, "Candidate Experience Site");
+  assert.equal(tidyEntry({ company: "Careers Partners", title: "X", url: "https://ecnf.fa.us2.oraclecloud.com/" }).company, "Careers Partners");
+});

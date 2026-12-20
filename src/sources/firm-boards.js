@@ -222,10 +222,14 @@ export const PROGRAMMES = [
   },
 ];
 
-/** The hand-checked programme pages still in season. They aren't on The Trackr. */
+/**
+ * The hand-checked programme pages still in season. The programmes aren't on
+ * The Trackr, but the firms (Goldman, BCG) are, so they aren't "firms the big
+ * trackers miss": that's decided by firm, as for every other listing.
+ */
 export function programmePages(now = new Date()) {
   const today = londonToday(now);
-  return PROGRAMMES.filter((p) => today <= p.until).map(({ until, ...p }) => ({ ...p, direct: true, handKept: true, deadline: p.deadline ?? null, notOnTrackr: true }));
+  return PROGRAMMES.filter((p) => today <= p.until).map(({ until, ...p }) => ({ ...p, direct: true, handKept: true, deadline: p.deadline ?? null }));
 }
 
 // Every firm's Workday site is served by Workday itself, which turns away a

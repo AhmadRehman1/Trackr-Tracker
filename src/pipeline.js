@@ -6,8 +6,23 @@ import { daysUntil, singleDate, today } from "./dates.js";
 
 /** What every source's listings get on arrival: a women's tag, "Register interest", and an event's date out of its details. */
 export function tidyEntry(e) {
-  const decoded = { ...e, company: decodeEntities(e.company), title: decodeEntities(e.title), details: decodeEntities(e.details) };
+  const decoded = { ...e, company: firmName(decodeEntities(e.company), e.url), title: decodeEntities(e.title), details: decodeEntities(e.details) };
   return withDateFromDetails(withRegisterInterest({ ...decoded, details: withWomenTag(decoded) }));
+}
+
+// Careers sites some job sites name as the firm ("Candidate Experience Site",
+// Oracle's default title), and whose they are.
+const SITE_TITLE = /^(?:candidate experience(?: site)?|career site|careers site|careers)$/i;
+const SITE_FIRMS = { "ecnf.fa.us2.oraclecloud.com": "Tradeweb" };
+
+/** The firm, where a site gave its careers site's title instead. */
+export function firmName(company, url) {
+  if (typeof company !== "string" || !SITE_TITLE.test(company.trim())) return company;
+  try {
+    return SITE_FIRMS[new URL(url).hostname] ?? company;
+  } catch {
+    return company;
+  }
 }
 
 const ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", ndash: "–", mdash: "—", rsquo: "’", lsquo: "‘" };

@@ -53,14 +53,31 @@ const OUTCOME_EVENTS = ["delivered", "hardBounces", "softBounces", "blocked", "d
 // Blocked for the person's own reasons: their emails stay stopped, never sent another way.
 const THEIR_CHOICE = new Set(["contactFlaggedAsSpam", "unsubscribedViaEmail", "unsubscribedViaMA", "unsubscribedViaApi", "adminBlocked"]);
 
+// Brevo answers "429 Too Many Requests" when asked quickly; the report makes
+// a dozen requests, so each "too many" is waited out and asked again.
+const RETRY_WAITS_MS = [2_000, 5_000, 15_000];
+
+function patiently(get, wait) {
+  return async (path) => {
+    for (let attempt = 0; ; attempt++) {
+      try {
+        return await get(path);
+      } catch (err) {
+        if (err?.status !== 429 || attempt >= RETRY_WAITS_MS.length) throw err;
+        await wait(RETRY_WAITS_MS[attempt]);
+      }
+    }
+  };
+}
+
 /**
  * Brevo's transactional events since `since` (all pages, newest last),
  * the last week's outcomes (`history`), and its blocked addresses:
  * { events, history, blocked, domain }. `get(path)` is fetchJson against
  * Brevo with the key, or a stand-in in the tests.
  */
-export async function readBrevo({ apiKey, base = API, domain, now = new Date(), get } = {}) {
-  get ??= (path) => fetchJson(`${base}${path}`, { headers: { "api-key": apiKey } });
+export async function readBrevo({ apiKey, base = API, domain, now = new Date(), get, wait = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {
+  get = patiently(get ?? ((path) => fetchJson(`${base}${path}`, { headers: { "api-key": apiKey } })), wait);
   const since = now.getTime() - WINDOW_MS;
   const events = [];
   for (let offset = 0; offset < PAGE * 10; offset += PAGE) {

@@ -275,7 +275,8 @@ test("Goldman's Get Set for GS is listed from its own page until the season ends
   const [gs] = programmePages(new Date("2026-10-15T06:00:00Z"));
   assert.equal(gs.company, "Goldman Sachs");
   assert.equal(gs.title, "Get Set for GS Spring Insight Programme");
-  assert.equal(gs.notOnTrackr, true);
+  // Goldman is on The Trackr: not one of the "firms the big trackers miss".
+  assert.equal(gs.notOnTrackr, undefined);
   assert.match(gs.details, /3-year degree · London, Birmingham · Rolling deadline/);
   assert.equal(programmePages(new Date("2027-04-01T06:00:00Z")).length, 0);
 });

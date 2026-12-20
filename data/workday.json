@@ -1,28 +1,10 @@
 {
- "at": "2026-12-07T12:00:00.000Z",
+ "at": "2026-12-20T12:00:00.000Z",
  "from": "hand check (docs/chrome-workday-check-prompt.md)",
  "boards": {
   "mmc/Careers": {
    "company": "Marsh McLennan",
    "entries": [
-    {
-     "id": "workday-mmc-363389",
-     "company": "Marsh McLennan",
-     "title": "Oliver Wyman - Summer Internship 2027 - London",
-     "url": "https://mmc.wd1.myworkdayjobs.com/careers/job/London---Baker/Oliver-Wyman---Summer-Internship-2027---London_R_363389",
-     "direct": true,
-     "kind": "Summer internship",
-     "wide": true,
-     "deadline": "2027-01-15",
-     "details": "London",
-     "application": null,
-     "years": {
-      "first": false,
-      "quote": "Penultimate year students currently pursuing a Bachelor's or Master's",
-      "from": "listing"
-     },
-     "described": true
-    },
     {
      "id": "workday-mmc-363208-2",
      "company": "Marsh McLennan",
@@ -32,11 +14,47 @@
      "kind": "Summer internship",
      "wide": true,
      "deadline": null,
-     "details": "London",
+     "details": "London - St. Botolph",
      "application": null,
      "years": {
       "first": false,
-      "quote": "in the final year of your undergraduate studies, or a current Master's or PhD student",
+      "quote": "in the final year of your undergraduate studies, or a current Master's",
+      "from": "listing"
+     },
+     "described": true
+    },
+    {
+     "id": "workday-mmc-363389",
+     "company": "Marsh McLennan",
+     "title": "Oliver Wyman - Summer Internship 2027 - London",
+     "url": "https://mmc.wd1.myworkdayjobs.com/careers/job/London---Baker/Oliver-Wyman---Summer-Internship-2027---London_R_363389",
+     "direct": true,
+     "kind": "Summer internship",
+     "wide": true,
+     "deadline": "2027-01-15",
+     "details": "London - Baker",
+     "application": null,
+     "years": {
+      "first": false,
+      "quote": "Penultimate year students currently pursuing a Bachelor",
+      "from": "listing"
+     },
+     "described": true
+    },
+    {
+     "id": "workday-mmc-375360",
+     "company": "Marsh McLennan",
+     "title": "Marsh Summer Internship Programme 2027 - WEX Programme Fast Track",
+     "url": "https://mmc.wd1.myworkdayjobs.com/careers/job/London---Tower-Place-East/Marsh-Summer-Internship-Programme-2027---WEX-Programme-Fast-Track_R_375360",
+     "direct": true,
+     "kind": "Summer internship",
+     "wide": true,
+     "deadline": null,
+     "details": "London - Tower Place East",
+     "application": null,
+     "years": {
+      "first": false,
+      "quote": "designed for penultimate-year university students",
       "from": "listing"
      },
      "described": true
@@ -50,11 +68,11 @@
      "kind": "Summer internship",
      "wide": true,
      "deadline": "2027-01-15",
-     "details": "Newcastle",
+     "details": "Newcastle - Bank",
      "application": null,
      "years": {
       "first": false,
-      "quote": "Applicants in their penultimate year of study",
+      "quote": "Applicants in their penultimate year of study in a quantitative/STEM discipline",
       "from": "listing"
      },
      "described": true
@@ -65,39 +83,16 @@
    "company": "MUFG",
    "entries": [
     {
-     "id": "workday-mufgub-10079263-WD-1",
+     "id": "workday-mufgub-10081210-WD-1",
      "company": "MUFG",
-     "title": "2027 MUFG UK Summer Analyst Programme: Internal Audit",
-     "url": "https://mufgub.wd3.myworkdayjobs.com/MUFG-Careers/job/London/XMLNAME-2027-MUFG-UK-Summer-Analyst-Programme--Internal-Audit_10079263-WD-1",
+     "title": "2027 UK MUFG Work Experience Programme",
+     "url": "https://mufgub.wd3.myworkdayjobs.com/MUFG-Careers/job/London/XMLNAME-2027-UK-MUFG-Work-Experience-Programme_10081210-WD-1",
      "direct": true,
-     "kind": "Summer internship",
-     "wide": true,
-     "deadline": "2026-12-13",
+     "kind": "Spring week",
+     "deadline": "2027-01-17",
      "details": "London",
      "application": null,
-     "years": {
-      "first": false,
-      "quote": "Our Summer Analyst Programme is aimed at penultimate year students",
-      "from": "listing"
-     },
-     "described": true
-    },
-    {
-     "id": "workday-mufgub-10079266-WD-1",
-     "company": "MUFG",
-     "title": "2027 MUFG UK Summer Analyst Programme: Japanese Corporate Banking",
-     "url": "https://mufgub.wd3.myworkdayjobs.com/MUFG-Careers/job/London/XMLNAME-2027-MUFG-UK-Summer-Analyst-Programme--Japanese-Corporate-Banking_10079266-WD-1",
-     "direct": true,
-     "kind": "Summer internship",
-     "wide": true,
-     "deadline": "2026-12-13",
-     "details": "London",
-     "application": null,
-     "years": {
-      "first": false,
-      "quote": "aimed at penultimate year students\" (page also lists Application Close 29 November 2026)",
-      "from": "listing"
-     },
+     "years": null,
      "described": true
     }
    ]
@@ -105,128 +100,6 @@
   "citi/2": {
    "company": "Citi",
    "entries": [
-    {
-     "id": "workday-citi-261002927",
-     "company": "Citi",
-     "title": "Technology - Application Development, Placement Analyst, Belfast 2027",
-     "url": "https://citi.wd5.myworkdayjobs.com/2/job/Belfast--United-Kingdom/Technology---Application-Development--Placement-Analyst--Belfast-2027_261002927",
-     "direct": true,
-     "kind": "Placement",
-     "wide": true,
-     "deadline": null,
-     "details": "Belfast",
-     "application": null,
-     "years": {
-      "first": true,
-      "quote": "Graduation between Dec 2028 and July 2029",
-      "from": "listing"
-     },
-     "described": true
-    },
-    {
-     "id": "workday-citi-261003080",
-     "company": "Citi",
-     "title": "Banking, Investment Banking – Healthcare, Placement Analyst, London – United Kingdom 2027",
-     "url": "https://citi.wd5.myworkdayjobs.com/2/job/London--United-Kingdom/Banking--Investment-Banking---Healthcare--Placement-Analyst--London---United-Kingdom-2027_261003080",
-     "direct": true,
-     "kind": "Placement",
-     "wide": true,
-     "deadline": null,
-     "details": "London",
-     "application": null,
-     "years": null,
-     "described": true
-    },
-    {
-     "id": "workday-citi-261002816",
-     "company": "Citi",
-     "title": "Functions - Internal Audit, Summer Analyst - London, 2027",
-     "url": "https://citi.wd5.myworkdayjobs.com/2/job/London--United-Kingdom/Functions---Internal-Audit--Summer-Analyst---London--2027_261002816",
-     "direct": true,
-     "kind": "Summer internship",
-     "wide": true,
-     "deadline": null,
-     "details": "London",
-     "application": null,
-     "years": {
-      "first": false,
-      "quote": "Graduating in summer 2027",
-      "from": "listing"
-     },
-     "described": true
-    },
-    {
-     "id": "workday-citi-261006361",
-     "company": "Citi",
-     "title": "Human Resources - Summer Analyst, United Kingdom - Belfast, 2027",
-     "url": "https://citi.wd5.myworkdayjobs.com/2/job/Belfast--United-Kingdom/Human-Resources---Summer-Analyst--United-Kingdom---Belfast--2027_261006361",
-     "direct": true,
-     "kind": "Summer internship",
-     "wide": true,
-     "deadline": null,
-     "details": "Belfast",
-     "application": null,
-     "years": {
-      "first": false,
-      "quote": "You will obtain a Bachelor's degree in Summer 2028",
-      "from": "listing"
-     },
-     "described": true
-    },
-    {
-     "id": "workday-citi-261007037",
-     "company": "Citi",
-     "title": "Technology - Application Development, Summer Analyst, United Kingdom - London, 2027",
-     "url": "https://citi.wd5.myworkdayjobs.com/2/job/London--United-Kingdom/Technology---Application-Development--Summer-Analyst--United-Kingdom---London--2027_261007037",
-     "direct": true,
-     "kind": "Summer internship",
-     "wide": true,
-     "deadline": null,
-     "details": "London",
-     "application": null,
-     "years": {
-      "first": false,
-      "quote": "Be graduating in Summer 2028",
-      "from": "listing"
-     },
-     "described": true
-    },
-    {
-     "id": "workday-citi-26993182",
-     "company": "Citi",
-     "title": "Banking, Financing, Summer Analyst, London - United Kingdom 2027",
-     "url": "https://citi.wd5.myworkdayjobs.com/2/job/London--United-Kingdom/Banking--Financing--Summer-Analyst--London---United-Kingdom-2027_26993182",
-     "direct": true,
-     "kind": "Summer internship",
-     "wide": true,
-     "deadline": null,
-     "details": "London",
-     "application": null,
-     "years": {
-      "first": false,
-      "quote": "You are in your penultimate/final year of university",
-      "from": "listing"
-     },
-     "described": true
-    },
-    {
-     "id": "workday-citi-26998415",
-     "company": "Citi",
-     "title": "Banking, Investment Banking - Financial Institution Group (FIG), Summer Analyst, London, United Kingdom 2027",
-     "url": "https://citi.wd5.myworkdayjobs.com/2/job/London--United-Kingdom/Banking--Investment-Banking---Financial-Institution-Group--FIG---Summer-Analyst--London--United-Kingdom-2027_26998415",
-     "direct": true,
-     "kind": "Summer internship",
-     "wide": true,
-     "deadline": null,
-     "details": "London",
-     "application": null,
-     "years": {
-      "first": false,
-      "quote": "You are in your penultimate/final year of university",
-      "from": "listing"
-     },
-     "described": true
-    },
     {
      "id": "workday-citi-26998422",
      "company": "Citi",
@@ -236,47 +109,11 @@
      "kind": "Summer internship",
      "wide": true,
      "deadline": null,
-     "details": "London",
+     "details": "London United Kingdom",
      "application": null,
      "years": {
       "first": false,
       "quote": "You are in your penultimate/final year of university",
-      "from": "listing"
-     },
-     "described": true
-    },
-    {
-     "id": "workday-citi-26997955",
-     "company": "Citi",
-     "title": "Chief Operating Office - Summer Analyst, UK - Belfast, 2027",
-     "url": "https://citi.wd5.myworkdayjobs.com/2/job/Belfast--United-Kingdom/Chief-Operating-Office---Summer-Analyst--UK---Belfast--2027_26997955",
-     "direct": true,
-     "kind": "Summer internship",
-     "wide": true,
-     "deadline": null,
-     "details": "Belfast",
-     "application": null,
-     "years": {
-      "first": false,
-      "quote": "on track to graduate with your bachelor's degree in Summer 2028",
-      "from": "listing"
-     },
-     "described": true
-    },
-    {
-     "id": "workday-citi-26994966",
-     "company": "Citi",
-     "title": "Client - Citi Research, Summer Analyst, London - United Kingdom, 2027",
-     "url": "https://citi.wd5.myworkdayjobs.com/2/job/London--United-Kingdom/Client---Citi-Research--Summer-Analyst--London---United-Kingdom--2027_26994966",
-     "direct": true,
-     "kind": "Summer internship",
-     "wide": true,
-     "deadline": null,
-     "details": "London",
-     "application": null,
-     "years": {
-      "first": false,
-      "quote": "You are due to graduating in Summer 2028",
       "from": "listing"
      },
      "described": true
@@ -291,19 +128,19 @@
    "company": "Barclays",
    "entries": [
     {
-     "id": "workday-barclays-JR-0000135782",
+     "id": "workday-barclays-JR-0000124716",
      "company": "Barclays",
-     "title": "Client Data and Engineering Group Summer Internship Programme 2027 London",
-     "url": "https://barclays.wd3.myworkdayjobs.com/External_Career_Site_Barclays/job/Canary-Wharf-1-Churchill-Place/Client-Data-and-Engineering-Group-Summer-Internship-Programme-2027-London_JR-0000135782",
+     "title": "Sales, Trading and Structuring Off Cycle Internship Programme 2027 London",
+     "url": "https://barclays.wd3.myworkdayjobs.com/External_Career_Site_Barclays/job/Canary-Wharf-1-Churchill-Place/Sales--Trading-and-Structuring-Off-Cycle-Internship-Programme-2027-London_JR-0000124716",
      "direct": true,
-     "kind": "Summer internship",
+     "kind": "Off-cycle internship",
      "wide": true,
      "deadline": null,
-     "details": "London",
+     "details": "Canary Wharf, 1 Churchill Place",
      "application": null,
      "years": {
       "first": false,
-      "quote": "students in their penultimate year from any academic background",
+      "quote": "must be in your penultimate or final year of your degree",
       "from": "listing"
      },
      "described": true
@@ -317,29 +154,29 @@
      "kind": "Off-cycle internship",
      "wide": true,
      "deadline": null,
-     "details": "London",
+     "details": "Canary Wharf, 1 Churchill Place",
      "application": null,
      "years": {
       "first": false,
-      "quote": "completed (or be in your final year of) a postgraduate qualification (Master's degree or higher",
+      "quote": "completed (or be in your final year of) a postgraduate qualification",
       "from": "listing"
      },
      "described": true
     },
     {
-     "id": "workday-barclays-JR-0000124716",
+     "id": "workday-barclays-JR-0000135782",
      "company": "Barclays",
-     "title": "Sales, Trading and Structuring Off Cycle Internship Programme 2027 London",
-     "url": "https://barclays.wd3.myworkdayjobs.com/External_Career_Site_Barclays/job/Canary-Wharf-1-Churchill-Place/Sales--Trading-and-Structuring-Off-Cycle-Internship-Programme-2027-London_JR-0000124716",
+     "title": "Client Data and Engineering Group Summer Internship Programme 2027 London",
+     "url": "https://barclays.wd3.myworkdayjobs.com/External_Career_Site_Barclays/job/Canary-Wharf-1-Churchill-Place/Client-Data-and-Engineering-Group-Summer-Internship-Programme-2027-London_JR-0000135782",
      "direct": true,
-     "kind": "Off-cycle internship",
+     "kind": "Summer internship",
      "wide": true,
      "deadline": null,
-     "details": "London",
+     "details": "Canary Wharf, 1 Churchill Place",
      "application": null,
      "years": {
       "first": false,
-      "quote": "you must be in your penultimate or final year of your degree",
+      "quote": "looking for students in their penultimate year from any academic background",
       "from": "listing"
      },
      "described": true
@@ -362,24 +199,6 @@
    "company": "NatWest Group",
    "entries": [
     {
-     "id": "workday-rbs-R-00285733",
-     "company": "NatWest Group",
-     "title": "Engineering  - Internship",
-     "url": "https://rbs.wd3.myworkdayjobs.com/RBS/job/Edinburgh/Engineering----Internship_R-00285733",
-     "direct": true,
-     "kind": "Summer internship",
-     "wide": true,
-     "deadline": null,
-     "details": "Edinburgh",
-     "application": null,
-     "years": {
-      "first": false,
-      "quote": "To be in your penultimate year of university",
-      "from": "listing"
-     },
-     "described": true
-    },
-    {
      "id": "workday-rbs-R-00285744",
      "company": "NatWest Group",
      "title": "Finance - Internship",
@@ -392,7 +211,25 @@
      "application": null,
      "years": {
       "first": false,
-      "quote": "To be in your penultimate year of university",
+      "quote": "you'll need: To be in your penultimate year of university (internship type not stated on page)",
+      "from": "listing"
+     },
+     "described": true
+    },
+    {
+     "id": "workday-rbs-R-00285733",
+     "company": "NatWest Group",
+     "title": "Engineering - Internship",
+     "url": "https://rbs.wd3.myworkdayjobs.com/RBS/job/Edinburgh/Engineering----Internship_R-00285733",
+     "direct": true,
+     "kind": "Summer internship",
+     "wide": true,
+     "deadline": null,
+     "details": "Edinburgh",
+     "application": null,
+     "years": {
+      "first": false,
+      "quote": "you'll need: To be in your penultimate year of university (internship type not stated on page)",
       "from": "listing"
      },
      "described": true
@@ -423,21 +260,17 @@
    "company": "TD Securities",
    "entries": [
     {
-     "id": "workday-td-1518241",
+     "id": "workday-td-1528160",
      "company": "TD Securities",
-     "title": "2027 Summer Internship - Technology",
-     "url": "https://td.wd3.myworkdayjobs.com/TD_Bank_Careers/job/Belfast-United-Kingdom/XMLNAME-2027-Summer-Internship---Technology_R_1518241",
+     "title": "2027 Technology Industry Placement - Belfast (12 Month Placement)",
+     "url": "https://td.wd3.myworkdayjobs.com/TD_Bank_Careers/job/Belfast-United-Kingdom/XMLNAME-2027-Technology-Industry-Placement---Belfast--12-Month-Placement-_R_1528160",
      "direct": true,
-     "kind": "Summer internship",
+     "kind": "Placement",
      "wide": true,
      "deadline": null,
-     "details": "Belfast",
+     "details": "Belfast, United Kingdom",
      "application": null,
-     "years": {
-      "first": false,
-      "quote": "non-final year students graduating in December 2027 or June 2028",
-      "from": "listing"
-     },
+     "years": null,
      "described": true
     }
    ]
@@ -456,7 +289,39 @@
   },
   "hl/Campus": {
    "company": "Houlihan Lokey",
-   "entries": []
+   "entries": [
+    {
+     "id": "workday-hl-R3837",
+     "company": "Houlihan Lokey",
+     "title": "2027 Black Heritage M&A Insight Day",
+     "url": "https://hl.wd1.myworkdayjobs.com/Campus/job/London-UK/XMLNAME-2027-Black-Heritage-M-A-Insight-Day_R3837",
+     "direct": true,
+     "kind": "Insight programme",
+     "deadline": null,
+     "details": "London, UK",
+     "application": null,
+     "years": {
+      "first": true,
+      "quote": "for university students graduating in 2029",
+      "from": "listing"
+     },
+     "described": true
+    },
+    {
+     "id": "workday-hl-R3577",
+     "company": "Houlihan Lokey",
+     "title": "Off-Cycle Intern, Financial and Valuation Advisory - London",
+     "url": "https://hl.wd1.myworkdayjobs.com/Campus/job/London-UK/Off-Cycle-Intern--Financial-and-Valuation-Advisory---London_R3577",
+     "direct": true,
+     "kind": "Off-cycle internship",
+     "wide": true,
+     "deadline": null,
+     "details": "London, UK",
+     "application": null,
+     "years": null,
+     "described": true
+    }
+   ]
   },
   "pjtpartners/Careers": {
    "company": "PJT Partners",
@@ -475,42 +340,19 @@
      "title": "Intern - CETP Benelux",
      "url": "https://carlyle.wd1.myworkdayjobs.com/Carlyle/job/London-United-Kingdom/Intern---CETP-Benelux_R-00390-1",
      "direct": true,
-     "kind": "Off-cycle internship",
+     "kind": "Summer internship",
      "wide": true,
      "deadline": null,
-     "details": "London",
+     "details": "London, United Kingdom",
      "application": null,
-     "years": {
-      "first": false,
-      "quote": "Strong academic record from a leading educational institution to Masters or, in the case of UK graduates, to Bachelor's or Masters\" (6-month internship)",
-      "from": "listing"
-     },
+     "years": null,
      "described": true
     }
    ]
   },
   "blackrock/BlackRock_Professional": {
    "company": "BlackRock",
-   "entries": [
-    {
-     "id": "workday-blackrock-R266465",
-     "company": "BlackRock",
-     "title": "2027 Quantitative Masters Internship Programme - Investments - Quantitative Investing - London",
-     "url": "https://blackrock.wd1.myworkdayjobs.com/BlackRock_Professional/job/London-Greater-London/XMLNAME-2027-Quantitative-Masters-Internship-Programme---Investments---Quantitative-Investing---London_R266465",
-     "direct": true,
-     "kind": "Summer internship",
-     "wide": true,
-     "deadline": null,
-     "details": "London",
-     "application": null,
-     "years": {
-      "first": false,
-      "quote": "quantitative-focused master's programme and graduating between August 2027 and July 2028\" (Master's students only)",
-      "from": "listing"
-     },
-     "described": true
-    }
-   ]
+   "entries": []
   },
   "fil/001": {
    "company": "Fidelity International",
@@ -522,19 +364,15 @@
     {
      "id": "workday-pimco-R106802",
      "company": "PIMCO",
-     "title": "2027 Summer Intern - Account Analyst, London",
+     "title": "2027 Summer Intern - Account Analyst, London (Arabic, French or Italian Speaking)",
      "url": "https://pimco.wd1.myworkdayjobs.com/pimco-careers/job/London-GBR/XMLNAME-2027-Summer-Intern---Account-Analyst--London--Arabic--French-or-Italian-Speaking-_R106802",
      "direct": true,
      "kind": "Summer internship",
      "wide": true,
      "deadline": null,
-     "details": "London",
+     "details": "London, GBR",
      "application": null,
-     "years": {
-      "first": false,
-      "quote": "pursuing an Undergraduate/Master's degree with an expected graduation date of December 2027– June 2028",
-      "from": "listing"
-     },
+     "years": null,
      "described": true
     }
    ]
@@ -547,10 +385,10 @@
    "company": "M&G",
    "entries": [
     {
-     "id": "workday-mgpru-R20840",
+     "id": "workday-mgpru-R21007",
      "company": "M&G",
-     "title": "Asset Management: COO Internship (London)",
-     "url": "https://mgpru.wd3.myworkdayjobs.com/mandgprudential/job/London/Asset-Management--COO-Internship--London-_R20840",
+     "title": "Life Investment Office Internship (London)",
+     "url": "https://mgpru.wd3.myworkdayjobs.com/mandgprudential/job/London/Life-Investment-Office-Internship--London-_R21007",
      "direct": true,
      "kind": "Summer internship",
      "wide": true,
@@ -559,43 +397,7 @@
      "application": null,
      "years": {
       "first": false,
-      "quote": "Expected graduation date of Summer 2028 (You will be a penultimate year student",
-      "from": "listing"
-     },
-     "described": true
-    },
-    {
-     "id": "workday-mgpru-R20810",
-     "company": "M&G",
-     "title": "Finance Actuarial Internship (Stirling)",
-     "url": "https://mgpru.wd3.myworkdayjobs.com/mandgprudential/job/Stirling/Finance-Actuarial-Internship--Stirling-_R20810",
-     "direct": true,
-     "kind": "Summer internship",
-     "wide": true,
-     "deadline": "2026-12-31",
-     "details": "Stirling",
-     "application": null,
-     "years": {
-      "first": false,
-      "quote": "Expected graduation date of Summer 2028 (You will be a penultimate year student",
-      "from": "listing"
-     },
-     "described": true
-    },
-    {
-     "id": "workday-mgpru-R20812",
-     "company": "M&G",
-     "title": "Finance Internship (Edinburgh)",
-     "url": "https://mgpru.wd3.myworkdayjobs.com/mandgprudential/job/Edinburgh/Finance-Internship--Edinburgh-_R20812",
-     "direct": true,
-     "kind": "Summer internship",
-     "wide": true,
-     "deadline": "2026-12-31",
-     "details": "Edinburgh",
-     "application": null,
-     "years": {
-      "first": false,
-      "quote": "Expected graduation date of Summer 2028 (You will be a penultimate year student",
+      "quote": "You will be a penultimate year student, or final year student",
       "from": "listing"
      },
      "described": true
@@ -613,52 +415,16 @@
      "application": null,
      "years": {
       "first": false,
-      "quote": "Expected graduation date of Summer 2028 (You will be a penultimate year student",
+      "quote": "you will be a penultimate year student, or final year student",
       "from": "listing"
      },
      "described": true
     },
     {
-     "id": "workday-mgpru-R21007",
+     "id": "workday-mgpru-R20810",
      "company": "M&G",
-     "title": "Life Investment Office Internship (London)",
-     "url": "https://mgpru.wd3.myworkdayjobs.com/mandgprudential/job/London/Life-Investment-Office-Internship--London-_R21007",
-     "direct": true,
-     "kind": "Summer internship",
-     "wide": true,
-     "deadline": "2026-12-31",
-     "details": "London",
-     "application": null,
-     "years": {
-      "first": false,
-      "quote": "Expected graduation date of Summer 2028 (You will be a penultimate year student",
-      "from": "listing"
-     },
-     "described": true
-    },
-    {
-     "id": "workday-mgpru-R20871",
-     "company": "M&G",
-     "title": "Risk & Compliance Internship (London)",
-     "url": "https://mgpru.wd3.myworkdayjobs.com/mandgprudential/job/London/Risk---Compliance-Internship--London-_R20871",
-     "direct": true,
-     "kind": "Summer internship",
-     "wide": true,
-     "deadline": "2026-12-31",
-     "details": "London",
-     "application": null,
-     "years": {
-      "first": false,
-      "quote": "Expected graduation date of Summer 2028 (You will be a penultimate year student",
-      "from": "listing"
-     },
-     "described": true
-    },
-    {
-     "id": "workday-mgpru-R20870",
-     "company": "M&G",
-     "title": "Risk & Compliance Internship (Stirling)",
-     "url": "https://mgpru.wd3.myworkdayjobs.com/mandgprudential/job/Stirling/Risk---Compliance-Internship--Stirling-_R20870",
+     "title": "Finance Actuarial Internship (Stirling)",
+     "url": "https://mgpru.wd3.myworkdayjobs.com/mandgprudential/job/Stirling/Finance-Actuarial-Internship--Stirling-_R20810",
      "direct": true,
      "kind": "Summer internship",
      "wide": true,
@@ -667,25 +433,7 @@
      "application": null,
      "years": {
       "first": false,
-      "quote": "Expected graduation date of Summer 2028 (You will be a penultimate year student",
-      "from": "listing"
-     },
-     "described": true
-    },
-    {
-     "id": "workday-mgpru-R20891",
-     "company": "M&G",
-     "title": "Technology Internship (London)",
-     "url": "https://mgpru.wd3.myworkdayjobs.com/mandgprudential/job/London/Technology-Internship--London-_R20891",
-     "direct": true,
-     "kind": "Summer internship",
-     "wide": true,
-     "deadline": "2026-12-31",
-     "details": "London",
-     "application": null,
-     "years": {
-      "first": false,
-      "quote": "Expected graduation date of Summer 2028 (You will be a penultimate year student",
+      "quote": "you will be a penultimate year student, or final year student",
       "from": "listing"
      },
      "described": true
@@ -703,7 +451,43 @@
      "application": null,
      "years": {
       "first": false,
-      "quote": "Expected graduation date of Summer 2028 (You will be a penultimate year student",
+      "quote": "You will be a penultimate year student, or final year student",
+      "from": "listing"
+     },
+     "described": true
+    },
+    {
+     "id": "workday-mgpru-R20871",
+     "company": "M&G",
+     "title": "Risk & Compliance Internship (London)",
+     "url": "https://mgpru.wd3.myworkdayjobs.com/mandgprudential/job/London/Risk---Compliance-Internship--London-_R20871",
+     "direct": true,
+     "kind": "Summer internship",
+     "wide": true,
+     "deadline": "2026-12-31",
+     "details": "London",
+     "application": null,
+     "years": {
+      "first": false,
+      "quote": "You will be a penultimate year student, or final year student",
+      "from": "listing"
+     },
+     "described": true
+    },
+    {
+     "id": "workday-mgpru-R20870",
+     "company": "M&G",
+     "title": "Risk & Compliance Internship (Stirling)",
+     "url": "https://mgpru.wd3.myworkdayjobs.com/mandgprudential/job/Stirling/Risk---Compliance-Internship--Stirling-_R20870",
+     "direct": true,
+     "kind": "Summer internship",
+     "wide": true,
+     "deadline": "2026-12-31",
+     "details": "Stirling",
+     "application": null,
+     "years": {
+      "first": false,
+      "quote": "You will be a penultimate year student, or final year student",
       "from": "listing"
      },
      "described": true
@@ -726,20 +510,6 @@
    "company": "G-Research",
    "entries": [
     {
-     "id": "workday-gresearch-R3679",
-     "company": "G-Research",
-     "title": "Data Science Internship",
-     "url": "https://gresearch.wd103.myworkdayjobs.com/G-Research/job/London-UK/Data-Science-Internship_R3679",
-     "direct": true,
-     "kind": "Summer internship",
-     "wide": true,
-     "deadline": null,
-     "details": "London",
-     "application": null,
-     "years": null,
-     "described": true
-    },
-    {
      "id": "workday-gresearch-R3759",
      "company": "G-Research",
      "title": "HR Placement Year",
@@ -748,11 +518,43 @@
      "kind": "Placement",
      "wide": true,
      "deadline": null,
-     "details": "London",
+     "details": "London, UK",
      "application": null,
      "years": {
       "first": true,
-      "quote": "applicants enrolled on a sandwich degree programme with an expected graduation in 2029",
+      "quote": "degree programme with an expected graduation in 2029",
+      "from": "listing"
+     },
+     "described": true
+    },
+    {
+     "id": "workday-gresearch-R3679",
+     "company": "G-Research",
+     "title": "Data Science Internship",
+     "url": "https://gresearch.wd103.myworkdayjobs.com/G-Research/job/London-UK/Data-Science-Internship_R3679",
+     "direct": true,
+     "kind": "Summer internship",
+     "wide": true,
+     "deadline": null,
+     "details": "London, UK",
+     "application": null,
+     "years": null,
+     "described": true
+    },
+    {
+     "id": "workday-gresearch-R3746",
+     "company": "G-Research",
+     "title": "Software Engineering Internship",
+     "url": "https://gresearch.wd103.myworkdayjobs.com/G-Research/job/London-UK/Software-Engineering-Intern_R3746",
+     "direct": true,
+     "kind": "Summer internship",
+     "wide": true,
+     "deadline": null,
+     "details": "London, UK",
+     "application": null,
+     "years": {
+      "first": false,
+      "quote": "Graduating in 2028 and currently in their penultimate year",
       "from": "listing"
      },
      "described": true
@@ -766,61 +568,11 @@
      "kind": "Summer internship",
      "wide": true,
      "deadline": null,
-     "details": "London",
+     "details": "London, UK",
      "application": null,
      "years": {
       "first": false,
-      "quote": "Graduating in 2028",
-      "from": "listing"
-     },
-     "described": true
-    },
-    {
-     "id": "workday-gresearch-R3773",
-     "company": "G-Research",
-     "title": "Machine Learning Engineer Internship",
-     "url": "https://gresearch.wd103.myworkdayjobs.com/G-Research/job/London-UK/Machine-Learning-Engineer-Intern_R3773",
-     "direct": true,
-     "kind": "Summer internship",
-     "wide": true,
-     "deadline": null,
-     "details": "London",
-     "application": null,
-     "years": null,
-     "described": true
-    },
-    {
-     "id": "workday-gresearch-R3682",
-     "company": "G-Research",
-     "title": "Machine Learning Research Internship",
-     "url": "https://gresearch.wd103.myworkdayjobs.com/G-Research/job/London-UK/Machine-Learning-Research-Internship_R3682",
-     "direct": true,
-     "kind": "Summer internship",
-     "wide": true,
-     "deadline": null,
-     "details": "London",
-     "application": null,
-     "years": {
-      "first": false,
-      "quote": "A post-graduate degree in Machine Learning or a related discipline\" (postgraduate-level)",
-      "from": "listing"
-     },
-     "described": true
-    },
-    {
-     "id": "workday-gresearch-R3686",
-     "company": "G-Research",
-     "title": "Natural Language Processing Internship",
-     "url": "https://gresearch.wd103.myworkdayjobs.com/G-Research/job/London-UK/Natural-Language-Processing-Internship_R3686",
-     "direct": true,
-     "kind": "Summer internship",
-     "wide": true,
-     "deadline": null,
-     "details": "London",
-     "application": null,
-     "years": {
-      "first": false,
-      "quote": "A post-graduate degree in Natural Language Processing or a related discipline\" (postgraduate-level)",
+      "quote": "Graduating in 2028 and currently in their penultimate year",
       "from": "listing"
      },
      "described": true
@@ -834,7 +586,7 @@
      "kind": "Summer internship",
      "wide": true,
      "deadline": null,
-     "details": "London",
+     "details": "London, UK",
      "application": null,
      "years": {
       "first": false,
@@ -844,19 +596,61 @@
      "described": true
     },
     {
-     "id": "workday-gresearch-R3746",
+     "id": "workday-gresearch-R3682",
      "company": "G-Research",
-     "title": "Software Engineering Internship",
-     "url": "https://gresearch.wd103.myworkdayjobs.com/G-Research/job/London-UK/Software-Engineering-Intern_R3746",
+     "title": "Machine Learning Research Internship",
+     "url": "https://gresearch.wd103.myworkdayjobs.com/G-Research/job/London-UK/Machine-Learning-Research-Internship_R3682",
      "direct": true,
      "kind": "Summer internship",
      "wide": true,
      "deadline": null,
-     "details": "London",
+     "details": "London, UK",
+     "application": null,
+     "years": null,
+     "described": true
+    },
+    {
+     "id": "workday-gresearch-R3686",
+     "company": "G-Research",
+     "title": "Natural Language Processing Internship",
+     "url": "https://gresearch.wd103.myworkdayjobs.com/G-Research/job/London-UK/Natural-Language-Processing-Internship_R3686",
+     "direct": true,
+     "kind": "Summer internship",
+     "wide": true,
+     "deadline": null,
+     "details": "London, UK",
+     "application": null,
+     "years": null,
+     "described": true
+    },
+    {
+     "id": "workday-gresearch-R3773",
+     "company": "G-Research",
+     "title": "Machine Learning Engineer Internship",
+     "url": "https://gresearch.wd103.myworkdayjobs.com/G-Research/job/London-UK/Machine-Learning-Engineer-Intern_R3773",
+     "direct": true,
+     "kind": "Summer internship",
+     "wide": true,
+     "deadline": null,
+     "details": "London, UK",
+     "application": null,
+     "years": null,
+     "described": true
+    },
+    {
+     "id": "workday-gresearch-R3891",
+     "company": "G-Research",
+     "title": "Architecture and Innovation Software Engineering Internship",
+     "url": "https://gresearch.wd103.myworkdayjobs.com/G-Research/job/London-UK/Architecture-and-Innovation-Software-Engineering-Internship_R3891",
+     "direct": true,
+     "kind": "Summer internship",
+     "wide": true,
+     "deadline": null,
+     "details": "London, UK",
      "application": null,
      "years": {
       "first": false,
-      "quote": "Graduating in 2028",
+      "quote": "related discipline, graduating in 2028",
       "from": "listing"
      },
      "described": true
@@ -866,6 +660,42 @@
   "brevanhoward/BH_ExternalCareers": {
    "company": "Brevan Howard",
    "entries": [
+    {
+     "id": "workday-brevanhoward-JR101584",
+     "company": "Brevan Howard",
+     "title": "2027 Summer Internship Program - Trading, London",
+     "url": "https://brevanhoward.wd3.myworkdayjobs.com/BH_ExternalCareers/job/London/XMLNAME-2027-Summer-Internship-Program---Trading--London_JR101584",
+     "direct": true,
+     "kind": "Summer internship",
+     "wide": true,
+     "deadline": null,
+     "details": "London",
+     "application": null,
+     "years": {
+      "first": false,
+      "quote": "A penultimate year undergraduate/junior",
+      "from": "listing"
+     },
+     "described": true
+    },
+    {
+     "id": "workday-brevanhoward-JR101633",
+     "company": "Brevan Howard",
+     "title": "2027 Summer Internship Program - QIS, London",
+     "url": "https://brevanhoward.wd3.myworkdayjobs.com/BH_ExternalCareers/job/London/XMLNAME-2027-Summer-Internship-Program---QIS--London_JR101633",
+     "direct": true,
+     "kind": "Summer internship",
+     "wide": true,
+     "deadline": null,
+     "details": "London",
+     "application": null,
+     "years": {
+      "first": false,
+      "quote": "A penultimate year undergraduate/junior",
+      "from": "listing"
+     },
+     "described": true
+    },
     {
      "id": "workday-brevanhoward-JR101605",
      "company": "Brevan Howard",
@@ -879,61 +709,7 @@
      "application": null,
      "years": {
       "first": false,
-      "quote": "A penultimate year undergraduate/junior or 1st year master's or PhD student",
-      "from": "listing"
-     },
-     "described": true
-    },
-    {
-     "id": "workday-brevanhoward-JR101633",
-     "company": "Brevan Howard",
-     "title": "2027 Summer Internship Program – QIS, London",
-     "url": "https://brevanhoward.wd3.myworkdayjobs.com/BH_ExternalCareers/job/London/XMLNAME-2027-Summer-Internship-Program---QIS--London_JR101633",
-     "direct": true,
-     "kind": "Summer internship",
-     "wide": true,
-     "deadline": null,
-     "details": "London",
-     "application": null,
-     "years": {
-      "first": false,
-      "quote": "A penultimate year undergraduate/junior or 1st year master's or PhD student",
-      "from": "listing"
-     },
-     "described": true
-    },
-    {
-     "id": "workday-brevanhoward-JR101584",
-     "company": "Brevan Howard",
-     "title": "2027 Summer Internship Program – Trading, London",
-     "url": "https://brevanhoward.wd3.myworkdayjobs.com/BH_ExternalCareers/job/London/XMLNAME-2027-Summer-Internship-Program---Trading--London_JR101584",
-     "direct": true,
-     "kind": "Summer internship",
-     "wide": true,
-     "deadline": null,
-     "details": "London",
-     "application": null,
-     "years": {
-      "first": false,
-      "quote": "A penultimate year undergraduate/junior or 1st year master's or PhD student",
-      "from": "listing"
-     },
-     "described": true
-    },
-    {
-     "id": "workday-brevanhoward-JR101609",
-     "company": "Brevan Howard",
-     "title": "3 – 6 Month Off Cycle Internship",
-     "url": "https://brevanhoward.wd3.myworkdayjobs.com/BH_ExternalCareers/job/Geneva/XMLNAME-3---6-Month-Off-Cycle-Internship_JR101609",
-     "direct": true,
-     "kind": "Off-cycle internship",
-     "wide": true,
-     "deadline": null,
-     "details": "London (also Geneva)",
-     "application": null,
-     "years": {
-      "first": false,
-      "quote": "A penultimate year ... completed and awarded before July 2028",
+      "quote": "A penultimate year undergraduate/junior",
       "from": "listing"
      },
      "described": true
@@ -958,26 +734,7 @@
   },
   "spgi/SPGI_Careers": {
    "company": "S&P Global",
-   "entries": [
-    {
-     "id": "workday-spgi-331786-1",
-     "company": "S&P Global",
-     "title": "Market Intelligence Revenue Associate Internship",
-     "url": "https://spgi.wd5.myworkdayjobs.com/SPGI_Careers/job/London-UK/Market-Intelligence-Revenue-Associate-Internship_331786-1",
-     "direct": true,
-     "kind": "Summer internship",
-     "wide": true,
-     "deadline": null,
-     "details": "London",
-     "application": null,
-     "years": {
-      "first": false,
-      "quote": "degree to be completed no later than May 2028",
-      "from": "listing"
-     },
-     "described": true
-    }
-   ]
+   "entries": []
   },
   "cmegroup/cme_careers": {
    "company": "CME Group",

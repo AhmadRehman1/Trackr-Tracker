@@ -122,3 +122,22 @@ test("who Brevo isn't reaching goes another way; who unsubscribed or reported sp
   assert.deepEqual([...optedOut].sort(), ["hand@qmul.ac.uk", "junk@gmail.com", "left@gmail.com", "odd@bath.ac.uk"]);
   assert.deepEqual([...brevoMisses({}).missed], [], "nothing read: nobody goes around Brevo");
 });
+
+test("readBrevo: a 429 from Brevo is waited out and asked again, so the report isn't lost (20 Dec)", async () => {
+  const { readBrevo } = await import("../src/brevo-report.js");
+  let refusals = 2;
+  const waits = [];
+  const get = async (path) => {
+    if (path.startsWith("/smtp/statistics/events") && refusals > 0) {
+      refusals--;
+      throw Object.assign(new Error("GET failed: 429 "), { status: 429 });
+    }
+    return path.startsWith("/smtp/blockedContacts") ? { contacts: [] } : { events: [] };
+  };
+  const report = await readBrevo({ get, wait: async (ms) => waits.push(ms), now: new Date("2026-12-20T06:00:00Z") });
+  assert.deepEqual(report.events, []);
+  assert.deepEqual(waits, [2_000, 5_000]);
+  // Other failures, and a 429 that doesn't stop, still fail the report.
+  const always = async () => { throw Object.assign(new Error("429"), { status: 429 }); };
+  await assert.rejects(readBrevo({ get: always, wait: async () => {} }));
+});

@@ -462,3 +462,17 @@ test("on a very big day the email stays under Gmail's clipping size, footer and 
   assert.match(email.html, /stop=1/, "the footer's links are still there");
   assert.match(email.html, /and \d+ more/);
 });
+
+test("next steps: an online test at a firm with drills on the site links them, as the evening reminder does", () => {
+  const tracker = "https://ahmadstrackr.me/#t=abc";
+  const reminders = [
+    { company: "Optiver", title: "FutureFocus", url: "https://optiver.com/", status: "online_test", nextStep: "2026-12-21", days: 1, application: null },
+    { company: "Nowhere Ltd", title: "Internship", url: "https://nowhere.example/", status: "interview", nextStep: "2026-12-21", days: 1, application: { basis: "trackr", materials: [], stages: ["Video interview"], tests: [] } },
+  ];
+  const email = renderEmail({ sections: [], outstanding: [], trackerUrl: tracker, trackerKind: "site", applications: { counts: {}, reminders }, now: new Date("2026-12-20T06:00:00Z") });
+  assert.match(email.html, /href="https:\/\/ahmadstrackr\.me\/practice\/[a-z0-9-]+"/);
+  assert.match(email.html, /All \d+ for Optiver/);
+  assert.match(email.text, /Practice: .*https:\/\/ahmadstrackr\.me\/practice\/[a-z0-9-]+/);
+  // No drills for an interview: the general practice, as before.
+  assert.doesNotMatch(email.text.split("Nowhere Ltd")[1] ?? "", /ahmadstrackr\.me\/practice/);
+});
