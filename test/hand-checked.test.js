@@ -137,7 +137,7 @@ test("applyHandChecks: a date checked on the firm's page replaces the site's, an
   // Every real one names a page, and a date that's a real day; "firm" only where it was read there.
   for (const d of CHECKED_DATES) {
     assert.match(d.url, /^https:\/\//, d.title);
-    if (d.closed || d.notOpen) continue;
+    if (d.closed || d.notOpen || d.notOpenNow) continue;
     // Found open with no closing date (or rolling): nothing to date.
     if ((d.open || d.rolling) && !d.deadline) continue;
     assert.match(d.deadline, /^202[67]-\d\d-\d\d$/, d.title);
@@ -170,4 +170,16 @@ test("applyHandChecks: a date found rolling clears a site's past date, so it isn
   assert.equal(rsm.mayCloseEarly, true);
   assert.equal(rsm.application.rolling, true);
   assert.ok(CHECKED_DATES.some((d) => d.firm === "Deloitte" && d.rolling));
+});
+
+test("applyHandChecks: Goldman's Get Set for GS, gone from its site, shows as not open rather than rolling", () => {
+  const gs = { company: "Goldman Sachs", title: "Get Set for GS Spring Insight Programme", url: "https://www.goldmansachs.com/careers/students/programs/emea/get-set-for-gs-spring-insight-programme.html", details: "For first years on a 3-year degree · London, Birmingham · Rolling deadline", mayCloseEarly: true, application: { rolling: true } };
+  // The run applies the checks twice: before the links are checked, and after.
+  applyHandChecks([{ entries: [gs] }], { now: NOW });
+  applyHandChecks([{ entries: [gs] }], { now: NOW });
+  assert.equal(gs.url, "https://www.goldmansachs.com/careers/students/programs-and-internships");
+  assert.equal(gs.details, "Not open yet · For first years on a 3-year degree · London, Birmingham");
+  assert.equal(gs.mayCloseEarly, false);
+  assert.equal(gs.application.rolling, null);
+  assert.equal(gs.checkedNotOpen, true);
 });

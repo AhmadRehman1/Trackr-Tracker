@@ -152,7 +152,8 @@ export const CHECKED_18_DEC = [
 export const CHECKED_20_DEC = [
   // The listing had PIMCO's students page as its link (a site's mix-up); Pictet's own internships page.
   { firm: "Pictet Asset Management", title: "Equities Business Management Summer Internship 2027", url: "https://www.pimco.co.uk/en-gb/our-firm/careers/students", newUrl: "https://www.pictet.com/ch/en/careers/internship-programmes" },
-  // Goldman's programme pages moved under programs-and-internships.
+  // Goldman's programme pages moved under programs-and-internships, which (20 Dec) has no
+  // Get Set for GS or any spring insight: shown as not open (src/checked-dates.js).
   { firm: "Goldman Sachs", title: "Get Set for GS Spring Insight Programme", url: "https://www.goldmansachs.com/careers/students/programs/emea/get-set-for-gs-spring-insight-programme.html", newUrl: "https://www.goldmansachs.com/careers/students/programs-and-internships" },
   // Hamilton Lane's entry-level page has gone; its careers page lists the internships.
   { firm: "Hamilton Lane", title: "Summer Intern, Portfolio Management Group", url: "https://www.hamiltonlane.com/en-us/careers/entry-level-programs", newUrl: "https://www.hamiltonlane.com/en-us/careers" },
@@ -224,4 +225,14 @@ function applyDate(e, d) {
     if (e.details) e.details = e.details.replace(/^(?:Not open yet[^·]*|Opens \d[^·]*)(?:\s*·\s*)?/, "") || null;
   }
   if (d.notOpen) e.checkedNotOpen = true;
+  // Not on the firm's site at all now (closed for this year, or not posted yet):
+  // "Not open yet", with no date and nothing saying it's taking applications.
+  if (d.notOpenNow) {
+    e.deadline = null;
+    e.mayCloseEarly = false;
+    e.checkedNotOpen = true;
+    if (e.application) e.application = { ...e.application, rolling: null };
+    const rest = (e.details ?? "").split(" · ").filter((part) => !/^(?:Rolling|Not open yet|Opens \d|Applications? (?:just )?open)/i.test(part));
+    e.details = ["Not open yet", ...rest].join(" · ");
+  }
 }

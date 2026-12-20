@@ -8,6 +8,8 @@
 //   opens          when applications will open, for one that isn't open yet
 //   mayCloseEarly  the firm reads applications as they arrive and may close
 //                  before the deadline
+//   notOpenNow     not on the firm's site at all (closed for the year, or not
+//                  posted yet): shown as "Not open yet", with no date
 //   rolling        no closing date any more ("reviewed on a rolling basis"):
 //                  a site's date is cleared, so it isn't hidden as past
 //   verified       { on, by }: when the date was checked, and whether on the
@@ -66,6 +68,9 @@ export const CHECKED_DATES = [
   { firm: "Moelis & Co", title: "2027 Investment Banking Spring Insight", url: "https://moelis-careers.tal.net/vx/lang-en-GB/mobile-0/appcentre-1/brand-4/candidate/so/pm/1/pl/2/opp/508-2027-Investment-Banking-Spring-Insight-London/en-GB", closed: true },
 
   ...RSM_TAX,
+  // Goldman's UK & Europe programmes page (20 Dec) lists no Get Set for GS or other spring insight.
+  // Its link is swapped by the hand check first, so it's named by the new page here.
+  { firm: "Goldman Sachs", title: "Get Set for GS Spring Insight Programme", url: "https://www.goldmansachs.com/careers/students/programs-and-internships", notOpenNow: true },
   // Deloitte's job page (20 Dec): "There is no specific deadline for this role" (a site had 10 Dec).
   { firm: "Deloitte", title: "Summer Vacation Scheme", url: "https://apply.deloitte.co.uk/UKEarlyCareers/JobDetail/Tax-Consulting/22650", rolling: true, verified: { on: "2026-12-20", by: "firm" } },
 
