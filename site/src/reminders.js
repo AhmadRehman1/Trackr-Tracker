@@ -8,9 +8,7 @@
 import { FIRMS } from "../../src/firm-tests.js";
 import { drillsForFirm } from "../app/src/lib/drills.js";
 import { canSend, send } from "./mail.js";
-
-const FONT = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
-const esc = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+import { C, FONT, button, card, cardRow, esc, layout, link, rowHead } from "../../src/email-kit.js";
 const LONDON = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/London", year: "numeric", month: "2-digit", day: "2-digit" });
 const londonDate = (date) => LONDON.format(date);
 const londonHour = (date) => Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", hour: "numeric", hourCycle: "h23" }).format(date));
@@ -41,7 +39,7 @@ export function reminderEmail({ name, items, origin, token }) {
   const tracker = `${origin}/#t=${token}`;
   const stop = `${tracker}&stop=1`;
   const hello = name ? `Hi ${name},` : "Hi,";
-  const lede = tests.length ? "Here's what's on tomorrow, with practice for the test." : "Here's what's on tomorrow.";
+  const lede = tests.length ? "Here’s what’s on tomorrow, with practice for the test." : "Here’s what’s on tomorrow.";
   const text = [
     hello,
     "",
@@ -58,35 +56,24 @@ export function reminderEmail({ name, items, origin, token }) {
     `Change or stop these emails: ${stop}`,
     "",
   ].join("\n");
-  const row = (i) => `<tr><td style="padding:16px 20px;border-top:1px solid #e6e6e1;font-family:${FONT};">
-<div style="font-size:16px;font-weight:700;color:#14161a;">${esc(i.company)}</div>
-<div style="margin-top:2px;font-size:15px;color:#3a3d44;">${i.url ? `<a href="${esc(i.url)}" style="color:#1e3a8a;text-decoration:none;">${esc(i.title)}</a>` : esc(i.title)}</div>
-<div style="margin-top:6px;font-size:13px;font-weight:700;color:#a1262b;">${esc(WHAT[i.what])}</div>
-${
-  i.drills
-    ? `<div style="margin-top:10px;font-size:14px;line-height:1.7;color:#5d616b;">Practise here: ${i.drills.drills.map((d) => `<a href="${esc(`${origin}/practice/${d.slug}`)}" style="color:#1e3a8a;font-weight:600;text-decoration:none;">${esc(d.name)}</a>`).join(" &middot; ")} &middot; <a href="${esc(`${origin}/practice#firm-${i.drills.slug}`)}" style="color:#5d616b;text-decoration:underline;">All ${i.drills.count} for ${esc(i.drills.firm)}</a></div>`
-    : ""
-}
-</td></tr>`;
-  const html = `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>${esc(subject)}</title></head>
-<body style="margin:0;padding:0;background:#fafaf8;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#fafaf8;"><tr><td align="center" style="padding:24px 12px;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;font-family:${FONT};">
-<tr><td style="padding:0 2px 16px;border-bottom:2px solid #14161a;font:700 23px/30px Georgia,'Times New Roman',serif;color:#14161a;">Ahmad's <s style="color:#1e3a8a;font-style:italic;">Trackr</s></td></tr>
-<tr><td style="padding:22px 2px 14px;">
-<div style="font-size:12px;letter-spacing:0.07em;font-weight:700;text-transform:uppercase;color:#1e3a8a;">Tomorrow</div>
-<h1 style="margin:8px 0 0;font-size:28px;line-height:1.15;font-weight:700;letter-spacing:-0.04em;color:#14161a;">${esc(subject.replace(/^Tomorrow: (.)/, (_, c) => c.toUpperCase()))}</h1>
-<p style="margin:10px 0 0;font-size:15px;line-height:1.5;color:#5d616b;">${esc(hello.replace(/,$/, "."))} ${esc(lede)}</p>
-</td></tr>
-<tr><td><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#fffffe;border:1px solid #e6e6e1;border-radius:10px;border-collapse:separate;">
-${items.map(row).join("\n").replace(/border-top:1px solid #e6e6e1;/, "")}
-</table></td></tr>
-<tr><td style="padding:20px 2px 0;"><a href="${esc(tracker)}" style="display:inline-block;padding:13px 22px;border-radius:6px;background:#1e3a8a;color:#fffffe;font-size:15px;font-weight:700;text-decoration:none;">Open your tracker</a></td></tr>
-<tr><td style="padding:28px 2px 8px;"><div style="padding-top:14px;border-top:1px solid #e6e6e1;font-size:13px;line-height:1.6;color:#5d616b;">From the dates on your tracker. <a href="${esc(stop)}" style="color:#5d616b;">Change or stop these emails</a></div></td></tr>
-</table></td></tr></table>
-</body></html>
-`;
+  const rows = items.map((i, n) => {
+    const left = `<div class="t-ink" style="font-size:16px;line-height:22px;font-weight:700;color:${C.ink};">${esc(i.company)}</div>
+<div style="margin-top:2px;font-size:15px;line-height:22px;">${i.url ? link(i.url, i.title) : `<span class="t-ink" style="color:${C.ink};">${esc(i.title)}</span>`}</div>`;
+    const right = `<span class="t-alert" style="font-size:13px;line-height:22px;font-weight:700;color:${C.alert};">${esc(WHAT[i.what])}</span>`;
+    // The drills go under the whole row, not squeezed beside the date.
+    const drills = i.drills
+      ? `<div class="t-muted" style="margin-top:8px;font-size:13px;line-height:20px;color:${C.muted};font-family:${FONT};">Practise here: ${i.drills.drills.map((d) => link(`${origin}/practice/${d.slug}`, d.name)).join(" &middot; ")} &middot; ${link(`${origin}/practice#firm-${i.drills.slug}`, `All ${i.drills.count} for ${i.drills.firm}`)}</div>`
+      : "";
+    return cardRow(rowHead(left, right) + drills, { first: n === 0 });
+  });
+  const html = layout({
+    title: subject,
+    preheader: items.map((i) => `${i.company}: ${WHAT[i.what].toLowerCase()}`).join(" · "),
+    brandImage: `${origin}/brand.png`,
+    masthead: { label: "Tomorrow", headline: subject.replace(/^Tomorrow: (.)/, (_, c) => c.toUpperCase()), lede: `${esc(hello.replace(/,$/, "."))} ${esc(lede)}` },
+    body: `<tr><td style="padding:28px 0 0;"></td></tr>${card(rows)}<tr><td class="t-pad" style="padding:24px 2px 0;">${button(tracker, "Open your tracker")}</td></tr>`,
+    footer: ["From the dates on your tracker.", link(stop, "Change or stop these emails", { tone: "muted", underline: true })],
+  });
   return { subject, text, html };
 }
 

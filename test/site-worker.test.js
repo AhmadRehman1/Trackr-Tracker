@@ -1839,7 +1839,7 @@ test("the scheduler's cron lines start each job exactly once a day, in summer an
   const { isLondonRunTime, isLondonRetryTime, isLondonAlarmTime } = await import("../site/src/worker.js");
   const { isLondonEveningTime } = await import("../site/src/reminders.js");
   const script = readFileSync(new URL("../site/deploy.sh", import.meta.url), "utf8");
-  const crons = JSON.parse(/crons = (\[[^\]]*\])/.exec(script)[1]);
+  const crons = JSON.parse(/\nSCHEDULES='(\[[^\]]*\])'\n/.exec(script)[1]);
   assert.ok(crons.length <= 5, "Cloudflare's free plan allows 5 cron triggers per account");
   // Every UTC time the crons fire ("45 4,5 * * *" is 04:45 and 05:45).
   const times = crons.flatMap((c) => {

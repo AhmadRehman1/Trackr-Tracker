@@ -1,5 +1,6 @@
 // Draws the brand images from the site's own wordmark CSS and fonts, so they
-// always match the header: the email logo (brand.png), the app icons, and the
+// always match the header: the email logo (brand.png, and brand-dark.png for
+// mail apps in dark mode), the app icons, and the
 // link preview (og.png, which uses the laptop screenshot from screenshots.mjs).
 //
 //   node scripts/screenshots.mjs && node scripts/brand.mjs
@@ -18,7 +19,7 @@ const playwright = await loadPlaywright();
 const ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="10" fill="#1e3a8a"/><text x="31" y="48" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-weight="600" font-size="46" fill="#fafaf8">T</text><rect x="13" y="32" width="38" height="3.5" fill="#fafaf8"/></svg>\n`;
 
 const page = (body, css = "") => `<!doctype html><html><head><meta charset="utf-8"><base href="${PUBLIC.href}">
-<link rel="stylesheet" href="styles.css"><style>html,body{margin:0;background:transparent}${css}</style></head><body>${body}</body></html>`;
+<link rel="stylesheet" href="styles.css"><style>html,body{margin:0;background:transparent!important}${css}</style></head><body>${body}</body></html>`;
 
 // The icon as the site draws it, with the site's own italic.
 const icon = (size, pad) => page(
@@ -29,10 +30,12 @@ const icon = (size, pad) => page(
 
 const browser = await playwright.chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
 // Pages load from a file, so they can use the site's stylesheet and fonts.
+// Their background stays clear, without the site's paper grain (in dark mode
+// the grain's own rule would otherwise win and tint the logo's box).
 const dir = await mkdtemp(join(tmpdir(), "brand-"));
 try {
-  const shoot = async (html, { width, height, scale = 1, transparent = false, file, clipTo }) => {
-    const p = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: scale, colorScheme: "light" });
+  const shoot = async (html, { width, height, scale = 1, transparent = false, file, clipTo, scheme = "light" }) => {
+    const p = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: scale, colorScheme: scheme });
     await writeFile(join(dir, "page.html"), html);
     await p.goto(`file://${join(dir, "page.html")}`, { waitUntil: "load" });
     await p.evaluate(() => document.fonts.ready);
@@ -51,9 +54,11 @@ try {
   await shoot(icon(512, true), { width: 512, height: 512, file: "icon-maskable-512.png" });
 
   // Email logo: shown at 176x30, drawn at 4x for sharp screens.
-  await shoot(page(`<p class="wordmark" id="w">Ahmad's <span class="struck">Trackr</span></p>`, `#w{display:inline-block;font-size:25px;padding:2px 2px 2px 0}`), {
-    width: 400, height: 80, scale: 4, transparent: true, file: "brand.png", clipTo: "#w",
-  });
+  for (const scheme of ["light", "dark"]) {
+    await shoot(page(`<p class="wordmark" id="w">Ahmad's <span class="struck">Trackr</span></p>`, `#w{display:inline-block;font-size:25px;padding:2px 2px 2px 0}`), {
+      width: 400, height: 80, scale: 4, transparent: true, file: scheme === "light" ? "brand.png" : "brand-dark.png", clipTo: "#w", scheme,
+    });
+  }
 
   // Link preview: the wordmark, the promise, and the laptop screenshot.
   await shoot(page(`<div class="og">
