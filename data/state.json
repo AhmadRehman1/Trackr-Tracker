@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-19T05:52:34.364Z",
+  "updatedAt": "2026-12-20T05:52:07.517Z",
   "trackerIssue": null,
   "siteImported": true,
-  "lastDailyRun": "2026-12-19",
+  "lastDailyRun": "2026-12-20",
   "widened": [
     "efinancialcareers",
     "firm-boards",
@@ -61,6 +61,7 @@
     "trackr:bhtxmrk0ly",
     "trackr:blipip83w0",
     "trackr:bnzr0u08my",
+    "trackr:bsebgwj6le",
     "trackr:bsnvfv9qsh",
     "trackr:bve41tspk1",
     "trackr:bvjeo7fxdl",
@@ -780,6 +781,10 @@
       "label": "Citi — Banking, Investment Banking, Real Estate, Summer Analyst, London, United Kingdom 2027"
     },
     {
+      "id": "efinancialcareers:htslqT7xvUfV7M4b",
+      "label": "Rothschild & Co — 2027 UK Global Advisory Off-Cycle Internship"
+    },
+    {
       "id": "efinancialcareers:Hw8pBWuuony0NO2Q",
       "label": "Goldman Sachs — 2027 | EMEA | London | Global Investment Research | Macro Research, Portfolio Strategy | Seasonal/Off-cycle Internship"
     },
@@ -892,6 +897,10 @@
       "label": "Blackstone — 2027 Blackstone Real Estate Debt Strategies Summer Analyst - Private Investments & Capital Markets (London)"
     },
     {
+      "id": "efinancialcareers:LLHxfX4R3sjzdua2",
+      "label": "Blackstone — 2027 Blackstone Real Estate Acquisitions Summer Analyst (London)"
+    },
+    {
       "id": "efinancialcareers:lLQxWsgrZsEJscwi",
       "label": "CFC — Technology Industrial Placement - 2027"
     },
@@ -1002,6 +1011,10 @@
     {
       "id": "efinancialcareers:qV0gqfrnEFUp7Ddi",
       "label": "Azets — Corporate Finance 12-Month Placement, Guildford, September 2027"
+    },
+    {
+      "id": "efinancialcareers:RMWlWbZ9RM0cvTNC",
+      "label": "Centrica — Procurement Year in Industry"
     },
     {
       "id": "efinancialcareers:rVnbldBuZcCyU3JY",
@@ -1206,6 +1219,10 @@
     {
       "id": "firm-boards:bcg-london-summer-internship-2027",
       "label": "BCG — London Summer Internship 2027"
+    },
+    {
+      "id": "firm-boards:goldman-get-set",
+      "label": "Goldman Sachs — Get Set for GS Spring Insight Programme"
     },
     {
       "id": "firm-boards:goldman-gs-165357_GS_CAMPUS",
@@ -2200,10 +2217,6 @@
       "label": "J.P. Morgan — 2027 Commercial & Investment Banking - Global Markets - Summer Internship"
     },
     {
-      "id": "targetjobs:job-240803",
-      "label": "J.P. Morgan — 2027 Quantitative Research Markets Associate Program - Off-Cycle Internship"
-    },
-    {
       "id": "targetjobs:job-240831",
       "label": "J.P. Morgan — Corporate Functions - Corporate Analyst Development Program - Summer Internship"
     },
@@ -3088,10 +3101,6 @@
       "label": "Broadstone Corporate Benefits — Summer Internship Programme (Actuarial)"
     },
     {
-      "id": "targetjobs:job-265665",
-      "label": "Barings — 2027 UK High Yield Summer Internship"
-    },
-    {
       "id": "targetjobs:job-265675",
       "label": "Motorola Solutions — Finance & Process Innovation - Intern Placement 12 Months - Summer 27"
     },
@@ -3324,10 +3333,6 @@
       "label": "Insurance Advisory Partners — Investment Banking Intern"
     },
     {
-      "id": "trackr:avxxt2c2c1",
-      "label": "J.P. Morgan — 2027 Asset Management Investments- Summer Internship"
-    },
-    {
       "id": "trackr:azkakpq5av",
       "label": "Nuveen — Summer Intern 2027"
     },
@@ -3418,6 +3423,10 @@
     {
       "id": "trackr:bs46tqc01y",
       "label": "D.E. Shaw — Insight Programme 2027"
+    },
+    {
+      "id": "trackr:bsebgwj6le",
+      "label": "Hamilton Lane — Summer Intern, Portfolio Management Group"
     },
     {
       "id": "trackr:bsnvfv9qsh",
@@ -6169,6 +6178,11 @@
       "at": "2026-12-09",
       "first": null
     },
+    "trackr:0a7riblqlo": {
+      "at": "2026-12-20",
+      "first": null,
+      "v": 2
+    },
     "trackr:3bkxb1k8og": {
       "at": "2026-12-17",
       "first": null,
@@ -6592,6 +6606,11 @@
       "at": "2026-11-30",
       "first": null
     },
+    "trackr:touhdurx30": {
+      "at": "2026-12-20",
+      "first": null,
+      "v": 2
+    },
     "trackr:tu5hdxwz9x": {
       "at": "2026-12-07",
       "first": null
@@ -6667,6 +6686,11 @@
       "at": "2026-11-30",
       "first": null
     },
+    "trackr:vzkzidhm6l": {
+      "at": "2026-12-20",
+      "first": null,
+      "v": 2
+    },
     "trackr:wjpek44jr1": {
       "at": "2026-11-30",
       "first": null
@@ -6713,6 +6737,11 @@
     "trackr:y4qrqbhtim": {
       "at": "2026-11-30",
       "first": null
+    },
+    "trackr:y6r7dah49y": {
+      "at": "2026-12-20",
+      "first": null,
+      "v": 2
     },
     "trackr:ylyn1lgzth": {
       "at": "2026-11-30",
