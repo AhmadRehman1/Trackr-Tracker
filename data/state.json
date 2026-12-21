@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-20T05:52:07.517Z",
+  "updatedAt": "2026-12-21T05:51:34.729Z",
   "trackerIssue": null,
   "siteImported": true,
-  "lastDailyRun": "2026-12-20",
+  "lastDailyRun": "2026-12-21",
   "widened": [
     "efinancialcareers",
     "firm-boards",
@@ -156,6 +156,7 @@
     "trackr:ggpemfigcg",
     "trackr:gj2uvzda84",
     "trackr:gkhvtjoyis",
+    "trackr:gm2jqd7nf4",
     "trackr:goup9w3u5a",
     "trackr:gz67tk2skn",
     "trackr:h3y84fxei5",
@@ -195,7 +196,6 @@
     "trackr:jmomi39y30",
     "trackr:jq4r99ehq1",
     "trackr:ju0bhnmo75",
-    "trackr:jwo6u2rgog",
     "trackr:jxjtqqbiwa",
     "trackr:jxwyoygygp",
     "trackr:jz7d6krw0d",
@@ -214,7 +214,6 @@
     "trackr:km5u0yio7b",
     "trackr:kmgvblsyus",
     "trackr:kn50p7xii1",
-    "trackr:krhnmlit2u",
     "trackr:l0e2dal5pi",
     "trackr:l11l8frxci",
     "trackr:l5ryzir56x",
@@ -256,7 +255,6 @@
     "trackr:nsmwoij0xu",
     "trackr:nwquwebvta",
     "trackr:nwym67d2by",
-    "trackr:o2knf4ah43",
     "trackr:o3wpgxejxm",
     "trackr:o4ewmv15wn",
     "trackr:o89bmdcqoh",
@@ -1489,64 +1487,20 @@
       "label": "Barclays — Client Data and Engineering Group Summer Internship Programme 2027 London"
     },
     {
-      "id": "firm-boards:workday-blackrock-R266465",
-      "label": "BlackRock — 2027 Quantitative Masters Internship Programme - Investments - Quantitative Investing - London"
-    },
-    {
       "id": "firm-boards:workday-brevanhoward-JR101584",
-      "label": "Brevan Howard — 2027 Summer Internship Program – Trading, London"
+      "label": "Brevan Howard — 2027 Summer Internship Program - Trading, London"
     },
     {
       "id": "firm-boards:workday-brevanhoward-JR101605",
       "label": "Brevan Howard — 2027 Summer Internship Program - AI & Quantitative Analyst, London"
     },
     {
-      "id": "firm-boards:workday-brevanhoward-JR101609",
-      "label": "Brevan Howard — 3 – 6 Month Off Cycle Internship"
-    },
-    {
       "id": "firm-boards:workday-brevanhoward-JR101633",
-      "label": "Brevan Howard — 2027 Summer Internship Program – QIS, London"
+      "label": "Brevan Howard — 2027 Summer Internship Program - QIS, London"
     },
     {
       "id": "firm-boards:workday-carlyle-R-00390-1",
       "label": "The Carlyle Group — Intern - CETP Benelux"
-    },
-    {
-      "id": "firm-boards:workday-citi-261002816",
-      "label": "Citi — Functions - Internal Audit, Summer Analyst - London, 2027"
-    },
-    {
-      "id": "firm-boards:workday-citi-261002927",
-      "label": "Citi — Technology - Application Development, Placement Analyst, Belfast 2027"
-    },
-    {
-      "id": "firm-boards:workday-citi-261003080",
-      "label": "Citi — Banking, Investment Banking – Healthcare, Placement Analyst, London – United Kingdom 2027"
-    },
-    {
-      "id": "firm-boards:workday-citi-261006361",
-      "label": "Citi — Human Resources - Summer Analyst, United Kingdom - Belfast, 2027"
-    },
-    {
-      "id": "firm-boards:workday-citi-261007037",
-      "label": "Citi — Technology - Application Development, Summer Analyst, United Kingdom - London, 2027"
-    },
-    {
-      "id": "firm-boards:workday-citi-26993182",
-      "label": "Citi — Banking, Financing, Summer Analyst, London - United Kingdom 2027"
-    },
-    {
-      "id": "firm-boards:workday-citi-26994966",
-      "label": "Citi — Client - Citi Research, Summer Analyst, London - United Kingdom, 2027"
-    },
-    {
-      "id": "firm-boards:workday-citi-26997955",
-      "label": "Citi — Chief Operating Office - Summer Analyst, UK - Belfast, 2027"
-    },
-    {
-      "id": "firm-boards:workday-citi-26998415",
-      "label": "Citi — Banking, Investment Banking - Financial Institution Group (FIG), Summer Analyst, London, United Kingdom 2027"
     },
     {
       "id": "firm-boards:workday-citi-26998422",
@@ -1585,6 +1539,18 @@
       "label": "G-Research — Infrastructure Software Engineering Internship"
     },
     {
+      "id": "firm-boards:workday-gresearch-R3891",
+      "label": "G-Research — Architecture and Innovation Software Engineering Internship"
+    },
+    {
+      "id": "firm-boards:workday-hl-R3577",
+      "label": "Houlihan Lokey — Off-Cycle Intern, Financial and Valuation Advisory - London"
+    },
+    {
+      "id": "firm-boards:workday-hl-R3837",
+      "label": "Houlihan Lokey — 2027 Black Heritage M&A Insight Day"
+    },
+    {
       "id": "firm-boards:workday-mgpru-R20810",
       "label": "M&G — Finance Actuarial Internship (Stirling)"
     },
@@ -1593,24 +1559,12 @@
       "label": "M&G — Finance Internship (Stirling)"
     },
     {
-      "id": "firm-boards:workday-mgpru-R20812",
-      "label": "M&G — Finance Internship (Edinburgh)"
-    },
-    {
-      "id": "firm-boards:workday-mgpru-R20840",
-      "label": "M&G — Asset Management: COO Internship (London)"
-    },
-    {
       "id": "firm-boards:workday-mgpru-R20870",
       "label": "M&G — Risk & Compliance Internship (Stirling)"
     },
     {
       "id": "firm-boards:workday-mgpru-R20871",
       "label": "M&G — Risk & Compliance Internship (London)"
-    },
-    {
-      "id": "firm-boards:workday-mgpru-R20891",
-      "label": "M&G — Technology Internship (London)"
     },
     {
       "id": "firm-boards:workday-mgpru-R20892",
@@ -1633,20 +1587,24 @@
       "label": "Marsh McLennan — Oliver Wyman - Data & Analytics Summer Internship 2027 - Newcastle"
     },
     {
+      "id": "firm-boards:workday-mmc-375360",
+      "label": "Marsh McLennan — Marsh Summer Internship Programme 2027 - WEX Programme Fast Track"
+    },
+    {
       "id": "firm-boards:workday-pimco-R106802",
-      "label": "PIMCO — 2027 Summer Intern - Account Analyst, London"
+      "label": "PIMCO — 2027 Summer Intern - Account Analyst, London (Arabic, French or Italian Speaking)"
     },
     {
       "id": "firm-boards:workday-rbs-R-00285733",
-      "label": "NatWest Group — Engineering  - Internship"
+      "label": "NatWest Group — Engineering - Internship"
     },
     {
       "id": "firm-boards:workday-rbs-R-00285744",
       "label": "NatWest Group — Finance - Internship"
     },
     {
-      "id": "firm-boards:workday-spgi-331786-1",
-      "label": "S&P Global — Market Intelligence Revenue Associate Internship"
+      "id": "firm-boards:workday-td-1528160",
+      "label": "TD Securities — 2027 Technology Industry Placement - Belfast (12 Month Placement)"
     },
     {
       "id": "higherin:42885",
@@ -1929,34 +1887,6 @@
       "label": "EY — Tax Summer Internship – Northern Ireland – June 2027"
     },
     {
-      "id": "higherin:46944",
-      "label": "Lloyds Banking Group — Actuarial Internship - Bristol"
-    },
-    {
-      "id": "higherin:46946",
-      "label": "Lloyds Banking Group — Business and Commercial Banking Internship - Birmingham"
-    },
-    {
-      "id": "higherin:46947",
-      "label": "Lloyds Banking Group — Consumer Internship - Leeds"
-    },
-    {
-      "id": "higherin:46950",
-      "label": "Lloyds Banking Group — Actuarial Internship - Edinburgh"
-    },
-    {
-      "id": "higherin:46953",
-      "label": "Lloyds Banking Group — Business and Commercial Banking Internship - Bristol"
-    },
-    {
-      "id": "higherin:46954",
-      "label": "Lloyds Banking Group — Business and Commercial Banking Internship - Edinburgh"
-    },
-    {
-      "id": "higherin:46956",
-      "label": "Lloyds Banking Group — Consumer Internship - Bristol"
-    },
-    {
       "id": "higherin:46974",
       "label": "Glencore — Quantitative Research Placement 2027 (Analytics)"
     },
@@ -1979,10 +1909,6 @@
     {
       "id": "higherin:47048",
       "label": "M&G — Finance Internship 2027 - Edinburgh"
-    },
-    {
-      "id": "higherin:47051",
-      "label": "Fidelity International — Sales & Marketing Summer Internship 2027 - London"
     },
     {
       "id": "higherin:47134",
@@ -2037,20 +1963,72 @@
       "label": "Cummins — Placement Student - Finance: Warehousing & Transportation 2027"
     },
     {
+      "id": "higherin:47632",
+      "label": "RSM — Tax Internship - Preston - June 2027"
+    },
+    {
+      "id": "higherin:47633",
+      "label": "RSM — Tax Internship - Southampton- June 2027"
+    },
+    {
+      "id": "higherin:47634",
+      "label": "RSM — Tax Internship - Reading - June 2027"
+    },
+    {
       "id": "higherin:47635",
       "label": "RSM — Audit Internship - Hull - June 2027"
+    },
+    {
+      "id": "higherin:47637",
+      "label": "RSM — Tax Internship - Birmingham - June 2027"
     },
     {
       "id": "higherin:47640",
       "label": "RSM — Audit Internship - Newcastle - June 2027"
     },
     {
+      "id": "higherin:47642",
+      "label": "RSM — Tax Internship - Stoke - June 2027"
+    },
+    {
+      "id": "higherin:47644",
+      "label": "RSM — Tax Internship - Newcastle - June 2027"
+    },
+    {
+      "id": "higherin:47646",
+      "label": "RSM — Tax Internship - Bristol - June 2027"
+    },
+    {
       "id": "higherin:47647",
       "label": "RSM — Audit Internship - Southampton - June 2027"
     },
     {
+      "id": "higherin:47649",
+      "label": "RSM — Tax Internship - Milton Keynes - June 2027"
+    },
+    {
+      "id": "higherin:47652",
+      "label": "RSM — Tax Internship - Leicester - June 2027"
+    },
+    {
       "id": "higherin:47655",
       "label": "RSM — Audit Internship - Leeds - June 2027"
+    },
+    {
+      "id": "higherin:47657",
+      "label": "RSM — Tax Internship - Manchester - June 2027"
+    },
+    {
+      "id": "higherin:47658",
+      "label": "RSM — Tax Internship - Hull - June 2027"
+    },
+    {
+      "id": "higherin:47659",
+      "label": "RSM — Tax Internship - Leeds - June 2027"
+    },
+    {
+      "id": "higherin:47660",
+      "label": "RSM — Tax Internship - Edinburgh - June 2027"
     },
     {
       "id": "higherin:47661",
@@ -2373,10 +2351,6 @@
       "label": "Aon — Aon Summer Internship Programme 2027 - Insurance Actuarial Consulting & Reinsurance Analytics"
     },
     {
-      "id": "targetjobs:job-251453",
-      "label": "Butlins — Undergraduate Industrial Placement"
-    },
-    {
       "id": "targetjobs:job-251517",
       "label": "Pasqal — Strategy & Corporate Development Internship"
     },
@@ -2465,46 +2439,6 @@
       "label": "EY — Assurance Summer Internship Programmes"
     },
     {
-      "id": "targetjobs:job-256075",
-      "label": "Lloyds Banking Group — Consumer Internship - Bristol"
-    },
-    {
-      "id": "targetjobs:job-256079",
-      "label": "Lloyds Banking Group — Business & Commercial Internship - Edinburgh"
-    },
-    {
-      "id": "targetjobs:job-256087",
-      "label": "Lloyds Banking Group — Business & Commercial Internship - Birmingham"
-    },
-    {
-      "id": "targetjobs:job-256095",
-      "label": "Lloyds Banking Group — Consumer Internship - London"
-    },
-    {
-      "id": "targetjobs:job-256099",
-      "label": "Lloyds Banking Group — Actuarial Intern - Edinburgh"
-    },
-    {
-      "id": "targetjobs:job-256101",
-      "label": "Lloyds Banking Group — Actuarial Intern - Bristol"
-    },
-    {
-      "id": "targetjobs:job-256111",
-      "label": "Lloyds Banking Group — Consumer Internship - Leeds"
-    },
-    {
-      "id": "targetjobs:job-256113",
-      "label": "Lloyds Banking Group — Business & Commercial Internship - Bristol"
-    },
-    {
-      "id": "targetjobs:job-256115",
-      "label": "Lloyds Banking Group — Corporate Banking & Markets Internship - London"
-    },
-    {
-      "id": "targetjobs:job-256117",
-      "label": "Lloyds Banking Group — Consumer Internship - Leeds"
-    },
-    {
       "id": "targetjobs:job-256199",
       "label": "RSM — Audit Placement - September 2027"
     },
@@ -2587,18 +2521,6 @@
     {
       "id": "targetjobs:job-258095",
       "label": "M&G — Asset Management: Client Group & Product Internship"
-    },
-    {
-      "id": "targetjobs:job-258097",
-      "label": "M&G — Asset Management: Equities Internship"
-    },
-    {
-      "id": "targetjobs:job-258099",
-      "label": "M&G — Asset Management: Private Markets Internship"
-    },
-    {
-      "id": "targetjobs:job-258101",
-      "label": "M&G — Asset Management: Public Fixed Income Internship"
     },
     {
       "id": "targetjobs:job-258201",
@@ -2725,8 +2647,60 @@
       "label": "RSM — Audit Internship - Southampton - June 2027"
     },
     {
+      "id": "targetjobs:job-259909",
+      "label": "RSM — Tax Internship - Bristol - June 2027"
+    },
+    {
+      "id": "targetjobs:job-259911",
+      "label": "RSM — Tax Internship - Birmingham - June 2027"
+    },
+    {
       "id": "targetjobs:job-259913",
       "label": "RSM — Audit Internship - Stoke - June 2027"
+    },
+    {
+      "id": "targetjobs:job-259915",
+      "label": "RSM — Tax Internship - Edinburgh - June 2027"
+    },
+    {
+      "id": "targetjobs:job-259917",
+      "label": "RSM — Tax Internship - Hull - June 2027"
+    },
+    {
+      "id": "targetjobs:job-259919",
+      "label": "RSM — Tax Internship - Leeds - June 2027"
+    },
+    {
+      "id": "targetjobs:job-259921",
+      "label": "RSM — Tax Internship - Manchester - June 2027"
+    },
+    {
+      "id": "targetjobs:job-259925",
+      "label": "RSM — Tax Internship - Leicester - June 2027"
+    },
+    {
+      "id": "targetjobs:job-259927",
+      "label": "RSM — Tax Internship - Milton Keynes - June 2027"
+    },
+    {
+      "id": "targetjobs:job-259929",
+      "label": "RSM — Tax Internship - Newcastle - June 2027"
+    },
+    {
+      "id": "targetjobs:job-259931",
+      "label": "RSM — Tax Internship - Preston - June 2027"
+    },
+    {
+      "id": "targetjobs:job-259933",
+      "label": "RSM — Tax Internship - Stoke - June 2027"
+    },
+    {
+      "id": "targetjobs:job-259935",
+      "label": "RSM — Tax Internship - Southampton- June 2027"
+    },
+    {
+      "id": "targetjobs:job-259937",
+      "label": "RSM — Tax Internship - Reading - June 2027"
     },
     {
       "id": "targetjobs:job-260149",
@@ -2785,22 +2759,6 @@
       "label": "Severn Trent Water — Summer Placement - Finance"
     },
     {
-      "id": "targetjobs:job-261309",
-      "label": "PwC — Summer Internship Programme 2027 - Finance Consulting"
-    },
-    {
-      "id": "targetjobs:job-261311",
-      "label": "PwC — Summer Internship Programme 2027 - Business Application Consulting"
-    },
-    {
-      "id": "targetjobs:job-261313",
-      "label": "PwC — Summer Internship Programme 2027 - Customer Consulting"
-    },
-    {
-      "id": "targetjobs:job-261319",
-      "label": "PwC — Summer Internship Programme 2027 - Audit & Assurance"
-    },
-    {
       "id": "targetjobs:job-261321",
       "label": "PwC — Summer Internship Programme 2027 - Audit & Assurance - Aberdeen"
     },
@@ -2815,14 +2773,6 @@
     {
       "id": "targetjobs:job-261335",
       "label": "PwC — Summer Internship Programme 2027 - Audit & Assurance - Newcastle"
-    },
-    {
-      "id": "targetjobs:job-261343",
-      "label": "PwC — Summer Internship Programme 2027 - Customer Consulting - Bristol"
-    },
-    {
-      "id": "targetjobs:job-261345",
-      "label": "PwC — Summer Internship Programme 2027 - Customer Consulting - Cardiff"
     },
     {
       "id": "targetjobs:job-261347",
@@ -3181,10 +3131,6 @@
       "label": "Morgan Stanley — 2027 Spring Insight: Finance, Risk & Business Services (Glasgow)"
     },
     {
-      "id": "trackr:50xbqfx8dy",
-      "label": "LCP — Investment Women's Talent Academy 2027"
-    },
-    {
       "id": "trackr:57d2zr17f5",
       "label": "Ardian — Secondaries & Primaries Intern - March 2027"
     },
@@ -3203,6 +3149,10 @@
     {
       "id": "trackr:65ygpeympp",
       "label": "Citi — Investment Banking – Healthcare, Placement Analyst, 2027"
+    },
+    {
+      "id": "trackr:74et96nfyb",
+      "label": "Lloyds Banking Group — Consumer Internship"
     },
     {
       "id": "trackr:7q04g8g46b",
@@ -3573,6 +3523,10 @@
       "label": "Point72 — Quantitative Researcher - Intern"
     },
     {
+      "id": "trackr:db0g8r2jb0",
+      "label": "EY — Tax Technology & Transformation Summer Internship"
+    },
+    {
       "id": "trackr:dbp44xkmht",
       "label": "Houlihan Lokey — IT Governance, Risk & Cybersecurity Internship - Summer 2027"
     },
@@ -3845,10 +3799,6 @@
       "label": "LMR Partners — Investments Summer Internship 2027"
     },
     {
-      "id": "trackr:fiopvw973y",
-      "label": "Lloyds Banking Group — Actuarial Intern"
-    },
-    {
       "id": "trackr:fjoemho0g6",
       "label": "Spotify — 2027 Summer Internship, Machine Learning Engineering"
     },
@@ -4019,6 +3969,10 @@
     {
       "id": "trackr:gkhvtjoyis",
       "label": "Gresham Investment Management — Quantitative Developer Summer Internship"
+    },
+    {
+      "id": "trackr:gm2jqd7nf4",
+      "label": "Pictet Asset Management — Equities Business Management Summer Internship 2027"
     },
     {
       "id": "trackr:goup9w3u5a",
@@ -4289,10 +4243,6 @@
       "label": "Goldman Sachs — 2027 Off-Cycle Internship"
     },
     {
-      "id": "trackr:jwo6u2rgog",
-      "label": "StoneX — Intern - Developer (Front Office Metals)"
-    },
-    {
       "id": "trackr:jxjtqqbiwa",
       "label": "Ankura — Summer Internship 2027 Turnaround & Restructuring"
     },
@@ -4403,10 +4353,6 @@
     {
       "id": "trackr:kn50p7xii1",
       "label": "Forvis Mazars — Spring Insight Programme"
-    },
-    {
-      "id": "trackr:krhnmlit2u",
-      "label": "StoneX — Intern – Trading & Sales (Metals)"
     },
     {
       "id": "trackr:krilrqzezv",
@@ -4751,10 +4697,6 @@
     {
       "id": "trackr:o24h39ciou",
       "label": "Charles River Associates — 2027 Summer Intern (Antitrust & Competition Economics Practice)"
-    },
-    {
-      "id": "trackr:o2knf4ah43",
-      "label": "Spence & Partners — Actuarial & Investment Placement Student"
     },
     {
       "id": "trackr:o2p52ah9pt",
@@ -5363,6 +5305,10 @@
     {
       "id": "trackr:t5gw6v5yf6",
       "label": "Menzies — Summer Internship"
+    },
+    {
+      "id": "trackr:tbvdcnmsbd",
+      "label": "Deloitte — Summer Vacation Scheme"
     },
     {
       "id": "trackr:tdtevotzeb",
@@ -6115,10 +6061,6 @@
     {
       "id": "trackr:zydyvxbqfj",
       "label": "L.E.K. Consulting — 2027 Data & Analytics Summer Internship"
-    },
-    {
-      "id": "trackr:zzvg0o6nid",
-      "label": "Fidelity International — Sales & Marketing Summer Internship 2027"
     }
   ],
   "years": {
@@ -6794,6 +6736,10 @@
     "higherin:46006": "2026-12-07",
     "higherin:46007": "2026-12-07",
     "higherin:46008": "2026-12-07",
+    "targetjobs:job-261321": "2026-12-21",
+    "targetjobs:job-261325": "2026-12-21",
+    "targetjobs:job-261329": "2026-12-21",
+    "targetjobs:job-261335": "2026-12-21",
     "targetjobs:job-262507": "2026-12-11",
     "trackr:58tk74zd6o": "2026-12-07",
     "trackr:fhfnv05uki": "2026-12-07",
