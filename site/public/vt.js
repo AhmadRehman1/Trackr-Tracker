@@ -17,3 +17,14 @@ try {
 } catch {
   // storage blocked: a visitor
 }
+
+// How many drills this device has scores for (up to three): /practice leaves
+// room at its top for "Where you left off", so nothing moves when it's filled.
+try {
+  if (/^\/practice(\.html|\/)?$/.test(location.pathname)) {
+    const tried = Object.values(JSON.parse(localStorage.getItem("trackr-practice")) || {}).filter((runs) => runs?.some?.((r) => r.l !== "Stopped")).length;
+    if (tried) document.documentElement.classList.add("has-practised", `has-tried-${Math.min(tried, 3)}`);
+  }
+} catch {
+  // no scores, or storage blocked
+}

@@ -44,7 +44,7 @@ const MAKERS = {
     const best = growth.indexOf(Math.max(...growth)), most = b.map((v, i) => v - a[i]).reduce((m, v, i, arr) => (v > arr[m] ? i : m), 0);
     const ctx = () => bars("Revenue by channel (£m)", labels, a, b, yrs);
     const ask = r.pick(["growth", "total"]);
-    if (ask === "growth" && best !== most) {
+    if (ask === "growth" && best !== most && growth.filter((g) => g === growth[best]).length === 1) {
       return { context: ctx, stem: "Which channel grew fastest in percentage terms?", ...opts(r, labels[best], labels.filter((_, i) => i !== best)), topic: "Insight", explain: `${labels[best]} grew ${fmt(growth[best] * 100, 0)}%. ${labels[most]} added the most pounds, but from a bigger base.` };
     }
     const ta = a.reduce((x, y) => x + y), tb = b.reduce((x, y) => x + y), v = (100 * (tb - ta)) / ta;
@@ -55,10 +55,14 @@ const MAKERS = {
     const rev = [r.int(400, 600)], cost = { Materials: [], Labour: [], Logistics: [], Overheads: [] };
     rev.push(Math.round(rev[0] * (1 + r.int(2, 10) / 100)));
     const keys = Object.keys(cost), culprit = r.pick(keys);
-    for (const k of keys) {
-      const base = Math.round(rev[0] * r.int(10, 20) / 100);
-      cost[k] = [base, Math.round(base * (k === culprit ? 1 + r.int(35, 60) / 100 : 1 + r.int(0, 6) / 100))];
-    }
+    // The margin has to fall, by at least half a point, for the questions to make sense.
+    const margin = (y) => 1 - keys.reduce((s, k) => s + cost[k][y], 0) / rev[y];
+    do {
+      for (const k of keys) {
+        const base = Math.round(rev[0] * r.int(10, 20) / 100);
+        cost[k] = [base, Math.round(base * (k === culprit ? 1 + r.int(35, 60) / 100 : 1 + r.int(0, 6) / 100))];
+      }
+    } while (margin(1) > margin(0) - 0.005);
     const ctx = () => table({ title: "Revenue and costs (£m)", cols: ["Line", "2024", "2025"], rows: [["Revenue", ...rev.map(String)], ...keys.map((k) => [k, ...cost[k].map(String)])] });
     const ask = r.pick(["driver", "next"]);
     if (ask === "driver") return { context: ctx, stem: "What explains most of the fall in profit margin?", ...opts(r, `${culprit} costs rose much faster than revenue`, [...keys.filter((k) => k !== culprit).map((k) => `${k} costs rose faster than revenue`), "Revenue fell"]), topic: "Insight", explain: `${culprit} rose from ${cost[culprit][0]} to ${cost[culprit][1]} while revenue grew ${fmt((100 * (rev[1] - rev[0])) / rev[0], 0)}%.` };
@@ -72,7 +76,10 @@ const MAKERS = {
     return { context: ctx, stem: "How many units does the client sell a year?", options, answer, optionsClass: "is-row", topic: "Compute", explain: `£${fmt(size)}bn × ${share}% = £${fmt((size * share) / 100, 3)}bn; ÷ £${price} = ${fmt(units / 1e6, 2)} million units.` };
   },
   churn(r) {
-    const start = r.int(20, 60) * 1000, lost = Math.round(start * r.int(8, 25) / 100), won = Math.round(start * r.int(5, 30) / 100);
+    const start = r.int(20, 60) * 1000, lost = Math.round(start * r.int(8, 25) / 100);
+    let won;
+    do won = Math.round(start * r.int(5, 30) / 100);
+    while (Math.abs(won - lost) < start * 0.02);
     const ctx = () => table({ title: "Customers this year", cols: ["Item", "Customers"], rows: [["At the start", fmt(start)], ["Lost", fmt(lost)], ["New", fmt(won)], ["At the end", fmt(start - lost + won)]] });
     const ask = r.pick(["rate", "next"]);
     if (ask === "rate") {
@@ -84,10 +91,10 @@ const MAKERS = {
     return { context: ctx, stem: "The client wants more customers. What do the numbers suggest first?", ...opts(r, growing ? "Find out why customers leave: cutting churn adds to growth that’s already there" : "Cut churn: more leave than join, so new sales alone can’t grow the base", [growing ? "Stop spending on winning new customers" : "Spend more on marketing to win new customers", "Raise prices to make up the lost revenue", "Nothing: the base is stable"]), topic: "Next step", explain: `${fmt(lost)} left and ${fmt(won)} joined. Churn is the cheaper lever to pull first.` };
   },
   breakEven(r) {
-    const fixed = r.pick([200, 300, 450, 600, 900]) * 1000, price = r.pick([25, 30, 40, 50]), varc = price - r.pick([5, 10, 15]);
+    const fixed = r.pick([200, 300, 450, 600, 900]) * 1000, price = r.pick([25, 30, 40, 50]), varc = price - r.pick([5, 10, 15].filter((x) => fixed % x === 0 && x < price));
     const v = fixed / (price - varc);
     const ctx = () => table({ title: "New product economics", cols: ["Item", "Value"], rows: [["Fixed costs a year", `£${fmt(fixed)}`], ["Price per unit", `£${price}`], ["Variable cost per unit", `£${varc}`]] });
-    const { options, answer } = numberOptions(r, v, { traps: [fixed / price, fixed / varc, (fixed / (price - varc)) * 2], dp: 0, show: (x) => fmt(x), count: 4, min: 0 });
+    const { options, answer } = numberOptions(r, v, { traps: [fixed / price, fixed / varc, (fixed / (price - varc)) * 2], dp: 0, show: (x) => fmt(Math.round(x)), count: 4, min: 0 });
     return { context: ctx, stem: "How many units a year does the product need to sell to break even?", options, answer, optionsClass: "is-row", topic: "Compute", explain: `Each unit contributes £${price - varc}. £${fmt(fixed)} ÷ £${price - varc} = ${fmt(v)}.` };
   },
 };

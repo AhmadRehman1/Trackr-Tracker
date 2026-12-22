@@ -1,10 +1,10 @@
-import { fmt, parseNum } from "../engine.js";
+import { fmt, parseIn } from "../engine.js";
 
 // The sums a consulting case asks for out loud. Typed answers; anything
 // within 2% of the exact figure counts, as an interviewer would accept.
 
-const within = (ans, tol = 0.02) => (v) => {
-  const n = parseNum(v);
+const within = (ans, tol = 0.02, unit = "") => (v) => {
+  const n = parseIn(v, unit);
   return !isNaN(n) && Math.abs(n - ans) <= Math.abs(ans) * tol + 1e-9;
 };
 
@@ -72,7 +72,7 @@ const KINDS = {
   bigMult(r) {
     const a = r.int(12, 95) * 10 ** r.int(3, 5), b = r.int(12, 85) * 10 ** r.int(1, 3);
     const v = a * b;
-    return { stem: `${fmt(a)} × ${fmt(b)}, in millions`, answer: v / 1e6, unit: "m", explain: `${fmt(a)} × ${fmt(b)} = ${fmt(v)} = ${fmt(v / 1e6)} million.`, topic: "Big numbers" };
+    return { stem: `${fmt(a)} × ${fmt(b)}, in millions`, answer: v / 1e6, unit: "million", explain: `${fmt(a)} × ${fmt(b)} = ${fmt(v)} = ${fmt(v / 1e6)} million.`, topic: "Big numbers" };
   },
   bigDiv(r) {
     const b = r.int(12, 65), q = r.int(15, 95) * 10 ** r.int(2, 4);
@@ -88,7 +88,9 @@ const KINDS = {
 function paper(r) {
   return r.shuffle(Object.keys(KINDS)).slice(0, 10).map((k) => {
     const q = KINDS[k](r);
-    return { ...q, check: q.check || within(q.answer), rightText: `${fmt(+q.answer.toFixed(2))}${q.unit ? ` ${q.unit}` : ""}`, hint: q.check ? "Within 6% counts: it’s an estimate." : "Within 2% counts." };
+    const shown = fmt(+q.answer.toFixed(q.unit === "units" ? 0 : 2));
+    const rightText = !q.unit ? shown : q.unit[0] === "£" ? `£${shown}${q.unit.slice(1)}` : q.unit === "%" ? `${shown}%` : `${shown} ${q.unit}`;
+    return { ...q, check: q.check || within(q.answer, 0.02, q.unit), rightText, hint: q.check ? "Within 6% counts: it’s an estimate." : "Within 2% counts." };
   });
 }
 

@@ -8,7 +8,10 @@ export default function Privacy() {
       description="What Ahmad's Trackr keeps about you, why, who it's shared with, how long it's kept, and how to delete your tracker."
       path="/privacy"
       doc
+      modules={["/toc.js"]}
     >
+      <div className="doc-cols">
+      <div className="doc-intro">
       <h1>Privacy policy</h1>
       <p className="updated">Last updated 6 December 2026. This version takes effect on that date.</p>
       <div className="doc-summary">
@@ -22,6 +25,7 @@ export default function Privacy() {
           <li>You have rights under UK data protection law. Email <a href="mailto:info@ahmadstrackr.me">info@ahmadstrackr.me</a> to use them.</li>
         </ul>
         <p>The rest of this policy gives the full detail. If anything in the short version differs from the detail below, the detail applies.</p>
+      </div>
       </div>
       <nav className="doc-contents" aria-label="Contents">
         <h2>Contents</h2>
@@ -45,6 +49,7 @@ export default function Privacy() {
           <li><a href="#complaints">Questions and complaints</a></li>
         </ol>
       </nav>
+      <div className="doc-sections">
       <h2 id="about">1. About this policy</h2>
       <p>1.1 This policy explains how personal data is collected and used when you visit ahmadstrackr.me (the <strong>site</strong>), sign up for a tracker, receive our emails or contact us. Together, these are the <strong>service</strong>.</p>
       <p>1.2 It is written to meet the requirements of the UK General Data Protection Regulation (<strong>UK GDPR</strong>), the Data Protection Act 2018 and the Privacy and Electronic Communications Regulations 2003 (<strong>PECR</strong>).</p>
@@ -61,7 +66,7 @@ export default function Privacy() {
       <p>2.3 We have not appointed a data protection officer, because the law does not require one for a service of this kind. Ahmad deals with all data protection matters personally.</p>
       <h2 id="collect">3. What we collect and where it comes from</h2>
       <p>3.1 <strong>Information you give us.</strong></p>
-      <div className="table-scroll">
+      <div className="table-scroll" role="region" aria-label="What you give us" tabIndex="0">
         <table>
           <thead>
             <tr>
@@ -119,7 +124,7 @@ export default function Privacy() {
       <p>3.5 <strong>Listings.</strong> The opportunities on the site are gathered from public careers and job websites. They describe employers’ programmes, not people, and are not personal data about you.</p>
       <h2 id="use">4. How we use it, and our lawful bases</h2>
       <p>4.1 Data protection law only allows us to use your personal data where we have a lawful basis. The table below sets out each purpose and the basis we rely on.</p>
-      <div className="table-scroll">
+      <div className="table-scroll" role="region" aria-label="How we use it" tabIndex="0">
         <table>
           <thead>
             <tr>
@@ -192,7 +197,7 @@ export default function Privacy() {
       <h2 id="device">6. Storage on your device, and cookies</h2>
       <p>6.1 The site does not use cookies, and runs no advertising, social media or cross-site tracking code.</p>
       <p>6.2 The site does save some information in your browser’s local storage on your own device, so that it works as you’d expect. Under PECR this is allowed without asking for consent, because each item is strictly necessary for a service you have asked for. None of it is used for tracking.</p>
-      <div className="table-scroll">
+      <div className="table-scroll" role="region" aria-label="What’s kept on your device" tabIndex="0">
         <table>
           <thead>
             <tr>
@@ -252,7 +257,7 @@ export default function Privacy() {
       <h2 id="sharing">8. Who we share it with</h2>
       <p>8.1 We do not sell, rent or trade your personal data. We do not share it with employers, recruiters, universities, advertisers or data brokers.</p>
       <p>8.2 We use the following providers, called processors, to run the service. They handle it only to provide their service to us, under their own terms, which include commitments to keep it secure and confidential.</p>
-      <div className="table-scroll">
+      <div className="table-scroll" role="region" aria-label="Who we share it with" tabIndex="0">
         <table>
           <thead>
             <tr>
@@ -302,7 +307,7 @@ export default function Privacy() {
       <p>9.2 Where personal data is transferred outside the UK, it is protected by a safeguard recognised under UK law. Examples are UK adequacy regulations (including the UK Extension to the EU-US Data Privacy Framework, where the provider is certified under it) and the International Data Transfer Agreement or Addendum, where these are included in the provider’s terms. You can ask us for more information about these safeguards.</p>
       <h2 id="retention">10. How long we keep it</h2>
       <p>10.1 We keep personal data only for as long as it is needed for the purposes in <a href="#use">section 4</a>.</p>
-      <div className="table-scroll">
+      <div className="table-scroll" role="region" aria-label="How long we keep it" tabIndex="0">
         <table>
           <thead>
             <tr>
@@ -396,6 +401,8 @@ export default function Privacy() {
       <h2 id="complaints">17. Questions and complaints</h2>
       <p>17.1 If you have a question or concern about how your data is handled, please contact us first at <a href="mailto:info@ahmadstrackr.me">info@ahmadstrackr.me</a>. We will do our best to put it right.</p>
       <p>17.2 You also have the right to complain at any time to the UK’s data protection regulator, the Information Commissioner’s Office (ICO), at <a href="https://ico.org.uk/make-a-complaint/">ico.org.uk/make-a-complaint</a>. Its website also lists its phone number and postal address.</p>
+      </div>
+      </div>
     </Page>
   );
 }

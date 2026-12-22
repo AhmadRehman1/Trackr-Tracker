@@ -23,7 +23,7 @@ whole site: lit means open. Decoration has to say something true about the list.
 ## The City
 - `site/public/skyline.js` draws it (WebGL 2, no library), loaded after the
   page is up by `components/Skyline.jsx`. Pointing at a tower names the firm
-  and the programme. It stops off screen, and draws one still frame with
+  and the programme. It stops off screen, and draws still frames with
   reduced motion or a software renderer.
 - `site/public/sky/*.webp` are stills from the same code (`node
   scripts/skyline.mjs`): before the live one is ready, without WebGL, and
@@ -110,7 +110,7 @@ Every grey leans to petrol. Text is 4.5:1 or better on what's behind it.
 - The footer: wordmark and one line on the left; Product, Help and Legal columns (14px titles, muted links); then a hairline and the disclaimer with © on the right. Same markup on every static page and in `Footer.jsx`. Every tap target is at least 24px (axe target-size).
 - Rows that scroll sideways on phones fade out at the right edge (mask-image).
 - Full-height things use `100dvh` (after a `100vh` fallback).
-- One shadow (`--shadow`), for things that float or lift. Rows in the list are white cards on the page; the board's stages have a bar that goes from dim to lit.
+- One shadow (`--shadow`), for things that float or lift. Rows in the list are white cards on the page; the board's stages have towers (My applications, below).
 - The closing band is the City at night with one lit button of the normal size.
 - Visitor pages grow to 1760px wide, with side margins that scale (24px to 80px), so
   big monitors aren't two-thirds empty. On the front page from 960px the words sit on the left over the dark side of the City; below that the City stands under them. Type and figures grow with the width.
@@ -118,8 +118,17 @@ Every grey leans to petrol. Text is 4.5:1 or better on what's behind it.
   sidebar and cards in a grid (equal heights per row, status controls along
   the bottom); My applications shows the stages side by side; Settings is two
   columns. Phones stay one column.
-- The list's default sort is "Open first": "Taking applications", then
-  "Opening later", each by closing date.
+- The list's default sort is "Open first": "Taking applications"
+  by closing date, then "Opening later", by when each is expected to open.
+- Finding your place in the list (Finder.jsx): from 1200px a rail beside it has
+  a row for each week of closing dates and month of openings, with a floor for
+  each firm; below 1024px a slim bar stays under the header with the search,
+  the type, where you are (it opens the same contents) and the filters. Back
+  and reload return to the same place (the history entry, never storage).
+- My applications: a card has the firm, the programme, what's next and one
+  control, and the rest behind Details. On a computer a card can be dragged to
+  another stage; the button, the menu and the drag share one `move`. On phones
+  the stages with their counts stay under the header and follow the scroll.
 
 ## Words, forms and states
 - Sentence case for every UI string (buttons, labels, headings, menus, tabs,
@@ -138,7 +147,8 @@ the box with `aria-describedby` (any address can sign up, not just a
 university one). The one exception is a lone search box with a
   visible magnifier, which still has an `aria-label`. The list's search has a
   visible "Search" label instead. A card's status select keeps a hidden
-  "Status" label: the chosen stage is always showing and names it.
+  "Status" label: the chosen stage is always showing and names it (on the
+  board, as the heading of the column it's in).
   When fields wrap onto rows, the rows are 16px apart, so each label sits
   with its own box.
 - Sign-up forms say what happens after the tap: who the email comes from
@@ -178,10 +188,10 @@ they are.
 Motion should be noticeable (people should see the page come alive) but calm:
 no bounce, no overshoot, nothing that loops on its own.
 - Durations: 200ms (presses, small fades, menus), 300ms (panels opening: How to apply, Details, Settings), 550ms (entrances), 700ms (the hero screenshot, scroll reveals). Exits are 20% shorter than their entrance (panels close in 240ms, menus in 160ms).
-- Easing: only three curves, the same in CSS and motion.jsx. Ease-out `cubic-bezier(0.25, 1, 0.5, 1)` (`--ease-out`, `EASE`; `--ease` is an alias) for anything arriving, leaving, settling or tied to the scroll; emphasis `cubic-bezier(0.32, 0.72, 0, 1)` (`--ease-emph`, `EMPH`) for the story's bigger moves; ease-in-out `cubic-bezier(0.65, 0, 0.35, 1)` (`--ease-move`, `MOVE`) for things travelling across the screen (cards gliding, the tab underline). No ease-in on screen, no bounce, overshoot or scale above 1.
+- Easing: only three curves, the same in CSS and motion.jsx. Ease-out `cubic-bezier(0.25, 1, 0.5, 1)` (`--ease-out`, `EASE`; `--ease` is an alias) for anything arriving, leaving, settling or tied to the scroll; emphasis `cubic-bezier(0.32, 0.72, 0, 1)` (`--ease-emph`, `EMPH`) for the bigger moves; ease-in-out `cubic-bezier(0.65, 0, 0.35, 1)` (`--ease-move`, `MOVE`) for things travelling across the screen (cards gliding, the tab underline). No ease-in on screen, no bounce, overshoot or scale above 1.
 - Rises: 24px for things arriving after load (never the hero, which is there at first paint), 32px for sections scrolling into view, 16px for cards. List rows are staggered 30ms apart. Firm names pop in (scale 0.9 to 1).
-- Scroll-linked on the front page: where the browser has CSS scroll timelines (`animation-timeline: scroll()/view()`), sections move with the scroll itself, forwards and back, instead of playing once: the hero headline lifts 24px and dims as you leave it; the firm names pop in (the first five staggered), "What's coming up" rises, its rows slide in, and the closing band's headline grows in. Moves are 16 to 24px with the ease-out, and every reveal runs `entry 10%` to `cover 30%`, so it's done before it's a third of the way up the screen. No parallax: nothing moves at a different speed from the page. They use the separate `translate`/`scale` properties, so they add to entrance animations (`transform`) and hover or press. Elsewhere the play-once `a-view` reveals stay; with reduced motion nothing moves.
-- Also with the scroll: the hero's product shot drifts up and settles back as you leave it; the closing band opens out from an inset rounded card to the full width; on the other pages, steps and questions rise in (never a section taller than the screen: `cover` counts its whole height, so the A to Z's letters stayed faded for most of one); and the footer's brand and columns rise in one after another. Never on the list's own rows (a row still rising at the foot of the screen looks faded and takes a tap off target), and never on something already on the first screen (it would sit half-finished). FAQ answers open and close to their own height (`interpolate-size`).
+- Scroll-linked on the front page: where the browser has CSS scroll timelines (`animation-timeline: scroll()/view()`), sections move with the scroll itself, forwards and back, instead of playing once: the hero headline lifts 24px and dims as you leave it; the firm names pop in (the first five staggered), "What's coming up" rises, its rows slide in, and the closing band's headline grows in. Moves are 16 to 24px with the ease-out, and every reveal runs `entry 10%` to `cover 30%`, so it's done before it's a third of the way up the screen. No parallax: nothing on the page moves at a different speed from it (the City behind the flight is the one exception: it holds still and the camera moves). They use the separate `translate`/`scale` properties, so they add to entrance animations (`transform`) and hover or press. Elsewhere the play-once `a-view` reveals stay; with reduced motion nothing moves.
+- Also with the scroll: the hero's product shot drifts up and settles back as you leave it; the closing band opens out from an inset rounded card to the full width; on the other pages, steps, questions, test groups and firm sections rise in; and the footer's brand and columns rise in one after another. Never on the list's own rows (a row still rising at the foot of the screen looks faded and takes a tap off target), and never on something already on the first screen (it would sit half-finished). FAQ answers open and close to their own height (`interpolate-size`).
 - Section headlines on the front page reveal word by word (`Words` in motion.jsx): each word sits in a clipped box and rises from behind its edge, 45ms after the last, with the emphasis curve. The section titles and the closing band's play with the scroll (`words-scroll`); the hero's headline doesn't move at all. Only position moves, never opacity, so contrast never dips, and the heading still reads as one sentence.
 - Between pages, a 220ms ease-out crossfade with the header staying put (`@view-transition`, Chrome and Safari 18.2+; a normal load elsewhere; off with reduced motion). `vt.js` loads before first paint on every page so a crossfade cut short by a redirect isn't reported as an error.
 - What's inside a panel settles in piece by piece as it opens (30ms apart).
@@ -221,15 +231,37 @@ so they never drift from the static pages. The A to Z leads with the firms
 taking applications now, soonest to close first, as white cards; the list
 itself is plain lines, never boxes (548 of them), each beside its own tiny
 tower (`floors()`: one floor a programme, red, amber or dark, with a key and
-the count in words). Its search shows the first matches right under the box,
-because the list is a screen further down. Test prep has the same kind of
+the count in words). Searching hides the
+cards, so the matches come straight under the box. Test prep has the same kind of
 search (`public/prep.js`), by firm or by test. The controls of both stay
 `hidden` until their script runs: without it, each page is still the whole
 list. On wide screens a firm's
 programmes sit on the left and "What the application involves" stays in view
-on the right. Listing titles are ink, not accent; Share buttons are quiet
+on the right. The masthead is that firm's own tower (site/src/tower.js, an SVG
+the Worker writes): a floor for each programme, top to bottom in the page's
+order, a step in the building for each kind, over `sky/quay.webp` (the City's
+low roofs only, so the one tower standing is that firm's). One floor is named
+beside it: the next to close, or the shared one. `/firms.js` names the floor
+you point at, marks its row, and keeps a small tower beside the list with your
+place in it. The tower is a picture of the list, so it's hidden from screen
+readers and skipped by Tab. Listing titles are ink, not accent; Share buttons are quiet
 outlined buttons. A share link (`?l=<key>`) shows the listing first in a
 "Shared with you" box and names it in the link preview.
+On the A to Z the letters stay in view and mark where you are; "Find a firm"
+(any word of its name, or a short or old one: `CALLED` in firms.js) and "Open
+now" are added by `/firms.js`, and hidden without it.
+The long pages (practice, test prep, privacy, terms) have a contents list
+that says where you are (`components/Contents.jsx`, `public/toc.js`): from
+1100px a rail in view on the left, below that a strip flush under the header
+(the legal pages keep theirs in the text). The section you're in has a lit
+square. A click glides there, a jump with reduced motion, and headings land
+clear of whatever is stuck to the top. Don't add a second jump bar. Practice
+opens with "Where you left off" for someone with scores on the device; `vt.js`
+makes room for it before the page draws.
+In the drills, "blue" is `--drill-blue`, never the accent (petrol by day,
+amber by night), and the other colour is named as it looks (`toneName` in
+practice/drills/_shapes.js). Every kind of question is worked out again by
+`test/helpers/practice-check.js`: a new one needs adding there.
 Every practice drill has a picture of itself (`components/DrillPicture.jsx`):
 a night window in either theme, 320 by 180, showing what's on screen in that
 test, with few, large marks so it reads at 120px on a phone. A new drill needs
@@ -237,29 +269,45 @@ one (the build fails without it). Where windows or floors are counted, they
 are the test's real numbers (`test/pages.test.js` checks), and a sum shown is
 right. Amber is the answer or the part you're on, red the wrong one or the
 opposite. They're decoration: the name and what it is are always beside them.
-The front page's "How it works" is a scroll story (Story.jsx): the section
-pins under the header and the scroll scrubs one continuous animation of the
-product, forwards and backwards (new listings slide in, a tap marks one
-applied, the row becomes a card on the board and moves to Online test, the
-board steps back as the email rises in), with the step text crossfading
-beside it and a progress rail. Each part is a Web Animation whose keyframe
-offsets are scroll points. Each step's moves finish in the first two thirds
-of its quarter and the rest is a pause, so it settles before the next step;
-on phones the track is 280svh (about 70svh per step), elsewhere 400svh. On
-touch screens the browser drives the animations from the scroll (a
-ViewTimeline over `.story-runway`, on the compositor, no script per frame);
-elsewhere script sets them each frame, easing towards the scroll (110ms,
-or 50ms after a big jump such as Page Down). Only transform and opacity
-move; parts get their own layers (`will-change`) only while the story is on
-or near the screen (`is-near`), and nothing is measured while scrolling. The picture is HTML on a
-400 by 340 canvas scaled to fit. No screenshots or video; with reduced motion
-it jumps between the four finished pictures.
+The front page's "How it works" is a flight through the City (Flight.jsx,
+Skyline.jsx, public/skyline.js, lib/flight.js). One canvas sits behind the
+hero and everything up to the product shot: it scrolls with the hero, then
+stays while the scroll moves the camera. The parts, in order: only the floors
+closing within a week; up one well-known firm's tower, stopping at the floors
+in the list beside it; from high up, only your own floors lit; then 6am, the
+email, and the sun coming up until the river runs out into the page's own
+colour (a dark page gets first light only). Every firm, count and date in it
+is from today's list (`flightPlan`), and a part with nothing true to show is
+left out. The words are ordinary sections (`.leg`) that scroll over the
+picture and hold for a while (`position: sticky`), each bringing its own dark
+scrim: never pin or crossfade text by script. `routeAt` turns the scroll into
+a place on the camera's route (even steps rest on a shot, odd ones travel);
+add a shot in `shots` in skyline.js and a `.leg` for it. Nothing is measured
+while scrolling. The camera glides after the scroll (130ms), the picture
+drops resolution when a device can't keep up, and only the part on screen is
+drawn. With reduced motion, or no graphics chip, the picture changes once per
+part and nothing flies; without WebGL the still picture stays.
+The tab icon is `/favicon.svg` (its own cut on a 16px grid, from brand.mjs)
+with `/favicon.ico`. Browsers keep a tab icon by its address, so a new
+picture needs a new file name.
 Layout from 1024px wide: filters in a sticky sidebar, listings as a card
-grid, and My applications as one row of stages read left to right (Applied,
-Online test, Interview, Offer, then Rejected and Not interested), scrolling
-sideways inside the board, never the page. Below 1024px the filters fold
+grid, and My applications as four stages read left to right (Applied, Online
+test, Interview, Offer), Rejected and Not interested behind one quiet button
+under them. Below 1024px the filters fold
 behind a "Filters and sort" button. Listings open now come first, then
 "Opening later", then "Closed".
+My applications (Pipeline.jsx, BoardCard.jsx): a card shows the firm, the
+programme, what's next and when, and one control in two parts (the next stage,
+and an arrow for every stage); the date, practice, notes and closing date are
+behind "Details". A stage's tower has a floor for each application: red has a
+date within a week, lit a later one (or it's an offer), dim none yet. With a
+mouse, cards are dragged between stages (lib/drag.js, no library), with
+Rejected and Not interested at the foot of the screen while one is held; on
+touch and keyboards the card's own control does it. Every way in calls the
+same `move`, so saving, undo and failures are the same. Below 1024px a bar of
+stages with their counts stays under the header and follows the scroll. A date
+belongs to its stage: moving on from a test takes its date off
+(lib/board.js), and moving back puts it back.
 A visit's `?ref=` (and utm_source) rides along in the address to every
 page of ours, so it reaches whichever sign-up form is used: the Worker adds
 it to the internal `<a href>`s in the HTML it serves, and `/carry.js` (on
@@ -267,7 +315,7 @@ every page) adds it to a link drawn by script as it's followed
 (site/app/src/lib/carry.js has the rules). So link to our pages with plain
 root-relative `<a href="/...">`, never by setting `location` in script, and
 never keep the label in a cookie or storage (the privacy policy says so).
-Keep the front page short: hero, firms, what's coming up, call to action.
+Keep the front page to: hero, the flight, the product shot, firms, what's coming up, call to action.
 Longer explanations belong on their own page.
 
 ## Emails

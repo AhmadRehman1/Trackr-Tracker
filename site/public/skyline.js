@@ -9,6 +9,11 @@
 // antialiased buffer, then one full-screen pass that adds the sky, the glow
 // around lit windows and the river's reflection. Towers stand straight: the
 // horizon is placed by shifting the lens, not by tilting the camera.
+//
+// Scrolling on from the hero flies the camera through it (`shots` below):
+// this week's closing floors alone, up one firm's tower, only the floors
+// you're going for, then dawn. site/app/src/lib/flight.js turns the scroll
+// into a place on that route.
 
 const FLOOR_MAX = 1.9; // a floor's height; less when one firm has very many
 const TALLEST = 64;
@@ -19,23 +24,24 @@ const SHORE = 7; // where the river starts
 const CITY_VS = `#version 300 es
 precision highp float;
 layout(location=0) in vec3 p; layout(location=1) in vec3 n;
-layout(location=2) in vec3 off; layout(location=3) in vec3 size; layout(location=4) in vec4 info; // state, seed, tower, order
+layout(location=2) in vec3 off; layout(location=3) in vec3 size; layout(location=4) in vec4 info; layout(location=5) in float mine; // state, seed, tower, order; one of yours
 uniform mat4 vp; uniform vec3 eye; uniform float rise;
-out vec3 vN; out vec2 vUV; out vec3 vW; flat out vec4 vI; flat out vec3 vS; out float vOn;
+out vec3 vN; out vec2 vUV; out vec3 vW; flat out vec4 vI; flat out vec3 vS; flat out float vMine; out float vOn;
 void main(){
   vec3 q = p*size; 
   float t = clamp(rise*1.9 - info.w*0.9, 0., 1.);
   vOn = t;
   vec3 w = off + q;
-  vN = n; vW = w; vI = info; vS = size;
+  vN = n; vW = w; vI = info; vS = size; vMine = mine;
   vUV = abs(n.x)>.5 ? vec2(p.z*size.z, p.y*size.y) : abs(n.z)>.5 ? vec2(p.x*size.x, p.y*size.y) : p.xz*size.xz;
   gl_Position = vp*vec4(w,1.);
 }`;
 
 const CITY_FS = `#version 300 es
 precision highp float;
-in vec3 vN; in vec2 vUV; in vec3 vW; flat in vec4 vI; flat in vec3 vS; in float vOn;
+in vec3 vN; in vec2 vUV; in vec3 vW; flat in vec4 vI; flat in vec3 vS; flat in float vMine; in float vOn;
 uniform vec3 eye; uniform float pick; uniform float pickFloor; uniform float dawn;
+uniform vec3 power; uniform vec3 star; uniform float own; uniform float day; // how bright dark, open and last-week floors are; the featured tower, its floor, how much; yours; daylight
 out vec4 o;
 float h(vec3 p){ p = fract(p*vec3(.1031,.1030,.0973)); p += dot(p,p.yxz+33.33); return fract((p.x+p.y)*p.z); }
 void main(){
@@ -44,11 +50,12 @@ void main(){
   float d = length(vW-eye);
   // Glass, darker towards the viewer, catching the dawn from the right.
   vec3 body = mix(vec3(.012,.040,.052), vec3(.030,.082,.100), fract(seed*7.3));
+  body = mix(body, vec3(.33,.45,.50)+.16*fract(seed*5.1), day);
   vec3 c;
   if (state < -2.5) {
     // Streets: dark, with the lamps' light pooling between the blocks.
     vec2 q = abs(fract(vW.xz/vec2(11.4,17.))-.5);
-    c = vec3(.012,.034,.042) + vec3(.40,.215,.085)*(exp(-min(q.x*11.4,q.y*17.)*.9)*.55+.05)*smoothstep(7.1,2.,vW.z);
+    c = vec3(.012,.034,.042) + day*vec3(.40,.50,.52) + (1.-day)*vec3(.40,.215,.085)*(exp(-min(q.x*11.4,q.y*17.)*.9)*.55+.05)*smoothstep(7.1,2.,vW.z);
   } else if (vN.y > .5) {
     c = body*1.5 + vec3(.10,.085,.070)*(.5+dawn);
   } else {
@@ -69,14 +76,20 @@ void main(){
       else { lamp = mix(vec3(1.,.22,.12), vec3(1.,.38,.20), r); lit = r < .05 ? .4 : .80+.45*fract(r*13.); }
       lit *= smoothstep(0.,1.,vOn*1.6-r*.6);
       if (side>.5||vN.x<-.5) lit *= .8;
+      float feat = abs(vI.z-star.x)<.5 ? star.z : 0.;
+      lit *= mix(state<.5 ? power.x : state<1.5 ? power.y : power.z, 1., feat);
+      if (feat > 0. && abs(floor(vW.y/vS.y*.94)-star.y)<.5) { lit = mix(lit, 1.3, feat); lamp = mix(lamp, vec3(1.,.95,.86), .5*feat); }
+      // Yours: that floor bright, the rest of its tower just enough to see which it is.
+      if (vMine > .1) { bool mineHere = vMine > .7; lit = mix(lit, mineHere ? 1.8+.3*fract(r*9.) : .30, own); lamp = mix(lamp, mineHere ? vec3(1.,.88,.62) : vec3(1.,.72,.40), own); }
+      lit *= 1.-.72*day;
       if (here) { lit = max(lit,.35)*1.25; if (pickFloor > -.5 && abs(floor(vW.y/vS.y*.94)-pickFloor)<.5) { lit = 1.35; lamp = mix(lamp, vec3(1.,.95,.86), .55); } }
       c = mix(c, lamp*lit, cover*(state<.5 ? .85 : 1.));
     } else if (vI.x < -1.5) { c = vec3(1.,.20,.12)*1.1; } // the light on a mast
   }
   // Street light at the foot of everything, then haze with distance.
-  if (state > -2.5) c += vec3(.36,.20,.085)*exp(-vW.y*.62)*.42;
+  if (state > -2.5) c += vec3(.36,.20,.085)*exp(-vW.y*.62)*.42*(1.-day);
   float haze = (1.-exp(-max(d-92.,0.)*.0165))*mix(1., .5, smoothstep(0.,40.,vW.y));
-  c = mix(c, mix(vec3(.060,.150,.170), vec3(.50,.300,.180), smoothstep(-60.,50.,vW.x)*.72+dawn*.25), haze*.86);
+  c = mix(c, mix(vec3(.060,.150,.170), vec3(.50,.300,.180), smoothstep(-60.,50.,vW.x)*.72+dawn*.25)*(1.-day)+vec3(.80,.85,.83)*day, haze*.86);
   // The ground runs out into the haze rather than ending in a line.
   float a = state < -2.5 ? 1.-smoothstep(105.,205.,d) : 1.;
   o = vec4(c*a,a);
@@ -87,7 +100,7 @@ void main(){ vec2 p = vec2((gl_VertexID<<1)&2, gl_VertexID&2); gl_Position = vec
 
 const SKY_FS = `#version 300 es
 precision highp float;
-uniform sampler2D city; uniform vec2 res; uniform float shore; uniform float hor; uniform float sun; uniform float time; uniform float dawn; uniform float fadeL;
+uniform sampler2D city; uniform vec2 res; uniform float shore; uniform float hor; uniform float sun; uniform float time; uniform float dawn; uniform float fadeL; uniform float slope; uniform float day; uniform vec3 ground; uniform float high;
 out vec4 o;
 float hash(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
 float noise(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y); }
@@ -97,15 +110,18 @@ vec3 sky(vec2 uv){
   float y = max(uv.y-hor,0.)/(1.-hor);
   float x = (uv.x-sun)*asp;
   vec3 top = vec3(.016,.066,.086), mid = vec3(.040,.180,.212), low = vec3(.330,.355,.320), fire = vec3(1.,.600,.300);
+  top = mix(top, vec3(.42,.63,.70), day); mid = mix(mid, vec3(.70,.82,.83), day); low = mix(low, vec3(.99,.90,.76), day); fire = mix(fire, vec3(1.,.80,.55), day);
   vec3 c = mix(mid, top, smoothstep(.10,.85,y));
   float near = exp(-x*x*(1.15-.5*dawn));
   c = mix(c, low, exp(-y*4.6)*(.50+.45*near));
   c = mix(c, fire, exp(-y*7.5)*near*(.74+.2*dawn));
+  // From high up, what lies past the last streets is dark land, not sky.
+  c = mix(c, vec3(.075,.105,.110), high*smoothstep(.0,.16,hor-uv.y)*(1.-day));
   // Long thin cloud, lit from underneath.
   float cl = smoothstep(.50,.86, fbm(vec2(uv.x*asp*1.5+time*.004, uv.y*15.)))*smoothstep(.02,.20,y)*(1.-smoothstep(.45,.95,y));
-  c += cl*mix(vec3(.018,.050,.056), vec3(.42,.205,.10), near*exp(-y*2.6))*1.05;
+  c += cl*mix(vec3(.018,.050,.056), vec3(.42,.205,.10), near*exp(-y*2.6))*1.05*(1.-.7*day);
   vec2 g = uv*res/2.6; float s = hash(floor(g));
-  c += step(.9986,s)*vec3(.75,.88,.92)*smoothstep(.35,.9,y)*.55*fract(s*917.)*(1.-dawn);
+  c += step(.9986,s)*vec3(.75,.88,.92)*smoothstep(.35,.9,y)*.55*fract(s*917.)*(1.-dawn)*(1.-day);
   return c;
 }
 vec3 view(vec2 uv, float lod){ vec4 t = textureLod(city, uv, lod); return mix(sky(uv), t.rgb/max(t.a,.001), t.a); }
@@ -113,19 +129,21 @@ vec3 glow(vec2 uv){
   vec3 b = vec3(0.);
   float j = hash(gl_FragCoord.xy+fract(time))-.5;
   for (int i=2;i<7;i++){ float l=float(i); vec2 q = uv + j*exp2(l)*.28/res; vec3 t = textureLod(city,q,l).rgb; b += max(t-.085,0.)*(i<4?.30:.42); }
-  return b;
+  return b*(1.-.94*day);
 }
 void main(){
   vec2 uv = gl_FragCoord.xy/res; vec3 c;
-  if (uv.y > shore) {
+  // The river's edge leans as the camera turns.
+  float edge = shore + slope*(uv.x-.5);
+  if (uv.y > edge) {
     c = view(uv,0.) + glow(uv);
   } else {
     // The river: the city upside down, broken up by the water, softer nearer to you.
-    float d = (shore-uv.y)/max(shore,.001);
+    float d = (edge-uv.y)/max(edge,.001);
     float px = (uv.x-.5)*res.x/res.y;
     float persp = 1./(.06+d);
     float w = noise(vec2(px*persp*2.2+time*.18, persp*13.-time*.5))-.5 + .5*(noise(vec2(px*persp*7.-time*.25, persp*34.-time*.8))-.5);
-    vec2 r = vec2(uv.x + w*.016*(.25+d*1.4), shore + (shore-uv.y)*1.12 + w*.045*(.15+d));
+    vec2 r = vec2(uv.x + w*.016*(.25+d*1.4), edge + (edge-uv.y)*1.12 + w*.045*(.15+d));
     vec3 s = vec3(0.);
     for (int i=0;i<5;i++){ float k=float(i)/4.; vec2 q = r+vec2(0.,(k-.35)*.06*(.25+d*1.6)); s += view(q, 1.+d*2.6)+glow(q)*.8; }
     s /= 5.;
@@ -135,8 +153,10 @@ void main(){
   }
   // Quieter behind the headline.
   float left = 1.-smoothstep(0.,.62,uv.x);
-  c *= 1.-fadeL*left*.30;
+  c *= 1.-fadeL*left*.30*(1.-day);
   c = c/(1.+max(max(c.r,c.g),c.b)*.16)*1.12;
+  // By day the water takes the colour of the page it runs into.
+  if (uv.y < edge) c = mix(c, ground, day*smoothstep(0.,.9,(edge-uv.y)/max(edge,.001)));
   c += (hash(gl_FragCoord.xy+fract(time)*61.)-.5)*.016;
   o = vec4(c,1.);
 }`;
@@ -179,7 +199,7 @@ function plan(firms) {
   return { towers, floorH };
 }
 
-/** Every box to draw: [offset 3, size 3, state, seed, tower, order]. */
+/** Every box to draw: [offset 3, size 3, state, seed, tower, order, yours]. */
 function boxes({ towers, floorH }) {
   const out = [];
   for (const t of towers) {
@@ -187,18 +207,68 @@ function boxes({ towers, floorH }) {
     t.firm.floors.forEach((f, k) => {
       const up = k / t.n;
       const s = t.n < 9 ? 1 : up > cut[1] ? 0.66 : up > cut[0] ? 0.84 : 1;
-      out.push(t.x, k * floorH, t.z, t.w * s, floorH * 0.94, t.d * s, f.state, (t.seed + k * 0.137) % 1, t.i, Math.min(1, t.order * 0.7 + up * 0.3));
-      out.push(t.x, (k + 0.94) * floorH, t.z, t.w * s * 0.93, floorH * 0.06, t.d * s * 0.93, -1, t.seed, -9, 0);
+      out.push(t.x, k * floorH, t.z, t.w * s, floorH * 0.94, t.d * s, f.state, (t.seed + k * 0.137) % 1, t.i, Math.min(1, t.order * 0.7 + up * 0.3), f.mine ? 1 : t.firm.floors.some((o) => o.mine) ? 0.4 : 0);
+      out.push(t.x, (k + 0.94) * floorH, t.z, t.w * s * 0.93, floorH * 0.06, t.d * s * 0.93, -1, t.seed, -9, 0, 0);
     });
     if (t.n >= 11) {
-      out.push(t.x, t.h, t.z, 0.24, 5 + t.seed * 4, 0.24, -1, t.seed, -9, 0);
-      out.push(t.x, t.h + 5 + t.seed * 4, t.z, 0.46, 0.46, 0.46, -2, t.seed, -9, 0);
-    } else if (t.n < 6 && t.seed > 0.45) out.push(t.x + (t.seed - 0.7) * 2, t.h, t.z, 1.1, 0.7, 1.2, -1, t.seed, -9, 0);
+      out.push(t.x, t.h, t.z, 0.24, 5 + t.seed * 4, 0.24, -1, t.seed, -9, 0, 0);
+      out.push(t.x, t.h + 5 + t.seed * 4, t.z, 0.46, 0.46, 0.46, -2, t.seed, -9, 0, 0);
+    } else if (t.n < 6 && t.seed > 0.45) out.push(t.x + (t.seed - 0.7) * 2, t.h, t.z, 1.1, 0.7, 1.2, -1, t.seed, -9, 0, 0);
   }
   // The ground, back from the river's edge.
-  out.push(0, -0.6, SHORE - 170, 900, 0.6, 340, -3, 0.2, -9, 0);
+  out.push(0, -0.6, SHORE - 170, 900, 0.6, 340, -3, 0.2, -9, 0, 0);
   return new Float32Array(out);
 }
+
+/** The first tower a ray meets: { t, at (how far), k (which floor) }, or null. */
+function cast(city, eye, dir) {
+  let best = null;
+  for (const t of city.towers) {
+    let [t0, t1] = [0, 1e9];
+    for (const [o, d, lo, hi] of [[eye[0], dir[0], t.x - t.w / 2, t.x + t.w / 2], [eye[1], dir[1], 0, t.h], [eye[2], dir[2], t.z - t.d / 2, t.z + t.d / 2]]) {
+      const [a, b] = [(lo - o) / (d || 1e-9), (hi - o) / (d || 1e-9)];
+      t0 = Math.max(t0, Math.min(a, b));
+      t1 = Math.min(t1, Math.max(a, b));
+    }
+    if (t0 < t1 && (!best || t0 < best.at)) best = { t, at: t0, k: Math.min(t.n - 1, Math.max(0, Math.floor((eye[1] + dir[1] * t0) / city.floorH))) };
+  }
+  return best;
+}
+
+/**
+ * A camera standing `far` from a point of the city, `turn` radians round to
+ * its left, at height `up`, with that point at (x, y) on the screen.
+ */
+function aim([px, py, pz], turn, far, up, focal, x, y) {
+  return { eye: [px - far * Math.sin(turn), up, pz + far * Math.cos(turn)], yaw: turn, focal, cx: x, horizon: y + (focal * (py - up)) / far };
+}
+
+/** The side of a tower with the clearest view of these floors, from how far and how much higher up. */
+function clearest(city, t, floors) {
+  let best = null;
+  for (const [far, lift] of [[30, 2.2], [30, 6], [34, 10], [36, 14], [25, 6]]) {
+    for (let deg = -56; deg <= 56; deg += 7) {
+      const turn = (deg * Math.PI) / 180;
+      let seen = 0;
+      for (const k of floors) {
+        const y = (k + 0.5) * city.floorH;
+        const { eye } = aim([t.x, y, t.z], turn, far, y + lift, 1, 0, 0);
+        for (const side of [-0.35, 0, 0.35]) {
+          const to = [t.x + side * t.w * Math.cos(turn), y, t.z + side * t.w * Math.sin(turn)];
+          if (cast(city, eye, to.map((v, i) => v - eye[i]))?.t === t) seen++;
+        }
+      }
+      // A little to one side shows two faces, which looks better than square on.
+      const score = seen / (floors.length * 3) - Math.abs(Math.abs(deg) - 24) / 220 - lift / 120;
+      if (!best || score > best.score) best = { score, turn, far, lift };
+    }
+  }
+  return best;
+}
+
+const mix = (a, b, t) => a + (b - a) * t;
+const mixAll = (a, b, t) => (Array.isArray(a) ? a.map((v, i) => mix(v, b[i], t)) : mix(a, b, t));
+const smooth = (t) => t * t * t * (t * (t * 6 - 15) + 10);
 
 function cube() {
   const v = [];
@@ -235,11 +305,16 @@ function program(gl, vs, fs) {
  * - frame(): { shore, top, core, quiet } where the river starts and how high the tallest tower
  *   may reach (px from the canvas's top), where the middle of the city stands (0 to 1 across),
  *   and how much to darken behind text on the left (0 to 1)
+ *   On the flight it also gives { stops, at, win, day }: the shots in order ("hero", "week", "firm",
+ *   "mine", "dawn", "day"), how far along (even steps rest on a shot, odd ones travel to the next),
+ *   the part of the canvas on screen { top, h }, and how light the morning gets (0 to 1)
+ * - star, climb: the firm whose tower the "firm" shot goes up, and the floors it stops at; ground: the page's colour, which the river turns to by day
+ * - onDraw({ stop, q, moving, where(firm, floor) }): after each frame, for labels that stay on a floor
  * - onPick({ firm, floor, x, y } | null): the floor under the pointer
  * - still: one picture, redrawn only when something changes
- * Returns { pick(x, y), spots(names), stop() }, or null when it can't.
+ * Returns { still, pick(x, y), lean(x, y), redraw(), stop() }, or null when it can't.
  */
-export function skyline(canvas, firms, { frame, onPick, onReady, still = false } = {}) {
+export function skyline(canvas, firms, { frame, onPick, onReady, onDraw, star, climb: climbed = [0], ground = () => [0.94, 0.957, 0.957], still = false } = {}) {
   const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, powerPreference: "low-power" });
   if (!gl || !firms.length) return null;
   // Drawn by the processor, not a graphics chip: one picture, so it never slows the page.
@@ -248,8 +323,14 @@ export function skyline(canvas, firms, { frame, onPick, onReady, still = false }
 
   const city = plan(firms);
   const data = boxes(city);
-  const count = data.length / 10;
+  const count = data.length / 11;
   const top = Math.max(...city.towers.map((t) => t.h)) + 9;
+  const towerOf = new Map(city.towers.map((t) => [t.firm.name, t]));
+  const hottest = [...city.towers].sort((a, b) => b.firm.floors.filter((f) => f.state === 2).length - a.firm.floors.filter((f) => f.state === 2).length)[0];
+  const starred = towerOf.get(star);
+  const climb = starred && climbed.filter((k) => k < starred.n);
+  const side = starred && clearest(city, starred, climb);
+  const middle = [28, 0, -30];
   const A = program(gl, CITY_VS, CITY_FS);
   const B = program(gl, SKY_VS, SKY_FS);
   const vao = gl.createVertexArray();
@@ -262,9 +343,9 @@ export function skyline(canvas, firms, { frame, onPick, onReady, still = false }
   }
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
-  for (const [i, n, o] of [[2, 3, 0], [3, 3, 12], [4, 4, 24]]) {
+  for (const [i, n, o] of [[2, 3, 0], [3, 3, 12], [4, 4, 24], [5, 1, 40]]) {
     gl.enableVertexAttribArray(i);
-    gl.vertexAttribPointer(i, n, gl.FLOAT, false, 40, o);
+    gl.vertexAttribPointer(i, n, gl.FLOAT, false, 44, o);
     gl.vertexAttribDivisor(i, 1);
   }
   const blank = gl.createVertexArray();
@@ -279,13 +360,17 @@ export function skyline(canvas, firms, { frame, onPick, onReady, still = false }
   let view = null; // the numbers that put a point of the city on the screen
   const look = { x: 0, tx: 0, y: 0, ty: 0 };
   let picked = null;
+  let route = 0, slow = 0; // how far along the flight
   let raf = 0, begun = 0, last = 0, seen = true, stopped = false;
+
+  // Fewer pixels when the device can't keep up (see tick).
+  let sharp = 1;
 
   function resize() {
     const box = canvas.getBoundingClientRect();
     cssW = box.width;
     cssH = box.height;
-    const dpr = Math.min(devicePixelRatio || 1, cssW > 1600 ? 1.25 : cssW < 700 ? 2 : 1.75);
+    const dpr = Math.min(devicePixelRatio || 1, cssW > 1600 ? 1.25 : cssW < 700 ? 2 : 1.75) * sharp;
     const w = Math.max(2, Math.round(cssW * dpr));
     const h = Math.max(2, Math.round(cssH * dpr));
     if (w === W && h === H) return;
@@ -306,24 +391,70 @@ export function skyline(canvas, firms, { frame, onPick, onReady, still = false }
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
   }
 
+  /**
+   * The camera and the lights for each part of the front page. `w` is the
+   * part of the canvas on screen; `q` is how far through its rest a shot is
+   * (0 to 1), so each keeps moving a little while you read.
+   */
+  function shots(f, time) {
+    const w = f.win ?? { top: 0, h: cssH };
+    const wide = cssW >= 960;
+    const [x, y] = [cssW * (wide ? 0.69 : 0.54), (part) => w.top + w.h * part];
+    const size = Math.min(w.h, cssW * 1.5);
+    const all = { power: [1, 1, 1], feat: 0, own: 0, dawn: 0, day: 0, sun: null };
+    return {
+      hero() {
+        const shoreY = f.shore ?? cssH * 0.78;
+        // px per unit at the middle of the city, so the tallest tower just fits.
+        const focal = ((shoreY - (f.top ?? cssH * 0.12)) / top) * DIST;
+        const eye = [look.x * 5 + (still ? 0 : Math.sin(time * 0.05) * 2.2), 16.5 - look.y * 4, DIST - 22];
+        // The water's edge goes exactly at shoreY.
+        return { ...all, eye, yaw: -eye[0] / (DIST * 1.1), focal, cx: cssW * (f.core ?? 0.68) - focal * (30 / DIST), horizon: shoreY - (focal * eye[1]) / (eye[2] - SHORE), dawn: f.dawn ?? 0 };
+      },
+      // Low over the water, towards the firm with the most closing this week.
+      week: (q) => ({ ...all, ...aim([hottest.x, hottest.h * 0.45, hottest.z], mix(-0.2, -0.13, q), mix(66, 58, q), 13, size * 1.12, x, y(wide ? 0.52 : 0.72)), power: [0.12, 0.09, 1.35] }),
+      // One tower, going up it floor by floor.
+      firm(q) {
+        // Between the floors on the list, resting a little on each.
+        const step = q * (Math.min(f.steps ?? climb.length, climb.length) - 1);
+        const i = Math.min(climb.length - 1, Math.floor(step));
+        const k = mix(climb[i], climb[i + 1] ?? climb[i], smooth(step - i));
+        return { ...all, ...aim([starred.x, (k + 0.5) * city.floorH, starred.z], side.turn + mix(-0.05, 0.05, q), side.far, (k + 0.5) * city.floorH + side.lift, size * 0.92, x, y(wide ? 0.56 : 0.8)), power: [0.45, 0.24, 0.24], feat: 1, floor: climb[Math.round(step)] };
+      },
+      // High up, looking down over all of it.
+      mine: (q) => ({ ...all, ...aim(middle, mix(0.1, 0.17, q), 112, mix(44, 39, q), size * (wide ? 1.22 : 1.12), wide ? cssW * 0.62 : x, y(wide ? 0.66 : 0.8)), power: [0.05, 0.05, 0.05], own: 1 }),
+      // Back over the river as it gets light.
+      dawn: (q) => ({ ...all, ...aim(middle, mix(0.06, 0.02, q), 112, mix(15, 12, q), size * 1.12, x, y(wide ? 0.7 : 0.84)), power: [1, 0.9, 0.95], own: 0.6, dawn: mix(0.5, 1, q), day: mix(0, 0.1, q) }),
+      day: () => ({ ...all, ...aim(middle, 0, 120, 12, size * 1.12, x, y(wide ? 0.7 : 0.84)), dawn: 1, day: f.day ?? 1 }),
+    };
+  }
+
+  /** The camera now: resting on a shot, or part way between two. */
+  function camera(f, time) {
+    const all = shots(f, time);
+    const stops = (f.stops ?? ["hero"]).map((id) => (id === "firm" && !starred ? "mine" : id));
+    const last = stops.length * 2 - 1;
+    const at = Math.min(last - 0.0001, Math.max(0, still ? Math.round((route - 0.5) / 2) * 2 + 0.5 : route));
+    const leg = Math.floor(at);
+    const [i, t] = [leg >> 1, at - leg];
+    if (leg % 2 === 0) return { ...all[stops[i]](t), stop: stops[i], q: t, moving: false };
+    const [a, b] = [all[stops[i]](1), all[stops[i + 1]](0)];
+    const out = { stop: t < 0.5 ? stops[i] : stops[i + 1], q: t < 0.5 ? 1 : 0, moving: true, floor: a.feat ? a.floor : b.floor };
+    for (const key of ["eye", "yaw", "cx", "horizon", "power", "feat", "own", "dawn", "day"]) out[key] = mixAll(a[key], b[key], smooth(t));
+    // The sun comes up once the words have left.
+    if (stops[i + 1] === "day") out.day = mix(a.day, b.day, smooth(Math.max(0, (t - 0.4) / 0.6)));
+    out.focal = Math.exp(mix(Math.log(a.focal), Math.log(b.focal), smooth(t)));
+    return out;
+  }
+
   function draw(now) {
     if (!W) return;
     const f = frame?.() ?? {};
-    const shoreY = f.shore ?? cssH * 0.78;
-    const high = shoreY - (f.top ?? cssH * 0.12);
     const time = still ? 40 : now / 1000;
     const rise = still ? 1 : Math.min(1, (now - begun) / 2600);
-    const dawn = f.dawn ?? 0;
-    // px per unit at the middle of the city, so the tallest tower just fits.
-    const scale = high / top;
-    const focal = scale * DIST;
-    const eye = [look.x * 5 + (still ? 0 : Math.sin(time * 0.05) * 2.2), 16.5 - look.y * 4, DIST - 22];
-    const yaw = -eye[0] / (DIST * 1.1);
-    const core = f.core ?? 0.68;
-    // The water's edge goes exactly at shoreY.
-    const shorePx = (focal * eye[1]) / (eye[2] - SHORE);
-    const horizon = shoreY - shorePx;
-    const cx = cssW * core - focal * (30 / DIST);
+    const shot = camera(f, time);
+    const { yaw, focal, cx, horizon, dawn, day } = shot;
+    const eye = shot.stop === "hero" && !shot.moving ? shot.eye : [shot.eye[0] + look.x * 1.2, shot.eye[1] - look.y * 0.8, shot.eye[2]];
     view = { eye, yaw, focal, cx, horizon };
     const [c, s] = [Math.cos(yaw), Math.sin(yaw)];
     const [near, far] = [4, 400];
@@ -352,6 +483,10 @@ export function skyline(canvas, firms, { frame, onPick, onReady, still = false }
     gl.uniform3fv(A.u.eye, eye);
     gl.uniform1f(A.u.rise, rise);
     gl.uniform1f(A.u.dawn, dawn);
+    gl.uniform1f(A.u.day, day);
+    gl.uniform3fv(A.u.power, shot.power);
+    gl.uniform3f(A.u.star, starred?.i ?? -5, shot.floor ?? -1, shot.feat);
+    gl.uniform1f(A.u.own, shot.own);
     gl.uniform1f(A.u.pick, picked ? picked.t.i : -5);
     gl.uniform1f(A.u.pickFloor, picked ? picked.k : -1);
     gl.bindVertexArray(vao);
@@ -367,14 +502,40 @@ export function skyline(canvas, firms, { frame, onPick, onReady, still = false }
     gl.disable(gl.DEPTH_TEST);
     gl.useProgram(B.p);
     gl.uniform2f(B.u.res, W, H);
-    gl.uniform1f(B.u.shore, 1 - shoreY / cssH);
+    // The river's edge: a straight line across the screen, or none once the camera is over the city.
+    const over = eye[2] - SHORE;
+    const edge = (px) => horizon + (focal * eye[1] * (c - (s * (px - cx)) / focal)) / over;
+    gl.uniform1f(B.u.shore, over > 2 ? 1 - edge(cssW / 2) / cssH : -1);
+    gl.uniform1f(B.u.slope, over > 2 ? (edge(0) - edge(cssW)) / cssH : 0);
     gl.uniform1f(B.u.hor, 1 - horizon / cssH);
-    gl.uniform1f(B.u.sun, Math.min(0.94, core + 0.08));
+    // The sun stays where it rises as the camera turns.
+    gl.uniform1f(B.u.sun, (cx + focal * Math.tan(0.37 - yaw)) / cssW);
+    gl.uniform1f(B.u.day, day);
+    gl.uniform1f(B.u.high, Math.min(1, Math.max(0, (eye[1] - 18) / 22)));
+    gl.uniform3fv(B.u.ground, ground());
     gl.uniform1f(B.u.time, time);
     gl.uniform1f(B.u.dawn, dawn);
     gl.uniform1f(B.u.fadeL, f.quiet ?? 0);
     gl.bindVertexArray(blank);
+    // Only the part that's on screen: on a phone the canvas is taller than that. A still
+    // picture is drawn whole, as it isn't drawn again for every scroll.
+    const px = H / cssH;
+    const [from, to] = f.win && !still ? [Math.max(0, f.win.top), Math.min(cssH, f.win.top + f.win.h)] : [0, cssH];
+    gl.enable(gl.SCISSOR_TEST);
+    gl.scissor(0, Math.floor((cssH - to) * px), W, Math.max(1, Math.ceil((to - from) * px)));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.disable(gl.SCISSOR_TEST);
+    onDraw?.({ stop: shot.stop, q: shot.q, moving: shot.moving, where });
+  }
+
+  /** Where a firm's floor is on the canvas now (CSS px, its two edges), and whether anything stands in front of it. */
+  function where(name, k) {
+    const t = towerOf.get(name);
+    if (!t || !view) return null;
+    const p = project(view, t.x, (k + 0.5) * city.floorH, t.z + t.d / 2);
+    const at = [t.x, (k + 0.5) * city.floorH, t.z + t.d / 2 - 0.1];
+    const seen = cast(city, view.eye, at.map((v, i) => v - view.eye[i]))?.t === t;
+    return { x: p.x + (t.w / 2) * p.scale, left: p.x - (t.w / 2) * p.scale, y: p.y, seen };
   }
 
   function tick(now) {
@@ -386,6 +547,19 @@ export function skyline(canvas, firms, { frame, onPick, onReady, still = false }
     const ease = 1 - Math.exp(-dt / 420);
     look.x += (look.tx - look.x) * ease;
     look.y += (look.ty - look.y) * ease;
+    // The camera glides after the scroll, so a mouse wheel's steps don't show.
+    const goal = frame?.().at ?? 0;
+    if (still || Math.abs(goal - route) < 0.0005) route = goal;
+    else route += (goal - route) * (1 - Math.exp(-dt / 130));
+    // Struggling (under about 40 frames a second for a while): draw fewer pixels.
+    if (!still && dt > 0) {
+      slow = dt > 25 ? slow + 1 : Math.max(0, slow - 0.5);
+      if (slow > 40 && sharp > 0.55) {
+        sharp *= 0.8;
+        slow = 0;
+        resize();
+      }
+    }
     draw(now);
     onReady?.();
     onReady = null;
@@ -409,17 +583,7 @@ export function skyline(canvas, firms, { frame, onPick, onReady, still = false }
     const [c, s] = [Math.cos(yaw), Math.sin(yaw)];
     const [vx, vy] = [(px - cx) / focal, (horizon - py) / focal];
     const dir = [c * vx + s, vy, s * vx - c];
-    let best = null;
-    for (const t of city.towers) {
-      let [t0, t1] = [0, 1e9];
-      for (const [o, d, lo, hi] of [[eye[0], dir[0], t.x - t.w / 2, t.x + t.w / 2], [eye[1], dir[1], 0, t.h], [eye[2], dir[2], t.z - t.d / 2, t.z + t.d / 2]]) {
-        const [a, b] = [(lo - o) / (d || 1e-9), (hi - o) / (d || 1e-9)];
-        t0 = Math.max(t0, Math.min(a, b));
-        t1 = Math.min(t1, Math.max(a, b));
-      }
-      if (t0 < t1 && (!best || t0 < best.at)) best = { t, at: t0, k: Math.min(t.n - 1, Math.max(0, Math.floor((eye[1] + dir[1] * t0) / city.floorH))) };
-    }
-    return best;
+    return cast(city, eye, dir);
   }
 
   function pick(px, py) {

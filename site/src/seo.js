@@ -106,8 +106,8 @@ export function heroHtml({ listings, firstUpload = null, lastChecked = null }, n
   const n = liveNumbers(listings, firstUpload);
   const proof = proofLine(n.listed, lastChecked, now) ?? "";
   const stat = (value, label) => `<div class="hero-stat"><dt>${label}</dt><dd>${value.toLocaleString("en-GB")}</dd></div>`;
-  return `<div class="landing" id="landing"><section class="hero night" id="hero" aria-labelledby="hero-title">
-<div class="hero-sky" aria-hidden="true"></div>
+  return `<div class="landing" id="landing"><div class="city night"><div class="hero-sky" aria-hidden="true"><div class="sky-pin"></div></div>
+<section class="hero night" id="hero" aria-labelledby="hero-title">
 <div class="hero-head"><p class="kicker live-line"><span>Free for UK students</span>${n.fresh ? `<span class="live-new">${n.fresh} new this week</span>` : ""}</p>
 <h1 id="hero-title">Spring weeks, internships and placements, <span class="hero-mark">in one place.</span></h1><p class="hero-intro">Track your applications and get a reminder before deadlines.</p></div>
 <div class="hero-copy"><form class="join-form" id="join-form" novalidate><div class="join-field"><label for="join-email">Email address</label><p class="hint" id="join-email-hint">Any email address works</p><input id="join-email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com" aria-describedby="join-email-hint" required></div><input class="trap" name="trap" tabindex="-1" autocomplete="off" aria-hidden="true" hidden><button type="submit" id="join-button" class="lift">Get my tracker</button></form>
@@ -118,7 +118,7 @@ export function heroHtml({ listings, firstUpload = null, lastChecked = null }, n
 <div class="hero-river"><p class="hero-key">Each tower is a firm, each floor a programme: lit if it’s open, red if it closes within a week.</p>
 <dl id="hero-stats" class="hero-stats">${stat(n.listed, "listed")}${stat(n.taking, "taking applications")}${stat(n.firms, "firms")}</dl>
 ${justInHtml(justInPicks(listings, firstUpload))}</div>
-</section></div>`;
+</section></div></div>`;
 }
 
 /**

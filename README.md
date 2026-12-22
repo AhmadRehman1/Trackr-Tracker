@@ -556,7 +556,7 @@ Everyone gets their own private link; there's no login. On it you can:
 - **Track stages**: set each listing to To do, Applied, Online test,
   Interview, Offer, Rejected or Not interested. **My applications** groups
   everything you're tracking by stage, including listings that have since
-  closed.
+  closed. Drag a card to its next stage, or use the menu on it.
 - **Keep notes** on each listing (saved as you type).
 - See **How to apply** for each listing, with **practice links** for its
   online test or video interview (see below). They're also shown right on

@@ -1,12 +1,12 @@
 // Draws the brand images from the site's own wordmark CSS and fonts, so they
 // always match the header: the email logo (brand.png, and brand-dark.png for
-// mail apps in dark mode), the app icons, and the
+// mail apps in dark mode), the tab and app icons, and the
 // link preview (og.png, over the picture of the City from skyline.mjs).
 //
 //   node scripts/skyline.mjs && node scripts/brand.mjs
 //
 // Needs Playwright with Chromium (npm i -D playwright, or set PLAYWRIGHT_PATH).
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createRequire } from "node:module";
@@ -18,6 +18,10 @@ const playwright = await loadPlaywright();
 // The mark: a T built like a tower, floor on floor, with one floor lit.
 const mark = (rx) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="${rx}" fill="#0d3441"/><path fill="#eaf2f2" d="M10 12h44v8H10zM24 23h16v7H24zM24 43h16v7H24z"/><path fill="#ffc061" d="M24 33h16v7H24z"/></svg>`;
 const ICON_SVG = `${mark(8)}\n`;
+// The browser tab's own cut of the mark, on a 16 by 16 grid so every floor
+// lands on whole pixels at 16 and 32px. A new picture needs a new file name
+// (or ?v=): browsers keep a tab icon for weeks by its address.
+const FAVICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><rect width="16" height="16" rx="3" fill="#0d3441"/><path fill="#eaf2f2" d="M2 2h12v3H2zM6 6h4v2H6zM6 12h4v2H6z"/><path fill="#ffc061" d="M6 9h4v2H6z"/></svg>\n`;
 
 const page = (body, css = "") => `<!doctype html><html><head><meta charset="utf-8"><base href="${PUBLIC.href}">
 <link rel="stylesheet" href="styles.css"><style>html,body{margin:0;background:transparent!important}${css}</style></head><body>${body}</body></html>`;
@@ -45,7 +49,15 @@ try {
   };
 
   await writeFile(OUT + "icon.svg", ICON_SVG);
-  console.log("icon.svg");
+  await writeFile(OUT + "favicon.svg", FAVICON_SVG);
+  console.log("icon.svg, favicon.svg");
+  // favicon.ico, for search engines and apps that only ask for that address.
+  const sizes = [];
+  for (const size of [16, 32, 48]) {
+    await shoot(page(FAVICON_SVG, `svg{display:block;width:${size}px;height:${size}px}`), { width: size, height: size, transparent: true, file: "favicon.ico" });
+    sizes.push([size, await readFile(OUT + "favicon.ico")]);
+  }
+  await writeFile(OUT + "favicon.ico", ico(sizes));
   await shoot(icon(512, false), { width: 512, height: 512, transparent: true, file: "icon-512.png" });
   await shoot(icon(192, false), { width: 192, height: 192, transparent: true, file: "icon-192.png" });
   // Home-screen icons get their corners from the phone, and maskable ones need a safe margin.
@@ -87,6 +99,25 @@ async function lighten(p, png) {
     return canvas.toDataURL("image/png");
   }, `data:image/png;base64,${png.toString("base64")}`);
   return Buffer.from(data.split(",")[1], "base64");
+}
+
+/** An .ico file holding PNGs: [[size, png], ...]. */
+function ico(images) {
+  const head = Buffer.alloc(6 + 16 * images.length);
+  head.writeUInt16LE(1, 2);
+  head.writeUInt16LE(images.length, 4);
+  let at = head.length;
+  images.forEach(([size, png], i) => {
+    const e = 6 + 16 * i;
+    head.writeUInt8(size, e);
+    head.writeUInt8(size, e + 1);
+    head.writeUInt16LE(1, e + 4);
+    head.writeUInt16LE(32, e + 6);
+    head.writeUInt32LE(png.length, e + 8);
+    head.writeUInt32LE(at, e + 12);
+    at += png.length;
+  });
+  return Buffer.concat([head, ...images.map(([, png]) => png)]);
 }
 
 async function loadPlaywright() {

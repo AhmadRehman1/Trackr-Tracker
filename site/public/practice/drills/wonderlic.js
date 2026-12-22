@@ -83,7 +83,7 @@ const MAKERS = {
       ["Some managers are lawyers. All lawyers passed the bar.", "Some managers passed the bar.", 0, "The managers who are lawyers passed it."],
       ["Ann is taller than Bo. Bo is taller than Cy.", "Cy is taller than Ann.", 1, "Ann is tallest."],
     ]);
-    return { stem: `${p} Is it true that ${c.charAt(0).toLowerCase()}${c.slice(1, -1)}?`, options: ["Yes", "No", "Can’t tell"], answer: a, optionsClass: "is-row", topic: "Logic", explain: why };
+    return { stem: `${p} Is it true that ${/^Some /.test(c) ? "s" : c[0]}${c.slice(1, -1)}?`, options: ["Yes", "No", "Can’t tell"], answer: a, optionsClass: "is-row", topic: "Logic", explain: why };
   },
 };
 

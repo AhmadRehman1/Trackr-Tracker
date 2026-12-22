@@ -83,12 +83,14 @@ function statements(r, c) {
     add(`Total income in ${y3} was more than £${fmt(line)}m.`, tot > line ? T : F, "Income", `The four divisions add up to £${fmt(tot)}m.`);
     const top = [...c.income].sort((p, q) => q[2] - p[2])[0];
     const claim = r.chance(0.5) ? top : r.pick(c.income.filter((x) => x !== top));
-    add(`${claim[0]} was the largest division by income in ${y2}.`, claim === top ? T : F, "Income", `${top[0]} was largest in ${y2}, at £${top[2]}m.`);
-    add(`${d[0]} income rose in ${y3} because of new customers.`, CS, "Income", "The figures show how much income changed, not why.");
+    if (top[2] > Math.max(...c.income.filter((x) => x !== top).map((x) => x[2]))) add(`${claim[0]} was the largest division by income in ${y2}.`, claim === top ? T : F, "Income", `${top[0]} was largest in ${y2}, at £${top[2]}m.`);
+    // Only for a division whose income did rise: said of one that fell, it would be false.
+    const up = r.pick(c.income.filter((x) => x[3] > x[2]));
+    if (up) add(`${up[0]} income rose in ${y3} because of new customers.`, CS, "Income", `It rose from £${up[2]}m to £${up[3]}m, but the figures don’t say why.`);
     // Costs
     const st = c.costs[0];
     const maxOther = Math.max(...c.costs.slice(1).map((x) => x[3]));
-    add(`Staff was the largest operating cost in ${y3}.`, st[3] > maxOther ? T : F, "Costs", `Staff £${st[3]}m against the next largest at £${maxOther}m.`);
+    if (st[3] !== maxOther) add(`Staff was the largest operating cost in ${y3}.`, st[3] > maxOther ? T : F, "Costs", `Staff £${st[3]}m against the next largest at £${maxOther}m.`);
     const cc = r.pick(c.costs.slice(1));
     add(`${cc[0]} costs more than doubled between ${y1} and ${y3}.`, cc[3] > 2 * cc[1] ? T : F, "Costs", `${cc[0]}: £${cc[1]}m to £${cc[3]}m.`);
     add(`${r.pick(DIVISIONS)} had the highest technology costs of any division in ${y3}.`, CS, "Costs", "Costs aren’t split by division.");
@@ -108,11 +110,9 @@ function statements(r, c) {
     add(`${c.name} had more employees at the end of ${y3} than at the end of ${y1}.`, totS > totS1 ? T : F, "Employees", `${fmt(totS1)} in ${y1}, ${fmt(totS)} in ${y3}.`);
     // ROE
     const rising = c.roes[1] > c.roes[0] && c.roes[2] > c.roes[1];
-    const falling = c.roes[1] < c.roes[0] && c.roes[2] < c.roes[1];
-    add(`Return on equity rose in each of the three years shown.`, rising ? T : F, "Return on equity", `${c.roes.map((x) => fmt(x, 1)).join("%, ")}%.`);
+    add(`Return on equity rose in both ${y2} and ${y3}.`, rising ? T : F, "Return on equity", `${c.roes.map((x) => fmt(x, 1)).join("%, ")}%.`);
     add(`Return on equity fell in ${y3}.`, c.roes[2] < c.roes[1] ? T : F, "Return on equity", `${fmt(c.roes[1], 1)}% in ${y2}, ${fmt(c.roes[2], 1)}% in ${y3}.`);
     add(`${c.name}’s return on equity was above the industry average in ${y2}.`, CS, "Return on equity", "No industry figure is given.");
-    void falling;
     // Outlook
     const o = c.outlook;
     const at = r.int(o.growth[0] - 2, o.growth[1] + 2);

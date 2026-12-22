@@ -83,5 +83,26 @@ export function createSaver({ getToken, onStatus, onUnauthorized, persist = () =
     }
   }
 
-  return { queue, busy: () => pending.size > 0 || inFlight > 0 };
+  /** Back online, or back on the page: whatever was waiting to try again goes now. */
+  function retry() {
+    for (const [key, entry] of [...pending]) {
+      if (!entry.attempt || sending.has(key)) continue;
+      clearTimeout(entry.timer);
+      flush(key);
+    }
+  }
+
+  return { queue, retry, busy: () => pending.size > 0 || inFlight > 0 };
+}
+
+/**
+ * The device's one list of unsaved changes, with this page's put in. Two tabs
+ * share it: writing only this page's own would drop what the other tab
+ * couldn't send yet, and closing that tab would lose it. `before` is the
+ * keys this page had in the list last time, so the ones now saved come out.
+ */
+export function mergeOutbox(saved, before, mine) {
+  const merged = { ...saved };
+  for (const key of before) delete merged[key];
+  return { ...merged, ...mine };
 }

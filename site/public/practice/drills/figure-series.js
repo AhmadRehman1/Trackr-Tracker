@@ -20,19 +20,20 @@ function figure(f, label) {
   if (f.dots) for (let k = 0; k < f.dots; k++) kids.push(h("circle", { cx: 21 + k * 6, cy: 30, r: 1.8, class: "sh sh-ink is-solid" }));
   return h("svg", { viewBox: "0 0 60 60", class: "fig-svg", role: "img", "aria-label": label }, kids);
 }
-const describe = (f) => `${f.solid ? "filled" : "hollow"} ${f.shape} at place ${f.a + 1}${f.b != null ? `, blue dot at place ${f.b + 1}` : ""}${f.dots ? `, ${f.dots} centre dots` : ""}`;
+const describe = (f) => `${f.solid ? "filled" : "hollow"} ${f.shape} at place ${f.a + 1}${f.b != null ? `, blue dot at place ${f.b + 1}` : ""}${f.dots ? `, ${f.dots} centre dot${f.dots > 1 ? "s" : ""}` : ""}`;
 const same = (x, y) => x.a === y.a && x.b === y.b && x.shape === y.shape && x.solid === y.solid && x.dots === y.dots;
 
 function question(r, level) {
   const stepA = r.pick([1, 2, 3, -1]), stepB = level >= 2 ? r.pick([-1, -2, 1]) : null;
   const cycle = level >= 1, alt = level >= 1 && r.chance(0.6), dots = level >= 2 && r.chance(0.5);
   const s0 = r.int(0, 3), a0 = r.int(0, 7), b0 = r.int(0, 7), solid0 = r.chance(0.5);
+  const d0 = r.int(1, 3); // never from one: the four shown must include going from four back to one
   const at = (i) => ({
     a: (((a0 + stepA * i) % 8) + 8) % 8,
     b: stepB == null ? null : (((b0 + stepB * i) % 8) + 8) % 8,
     shape: SHAPES[(s0 + (cycle ? i : 0)) % 4],
     solid: alt ? (i % 2 ? !solid0 : solid0) : solid0,
-    dots: dots ? (i % 4) + 1 : 0,
+    dots: dots ? ((d0 + i) % 4) + 1 : 0,
   });
   const shown = [0, 1, 2, 3].map(at), right = at(4);
   const wrong = [];
@@ -52,7 +53,7 @@ function question(r, level) {
   if (cycle) rules.push("it turns into the next shape (circle, square, triangle, star)");
   if (alt) rules.push("its fill alternates");
   if (stepB != null) rules.push(`the blue dot moves ${Math.abs(stepB)} ${stepB > 0 ? "clockwise" : "anticlockwise"}`);
-  if (dots) rules.push("the centre dots count 1, 2, 3, 4");
+  if (dots) rules.push("the centre dots count up to four, then start again at one");
   return {
     context: () => h("div", { class: "fig-row" }, shown.map((f, i) => figure(f, `Figure ${i + 1}: ${describe(f)}`)), h("span", { class: "op-gap", "aria-label": "Next figure" }, "?")),
     stem: "Which figure comes next?",

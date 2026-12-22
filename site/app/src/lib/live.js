@@ -36,21 +36,6 @@ export function justInPicks(listings, firstUpload) {
     .slice(0, 6);
 }
 
-/**
- * Real listings for the front page's "how it works" picture: up to six
- * taking applications with a closing date still ahead, well-known firms
- * first, then closing soonest, one per firm. The picture shows real
- * programmes and dates, never made-up ones.
- */
-export function storyPicks(listings, now = new Date()) {
-  const day = londonDay(now);
-  return closeExpired(listings ?? [])
-    .filter((l) => l.active && !campusOf(l) && isOpenNow(l) && l.deadline && l.deadline >= day)
-    .sort((a, b) => fame(b.company) - fame(a.company) || a.deadline.localeCompare(b.deadline))
-    .filter((l, i, all) => all.findIndex((o) => o.company === l.company) === i)
-    .slice(0, 6);
-}
-
 const LONDON_DAY = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/London", year: "numeric", month: "2-digit", day: "2-digit" });
 const LONDON_TIME = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", hour: "numeric", minute: "2-digit", hour12: true });
 const SHORT_DATE = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", day: "numeric", month: "short" });

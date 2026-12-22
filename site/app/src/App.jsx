@@ -6,7 +6,8 @@ import { unpack } from "./lib/pack.js";
 import { liveNumbers } from "./lib/live.js";
 import { searchWithView, viewFromSearch } from "./lib/viewUrl.js";
 import { store, storeJson } from "./lib/storage.js";
-import { createSaver } from "./lib/saver.js";
+import { createSaver, mergeOutbox } from "./lib/saver.js";
+import { dateAfterMove } from "./lib/board.js";
 import { InView, Reveal, Words } from "./lib/motion.jsx";
 import { signupHref } from "./lib/arrival.js";
 import Header from "./components/Header.jsx";
@@ -16,7 +17,6 @@ import Landing from "./components/Landing.jsx";
 import Tabs from "./components/Tabs.jsx";
 import Browse from "./components/Browse.jsx";
 import Pipeline from "./components/Pipeline.jsx";
-import OwnerStats from "./components/OwnerStats.jsx";
 import Settings from "./components/Settings.jsx";
 import EmailChoice from "./components/EmailChoice.jsx";
 import Onboarding from "./components/Onboarding.jsx";
@@ -80,11 +80,6 @@ function loadPrefs() {
 }
 
 /**
- * `data` with any changes not yet saved (kept on this device in case the app
- * was closed before they reached the server) laid over it; they're sent
- * again once the app is running (see the effect that drains the outbox).
- */
-/**
  * What you marked on this device before signing up, sent to your new
  * tracker (unless the tracker already has its own progress for a listing).
  * Returns how many were added; the device's guest copy is then cleared.
@@ -106,6 +101,11 @@ function carryGuestProgress(res, saver) {
   return added;
 }
 
+/**
+ * `data` with any changes not yet saved (kept on this device in case the app
+ * was closed before they reached the server) laid over it; they're sent
+ * again once the app is running (`resend`).
+ */
 function withOutbox(fetched, token) {
   const data = { ...fetched, listings: closeExpired(fetched.listings ?? []) };
   const saved = storeJson("tracker-outbox", null);
@@ -116,6 +116,28 @@ function withOutbox(fetched, token) {
   }
   return { ...data, progress };
 }
+
+/** The Stats tab is only the owner's, so its code is fetched when it's opened, not by everyone. */
+function OwnerPanel() {
+  const [Panel, setPanel] = useState(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    import("./components/OwnerStats.jsx").then(
+      (m) => setPanel(() => m.default),
+      () => setFailed(true),
+    );
+  }, []);
+  if (Panel) return <Panel />;
+  return failed ? (
+    <div className="message">
+      <h2>Couldn’t load the stats</h2>
+      <p>Check your connection and refresh the page.</p>
+    </div>
+  ) : null;
+}
+
+// Back on a page left open this long (overnight, usually): fetch today's list.
+const STALE_MS = 5 * 60_000;
 
 export default function App({ boot }) {
   const [token, setTokenState] = useState(boot.token);
@@ -169,17 +191,24 @@ export default function App({ boot }) {
   const home = guest && PAGE === "home";
   const setSave = useCallback((text, error = false) => setSaveState({ text, error }), []);
 
+  // This page's own keys in the device's list of unsaved changes, which every open tab shares.
+  const ownUnsaved = useRef([]);
   const saver = useMemo(
     () =>
       createSaver({
         getToken: () => tokenRef.current,
         linkChanging: () => changingLink.current,
-        persist: (outbox) => store("tracker-outbox", Object.keys(outbox).length ? JSON.stringify({ token: tokenRef.current, outbox }) : null),
+        persist: (mine) => {
+          const saved = storeJson("tracker-outbox", null);
+          const outbox = mergeOutbox(saved?.token === tokenRef.current ? saved.outbox : {}, ownUnsaved.current, mine);
+          ownUnsaved.current = Object.keys(mine);
+          store("tracker-outbox", Object.keys(outbox).length ? JSON.stringify({ token: tokenRef.current, outbox }) : null);
+        },
         onStatus: setSave,
         onUnauthorized: () =>
           setMessage({
-            title: "This link doesn't work any more",
-            text: "Open your newest link (from your latest email), or sign in at ahmadstrackr.me/signin and we'll send it.",
+            title: "This link doesn’t work any more",
+            text: "Open your newest link (from your latest email), or sign in at ahmadstrackr.me/signin and we’ll send it.",
           }),
       }),
     [setSave],
@@ -200,7 +229,7 @@ export default function App({ boot }) {
       setSave("");
     } catch {
       setSave("");
-      setMessage({ title: "Couldn't load the tracker", text: "Check your connection and refresh the page." });
+      setMessage({ title: "Couldn’t load the tracker", text: "Check your connection and refresh the page." });
     }
   }, [setSave]);
 
@@ -214,11 +243,13 @@ export default function App({ boot }) {
     [saver],
   );
 
+  const loadedAt = useRef(0);
   const load = useCallback(
     async (stopEmails = false) => {
       const tok = tokenRef.current;
       try {
         const res = await api(tok, "GET", "/api/me");
+        loadedAt.current = Date.now();
         setDemo(false);
         const carried = carryGuestProgress(res, saver);
         // A university picked before signing up goes to the new tracker too.
@@ -262,9 +293,9 @@ export default function App({ boot }) {
           store("tracker-outbox", null);
           setToken(null);
           await loadDemo();
-          setJoinNote({ text: "That link doesn't work any more. Enter your email and we'll send you your current one.", tone: "error" });
+          setJoinNote({ text: "That link doesn’t work any more. Enter your email and we’ll send you your current one.", tone: "error" });
         } else {
-          setMessage({ title: "Couldn't load your tracker", text: "Check your connection and refresh the page." });
+          setMessage({ title: "Couldn’t load your tracker", text: "Check your connection and refresh the page." });
         }
       }
     },
@@ -276,6 +307,60 @@ export default function App({ boot }) {
     // A visitor with the listings the page was sent with already has them.
     else if (!data) loadDemo();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // A tracker is left open for days, and in more than one tab. Coming back to
+  // it, back online, or after another tab saves something, it fetches what's
+  // there now: this morning's list, and nothing the other tab would undo.
+  useEffect(() => {
+    if (!token) return;
+    let changedElsewhere = false;
+    let fetching = false;
+    const refresh = async () => {
+      if (document.hidden || fetching || saver.busy() || !loadedAt.current) return;
+      if (!changedElsewhere && Date.now() - loadedAt.current < STALE_MS) return;
+      fetching = true;
+      changedElsewhere = false;
+      try {
+        const res = await api(token, "GET", "/api/me");
+        // Something changed here while it was on its way: this page's version is newer.
+        if (saver.busy() || tokenRef.current !== token) return void (changedElsewhere = true);
+        loadedAt.current = Date.now();
+        setData(withOutbox(res, token));
+        setSave("");
+      } catch {
+        // Still offline, say: what's on the page stays, and the next return tries again.
+        changedElsewhere = true;
+      } finally {
+        fetching = false;
+      }
+    };
+    const onBack = () => {
+      saver.retry();
+      refresh();
+    };
+    const onOnline = () => {
+      // Opened with no signal, or away while it was gone: catch up.
+      changedElsewhere = true;
+      if (!loadedAt.current) return load();
+      onBack();
+    };
+    const onStorage = (e) => {
+      // Another tab's changes reached the server.
+      if (e.key !== "tracker-outbox" || e.newValue) return;
+      changedElsewhere = true;
+      refresh();
+    };
+    document.addEventListener("visibilitychange", onBack);
+    addEventListener("focus", onBack);
+    addEventListener("online", onOnline);
+    addEventListener("storage", onStorage);
+    return () => {
+      document.removeEventListener("visibilitychange", onBack);
+      removeEventListener("focus", onBack);
+      removeEventListener("online", onOnline);
+      removeEventListener("storage", onStorage);
+    };
+  }, [token, saver, load, setSave]);
 
   // Progress is kept on this device too: the demo's only copy, or the tracker's offline copy.
   useEffect(() => {
@@ -310,6 +395,11 @@ export default function App({ boot }) {
       return next;
     });
   }, []);
+
+  // Opened on a tab by a link (an email's "See them"): it's the tab you're on now, so Back from a firm's page or a reload returns to it.
+  useEffect(() => {
+    if (boot.token && boot.tab) updateView({ tab: boot.tab });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // The list's filters in the address as they change, so the list can be
   // bookmarked or shared and Back returns to it as it was (lib/viewUrl.js).
@@ -352,10 +442,24 @@ export default function App({ boot }) {
 
   // ------------------------------------------------------------ actions
 
+  // Dates taken off by a move to another stage, by listing: moving it back (Undo, on the list or the board) puts its date back.
+  const datesOff = useRef({});
+  const dataNow = useRef(data);
+  dataNow.current = data;
 
   /** Changes one listing's progress (status, note, next step) and saves it. */
   const saveProgress = useCallback(
-    (key, change, delay = 0) => {
+    (key, asked, delay = 0) => {
+      let change = asked;
+      const { status: from = "not_started", nextStep: date = null } = dataNow.current?.progress[key] ?? {};
+      if (asked.status && asked.status !== from && asked.nextStep === undefined) {
+        const off = datesOff.current[key];
+        delete datesOff.current[key];
+        if (dateAfterMove(from, asked.status, date) !== date) {
+          datesOff.current[key] = { status: from, date };
+          change = { ...asked, nextStep: null };
+        } else if (off?.status === asked.status && !date) change = { ...asked, nextStep: off.date };
+      }
       setData((d) => ({
         ...d,
         progress: { ...d.progress, [key]: { status: "not_started", note: "", nextStep: null, ...d.progress[key], ...change } },
@@ -476,7 +580,15 @@ export default function App({ boot }) {
                     {tab === "mine" ? "Your applications, saved on this device" : totals ? `${totals.listed.toLocaleString("en-GB")} listed opportunities` : "Opportunities"}
                   </h1>
                   <p>
-                    Every spring week, internship and placement we can find, checked through the day. Track on this device or <a href={signupHref()}>sign up free</a> to sync across devices.
+                    {tab === "mine" ? (
+                      <>
+                        Only this browser has them. <a href={signupHref()}>Sign up free</a> to keep them on every device, with an email before anything closes.
+                      </>
+                    ) : (
+                      <>
+                        Every spring week, internship and placement we can find, checked through the day. Track on this device or <a href={signupHref()}>sign up free</a> to sync across devices.
+                      </>
+                    )}
                   </p>
                   </div>
                   {/* The live numbers beside the title on computers, as on the front page. */}
@@ -490,7 +602,7 @@ export default function App({ boot }) {
               <div key={tab} id="panel" className={switched ? "a-slide" : undefined}>
                 {tab === "browse" && <Browse />}
                 {tab === "mine" && <Pipeline />}
-                {tab === "stats" && <OwnerStats />}
+                {tab === "stats" && <OwnerPanel />}
               </div>
             </>
           )

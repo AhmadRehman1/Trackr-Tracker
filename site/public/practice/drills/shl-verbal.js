@@ -18,7 +18,7 @@ export function statement(p, [text, key], ctx) {
     options: KEYS.map((k) => KEY_TEXT[k]),
     answer: KEYS.indexOf(key),
     optionsClass: "is-row",
-    topic: KEY_TEXT[key],
+    topic: { T: "True statements", F: "False statements", C: "Cannot say" }[key],
     explain: key === "C" ? "The passage doesn’t say either way: don’t fill the gap with what you know or assume." : key === "T" ? "The passage says so, or it follows directly from what it says." : "The passage says something that contradicts this.",
   };
 }

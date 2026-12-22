@@ -8,7 +8,7 @@ for (const button of document.querySelectorAll("[data-share]")) {
     const url = new URL(button.dataset.share, location.origin).toString();
     const title = button.dataset.shareTitle;
     const when = button.dataset.shareWhen;
-    const text = `${title}${when ? ` (${when.toLowerCase()})` : ""}. Found on Ahmad’s Trackr:`;
+    const text = `${title}${when ? ` (${when[0].toLowerCase()}${when.slice(1)})` : ""}. Found on Ahmad’s Trackr:`;
     try {
       if (navigator.share) return await navigator.share({ title, text, url });
       await navigator.clipboard.writeText(`${text} ${url}`);

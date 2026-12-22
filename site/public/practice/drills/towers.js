@@ -1,4 +1,5 @@
 import { h } from "../engine.js";
+import { inkName } from "./_shapes.js";
 
 // Three pegs (holding 3, 2 and 1 blocks), three coloured blocks, and a
 // target picture. Move the top block of one peg onto another until yours
@@ -64,7 +65,7 @@ function pegs(state, onPeg, held) {
     ),
   );
 }
-const name = (b) => ({ a: "blue", b: "black", c: "red" })[b];
+const name = (b) => ({ a: "blue", b: inkName(), c: "red" })[b];
 
 /** Run the puzzles in `plan` (fewest moves each) in ctx.stage, then onDone(results). */
 export function playTowers(ctx, plan, onDone) {
@@ -78,7 +79,7 @@ export function playTowers(ctx, plan, onDone) {
     if (level >= plan.length) return onDone(results);
     const pz = puzzle(r, plan[level]);
     let state = pz.from.map((p) => [...p]);
-    let held = null, moves = 0;
+    let held = null, moves = 0, solved = false;
     const t0 = performance.now();
     let think = null;
     const draw = () => {
@@ -86,6 +87,7 @@ export function playTowers(ctx, plan, onDone) {
       area.replaceChildren(h("div", { class: "tower-side" }, h("p", { class: "drill-label" }, "Target"), pegs(pz.to)), h("div", { class: "tower-side" }, h("p", { class: "drill-label" }, "Yours: click a peg to lift its top block, then a peg to drop it"), pegs(state, onPeg, held)));
     };
     const onPeg = (k) => {
+      if (solved) return;
       if (held === null) {
         if (state[k].length) held = k;
       } else if (held === k) held = null;
@@ -95,6 +97,7 @@ export function playTowers(ctx, plan, onDone) {
         moves++;
         if (think === null) think = performance.now() - t0;
         if (key(state) === key(pz.to)) {
+          solved = true;
           results.push({ moves, min: pz.min, think });
           draw();
           level++;

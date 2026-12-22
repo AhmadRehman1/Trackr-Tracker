@@ -77,17 +77,25 @@ export function fmt(n, dp) {
   const [i, d] = s.replace("-", "").split(".");
   return `${n < 0 && +s !== 0 ? "−" : ""}${i.replace(/\B(?=(\d{3})+(?!\d))/g, ",")}${d ? `.${d}` : ""}`;
 }
-/** Parse what someone typed: commas, spaces, a real minus sign, %, a fraction. */
+/** Parse what someone typed: commas, spaces, a real minus sign, %, a fraction, and a unit after it ("18 years", "£40m"). */
 export function parseNum(text) {
   if (text == null) return NaN;
   let s = String(text).trim().replace(/[,\s£$€%]/g, "").replace(/[−–]/g, "-").toLowerCase();
   if (!s) return NaN;
-  // 68m, 2.5bn, 40k, 9.5tn
-  const suffix = s.match(/^(-?(?:\d+\.?\d*|\.\d+))(k|m|bn|b|tn|t)$/);
-  if (suffix) return +suffix[1] * { k: 1e3, m: 1e6, bn: 1e9, b: 1e9, tn: 1e12, t: 1e12 }[suffix[2]];
+  // 68m, 2.5bn, 40k, 9.5tn, 68 million
+  const suffix = s.match(/^(-?(?:\d+\.?\d*|\.\d+))(k|m|bn|b|tn|t|thousand|million|billion|trillion)$/);
+  if (suffix) return +suffix[1] * { k: 1e3, m: 1e6, b: 1e9, t: 1e12 }[suffix[2].startsWith("th") ? "k" : suffix[2][0]];
+  s = s.replace(/(\d)[a-z²][a-z²/]*$/, "$1"); // 18years, 5570km
   const f = s.match(/^(-?\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/);
   if (f) return +f[1] / +f[2];
   return /^-?(\d+\.?\d*|\.\d+)$/.test(s) ? +s : NaN;
+}
+/** The same, for a question that names its unit: "68m" is 68 when the answer is wanted in millions, and "330 m" is 330 metres. */
+export function parseIn(text, unit = "") {
+  const typed = String(text ?? "").trim();
+  if (unit === "m") return parseNum(typed.replace(/m$/i, ""));
+  const scale = { thousand: 1e3, million: 1e6, billion: 1e9, trillion: 1e12, "£m": 1e6 }[unit.split(" ")[0]];
+  return scale && /\d\s*(k|m|bn?|tn?|thousand|million|billion|trillion)$/i.test(typed) ? +(parseNum(typed) / scale).toPrecision(12) : parseNum(typed);
 }
 export const close = (a, b, tol = 1e-9) => Math.abs(a - b) <= tol * Math.max(1, Math.abs(b));
 /** "1:05" for 65 seconds. */
@@ -101,14 +109,14 @@ export const clock = (s) => {
  * mistakes produce (`traps`), topped up with near misses, all distinct after
  * rounding, shuffled. Returns { options, answer }.
  */
-export function numberOptions(r, answer, { traps = [], count = 5, dp = 0, spread = 0.15, show = (v) => fmt(v, dp), min = -Infinity } = {}) {
+export function numberOptions(r, answer, { traps = [], count = 5, dp = 0, spread = 0.15, show = (v) => fmt(v, dp), min = -Infinity, max = Infinity } = {}) {
   // Distinct as shown, so two values can't round to the same option.
   const key = (v) => show(+v);
   const seen = new Set([key(answer)]);
   const vals = [answer];
   for (const t of traps) {
     if (vals.length >= count) break;
-    if (!isFinite(t) || t < min || seen.has(key(t))) continue;
+    if (!isFinite(t) || t < min || t > max || seen.has(key(t))) continue;
     seen.add(key(t));
     vals.push(t);
   }
@@ -116,7 +124,7 @@ export function numberOptions(r, answer, { traps = [], count = 5, dp = 0, spread
   while (vals.length < count && guard++ < 200) {
     const step = Math.max(10 ** -dp, Math.abs(answer) * spread * (0.3 + r()));
     const v = +(answer + (r() < 0.5 ? -1 : 1) * step * r.int(1, 3)).toFixed(dp);
-    if (v < min || seen.has(key(v))) continue;
+    if (v < min || v > max || seen.has(key(v))) continue;
     seen.add(key(v));
     vals.push(v);
   }
@@ -129,11 +137,23 @@ export function numberOptions(r, answer, { traps = [], count = 5, dp = 0, spread
 const KEY = "trackr-practice";
 export function loadAll() {
   try {
-    return JSON.parse(localStorage.getItem(KEY)) || {};
+    const all = JSON.parse(localStorage.getItem(KEY)) || {};
+    // Games stopped part way used to be kept as a run called "Stopped", which
+    // could even be the best (reaction time counts down from nought).
+    // They're cleared from the store too, for the scores in the tracker.
+    let cleared = false;
+    for (const [drill, runs] of Object.entries(all)) {
+      all[drill] = Array.isArray(runs) ? runs.filter((r) => r && r.l !== "Stopped") : [];
+      cleared ||= all[drill].length !== runs?.length;
+    }
+    if (cleared) localStorage.setItem(KEY, JSON.stringify(all));
+    return all;
   } catch {
     return {};
   }
 }
+/** The best of some runs: by percentage where a run has one, as formats have different maximums (the tracker's bestRun does the same). */
+export const bestOf = (runs) => runs.reduce((a, b) => ((b.p ?? b.s) > (a.p ?? a.s) ? b : a));
 function saveRun(drill, entry) {
   try {
     const all = loadAll();
@@ -227,15 +247,18 @@ export function runDrill(root, spec) {
     const pct = res.max ? Math.round((100 * Math.max(0, res.score)) / res.max) : null;
     const label = res.label || (res.max ? `${fmt(res.score)} / ${fmt(res.max)}` : fmt(res.score));
     const prev = best(spec.id, f.id);
-    saveRun(spec.id, { f: f.id, s: res.score, m: res.max || null, p: pct, l: label, t: Date.now(), topics: res.topics || null });
+    // Stopping a game, or handing in a blank paper, isn't a score to keep.
+    const kept = !res.stopped && !res.blank;
+    if (kept) saveRun(spec.id, { f: f.id, s: res.score, m: res.max || null, p: pct, l: label, t: Date.now(), topics: res.topics || null });
     const isBest = !prev || res.score > prev.s;
+    const standing = !kept ? (res.stopped ? "stopped early, so this run isn’t kept" : "nothing answered, so this run isn’t kept") : prev ? (isBest ? "a new best on this device" : `your best is ${prev.l}`) : "your first run on this device";
     const box = h("div", { class: "results", tabindex: "-1" });
     box.append(h(
       "div",
       { class: "result-top night" },
       h("p", { class: "drill-label" }, `${f.label}: your result`),
       h("p", { class: "score-fig" }, h("span", { class: "score-main" }, label), res.unit ? h("span", { class: "score-unit" }, res.unit) : null),
-      h("p", { class: "score-note" }, [pct != null && res.showPct !== false ? `${pct}%` : null, prev ? (isBest ? "a new best on this device" : `your best is ${prev.l}`) : "your first run on this device"].filter(Boolean).join(" · ")),
+      h("p", { class: "score-note" }, [pct != null && res.showPct !== false ? `${pct}%` : null, standing].filter(Boolean).join(" · ")),
     ));
     if (res.lines?.length) {
       box.append(h("dl", { class: "result-lines" }, res.lines.map(([k, v]) => h("div", {}, h("dt", {}, k), h("dd", {}, v)))));
@@ -264,6 +287,7 @@ export function runDrill(root, spec) {
               h("p", { class: "rv-stem" }, x.stem),
               h("p", { class: "rv-line" }, h("span", { class: "rv-tag" }, x.ok ? "Right" : x.skipped ? "Skipped" : "Wrong"), x.yours != null && !x.skipped ? ` You said ${x.yours}.` : "", x.ok ? "" : ` The answer is ${x.right}.`),
               x.explain ? h("p", { class: "rv-why" }, x.explain) : null,
+              x.again ? again(x) : null,
             ),
           ),
         );
@@ -304,11 +328,37 @@ export function runDrill(root, spec) {
   setup();
 }
 
+/** A reviewed question's table, passage or pictures, drawn when it's opened. */
+function again({ again: q, yours }) {
+  const box = h("details", { class: "rv-again" }, h("summary", {}, "See the question again"));
+  box.addEventListener("toggle", () => {
+    if (!box.open || box.children.length > 1) return;
+    const letter = (k) => String.fromCharCode(65 + k);
+    const pictures = q.options?.some((o) => typeof o === "function");
+    box.append(
+      h(
+        "div",
+        { class: "rv-question" },
+        q.context ? q.context() : null,
+        typeof q.stem === "function" ? q.stem() : null,
+        q.options
+          ? h(
+              "ul",
+              { class: pictures ? "rv-options is-pictures" : "rv-options" },
+              q.options.map((o, k) => h("li", { class: k === q.answer ? "is-right" : null }, h("span", { class: "opt-key" }, letter(k)), typeof o === "function" ? o() : h("span", {}, o), k === q.answer ? h("span", { class: "rv-mark" }, "Right answer") : yours?.startsWith(letter(k)) ? h("span", { class: "rv-mark" }, "Yours") : null)),
+            )
+          : null,
+      ),
+    );
+  });
+  return box;
+}
+
 /* ---------- a game: the drill draws itself ---------- */
 
 function playGame(root, spec, state, r, finish) {
   const stage = h("div", { class: "game-stage" });
-  const quit = h("button", { type: "button", class: "text-button", onclick: () => done({ score: 0, max: 0, label: "Stopped", lines: [], showPct: false }) }, "Stop");
+  const quit = h("button", { type: "button", class: "text-button", onclick: () => done({ stopped: true, score: 0, max: 0, label: "Stopped", lines: [], showPct: false }) }, "Stop");
   root.append(h("div", { class: "run-bar night" }, h("span", { class: "run-name" }, `${spec.name} · ${state.format.label}`), quit), stage);
   const timers = new Set();
   let over = false;
@@ -335,7 +385,12 @@ function playGame(root, spec, state, r, finish) {
       timers.delete(t);
     },
     keys(fn) {
-      const k = (e) => !over && fn(e);
+      const k = (e) => {
+        if (over) return;
+        // A held key is one press: it mustn't count as many, or scroll the page.
+        if (e.repeat) return void (/^( |Arrow.*)$/.test(e.key) && e.preventDefault());
+        fn(e);
+      };
       addEventListener("keydown", k);
       state.cleanup.push(() => removeEventListener("keydown", k));
     },
@@ -419,7 +474,12 @@ function combine(parts) {
   const topics = {};
   const review = [];
   let n = 0;
-  for (const [sec, res] of scored) {
+  for (const [sec, res] of parts) {
+    if (sec.unscored) {
+      // Not in the total, but still worth seeing (a work-style part has nothing to review).
+      for (const item of res.review || []) review.push({ ...item, n: ++n, stem: `${sec.short || sec.name}. ${item.stem}` });
+      continue;
+    }
     for (const [t, [ok, all]] of Object.entries(res.topics || {})) {
       const x = (topics[`${sec.short || sec.name}: ${t}`] ||= [0, 0]);
       x[0] += ok;
@@ -431,7 +491,11 @@ function combine(parts) {
     score,
     max,
     label: max == null ? fmt(score) : null,
-    lines: parts.map(([sec, res]) => [sec.name, sec.unscored ? "Not scored" : res.label || (res.max != null ? `${fmt(res.score)} / ${fmt(res.max)}` : fmt(res.score))]),
+    lines: parts.map(([sec, res]) => {
+      const got = res.label || (res.max != null ? `${fmt(res.score)} / ${fmt(res.max)}` : fmt(res.score));
+      return [sec.name, !sec.unscored ? got : sec.review === false ? "Not scored" : `${got}, not in the total`];
+    }),
+    blank: scored.every(([, res]) => res.blank),
     topics,
     review,
   };
@@ -469,6 +533,8 @@ function sitPaper(root, spec, state, r, finish) {
   function toggleCalc() {
     calc.hidden = !calc.hidden;
     calcBtn.setAttribute("aria-expanded", String(!calc.hidden));
+    // Straight to typing sums, unless there's a box to type the answer in.
+    if (!calc.hidden && !body.querySelector(".q-input")) calc.focus({ preventScroll: true });
   }
 
   const q = (n) => {
@@ -485,7 +551,12 @@ function sitPaper(root, spec, state, r, finish) {
       timerEl.textContent = clock(left);
       bar.style.setProperty("--left", String(Math.max(0, left / f.time)));
       timerEl.classList.toggle("is-low", left <= Math.min(60, f.time * 0.1));
-      if (left <= 0) return end();
+      if (left <= 0) {
+        // An answer picked but not yet sent still counts. A half-typed number doesn't, where a wrong one costs a point.
+        const resp = pendingResp();
+        if (!f.endless && resp != null && resp !== "" && !(typedNow && marking.wrong < 0)) record(resp);
+        return end();
+      }
     } else timerEl.textContent = clock(used);
     if (f.perQuestion) {
       const leftQ = f.perQuestion - (performance.now() - qStart) / 1000;
@@ -500,6 +571,7 @@ function sitPaper(root, spec, state, r, finish) {
   state.cleanup.push(() => clearInterval(tick));
 
   let pendingResp = () => undefined;
+  let typedNow = false;
   let drawnFor = -1;
 
   function record(resp) {
@@ -540,6 +612,8 @@ function sitPaper(root, spec, state, r, finish) {
     const qq = q(i);
     if (drawnFor !== i) qStart = performance.now();
     drawnFor = i;
+    // The buttons are drawn again with each question: someone on the keyboard stays on the one they pressed.
+    const on = body.contains(document.activeElement) && ["flag", "go-next"].find((c) => document.activeElement.classList.contains(c));
     countEl.textContent = f.endless ? `Question ${i + 1}` : `Question ${i + 1} of ${questions.length}`;
     body.replaceChildren();
     const prior = answers[i]?.resp ?? null;
@@ -560,6 +634,7 @@ function sitPaper(root, spec, state, r, finish) {
 
     const kind = qq.kind || (qq.options ? "choice" : "typed");
     const actions = h("div", { class: "run-actions" });
+    typedNow = kind === "typed";
 
     if (kind === "choice") {
       const group = h("div", { class: `q-options${qq.optionsClass ? ` ${qq.optionsClass}` : ""}`, role: "radiogroup", "aria-labelledby": "q-stem" });
@@ -596,7 +671,7 @@ function sitPaper(root, spec, state, r, finish) {
       keyHandler = (e) => {
         const n = e.key.toUpperCase().charCodeAt(0) - 65;
         const d = /^[1-9]$/.test(e.key) ? +e.key - 1 : n;
-        if (e.target.closest?.("input, textarea") || e.metaKey || e.ctrlKey || e.altKey) return;
+        if (e.defaultPrevented || e.target.closest?.("input, textarea") || e.metaKey || e.ctrlKey || e.altKey) return;
         if (e.key.length === 1 && d >= 0 && d < qq.options.length) {
           e.preventDefault();
           group.children[d].click();
@@ -667,12 +742,13 @@ function sitPaper(root, spec, state, r, finish) {
             "aria-pressed": String(flags.has(i)),
             onclick: () => {
               flags.has(i) ? flags.delete(i) : flags.add(i);
+              record(pendingResp()); // an answer just picked stays picked
               draw();
             },
           },
           flags.has(i) ? "Flagged" : "Flag for later",
         ),
-        i < questions.length - 1 ? h("button", { type: "button", class: "button", onclick: () => go(i + 1) }, "Next") : h("button", { type: "button", class: "button", onclick: () => (record(pendingResp()), confirmFinish()) }, "Finish the test"),
+        i < questions.length - 1 ? h("button", { type: "button", class: "button go-next", onclick: () => go(i + 1) }, "Next") : h("button", { type: "button", class: "button go-next", onclick: () => (record(pendingResp()), confirmFinish()) }, "Finish the test"),
       );
       if (kind === "choice" && prior != null) {
         actions.prepend(
@@ -694,9 +770,10 @@ function sitPaper(root, spec, state, r, finish) {
     } else {
       if (f.skip !== false) actions.append(h("button", { type: "button", class: "button quiet", onclick: () => submit(null) }, "Skip"));
       if (!(f.untilRight && kind === "choice") && !(f.autoSubmit && kind === "typed") && !(f.autoAdvance && kind === "choice"))
-        actions.append(h("button", { type: "button", class: "button", onclick: () => submit() }, i < questions.length - 1 || f.endless ? "Next" : "Submit and finish"));
+        actions.append(h("button", { type: "button", class: "button go-next", onclick: () => submit() }, i < questions.length - 1 || f.endless ? "Next" : "Submit and finish"));
     }
     if (actions.children.length) body.append(actions);
+    if (on && kind === "choice") actions.querySelector(`.${on}`)?.focus({ preventScroll: true });
     if (palette) drawPalette();
   }
 
@@ -726,10 +803,13 @@ function sitPaper(root, spec, state, r, finish) {
   function confirmFinish() {
     if (f.endless) return end();
     record(pendingResp());
+    pendingResp = () => answers[i]?.resp; // the clock may still run out on this screen
+    keyHandler = null;
     const open = questions.filter((_, n) => !answers[n] || answers[n].skipped).length;
     body.replaceChildren(
       h("div", { class: "confirm" }, h("p", { class: "confirm-text" }, open ? `${open} question${open === 1 ? "" : "s"} still unanswered. Finish anyway?` : "Every question has an answer. Finish and see your result?"), h("div", { class: "button-row" }, h("button", { type: "button", class: "button quiet", onclick: () => draw() }, "Back to the paper"), h("button", { type: "button", class: "button", onclick: () => end() }, "Finish and mark it"))),
     );
+    body.querySelector(".button").focus({ preventScroll: true });
   }
 
   function total() {
@@ -769,6 +849,8 @@ function sitPaper(root, spec, state, r, finish) {
         yours: a && !a.skipped ? show(qq, a.resp) : null,
         right: rightAnswer(qq),
         explain: qq.explain,
+        // A table, a passage or pictures: the words alone don't bring the question back.
+        again: (qq.context || typeof qq.stem === "function" || qq.options?.some((o) => typeof o === "function")) && !ok ? qq : null,
       });
     }
     const score = +total().toFixed(2);
@@ -787,6 +869,7 @@ function sitPaper(root, spec, state, r, finish) {
         ...(right + wrong ? [["Average per answer", `${(used / Math.max(1, right + wrong + (f.endless ? 0 : 0))).toFixed(1)}s`]] : []),
       ],
       review: f.review === false ? null : review,
+      blank: right + wrong === 0,
       topics,
     };
     if (f.result) Object.assign(res, f.result({ answers, questions, score, right, wrong, skipped, used }));
@@ -815,7 +898,7 @@ export function grade(q, resp, marking = { right: 1, wrong: 0 }) {
   if (kind === "choice") ok = resp === q.answer;
   else if (kind === "typed") {
     if (q.check) ok = q.check(resp);
-    else if (typeof q.answer === "string" && q.text) ok = String(resp).trim().toLowerCase() === q.answer.toLowerCase();
+    else if (typeof q.answer === "string" && q.text) ok = String(resp).replace(/\s/g, "").toLowerCase() === q.answer.toLowerCase();
     else {
       const v = parseNum(resp);
       ok = !isNaN(v) && Math.abs(v - +q.answer) <= (q.tol ?? 1e-9) + 1e-9;
@@ -881,14 +964,18 @@ function rankWidget(q, prior, set) {
 /** A plain four-function calculator, as the numerical tests allow. */
 function calculator() {
   let expr = "";
+  let fresh = false; // an answer is showing: a new number starts a new sum, an operator carries on from it
   const screen = h("output", { class: "calc-screen", "aria-live": "polite" }, "0");
   const press = (k) => {
+    if (fresh && /[\d.(]/.test(k)) expr = "";
+    fresh = false;
     if (k === "C") expr = "";
     else if (k === "⌫") expr = expr.slice(0, -1);
     else if (k === "=") {
       const v = evaluate(expr);
       expr = isFinite(v) ? String(+v.toFixed(10)) : "";
       screen.textContent = isFinite(v) ? fmt(+v.toFixed(10)) : "Error";
+      fresh = true;
       return;
     } else expr += k;
     screen.textContent = expr || "0";
@@ -899,7 +986,7 @@ function calculator() {
     { class: "calc-keys" },
     keys.map((k) => h("button", { type: "button", class: `calc-key${k === "=" ? " is-eq" : ""}`, onclick: () => press(k) }, k)),
   );
-  const box = h("aside", { class: "calc", "aria-label": "Calculator" }, screen, pad);
+  const box = h("aside", { class: "calc", "aria-label": "Calculator", tabindex: "-1" }, screen, pad);
   box.addEventListener("keydown", (e) => {
     const map = { "*": "×", "/": "÷", "-": "−", Enter: "=", Backspace: "⌫", Escape: "C" };
     const k = map[e.key] || e.key;

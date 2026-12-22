@@ -14,6 +14,7 @@ import { deadlineStatus, displayTitle } from "../app/src/lib/dates.js";
 import { FIRMS, firmTests } from "../../src/firm-tests.js";
 import { companyKey, firmDisplayName } from "../../src/filters.js";
 import { PROVIDERS } from "../../src/practice.js";
+import { plotSvg, towerSvg } from "./tower.js";
 import { day, esc, isOpen, isPast, nextDate, today } from "./seo.js";
 
 export { namesAFirm, slugOf };
@@ -41,10 +42,27 @@ const ALIASES = {
   "sw-group": "S&W",
   sw: "S&W",
   "aon-corporation": "Aon",
+  mbdacareers: "MBDA",
   // Renamed or split (src/hand-checked.js): the old name's page goes to the new one.
   gunvor: "Centalion (formerly Gunvor)",
   "siemens-energy": "Omterra (formerly Siemens Energy)",
   "general-electric": "GE Vernova",
+};
+
+// What people type for a firm on the A to Z, by the firm's slug: as the
+// list's own search knows them (site/app/src/lib/listings.js, which can't be loaded here).
+const CALLED = {
+  "jp-morgan": ["jpm"],
+  "goldman-sachs": ["gs"],
+  "morgan-stanley": ["ms"],
+  "bank-of-america": ["boa", "bofa", "baml", "merrill-lynch"],
+  "deutsche-bank": ["db"],
+  "susquehanna-international-group": ["sig"],
+  "hudson-river-trading": ["hrt"],
+  pwc: ["pricewaterhousecoopers", "price-waterhouse-coopers"],
+  ey: ["ernst-and-young", "ernst-young"],
+  ubs: ["credit-suisse"],
+  "p-and-g": ["procter-and-gamble"],
 };
 
 // Legal endings that don't change which firm it is.
@@ -133,6 +151,8 @@ export function firmsOf(listings, everListed = []) {
     firm.listings.sort((a, b) => Number(isOpen(b, now)) - Number(isOpen(a, now)) || nextDate(a).localeCompare(nextDate(b)) || (a.title ?? "").localeCompare(b.title ?? ""));
     delete firm.names;
   }
+  // The other spellings that lead to a firm, for finding it by them ("jpmc") on the A to Z.
+  for (const [slug, target] of aliases) if (firms.has(target)) (firms.get(target).also ??= []).push(slug);
   return { firms, aliases };
 }
 
@@ -161,9 +181,13 @@ function whatItHas(firm) {
   return words.length > 1 ? `${words.slice(0, -1).join(", ")} and ${words.at(-1)}` : words[0];
 }
 
+const soon = (iso, now) => (Date.parse(`${iso}T00:00:00Z`) - Date.parse(`${now}T00:00:00Z`)) / 86_400_000 <= 7;
+/** How a programme is lit, as everywhere on the site (Skyline.jsx lightOf): 2 in its last week, 1 taking applications, 0 not open (yet). */
+const lightOf = (l, now) => (!isOpen(l, now) ? 0 : l.deadline && soon(l.deadline, now) ? 2 : 1);
+const LIGHT = ["is-dim", "is-lit", "is-hot"];
+
 function whenOf(l, now) {
-  const soon = (iso) => (Date.parse(`${iso}T00:00:00Z`) - Date.parse(`${now}T00:00:00Z`)) / 86_400_000 <= 7;
-  if (l.deadline) return { text: `Closes ${day(l.deadline)}`, urgent: soon(l.deadline) };
+  if (l.deadline) return { text: `Closes ${day(l.deadline)}`, urgent: soon(l.deadline, now) };
   if (l.eventDate) return { text: day(l.eventDate), urgent: false };
   // No date anywhere: say so, rather than leave it looking open (dates.js deadlineStatus).
   const status = deadlineStatus(l).id;
@@ -179,11 +203,14 @@ const unconfirmed = (l, now) => !isOpen(l, now) && deadlineStatus({ ...l, active
 // Not taking applications yet ("Opening soon", or "May be open now" going by last year).
 const notYet = (l) => ["opening", "due"].includes(deadlineStatus({ ...l, active: l.active ?? true }).id);
 
-function row(l, firm, now, shared) {
+function row(l, firm, now, shared, id = anchor(l.key)) {
   const when = whenOf(l, now);
   // An internship or placement says whether first years can apply (src/years.js), when it's known.
   const years = WIDE_KINDS.includes(l.kind) ? { yes: "Open to first years", no: "Not for first years" }[firstYearsOf(l)] : null;
-  const details = [l.kind, years, (l.details ?? "").replace(/^Register interest( · )?/, ""), notYet(l) && !when?.text.startsWith("May be open") ? "Opening later" : null].filter(Boolean);
+  const later = notYet(l) && !when?.text.startsWith("May be open");
+  // "Opening later" says it once: some firms' own "Not open yet" is in the details too.
+  const own = (l.details ?? "").replace(/^Register interest( · )?/, "").replace(later ? /(^| · )Not open yet(?= · |$)/i : /$^/, "").replace(/^ · /, "");
+  const details = [l.kind, years, own, later ? "Opening later" : null].filter(Boolean);
   const title = external(l.url) ? `<a class="title" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(titleOf(l))}<span class="visually-hidden"> (opens in a new tab)</span></a>` : `<span class="title">${esc(titleOf(l))}</span>`;
   const share = `/firms/${firm.slug}?l=${encodeURIComponent(l.key)}`;
   // "Tell me when it opens": a link to sign up that follows it (nav.js adds
@@ -192,7 +219,7 @@ function row(l, firm, now, shared) {
   const follow = !notYet(l)
     ? ""
     : `<p class="follow-line"><a class="follow-toggle" href="/signup?from=${encodeURIComponent(`/firms/${firm.slug}`)}&amp;follow=${encodeURIComponent(l.key)}" rel="nofollow" data-follow="${esc(l.key)}">Tell me when it opens<span class="visually-hidden">: ${esc(titleOf(l))}</span></a></p>`;
-  return `<li class="firm-row${shared ? " is-shared" : ""}" id="${anchor(l.key)}">
+  return `<li class="firm-row ${LIGHT[lightOf(l, now)]}${shared ? " is-shared" : ""}"${id ? ` id="${id}"` : ""}>
   <div class="firm-row-main">${title}<p class="meta">${details.map(esc).join(" · ")}</p>${follow}</div>
   ${when ? `<span class="when${when.urgent ? " urgent" : ""}">${esc(when.text)}</span>` : ""}
   <button type="button" class="share-button" data-share="${esc(share)}" data-share-title="${esc(`${firm.name}: ${titleOf(l)}`)}"${when ? ` data-share-when="${esc(when.text)}"` : ""} hidden>Share<span class="visually-hidden"> ${esc(titleOf(l))}</span></button>
@@ -201,7 +228,12 @@ function row(l, firm, now, shared) {
 
 function applySection(firm) {
   const info = FIRMS.find((f) => f.name === firm.name);
-  if (!info) return "";
+  if (!info)
+    return `<section class="firm-section firm-apply" aria-labelledby="apply-title">
+  <h2 class="section-title" id="apply-title">Get ready to apply</h2>
+  <p class="section-lede">We haven’t checked what ${esc(firm.name)}’s application involves. Many firms start with an online test or a video interview, and both get easier with practice.</p>
+  <ul class="firm-links"><li><a href="/practice">Free practice tests</a></li><li><a href="/test-prep">What other firms ask for</a></li></ul>
+</section>`;
   const tests = info.tests.filter((t) => t !== "own");
   const practice = PROVIDERS.filter((p) => tests.includes(p.name) && p.url);
   const links = [...info.prep, ...practice].map((p) => `<li><a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">${esc(p.label)}</a></li>`).join("");
@@ -216,11 +248,34 @@ function applySection(firm) {
 </section>`;
 }
 
-/** Live figures beside a page's heading: [number, label] pairs, as large figures under an ink rule. */
+/** Live figures beside a page's heading: up to three [number, label, light] as large figures; the light is the City's, beside its label. */
 function headFigures(items) {
-  const shown = items.filter(([n]) => Number.isFinite(n));
+  const shown = items.filter(([n]) => Number.isFinite(n)).slice(0, 3);
   if (!shown.length) return "";
-  return `<dl class="head-figures">${shown.map(([n, label]) => `<div><dt>${esc(label)}</dt><dd>${n.toLocaleString("en-GB")}</dd></div>`).join("")}</dl>`;
+  return `<dl class="head-figures">${shown.map(([n, label, light]) => `<div><dt${light ? ` class="${light}"` : ""}>${esc(label)}</dt><dd>${n.toLocaleString("en-GB")}</dd></div>`).join("")}</dl>`;
+}
+
+/**
+ * The firm's tower: a floor for each programme, in the page's order, with one
+ * of them named beside it (the next to close, or the one shared). It's a
+ * picture of the list below, which says the same in words, so it's hidden
+ * from screen readers and skipped by Tab; pointing at a floor names it
+ * (/firms.js), and without that script each floor still links to its row.
+ */
+function towerFigure(firm, groups, now, named) {
+  if (!groups.length) return `<div class="firm-tower" aria-hidden="true">${plotSvg()}
+<div class="tower-tag"><svg class="tower-space" width="1" height="75%"></svg><p class="is-dim"><strong>Nothing listed yet</strong><span>A floor goes up for each programme.</span></p></div></div>`;
+  const inOrder = groups.flatMap(([, rows]) => rows);
+  const said = (l) => whenOf(l, now)?.text ?? (notYet(l) ? "Opening later" : l.kind ?? "");
+  const blocks = groups.map(([, rows]) => rows.map((l) => ({ id: anchor(l.key), state: lightOf(l, now), name: esc(`${titleOf(l)}: ${said(l)}`) })));
+  const at = Math.max(0, inOrder.indexOf(named));
+  const l = inOrder[at];
+  const { svg, at: down } = towerSvg(blocks, { seed: firm.slug, at });
+  // The spacer's height puts the label level with its floor: the CSP allows no style attribute, but a size is no style.
+  return `<div class="firm-tower" data-tower aria-hidden="true">
+${svg}
+<div class="tower-tag"><svg class="tower-space" width="1" height="${down}%"></svg><a href="#${anchor(l.key)}" tabindex="-1" class="${LIGHT[lightOf(l, now)]}"><strong>${esc(titleOf(l))}</strong><span>${esc(said(l))}</span></a></div>
+</div>`;
 }
 
 /** The page's own content: what goes in faq.html's <main>, before its closing call to action. */
@@ -247,15 +302,22 @@ ${rows.map((l) => row(l, firm, now, l === shared)).join("\n")}
 </section>`,
     )
     .join("\n");
+  const closing = firm.listings.filter((l) => lightOf(l, now) === 2).length;
+  const h1 = `${firm.name} ${whatItHas(firm)} ${year}`;
   return `<nav class="crumbs" aria-label="Breadcrumb"><a href="/firms">Firms</a> <span aria-hidden="true">/</span> <span aria-current="page">${esc(firm.name)}</span></nav>
-<div class="page-top night">
-<section class="page-head firm-intro" aria-labelledby="page-title">
-  <p class="kicker">Firm</p>
-  <h1 id="page-title">${esc(firm.name)} ${esc(whatItHas(firm))} ${year}</h1>
+<div class="page-top firm-top night">
+<section class="page-head firm-intro${h1.length > 50 ? " is-long" : ""}" aria-labelledby="page-title">
+  <h1 id="page-title">${esc(h1)}</h1>
   <p class="lede">${esc(counts)}</p>
-  <p class="button-row"><a href="/signup" class="button" data-start>Email me before they close</a> <a class="button quiet" href="/opportunities?q=${encodeURIComponent(firm.name)}" rel="nofollow">Track them in my list</a></p>
+  <p class="button-row"><a href="/signup" class="button" data-start>${open.length ? "Email me before they close" : "Email me when they open"}</a> ${firm.listings.length ? `<a class="button quiet" href="/opportunities?q=${encodeURIComponent(firm.name)}" rel="nofollow">Track them in my list</a>` : `<a class="button quiet" href="/opportunities">Browse what’s open</a>`}</p>
 </section>
-${firm.listings.length ? headFigures([[firm.listings.length, "listed"], [open.length, "taking applications"], [daysLeft > 0 ? daysLeft : NaN, daysLeft === 1 ? "day to the next closing date" : "days to the next closing date"]]) : ""}
+${towerFigure(firm, groups, now, shared ?? next ?? open[0])}
+${
+  firm.listings.length
+    ? `${headFigures([[firm.listings.length, "listed"], [open.length, "taking applications", "is-lit"], [closing || NaN, closing === 1 ? "closes within a week" : "close within a week", "is-hot"], [daysLeft > 0 ? daysLeft : NaN, daysLeft === 1 ? "day to the next closing date" : "days to the next closing date"]])}
+<p class="tower-key">This is ${esc(firm.name)}: a floor for each programme, lit if it’s open, red if it closes within a week.</p>`
+    : ""
+}
 </div>
 <div class="firm-layout">
 <div class="firm-main">
@@ -271,7 +333,7 @@ ${
     ? `<section class="firm-section shared-callout" aria-labelledby="shared-title">
   <h2 class="section-title" id="shared-title">Shared with you</h2>
   <ul class="firm-rows">
-${row(shared, firm, now, true)}
+${row(shared, firm, now, true, null)}
   </ul>
 </section>`
     : ""
@@ -337,7 +399,7 @@ export function firmsIndexBody(firms, { now = today(), year = cycleYear() } = {}
     letters.get(letter).push(f);
   }
   const withListings = list.filter((f) => f.listings.length).length;
-  const jump = [...letters.keys()].map((l) => `<a href="#letter-${l === "#" ? "0" : l}">${l}</a>`).join("");
+  const jump = [...letters.keys()].map((l) => `<a href="#letter-${l === "#" ? "0" : l}">${l === "#" ? '<span aria-hidden="true">#</span><span class="visually-hidden">Numbers</span>' : l}</a>`).join("");
   const blocks = [...letters]
     .map(
       ([letter, fs]) => `<section class="az-group" id="letter-${letter === "#" ? "0" : letter}" aria-labelledby="az-${letter === "#" ? "0" : letter}">
@@ -348,7 +410,8 @@ ${fs
     const open = f.listings.filter((l) => isOpen(l, now)).length;
     // Only "2 open" is written out: the tower and the key say the rest, and a screen reader hears it.
     const note = open ? `${open} open` : f.listings.some((l) => unconfirmed(l, now)) ? "Dates not confirmed" : f.listings.length ? "Opening later" : "Nothing listed yet";
-    return `    <li class="${open ? "is-open" : f.listings.length ? "is-later" : "is-empty"}">${floors(f, now)}<a href="/firms/${f.slug}">${esc(f.name)}</a> <span class="${open ? "az-note is-open" : "visually-hidden"}">${note}</span></li>`;
+    const also = [...(f.also ?? []), ...(CALLED[f.slug] ?? [])].join(" ");
+    return `    <li class="${open ? "is-open" : f.listings.length ? "is-later" : "is-empty"}"${also ? ` data-also="${also}"` : ""}>${floors(f, now)}<a href="/firms/${f.slug}">${esc(f.name)}</a> <span class="${open ? "az-note is-open" : "visually-hidden"}">${note}</span></li>`;
   })
   .join("\n")}
   </ul>
@@ -363,15 +426,16 @@ ${fs
   <p class="lede">${withListings} firms with spring weeks, internships and placements listed for ${year}, checked through the day. Each page has closing dates, what the application involves and links to apply.</p>
 </section>
 ${headFigures([[withListings, "firms with programmes listed"], [openFirms, "taking applications now"]])}
-<div class="firm-find" role="search" id="firm-find" hidden>
-  <label class="firm-find-label" for="firm-q">Find a firm</label>
-  <input id="firm-q" class="firm-find-input" type="search" placeholder="Barclays, Jane Street, PwC…" autocomplete="off" aria-describedby="firm-count">
-  <ul class="firm-hits" id="firm-hits" aria-label="Matching firms" hidden></ul>
-  <p class="firm-count" id="firm-count" aria-live="polite"></p>
 </div>
+<section class="az" id="az" aria-labelledby="az-title" data-az>
+<div class="az-tools">
+<div class="az-find" role="search">
+  <input type="search" id="find-firm" class="az-input" aria-label="Find a firm" placeholder="Find a firm" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
+  <button type="button" class="az-now" id="az-now" aria-pressed="false">Open now <span class="count">${openFirms}</span></button>
+</div>
+<nav class="az-jump" aria-label="Jump to a letter"><a class="az-to-find" href="#find-firm"><span class="visually-hidden">Find a firm</span></a><div class="az-letters">${jump}</div></nav>
 </div>
 ${openNow(list, now)}
-<section class="az" id="az" aria-labelledby="az-title">
 <div class="az-head">
   <h2 class="section-title" id="az-title">A to Z</h2>
   <ul class="az-key" aria-label="What the towers show">
@@ -380,15 +444,13 @@ ${openNow(list, now)}
     <li><i class="k0"></i>Not open yet</li>
   </ul>
 </div>
-<div class="az-bar">
-  <nav class="az-jump" aria-label="Jump to a letter">${jump}</nav>
-  ${openFirms ? `<button type="button" class="chip" id="open-only" aria-pressed="false" hidden>Open now only</button>` : ""}
-</div>
+<p class="az-status" id="az-status" role="status"></p>
 ${blocks}
-<div class="empty-note firm-empty" id="firm-empty" hidden>
-  <p>No firm here matches “<span id="firm-empty-q"></span>”.</p>
-  <p>It may be listed under another name, or have nothing for students this year. <a id="firm-empty-link" href="/opportunities">Search every programme</a></p>
-  <p><button type="button" class="button quiet" id="firm-clear">Clear the search</button></p>
+<div class="az-none" id="az-none" hidden>
+  <h2>No firm like that</h2>
+  <p>Check the spelling, or try the start of its name. If a firm has a spring week, internship or placement in the UK, it should be here.</p>
+  <p><a id="az-elsewhere" href="/opportunities">Search every programme</a></p>
+  <p><button type="button" class="button" id="az-clear">Show every firm</button></p>
 </div>
 </section>`;
 }
@@ -415,9 +477,9 @@ export function firmMeta(firm, { sharedKey = null, now = today(), year = cycleYe
 /**
  * faq.html with this page's head (title, description, canonical, link
  * preview) and `body` in place of the questions. Keeps faq.html's closing
- * call to action and footer.
+ * call to action and footer. `script`: one more of our own scripts to load.
  */
-export function inTemplate(html, { title, description, ogTitle = title, ogDescription = description, url, body, ld = null, noindex = false }) {
+export function inTemplate(html, { title, description, ogTitle = title, ogDescription = description, url, body, ld = null, noindex = false, script = null }) {
   const start = html.indexOf('<main class="wrap" id="content">');
   const end = html.indexOf('<section class="cta night"');
   if (start < 0 || end < start) throw new Error("faq.html has changed: can't find where its content starts and ends");
@@ -429,7 +491,7 @@ export function inTemplate(html, { title, description, ogTitle = title, ogDescri
     .replace(/<meta property="og:url" content="[^"]*">/, `<meta property="og:url" content="${esc(url)}">`)
     .replace(/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${esc(ogTitle)}">`)
     .replace(/<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${esc(ogDescription)}">`)
-    .replace("</head>", `${noindex ? '<meta name="robots" content="noindex, follow">\n' : ""}${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>\n` : ""}<script src="/share.js" defer></script>\n</head>`)
+    .replace("</head>", `${noindex ? '<meta name="robots" content="noindex, follow">\n' : ""}${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>\n` : ""}<script src="/share.js" defer></script>\n${script ? `<script src="${script}" defer></script>\n` : ""}</head>`)
     .replace('<body class="guest content-page">', '<body class="guest content-page firm-page">');
   return `${head}<main class="wrap" id="content">\n${body}\n\n${html.slice(end)}`;
 }

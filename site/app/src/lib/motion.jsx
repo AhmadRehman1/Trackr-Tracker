@@ -108,6 +108,17 @@ export function InView({ as: Tag = "div", className = "", margin = "-60px", chil
   );
 }
 
+/** Where an element is laid out on the page, whatever is moving it at the moment (an entrance still playing). */
+function placeOf(el) {
+  let x = 0;
+  let y = 0;
+  for (; el; el = el.offsetParent) {
+    x += el.offsetLeft;
+    y += el.offsetTop;
+  }
+  return { x, y };
+}
+
 /**
  * Everything marked `data-flip` inside `ref` glides to its new place when a
  * render moves it (a card leaving the list, a filter, a stage change).
@@ -122,8 +133,7 @@ export function useGlide(ref) {
     const now = new Map();
     const moves = [];
     for (const el of root.querySelectorAll("[data-flip]")) {
-      const box = el.getBoundingClientRect();
-      const at = { x: box.left + scrollX, y: box.top + scrollY };
+      const at = placeOf(el);
       now.set(el.dataset.flip, at);
       const was = before.current.get(el.dataset.flip);
       if (!was || still) continue;
@@ -132,6 +142,7 @@ export function useGlide(ref) {
       // Not moved, or from so far away it would only streak across the screen.
       if (Math.abs(dx) + Math.abs(dy) < 2 || Math.abs(dy) > Math.min(120, innerHeight / 4)) continue;
       // Only what can be seen, before or after.
+      const box = el.getBoundingClientRect();
       if (box.bottom < 0 && box.bottom + dy < 0) continue;
       if (box.top > innerHeight && box.top + dy > innerHeight) continue;
       moves.push([el, dx, dy]);

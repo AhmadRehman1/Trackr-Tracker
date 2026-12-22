@@ -7,7 +7,7 @@ export const PASSAGES = [
     title: "Remote working",
     text: [
       "Since 2020, the share of office staff in the UK who work from home for part of the week has risen sharply, and most large employers now offer some form of hybrid arrangement. Supporters argue that it widens the pool of people a firm can hire, because candidates no longer need to live within commuting distance every day.",
-      "Critics point to evidence that junior staff learn more slowly when they spend less time near experienced colleagues. Some banks have responded by requiring graduates to be in the office four days a week in their first year, while allowing more flexibility to senior staff.",
+      "Critics point to evidence that junior staff learn more slowly when they spend less time near experienced colleagues. Some banks, though not all, have responded by requiring graduates to be in the office four days a week in their first year, while allowing more flexibility to senior staff.",
     ],
     s: [
       ["Most large UK employers offer some form of hybrid working.", "T"],
@@ -49,7 +49,7 @@ export const PASSAGES = [
     title: "Graduate schemes",
     text: [
       "Graduate schemes at large firms typically run for two years and rotate trainees through several departments. Firms say rotation helps graduates find where they fit and builds networks across the business.",
-      "Applications open as early as the summer before a student’s final year, and many schemes fill places on a rolling basis, so candidates who apply early can face less competition for the remaining places. Some firms have started to recruit directly from their own internship programmes, which reduces the number of places open to other applicants.",
+      "Applications open as early as the summer before a student’s final year, and many schemes, though not all, fill places on a rolling basis, so candidates who apply early can face less competition for the remaining places. Some firms have started to recruit directly from their own internship programmes, which reduces the number of places open to other applicants.",
     ],
     s: [
       ["Graduate schemes at large firms usually last two years.", "T"],
@@ -63,7 +63,7 @@ export const PASSAGES = [
     title: "Coffee prices",
     text: [
       "The price of arabica coffee beans reached a record high recently after poor harvests in Brazil and Vietnam, the two largest producers. Roasters passed some of the increase on to customers, but most cafés raised the price of a cup by far less than the rise in bean prices.",
-      "This is because beans make up only a small part of the cost of a cup of coffee bought in a café: rent, staff and milk account for much more.",
+      "This is because beans make up only a small part of the cost of a cup of coffee bought in a café: rent, staff and milk each account for much more.",
     ],
     s: [
       ["Brazil and Vietnam are the two largest coffee producers.", "T"],

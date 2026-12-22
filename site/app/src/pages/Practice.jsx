@@ -1,5 +1,5 @@
-import { Fragment } from "react";
 import Page from "../components/Page.jsx";
+import Contents from "../components/Contents.jsx";
 import HeadFigures from "../components/HeadFigures.jsx";
 import DrillPicture from "../components/DrillPicture.jsx";
 import { DRILLS, GROUPS, BY_PROVIDER, drillsForFirm, firmSlug } from "../lib/drills.js";
@@ -28,7 +28,7 @@ function noDrills(f) {
   return "We haven’t found which online test it sends. The numerical and situational judgement drills are the safest start.";
 }
 
-// The groups' names in the jump bar, short enough for all of them to fit in one line.
+// The groups' names in the contents list, short enough for a line each.
 const SHORT = { speed: "Speed", reasoning: "Numerical and verbal", abstract: "Abstract and logical", markets: "Markets", games: "Games and memory" };
 
 /** A firm's tile: its logo where we have one, else its name. Opens its details below its row (hub.js). */
@@ -90,7 +90,7 @@ export default function Practice() {
       title="Online test practice"
       description="Find the online test your firm sends and practise it free: numerical, verbal, logical, judgement, trading maths, games and full assessments."
       path="/practice"
-      modules={["/practice/progress.js", "/practice/hub.js"]}
+      modules={["/practice/progress.js", "/practice/hub.js", "/toc.js"]}
       closing
     >
       <div className="page-top practice-top night">
@@ -109,9 +109,20 @@ export default function Practice() {
           </div>
           <p className="firm-count" id="firm-count" aria-live="polite"></p>
         </div>
+        {/* Shown only to someone who has played a drill on this device: vt.js makes room for it before the page draws, progress.js fills it. */}
+        <section className="left-off" id="left-off" aria-labelledby="left-off-title">
+          <h2 id="left-off-title">Where you left off</h2>
+          <ul id="left-off-list"></ul>
+          <a href="#progress">See all your scores</a>
+        </section>
       </div>
 
-      <section className="practice-firms" id="firms" aria-label="Firms">
+      <Contents items={[["firms", "Firms"], ...GROUPS.map(([id, title]) => [id, SHORT[id] || title]), ["progress", "Your progress"]]}>
+      <section className="prep-group practice-firms" id="firms" aria-labelledby="firms-title">
+        <h2 className="section-title" id="firms-title">
+          Firms
+        </h2>
+        <p className="section-lede">Pick one to see the test it sends and the drills that train it. Or go by the kind of test, further down.</p>
         <ul className="firm-grid">
           {FIRM_ROWS.map(([f, drills]) => (
             <FirmTile f={f} drills={drills} key={f.name} />
@@ -120,6 +131,10 @@ export default function Practice() {
             <FirmPanel f={f} drills={drills} key={`${f.name}-panel`} />
           ))}
         </ul>
+        {/* Phones start with the first twelve (styles.css); hub.js shows the rest. */}
+        <button type="button" className="button quiet firm-more" id="firm-more">
+          Show all {FIRM_ROWS.length} firms
+        </button>
         <div className="empty-note firm-empty" id="firm-empty" hidden>
           <p>
             No firm matches “<span id="firm-empty-q"></span>”.
@@ -135,29 +150,12 @@ export default function Practice() {
           {MATCHED} of {FIRM_ROWS.length} firms send a test we have drills for, going by the tests each firm usually sends. Firms change their tests from year to year, so check the invite.
         </p>
       </section>
-      <section className="practice-kinds" aria-labelledby="kinds-title">
-        <h2 className="practice-kinds-title" id="kinds-title">
-          Or practise by kind of test
-        </h2>
-      <nav className="prep-jump practice-jump" aria-label="On this page">
-        {GROUPS.map(([id, title], i) => (
-          <Fragment key={id}>
-            {i > 0 && " "}
-            <a href={`#${id}`}>{SHORT[id] || title}</a>
-          </Fragment>
-        ))}{" "}
-        <a href="#progress">Your progress</a>
-      </nav>
-      </section>
-
       {GROUPS.map(([id, title, text]) => (
         <section className="prep-group drill-group" id={id} aria-labelledby={`${id}-title`} key={id}>
-          <div className="drill-group-head">
-            <h2 className="section-title" id={`${id}-title`}>
-              {title}
-            </h2>
-            <p className="section-lede">{text}</p>
-          </div>
+          <h2 className="section-title" id={`${id}-title`}>
+            {title}
+          </h2>
+          <p className="section-lede">{text}</p>
           <ul className="drill-cards">
             {DRILLS.filter((d) => d.group === id).map((d) => (
               <li className="drill-card" key={d.slug}>
@@ -188,6 +186,7 @@ export default function Practice() {
           </p>
         </div>
       </section>
+      </Contents>
       <p className="practice-legal">These are practice formats written for this site. They aren’t real assessment questions, and this site isn’t connected to any firm or test provider. Firm logos and other trade marks belong to their owners and are shown only to identify the firms.</p>
     </Page>
   );

@@ -46,7 +46,8 @@ export default function Page({ title, description, path, doc = false, bodyClass 
             <meta property="og:image" content={`${ORIGIN}/og.png`} />
           </>
         )}
-        <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+        <link rel="icon" href="/favicon.ico" sizes="32x32" />
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <link rel="preload" href="/fonts/mona-sans.woff2" as="font" type="font/woff2" crossOrigin="" />
         <link rel="stylesheet" href="/styles.css" />
         <script src="/vt.js"></script>

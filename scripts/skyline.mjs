@@ -30,6 +30,10 @@ const PICTURES = [
   ["city-phone", 860, 1720, { shore: 1430, top: 900, core: 0.56, quiet: 0 }, 0.78],
   // The strip along mastheads: the river's edge on its foot, dark on the left for the words.
   ["horizon", 2400, 1000, { shore: 965, top: 330, core: 0.76, quiet: 1 }, 0.8],
+  // Behind a firm's own tower on its page (site/src/tower.js): the same dawn,
+  // with only the low roofs, so the one tower standing is that firm's. The
+  // river is deeper, for the tower's reflection.
+  ["quay", 2400, 1000, { shore: 880, top: 764, core: 0.8, quiet: 1 }, 0.8],
   // Under the masthead of the emails: a JPEG, as Outlook shows no WebP, out of
   // the masthead's own night at the top and into its river at the foot.
   ["email", 1280, 480, { shore: 452, top: 10, core: 0.54, quiet: 0 }, 0.84],
@@ -67,7 +71,7 @@ try {
           c.fillRect(0, 0, shot.width, shot.height);
         };
         const { width: w, height: h } = shot;
-        if (name === "horizon") {
+        if (name === "horizon" || name === "quay") {
           // Into the page's own night at the top and on the left.
           night([0, 0], [0, h * 0.62], [[0, 1], [0.35, 0.9], [1, 0]]);
           night([0, 0], [w * 0.62, 0], [[0, 0.94], [0.45, 0.72], [1, 0]]);
@@ -78,7 +82,7 @@ try {
         }
         return out.toDataURL(name === "email" ? "image/jpeg" : "image/webp", quality);
       },
-      [city, frame, quality, name],
+      [name === "quay" ? city.filter((f) => f.floors.length < 3) : city, frame, quality, name],
     );
     const bytes = Buffer.from(data.split(",")[1], "base64");
     const file = `sky/${name}.${name === "email" ? "jpg" : "webp"}`;

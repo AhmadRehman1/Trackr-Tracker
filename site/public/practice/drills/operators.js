@@ -1,5 +1,5 @@
 import { h } from "../engine.js";
-import { shapeEl } from "./_shapes.js";
+import { inkName, shapeEl, toneName } from "./_shapes.js";
 
 // Shapes go through operators, and each operator always does the same
 // thing: swap the fill, swap the colour, turn into the next shape, or turn
@@ -11,7 +11,7 @@ const SHAPES = ["circle", "square", "triangle", "star"];
 const SYMS = ["α", "β", "γ"];
 const POOL = [
   { id: "fill", f: (t) => ({ ...t, solid: !t.solid }), text: "swaps filled and hollow" },
-  { id: "tone", f: (t) => ({ ...t, tone: t.tone === "ink" ? "accent" : "ink" }), text: "swaps black and blue" },
+  { id: "tone", f: (t) => ({ ...t, tone: t.tone === "ink" ? "accent" : "ink" }), text: `swaps ${inkName()} and blue` },
   { id: "next", f: (t) => ({ ...t, shape: SHAPES[(SHAPES.indexOf(t.shape) + 1) % 4] }), text: "turns each shape into the next (circle, square, triangle, star, circle)" },
   ...SHAPES.map((s) => ({ id: `set-${s}`, f: (t) => ({ ...t, shape: s }), text: `turns anything into a ${s}` })),
 ];
@@ -20,7 +20,7 @@ const ALL = SHAPES.flatMap((shape) => [true, false].flatMap((solid) => ["ink", "
 const run = (t, chain, ops) => chain.reduce((x, k) => ops[k].f(x), t);
 
 function token(t, label) {
-  return h("svg", { viewBox: "0 0 40 40", class: "op-token", role: "img", "aria-label": label || `${t.solid ? "filled" : "hollow"} ${t.tone === "ink" ? "black" : "blue"} ${t.shape}` }, shapeEl(t.shape, 20, 20, 14, { solid: t.solid, tone: t.tone }));
+  return h("svg", { viewBox: "0 0 40 40", class: "op-token", role: "img", "aria-label": label || `${t.solid ? "filled" : "hollow"} ${toneName(t.tone)} ${t.shape}` }, shapeEl(t.shape, 20, 20, 14, { solid: t.solid, tone: t.tone }));
 }
 const opBox = (k) => h("span", { class: "op-box", "aria-label": `operator ${SYMS[k]}` }, SYMS[k]);
 const gap = () => h("span", { class: "op-gap", "aria-label": "missing" }, "?");
@@ -66,8 +66,9 @@ function puzzle(r, level) {
       q = { hide: "in", options: options.map((t) => () => token(t)), answer: options.indexOf(input), ex: `Only a ${token(input).getAttribute("aria-label")} comes out that way.` };
     } else {
       const at = r.int(0, chain.length - 1);
-      const ok = [0, 1, 2].filter((k) => fits.every((cand) => key(run(input, chain.map((x, i) => (i === at ? k : x)), cand)) === key(output)));
-      if (ok.length !== 1 || ok[0] !== chain[at]) continue;
+      // The right one works however the examples are read, and no other works under any reading.
+      const gives = (k) => (cand) => key(run(input, chain.map((x, i) => (i === at ? k : x)), cand)) === key(output);
+      if (![0, 1, 2].every((k) => (k === chain[at] ? fits.every(gives(k)) : !fits.some(gives(k))))) continue;
       q = { hide: `op${at}`, options: [0, 1, 2].map((k) => SYMS[k]), answer: chain[at], ex: `Only ${SYMS[chain[at]]} gives that result.` };
     }
     const unique = fits.length === 1;

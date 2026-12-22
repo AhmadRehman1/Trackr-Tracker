@@ -5,7 +5,7 @@
 // the next. pct is 0–100 for games with a right answer, or null for the
 // trait games (risk, effort, trust), which have no better or worse score.
 import { fmt, h } from "../engine.js";
-import { SHAPES, glyph } from "./_shapes.js";
+import { SHAPES, glyph, inkName, toneName } from "./_shapes.js";
 
 export function runSequence(ctx, games, { title } = {}) {
   const results = [];
@@ -297,7 +297,7 @@ export const deduce = (n = 4) => ({
     const draw = () => {
       info.replaceChildren(h("span", {}, `Figure ${k} of ${n}`), h("span", {}, `Guesses so far ${guesses}`));
       const grid = [];
-      for (const s of shapes) for (const t of tones) for (const f of fills) grid.push(h("button", { type: "button", class: "opt fig-opt", "aria-label": `${f ? "filled" : "hollow"} ${t === "ink" ? "black" : "blue"} ${s}`, onclick: () => guess([s, t, f]) }, glyph(s, { tone: t, solid: f }, 34)));
+      for (const s of shapes) for (const t of tones) for (const f of fills) grid.push(h("button", { type: "button", class: "opt fig-opt", "aria-label": `${f ? "filled" : "hollow"} ${toneName(t)} ${s}`, onclick: () => guess([s, t, f]) }, glyph(s, { tone: t, solid: f }, 34)));
       box.replaceChildren(h("div", { class: "q-options is-glyphs fig-grid" }, grid), h("ol", { class: "guess-log" }, log.map(([gs, m]) => h("li", {}, glyph(gs[0], { tone: gs[1], solid: gs[2] }, 22), ` ${m} of 3 matched`))));
     };
     const guess = (gs) => {
@@ -475,8 +475,7 @@ export const goNoGo = (n = 40) => ({
     const step = () => {
       if (cur != null && cur !== 3 && !pressed) misses++;
       if (++k >= n) {
-        const go = n - Math.round(n / 9);
-        return g.done({ pct: Math.max(0, Math.round(100 - fa * 12 - misses * 3)), label: `${fa} presses on a 3, ${misses} digits missed`, lines: [["Go trials answered", `${hits} of about ${go}`]] });
+        return g.done({ pct: Math.max(0, Math.round(100 - fa * 12 - misses * 3)), label: `${fa} presses on a 3, ${misses} digits missed`, lines: [["Go trials answered", `${hits} of ${hits + misses}`]] });
       }
       pressed = false;
       cur = g.r.chance(0.12) ? 3 : g.r.pick([1, 2, 4, 5, 6, 7, 8, 9]);
@@ -865,7 +864,7 @@ export const tokenSearch = () => ({
 /** Sort tickets by a rule that depends on their colour. */
 export const tickets = (n = 24) => ({
   name: "Tickets",
-  brief: `${n} tickets. Blue ticket: is the number odd or even? Black ticket: is it above or below 5? Keys: F for the left answer, J for the right.`,
+  brief: `${n} tickets. Blue ticket: is the number odd or even? ${inkName() === "white" ? "White" : "Black"} ticket: is it above or below 5? Keys: F for the left answer, J for the right.`,
   run(g) {
     let k = 0, right = 0, want;
     const t0 = performance.now();

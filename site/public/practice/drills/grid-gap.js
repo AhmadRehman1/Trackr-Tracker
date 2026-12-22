@@ -47,7 +47,7 @@ function puzzle(r, level) {
     const answer = grid[target[0]][target[1]];
     const board = h(
       "div",
-      { class: `grid-gap is-${n}`, role: "img", "aria-label": `A ${n} by ${n} grid` },
+      { class: `grid-gap is-${n}`, role: "img", "aria-label": `A ${n} by ${n} grid. ${grid.map((row, i) => `Row ${i + 1}: ${row.map((v, j) => (i === target[0] && j === target[1] ? "the gap" : shown[i][j] ? syms[v] : "blank")).join(", ")}`).join(". ")}` },
       grid.flatMap((row, i) => row.map((v, j) => h("span", { class: `gg-cell${i === target[0] && j === target[1] ? " is-target" : ""}` }, i === target[0] && j === target[1] ? "?" : shown[i][j] ? glyph(syms[v], { tone: "ink" }, 34) : ""))),
     );
     return {
@@ -60,7 +60,7 @@ function puzzle(r, level) {
       optionsClass: "is-row is-glyphs",
       autoAdvance: true,
       topic: s === 1 ? "Direct" : "Needs other squares first",
-      explain: s === 1 ? "The row and column of the gap already hold every other shape." : `Fill ${s - 1} forced square${s > 2 ? "s" : ""} first (squares whose row and column hold all but one shape); then the gap has one shape left.`,
+      explain: s === 1 ? "The row and column of the gap already hold every other shape." : `First fill the squares whose row and column between them hold every shape but one${s > 2 ? ", then do that again with what you’ve filled in" : ""}. That leaves one shape for the gap.`,
     };
   }
   return puzzle(r, Math.max(0, level - 1));

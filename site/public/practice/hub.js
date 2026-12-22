@@ -10,7 +10,9 @@ const emptyQ = document.getElementById("firm-empty-q");
 const grid = document.querySelector(".firm-grid");
 const tiles = [...document.querySelectorAll(".firm-grid > li:not(.firm-panel)")];
 const drills = [...document.querySelectorAll(".drill-card-title a")];
+const more = document.getElementById("firm-more"); // phones start with twelve firms (styles.css)
 let open = null; // { tile, panel }
+let all = false;
 
 /** The last tile showing on the same row as this one, so the details open under the whole row. */
 function rowEnd(tile) {
@@ -32,6 +34,16 @@ function close({ focus = false } = {}) {
   open = null;
 }
 
+/** Every firm, on a phone too. */
+function showAll() {
+  all = true;
+  grid.classList.add("is-all");
+}
+more?.addEventListener("click", () => {
+  showAll();
+  tiles[12]?.querySelector("button").focus({ preventScroll: true });
+});
+
 /** Opens a firm's details (closing any other), and brings them into view. */
 function show(id, { scroll = false } = {}) {
   const panel = document.getElementById(id);
@@ -39,6 +51,7 @@ function show(id, { scroll = false } = {}) {
   if (!panel || !button) return;
   if (open?.panel === panel) return close({ focus: true });
   close();
+  if (!button.offsetParent) showAll(); // one of the rest, from a link
   open = { tile: button.closest("li"), panel };
   place();
   panel.hidden = false;
@@ -60,6 +73,7 @@ addEventListener("resize", place);
 function apply() {
   const q = input.value.trim().toLowerCase();
   const hit = (el) => !q || q.split(/\s+/).every((w) => el.dataset.search.includes(w));
+  grid.classList.toggle("is-all", all || !!q);
   let n = 0;
   for (const t of tiles) {
     const ok = hit(t);

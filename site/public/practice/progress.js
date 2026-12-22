@@ -1,6 +1,6 @@
-// /practice: fills in "Your progress" and each drill card's best score
+// /practice: fills in "Where you left off", "Your progress" and each drill card's best score
 // from the scores kept on this device (engine.js, "trackr-practice").
-import { h, loadAll } from "./engine.js";
+import { bestOf, h, loadAll } from "./engine.js";
 
 const all = loadAll();
 const names = Object.fromEntries([...document.querySelectorAll(".drill-card-title a")].map((a) => [a.getAttribute("href").split("/").pop(), a.textContent]));
@@ -8,20 +8,23 @@ const names = Object.fromEntries([...document.querySelectorAll(".drill-card-titl
 for (const el of document.querySelectorAll("[data-best]")) {
   const runs = all[el.dataset.best];
   if (!runs?.length) continue;
-  const best = runs.reduce((a, b) => (b.s > a.s ? b : a));
+  const best = bestOf(runs);
   el.textContent = `Your best: ${best.l} · ${runs.length} run${runs.length === 1 ? "" : "s"}`;
 }
 
+const when = (t) => new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 const board = document.getElementById("progress-board");
 const tried = Object.entries(all).filter(([slug, runs]) => runs.length && names[slug]);
 if (board && tried.length) {
   const rows = tried
     .map(([slug, runs]) => {
-      const best = runs.reduce((a, b) => (b.s > a.s ? b : a));
+      const best = bestOf(runs);
       const last = runs[runs.length - 1];
       return { slug, best, last, n: runs.length };
     })
     .sort((a, b) => b.last.t - a.last.t);
+  // The last three, at the top of the page.
+  document.getElementById("left-off-list")?.replaceChildren(...rows.slice(0, 3).map((x) => h("li", {}, h("a", { href: `/practice/${x.slug}` }, h("strong", {}, names[x.slug]), h("span", {}, `Best ${x.best.l}, ${when(x.last.t)}`)))));
   // Question types across every run, weakest first.
   const topics = {};
   for (const [, runs] of tried)
@@ -35,7 +38,6 @@ if (board && tried.length) {
     .filter(([, [, n]]) => n >= 3)
     .sort((a, b) => a[1][0] / a[1][1] - b[1][0] / b[1][1])
     .slice(0, 5);
-  const when = (t) => new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
   board.replaceChildren(
     h(
       "div",

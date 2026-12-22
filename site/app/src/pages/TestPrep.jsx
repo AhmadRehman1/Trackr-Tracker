@@ -1,8 +1,8 @@
-import { Fragment } from "react";
 import Page from "../components/Page.jsx";
+import Contents from "../components/Contents.jsx";
 import HeadFigures from "../components/HeadFigures.jsx";
 import { slugOf } from "../lib/firms.js";
-import { firmSlug } from "../lib/drills.js";
+import { drillsForFirm, firmSlug } from "../lib/drills.js";
 import { LOGOS } from "../lib/logos.js";
 import { FIRMS } from "../../../../src/firm-tests.js";
 import { PROVIDERS } from "../../../../src/practice.js";
@@ -35,15 +35,6 @@ function firmsIn(group) {
   if (start < 0 || end < start) throw new Error(`test-prep page: can't find where "${group[1]}" starts`);
   return FIRMS.slice(start, end);
 }
-
-/** Things side by side with a space between, as words in a sentence. */
-const spaced = (items) =>
-  items.map((item, i) => (
-    <Fragment key={i}>
-      {i > 0 && " "}
-      {item}
-    </Fragment>
-  ));
 
 /** The site a link goes to, as people know it: "hirevue.com". */
 const siteOf = (url) => new URL(url).hostname.replace(/^www\./, "");
@@ -78,6 +69,7 @@ function FirmRow({ firm }) {
   const practice = PROVIDERS.filter((p) => tests.includes(p.name) && p.url);
   const links = [...firm.prep, ...practice];
   const logo = LOGOS[firmSlug(firm.name)];
+  const drills = drillsForFirm(firm).length;
   return (
     <div className="prep-card" id={anchorOf(firm.name)} data-search={searchOf(firm.name, tests, firm.what)}>
       <dt>
@@ -88,6 +80,11 @@ function FirmRow({ firm }) {
         <p className="prep-what">{firm.what}</p>
         {links.length > 0 && <Links links={links} firm={firm.name} />}
         <p className="prep-firm">
+          {drills > 0 && (
+            <a href={`/practice#firm-${firmSlug(firm.name)}`} aria-label={`Practise with ${drills} timed drill${drills === 1 ? "" : "s"} for ${firm.name}`}>
+              Practise with {drills} timed drill{drills === 1 ? "" : "s"}
+            </a>
+          )}{" "}
           <a href={`/firms/${slugOf(firm.name)}`} aria-label={`${firm.name}’s programmes and closing dates`}>Programmes and closing dates</a>
         </p>
       </dd>
@@ -118,7 +115,7 @@ export default function TestPrep() {
       title="Test preparation"
       description="What each firm's spring week and insight programme usually asks you to sit, and free official practice for every test."
       path="/test-prep"
-      modules={["/prep.js"]}
+      modules={["/prep.js", "/toc.js"]}
       closing
     >
       <div className="page-top night">
@@ -127,12 +124,20 @@ export default function TestPrep() {
         <h1 id="page-title">Know the test before the invite arrives.</h1>
         <p className="lede">
           What {FIRMS.length} firms usually ask spring week and insight applicants to sit, with their own advice and free official practice. Firms change their tests from year to year, so the invite always wins. Your
-          tracker shows the same thing on each application. To practise the formats themselves, try the <a href="/practice">timed online test drills</a>.
+          tracker shows the same thing on each application.
+        </p>
+        <p className="button-row">
+          <a href="#prep-q" className="button">
+            Find your firm’s test
+          </a>{" "}
+          <a href="/practice" className="button quiet">
+            Practise with timed drills
+          </a>
         </p>
       </section>
       <HeadFigures items={[[FIRMS.length, "firms’ tests"], [PROVIDERS.length, "test providers"], [PRACTICE_LINKS, "free official practice links"]]} />
       </div>
-      <div className="prep-body">
+      <Contents items={[...groups.map(([[id, title]]) => [id, title]), ["providers", "Practice by test"]]}>
       <div className="prep-tools" id="prep-tools">
         <div className="prep-find" id="prep-find" role="search" hidden>
           <label className="visually-hidden" htmlFor="prep-q">
@@ -140,16 +145,6 @@ export default function TestPrep() {
           </label>
           <input id="prep-q" className="firm-find-input" type="search" placeholder="Find a firm or a test" autoComplete="off" aria-describedby="prep-count" />
         </div>
-        <nav className="prep-jump" aria-label="On this page">
-        {spaced([
-          ...groups.map(([[id, title]]) => (
-            <a href={`#${id}`} key={id}>
-              {title}
-            </a>
-          )),
-          <a href="#providers">Practice by test</a>,
-        ])}
-        </nav>
       </div>
       <div className="prep-common" id="prep-common" hidden>
         <span>Which firms use</span>
@@ -189,14 +184,14 @@ export default function TestPrep() {
         <h2 className="section-title" id="providers-title">
           Practice by test <span className="count">{PROVIDERS.length}</span>
         </h2>
-        <p className="section-lede">When you know which company runs the test, practise on its own site. When you don't, SHL and Cappfinity are the most common for spring weeks.</p>
+        <p className="section-lede">When you know which company runs the test, practise on its own site. When you don’t, SHL and Cappfinity are the most common for spring weeks.</p>
         <dl className="prep-list">
           {PROVIDERS.map((p) => (
             <ProviderRow provider={p} key={p.name} />
           ))}
         </dl>
       </section>
-      </div>
+      </Contents>
     </Page>
   );
 }

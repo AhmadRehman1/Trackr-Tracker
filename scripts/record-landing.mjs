@@ -1,5 +1,5 @@
 // Records the signed-out front page (hero, then the scroll-driven "How it
-// works" story) as sharp MP4s for social posts: a phone (390x844) and a
+// works" flight) as sharp MP4s for social posts: a phone (390x844) and a
 // desktop (1440x900) version, both at 2x pixel density.
 //
 //   node scripts/record-landing.mjs            # both
@@ -23,18 +23,20 @@ import { createRequire } from "node:module";
 
 const URL_ = process.env.URL ?? "https://ahmadstrackr.me/";
 const OUT = new URL("../recordings/", import.meta.url).pathname;
-const FPS = 30;
+const FPS = Number(process.env.FPS ?? 30);
 const HOLD_START = 1.5; // seconds on the hero before scrolling
 const HOLD_END = 1.5; // seconds on the final frame
-const SCROLL_SECONDS = 10; // the scroll itself
+const SCROLL_SECONDS = Number(process.env.SECONDS ?? 20); // the scroll itself
 const EASE_SECONDS = 0.8; // speeding up at the start, slowing at the end
-// Time per pixel above the story, relative to the story itself: the run-up
-// moves along faster, the story plays slowly and evenly.
+// Time per pixel above the flight, relative to the flight itself: the run-up
+// moves along faster, the flight plays slowly and evenly.
 const APPROACH_WEIGHT = 0.4;
 
+const SCALE = Number(process.env.SCALE ?? 2);
+
 const VERSIONS = {
-  mobile: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
-  desktop: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 },
+  mobile: { viewport: { width: 390, height: 844 }, deviceScaleFactor: SCALE, isMobile: true, hasTouch: true },
+  desktop: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: SCALE },
 };
 
 const { chromium } = await loadPlaywright();
@@ -53,12 +55,20 @@ async function record(name, device) {
   const context = await browser.newContext({ ...device, reducedMotion: "no-preference", colorScheme: "light", serviceWorkers: "block" });
   const page = await context.newPage();
   await page.clock.install();
+  // Without a graphics chip the City shows one still per part (skyline.js):
+  // right for a visitor's slow laptop, but time is virtual here, so it can fly.
+  await page.route("**/skyline.js", async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({ response, body: (await response.text()).replace(/still = true;/, ";").replace("slow > 40", "false") });
+  });
   await page.goto(URL_, { waitUntil: "networkidle" });
-  await page.waitForSelector("#landing .story-track");
+  await page.waitForSelector("#landing .flight");
   // The listings (firm names, closing dates) have arrived, not skeletons.
   await page.waitForSelector("#firm-list li a", { timeout: 20_000 });
   await page.evaluate(async () => {
     await document.fonts.ready;
+    // The product shot is well down the page and only loads near it: ask for it now.
+    for (const img of document.images) img.loading = "eager";
     await Promise.all([...document.images].map((img) => (img.complete ? null : new Promise((r) => { img.onload = img.onerror = r; }))));
   });
   // Let the hero's entrance (words rising, numbers counting) finish first.
@@ -69,17 +79,15 @@ async function record(name, device) {
     { timeout: 10_000 },
   ).catch(() => console.log("  (some animations still running; carrying on)"));
 
-  // Where the story pins and lets go, as Story.jsx works it out.
+  // The flight: from the foot of the hero to the page after it.
   const m = await page.evaluate(() => {
-    const sticky = document.querySelector(".story-sticky");
-    const track = document.querySelector(".story-track");
-    const pinTop = parseFloat(getComputedStyle(sticky).top) || 0;
-    const start = track.getBoundingClientRect().top + scrollY - pinTop;
-    const span = track.getBoundingClientRect().height - sticky.offsetHeight;
+    const box = document.querySelector(".flight").getBoundingClientRect();
+    const start = box.top + scrollY - innerHeight * 0.5;
+    const span = box.height + innerHeight * 0.4;
     return { start, end: start + span, max: document.documentElement.scrollHeight - innerHeight };
   });
   const end = Math.round(Math.min(m.end, m.max));
-  console.log(`  story pins at ${Math.round(m.start)}px, finishes at ${end}px`);
+  console.log(`  flight starts at ${Math.round(m.start)}px, finishes at ${end}px`);
   const positions = scrollPlan(m.start, end);
 
   // From here on, time moves only when a frame is taken.
@@ -87,7 +95,7 @@ async function record(name, device) {
   await page.clock.pauseAt(now + 1000);
   await page.evaluate(() => {
     // Time-based CSS and Web Animations: paused and stepped by hand. The
-    // story's own (paused, set by script) and scroll-driven ones are left alone.
+    // flight's own (paused, set by script) and scroll-driven ones are left alone.
     window.__step = (ms) => {
       for (const a of document.getAnimations()) {
         if (a.timeline !== document.timeline) continue;
@@ -118,7 +126,7 @@ async function record(name, device) {
   for (const [i, y] of frames.entries()) {
     await page.evaluate((top) => {
       window.scrollTo({ top, behavior: "instant" });
-      // The story listens for scroll; tell it now rather than on the next real frame.
+      // The flight listens for scroll; tell it now rather than on the next real frame.
       window.dispatchEvent(new Event("scroll"));
     }, y);
     await page.clock.runFor(frameMs);
@@ -134,14 +142,14 @@ async function record(name, device) {
 }
 
 /**
- * Scroll position for each frame, top to `end`: the run-up above the story
- * goes faster, the story at an even speed, with a gentle start and stop.
+ * Scroll position for each frame, top to `end`: the run-up above the flight
+ * goes faster, the flight at an even speed, with a gentle start and stop.
  */
-function scrollPlan(storyStart, end) {
-  // Time to cross each pixel, blending into the story's speed over 300px.
+function scrollPlan(flightStart, end) {
+  // Time to cross each pixel, blending into the flight's speed over 300px.
   const blend = 300;
   const weight = (y) => {
-    const t = Math.min(1, Math.max(0, (y - (storyStart - blend)) / blend));
+    const t = Math.min(1, Math.max(0, (y - (flightStart - blend)) / blend));
     return APPROACH_WEIGHT + (1 - APPROACH_WEIGHT) * t * t * (3 - 2 * t);
   };
   const cum = [0];

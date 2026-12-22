@@ -5,18 +5,19 @@ import { fmt, frac, gcd, numberOptions, parseNum } from "../engine.js";
 
 const PRIMES = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97, 101, 103, 107, 109, 113];
 
+const step = (d) => (d < 0 ? `subtract ${-d}` : `add ${d}`);
 const run = (n, f) => Array.from({ length: n }, (_, i) => f(i));
 
 export const EASY = {
   arithmetic(r) {
     const a = r.int(-20, 40), d = r.pick([-9, -7, -6, -4, -3, 3, 4, 6, 7, 8, 9, 11, 12, 15]);
     const t = run(6, (i) => a + d * i);
-    return { terms: t.slice(0, 5), next: t[5], rule: `Add ${d} each time.` };
+    return { terms: t.slice(0, 5), next: t[5], rule: `${d < 0 ? "Subtract" : "Add"} ${Math.abs(d)} each time.` };
   },
   geometric(r) {
     const a = r.int(1, 7), k = r.pick([2, 3, -2, 4]);
     const t = run(6, (i) => a * k ** i);
-    return { terms: t.slice(0, 5), next: t[5], rule: `Multiply by ${k} each time.` };
+    return { terms: t.slice(0, 5), next: t[5], rule: `Multiply by ${fmt(k)} each time.` };
   },
   secondDiff(r) {
     const a = r.int(1, 20), d = r.int(1, 6), s = r.pick([1, 2, 3]);
@@ -38,7 +39,7 @@ export const EASY = {
   interleaved(r) {
     const a = r.int(1, 20), d = r.pick([2, 3, 4, 5]), b = r.int(30, 60), e = r.pick([-2, -3, -4, -5]);
     const t = run(8, (i) => (i % 2 ? b + e * ((i - 1) / 2) : a + d * (i / 2)));
-    return { terms: t.slice(0, 7), next: t[7], rule: `Two sequences taking turns: ${a}, ${a + d}, … (add ${d}) and ${b}, ${b + e}, … (add ${e}).` };
+    return { terms: t.slice(0, 7), next: t[7], rule: `Two sequences taking turns: ${a}, ${a + d}, … (${step(d)}) and ${b}, ${b + e}, … (${step(e)}).` };
   },
   fibonacci(r) {
     const a = r.int(1, 6), b = r.int(1, 9);
