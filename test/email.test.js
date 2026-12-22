@@ -431,10 +431,44 @@ test("every email follows the phone's dark mode where the mail app can, and the 
     assert.match(html, /class="t-bg"/);
     assert.doesNotMatch(html, /style="[^"]*"[A-Za-z]/);
   }
-  // The wordmark has its dark version beside it, hidden until dark mode.
+  // The masthead is night in both modes, so it has the light wordmark, over the City.
   assert.match(morning.html, /src="https:\/\/t\.test\/brand-dark\.png"/);
-  // Private links: no image, so opening the email tells no server anything.
-  assert.doesNotMatch(link.html, /<img/);
+  assert.match(morning.html, /src="https:\/\/t\.test\/sky\/email\.jpg"/);
+  // Private links: no image, typeface or anything else to fetch, so opening the email tells no server anything.
+  assert.doesNotMatch(link.html, /<img|\bsrc=|url\(|@import|<link/);
+});
+
+test("the next two weeks are drawn to scale, a day at a time, and only when there's a shape to show", () => {
+  const now = new Date("2026-12-22T06:00:00Z");
+  const closing = (day, n) => Array.from({ length: n }, (_, i) => ({ key: `${day}-${i}`, company: `Firm ${day}${i}`, title: `Programme ${i}`, url: `https://x.test/${day}/${i}`, kind: "Placement", deadline: day }));
+  const heights = (html) => [...html.matchAll(/class="t-tower" style="height:(\d+)px/g)].map((m) => Number(m[1]));
+  const send = (outstanding) => renderEmail({ sections: [], outstanding, brandImage: "https://t.test/brand.png", now }).html;
+
+  const quiet = send([...closing("2026-12-22", 1), ...closing("2026-12-24", 4), ...closing("2027-01-04", 2)]);
+  assert.match(quiet, /7 close in the next two weeks/);
+  assert.match(quiet, /The busiest day is Thursday 24 December, with 4\./);
+  // Today first; a floor each; nothing on the days between but the ground.
+  assert.deepEqual(heights(quiet), [7, 2, 28, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 14]);
+
+  // More than fit: still in proportion, not all cut to one height.
+  const busy = heights(send([...closing("2026-12-23", 30), ...closing("2026-12-26", 15), ...closing("2026-12-30", 1)]));
+  assert.equal(busy[1], 2 * busy[4]);
+  assert.equal(busy[8], 7);
+
+  // Programmes sharing one page each count, so the red towers add up to "closing within 7 days".
+  const shared = [...closing("2026-12-23", 3), ...closing("2026-12-26", 4)].map((e) => ({ ...e, url: "https://x.test/all" }));
+  const both = send([...shared, ...closing("2026-12-31", 2)]);
+  const red = heights(both).slice(0, 8).filter((h) => h > 2).reduce((sum, h) => sum + h / 7, 0);
+  assert.equal(red, 7);
+  assert.match(both, /7 closing within 7 days/);
+
+  // Someone's own next step comes first, then the picture, then the list it's of.
+  const due = { counts: {}, reminders: [{ company: "Optiver", title: "FutureFocus", url: "https://optiver.com/", status: "online_test", nextStep: "2026-12-23", days: 1, application: null }] };
+  const { html } = renderEmail({ sections: [], outstanding: [...shared, ...closing("2026-12-31", 2)], applications: due, trackerUrl: "https://t.test/#t=a", trackerKind: "site", now });
+  assert.deepEqual([...html.matchAll(/<h2[^>]*>([^<]+)/g)].map((m) => m[1].trim()).slice(0, 3), ["Your next steps", "9 close in the next two weeks", "Coming up"]);
+
+  // Past the fortnight doesn't count, and two dates aren't a shape.
+  assert.doesNotMatch(send([...closing("2026-12-22", 5), ...closing("2027-01-05", 5)]), /close in the next two weeks/);
 });
 
 test("one figure alone is a line of words, not a ruled row of one", () => {
@@ -473,6 +507,10 @@ test("next steps: an online test at a firm with drills on the site links them, a
   assert.match(email.html, /href="https:\/\/ahmadstrackr\.me\/practice\/[a-z0-9-]+"/);
   assert.match(email.html, /All \d+ for Optiver/);
   assert.match(email.text, /Practice: .*https:\/\/ahmadstrackr\.me\/practice\/[a-z0-9-]+/);
+  // "All N" only when there are more than the ones named.
+  const one = renderEmail({ sections: [], outstanding: [], trackerUrl: tracker, trackerKind: "site", applications: { counts: {}, reminders: [{ ...reminders[0], company: "Morgan Stanley" }] }, now: new Date("2026-12-20T06:00:00Z") });
+  assert.match(one.html, /ahmadstrackr\.me\/practice\//);
+  assert.doesNotMatch(one.html + one.text, /All 1 for/);
   // No drills for an interview: the general practice, as before.
   assert.doesNotMatch(email.text.split("Nowhere Ltd")[1] ?? "", /ahmadstrackr\.me\/practice/);
 });

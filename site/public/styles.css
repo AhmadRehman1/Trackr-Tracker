@@ -1037,6 +1037,8 @@ body.guest .save { display: none; }
 /* "What's coming up": the intro stays beside the list as it scrolls. */
 @media (min-width: 900px) { .upcoming-copy { position: sticky; top: 96px; align-self: start; } }
 .email-section { align-items: start; }
+/* The email is taller than the screen: what it holds stays beside it. */
+@media (min-width: 960px) and (min-height: 600px) { .email-copy { position: sticky; top: 112px; } }
 
 /* Filters: one button on phones and tablets; always open beside the list on wide screens. */
 .filters-toggle {

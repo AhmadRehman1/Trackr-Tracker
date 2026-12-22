@@ -120,7 +120,8 @@ try {
     }
   }
 
-  // The morning email, as it arrives.
+  // The morning email, as it arrives, down to the first new spring week and what
+  // it asks for (its height and description are in HowItWorks.jsx).
   const sections = [{ name: "The Trackr", sourceId: "trackr", firstScan: false, entries: LISTINGS.slice(0, 3) }];
   const email = renderEmail({
     sections,
@@ -135,7 +136,7 @@ try {
       reminders: [{ ...LISTINGS[2], status: "online_test", nextStep: day(1), days: 1 }],
     },
   });
-  const page = await browser.newPage({ viewport: { width: 640, height: 900 }, deviceScaleFactor: 2 });
+  const page = await browser.newPage({ viewport: { width: 640, height: 1130 }, deviceScaleFactor: 2 });
   await page.route(`${base}/email`, (route) => route.fulfill({ contentType: "text/html", body: email.html }));
   await page.goto(`${base}/email`, { waitUntil: "networkidle" });
   await save(page, "email", await page.screenshot());

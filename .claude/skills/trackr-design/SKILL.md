@@ -255,6 +255,20 @@ never keep the label in a cookie or storage (the privacy policy says so).
 Keep the front page short: hero, firms, what's coming up, call to action.
 Longer explanations belong on their own page.
 
+## Emails
+All of them are built from `src/email-kit.js`: a night masthead with the City
+along its foot (`/sky/email.jpg`, a JPEG as Outlook shows no WebP), then
+daylight for the lists. The masthead's colours (`NIGHT`) are the same in light
+and dark mode; everything below it carries a `t-*` class for dark mode.
+- The sign-in email loads nothing (no picture, no typeface), so opening it
+  tells no server anything. Its City is table cells (`towers`).
+- The morning email draws the next 14 days the same way: a floor for each
+  programme closing that day, red within 7 days, to scale when a day has more
+  than 14. The red towers must add up to "closing within 7 days".
+- It has to read with styles stripped, pictures off and in Outlook, and stay
+  under `HTML_BUDGET`, or Gmail cuts off the links to stop the emails.
+- Redraw the picture with `node scripts/skyline.mjs <address> email`.
+
 ## Product screenshots
 `node scripts/screenshots.mjs` rebuilds `site/public/shots/` (app on desktop
 and phone, the morning email; light and dark) from sample data. Re-run it

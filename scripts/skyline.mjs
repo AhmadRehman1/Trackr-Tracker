@@ -3,7 +3,7 @@
 // serves today. They show before the live one is ready, where there's no
 // WebGL, and along the mastheads and the closing band of every page.
 //
-//   node scripts/skyline.mjs [the site's address, https://ahmadstrackr.me by default]
+//   node scripts/skyline.mjs [the site's address, https://ahmadstrackr.me by default] [one picture's name]
 //
 // Needs Playwright with Chromium (or set PLAYWRIGHT_PATH; CHROMIUM_PATH picks a browser).
 import { createServer } from "node:http";
@@ -30,7 +30,10 @@ const PICTURES = [
   ["city-phone", 860, 1720, { shore: 1430, top: 900, core: 0.56, quiet: 0 }, 0.78],
   // The strip along mastheads: the river's edge on its foot, dark on the left for the words.
   ["horizon", 2400, 1000, { shore: 965, top: 330, core: 0.76, quiet: 1 }, 0.8],
-];
+  // Under the masthead of the emails: a JPEG, as Outlook shows no WebP, out of
+  // the masthead's own night at the top and into its river at the foot.
+  ["email", 1280, 480, { shore: 452, top: 10, core: 0.54, quiet: 0 }, 0.84],
+].filter(([name]) => !process.argv[3] || name === process.argv[3]);
 
 const page = `<!doctype html><style>html,body{margin:0}canvas{display:block;width:100vw;height:100vh}</style><canvas></canvas>`;
 const server = createServer(async (req, res) => {
@@ -47,7 +50,7 @@ try {
     const p = await browser.newPage({ viewport: { width, height } });
     await p.goto(`http://127.0.0.1:${server.address().port}/`);
     const data = await p.evaluate(
-      async ([firms, frame, quality, strip]) => {
+      async ([firms, frame, quality, name]) => {
         const canvas = document.querySelector("canvas");
         const { skyline } = await import("/skyline.js");
         const shot = await new Promise((done) => {
@@ -57,22 +60,30 @@ try {
         const out = Object.assign(document.createElement("canvas"), { width: shot.width, height: shot.height });
         const c = out.getContext("2d");
         c.drawImage(shot, 0, 0);
-        if (strip) {
+        const night = (x, y, stops) => {
+          const g = c.createLinearGradient(...x, ...y);
+          for (const [at, a] of stops) g.addColorStop(at, `rgb(5 22 28 / ${a})`);
+          c.fillStyle = g;
+          c.fillRect(0, 0, shot.width, shot.height);
+        };
+        const { width: w, height: h } = shot;
+        if (name === "horizon") {
           // Into the page's own night at the top and on the left.
-          for (const [x, y, stops] of [[0, shot.height * 0.62, [[0, 1], [0.35, 0.9], [1, 0]]], [shot.width * 0.62, 0, [[0, 0.94], [0.45, 0.72], [1, 0]]]]) {
-            const g = c.createLinearGradient(0, 0, x, y);
-            for (const [at, a] of stops) g.addColorStop(at, `rgb(5 22 28 / ${a})`);
-            c.fillStyle = g;
-            c.fillRect(0, 0, shot.width, shot.height);
-          }
+          night([0, 0], [0, h * 0.62], [[0, 1], [0.35, 0.9], [1, 0]]);
+          night([0, 0], [w * 0.62, 0], [[0, 0.94], [0.45, 0.72], [1, 0]]);
         }
-        return out.toDataURL("image/webp", quality);
+        if (name === "email") {
+          night([0, 0], [0, h * 0.5], [[0, 1], [0.1, 0.94], [1, 0]]);
+          night([0, h], [0, h * 0.93], [[0, 1], [1, 0]]);
+        }
+        return out.toDataURL(name === "email" ? "image/jpeg" : "image/webp", quality);
       },
-      [city, frame, quality, name === "horizon"],
+      [city, frame, quality, name],
     );
     const bytes = Buffer.from(data.split(",")[1], "base64");
-    await writeFile(new URL(`sky/${name}.webp`, PUBLIC), bytes);
-    console.log(`sky/${name}.webp ${Math.round(bytes.length / 1024)} KB`);
+    const file = `sky/${name}.${name === "email" ? "jpg" : "webp"}`;
+    await writeFile(new URL(file, PUBLIC), bytes);
+    console.log(`${file} ${Math.round(bytes.length / 1024)} KB`);
     await p.close();
   }
 } finally {

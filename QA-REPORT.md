@@ -606,3 +606,15 @@ The screens past the front door, looked at one by one (setting up, an empty trac
 - Fixed-width figures have a slashed zero in Mona Sans, so they're kept to tables.
 - Stats: the main figures first, then every count with a bar. Applications by stage is in stage order.
 - Baseline for the app's JavaScript raised by 745 bytes (56,381 to 57,126 as built) for the example email, the finder's starting points and the Stats bars.
+
+### The City at 6am: the emails (22 December 2026)
+
+- Every email (morning, weekly, opening alert, first update, evening reminder, sign-in) opens with a night masthead and the City, with its figures in the river under it.
+- New in the morning email: the next 14 days as towers, a floor for each programme closing. Left out when there's no shape to show (under 4 programmes or under 3 dates).
+- Found while checking: the towers first counted programmes sharing one web page as one, so the red ones didn't add up to "closing within 7 days" (10 against 13). They count the same way now, with a test.
+- Someone's own next steps come before the towers, which head the "Coming up" list they draw.
+- The picture of the email on How it works is taller, so it still shows the new spring weeks it describes; the words beside it stay in view.
+- "All 1 for Morgan Stanley" no longer follows a single drill, in the morning email or the evening reminder.
+- The sign-in email still loads nothing when opened. Its skyline is table cells.
+- `/fonts/*` may be fetched from other origins, so Apple Mail can use the site's typeface.
+- Looked at in Chromium at 700 and 390 px, light and dark, with styles stripped and with pictures off. Not seen in real Gmail, Outlook or Apple Mail.

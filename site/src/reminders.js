@@ -7,7 +7,7 @@
 // opened their link yet; at most once a day each (reminder_emails).
 import { drillsFor } from "../../src/firm-drills.js";
 import { canSend, send } from "./mail.js";
-import { C, FONT, button, card, cardRow, esc, layout, link, rowHead } from "../../src/email-kit.js";
+import { C, FONT, card, cardRow, esc, firmName, layout, link, rowHead, urgentText } from "../../src/email-kit.js";
 const LONDON = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/London", year: "numeric", month: "2-digit", day: "2-digit" });
 const londonDate = (date) => LONDON.format(date);
 const londonHour = (date) => Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", hour: "numeric", hourCycle: "h23" }).format(date));
@@ -32,6 +32,8 @@ export function reminderEmail({ name, items, origin, token }) {
   const stop = `${tracker}&stop=1`;
   const hello = name ? `Hi ${name},` : "Hi,";
   const lede = tests.length ? "Here’s what’s on tomorrow, with practice for the test." : "Here’s what’s on tomorrow.";
+  // A link to them all only when there are more than the ones named.
+  const more = (d) => d.count > d.drills.length;
   const text = [
     hello,
     "",
@@ -40,7 +42,7 @@ export function reminderEmail({ name, items, origin, token }) {
       "",
       `${i.company}: ${i.title}`,
       `  ${WHAT[i.what]}`,
-      ...(i.drills ? [`  Practise: ${i.drills.drills.map((d) => `${d.name} (${origin}/practice/${d.slug})`).join(", ")}`, `  All ${i.drills.count} for ${i.drills.firm}: ${origin}/practice#firm-${i.drills.slug}`] : []),
+      ...(i.drills ? [`  Practise: ${i.drills.drills.map((d) => `${d.name} (${origin}/practice/${d.slug})`).join(", ")}`, ...(more(i.drills) ? [`  All ${i.drills.count} for ${i.drills.firm}: ${origin}/practice#firm-${i.drills.slug}`] : [])] : []),
       ...(i.what === "closes" && i.url ? [`  Apply: ${i.url}`] : []),
     ]),
     "",
@@ -49,12 +51,12 @@ export function reminderEmail({ name, items, origin, token }) {
     "",
   ].join("\n");
   const rows = items.map((i, n) => {
-    const left = `<div class="t-ink" style="font-size:16px;line-height:22px;font-weight:700;color:${C.ink};">${esc(i.company)}</div>
+    const left = `${firmName(i.company)}
 <div style="margin-top:2px;font-size:15px;line-height:22px;">${i.url ? link(i.url, i.title) : `<span class="t-ink" style="color:${C.ink};">${esc(i.title)}</span>`}</div>`;
-    const right = `<span class="t-alert" style="font-size:13px;line-height:22px;font-weight:700;color:${C.alert};">${esc(WHAT[i.what])}</span>`;
+    const right = urgentText(WHAT[i.what]);
     // The drills go under the whole row, not squeezed beside the date.
     const drills = i.drills
-      ? `<div class="t-muted" style="margin-top:8px;font-size:13px;line-height:20px;color:${C.muted};font-family:${FONT};">Practise here: ${i.drills.drills.map((d) => link(`${origin}/practice/${d.slug}`, d.name)).join(" &middot; ")} &middot; ${link(`${origin}/practice#firm-${i.drills.slug}`, `All ${i.drills.count} for ${i.drills.firm}`)}</div>`
+      ? `<div class="t-muted" style="margin-top:8px;font-size:13px;line-height:20px;color:${C.muted};font-family:${FONT};">Practise here: ${i.drills.drills.map((d) => link(`${origin}/practice/${d.slug}`, d.name)).join(" &middot; ")}${more(i.drills) ? ` &middot; ${link(`${origin}/practice#firm-${i.drills.slug}`, `All ${i.drills.count} for ${i.drills.firm}`)}` : ""}</div>`
       : "";
     return cardRow(rowHead(left, right) + drills, { first: n === 0 });
   });
@@ -62,8 +64,8 @@ export function reminderEmail({ name, items, origin, token }) {
     title: subject,
     preheader: items.map((i) => `${i.company}: ${WHAT[i.what].toLowerCase()}`).join(" · "),
     brandImage: `${origin}/brand.png`,
-    masthead: { label: "Tomorrow", headline: subject.replace(/^Tomorrow: (.)/, (_, c) => c.toUpperCase()), lede: `${esc(hello.replace(/,$/, "."))} ${esc(lede)}` },
-    body: `<tr><td style="padding:28px 0 0;"></td></tr>${card(rows)}<tr><td class="t-pad" style="padding:24px 2px 0;">${button(tracker, "Open your tracker")}</td></tr>`,
+    masthead: { label: "Tomorrow", headline: subject.replace(/^Tomorrow: (.)/, (_, c) => c.toUpperCase()), lede: `${esc(hello.replace(/,$/, "."))} ${esc(lede)}`, button: [tracker, "Open your tracker"] },
+    body: `<tr><td style="padding:20px 0 0;"></td></tr>${card(rows)}`,
     footer: ["From the dates on your tracker.", link(stop, "Change or stop these emails", { tone: "muted", underline: true })],
   });
   return { subject, text, html };
