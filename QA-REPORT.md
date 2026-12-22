@@ -814,6 +814,17 @@ line (16 of Goldman Sachs's 18).
 - **Processor time for the pictures: still not measured on Cloudflare**, which needs the dashboard. From outside, 150 picture requests had no "exceeded CPU" error (1102) and never fell back to the site's own picture. Those are waiting times, not processor time. On the test machine a picture takes about 3.6 ms once warm (95% under about 5.7), but the first in a fresh process takes 19 to 24, plus about 35 to 45 to read and group the listings, which firm pages need too. Cloudflare allows 10 ms and tolerates going over now and then. No change made. If "Exceeded CPU limit" shows up in Metrics, save each firm's picture details with the listings snapshot first, then lighten the compression.
 - **Not checked:** real iPhones and Safari, WhatsApp itself, the share sheet, pasting a real invite email, and anything behind sign-in.
 
+## Pressing a closing programme on a phone (22 Dec 2026)
+
+The iPhone check that finished red just after #193 was merged.
+
+- **A real fault on phones, older than #193.** Pressing a closing programme under This week scrolled to the search box, with the programme itself off the bottom of the screen. It now goes straight to the programme, with the search in the bar above. The same for "N more closing this week". Wide screens are as they were.
+- **A smaller one, from #193.** Pressing one of your own dates before My applications had loaded switched tab but didn't go to the card. It waits for it now.
+- **Why it wasn't caught.** The test was looking at the row just pressed, so it passed whenever the machine was quick. It checks the list now, and failed on a phone screen before the fix. A second test covers the late-loading board.
+- **The tabbing test** asks for up to 5 seconds, as Safari scrolls a moment after focus moves. With the page's spacing taken away on purpose it still fails.
+- The "Content Security Policy" lines in failed iPhone runs come from the test tool's own screenshot, not the site.
+- npm test 708 passing. Browser tests, desktop and Android: 353 passing, 16 skipped, 1 failing (e2e/referral.spec.js:64, which then passed 12 times out of 12 alone; being looked at with the other unreliable test in that file).
+- Not checked: a real iPhone. "N more closing this week" has no test of its own.
 ## CD&R's spring insight, listed once (22 Dec 2026)
 
 - The CD&R programme added by hand and The Trackr's "Private Equity Spring Insight 2027" are the same one: CD&R's application page uses that exact name as its heading, and The Trackr now links to the same form. The site keeps one entry, The Trackr's, so anyone already following it keeps their place.
