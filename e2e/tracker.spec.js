@@ -34,6 +34,26 @@ test("without a tracker, marking something applied is kept on this device", asyn
   await expect(card(page, "J.P. Morgan").getByLabel("Status")).toHaveValue("applied");
 });
 
+// Typing "2027" into a date box passes through the years 0002, 0020 and 0202.
+test("in the list, a half-typed date isn't saved, and a whole one is", async ({ page }) => {
+  await page.goto("/opportunities?q=goldman&status=all");
+  await page.getByLabel(/^Status/).first().selectOption("online_test");
+  const row = page.locator("li.card", { hasText: "Spring Week 2027" }).first();
+  const date = row.locator('input[type="date"]');
+  const type = (value) =>
+    date.evaluate((el, value) => {
+      el.value = value;
+      for (const name of ["input", "change"]) el.dispatchEvent(new Event(name, { bubbles: true }));
+    }, value);
+  await type("0202-03-01");
+  await page.waitForTimeout(700);
+  await expect(row.locator(".next-badge")).toHaveCount(0);
+  const soon = new Date(Date.now() + 9 * 86_400_000).toISOString().slice(0, 10);
+  await type(soon);
+  await expect(row.locator(".next-badge")).toBeVisible();
+  await expect(date).toHaveValue(soon);
+});
+
 test("search narrows the list", async ({ page }) => {
   await page.goto("/opportunities");
   await expect(page.getByRole("listitem").filter({ hasText: "Goldman Sachs" })).toHaveCount(1);

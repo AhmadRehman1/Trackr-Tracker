@@ -6,6 +6,18 @@ import { fmt, h } from "../engine.js";
 
 const PIPS = ["", "⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
 
+/** A two-way price around fair value. An edge too thin to see from the quote as shown (it's rounded) isn't one to be judged on. */
+export function quote(r, fair, width) {
+  for (;;) {
+    const w = r.pick(width);
+    const mid = fair + r.pick([-3, -2, -1.5, -1, 0, 0, 0, 1, 1.5, 2, 3]);
+    const bid = +(mid - w / 2).toFixed(1), ask = +(mid + w / 2).toFixed(1);
+    const edge = Math.max(fair - ask, bid - fair);
+    if (edge > 1e-9 && edge < 0.2) continue;
+    return { bid, ask, right: edge <= 1e-9 ? "pass" : fair > ask ? "buy" : "sell" };
+  }
+}
+
 /**
  * A quoting game: each round deal(r) gives { show: Node, aria, fair, why },
  * the dealer quotes around fair value and you buy, sell or pass.
@@ -33,11 +45,7 @@ export function quoteGame(ctx, { rounds, secs, width, deal }) {
     round++;
     const d = deal(r);
     const fair = d.fair;
-    const w = r.pick(width);
-    const skew = r.pick([-3, -2, -1.5, -1, 0, 0, 0, 1, 1.5, 2, 3]);
-    const mid = fair + skew;
-    const bid = +(mid - w / 2).toFixed(1), ask = +(mid + w / 2).toFixed(1);
-    const right = ask < fair ? "buy" : bid > fair ? "sell" : "pass";
+    const { bid, ask, right } = quote(r, fair, width);
     const left = h("span", { class: "run-qtimer" });
     let t0 = performance.now();
     hud.replaceChildren(h("span", {}, `Round ${round} of ${rounds}`), h("span", {}, `Profit ${fmt(pnl, 1)}`), left);
@@ -50,7 +58,7 @@ export function quoteGame(ctx, { rounds, secs, width, deal }) {
       let gain = 0;
       if (choice === "buy") gain = fair - ask;
       else if (choice === "sell") gain = bid - fair;
-      else if (right === "pass") gain = 1;
+      else if (choice === "pass" && right === "pass") gain = 1;
       pnl += gain;
       const ok = choice === right;
       if (ok) good++;

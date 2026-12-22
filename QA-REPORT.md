@@ -619,6 +619,18 @@ The screens past the front door, looked at one by one (setting up, an empty trac
 - `/fonts/*` may be fetched from other origins, so Apple Mail can use the site's typeface.
 - Looked at in Chromium at 700 and 390 px, light and dark, with styles stripped and with pictures off. Not seen in real Gmail, Outlook or Apple Mail.
 
+### Finding your place in the list (22 December 2026)
+
+The live list is 1,137 programmes at 563 firms: about 60 phone screens. Tested as a visitor on today's data at 390 and 1440 px, then:
+
+- On phones, once the search and types have scrolled away, a slim bar stays under the header: search, the type, where you are ("Closes 3 Jan, Taking applications", which opens the list's contents) and Filters with how many are on.
+- From 1200 px the contents are a rail beside the list: a row for each week of closing dates, then no set date, then each month of openings, with a floor for each firm. A row goes there. Section headings and an open firm's name hold under the header.
+- The list stays where it is when a firm opens or closes, and Back from a firm's page (or a reload) returns to the same place with the same firms open. The place is kept in the browser's own history entry, not a cookie or storage.
+- Fixed: "Taking applications" said 596 when 390 were (it counted every programme at those firms); Back lost your place (563 firms became 12); marking a status sent the keyboard to the top of the page; every firm below one that left was rebuilt; rows slid 16px the first time anything changed after they arrived (`useGlide` measured them mid-entrance); shared text said "closes 3 jan"; empty lists had no button.
+- "Opening later" is in the order firms are expected to open, and a folded firm says when. It was alphabetical, with no dates.
+- Baseline for the app's JavaScript raised by 4,158 bytes (56,904 to 61,062 as built) for the bar, the rail and keeping your place. The room above it is the same as before.
+- Tests: `e2e/list-place.spec.js` and two in `test/app-listings.test.js`. Checked in Chromium only, not in Safari or on a real phone.
+
 ## Finding opportunities (22 December 2026)
 
 Measured with a dry run of the whole watcher from a cloud container, against
@@ -683,3 +695,48 @@ of what the test looks like, on the page, on its own page and in "More" lists.
   as sent. A test checks that every drill has one, that no two are the same,
   and that pictures showing a question count show the real one.
 - The bar of test kinds was cut off on a computer; every name fits now.
+
+## My applications, for someone with 25 of them (22 December 2026)
+
+Used with 25 applications across every stage, on a laptop, a tablet and phones down to 320 px, as someone new, as the owner, in two tabs and offline.
+
+The board:
+
+- Cards are about half the height on a computer: the firm, the programme, what's next and when, and one control (the next stage, and an arrow for any stage). The rest is behind "Details". 25 applications went from 5,160 to 3,630 px of page at 1440 wide.
+- Drag a card to another stage with a mouse. Rejected and Not interested wait at the foot of the screen while it's held; Escape puts it back. The menu, the button and the drag share one function, so saving, Undo and "Offline, will retry" are the same.
+- On phones and tablets a bar of stages with counts stays under the header and shows which one you're in.
+- Each stage has a tower, a floor per application: red has a date within a week.
+- "This week" puts today before anything that has passed, folds a firm's programmes closing the same day into one row, says how many more there are, and "Practise" goes to that firm's drills.
+
+Bugs found and fixed (tests in test/board.test.js and e2e/board.spec.js; the last one was only looked at):
+
+- Moving on from a test carried its date over as the interview's, so it said "Interview: overdue" at once, in the greeting too. A test's or interview's date now goes when you move on, and comes back with Undo.
+- Typing a date saved the years 0002, 0020 and 0202 on the way to 2026, and the card jumped about the stage while you typed.
+- A tab left open never fetched again: it showed yesterday's list, and a change made in another tab or on a phone could be undone from it. It now catches up when you come back to it, and when another tab saves.
+- Two tabs shared one list of unsaved changes and overwrote each other's, so a change made offline in one could be lost by saving in the other.
+- Back online, a waiting change took up to 30 seconds to be sent. It goes straight away.
+- Opening the email's "See them" link, then a firm, then Back landed on Opportunities, not My applications.
+- A closing row under "This week" did nothing when pressed on the Opportunities tab. It searches the list for the firm.
+- The figures at the top changed with whatever the list was searching for.
+- With the keyboard, moving a card dropped the focus, and arrowing past a stage in its menu saved that stage on the way.
+- Deleting a tracker left unsaved notes and an older link on the device.
+- A message with Undo went away while the mouse was on its way to it. It waits now.
+- A visitor's own My applications had its text over lit windows with no space under it.
+
+Also caught while building it: tabbing backwards, 12 of 30 stops on a phone were hidden under the header and stage bar. They stop below them now.
+
+Speed: the owner's Stats tab (5.3 KB gzipped) is its own file now, fetched when it's opened, so every visitor downloads slightly less than before even with the drag, towers and stage bar. The size check counts the scripts the page loads.
+
+Not checked: real iPhones and Safari (dragging isn't used on touch), and screen readers by ear.
+
+## The scroll flies through the City, and a tab icon browsers can't keep (22 Dec 2026)
+
+- The tab kept showing the old blue T: the new mark had gone out at the same address (/icon.svg), and browsers keep a tab icon by its address. It's /favicon.svg now, redrawn on a 16px grid so its floors stay sharp, with a /favicon.ico (a 404 before).
+- The front page's "How it works" was a white picture that pinned for 3,780px. It's now the hero's own City: the scroll flies the camera from the whole of it to the floors closing within a week, up one firm's tower, over the floors you're going for, and into a 6am sunrise that becomes the page (Flight.jsx, lib/flight.js, `shots` in public/skyline.js). Story.jsx and its styles are gone.
+- Every count, firm and date in it is from the day's list. Checked against the list's own filter on a copy of the live data: 41 closing within a week in both.
+- The words are ordinary sections over the picture, so they read, tab and select as before. Reduced motion, or a computer drawing without a graphics chip: one still per part. No WebGL: the still picture.
+- Looked at frame by frame at 320, 390, 1280, 1440 and 2560 wide, light and dark. **Not measured on a real phone's graphics chip**: this was drawn by the processor. It lowers its own resolution if frames are slow.
+- skyline.js is about 12.2 KB gzipped (8.4 before), loaded after the page is up.
+- In the list, a date being typed was saved with the years 0002, 0020 and 0202 on the way, as the board did. Only a whole date is saved now.
+- Two searches for the A to Z were built the same day on two branches; one is left, with the best of both.
+- Found by the iPhone tests on GitHub, and fixed: "Find your firm's test" marked the search box but took no typing; the list's bar hid itself when the list was at its top (after picking a filter); "Practise" beside a test due this week was under 24px. There the type buttons end exactly at the header's foot, and Safari rounds the other way, so their last 16px count as gone.

@@ -1,5 +1,6 @@
 import { memo, useRef, useState } from "react";
-import { ADD_DATE_LABELS, NEXT_STAGE, NEXT_STEP_LABELS, STATUS_LABELS } from "../lib/constants.js";
+import { NEXT_STEP_LABELS, STATUS_LABELS } from "../lib/constants.js";
+import { isWholeDate } from "../lib/board.js";
 import { checkedLabel, countdown, daysUntil, deadlineStatus, describeWhen, displayTitle, dueLabel, isRegisterInterest, notOpenYet, openedLabel, verifiedLabel } from "../lib/dates.js";
 import { SOON_DAYS } from "../lib/constants.js";
 import { isNew, statusMatches } from "../lib/listings.js";
@@ -15,10 +16,6 @@ import { firstYearsOf, WIDE_KINDS } from "../lib/tags.js";
 // shut under your finger.
 const openRows = new Set();
 const openNotes = new Set();
-// On the board: the date field and practice links, opened by hand.
-const openDates = new Set();
-const openPractice = new Set();
-
 /** A boolean kept in one of the sets above, so it survives the card being drawn again. */
 function useKept(set, key, initial = false) {
   const [on, setOn] = useState(() => initial || set.has(key));
@@ -37,7 +34,7 @@ function useKept(set, key, initial = false) {
  * apply, and your status, next-step date and note. In a list it glides to
  * its new place when the list changes, and between stages in My applications.
  */
-function Card({ listing, progress, firstUpload, listStatus, saveProgress, showToast, index = 0, leaving = false, compact = false, board = false, showKind = true, demo = false, why = null, onTag = null }) {
+function Card({ listing, progress, firstUpload, listStatus, saveProgress, showToast, index = 0, leaving = false, compact = false, showKind = true, demo = false, why = null, onTag = null }) {
   const status = progress?.status ?? "not_started";
   const when = describeWhen(listing);
   // Where it stands (open, may close early, rolling, closing date not confirmed, opening soon, closed): dates.js.
@@ -49,8 +46,6 @@ function Card({ listing, progress, firstUpload, listStatus, saveProgress, showTo
     setNoteOpenState(open);
   };
   const card = useRef(null);
-  const [dateOpen, setDateOpen] = useKept(openDates, listing.key);
-  const [practiceOpen, setPracticeOpen] = useKept(openPractice, listing.key);
   // In a firm's list a listing is one row; "Details" opens the rest.
   const [more, setMoreState] = useState(() => openRows.has(listing.key));
   const setMore = (open) => {
@@ -60,15 +55,14 @@ function Card({ listing, progress, firstUpload, listStatus, saveProgress, showTo
   };
 
   const setStatus = (next) => {
-    // Undo goes back to the status the card showed, even after two quick changes.
+    // Undo goes back to the status the card showed, even after two quick changes
+    // (App.jsx puts its date back too).
     const before = status;
     saveProgress(listing.key, { status: next });
-    // Moved to Online test, at a firm we have drills for: they show straight away.
-    if (next === "online_test" && firmDrills(listing.company)) setPracticeOpen(true);
     // A brief accent outline, so you see which card changed.
     flash(card.current);
-    // If the card is about to leave this list (or moves on the board), say where it went, with an undo.
-    if (board || (listStatus && !statusMatches(next, listStatus))) {
+    // If the card is about to leave this list say where it went, with an undo.
+    if (listStatus && !statusMatches(next, listStatus)) {
       showToast(`${listing.company} moved to ${STATUS_LABELS[next]}.`, () => saveProgress(listing.key, { status: before }));
     }
   };
@@ -78,7 +72,7 @@ function Card({ listing, progress, firstUpload, listStatus, saveProgress, showTo
   const share = async () => {
     const url = new URL(firmPath(listing.company, listing.key), location.origin).toString();
     const title = `${listing.company}: ${displayTitle(listing)}`;
-    const text = `${title}${when ? ` (${when.label.toLowerCase()})` : ""}. Found on Ahmad’s Trackr:`;
+    const text = `${title}${when ? ` (${when.label.charAt(0).toLowerCase()}${when.label.slice(1)})` : ""}. Found on Ahmad’s Trackr:`;
     try {
       if (navigator.share) return await navigator.share({ title, text, url });
       await navigator.clipboard.writeText(`${text} ${url}`);
@@ -218,14 +212,6 @@ function Card({ listing, progress, firstUpload, listStatus, saveProgress, showTo
       </select>
     </label>
   );
-  // On the board: one tap to the next stage; the select is still there for jumps (Applied to Rejected).
-  const nextStage = board && NEXT_STAGE[status];
-  const moveButton = nextStage && (
-    <button type="button" className="move-toggle" onClick={() => setStatus(nextStage)}>
-      Move to {STATUS_LABELS[nextStage]}
-      <span className="visually-hidden">: {displayTitle(listing)}</span>
-    </button>
-  );
   const addNote = !noteOpen && (
     <button
       className="note-toggle"
@@ -238,35 +224,14 @@ function Card({ listing, progress, firstUpload, listStatus, saveProgress, showTo
       Add note
     </button>
   );
-  // On the board a card stays short: the date field and practice links wait behind a text button.
   const nextStep = progress?.nextStep ?? null;
   // At the online test stage, this site's drills for the firm's test (lib/firm-drills.js), if we have any.
   const drills = status === "online_test" ? firmDrills(listing.company) : null;
   const hasPractice = (["online_test", "interview"].includes(status) && listing.apply?.practice?.length > 0) || !!drills;
-  const showDate = !!NEXT_STEP_LABELS[status] && (!board || !!nextStep || dateOpen);
-  const showPractice = hasPractice && (!board || practiceOpen);
-  const addDate = board && NEXT_STEP_LABELS[status] && !nextStep && !dateOpen && (
-    <button
-      className="note-toggle"
-      type="button"
-      onClick={() => {
-        setDateOpen(true);
-        requestAnimationFrame(() => document.getElementById(`next-${listing.key}`)?.focus());
-      }}
-    >
-      {ADD_DATE_LABELS[status]}
-      <span className="visually-hidden">: {displayTitle(listing)}</span>
-    </button>
-  );
-  const practiceToggle = board && hasPractice && (
-    <button className="note-toggle" type="button" aria-expanded={practiceOpen} onClick={() => setPracticeOpen(!practiceOpen)}>
-      Practice
-      <span className="visually-hidden"> for {displayTitle(listing)}</span>
-    </button>
-  );
+  const showDate = !!NEXT_STEP_LABELS[status];
 
   return (
-    <li ref={card} id={board ? `card-${listing.key}` : undefined} data-flip={leaving ? undefined : listing.key} className={compact ? `${classes} compact` : board ? `${classes} board-card` : classes} style={stagger(index, 10)}>
+    <li ref={card} data-flip={leaving ? undefined : listing.key} className={compact ? `${classes} compact` : classes} style={stagger(index, 10)}>
       {compact ? (
         <>
           <div className="row-main">
@@ -319,32 +284,23 @@ function Card({ listing, progress, firstUpload, listStatus, saveProgress, showTo
               <Words text={why} />
             </p>
           )}
-          {/* On the My applications board a card is just what you need to keep moving: the details are on the list. */}
-          {!board && meta}
-          {!board && yearsLine}
-          {!board && tagsLine}
-          {!board && <Apply app={listing.apply} />}
-          {board ? (
-            // On the board: the stage and one tap to the next first; the extras wait quietly at the foot of the card.
-            <div className="actions board-actions">
-              {statusSelect}
-              {moveButton}
-            </div>
-          ) : (
-            <div className="actions">
-              {statusSelect}
-              {followButton}
-              {addNote}
-              {shareButton}
-              {reportButton}
-            </div>
-          )}
+          {meta}
+          {yearsLine}
+          {tagsLine}
+          <Apply app={listing.apply} />
+          <div className="actions">
+            {statusSelect}
+            {followButton}
+            {addNote}
+            {shareButton}
+            {reportButton}
+          </div>
         </>
       )}
       <Reveal show={showDate} className="next-row">
-        {showDate && <NextStep listing={listing} status={status} nextStep={nextStep} saveProgress={saveProgress} hint={!board} />}
+        {showDate && <NextStep listing={listing} status={status} nextStep={nextStep} saveProgress={saveProgress} />}
       </Reveal>
-      <Reveal show={showPractice} className="practice-quick">
+      <Reveal show={hasPractice} className="practice-quick">
         {drills && (
           <span className="practice-line practice-ours">
             <span className="label">Practise here </span>
@@ -383,14 +339,6 @@ function Card({ listing, progress, firstUpload, listStatus, saveProgress, showTo
               onChange={(e) => saveProgress(listing.key, { note: e.target.value }, 700)}
             />
       </Reveal>
-      {board && (followButton || addDate || practiceToggle || addNote) && (
-        <div className="actions-more">
-          {followButton}
-          {addDate}
-          {practiceToggle}
-          {addNote}
-        </div>
-      )}
     </li>
   );
 }
@@ -400,29 +348,34 @@ function Card({ listing, progress, firstUpload, listStatus, saveProgress, showTo
 // only staggers a card's entrance, so a change to it alone is ignored.
 export default memo(
   Card,
-  (a, b) => a.listing === b.listing && a.progress === b.progress && a.firstUpload === b.firstUpload && a.listStatus === b.listStatus && a.leaving === b.leaving && a.compact === b.compact && a.board === b.board && a.showKind === b.showKind && a.saveProgress === b.saveProgress && a.showToast === b.showToast && a.demo === b.demo && a.why === b.why && a.onTag === b.onTag,
+  (a, b) => a.listing === b.listing && a.progress === b.progress && a.firstUpload === b.firstUpload && a.listStatus === b.listStatus && a.leaving === b.leaving && a.compact === b.compact && a.showKind === b.showKind && a.saveProgress === b.saveProgress && a.showToast === b.showToast && a.demo === b.demo && a.why === b.why && a.onTag === b.onTag,
 );
 
 // What a card says about first years applying to an internship or placement.
 const FIRST_YEARS = { yes: "First years can apply.", no: "First years can’t apply.", unclear: "Not stated whether first years can apply." };
 
 /** "Next step" date for listings in progress: when the test is due or the interview is. */
-function NextStep({ listing, status, nextStep, saveProgress, hint = true }) {
+function NextStep({ listing, status, nextStep, saveProgress }) {
   const [label] = NEXT_STEP_LABELS[status];
   const days = nextStep ? daysUntil(nextStep) : null;
+  // Only a whole date is saved, not the years typing "2027" passes through.
+  const onDate = (e) => {
+    const value = e.target.value;
+    if (!value || isWholeDate(value)) saveProgress(listing.key, { nextStep: value || null }, 500);
+  };
   return (
     <>
       <label className="next">
         <span className="next-label">{label}</span>
-        <input id={`next-${listing.key}`} type="date" defaultValue={nextStep ?? ""} onChange={(e) => saveProgress(listing.key, { nextStep: e.target.value || null })} />
+        <input id={`next-${listing.key}`} type="date" key={status} max="2099-12-31" defaultValue={nextStep ?? ""} onChange={onDate} />
       </label>
       {nextStep ? (
         <span key={nextStep} className={`next-badge a-fade${days <= 1 ? " urgent" : ""}`}>
           {dueLabel(nextStep)}
         </span>
       ) : (
-        // Test invites don't wait: say so while there's no date yet (on the board, once, under the stage's heading).
-        hint && status === "online_test" && <span className="next-hint">Tests usually expire 2–7 days after the invite.</span>
+        // Test invites don't wait: say so while there's no date yet (the board says it once, under the stage's heading).
+        status === "online_test" && <span className="next-hint">Tests usually expire 2–7 days after the invite.</span>
       )}
     </>
   );

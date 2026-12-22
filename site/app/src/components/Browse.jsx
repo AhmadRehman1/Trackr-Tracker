@@ -1,14 +1,15 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useApp } from "../App.jsx";
 import { FIRM_BATCH, PREVIEW_COUNT, TOGGLES, TYPES } from "../lib/constants.js";
 import { describeWhen, OPEN_SECTIONS } from "../lib/dates.js";
 import { firmPath } from "../lib/firms.js";
-import { byFirm, campusOf, cityCounts, soonestOf, filtersOn, isNew, matchingListings, openRank, resolveType, tagCounts, typeCounts } from "../lib/listings.js";
+import { byFirm, campusOf, cityCounts, soonestOf, filtersOn, isNew, matchingListings, openingLabel, openRank, resolveType, tagCounts, typeCounts } from "../lib/listings.js";
 import { TAG_GROUPS, TAGS } from "../lib/tags.js";
 import { Launcher } from "./Assistant.jsx";
 import { useGlide, useLinger } from "../lib/motion.jsx";
 import { Floors, lightOf } from "./Skyline.jsx";
 import Card, { SkeletonCard } from "./Card.jsx";
+import Finder, { isWide, listLine } from "./Finder.jsx";
 import StatsBar from "./StatsBar.jsx";
 
 /**
@@ -25,9 +26,10 @@ export default function Browse() {
   // A long list is drawn a batch of firms at a time, the next as you scroll towards its end.
   const [limit, setLimit] = useState(FIRM_BATCH);
   const narrowing = [view.q, type, view.status, view.sort, view.firstYears, view.area, view.firm, view.group, view.city, view.early, view.opening, view.openNow, view.soon, view.fresh, view.allCampuses, view.myCampus].join("|");
-  useEffect(() => setLimit(FIRM_BATCH), [narrowing]);
   // On phones the filters fold away behind one button, so listings start near the top.
   const [filtersOpen, setFiltersOpen] = useState(false);
+  // The bar that stays with you further down (Finder.jsx) opens them where you are.
+  const [panel, setPanel] = useState(null);
   const matches = useMemo(() => (data ? matchingListings(data, shownView) : null), [data, shownView]);
   const counts = useMemo(() => (data ? typeCounts(data, view) : null), [data, view]);
   const filtered = filtersOn(view);
@@ -35,7 +37,6 @@ export default function Browse() {
   const q = view.q.trim();
   const searchIsWhy = useMemo(() => !!(q && data && matches?.length === 0 && matchingListings(data, { ...shownView, q: "" }).length > 0), [q, data, shownView, matches]);
   const elsewhere = counts && matches?.length === 0 ? TYPES.filter((t) => t.kinds && t.tab !== false && counts[t.id] > 0) : [];
-  const emptyText = searchIsWhy ? `Nothing matches "${q}".` : filtered ? "Nothing matches these filters." : "Nothing here yet.";
   const filterCount = [!!view.allCampuses, !!view.myCampus, view.firstYears, !!view.area, !!view.firm, !!view.group, !!view.city, view.early, view.opening, view.openNow, view.soon, view.fresh, view.status !== "todo"].filter(Boolean).length;
   // The tags on today's list, with how many listings have each, for the Area and Firm type menus.
   const tags = useMemo(() => (data ? tagCounts(data.listings.filter((l) => l.active)) : new Map()), [data]);
@@ -51,21 +52,165 @@ export default function Browse() {
   const places = useMemo(() => (data ? cityCounts(data.listings.filter((l) => l.active)) : new Map()), [data]);
   const clear = () => updateView({ q: "", allCampuses: false, myCampus: false, firstYears: false, area: "", firm: "", group: "", city: "", early: false, opening: false, openNow: false, soon: false, fresh: false, status: "todo" });
   // A listing that has just left (marked applied, say) fades out where it was.
-  const rows = useLinger(matches, (l) => l.key)?.map((r) => (r.item ? r : { item: r, leaving: false })) ?? null;
+  const lingering = useLinger(matches, (l) => l.key);
+  const rows = useMemo(() => lingering?.map((r) => (r.item ? r : { item: r, leaving: false })) ?? null, [lingering]);
   const firms = useMemo(() => (rows ? byFirm(rows) : null), [rows]);
   // On the live list for visitors, a taste first, so the rest of the page is reachable.
   const shown = firms?.slice(0, demo && !showAll ? PREVIEW_COUNT : limit) ?? null;
   // Sorted "Open first", firms taking applications come before ones that open later.
   const sectioned = view.sort === "open";
   const rankOf = (firm) => Math.min(...firm.rows.map((r) => openRank(r.item)));
-  const sectionCount = sectioned && firms ? OPEN_SECTIONS.map((_, rank) => firms.filter((f) => rankOf(f) === rank).reduce((n, f) => n + f.rows.length, 0)) : null;
+  // What each section says: how many programmes are at that stage, at how many firms.
+  const sections = useMemo(() => {
+    const counts = OPEN_SECTIONS.map(() => [0, 0]);
+    if (sectioned) {
+      for (const f of firms ?? []) {
+        const ranks = f.rows.map((r) => openRank(r.item));
+        const rank = Math.min(...ranks);
+        counts[rank][0] += ranks.filter((r) => r === rank).length;
+        counts[rank][1]++;
+      }
+    }
+    return counts;
+  }, [sectioned, firms]);
   // A short list, or a search, opens every firm; otherwise you open the ones you want.
   const openAll = !!q || (firms?.length ?? 0) <= OPEN_ALL_UP_TO;
   const [toggled, setToggled] = useState({});
-  useEffect(() => setToggled({}), [type, openAll]);
   const isOpen = (company) => toggled[company] ?? openAll;
   const list = useRef(null);
   useGlide(list);
+
+  // ---- Keeping your place
+  const root = useRef(null);
+  const at = useRef(0);
+  // What the list was narrowed to, and which firms open themselves, at the last render with the list in.
+  const was = useRef(null);
+  const opener = `${type}|${openAll}`;
+  // After the next draw: a firm to go to, or something to keep where it is on the screen.
+  const go = useRef(null);
+  const hold = useRef(null);
+  // Rows drawn to be jumped or come back to are just there: only a change you made plays an entrance.
+  const still = useRef(false);
+
+  // Come back to this page (Back, Forward, a reload): the same firms drawn and open, and the same place.
+  useLayoutEffect(() => {
+    if (!data || was.current) return;
+    was.current = { narrowing, opener };
+    const kept = history.state?.list;
+    if (kept?.narrowing !== narrowing) return;
+    still.current = true;
+    setShowAll(kept.showAll);
+    setLimit(kept.limit);
+    setToggled(kept.toggled);
+    go.current = kept;
+    // In place of the browser's own, which would be too soon: the rows aren't drawn yet.
+    history.scrollRestoration = "manual";
+    setTimeout(() => (history.scrollRestoration = "auto"), 1500);
+  }, [!data]); // eslint-disable-line react-hooks/exhaustive-deps
+  const now = useRef(null);
+  now.current = { narrowing, showAll, limit, toggled };
+  useEffect(() => {
+    let timer;
+    const keep = () => {
+      const li = list.current?.querySelectorAll(":scope > .firm-group")[at.current];
+      if (!was.current || !li) return;
+      const top = li.getBoundingClientRect().top;
+      history.replaceState({ ...history.state, list: { ...now.current, firm: at.current, name: li.querySelector(".firm").textContent, top, y: scrollY } }, "");
+    };
+    const soon = () => {
+      clearTimeout(timer);
+      timer = setTimeout(keep, 250);
+    };
+    addEventListener("scroll", soon, { passive: true });
+    addEventListener("click", keep, true);
+    return () => {
+      clearTimeout(timer);
+      removeEventListener("scroll", soon);
+      removeEventListener("click", keep, true);
+      // Off to another tab: coming back to this one starts at its top.
+      if (history.state?.list) history.replaceState({ ...history.state, list: undefined }, "");
+    };
+  }, []);
+
+  // A new search, filter or type starts the list again from its top: if you were
+  // further down, that's where you go, with what you're using still in reach.
+  useLayoutEffect(() => {
+    if (!was.current) return;
+    if (was.current.opener !== opener) setToggled({});
+    if (was.current.narrowing !== narrowing) {
+      setLimit(FIRM_BATCH);
+      go.current = null;
+      const edge = isWide() ? 88 : listLine();
+      const top = (isWide() ? root : list).current.getBoundingClientRect().top;
+      if (top < edge) scrollBy({ top: top - edge, behavior: "instant" });
+    }
+    was.current = { narrowing, opener };
+  }, [narrowing, opener]);
+
+  useLayoutEffect(() => {
+    if (go.current && shown) {
+      const { firm, name, top, y } = go.current;
+      const groups = [...list.current.querySelectorAll(":scope > .firm-group")];
+      // The firm may have moved since you left (a new listing, one that closed).
+      const li = name ? groups.find((g) => g.querySelector(".firm").textContent === name) : groups[firm];
+      if (!li && groups.length <= firm && groups.length < firms.length) return; // not drawn yet
+      go.current = null;
+      if (!li) return scrollTo({ top: y, behavior: "instant" });
+      if (name) return scrollTo({ top: y < list.current.getBoundingClientRect().top + scrollY - listLine() ? y : li.getBoundingClientRect().top + scrollY - top, behavior: "instant" });
+      // A jump: under the header and its section's heading, which holds there on wide screens.
+      const head = li.previousElementSibling?.matches(".group-head") && !isWide() ? li.previousElementSibling : li;
+      scrollBy({ top: head.getBoundingClientRect().top - listLine() - (isWide() ? 56 : 8), behavior: "instant" });
+      li.querySelector("button").focus({ preventScroll: true });
+    }
+    if (hold.current) {
+      const { el, top } = hold.current;
+      hold.current = null;
+      const moved = el.getBoundingClientRect().top - top;
+      if (el.isConnected && Math.abs(moved) > 1) scrollBy({ top: moved, behavior: "instant" });
+    }
+  });
+  const keepStill = (el) => el && (hold.current = { el, top: el.getBoundingClientRect().top });
+  const onJump = (firm) => {
+    still.current = true;
+    go.current = { firm };
+    setPanel(null);
+    setShowAll(true);
+    setLimit((n) => Math.max(n, firm + FIRM_BATCH));
+  };
+  const onPanel = useCallback((next) => {
+    // The filters, open at the top of the page, move into the bar's panel: the list stays where it is.
+    if (next === "filters") setFiltersOpen((open) => (open && keepStill(list.current?.querySelectorAll(":scope > .firm-group")[at.current]), false));
+    setPanel(next);
+  }, []);
+
+  // A row you've just changed the status of leaves the list: the keyboard carries on
+  // from the next one (or its firm), rather than from the top of the page.
+  const focused = useRef(null);
+  const onFocus = (e) => {
+    const card = e.target.closest(".card");
+    focused.current = card && { card, next: card.nextElementSibling ?? card.previousElementSibling, firm: card.closest(".firm-group"), after: card.closest(".firm-group").nextElementSibling };
+  };
+  useLayoutEffect(() => {
+    const f = focused.current;
+    if (!f || f.card.isConnected) return;
+    focused.current = null;
+    if (document.activeElement && document.activeElement !== document.body) return;
+    const to = [f.next?.isConnected && f.next.querySelector("a[href], select"), f.firm.isConnected && f.firm.querySelector("button"), f.after?.isConnected && f.after.querySelector("button")].find(Boolean);
+    to?.focus({ preventScroll: true });
+  });
+
+  // The header's height, for what sticks under it (styles.css).
+  useLayoutEffect(() => {
+    const el = document.documentElement;
+    const size = () => el.style.setProperty("--head", `${document.querySelector(".top")?.offsetHeight ?? 72}px`);
+    size();
+    el.classList.add("on-list");
+    addEventListener("resize", size);
+    return () => {
+      removeEventListener("resize", size);
+      el.classList.remove("on-list");
+    };
+  }, []);
   // "/" anywhere on the list (not while typing) jumps to the search, as on most sites.
   const search = useRef(null);
   useEffect(() => {
@@ -73,7 +218,8 @@ export default function Browse() {
       if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.target.closest?.("input, textarea, select, [contenteditable], dialog")) return;
       e.preventDefault();
-      search.current?.focus();
+      // Further down on a narrow screen, the bar's, so you stay where you are.
+      (isWide() ? search.current : document.querySelector(".list-bar.is-on input") ?? search.current)?.focus();
     };
     addEventListener("keydown", onKey);
     // Arrived from the header's search button (/opportunities#search, see main.jsx).
@@ -85,8 +231,8 @@ export default function Browse() {
   }, []);
 
   return (
-    <section id="browse" className="browse" role="tabpanel" aria-labelledby="tab-browse">
-      <aside className={`controls${filtersOpen ? " open" : ""}`} aria-label="Filters">
+    <section id="browse" className="browse" role="tabpanel" aria-labelledby="tab-browse" ref={root}>
+      <aside className={`controls${filtersOpen ? " open" : ""}${panel === "filters" ? " from-bar" : ""}`} aria-label="Filters">
         <div className="search">
           <label className="search-label" htmlFor="q">
             Search
@@ -205,8 +351,37 @@ export default function Browse() {
           </label>
         </div>
         </div>
+        {panel === "filters" && matches && (
+          <div className="panel-foot">
+            {filterCount > 0 && (
+              <button type="button" className="link-button" onClick={clear}>
+                Clear filters
+              </button>
+            )}
+            <button type="button" className="button press" onClick={() => setPanel(null)}>
+              {matches.length ? `Show ${total(matches.length, "listing")}` : "Nothing matches: close"}
+            </button>
+          </div>
+        )}
         </div>
       </aside>
+      <Finder
+        list={list}
+        firms={firms}
+        drawn={shown?.length}
+        sort={view.sort}
+        view={view}
+        type={type}
+        counts={counts}
+        total={matches?.length.toLocaleString("en-GB")}
+        narrowing={narrowing}
+        updateView={updateView}
+        filterCount={filterCount}
+        panel={panel}
+        setPanel={onPanel}
+        onJump={onJump}
+        at={at}
+      >
       <div className="browse-main">
       <div className="type-tabs" id="type-chips" role="group" aria-label="Type">
         {TYPES.filter((t) => t.tab !== false).filter((t) => t.id === type || t.id === "all" || !counts || counts[t.id] > 0).map((t) => (
@@ -220,27 +395,27 @@ export default function Browse() {
       {guest && <StatsBar />}
       <div className="summary-row">
         <p className="summary" id="summary">
-          {matches ? `${matches.length} ${matches.length === 1 ? "listing" : "listings"}${firms.length > 1 ? ` at ${firms.length} firms` : ""}` : "Loading listings"}
+          {matches ? `${total(matches.length, "listing")}${firms.length > 1 ? ` at ${total(firms.length, "firm")}` : ""}` : "Loading listings"}
         </p>
         {firms?.length > OPEN_ALL_UP_TO && !q && (
           <button type="button" className="link-button" id="open-all" onClick={() => setToggled(Object.fromEntries(firms.map((f) => [f.company, !firms.every((x) => isOpen(x.company))])))}>
             {firms.every((f) => isOpen(f.company)) ? "Close all" : "Open all"}
           </button>
         )}
-        {filtered && (
+        {filtered && matches?.length > 0 && (
           <button type="button" className="link-button a-fade" id="clear-filters" onClick={clear}>
             Clear filters
           </button>
         )}
       </div>
-      <ol className="cards firms-list" id="cards" ref={list}>
+      <ol className={`cards firms-list${sectioned ? " has-sections" : ""}`} id="cards" ref={list} onFocusCapture={onFocus}>
         {!shown ? (
           Array.from({ length: 5 }, (_, i) => <SkeletonCard key={i} />)
         ) : (
           <>
             {shown.length === 0 ? (
               <li key="empty" className="empty a-fade">
-                {emptyText}
+                <Empty q={searchIsWhy && q} view={view} type={type} filtered={filtered} updateView={updateView} clear={clear} />
                 {elsewhere.length > 0 && !searchIsWhy && (
                   <span className="empty-more">
                     {" "}
@@ -258,28 +433,37 @@ export default function Browse() {
                 )}
               </li>
             ) : (
-              shown.map((firm, i) => {
+              // One flat list, so a firm keeps its row (and what's focused in it) when one above it goes.
+              shown.flatMap((firm, i) => {
                 const rank = rankOf(firm);
                 const heading = sectioned && (i === 0 || rankOf(shown[i - 1]) !== rank);
                 return [
                   heading && (
-                    <li key={`group-${rank}`} data-flip={`group-${rank}`} className="group-head a-fade">
+                    // Not gliding (no data-flip): it holds under the header, so where it was isn't where it goes.
+                    <li key={`group-${rank}`} className="group-head a-fade">
                       <h2>{OPEN_SECTIONS[rank]}</h2>
-                      <span>{sectionCount[rank]}</span>
+                      <span>
+                        {sections[rank][0].toLocaleString("en-GB")}
+                        <span className="visually-hidden"> {sections[rank][0] === 1 ? "programme" : "programmes"}</span> at {total(sections[rank][1], "firm")}
+                      </span>
                     </li>
                   ),
                   <Firm
                     key={firm.company}
                     firm={firm}
                     open={isOpen(firm.company)}
-                    onToggle={() => setToggled((t) => ({ ...t, [firm.company]: !isOpen(firm.company) }))}
+                    onToggle={(e) => {
+                      // Closed from further down (its name holds under the header): the firm stays under your finger.
+                      keepStill(e.currentTarget);
+                      setToggled((t) => ({ ...t, [firm.company]: !isOpen(firm.company) }));
+                    }}
                     // Under Spring weeks only the insight days and programmes say what they are.
                     showKind={type === "all" || (type === "spring" ? "notSpring" : TYPES.find((t) => t.id === type)?.kinds?.length > 1)}
                     data={data}
                     listStatus={view.status}
                     saveProgress={saveProgress}
                     showToast={showToast}
-                    index={i % FIRM_BATCH}
+                    index={still.current || i >= FIRM_BATCH ? null : i}
                     demo={demo}
                     onTag={onTag}
                   />,
@@ -290,22 +474,59 @@ export default function Browse() {
               (demo && !showAll ? (
                 <li key="show-all" data-flip="show-all" className="show-all">
                   <button type="button" className="button press" onClick={() => setShowAll(true)}>
-                    Show all {firms.length} firms
+                    Show all {total(firms.length, "firm")}
                   </button>
                 </li>
               ) : (
                 <More key="more" left={firms.length - shown.length} onMore={() => setLimit((n) => n + FIRM_BATCH)} />
               ))}
+            {shown.length === firms.length && firms.length > FIRM_BATCH / 2 && (
+              <li key="end" className="show-all list-end">
+                That’s all {total(firms.length, "firm")}.{" "}
+                <button type="button" className="link-button" onClick={() => scrollTo(0, 0)}>
+                  Back to top
+                </button>
+              </li>
+            )}
           </>
         )}
       </ol>
       </div>
+      </Finder>
     </section>
   );
 }
 
 // Up to this many firms, each one's programmes are shown without a click.
 const OPEN_ALL_UP_TO = 8;
+
+/** "1,137 listings", "1 firm". */
+const total = (n, one) => `${n.toLocaleString("en-GB")} ${one}${n === 1 ? "" : "s"}`;
+
+/** Nothing to show: what's empty, one line on what to do about it, and the button that does it. */
+function Empty({ q, view, type, filtered, updateView, clear }) {
+  const [title, hint, label, act] = q
+    ? [`Nothing matches “${q}”.`, "Check the spelling, or try just the firm’s name.", "Clear search", () => updateView({ q: "" })]
+    : { active: 1, finished: 1, not_interested: 1 }[view.status]
+      ? [
+          { active: "Nothing in progress here.", finished: "No offers or rejections here.", not_interested: "Nothing marked not interested here." }[view.status],
+          "Set a programme’s status and it’s kept under Show.",
+          "Show programmes to do",
+          () => updateView({ status: "todo" }),
+        ]
+      : filtered
+        ? ["Nothing matches these filters.", "Take one off, or clear them all.", "Clear filters", clear]
+        : ["Nothing here yet.", "New programmes are added every morning.", type === "all" ? "Reload the list" : "Show every type", () => (type === "all" ? location.reload() : updateView({ type: "all" }))];
+  return (
+    <>
+      <strong className="empty-title">{title}</strong>
+      <span className="empty-hint">{hint}</span>
+      <button type="button" className="button press" onClick={act}>
+        {label}
+      </button>
+    </>
+  );
+}
 
 /**
  * One firm: its name, how many programmes and the soonest date, opening to
@@ -316,11 +537,11 @@ function Firm({ firm, open, onToggle, showKind, data, listStatus, saveProgress, 
   const n = live.length;
   // The soonest date among them (whatever order the list is sorted in).
   const soonest = soonestOf(live.map((r) => r.item));
-  const when = (soonest && describeWhen(soonest)) ?? live.map((r) => describeWhen(r.item)).find(Boolean);
+  const when = (soonest && describeWhen(soonest)) ?? live.map((r) => describeWhen(r.item)).find(Boolean) ?? openingLabel(soonest);
   const fresh = live.some((r) => r.item.active && isNew(r.item, data.firstUpload));
   const id = `firm-${firm.rows[0].item.key.replace(/[^A-Za-z0-9]/g, "_")}`;
   return (
-    <li className={`firm-group a-card${open ? " open" : ""}`} data-flip={`firm:${firm.company}`} style={{ "--i": Math.min(index, 10) }}>
+    <li className={`firm-group${index === null ? "" : " a-card"}${open ? " open" : ""}`} data-flip={`firm:${firm.company}`} style={index === null ? undefined : { "--i": Math.min(index, 10) }}>
       <h3 className="firm-head">
         <button type="button" aria-expanded={open} aria-controls={id} onClick={onToggle}>
           <span className="apply-caret" aria-hidden="true"></span>

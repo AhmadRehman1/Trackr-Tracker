@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useApp } from "../App.jsx";
 import { FAMOUS } from "../lib/constants.js";
 import { daysUntil, describeWhen, displayTitle, nextDateOf } from "../lib/dates.js";
@@ -6,17 +6,18 @@ import { post } from "../lib/api.js";
 import { campusOf } from "../lib/listings.js";
 import { firmPath } from "../lib/firms.js";
 import { InView, reducedMotion, stagger, Words } from "../lib/motion.jsx";
-import Skyline, { firmsOf, Floors } from "./Skyline.jsx";
-import Story, { storyRows } from "./Story.jsx";
+import Skyline, { Floors } from "./Skyline.jsx";
+import Flight from "./Flight.jsx";
+import { firmsOf, flightPlan } from "../lib/flight.js";
 import { arrivalForSignup } from "../lib/arrival.js";
 // The same file /signup.js loads (site/public/email-typo.js), so both forms catch the same slips.
 import { suggestEmail } from "../../../public/email-typo.js";
-import { justInPicks, liveNumbers, proofLine, storyPicks } from "../lib/live.js";
+import { justInPicks, liveNumbers, proofLine } from "../lib/live.js";
 import { MAIL_FROM } from "../lib/constants.js";
 
 const fame = (name) => (FAMOUS.test(name) ? 1 : 0);
 
-/** The front page for visitors: the promise and sign-up, the real product, firms, and what's coming up. */
+/** The front page for visitors: the promise and sign-up, a flight through the City, the real product, firms, and what's coming up. */
 // The hero is all there at first paint, with its real numbers: the Worker
 // sends the same markup in the page's HTML (site/src/seo.js, heroHtml), and
 // nothing in it fades or rises in. Keep the two in step.
@@ -24,11 +25,21 @@ export default function Landing() {
   const { data } = useApp();
   const open = data ? data.listings.filter((l) => l.active) : null;
   const numbers = data ? liveNumbers(data.listings, data.firstUpload) : null;
+  // Worked out once: a refresh of the list mid-visit doesn't rebuild the City under you.
+  const city = useMemo(() => {
+    if (!data) return null;
+    const firms = firmsOf(data.listings);
+    const plan = flightPlan(firms);
+    for (const { l, k } of plan.mine) firms.find((f) => f.name === l.company).floors[k].mine = true;
+    return { firms, plan };
+  }, [!!data]);
   const proof = numbers ? proofLine(numbers.listed, data.lastChecked) : null;
   return (
     <div className="landing" id="landing">
+      {/* One picture of the City behind the hero and the flight on through it. */}
+      <div className="city night">
+      {city ? <Skyline {...city} /> : <div className="hero-sky" aria-hidden="true"><div className="sky-pin" /></div>}
       <section className="hero night" id="hero" aria-labelledby="hero-title">
-        {data ? <Skyline listings={data.listings} /> : <div className="hero-sky" aria-hidden="true" />}
         <div className="hero-head">
           <p className="kicker live-line">
             <span>Free for UK students</span>
@@ -52,21 +63,22 @@ export default function Landing() {
           <JustIn picks={data ? justInPicks(data.listings, data.firstUpload) : []} />
         </div>
       </section>
+      {city && <Flight plan={city.plan} />}
+      </div>
       <section className="product" aria-labelledby="product-title">
         <h2 className="section-title words-scroll" id="product-title">
           <Words text="Every application, and what it needs next." />
         </h2>
         <figure className="shot hero-shot">
           <picture>
-            <source srcSet="/shots/app-phone-dark.webp" width="390" height="729" media="(max-width: 560px) and (prefers-color-scheme: dark)" />
-            <source srcSet="/shots/app-phone-light.webp" width="390" height="729" media="(max-width: 560px)" />
+            <source srcSet="/shots/app-phone-dark.webp" width="390" height="633" media="(max-width: 560px) and (prefers-color-scheme: dark)" />
+            <source srcSet="/shots/app-phone-light.webp" width="390" height="633" media="(max-width: 560px)" />
             <source srcSet="/shots/app-desktop-dark.webp" media="(prefers-color-scheme: dark)" />
-            <img src="/shots/app-desktop-light.webp" width="1040" height="1310" loading="lazy" alt="The tracker on a laptop: a summary of your applications, what’s due next, and each one on a board by stage: applied, online test and interview." />
+            <img src="/shots/app-desktop-light.webp" width="1040" height="1070" loading="lazy" alt="The tracker on a laptop: a summary of your applications, what’s due next, and each one on a board by stage: applied, online test and interview." />
           </picture>
         </figure>
       </section>
       <Firms open={open} />
-      <Story picture={data ? storyRows(storyPicks(data.listings), data.firstUpload) : null} />
       <ComingUp open={open} />
     </div>
   );

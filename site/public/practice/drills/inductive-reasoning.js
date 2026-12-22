@@ -1,5 +1,5 @@
 import { h } from "../engine.js";
-import { shapeEl } from "./_shapes.js";
+import { inkName, shapeEl, toneName } from "./_shapes.js";
 
 // Nine tiles; eight follow a rule and one doesn't. Each tile has a shape,
 // a count (1–4), a fill and a colour. Early rules use one feature; later
@@ -32,7 +32,7 @@ function rules(r) {
     [(t) => t.count % 2 === 1, "has an odd number of shapes", (t) => t.tone === "accent", "they are blue"],
     [(t) => t.shape === "circle", "has circles", (t) => !t.solid, "they are hollow"],
     [(t) => t.shape === "triangle", "has triangles", (t) => t.count === 3, "there are three of them"],
-    [(t) => t.solid, "has filled shapes", (t) => t.tone === "ink", "they are black"],
+    [(t) => t.solid, "has filled shapes", (t) => t.tone === "ink", `they are ${inkName()}`],
     [(t) => t.tone === "accent", "has blue shapes", (t) => t.count <= 2, "there are at most two"],
     [(t) => t.shape === "star", "has stars", (t) => t.count % 2 === 0, "there is an even number"],
     [(t) => t.count >= 3, "has three or more shapes", (t) => !t.solid, "they are hollow"],
@@ -43,7 +43,7 @@ function rules(r) {
 
 function describe(attr, v, lead) {
   if (attr === "solid") return `${lead} ${v ? "filled" : "hollow"}.`;
-  if (attr === "tone") return `${lead} ${v === "ink" ? "black" : "blue"}.`;
+  if (attr === "tone") return `${lead} ${toneName(v)}.`;
   return lead;
 }
 
@@ -87,7 +87,7 @@ function set(r, level) {
 
 function tileSvg(t, k) {
   const spots = { 1: [[30, 30]], 2: [[18, 30], [42, 30]], 3: [[30, 17], [17, 42], [43, 42]], 4: [[18, 18], [42, 18], [18, 42], [42, 42]] }[t.count];
-  return h("svg", { viewBox: "0 0 60 60", class: "tile-svg", role: "img", "aria-label": `Tile ${String.fromCharCode(65 + k)}: ${t.count} ${t.solid ? "filled" : "hollow"} ${t.tone === "ink" ? "black" : "blue"} ${t.shape}${t.count > 1 ? "s" : ""}` }, spots.map(([x, y]) => shapeEl(t.shape, x, y, t.count === 1 ? 16 : 9, { solid: t.solid, tone: t.tone })));
+  return h("svg", { viewBox: "0 0 60 60", class: "tile-svg", role: "img", "aria-label": `Tile ${String.fromCharCode(65 + k)}: ${t.count} ${t.solid ? "filled" : "hollow"} ${toneName(t.tone)} ${t.shape}${t.count > 1 ? "s" : ""}` }, spots.map(([x, y]) => shapeEl(t.shape, x, y, t.count === 1 ? 16 : 9, { solid: t.solid, tone: t.tone })));
 }
 
 export function question(r, n) {

@@ -232,7 +232,8 @@ export async function shortLinkPage(request, env, url, code) {
 <link rel="canonical" href="${self}">
 <meta property="og:url" content="${self}">
 ${preview}
-<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/styles.css">
 <script src="/carry.js" defer></script>
 <script src="/r.js" defer data-code="${code}"></script>
@@ -1985,22 +1986,21 @@ async function firmPage(env, url, request, slug) {
   if (slug && !hasPage(firm)) return notFoundPage(env, url);
   const sharedKey = url.searchParams.get("l");
   const page = firm
-    ? { ...firmMeta(firm, { sharedKey }), url: `${url.origin}/firms/${firm.slug}`, body: firmBody(firm, { sharedKey }), ld: breadcrumbs(url.origin, firm), noindex: firm.listings.length === 0 }
+    ? { ...firmMeta(firm, { sharedKey }), url: `${url.origin}/firms/${firm.slug}`, body: firmBody(firm, { sharedKey }), ld: breadcrumbs(url.origin, firm), noindex: firm.listings.length === 0, script: "/firms.js" }
     : {
         title: "Spring weeks, internships and placements by firm",
         description: "Every firm with UK spring weeks, internships, placements and insight days, A to Z, with closing dates and how to apply. Checked through the day.",
         url: `${url.origin}/firms`,
         body: firmsIndexBody(firms),
         ld: breadcrumbs(url.origin, null),
+        script: "/firms.js",
       };
   const headers = new Headers(asset.headers);
   headers.delete("Content-Length");
   headers.delete("ETag");
   headers.set("Content-Type", "text/html; charset=utf-8");
   headers.set("Cache-Control", "public, max-age=0, must-revalidate");
-  let out = inTemplate(html, page);
-  // The A to Z's search, on that page alone.
-  if (!firm) out = out.replace('<script src="/share.js" defer></script>', '<script src="/firms.js" defer></script>');
+  const out = inTemplate(html, page);
   return new Response(request.method === "HEAD" ? null : out, { status: 200, headers });
 }
 

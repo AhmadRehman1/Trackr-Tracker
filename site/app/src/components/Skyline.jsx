@@ -1,22 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { daysUntil, describeWhen, displayTitle, isOpenNow } from "../lib/dates.js";
+import { describeWhen, displayTitle } from "../lib/dates.js";
 import { firmPath } from "../lib/firms.js";
-import { campusOf, closeExpired } from "../lib/listings.js";
+import { routeAt, stepAt } from "../lib/flight.js";
 import { reducedMotion } from "../lib/motion.jsx";
 
-/** How a listing is lit, everywhere on the site: 2 in its last week, 1 taking applications, 0 not open (yet). */
-export const lightOf = (l) => (!isOpenNow(l) ? 0 : l.deadline && daysUntil(l.deadline) <= 7 ? 2 : 1);
-
-/** Today's list as firms, each with its programmes as floors: the lit ones at the bottom. */
-export function firmsOf(listings) {
-  const firms = new Map();
-  for (const l of closeExpired(listings)) {
-    if (!l.active || campusOf(l)) continue;
-    if (!firms.has(l.company)) firms.set(l.company, []);
-    firms.get(l.company).push({ l, state: lightOf(l) });
-  }
-  return [...firms].map(([name, floors]) => ({ name, floors: floors.sort((a, b) => b.state - a.state) }));
-}
+export { lightOf } from "../lib/flight.js";
 
 const LIGHT = ["var(--dim)", "var(--lit)", "var(--hot)"];
 
@@ -27,35 +15,137 @@ export function Floors({ states }) {
   return <span className="floors" aria-hidden="true" style={{ height: `${s.length * 4 - 1}px`, backgroundImage: `linear-gradient(to top, ${stops.join(", ")})` }} />;
 }
 
+// Where the example's applications have got to, for the ones that are named.
+const STAGES = ["Applied", "Online test", "Interview", "Applied", "Offer", "Applied", "Online test"];
+
+/** The page's own colour, for the river to turn into at daybreak: [r, g, b], 0 to 1. */
+const pageColour = () => (getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g) ?? [239, 244, 244]).slice(0, 3).map((v) => v / 255);
+
 /**
- * The hero's picture: today's list as the City before dawn (public/skyline.js
- * draws it, loaded once the page is up). Pointing at a tower names the firm
- * and the programme on that floor. The list itself says the same in words,
+ * The picture behind the hero and the flight after it (Flight.jsx): today's
+ * list as the City before dawn (public/skyline.js draws it, loaded once the
+ * page is up). It stays put while the page scrolls over it, and where the
+ * scroll has got to decides where the camera is. Pointing at a tower names
+ * the firm and the programme on that floor. The page says the same in words,
  * so it's hidden from screen readers; without WebGL the still picture shows.
  */
-export default function Skyline({ listings }) {
+export default function Skyline({ firms, plan }) {
   const box = useRef(null);
   const link = useRef(null);
   const [at, setAt] = useState(null);
-  const [firms] = useState(() => firmsOf(listings));
 
   useEffect(() => {
-    const hero = box.current.parentElement;
-    const canvas = box.current.querySelector("canvas");
+    const root = box.current.parentElement;
+    const pin = box.current.firstElementChild;
+    const canvas = pin.querySelector("canvas");
+    const hero = root.querySelector(".hero");
+    const legs = [...root.querySelectorAll(".leg")];
+    const labels = [...pin.querySelectorAll(".sky-label")];
     const mouse = matchMedia("(hover: hover) and (pointer: fine)").matches;
+    const dark = matchMedia("(prefers-color-scheme: dark)");
     let city = null;
     let gone = false;
-    const frame = () => {
+    let m = null; // where everything is on the page: read when sizes change, never while scrolling
+    let floors = [];
+    let ground = pageColour();
+
+    const measure = () => {
+      root.style.setProperty("--hero-h", `${hero.offsetHeight + hero.offsetTop + 12}px`);
       const wide = innerWidth >= 960;
-      const river = hero.querySelector(".hero-river").offsetTop;
+      // Phones leave the last ones out (styles.css).
+      floors = [...root.querySelectorAll(".is-floors > li")].filter((li) => li.offsetHeight);
       const copy = hero.querySelector(".hero-copy");
+      const river = hero.querySelector(".hero-river").offsetTop + 12;
+      const start = root.getBoundingClientRect().top + scrollY - 12;
+      const screen = pin.offsetHeight + (parseFloat(getComputedStyle(pin).top) || 0);
+      const marks = [0, hero.offsetHeight * 0.05];
+      for (const leg of legs) {
+        const words = leg.firstElementChild;
+        const from = leg.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(words).top) || 0);
+        marks.push(from, from + Math.max(1, leg.offsetHeight - words.offsetHeight));
+      }
+      if (legs.length) marks.push(start + root.offsetHeight + 12 - screen, start + root.offsetHeight + 12);
+      m = { wide, river, start, screen, marks, pin: pin.offsetHeight, hero: hero.offsetHeight, top: wide ? 150 : copy.offsetTop + copy.offsetHeight + 40 };
+    };
+    const frame = () => {
+      const stuck = Math.min(m.pin - m.screen, Math.max(0, scrollY - m.start));
       return {
-        shore: river,
-        top: wide ? 150 : copy.offsetTop + copy.offsetHeight + 28,
-        core: wide ? 0.71 : 0.56,
-        quiet: wide ? 1 : 0,
-        dawn: Math.min(1, scrollY / hero.offsetHeight),
+        shore: m.river,
+        top: m.top,
+        core: m.wide ? 0.71 : 0.56,
+        quiet: m.wide ? 1 : 0,
+        dawn: Math.min(1, scrollY / m.hero) * (legs.length ? 0.3 : 1),
+        stops: plan.stops,
+        at: routeAt(m.marks, scrollY),
+        steps: floors.length,
+        win: { top: stuck, h: m.screen },
+        // A dark page gets first light, not broad day.
+        day: dark.matches ? 0.12 : 1,
       };
+    };
+    // What the words show at this point of the scroll: the floor the camera is on.
+    let step = -1;
+    let shown = 0;
+    const onScroll = () => {
+      const route = routeAt(m.marks, scrollY);
+      const stop = plan.stops[Math.floor(route) >> 1];
+      const now = stop === "firm" ? stepAt(Math.floor(route) % 2 ? 1 : route % 1, floors.length) : 0;
+      if (now !== step) {
+        step = now;
+        floors.forEach((li, i) => li.classList.toggle("is-at", i === now));
+      }
+      if (!city) return;
+      city.pick(null); // the tower under the pointer has moved
+      // A still picture changes only when the words do.
+      const shot = Math.round((route - 0.5) / 2);
+      if (city.still && shot !== shown) city.redraw();
+      shown = shot;
+    };
+    // Your applications' names stay on their floors as the camera moves. Only
+    // those with room of their own, clear of the words, are named: worked out
+    // as the camera arrives, so none comes or goes while you look.
+    let named = null;
+    const onDraw = ({ stop, moving, where }) => {
+      const show = stop === "mine" && !moving;
+      if (!show) {
+        if (named) pin.classList.remove("is-mine");
+        named = null;
+        return;
+      }
+      const spots = plan.mine.map(({ l, k }) => where(l.company, k));
+      if (!named) {
+        const low = m.pin - m.screen;
+        const [left, above] = m.wide ? [innerWidth * 0.43, low + 110] : [8, low + m.screen * 0.44];
+        const taken = [];
+        named = labels.map((el, i) => {
+          const p = spots[i];
+          const [w, h] = [el.offsetWidth + 14, el.offsetHeight];
+          if (!p?.seen || p.x > innerWidth - 4 || p.left < 0 || taken.length >= (m.wide ? 7 : 4) || p.y - 24 < above || p.y + h > m.pin - 24) return null;
+          // On the right of the floor, or the left where that would run off the screen.
+          const side = p.x + w < innerWidth - 12 ? "x" : "left";
+          const from = side === "x" ? p.x : p.left - w;
+          if (from < left || !taken.every((o) => Math.abs(o.y - p.y) > h + 8 || from > o.from + o.w + 10 || o.from > from + w + 10)) return null;
+          el.lastChild.textContent = STAGES[taken.length];
+          taken.push({ y: p.y, from, w });
+          return { side, w: side === "x" ? 0 : w };
+        });
+        labels.forEach((el, i) => {
+          el.classList.toggle("is-named", !!named[i]);
+          el.classList.toggle("is-left", !!named[i]?.w);
+        });
+        pin.classList.add("is-mine");
+      }
+      labels.forEach((el, i) => {
+        if (named[i] && spots[i]) el.style.transform = `translate(${(spots[i][named[i].side] - named[i].w).toFixed(1)}px, ${spots[i].y.toFixed(1)}px)`;
+      });
+    };
+    const resized = () => {
+      measure();
+      ground = pageColour();
+      step = -1;
+      named = null;
+      onScroll();
+      if (city?.still) city.redraw();
     };
     const move = (e) => {
       const r = canvas.getBoundingClientRect();
@@ -68,12 +158,18 @@ export default function Skyline({ listings }) {
       const r = canvas.getBoundingClientRect();
       city.pick(e.clientX - r.left, e.clientY - r.top);
     };
+    resized();
+    const sizes = new ResizeObserver(resized);
+    sizes.observe(root);
+    sizes.observe(hero);
+    addEventListener("scroll", onScroll, { passive: true });
+    addEventListener("resize", resized);
     // A path the build leaves alone: it's a file of its own, not part of the app's script.
     const file = "/skyline.js";
     import(/* @vite-ignore */ file)
       .then(({ skyline }) => {
         if (gone) return;
-        city = skyline(canvas, firms, { frame, onPick: setAt, onReady: () => canvas.classList.add("is-on"), still: reducedMotion() });
+        city = skyline(canvas, firms, { frame, onPick: setAt, onDraw, star: plan.firm?.name, climb: plan.firm?.floors.map((f) => f.k), ground: () => ground, onReady: () => canvas.classList.add("is-on"), still: reducedMotion() });
         if (!city) return;
         if (mouse) {
           canvas.addEventListener("pointermove", move);
@@ -84,6 +180,9 @@ export default function Skyline({ listings }) {
       .catch(() => {}); // the still picture stays
     return () => {
       gone = true;
+      sizes.disconnect();
+      removeEventListener("scroll", onScroll);
+      removeEventListener("resize", resized);
       city?.stop();
     };
   }, []);
@@ -91,14 +190,22 @@ export default function Skyline({ listings }) {
   const l = at?.floor.l;
   return (
     <div className="hero-sky" ref={box} aria-hidden="true">
-      <canvas />
-      {l && (
-        <a ref={link} tabIndex={-1} className={`sky-tip${at.x > innerWidth - 300 ? " is-left" : ""}`} href={firmPath(l.company) ?? `/opportunities?q=${encodeURIComponent(l.company)}`} style={{ left: `${at.x}px`, top: `${at.y}px` }}>
-          <strong>{l.company}</strong>
-          <span>{displayTitle(l)}</span>
-          <span className={`sky-when is-${at.floor.state}`}>{at.floor.state ? (describeWhen(l)?.label ?? "Open now") : "Not open yet"}</span>
-        </a>
-      )}
+      <div className="sky-pin">
+        <canvas />
+        {plan.mine.map(({ l: one }) => (
+          <span className="sky-label" key={one.key}>
+            <strong>{one.company}</strong>
+            <span>{STAGES[0]}</span>
+          </span>
+        ))}
+        {l && (
+          <a ref={link} tabIndex={-1} className={`sky-tip${at.x > innerWidth - 300 ? " is-left" : ""}`} href={firmPath(l.company) ?? `/opportunities?q=${encodeURIComponent(l.company)}`} style={{ left: `${at.x}px`, top: `${at.y}px` }}>
+            <strong>{l.company}</strong>
+            <span>{displayTitle(l)}</span>
+            <span className={`sky-when is-${at.floor.state}`}>{at.floor.state ? (describeWhen(l)?.label ?? "Open now") : "Not open yet"}</span>
+          </a>
+        )}
+      </div>
     </div>
   );
 }

@@ -4,10 +4,11 @@
 const byId = (id) => document.getElementById(id);
 const input = byId("prep-q");
 const tools = byId("prep-tools");
-const jump = tools.querySelector(".prep-jump");
 const chips = [...byId("prep-common").querySelectorAll("button")];
 const groups = [...document.querySelectorAll(".prep-group")].map((el) => ({
   el,
+  // Its line in the contents list (toc.js).
+  link: document.querySelector(`.toc a[href="#${el.id}"]`).parentElement,
   count: el.querySelector(".section-title .count"),
   total: el.querySelectorAll(".prep-card").length,
   cards: [...el.querySelectorAll(".prep-card")].map((card) => ({ card, text: plain(card.dataset.search) })),
@@ -24,7 +25,7 @@ function apply() {
   const words = q.words.trim().split(" ").filter(Boolean);
   let firms = 0;
   let shown = 0;
-  for (const { el, cards, count, total } of groups) {
+  for (const { el, link, cards, count, total } of groups) {
     let n = 0;
     for (const { card, text } of cards) {
       // Each word starting a word of the card's, or the whole of it run together.
@@ -32,12 +33,11 @@ function apply() {
       card.hidden = !hit;
       if (hit) n++;
     }
-    el.hidden = n === 0;
+    el.hidden = link.hidden = n === 0;
     count.textContent = words.length ? n : total;
     shown += n;
     if (el.id !== "providers") firms += n;
   }
-  jump.hidden = words.length > 0;
   byId("prep-empty").hidden = shown > 0;
   byId("prep-empty-q").textContent = input.value.trim();
   byId("prep-count").textContent = words.length && shown ? `${firms} ${firms === 1 ? "firm" : "firms"}` : "";
@@ -70,6 +70,16 @@ addEventListener("hashchange", () => {
     search("");
     document.getElementById(location.hash.slice(1)).scrollIntoView();
   }
+});
+
+// "Find your firm's test" goes to the box ready to type. Followed as a plain
+// link, Safari marks the box as focused but takes no typing, and an iPhone
+// brings up no keyboard: only focus() from the tap itself does.
+document.querySelector('a[href="#prep-q"]')?.addEventListener("click", (e) => {
+  if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  e.preventDefault();
+  input.focus({ preventScroll: true });
+  tools.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 });
 
 byId("prep-find").hidden = false;

@@ -45,18 +45,26 @@ import { gzipSync } from "node:zlib";
  * its own, loaded after the page is up, and isn't counted here. Plus 745
  * the same day for the example email beside setting up, the finder's
  * starting points and the bars on the Stats tab (QA-REPORT.md, The City at
- * 6am: the rooms inside).
+ * 6am: the rooms inside). Plus 4,158 the same day for finding your place in
+ * the live list: the bar that stays on phones, the rail of closing weeks,
+ * and coming back to where you were (QA-REPORT.md, Finding your place in
+ * the list).
  */
-export const BASELINE = 34_234 + 1_549 + 729 + 1_129 + 754 + 344 + 1_344 + 1_290 + 373 + 856 + 218 + 672 + 1_271 + 389 + 759 + 849 + 175 + 130 + 540 + 1_500 + 500 + 2_100 + 745;
+// The scripts the page itself loads. The owner's Stats tab is fetched when
+// it's opened (App.jsx, OwnerPanel), so no visitor downloads it (5.3 KB as
+// split out on 22 December 2026, which paid for the board's drag, stage bar
+// and towers: 56,904 bytes before both, 56,513 after).
+export const BASELINE = 34_234 + 1_549 + 729 + 1_129 + 754 + 344 + 1_344 + 1_290 + 373 + 856 + 218 + 672 + 1_271 + 389 + 759 + 849 + 175 + 130 + 540 + 1_500 + 500 + 2_100 + 745 + 4_158;
 export const BUDGET = Math.round(BASELINE * 1.1);
 
 const assets = new URL("../site/dist/assets/", import.meta.url);
 const built = existsSync(assets);
 
-/** Each built script's gzipped size. */
+/** The gzipped size of each built script the app's page loads as it opens. */
 export function gzippedScripts(dir = assets) {
+  const page = readFileSync(new URL("../index.html", dir), "utf8");
   return readdirSync(dir)
-    .filter((f) => f.endsWith(".js"))
+    .filter((f) => f.endsWith(".js") && page.includes(`/assets/${f}`))
     .map((f) => ({ file: f, bytes: gzipSync(readFileSync(new URL(f, dir)), { level: 9 }).length }));
 }
 

@@ -1,4 +1,5 @@
 import { h } from "../engine.js";
+import { inkName } from "./_shapes.js";
 
 // Five arrows; answer the direction of the middle one. When they are red,
 // answer the opposite. Flankers point the same way or the other way.
@@ -27,7 +28,7 @@ function play(ctx) {
     const ch = (d) => (d === "left" ? "←" : "→");
     cur = { want: red ? (dir === "left" ? "right" : "left") : dir };
     row.className = `arrows${red ? " is-red" : ""}`;
-    row.setAttribute("aria-label", `${red ? "Red" : "Black"} arrows; middle points ${dir}`);
+    row.setAttribute("aria-label", `${red ? "Red" : inkName() === "white" ? "White" : "Black"} arrows; middle points ${dir}`);
     row.textContent = `${ch(fl)} ${ch(fl)} ${ch(dir)} ${ch(fl)} ${ch(fl)}`;
     hud.replaceChildren(h("span", {}, `Score ${score}`), left);
   }
@@ -53,7 +54,7 @@ export default {
   id: "arrows",
   name: "Arrows",
   kind: "game",
-  before: "Use the arrow keys or the buttons. Black arrows: answer the middle arrow’s direction. Red arrows: answer the opposite.",
+  before: "Use the arrow keys or the buttons. Answer the middle arrow’s direction. When the arrows are red, answer the opposite.",
   formats: [
     { id: "standard", label: "60 seconds", facts: ["1:00", "+1 right, −1 wrong", "about a third red"], secs: 60, redShare: 0.33, play },
     { id: "switching", label: "60 seconds, more switching", facts: ["1:00", "half red"], secs: 60, redShare: 0.5, play },

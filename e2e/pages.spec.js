@@ -158,34 +158,50 @@ test("where there's a share sheet (phones), Share opens it with the listing's li
   await sharedOnTap();
 });
 
-/** Scrolls so the front page's story is `p` of the way through (0 to 1). */
-async function scrollStory(page, p) {
-  await page.evaluate((p) => {
-    const track = document.querySelector(".story-track");
-    const sticky = document.querySelector(".story-sticky");
-    const box = track.getBoundingClientRect();
-    scrollTo(0, scrollY + box.top - parseFloat(getComputedStyle(sticky).top) + p * (box.height - sticky.offsetHeight));
-  }, p);
-}
-const opacity = (page, sel) => page.locator(sel).first().evaluate((el) => Number(getComputedStyle(el).opacity));
+/** Scrolls so a part of the front page's flight (Flight.jsx) is `q` of the way through its rest (0 to 1). */
+const scrollLeg = (page, leg, q) =>
+  page.locator(`.leg-${leg}`).evaluate((el, q) => {
+    const words = el.firstElementChild;
+    scrollTo({ top: el.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(words).top) + q * (el.offsetHeight - words.offsetHeight), behavior: "instant" });
+  }, q);
 
 for (const reducedMotion of ["no-preference", "reduce"]) {
-  test(`the front page's story plays with the scroll, forwards and back (${reducedMotion} motion)`, async ({ page }) => {
+  test(`the front page's flight holds each part on screen, forwards and back (${reducedMotion} motion)`, async ({ page }) => {
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
     await page.emulateMedia({ reducedMotion });
     await page.goto("/");
-    await scrollStory(page, 0.43);
-    await expect.poll(() => opacity(page, '[data-t="applied"]')).toBeGreaterThan(0.99);
-    await expect.poll(() => opacity(page, ".story-step:nth-child(2)")).toBeGreaterThan(0.99);
-    await scrollStory(page, 1);
-    await expect.poll(() => opacity(page, '[data-t="mail"]')).toBeGreaterThan(0.99);
-    await expect.poll(() => opacity(page, '[data-t="board"]')).toBeLessThan(0.01);
-    // Back up to the start: the email goes and the list is back.
-    await scrollStory(page, 0);
-    await expect.poll(() => opacity(page, '[data-t="mail"]')).toBeLessThan(0.01);
-    await expect.poll(() => opacity(page, '[data-t="applied"]')).toBeLessThan(0.01);
-    await expect.poll(() => opacity(page, ".story-step:nth-child(1)")).toBeGreaterThan(0.99);
+    const title = (leg) => page.locator(`.leg-${leg} h2`);
+    await expect(title("week")).toHaveText(/ closes? within a week\.$/);
+    for (const leg of ["week", "mine", "dawn", "mine", "week"]) {
+      for (const q of [0.1, 0.9]) {
+        await scrollLeg(page, leg, q);
+        await expect(title(leg)).toBeInViewport({ ratio: 1 });
+      }
+      // The picture fills the screen behind the words, wherever you are.
+      const pin = await page.locator(".sky-pin").evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return [r.top <= 0, r.bottom >= innerHeight];
+      });
+      expect(pin).toEqual([true, true]);
+    }
+    // What it says is on the list: the count matches the link's own filter.
+    const n = Number((await title("week").textContent()).replace("One", "1").match(/\d+/)[0]);
+    await page.locator(".leg-week .leg-more").click();
+    await expect(page).toHaveURL(/type=all&soon=1/);
+    await expect(page.getByText(new RegExp(`^${n} listings?( at \\d+ firms)?$`)).first()).toBeVisible();
+    expect(errors).toEqual([]);
   });
 }
+
+test("without WebGL the still City stays behind the words", async ({ page }) => {
+  await page.addInitScript(() => (HTMLCanvasElement.prototype.getContext = () => null));
+  await page.goto("/");
+  await scrollLeg(page, "dawn", 0.5);
+  await expect(page.locator(".leg-dawn h2")).toBeInViewport();
+  await expect(page.locator(".sky-pin canvas.is-on")).toHaveCount(0);
+  expect(await page.locator(".sky-pin").evaluate((el) => getComputedStyle(el).backgroundImage)).toContain("/sky/city");
+});
 
 test("the rest of the front page moves with the scroll, both ways, and stays still with reduced motion", async ({ page }) => {
   await page.goto("/");
@@ -218,7 +234,7 @@ test("the rest of the front page moves with the scroll, both ways, and stays sti
 test("headlines split into words for their reveal still read as one heading", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1, name: "Spring weeks, internships and placements, in one place." })).toBeVisible();
-  await expect(page.getByRole("heading", { level: 2, name: "From first look to offer, in one place." })).toBeAttached();
+  await expect(page.getByRole("heading", { level: 2, name: "Every application, and what it needs next." })).toBeAttached();
   await expect(page.getByRole("heading", { level: 2, name: "New programmes open most weeks between September and March." })).toBeAttached();
   // Once played, every word is in place.
   await expect.poll(() => page.locator("#hero-title .w > span").evaluateAll((spans) => spans.every((s) => /^(none|0px( 0(px|%))?)$/.test(getComputedStyle(s).translate)))).toBe(true);

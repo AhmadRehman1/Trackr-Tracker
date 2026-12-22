@@ -18,10 +18,10 @@ function bondPrice(r) {
   const dur = r.pick([4, 5, 7, 8, 10]), dy = r.pick([0.25, 0.5, 0.75, 1]), up = r.chance(0.5);
   const v = -dur * dy * (up ? 1 : -1);
   const { options, answer } = numberOptions(r, v, { traps: [-v, dy * (up ? 1 : -1), -dur * dy * 100 * (up ? 1 : -1) / 10, v / 2], dp: 2, show: (x) => `${x > 0 ? "+" : ""}${fmt(x, 2)}%` });
-  return { stem: `A bond has a modified duration of ${dur}. Its yield ${up ? "rises" : "falls"} by ${dy} percentage points. Roughly how much does its price change?`, options, answer, topic: "Rates", explain: `Price change ≈ −duration × yield change = −${dur} × ${up ? "" : "−"}${dy} = ${fmt(v, 2)}%.` };
+  return { stem: `A bond has a modified duration of ${dur}. Its yield ${up ? "rises" : "falls"} by ${dy === 1 ? "1 percentage point" : `${dy} percentage points`}. Roughly how much does its price change?`, options, answer, topic: "Rates", explain: `Price change ≈ −duration × yield change = −${dur} × ${up ? "" : "−"}${dy} = ${fmt(v, 2)}%.` };
 }
 function realRate(r) {
-  const n = r.pick([3, 4, 4.5, 5, 5.25]), i = r.pick([2, 2.5, 3, 3.5, 6]);
+  const n = r.pick([3, 4, 4.5, 5, 5.25]), i = r.pick([2, 2.5, 3, 3.5, 6].filter((x) => x !== n));
   const v = n - i;
   const { options, answer } = numberOptions(r, v, { traps: [n + i, i - n, n / i, n], dp: 2, show: (x) => `${fmt(x, 2)}%` });
   return { stem: `A deposit pays ${n}% a year and inflation is ${i}%. Roughly what is the real return?`, options, answer, topic: "Rates", explain: `Real ≈ nominal − inflation = ${n} − ${i} = ${fmt(v, 2)}%.` };

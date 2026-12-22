@@ -1,6 +1,13 @@
 // Shapes for the abstract drills, drawn as SVG in the page's own colours
-// (ink and the accent, set by CSS classes), filled or hollow.
+// (the text colour and a blue, set by CSS classes), filled or hollow.
 import { h } from "../engine.js";
+
+/** The two colours by name, as they look now: the text colour is black by day and white in the dark theme. */
+export const inkName = () => {
+  const set = globalThis.document?.documentElement?.dataset?.theme;
+  return (set ? set === "dark" : globalThis.matchMedia?.("(prefers-color-scheme: dark)").matches) ? "white" : "black";
+};
+export const toneName = (tone) => (tone === "ink" ? inkName() : "blue");
 
 export const SHAPES = ["circle", "square", "triangle", "diamond", "star", "cross", "hexagon"];
 export const SHAPE_NAMES = { circle: "circle", square: "square", triangle: "triangle", diamond: "diamond", star: "star", cross: "cross", hexagon: "hexagon" };

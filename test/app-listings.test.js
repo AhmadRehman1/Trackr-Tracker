@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 
 // The app's modules read the page address when they load.
 globalThis.location ??= new URL("https://ahmadstrackr.me/opportunities");
-const { closeExpired, matchingListings, soonestOf } = await import("../site/app/src/lib/listings.js");
+const { byFirm, closeExpired, marksOf, matchingListings, openingLabel, soonestOf } = await import("../site/app/src/lib/listings.js");
 const { DEFAULT_VIEW } = await import("../site/app/src/lib/constants.js");
 const { campusOf, campusAllowed, sameUniversity, UNIVERSITIES } = await import("../site/app/src/lib/universities.js");
 
@@ -171,4 +171,59 @@ test("filters: programmes for a group, a city, rolling ones, and what's expected
   assert.equal(checkedLabel({ active: true, lastSeen: `${dayFrom(0)}T06:00:00Z` }), "Last seen today");
   assert.equal(checkedLabel({ active: true, lastSeen: `${dayFrom(-3)}T06:00:00Z` }), "Last seen 3 days ago");
   assert.equal(checkedLabel({ active: false, lastSeen: `${dayFrom(0)}T06:00:00Z` }), null);
+});
+
+test("\"Open first\" puts ones opening later in the order they're expected to open, and says when on a folded firm", () => {
+  const l = (key, over = {}) => ({ key, company: key, title: "Spring Week", kind: "Spring week", details: "Not open yet", url: "https://example.com/", deadline: null, eventDate: null, active: true, ...over });
+  const lastYear = (days) => `${Number(dayFrom(days).slice(0, 4)) - 1}${dayFrom(days).slice(4)}`;
+  const listings = [
+    l("anyday"),
+    l("later", { opening: { opens: dayFrom(50), lastYear: null } }),
+    l("sooner", { opening: { opens: null, lastYear: lastYear(20) } }),
+    l("open", { details: "", deadline: dayFrom(90) }),
+  ];
+  assert.deepEqual(list(listings, { sort: "open" }).map((x) => x.key), ["open", "sooner", "later", "anyday"]);
+  assert.match(openingLabel(listings[1]).label, /^Opens \d/);
+  // With its year: in December, "last year's" January is this year's.
+  assert.equal(openingLabel(listings[2]).label.slice(-4), lastYear(20).slice(0, 4));
+  assert.match(openingLabel(listings[2]).label, /^Last opened \d/);
+  assert.equal(openingLabel(listings[0]), null);
+  assert.equal(openingLabel(null), null);
+});
+
+test("the list's contents: a stretch for each week, then no date, then each month of openings, with every firm in one", () => {
+  const l = (key, over = {}) => ({ key, company: key, title: "Spring Week", kind: "Spring week", details: "", url: "https://example.com/", deadline: null, eventDate: null, active: true, firstSeen: "2025-10-02T05:00:00Z", ...over });
+  const listings = [
+    l("Today", { deadline: dayFrom(0) }),
+    l("Seven", { deadline: dayFrom(7) }),
+    l("Eight", { deadline: dayFrom(8) }),
+    l("Far", { deadline: dayFrom(200) }),
+    l("Rolling", { mayCloseEarly: true }),
+    l("Undated"),
+    l("Opening", { details: "Not open yet", opening: { opens: dayFrom(40), lastYear: null } }),
+    l("Unknown", { details: "Not open yet" }),
+  ];
+  const light = (x) => (x.key === "Today" || x.key === "Seven" ? 2 : x.deadline ? 1 : 0);
+  const of = (sort) => {
+    const firms = byFirm(list(listings, { sort }).map((item) => ({ item })));
+    return { firms, ...marksOf(firms, sort, light) };
+  };
+  const open = of("open");
+  assert.deepEqual(
+    open.marks.map((m) => [m.section, m.n, m.at]),
+    [["Taking applications", 2, 0], ["Taking applications", 1, 2], ["Taking applications", 1, 3], ["Taking applications", 1, 4], [undefined, 1, 5], ["Opening later", 1, 6], ["Opening later", 1, 7]],
+  );
+  assert.deepEqual(open.marks[0].lights, [0, 0, 2]);
+  assert.equal(open.marks[0].label, "Next 7 days");
+  assert.match(open.marks[1].label, /^\d+ \w+ to \d+ \w+$/);
+  assert.equal(open.marks.at(-1).label, "Not known yet");
+  assert.equal(open.of.length, open.firms.length);
+  assert.equal(open.of[2], open.marks[1]);
+  // Whatever the order, every firm is counted once and each stretch starts at its first firm.
+  for (const sort of ["open", "date", "new", "firm"]) {
+    const { marks, firms, of: where } = of(sort);
+    assert.equal(marks.reduce((n, m) => n + m.n, 0), firms.length, sort);
+    for (const m of marks) assert.equal(where[m.at], m, sort);
+  }
+  assert.deepEqual(of("firm").marks.map((m) => m.label), ["E", "F", "O", "R", "S", "T", "U"]);
 });

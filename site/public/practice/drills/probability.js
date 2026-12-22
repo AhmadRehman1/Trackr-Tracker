@@ -21,7 +21,7 @@ export const asFrac = (v, maxD = 100000) => {
 };
 
 function choice(r, value, traps, stem, explain, topic, show = asFrac) {
-  const { options, answer } = numberOptions(r, value, { traps, dp: 6, spread: 0.25, show, min: 0 });
+  const { options, answer } = numberOptions(r, value, { traps, dp: 6, spread: 0.25, show, min: 0, max: / chance /.test(stem) ? 0.999 : Infinity });
   return { stem, options, answer, explain, topic, optionsClass: "is-row" };
 }
 
@@ -73,8 +73,9 @@ export const FAM = {
     return choice(r, v, [3.5, 4, 5, 4.25], "Two fair dice are rolled. What is the expected value of the higher of the two?", "P(max = k) = (2k − 1)/36. Σ k(2k − 1)/36 = 161/36 ≈ 4.47.", "Expected value", (x) => fmt(x, 2));
   },
   ruin(r) {
-    const N = r.pick([5, 8, 10, 20]), i = r.int(1, N - 1);
     const fair = r.chance(0.5);
+    // A long shot at £20 is 0.000 to three places, which is no answer at all.
+    const N = r.pick(fair ? [5, 8, 10, 20] : [5, 8, 10]), i = r.int(!fair && N === 10 ? 2 : 1, N - 1);
     if (fair) return choice(r, i / N, [0.5, (N - i) / N, i / (N + i), 1 / N], `You start with £${i} and bet £1 on fair coin tosses until you have £${N} or nothing. What is the chance you reach £${N}?`, `In a fair game your expected money stays at £${i}, so P × ${N} = ${i}: ${asFrac(i / N)}.`, "Random walks");
     const p = 0.4, q = 0.6, ratio = q / p;
     const v = (ratio ** i - 1) / (ratio ** N - 1);
@@ -91,7 +92,7 @@ export const FAM = {
     const red = r.int(2, 6), blue = r.int(2, 6);
     const tot = red + blue;
     const v = ((red / tot) * (blue / (tot - 1))) * 2;
-    return choice(r, v, [(red / tot) * (blue / (tot - 1)), 2 * (red / tot) * (blue / tot), 0.5, (red * blue) / (tot * tot)], `A bag has ${red} red and ${blue} blue balls. Two are taken out without replacement. What is the chance they are different colours?`, `Red then blue or blue then red: 2 × ${red}/${tot} × ${blue}/${tot - 1} = ${asFrac(v)}.`, "Cards");
+    return choice(r, v, [(red / tot) * (blue / (tot - 1)), 2 * (red / tot) * (blue / tot), 0.5, (red * blue) / (tot * tot)], `A bag has ${red} red and ${blue} blue balls. Two are taken out without replacement. What is the chance they are different colours?`, `Red then blue or blue then red: 2 × ${red}/${tot} × ${blue}/${tot - 1} = ${asFrac(v)}.`, "Coins and counting");
   },
   sumDice(r) {
     const n = r.int(3, 10);

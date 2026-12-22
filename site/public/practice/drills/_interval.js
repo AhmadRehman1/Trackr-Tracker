@@ -1,27 +1,28 @@
-import { fmt, parseNum } from "../engine.js";
+import { fmt, parseIn } from "../engine.js";
 
 /**
  * An interval question: { stem, answer, unit } -> a question that scores
  * low ÷ high × `points` when the range contains the answer, else 0.
  */
-export function intervalQuestion({ stem, answer, unit, explain, topic, context }, points) {
+export function intervalQuestion({ stem, stemText, answer, unit, explain, topic, context }, points) {
   return {
     kind: "interval",
     stem,
+    stemText,
     answer,
     context,
     unit,
     points,
     okAt: 0.0001,
     score(resp) {
-      let lo = parseNum(resp?.[0]), hi = parseNum(resp?.[1]);
+      let lo = parseIn(resp?.[0], unit), hi = parseIn(resp?.[1], unit);
       if (isNaN(lo) || isNaN(hi)) return 0;
       if (lo > hi) [lo, hi] = [hi, lo];
       if (answer < lo || answer > hi) return 0;
       if (hi <= 0 || lo <= 0) return lo === hi ? points : 0;
       return +((points * lo) / hi).toFixed(2);
     },
-    rightText: `${fmt(+answer.toPrecision(6))}${unit ? ` ${unit}` : ""}`,
+    rightText: `${fmt(Number.isInteger(answer) ? answer : +answer.toFixed(Math.abs(answer) < 100 ? 3 : 1))}${unit ? ` ${unit}` : ""}`,
     explain,
     topic,
   };

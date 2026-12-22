@@ -2,9 +2,9 @@
 // the device and used when the network fails. Always tries the network
 // first, so a new version shows up as soon as you're online. Personal
 // data isn't cached here (the page keeps its own last copy).
-const CACHE = "trackr-v10";
+const CACHE = "trackr-v11";
 // Every file these pages load (e2e/offline.spec.js checks), else it's missing offline.
-const SHELL = ["/", "/opportunities", "/how-it-works", "/faq", "/signup", "/styles.css", "/nav.js", "/carry.js", "/vt.js", "/signup.js", "/icon.svg", "/fonts/mona-sans.woff2", "/skyline.js", "/sky/city.webp", "/sky/city-phone.webp", "/sky/horizon.webp", "/manifest.webmanifest"];
+const SHELL = ["/", "/opportunities", "/how-it-works", "/faq", "/signup", "/styles.css", "/nav.js", "/carry.js", "/vt.js", "/signup.js", "/icon.svg", "/favicon.svg", "/favicon.ico", "/fonts/mona-sans.woff2", "/skyline.js", "/sky/city.webp", "/sky/city-phone.webp", "/sky/horizon.webp", "/manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

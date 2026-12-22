@@ -58,7 +58,7 @@ export const Q = {
   },
   slope(r) {
     const vx = r.pick([4, 5, 8, 10, 16, 25]), cov = r.pick([2, 3, 4, 6, 10, 12, -4, -6]);
-    return { stem: `X has variance ${vx}, and the covariance of X and Y is ${cov}. What is the slope when Y is regressed on X?`, value: cov / vx, dec: true, traps: [vx / cov, cov / Math.sqrt(vx), cov * vx], explain: `Slope = cov(X, Y) ÷ var(X) = ${cov}/${vx}.`, topic: "Statistics" };
+    return { stem: `X has variance ${vx}, and the covariance of X and Y is ${fmt(cov)}. What is the slope when Y is regressed on X?`, value: cov / vx, dec: true, traps: [vx / cov, cov / Math.sqrt(vx), cov * vx], explain: `Slope = cov(X, Y) ÷ var(X) = ${fmt(cov)}/${vx} = ${fmt(cov / vx)}.`, topic: "Statistics" };
   },
   upDown(r) {
     const p = r.pick([10, 20, 25, 30, 40, 50]);
@@ -83,14 +83,15 @@ export const Q = {
   },
   stickBreak: () => ({ stem: "A stick is broken at a point chosen uniformly at random. What is the expected length of the shorter piece, as a fraction of the stick?", value: 1 / 4, traps: [1 / 2, 1 / 3, 1 / 6], explain: "The break is uniform on [0, ½] for the shorter piece’s length, so it averages ¼.", topic: "Expected value" }),
   meet(r) {
-    const n = r.pick([3, 4, 5]);
+    const n = r.pick([4, 5, 6]);
     return { stem: `${n} people sit at random around a round table. What is the chance two named people sit next to each other?`, value: 2 / (n - 1), traps: [2 / n, 1 / (n - 1), 1 / n], explain: `Seat the first anywhere; the second takes one of ${n - 1} seats, 2 of them next to the first: 2/${n - 1}.`, topic: "Probability" };
   },
   linear(r) {
     const x = r.int(-9, 12), a = r.int(2, 9), b = r.int(-20, 20), c = r.int(2, 9);
     const rhs = a * x + b - c * x;
-    if (a === c) return Q.sumTo(r);
-    return { stem: `Solve for x: ${a}x ${b < 0 ? "−" : "+"} ${Math.abs(b)} = ${c}x ${rhs < 0 ? "−" : "+"} ${Math.abs(rhs)}`, value: x, traps: [x + 1, -x, x - 1], explain: `${a - c}x = ${rhs - b}, so x = ${x}.`, topic: "Algebra" };
+    if (a === c || !b || !rhs) return Q.linear(r);
+    const left = a - c, over = rhs - b;
+    return { stem: `Solve for x: ${a}x ${b < 0 ? "−" : "+"} ${Math.abs(b)} = ${c}x ${rhs < 0 ? "−" : "+"} ${Math.abs(rhs)}`, value: x, traps: [x + 1, -x, x - 1], explain: `Collect the x terms: ${Math.abs(left) === 1 ? (left < 0 ? "−" : "") : fmt(left)}x = ${fmt(over)}${left === 1 ? "" : `, so x = ${fmt(x)}`}.`, topic: "Algebra" };
   },
   geomSum(r) {
     const a = r.pick([1, 2, 3, 6]), q = r.pick([1 / 2, 1 / 3, 1 / 4, 2 / 3]);
@@ -98,9 +99,9 @@ export const Q = {
   },
 };
 
-const typedShow = (q) => (Number.isInteger(q.value) ? fmt(q.value) : q.dec ? fmt(q.value, 2) : `${asFrac(q.value)} (${fmt(q.value, 3)})`);
+const typedShow = (q) => (Number.isInteger(q.value) ? fmt(q.value) : q.dec ? fmt(+q.value.toFixed(3)) : `${asFrac(q.value)} (${fmt(q.value, 3)})`);
 
-/** Typed: a fraction, or a decimal within 0.5% (or 0.002), is right. */
+/** Typed: a fraction, or a decimal within 0.5% (or 0.002, or its rounding to the two places asked for), is right. */
 export function typed(q) {
   return {
     stem: q.stem,
@@ -108,7 +109,7 @@ export function typed(q) {
     rightText: typedShow(q),
     check: (s) => {
       const v = parseNum(s);
-      return !isNaN(v) && Math.abs(v - q.value) <= Math.max(0.002, Math.abs(q.value) * 0.005);
+      return !isNaN(v) && Math.abs(v - q.value) <= Math.max(q.dec ? 0.005 : 0.002, Math.abs(q.value) * 0.005) + 1e-9;
     },
     hint: Number.isInteger(q.value) ? null : q.dec ? "A decimal to two places." : "A fraction like 3/8 or a decimal to three places.",
     explain: q.explain,
@@ -119,9 +120,9 @@ export function typed(q) {
 /** Five options: the answer and the slips. */
 export function choice(r, q) {
   const dp = Number.isInteger(q.value) && q.traps.every(Number.isInteger) ? 0 : 3;
-  const nice = (v) => { const f = String(asFrac(Math.abs(v), 60)); return f.includes("/") && !f.includes(".") ? `${v < 0 ? "−" : ""}${f}` : fmt(v, 2); };
+  const nice = (v) => { const f = String(asFrac(Math.abs(v), 60)); return f.includes("/") && !f.includes(".") ? `${v < 0 ? "−" : ""}${f}` : fmt(v, Math.abs(v) < 0.1 ? 3 : 2); };
   const show = !dp ? (v) => fmt(v) : q.dec ? (v) => fmt(v, 2) : nice;
-  const { options, answer } = numberOptions(r, q.value, { traps: q.traps, dp, show, spread: 0.2 });
+  const { options, answer } = numberOptions(r, q.value, { traps: q.traps, dp, show, spread: 0.2, ...(/ chance /.test(q.stem) ? { min: 0, max: 0.999 } : {}) });
   return { stem: q.stem, options, answer, explain: q.explain, topic: q.topic, optionsClass: "is-row" };
 }
 

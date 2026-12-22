@@ -18,7 +18,7 @@ export default function HowItWorks() {
       <figure className="shot head-shot">
         <picture>
           <source srcSet="/shots/app-desktop-dark.webp" media="(prefers-color-scheme: dark)" />
-          <img src="/shots/app-desktop-light.webp" width="1040" height="1310" alt="The tracker on a laptop: a summary of your applications, what’s due next, and each application on a board by stage." />
+          <img src="/shots/app-desktop-light.webp" width="1040" height="1070" alt="The tracker on a laptop: a summary of your applications, what’s due next, and each application on a board by stage." />
         </picture>
       </figure>
       </div>

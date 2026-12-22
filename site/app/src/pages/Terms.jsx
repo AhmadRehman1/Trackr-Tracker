@@ -8,7 +8,10 @@ export default function Terms() {
       description="The terms for using Ahmad's Trackr, the free UK spring week, internship and placement tracker: what it is, what you agree to, and its limits."
       path="/terms"
       doc
+      modules={["/toc.js"]}
     >
+      <div className="doc-cols">
+      <div className="doc-intro">
       <h1>Terms of use</h1>
       <p className="updated">Last updated 27 November 2026. This version takes effect on that date.</p>
       <div className="doc-summary">
@@ -22,6 +25,7 @@ export default function Terms() {
           <li>You can stop using the service and delete your tracker at any time.</li>
         </ul>
         <p>The rest of these terms give the full detail. If anything in the short version differs from the detail below, the detail applies.</p>
+      </div>
       </div>
       <nav className="doc-contents" aria-label="Contents">
         <h2>Contents</h2>
@@ -46,6 +50,7 @@ export default function Terms() {
           <li><a href="#contact">Contact</a></li>
         </ol>
       </nav>
+      <div className="doc-sections">
       <h2 id="about">1. About these terms</h2>
       <p>1.1 These terms of use (the <strong>terms</strong>) apply to your use of ahmadstrackr.me (the <strong>site</strong>), the trackers, emails and calendar feeds provided through it, and any related features (together, the <strong>service</strong>).</p>
       <p>1.2 The service is run by Ahmad Rehman, a student, as a free personal project. In these terms, <strong>we</strong>, <strong>us</strong> and <strong>our</strong> mean Ahmad Rehman. <strong>You</strong> means the person using the service.</p>
@@ -154,6 +159,8 @@ export default function Terms() {
       <p>17.3 You can bring legal proceedings about the service in the courts of England and Wales. If you live in Scotland, you can also bring them in Scotland. If you live in Northern Ireland, you can also bring them in Northern Ireland.</p>
       <h2 id="contact">18. Contact</h2>
       <p>18.1 For questions about these terms, to report a problem or to make a complaint, email <a href="mailto:info@ahmadstrackr.me">info@ahmadstrackr.me</a>, use the feedback box on the site, or reply to any of our emails.</p>
+      </div>
+      </div>
     </Page>
   );
 }

@@ -46,7 +46,7 @@ export default function Settings() {
       setDirty(false);
       setNote({ text: "Saved" });
     } catch (err) {
-      setNote({ text: err.status === 400 ? "Check the name (40 characters max) and pick at least one type." : "Couldn't save: check your connection.", error: true });
+      setNote({ text: err.status === 400 ? "Check the name (40 characters max) and pick at least one type." : "Couldn’t save: check your connection.", error: true });
     }
   };
 
@@ -102,7 +102,7 @@ export default function Settings() {
               <label className="field">
                 Your university
                 <UniversitySelect id="set-university" name="university" defaultValue={me.university ?? ""} />
-                <span className="hint">Campus events (like &quot;Meet PwC at Durham University&quot;) only show for your university, on the site and in your emails.</span>
+                <span className="hint">Campus events (like “Meet PwC at Durham University”) only show for your university, on the site and in your emails.</span>
               </label>
             </div>
           </div>
@@ -221,7 +221,7 @@ function Calendar() {
     setFeed(null);
     call("POST", "/api/me/calendar").then(
       ({ url }) => live && setFeed(url),
-      () => live && setNote("Couldn't get your calendar link: check your connection."),
+      () => live && setNote("Couldn’t get your calendar link: check your connection."),
     );
     return () => {
       live = false;
@@ -292,7 +292,7 @@ function NewLink() {
       // Reload with the new link, which also refreshes the offline copy.
       await load();
     } catch (err) {
-      setError(err.message || "Couldn't make a new link: check your connection.");
+      setError(err.message || "Couldn’t make a new link: check your connection.");
     } finally {
       changingLink.current = false;
     }
@@ -344,15 +344,15 @@ function Delete() {
         className="secondary"
         id="delete-button"
         onClick={async () => {
-          if (!confirm("Delete your tracker? Everything you've marked and your notes will be gone, and the emails stop.")) return;
+          if (!confirm("Delete your tracker? Everything you’ve marked and your notes will be gone, and the emails stop.")) return;
           try {
             await call("DELETE", "/api/me");
-            store("tracker-token", null);
-            store("tracker-copy", null);
+            // Nothing of it stays on this device either: the unsaved changes hold notes.
+            for (const kept of ["tracker-token", "tracker-token-before", "tracker-copy", "tracker-outbox"]) store(kept, null);
             location.replace("/#deleted");
             location.reload();
           } catch (err) {
-            setError(err.message || "Couldn't delete it: check your connection.");
+            setError(err.message || "Couldn’t delete it: check your connection.");
           }
         }}
       >

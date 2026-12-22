@@ -1,5 +1,5 @@
 import { DEFAULT_TYPES, FINISHED, IN_PROGRESS, NEW_DAYS, OPENING_DAYS, SOON_DAYS, TYPES } from "./constants.js";
-import { citiesOf, closesWithin, dateOf, isOpenNow, isOver, isRolling, nextDateOf, openState, opensWithin } from "./dates.js";
+import { citiesOf, closesWithin, dateOf, daysUntil, expectedOpening, formatDate, isOpenNow, isOver, isRolling, nextDateOf, openState, opensWithin } from "./dates.js";
 import { campusAllowed, campusOf, sameUniversity } from "./universities.js";
 import { firstYearsOf, tagWords } from "./tags.js";
 
@@ -93,9 +93,31 @@ export function closeExpired(listings) {
 /** Taking applications (0), no closing date confirmed (1), may be open now (2), opening later (3), or closed (4: shown only if you're tracking it). See openState in dates.js. */
 export const openRank = (l) => openState(l);
 
+/** When it's expected to open (this year's date, or a year on from last year's), if that's still ahead; else null. */
+const opensOn = (l) => {
+  const at = expectedOpening(l);
+  return at && daysUntil(at) >= 0 ? at : null;
+};
+
+/** For a firm's folded row when nothing at it has a closing date: when it opens, or last opened (with its year: last year's round may be this January). */
+export function openingLabel(l) {
+  if (!l || !expectedOpening(l)) return null;
+  const { opens, lastYear } = l.opening ?? {};
+  if (opens && daysUntil(opens) >= 0) return { label: `Opens ${formatDate(opens)}` };
+  return lastYear ? { label: `Last opened ${formatDate(lastYear.slice(0, 10)).replace(/ \d{4}$/, "")} ${lastYear.slice(0, 4)}` } : null;
+}
+
+// "Open first": its section, then its next date (closing soonest first), or for
+// ones opening later when they're expected to open; undated last.
+const openKey = (l) => `${openRank(l)}${nextDateOf(l) ?? opensOn(l) ?? "9999"}`;
+const byKey = (keyOf) => (a, b) => {
+  const [x, y] = [keyOf(a), keyOf(b)];
+  return x < y ? -1 : x > y ? 1 : a.company.localeCompare(b.company);
+};
+
 export const SORTS = {
-  // Default: open ones first, each group by its next date (closing soonest first), undated last.
-  open: (a, b) => openRank(a) - openRank(b) || (nextDateOf(a) ?? "9999").localeCompare(nextDateOf(b) ?? "9999") || a.company.localeCompare(b.company),
+  // The default.
+  open: byKey(openKey),
   // Closed ones (shown only when you're tracking them) after everything still open.
   date: (a, b) => Number(!a.active) - Number(!b.active) || (dateOf(a) ?? "9999").localeCompare(dateOf(b) ?? "9999") || a.company.localeCompare(b.company),
   new: (a, b) => (b.firstSeen ?? "").localeCompare(a.firstSeen ?? "") || SORTS.date(a, b),
@@ -189,6 +211,62 @@ export function byFirm(rows) {
   return [...firms.values()];
 }
 
+// Closing dates are by the week for this long, then all together.
+const WEEKS = 6;
+const MONTH = new Intl.DateTimeFormat("en-GB", { month: "long", timeZone: "UTC" });
+/** The date `n` days from today, without its year: "5 Jan". */
+const plusDays = (n) => {
+  const t = new Date();
+  return formatDate(new Date(Date.UTC(t.getFullYear(), t.getMonth(), t.getDate() + n)).toISOString().slice(0, 10)).replace(/ \d{4}$/, "");
+};
+
+/** Which stretch of the list a listing is in, for its order: { id, label, section?, light } (see marksOf). */
+function markOf(l, sort) {
+  if (sort === "firm") {
+    const letter = normalise(l.company).charAt(0).toUpperCase();
+    return /[A-Z]/.test(letter) ? { id: letter, label: letter } : { id: "0", label: "0 to 9" };
+  }
+  if (sort === "new") {
+    if (!l.firstSeen) return { id: "old", label: "Earlier" };
+    const day = l.firstSeen.slice(0, 10);
+    return daysUntil(day) > -NEW_DAYS ? { id: "new", label: "This week" } : { id: day.slice(0, 7), label: MONTH.format(new Date(day)) };
+  }
+  const rank = openRank(l);
+  if (rank === 4) return { id: "closed", label: "Closed" };
+  const date = sort === "date" ? dateOf(l) : rank === 0 ? nextDateOf(l) : null;
+  const section = sort === "date" ? "By date" : "Taking applications";
+  if (date) {
+    const week = Math.max(0, Math.ceil(daysUntil(date) / 7) - 1);
+    if (week === 0) return { id: "w0", section, label: "Next 7 days" };
+    if (week >= WEEKS) return { id: "far", section, label: `After ${plusDays(WEEKS * 7)}` };
+    return { id: `w${week}`, section, label: `${plusDays(week * 7 + 1)} to ${plusDays(week * 7 + 7)}` };
+  }
+  if (sort === "date" || rank === 0) return { id: "undated", section, label: "No set date" };
+  if (rank < 3) return { id: `r${rank}`, label: rank === 1 ? "Date not confirmed" : "May be open now" };
+  const opens = opensOn(l);
+  return { id: `o${opens?.slice(0, 7) ?? ""}`, section: "Opening later", label: opens ? MONTH.format(new Date(opens)) : "Not known yet" };
+}
+
+/**
+ * The list's contents: each stretch of it in order (a week of closing dates,
+ * a month of openings, a letter), with where it starts (`at`, a firm's place
+ * in the list) and its firms, one light each as in the skyline ([not open,
+ * open, closing within a week]). `of` says which stretch each firm is in.
+ */
+export function marksOf(firms, sort, lightOf) {
+  const marks = new Map();
+  const of = firms.map((firm, at) => {
+    const l = firm.rows[0].item;
+    const m = markOf(l, sort);
+    if (!marks.has(m.id)) marks.set(m.id, { ...m, at, n: 0, lights: [0, 0, 0] });
+    const mark = marks.get(m.id);
+    mark.n++;
+    mark.lights[lightOf(l)]++;
+    return mark;
+  });
+  return { marks: [...marks.values()], of };
+}
+
 /** The listings the Opportunities tab shows for these filters, sorted. */
 export function matchingListings(data, view) {
   const statusOf = (key) => data.progress[key]?.status ?? "not_started";
@@ -227,13 +305,15 @@ export function matchingListings(data, view) {
     }
   }
   if (respelt) found.respelt = respelt;
-  const sort = SORTS[view.sort] ?? SORTS.date;
+  // Each listing's place worked out once, not at every comparison.
+  const keys = view.sort === "open" && new Map(found.map((l) => [l, openKey(l)]));
+  const sort = keys ? byKey((l) => keys.get(l)) : SORTS[view.sort] ?? SORTS.date;
   if (!words.length) return found.sort(sort);
   // A search for a firm puts that firm first ("ey": EY before Keyrock and
   // BDO); sorted "Open first", within each of its groups, so they stay together.
   const rel = new Map(found.map((l) => [l, relevance(l, words)]));
   const byRel = (a, b) => rel.get(a) - rel.get(b);
-  return found.sort(view.sort === "open" ? (a, b) => openRank(a) - openRank(b) || byRel(a, b) || sort(a, b) : (a, b) => byRel(a, b) || sort(a, b));
+  return found.sort(keys ? (a, b) => keys.get(a)[0] - keys.get(b)[0] || byRel(a, b) || sort(a, b) : (a, b) => byRel(a, b) || sort(a, b));
 }
 
 // Up to this long, a search word matches only the start of a word ("ey"
