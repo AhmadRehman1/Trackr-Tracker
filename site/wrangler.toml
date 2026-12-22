@@ -3,6 +3,8 @@
 name = "first-year-tracker"
 main = "src/worker.js"
 compatibility_date = "2025-09-01"
+# For node:zlib in src/card.js: a light compression the browser's own can't be asked for.
+compatibility_flags = ["nodejs_compat"]
 workers_dev = true
 
 [assets]

@@ -5,8 +5,11 @@
 //
 // Drawn by the Worker with no library, so it has to be cheap: a 256-colour
 // picture, one byte a pixel, over a night made beforehand
-// (scripts/firm-card.mjs), in flat rectangles, then compressed by the
-// browser's own CompressionStream. A few milliseconds, then kept at the edge.
+// (scripts/firm-card.mjs), in flat rectangles, then compressed lightly: the
+// usual level takes three times as long to save 9 KB, and the free plan
+// allows about 10 ms of processor time. Then it's kept at the edge.
+
+import { deflateSync } from "node:zlib";
 
 export const W = 800;
 export const H = 420;
@@ -167,10 +170,10 @@ function crc(...parts) {
 }
 
 /** The pixels as a PNG file. */
-export async function png(px, palette) {
+export function png(px, palette) {
   const rows = new Uint8Array((W + 1) * H); // each row starts with its filter: none
   for (let y = 0; y < H; y++) rows.set(px.subarray(y * W, (y + 1) * W), y * (W + 1) + 1);
-  const data = new Uint8Array(await new Response(new Blob([rows]).stream().pipeThrough(new CompressionStream("deflate"))).arrayBuffer());
+  const data = deflateSync(rows, { level: 3 });
   const head = new Uint8Array(13);
   const v = new DataView(head.buffer);
   v.setUint32(0, W);
@@ -186,5 +189,8 @@ export async function png(px, palette) {
     d.setUint32(8 + body.length, crc(name, body));
     return out;
   };
-  return new Blob([Uint8Array.of(137, 80, 78, 71, 13, 10, 26, 10), chunk("IHDR", head), chunk("PLTE", palette), chunk("IDAT", data), chunk("IEND", new Uint8Array(0))]).arrayBuffer();
+  const parts = [Uint8Array.of(137, 80, 78, 71, 13, 10, 26, 10), chunk("IHDR", head), chunk("PLTE", palette), chunk("IDAT", data), chunk("IEND", new Uint8Array(0))];
+  const file = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+  parts.reduce((at, p) => (file.set(p, at), at + p.length), 0);
+  return file;
 }

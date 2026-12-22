@@ -133,6 +133,17 @@ Every grey leans to petrol. Text is 4.5:1 or better on what's behind it.
   device: never send it, log it or keep it, and never fill in what it doesn't
   say. Each thing found shows the email's own words beside it. A new shape of
   email goes in test/invite.test.js first.
+- Over the board, at most one thing asks for attention: the plan for the next
+  online test (TestPlan.jsx, a night panel). Applications gone quiet
+  (Quiet.jsx) stay folded under one line, and what's only nice to have
+  ("Share your season", sharing reply times) goes below the board.
+- Anything made to be shared (Recap.jsx, a firm's link preview in
+  site/src/card.js) is the City with real figures, and a season's picture
+  never names a firm.
+- `.quiet` is the outlined button's class. Nothing else may use it.
+- How long a firm takes to reply (site/src/timings.js) is opt-in, needs five
+  different people, and never shows how many or who. Don't lower that, and
+  don't note programmes for particular groups.
 
 ## Words, forms and states
 - Sentence case for every UI string (buttons, labels, headings, menus, tabs,

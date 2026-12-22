@@ -759,3 +759,16 @@ Not checked: real iPhones and Safari (dragging isn't used on touch), and screen 
 
 - Added from CD&R's own application page (https://apptrkr.io/cdr/cdr-spring-insight-programme-2027), at Ahmad's request: a private equity spring insight in London, 7–9 April 2027, with travel and accommodation covered. Open now; the page gives no closing date, so the site says "Closing date not confirmed".
 - Not for first years: "Students completing their studies (Bachelor’s and Masters’) between 2027 and 2028 with availability for internships in 2028" (a current first year finishes in 2029). Kept until the event, 7 April 2027.
+
+## Seven more (22 Dec 2026)
+
+- **A plan for the next online test** sits over the board: what to practise today and each day until it, from the test the notes name, else the one the firm usually sends, else the usual ones. "Add your dates to your calendar" opens the calendar feed, which was a long way down Settings.
+- **Practise your weak spots** makes a paper from the topics that went wrong: at least 3 of the last 12 answers of a kind, under 80% right. Scores stay on the device.
+- **Applications gone quiet**: no news for 3 weeks after applying, 2 after a test, 10 days after an interview. "Still waiting" starts the count again.
+- **Share your season**: the applications as a skyline, drawn on the device, no firms named.
+- **A firm's tower as its link preview** (/card/<firm>.png, site/src/card.js), drawn by the Worker with no library and kept at the edge until the list changes. About 65 KB. If it can't be drawn, the site's own picture. **Not measured on Cloudflare**: on this machine it takes about 5 ms of processor time once warm (12 before the compression was made lighter), and the free plan allows about 10 ms a request. That needed Node compatibility turned on in wrangler.toml. Look at the Worker's logs for "exceeded CPU" on /card/ after it's live. **Not tried in WhatsApp itself.**
+- **Saved searches**, five at most: new matches lead the morning email, or Monday's roundup, even outside the types picked. A misspelt search matches nothing by email, rather than the nearest word.
+- **How long firms take to reply**: off unless someone turns it on. From then on, the date each application moves stage is noted. A firm's figure is the middle one, one voice a person, shown once five people have one. Programmes for particular groups are never noted. Turning it off, or deleting the tracker, deletes the dates. It shows nothing at first, by design.
+- Two new tables (0025, 0026) and one new column. The deploy applies them before the new code goes up.
+- The privacy policy covers saved searches (contract) and shared dates (consent). Its section 16.2 promises an email before data is used for a new purpose.
+- Caught by its own tests before it went anywhere: the quiet panel's class was the outlined button's; and "Add your dates to your calendar" stopped short on a phone, as Settings was still opening.

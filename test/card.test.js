@@ -14,8 +14,8 @@ const file = (name) => {
 const kit = cardKit(file("base"), file("type"));
 const DRAW = { name: "Goldman Sachs", line: "3 open now", blocks: [[2, 1], [0]] };
 
-test("a card is a real PNG of the right size, every part checked, under WhatsApp's limit", async () => {
-  const bytes = Buffer.from(await png(drawCard(kit, DRAW), kit.palette));
+test("a card is a real PNG of the right size, every part checked, under WhatsApp's limit", () => {
+  const bytes = Buffer.from(png(drawCard(kit, DRAW), kit.palette));
   assert.equal(bytes.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
   const parts = {};
   for (let at = 8; at < bytes.length; ) {

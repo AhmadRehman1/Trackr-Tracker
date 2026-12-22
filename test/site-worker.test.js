@@ -643,7 +643,7 @@ test("daily emails can be switched off and on from the page", async () => {
 test("settings: name, how often, which types, university and year, saved per person", async () => {
   const { call, admin, sam } = await setUp();
   const me = (await call("GET", "/api/me", { token: sam.token })).data.me;
-  assert.deepEqual(me, { name: "Sam", emailsOn: true, frequency: "daily", types: ["spring", "insight", "work", "events"], chosen: false, university: null, year: null, owner: false });
+  assert.deepEqual(me, { name: "Sam", emailsOn: true, frequency: "daily", types: ["spring", "insight", "work", "events"], chosen: false, university: null, year: null, shareTimings: false, owner: false });
 
   const put = (body) => call("PUT", "/api/me/settings", { token: sam.token, body });
   assert.equal((await put({ frequency: "hourly" })).status, 400);
@@ -655,7 +655,7 @@ test("settings: name, how often, which types, university and year, saved per per
   assert.equal((await put({ year: 1 })).status, 400);
 
   const saved = await put({ name: "  Samira ", frequency: "weekly", types: ["events", "spring"], university: "University of Exeter", year: "second" });
-  assert.deepEqual(saved.data, { name: "Samira", emailsOn: true, frequency: "weekly", types: ["spring", "events"], chosen: true, university: "University of Exeter", year: "second", owner: false });
+  assert.deepEqual(saved.data, { name: "Samira", emailsOn: true, frequency: "weekly", types: ["spring", "events"], chosen: true, university: "University of Exeter", year: "second", shareTimings: false, owner: false });
   const row = (await admin("GET", "/api/admin/people")).data.people[1];
   assert.deepEqual([row.name, row.frequency, row.types, row.university, row.year], ["Samira", "weekly", ["spring", "events"], "University of Exeter", "second"]);
   // Cleared with an empty value.

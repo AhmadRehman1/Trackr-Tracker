@@ -22,6 +22,7 @@ import { YEARS } from "../app/src/lib/types.js";
 import { CARRIED, carriedFrom, carryLinks } from "../app/src/lib/carry.js";
 import { liveNumbers, londonDay, proofLine } from "../app/src/lib/live.js";
 import { deadlineStatus } from "../app/src/lib/dates.js";
+import { KEEP_DAYS, noteStage, timingsFrom } from "./timings.js";
 import { MAX_SAVED, tidySearch, worthSaving } from "../app/src/lib/saved-query.js";
 import { CODE, normCode, refFor, refReport } from "./refs.js";
 import { eveningReminders, isLondonEveningTime } from "./reminders.js";
@@ -389,7 +390,7 @@ async function authenticate(request, db) {
   if (!token) throw new HttpError(401, "Missing link token");
   const person = await db
     .prepare(
-      "SELECT id, name, email, emails_off, email_frequency, email_types, is_owner, source, confirmed_at, university, year_of_study FROM people WHERE token = ?1 AND active = 1",
+      "SELECT id, name, email, emails_off, email_frequency, email_types, is_owner, source, confirmed_at, university, year_of_study, share_timings FROM people WHERE token = ?1 AND active = 1",
     )
     .bind(token)
     .first();
@@ -401,8 +402,9 @@ async function authenticate(request, db) {
 
 /** The page's data as JSON text: who you are, open listings (plus closed ones you're tracking), and your progress. */
 async function myTracker(db, me) {
-  const [searches, open, closed, progress] = await Promise.all([
+  const [searches, replies, open, closed, progress] = await Promise.all([
     searchesOf(db, me.id),
+    timings(db),
     // The open listings (as text, from memory or the snapshot), plus closed ones you're tracking.
     openListingsText(db),
     db
@@ -421,7 +423,7 @@ async function myTracker(db, me) {
     progress.results.map((p) => [p.key, { status: p.status, note: p.note, nextStep: p.next_step, updatedAt: p.updated_at, ...(p.follow === 1 ? { follow: true } : {}) }]),
   );
   // When listings were first uploaded: those are all "first seen" then, so not new.
-  return `{"me":${JSON.stringify(settingsOf(me))},"searches":${JSON.stringify(searches)},"firstUpload":${JSON.stringify(open.meta.firstUpload ?? null)},"statuses":${JSON.stringify(STATUSES)},"listings":[${listings}],"progress":${JSON.stringify(progressById)}}`;
+  return `{"me":${JSON.stringify(settingsOf(me))},"searches":${JSON.stringify(searches)},"replies":${JSON.stringify(replies)},"firstUpload":${JSON.stringify(open.meta.firstUpload ?? null)},"statuses":${JSON.stringify(STATUSES)},"listings":[${listings}],"progress":${JSON.stringify(progressById)}}`;
 }
 
 async function saveProgress(db, me, key, input) {
@@ -440,8 +442,10 @@ async function saveProgress(db, me, key, input) {
   const follow = input.follow;
   if (follow !== undefined && typeof follow !== "boolean") throw new HttpError(400, "follow must be true or false");
   if (status === undefined && note === undefined && nextStep === undefined && follow === undefined) throw new HttpError(400, "Nothing to save");
-  const listing = await db.prepare("SELECT key FROM listings WHERE key = ?1").bind(key).first();
+  const listing = await db.prepare("SELECT key, data FROM listings WHERE key = ?1").bind(key).first();
   if (!listing) throw new HttpError(404, "No such listing");
+  // Only for someone who shares their reply times: which stage it was at, to tell a move from a save.
+  const before = me.share_timings === 1 && status !== undefined ? ((await db.prepare("SELECT status FROM progress WHERE person_id = ?1 AND key = ?2").bind(me.id, key).first())?.status ?? "not_started") : null;
 
   const now = new Date().toISOString();
   const saved = await db
@@ -456,6 +460,11 @@ async function saveProgress(db, me, key, input) {
     )
     .bind(me.id, key, status ?? null, note ?? null, now, nextStep === undefined ? 0 : 1, nextStep || null, follow === undefined ? null : follow ? 1 : 0)
     .first();
+  if (before !== null) {
+    const notes = noteStage(db, me, key, { before, status, tags: JSON.parse(listing.data).tags, now });
+    // The change itself is saved: a date that couldn't be noted isn't worth an error.
+    if (notes.length) await db.batch(notes).catch((err) => console.error(err));
+  }
   return { key, status: saved.status, note: saved.note, nextStep: saved.next_step, updatedAt: saved.updated_at, follow: saved.follow === 1 };
 }
 
@@ -509,6 +518,7 @@ function settingsOf(p) {
     chosen: !!p.email_types,
     university: p.university ?? null,
     year: p.year_of_study ?? null,
+    shareTimings: p.share_timings === 1,
     owner: p.is_owner === 1,
   };
 }
@@ -520,7 +530,8 @@ function settingsOf(p) {
  * `year` is one of YEAR_IDS, or null/"" to clear it.
  */
 async function saveSettings(db, me, input) {
-  const { name, emailsOn, frequency, types, university, year, via } = input;
+  const { name, emailsOn, frequency, types, university, year, via, shareTimings } = input;
+  if (shareTimings !== undefined && typeof shareTimings !== "boolean") throw new HttpError(400, "shareTimings must be true or false");
   if (university !== undefined && university !== null && (typeof university !== "string" || university.trim().length > MAX_UNIVERSITY)) {
     throw new HttpError(400, `University names can be up to ${MAX_UNIVERSITY} characters`);
   }
@@ -544,7 +555,8 @@ async function saveSettings(db, me, input) {
          email_frequency = COALESCE(?5, email_frequency),
          email_types = CASE WHEN ?6 = 1 THEN ?7 ELSE email_types END,
          university = CASE WHEN ?8 = 1 THEN ?9 ELSE university END,
-         year_of_study = CASE WHEN ?12 = 1 THEN ?13 ELSE year_of_study END
+         year_of_study = CASE WHEN ?12 = 1 THEN ?13 ELSE year_of_study END,
+         share_timings = COALESCE(?14, share_timings)
        WHERE id = ?1`,
     )
     .bind(
@@ -561,10 +573,13 @@ async function saveSettings(db, me, input) {
       via ?? "settings",
       year === undefined ? 0 : 1,
       year || null,
+      shareTimings === undefined ? null : shareTimings ? 1 : 0,
     )
     .run();
+  // Turned off: what they'd shared goes too.
+  if (shareTimings === false) await db.prepare("DELETE FROM stage_dates WHERE person_id = ?1").bind(me.id).run();
   const fresh = await db
-    .prepare("SELECT name, emails_off, email_frequency, email_types, is_owner, university, year_of_study FROM people WHERE id = ?1")
+    .prepare("SELECT name, emails_off, email_frequency, email_types, is_owner, university, year_of_study, share_timings FROM people WHERE id = ?1")
     .bind(me.id)
     .first();
   return settingsOf(fresh);
@@ -575,6 +590,17 @@ async function saveSettings(db, me, input) {
  * then you. Only for people who signed up on the site; anyone listed in the
  * repository's settings would be added back by the next daily run.
  */
+const HOUR_MS = 3_600_000;
+const timed = new WeakMap(); // by database: { at, times }
+/** { firm: days } it usually takes to reply (timings.js), worked out once an hour. {} if it can't be: nothing depends on it. */
+async function timings(db) {
+  const kept = timed.get(db);
+  if (kept && Date.now() - kept.at < HOUR_MS) return kept.times;
+  const times = await timingsFrom(db).catch((err) => (console.error(err), {}));
+  timed.set(db, { at: Date.now(), times });
+  return times;
+}
+
 /** Someone's saved searches, oldest first: [{ id, query }]. */
 async function searchesOf(db, id) {
   const { results } = await db.prepare("SELECT id, query FROM saved_searches WHERE person_id = ?1 ORDER BY id").bind(id).all();
@@ -600,6 +626,7 @@ async function deleteMe(db, me) {
   await db.batch([
     db.prepare("DELETE FROM progress WHERE person_id = ?1").bind(me.id),
     db.prepare("DELETE FROM saved_searches WHERE person_id = ?1").bind(me.id),
+    db.prepare("DELETE FROM stage_dates WHERE person_id = ?1").bind(me.id),
     db.prepare("DELETE FROM feedback WHERE person_id = ?1").bind(me.id),
     db.prepare("DELETE FROM suggestions WHERE person_id = ?1").bind(me.id),
     db.prepare("DELETE FROM link_requests WHERE email = ?1").bind(me.email),
@@ -1846,6 +1873,9 @@ async function mergeListings(db, { pairs }) {
         )
         .bind(from, to),
       db.prepare("DELETE FROM progress WHERE key = ?1 AND ?2 IN (SELECT key FROM listings)").bind(from, to),
+      // The dates each stage was reached, for those who share them; a stage noted on both keeps the kept one's.
+      db.prepare("UPDATE OR IGNORE stage_dates SET key = ?2 WHERE key = ?1 AND ?2 IN (SELECT key FROM listings)").bind(from, to),
+      db.prepare("DELETE FROM stage_dates WHERE key = ?1 AND ?2 IN (SELECT key FROM listings)").bind(from, to),
     ]);
     moved += copied.meta?.changes ?? 0;
   }
@@ -2011,7 +2041,7 @@ async function firmPicture(env, url, slug) {
       return res.arrayBuffer();
     })).then(([base, type]) => cardKit(base, type));
     const { palette, ...rest } = await kit;
-    const body = await png(drawCard(rest, firmCard(firm)), palette);
+    const body = png(drawCard(rest, firmCard(firm)), palette);
     return new Response(body, { headers: { "Content-Type": "image/png", "Cache-Control": "public, max-age=3600" } });
   } catch (err) {
     kit = null;
@@ -2040,7 +2070,7 @@ async function firmPage(env, url, request, slug) {
   if (slug && !hasPage(firm)) return notFoundPage(env, url);
   const sharedKey = url.searchParams.get("l");
   const page = firm
-    ? { ...firmMeta(firm, { sharedKey }), url: `${url.origin}/firms/${firm.slug}`, body: firmBody(firm, { sharedKey }), ld: breadcrumbs(url.origin, firm), noindex: firm.listings.length === 0, script: "/firms.js", image: { url: `${url.origin}/card/${firm.slug}.png?v=${londonDay().replace(/-/g, "")}`, width: CARD_W, height: CARD_H, alt: `${firm.name} on Ahmad’s Trackr: ${firmCard(firm).line}` } }
+    ? { ...firmMeta(firm, { sharedKey }), url: `${url.origin}/firms/${firm.slug}`, body: firmBody(firm, { sharedKey, replies: (await timings(env.DB))[firm.name] ?? null }), ld: breadcrumbs(url.origin, firm), noindex: firm.listings.length === 0, script: "/firms.js", image: { url: `${url.origin}/card/${firm.slug}.png?v=${londonDay().replace(/-/g, "")}`, width: CARD_W, height: CARD_H, alt: `${firm.name} on Ahmad’s Trackr: ${firmCard(firm).line}` } }
     : {
         title: "Spring weeks, internships and placements by firm",
         description: "Every firm with UK spring weeks, internships, placements and insight days, A to Z, with closing dates and how to apply. Checked through the day.",
@@ -2141,6 +2171,8 @@ async function sitemapResponse(db, url) {
 async function allPeople(db) {
   // Anyone added since the last run gets their unsubscribe key here.
   await db.prepare("UPDATE people SET unsubscribe_key = lower(hex(randomblob(24))) WHERE unsubscribe_key IS NULL").run();
+  // Dates of stages from the year before last are no use to anyone now.
+  await db.prepare("DELETE FROM stage_dates WHERE at < ?1").bind(new Date(Date.now() - KEEP_DAYS * 86_400_000).toISOString()).run();
   const [searches, people, progress] = await Promise.all([
     db.prepare("SELECT person_id, query FROM saved_searches ORDER BY id").all(),
     db

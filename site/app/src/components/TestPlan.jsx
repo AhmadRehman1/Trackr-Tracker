@@ -15,7 +15,7 @@ const WHY = {
   usual: (_, l) => `We don’t know which test ${l.company} sends, so this covers the usual ones. If your invite names it, add it to the application’s notes.`,
 };
 
-export default function TestPlan({ data }) {
+export default function TestPlan({ data, demo, openCalendar }) {
   const [picked, setPicked] = useState(null);
   // Back from a drill: its score is on the device now.
   const [, redraw] = useState(0);
@@ -87,6 +87,13 @@ export default function TestPlan({ data }) {
         )}
       </div>
       <p className="plan-why">{WHY[found.by](found, l)}</p>
+      {!demo && (
+        <p className="plan-cal">
+          <button type="button" className="link-button" onClick={openCalendar}>
+            Add your dates to your calendar
+          </button>
+        </p>
+      )}
       {tests.length > 1 && (
         <p className="plan-others">
           Also coming up:{" "}

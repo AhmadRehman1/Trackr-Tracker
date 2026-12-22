@@ -40,6 +40,11 @@ test("a dated test gets a plan, today's drill ticks off, and the other test is a
   await plan(page).getByRole("button", { name: "Houlihan Lokey, in 9 days" }).click();
   await expect(plan(page).getByRole("heading", { name: "Houlihan Lokey test in 9 days" })).toBeVisible();
   await expect(plan(page)).toContainText("Built for the Cappfinity test your notes name.");
+
+  // The calendar feed, which is a way down Settings.
+  await plan(page).getByRole("button", { name: "Add your dates to your calendar" }).click();
+  await expect(page.locator("#cal-apple")).toBeFocused();
+  await expect(page.locator("#cal-apple")).toBeInViewport();
 });
 
 test("no plan without a date, or once the test has passed", async ({ page, request, tokens }, testInfo) => {

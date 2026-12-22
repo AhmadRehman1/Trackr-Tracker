@@ -8,6 +8,8 @@
 // never differ). `?l=<key>` is a share link to one listing: the page shows
 // it first and the link preview names it.
 
+import { replyIn } from "../app/src/lib/reply-time.js";
+import { MIN_PEOPLE } from "./timings.js";
 import { namesAFirm, slugOf } from "../app/src/lib/firms.js";
 import { CALLED } from "../app/src/lib/firm-names.js";
 import { firstYearsOf, WIDE_KINDS } from "../app/src/lib/tags.js";
@@ -211,13 +213,18 @@ function row(l, firm, now, shared, id = anchor(l.key)) {
 </li>`;
 }
 
-function applySection(firm) {
+/** "Usually replies about 12 days after you apply", once enough people have shared theirs (timings.js). */
+const replyLine = (firm, days) =>
+  days ? `<p class="firm-reply"><strong>Usually replies in about ${replyIn(days)}</strong> <span>From applying to hearing back, going by at least ${MIN_PEOPLE} students who shared theirs from their own trackers. Plenty hear later, or not at all.</span></p>` : "";
+
+function applySection(firm, replies) {
   const info = FIRMS.find((f) => f.name === firm.name);
   if (!info)
     return `<section class="firm-section firm-apply" aria-labelledby="apply-title">
   <h2 class="section-title" id="apply-title">Get ready to apply</h2>
   <p class="section-lede">We haven’t checked what ${esc(firm.name)}’s application involves. Many firms start with an online test or a video interview, and both get easier with practice.</p>
   <ul class="firm-links"><li><a href="/practice">Free practice tests</a></li><li><a href="/test-prep">What other firms ask for</a></li></ul>
+  ${replyLine(firm, replies)}
 </section>`;
   const tests = info.tests.filter((t) => t !== "own");
   const practice = PROVIDERS.filter((p) => tests.includes(p.name) && p.url);
@@ -229,6 +236,7 @@ function applySection(firm) {
   <p class="section-lede">${esc(info.what)}</p>
   ${tests.length ? `<p class="firm-tests"><span class="label">Usually</span> ${tests.map(esc).join(" · ")}</p>` : ""}
   ${links ? `<ul class="firm-links">${links}</ul>` : ""}
+  ${replyLine(firm, replies)}
   <p class="small">Firms change their tests from year to year, so the invite you get has the final word. <a href="/test-prep#${prepId}">More on test preparation</a></p>
 </section>`;
 }
@@ -280,7 +288,7 @@ export function firmCard(firm, now = today()) {
 }
 const CARD_DAY = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
 
-export function firmBody(firm, { sharedKey = null, now = today(), year = cycleYear() } = {}) {
+export function firmBody(firm, { sharedKey = null, now = today(), year = cycleYear(), replies = null } = {}) {
   const open = firm.listings.filter((l) => isOpen(l, now));
   const unsure = firm.listings.filter((l) => unconfirmed(l, now)).length;
   const next = open.find((l) => l.deadline);
@@ -339,7 +347,7 @@ ${row(shared, firm, now, true, null)}
 ${sections}
 </div>
 <aside class="firm-aside" aria-label="About ${esc(firm.name)}">
-${applySection(firm)}
+${applySection(firm, replies)}
 <p class="firm-back"><a href="/firms">Every firm, A to Z</a></p>
 </aside>
 </div>`;

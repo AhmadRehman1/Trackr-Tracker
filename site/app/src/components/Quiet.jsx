@@ -2,6 +2,7 @@ import { useState } from "react";
 import { quietOnes, spell } from "../lib/board.js";
 import { displayTitle } from "../lib/dates.js";
 import { Reveal } from "../lib/motion.jsx";
+import { replyIn } from "../lib/reply-time.js";
 
 // "3 applications have gone quiet": the ones with no news for weeks, folded
 // under one line, each with what to do about it. Most firms never write to
@@ -28,6 +29,7 @@ export default function Quiet({ data, onMove, saveProgress, showToast }) {
                 <strong>{l.company}</strong> <span>{displayTitle(l)}</span>
                 <span className="quiet-when">
                   {since === "news" ? `Nothing new for ${spell(days)}` : `${WHAT[since]} ${spell(days)} ago`}
+                  {since === "news" && data.replies?.[l.company] && data.progress[l.key].status === "applied" && `. ${l.company} usually replies in about ${replyIn(data.replies[l.company])}`}
                 </span>
               </p>
               <div className="quiet-actions">
