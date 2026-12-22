@@ -3,6 +3,7 @@ import { decodeEntities } from "../pipeline.js";
 import { boardId, boardsToRead, readFoundBoards, TOO_MANY } from "../boards.js";
 import { isFirstYearTitle, isUkLocation, kindFromTitle, locationCountry, studentRoleKind } from "../filters.js";
 import { fromText } from "../application.js";
+import { CDR_SPRING_INSIGHT } from "../hand-checked.js";
 import { readYears } from "../years.js";
 import { deadlineFromText, today as londonToday, toIsoDate } from "../dates.js";
 import { readFileSync } from "node:fs";
@@ -226,19 +227,23 @@ export const PROGRAMMES = [
     verified: { on: "2026-12-10", by: "firm" },
     until: "2027-01-18",
   },
-  // CD&R's own application page (Ahmad, 22 Dec 2026): open now, no closing date given.
-  // "Available for 7th to 9th April 2027 (N.B. CD&R will cover travel to London and accommodation costs)"
+  // CD&R's own application page (Ahmad, 22 Dec 2026): open since 18 Dec, no closing date given.
+  // Titled as the page's own heading, which is also The Trackr's name for it, so the two are
+  // one listing: The Trackr's is the one kept (it's what people already follow), with what this
+  // page says added to it (CDR_SPRING_INSIGHT in src/hand-checked.js).
   {
     id: "cdr-spring-insight-2027",
     company: "CD&R",
-    title: "CD&R Spring Insight Programme 2027",
-    url: "https://apptrkr.io/cdr/cdr-spring-insight-programme-2027",
+    title: CDR_SPRING_INSIGHT.title,
+    url: CDR_SPRING_INSIGHT.url,
     kind: "Spring week",
-    details: "Private equity · London, 7–9 April 2027 · Travel and accommodation covered",
-    years: { first: false, quote: "Students completing their studies (Bachelor’s and Masters’) between 2027 and 2028 with availability for internships in 2028", from: "hand" },
+    details: CDR_SPRING_INSIGHT.details,
+    years: { ...CDR_SPRING_INSIGHT.years, from: "hand" },
+    opened: "2026-12-18",
     eventDate: "2027-04-07",
-    verified: { on: "2026-12-22", by: "firm" },
-    until: "2027-04-07",
+    // The form is set to stop taking applications after this day. The page doesn't tell
+    // students so, so it isn't shown as a closing date; it's only how long this entry is kept.
+    until: "2027-01-22",
   },
 ];
 
