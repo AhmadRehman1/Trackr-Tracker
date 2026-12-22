@@ -360,10 +360,16 @@ test("hasFirstYearSignal: a 'not', a master's first year, a graduation year or a
 test("CD&R's Spring Insight is listed from its own page, open, and not for first years", async () => {
   const { programmePages } = await import("../src/sources/firm-boards.js");
   const cdr = programmePages(new Date("2026-12-23T06:00:00Z")).find((p) => p.company === "CD&R");
-  assert.equal(cdr.title, "CD&R Spring Insight Programme 2027");
+  // The page's own heading, and The Trackr's name for it, so the two are one listing.
+  assert.equal(cdr.title, "Private Equity Spring Insight 2027");
+  assert.equal(cdr.opened, "2026-12-18");
+  assert.equal(cdr.eventDate, "2027-04-07");
+  assert.match(cdr.details, /London, 7–9 April 2027 · Travel and accommodation covered · For students finishing in 2027 or 2028 · Needs 8 weeks of internships/);
   assert.equal(cdr.url, "https://apptrkr.io/cdr/cdr-spring-insight-programme-2027");
   assert.equal(cdr.years.first, false);
   assert.match(cdr.years.quote, /between 2027 and 2028/);
   assert.equal(cdr.deadline, null);
-  assert.equal(programmePages(new Date("2027-04-08T06:00:00Z")).some((p) => p.company === "CD&R"), false);
+  // The form stops taking applications after 22 January, so it isn't said to be open after that.
+  assert.equal(programmePages(new Date("2027-01-22T06:00:00Z")).some((p) => p.company === "CD&R"), true);
+  assert.equal(programmePages(new Date("2027-01-23T06:00:00Z")).some((p) => p.company === "CD&R"), false);
 });

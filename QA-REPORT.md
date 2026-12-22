@@ -825,3 +825,15 @@ The iPhone check that finished red just after #193 was merged.
 - The "Content Security Policy" lines in failed iPhone runs come from the test tool's own screenshot, not the site.
 - npm test 708 passing. Browser tests, desktop and Android: 353 passing, 16 skipped, 1 failing (e2e/referral.spec.js:64, which then passed 12 times out of 12 alone; being looked at with the other unreliable test in that file).
 - Not checked: a real iPhone. "N more closing this week" has no test of its own.
+## CD&R's spring insight, listed once (22 Dec 2026)
+
+- The CD&R programme added by hand and The Trackr's "Private Equity Spring Insight 2027" are the same one: CD&R's application page uses that exact name as its heading, and The Trackr now links to the same form. The site keeps one entry, The Trackr's, so anyone already following it keeps their place.
+- It shows as open (since 18 December) with the application link, the dates (London, 7–9 April 2027), travel and accommodation covered, and who it's for: students finishing in 2027 or 2028 with 8 weeks of internships done or lined up.
+- It no longer says "Rolling": The Trackr says so, but CD&R's page doesn't. The page gives no closing date, so it still says "Closing date not confirmed".
+- A practice run on 22 December had it once in the email, under "Just opened". Only this programme was changed; how other firms' titles are matched is the same as before, and tested.
+- **To check on 23 January 2027:** the form is set to stop taking applications after 22 January, which the page doesn't tell students. The entry kept by hand goes then (it was to stay until 7 April).
+- npm test: 708 passing, 1 skipped (the app-size check, which needs the site built).
+
+## A scheme for school pupils, left out (22 Dec 2026)
+
+- PKF Smith Cooper's "Work Experience 2027" is for "a motivated school or college student", in its own page's words. It came in on 22 December from the newly read job boards and would have been emailed as new on 23 December. It's left out by hand; the firm's summer internship stays. A general rule for schemes like this comes with the first-year labels work.
