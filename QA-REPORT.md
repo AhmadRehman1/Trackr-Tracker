@@ -749,3 +749,8 @@ Not checked: real iPhones and Safari (dragging isn't used on touch), and screen 
 - **Not tried on real invite emails**: these were written for the test, in the shapes firms use. The first real ones that go wrong should be added to the test, with the names taken out.
 - Its code (10.3 KB gzipped) loads on its own once the board is up, so the list doesn't carry it.
 - On the board, a card's open date and notes boxes now follow a change made elsewhere (Undo, another tab): typing in one that was out of date would have saved over it.
+
+## EY's placement, and the Chrome check for 30 Dec (22 Dec 2026)
+
+- EY's Audit Industrial Placement (July 2027) says "Applications for this role are closed" on EY's own search; only the Northern Ireland intake is open, and that's its own listing (closes 3 Jan 2027). The main one is closed by hand; the Belfast one stays. Tested.
+- docs/chrome-workday-check-prompt.md now lists the 46 Workday boards the tracker found on 22 Dec (data/boards.json), 89 in all, asks for today's date instead of 7 Dec, and adds StoneX (whose site turns away automated checks; its two metals internships couldn't be checked on 21 Dec). StoneX's rows aren't Workday, so scripts/workday-from-csv.mjs leaves them for a hand check.

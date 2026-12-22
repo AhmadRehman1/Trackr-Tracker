@@ -184,6 +184,10 @@ export const CHECKED_20_DEC = [
     "Summer Internship Programme 2027 - Customer Consulting - Bristol",
     "Summer Internship Programme 2027 - Audit & Assurance",
   ].map((title) => ({ firm: "PwC", title, url: PWC_LINK, closed: true })),
+  // EY's Audit Industrial Placement (ukstudents.ey.com, 21 Dec): "Applications for this role are
+  // closed." Only the Northern Ireland intake (Belfast) is open, and that's listed on its own
+  // ("Audit Industrial Placement – Northern Ireland – July 2027", closes 3 Jan 2027).
+  ...["https://ukstudents.ey.com/", "https://ukstudents.ey.com/page/2/"].map((url) => ({ firm: "EY", title: "Audit Industrial Placement - July 2027", url, closed: true })),
   // Tesco's internships search (Chrome, 20 Dec): 9 internships, none in finance.
   { firm: "Tesco", title: "Finance Internship", url: "https://www.tesco.com/careers/en-GB/our-teams/early-careers/internships", closed: true },
 ];

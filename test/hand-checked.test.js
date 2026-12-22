@@ -183,3 +183,11 @@ test("applyHandChecks: Goldman's Get Set for GS, gone from its site, shows as no
   assert.equal(gs.application.rolling, null);
   assert.equal(gs.checkedNotOpen, true);
 });
+
+test("applyHandChecks: EY's Audit Industrial Placement has closed except in Belfast, which is listed on its own", () => {
+  const main = { company: "EY", title: "Audit Industrial Placement - July 2027", url: "https://ukstudents.ey.com/?jobs=%26program%5B%5D%3D78%26business-area%5B%5D%3D59&paged=1" };
+  const belfast = { company: "EY", title: "Audit Industrial Placement – Northern Ireland – July 2027", url: "https://higherin.com/jobs/45996/ey/audit-industrial-placement-northern-ireland-july-2027" };
+  const results = [{ entries: [main, belfast] }];
+  assert.deepEqual(applyHandChecks(results, { now: NOW }), [main]);
+  assert.deepEqual(results[0].entries, [belfast]);
+});
