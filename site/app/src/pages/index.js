@@ -7,6 +7,7 @@ import HowItWorks from "./HowItWorks.jsx";
 import NotFound from "./NotFound.jsx";
 import Practice from "./Practice.jsx";
 import { DRILL_PAGES } from "./Drill.jsx";
+import WeakSpots from "./WeakSpots.jsx";
 import Privacy from "./Privacy.jsx";
 import Signup, { SigninPage } from "./Signup.jsx";
 import Terms from "./Terms.jsx";
@@ -20,6 +21,7 @@ export const PAGES = {
   "how-it-works.html": HowItWorks,
   "practice.html": Practice,
   ...DRILL_PAGES,
+  "practice/weak-spots.html": WeakSpots,
   "privacy.html": Privacy,
   "signin.html": SigninPage,
   "signup.html": Signup,

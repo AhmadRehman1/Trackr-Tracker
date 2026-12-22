@@ -3,7 +3,7 @@ import { useApp } from "../App.jsx";
 import { STATUS_LABELS } from "../lib/constants.js";
 import { SORTS } from "../lib/listings.js";
 import { ACTIVE, CLOSED, floorOf } from "../lib/board.js";
-import { formatDate } from "../lib/dates.js";
+import { daysUntil, formatDate } from "../lib/dates.js";
 import { useDragToStage } from "../lib/drag.js";
 import { flash, Reveal, reducedMotion, useGlide } from "../lib/motion.jsx";
 import BoardCard, { openCards } from "./BoardCard.jsx";
@@ -122,6 +122,14 @@ export default function Pipeline() {
     setTimeout(() => document.getElementById(`card-${key}`)?.scrollIntoView({ block: "start", behavior: reducedMotion() ? "auto" : "smooth" }), reducedMotion() ? 0 : 480);
   };
 
+  // The plan for the next online test (TestPlan.jsx), fetched only by someone who has one coming.
+  const [TestPlan, setPlanCode] = useState(null);
+  const [planFailed, setPlanFailed] = useState(false);
+  const wantsPlan = !!data && Object.values(data.progress).some((p) => p.status === "online_test" && p.nextStep);
+  useEffect(() => {
+    if (wantsPlan && !TestPlan) import("./TestPlan.jsx").then((m) => setPlanCode(() => m.default), () => setPlanFailed(true));
+  }, [wantsPlan, TestPlan]);
+
   const dragging = useDragToStage(mine, (key, to) => {
     const listing = now.current.listings.find((l) => l.key === key);
     if (listing) move(listing, to);
@@ -142,6 +150,8 @@ export default function Pipeline() {
   const floors = (status) => stages[status].map((l) => floorOf(data.progress[l.key]));
   const active = ACTIVE.some((s) => stages[s].length);
   const closed = CLOSED.reduce((n, s) => n + stages[s].length, 0);
+
+  const testAhead = !planFailed && stages.online_test.some((l) => data.progress[l.key].nextStep && daysUntil(data.progress[l.key].nextStep) >= 0);
 
   const onFocus = (e) => {
     const key = e.target.type === "date" && e.target.closest("[data-card]")?.dataset.card;
@@ -191,6 +201,7 @@ export default function Pipeline() {
 
   return (
     <section id="mine" ref={mine} role="tabpanel" aria-labelledby="tab-mine" onFocusCapture={onFocus} onBlurCapture={onBlur}>
+      {testAhead && (TestPlan ? <TestPlan data={data} /> : <div className="plan night is-waiting" aria-hidden="true" />)}
       <button type="button" id="invite-open" className="assistant-launcher invite-open press" aria-haspopup="dialog" onClick={() => openInvite()}>
         <span className="launcher-label">Paste an invite email</span>
         <span className="launcher-hint">Invited to a test or an interview? We’ll find the stage and the date.</span>

@@ -15,6 +15,8 @@
 // Scores are kept on this device only, in localStorage under
 // "trackr-practice" (the privacy policy lists it).
 
+import { weakTopics } from "./weak-topics.js";
+
 /* ---------- small helpers drills use ---------- */
 
 /** Create an element: h("p", { class: "x", onclick }, "text", child). */
@@ -271,7 +273,7 @@ export function runDrill(root, spec) {
           "table",
           { class: "topic-table" },
           h("thead", {}, h("tr", {}, h("th", { scope: "col" }, "Type"), h("th", { scope: "col", class: "num" }, "Right"), h("th", { scope: "col", class: "num" }, "Of"))),
-          h("tbody", {}, rows.map(([t, [ok, n]]) => h("tr", {}, h("td", {}, t), h("td", { class: "num" }, ok), h("td", { class: "num" }, n)))),
+          h("tbody", {}, rows.map(([t, [ok, n]]) => h("tr", {}, h("td", {}, spec.topicName?.(t) ?? t), h("td", { class: "num" }, ok), h("td", { class: "num" }, n)))),
         ),
       );
     }
@@ -315,8 +317,10 @@ export function runDrill(root, spec) {
       h(
         "div",
         { class: "button-row result-actions" },
-        h("button", { type: "button", class: "button", onclick: () => begin() }, "Try again"),
+        h("button", { type: "button", class: "button", onclick: () => (spec.again ? spec.again() : begin()) }, "Try again"),
         spec.formats.length > 1 ? h("button", { type: "button", class: "button quiet", onclick: () => setup() }, "Change the format") : null,
+        // Once there's something to work on: a paper made of just that.
+        !spec.again && weakTopics(loadAll()).length ? h("a", { href: "/practice/weak-spots", class: "button quiet" }, "Practise your weak spots") : null,
         h("a", { href: "/practice", class: "button quiet" }, "See every drill"),
       ),
     );

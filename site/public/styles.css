@@ -1387,6 +1387,43 @@ html { overflow-x: clip; }
 .assistant-launcher .a-swap.a-pulse { animation: a-swap 200ms var(--ease-out) backwards, a-pulse 360ms var(--ease-out) 200ms; }
 @keyframes rail-run { from { scale: 0 1; } to { scale: 0.9 1; } }
 
+/* The plan for the next online test, over the board (TestPlan.jsx): today's
+   practice, then a column a day until it's due. Lit is today, green is done. */
+.plan { margin: 20px 0 0; padding: 24px 28px 22px; border-radius: calc(var(--radius) + 12px); background: #05161c linear-gradient(200deg, rgb(255 160 80 / 0.2), transparent 46%); color: var(--text); }
+.plan.is-waiting { min-height: 250px; }
+.plan-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 24px; }
+.plan-head h2 { margin: 0; font-size: clamp(24px, 2.4vw, 34px); font-weight: 600; font-stretch: 110%; line-height: 1.1; letter-spacing: -0.035em; overflow-wrap: anywhere; }
+.plan-body { display: grid; gap: 20px 48px; margin-top: 16px; }
+.plan-today h3 { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.4; }
+.plan-today ul { list-style: none; margin: 8px 0 0; padding: 0; border-top: 1px solid var(--border); }
+.plan-today li { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 16px; padding: 11px 0 11px 20px; border-bottom: 1px solid var(--border); }
+.plan-today li::before { content: ""; position: absolute; left: 0; top: 18px; width: 9px; height: 9px; border-radius: 1px; background: var(--lit); }
+.plan-today li.is-done::before { background: var(--ok); }
+.plan-today a { font-size: 17px; font-weight: 600; color: var(--text); text-underline-offset: 0.2em; }
+.plan-today li > span { font-size: 14px; color: var(--muted); }
+.plan-today li.is-done > span { color: var(--ok); }
+.plan-next { margin: 10px 0 0; font-size: 14px; color: var(--muted); }
+.plan-days { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; }
+.plan-days li { min-width: 0; padding-top: 12px; border-top: 4px solid var(--dim); font-size: 13px; line-height: 1.4; }
+.plan-days .is-today { border-color: var(--lit); }
+.plan-days .is-done { border-color: var(--ok); }
+.plan-days .is-test { border-color: var(--hot); }
+.plan-days strong { display: block; font-weight: 600; }
+.plan-days span { display: block; margin-top: 2px; color: var(--muted); }
+.plan-why { margin: 16px 0 0; max-width: 60em; font-size: 14px; line-height: 1.45; color: var(--muted); text-wrap: pretty; }
+.plan-others { margin: 12px 0 0; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; color: var(--muted); }
+@media (min-width: 1024px) { .plan-body { grid-template-columns: minmax(280px, 0.8fr) minmax(0, 1.6fr); align-items: start; } .plan-days { padding-top: 26px; } }
+/* Phones: the days are a strip, today's list says what's in them. */
+@media (max-width: 767px) {
+  .plan { padding: 20px 16px 18px; }
+  .plan-days { gap: 6px; }
+  .plan-days li { font-size: 12px; padding-top: 8px; }
+  .plan-days li:not(.is-test) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+.weak-none { max-width: 560px; }
+.weak-none h2 { margin: 0 0 8px; }
+.weak-none p { margin: 0 0 20px; color: var(--muted); }
+
 /* "Paste an invite email" (Invite.jsx): a panel over the middle of the page,
    and a sheet from the bottom on phones. */
 .invite-open { margin: 20px 0 8px; }
