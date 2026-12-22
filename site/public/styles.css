@@ -3106,6 +3106,8 @@ div.peg { cursor: default; }
   transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out);
 }
 .prep-jump a:hover { background: var(--surface); color: var(--text); }
+/* Practice has the kinds of test on their own, without a search beside them. */
+.practice-jump { padding: 4px; background: var(--surface-2); border-radius: calc(var(--radius) + 4px); }
 .prep-common { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 20px 0 0; font-size: 15px; color: var(--muted); }
 .prep-common[hidden] { display: none; }
 .prep-common > span { margin-right: 4px; }
@@ -3264,7 +3266,7 @@ div.peg { cursor: default; }
 /* The kinds of test, after the firms. */
 .practice-kinds { margin: 56px 0 0; }
 .practice-kinds-title { margin: 0; font-size: 12px; font-weight: 700; color: var(--muted); }
-.practice-jump { position: static; margin-top: 10px; }
+.practice-jump { margin-top: 10px; }
 
 /* At the online test stage: this site's drills for the firm's test, then the test provider's own practice. */
 .practice-quick .practice-line { display: block; }
