@@ -557,6 +557,7 @@ async function emailFromSite({ current, sections, freshKeys, warnings, done, sta
     const email = renderEmail({
       sections: plan.sections,
       outstanding: plan.outstanding,
+      closing: plan.closing,
       weekly: plan.weekly,
       alertsOnly: plan.alertsOnly,
       trackerUrl: personLink(site, person),
