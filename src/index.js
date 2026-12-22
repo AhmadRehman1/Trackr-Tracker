@@ -1,5 +1,6 @@
 import trackr from "./sources/trackr.js";
-import firmBoards from "./sources/firm-boards.js";
+import firmBoards, { KNOWN_BOARDS } from "./sources/firm-boards.js";
+import { rememberBoards } from "./boards.js";
 import higherin from "./sources/higherin.js";
 import targetjobs from "./sources/targetjobs.js";
 import efinancialcareers from "./sources/efinancialcareers.js";
@@ -8,7 +9,7 @@ import { brevoMisses, describeBrevo, readBrevo } from "./brevo-report.js";
 import { applyCorrections } from "./corrections.js";
 import { checkLinks, cleanUrl, deadLinkWarnings, dropGonePostings, justOpened, recheckOverdue, settleLinks } from "./links.js";
 import { companyKey, isKnownCompany } from "./filters.js";
-import { checkListings, dropClosed, dropCrossSourceDuplicates, dropListings, dropPastRounds, dropRemovedOnRequest, fullyLoaded, runHealth, tidyEntry } from "./pipeline.js";
+import { checkListings, dropClosed, dropCrossSourceDuplicates, dropListings, dropPastRounds, dropRemovedOnRequest, fullyLoaded, partlyLoaded, runHealth, tidyEntry } from "./pipeline.js";
 import { withFirmTests } from "./firm-tests.js";
 import { tagsFor } from "./tags.js";
 import { firstYearsOf, firstYearsSince, readYearsFromPages, shareYears } from "./years.js";
@@ -123,6 +124,11 @@ async function main() {
   // the website, nor announced again tomorrow).
   for (const r of empty) r.partial = [`${r.source.id}:`];
 
+  // Where every listing links, before any are dropped: a closed programme's
+  // firm still has a board to watch (src/boards.js).
+  const linksOf = () => results.flatMap((r) => r.entries ?? []).map(({ company, url, fallbacks }) => ({ company, url, fallbacks }));
+  const linked = linksOf();
+
   dropRemovedOnRequest(results);
   // Checked by hand in a browser (src/hand-checked.js): again after the links are tidied below.
   const handClosed = applyHandChecks(results);
@@ -150,6 +156,7 @@ async function main() {
   // website retires it. Then the job boards are asked about what's left.
   const links = await checkLinks(results.flatMap((r) => r.entries ?? []));
   const deadLinks = links.dead.map((d) => d.entry);
+  linked.push(...linksOf()); // now past any ad trackers
   dropListings(results, deadLinks);
   if (links.swapped > 0) console.log(`Swapped ${links.swapped} dead link${links.swapped === 1 ? "" : "s"} for the listing's own backup page.`);
   if (links.untracked > 0) console.log(`Linked ${links.untracked} listing${links.untracked === 1 ? "" : "s"} straight to the firm's page, not through an ad tracker.`);
@@ -202,7 +209,8 @@ async function main() {
     // The first run that lists internships and placements adds them without
     // announcing them: hundreds at once isn't news, and nobody asked for it.
     // Per source, since each one starts listing them on a different day.
-    const quiet = (e) => e.wide && state.widened !== null && !state.widened.has(r.source.id);
+    // The same for a careers board read for the first time.
+    const quiet = (e) => e.wide && ((state.widened !== null && !state.widened.has(r.source.id)) || e.firstRead);
     let fresh = r.entries.filter((e) => !e.duplicate && !previous?.has(e.key) && !quiet(e));
     // A source that suddenly has a flood of new listings has almost certainly
     // changed (or been read wrongly), not had a busy day: they're added to the
@@ -302,6 +310,7 @@ async function main() {
         health: runHealth(results, empty),
         // Sources checked in full today: only their missing listings count as closed.
         loaded: fullyLoaded(results),
+        partly: partlyLoaded(results),
         retireKeys,
         // Without The Trackr, other sites' copies of its programmes look new, so
         // only listings the site already has are uploaded until it's back.
@@ -367,6 +376,7 @@ async function main() {
       ...firstYearsOpen,
     },
   });
+  await rememberBoards(linked, results.flatMap((r) => r.outcomes ?? []), { known: KNOWN_BOARDS, day: today() });
   await writeReport(
     results.map((r) => ({ ...r, entries: (r.entries ?? []).filter((e) => !e.duplicate) })),
   );
@@ -378,7 +388,7 @@ async function main() {
  * own progress, with their own link. Throws (before emailing anyone) if the
  * site can't be reached; a failed email to one person only warns.
  */
-async function emailFromSite({ current, sections, freshKeys, warnings, done, state, sourceNames, health = [], loaded, retireKeys = [], previous, uploadOnlyKnown, merges, firstYearsOpen }) {
+async function emailFromSite({ current, sections, freshKeys, warnings, done, state, sourceNames, health = [], loaded, partly, retireKeys = [], previous, uploadOnlyKnown, merges, firstYearsOpen }) {
   const site = await siteConfig();
   const owner = parseRecipients(process.env.NOTIFY_EMAIL_TO)[0];
   if (!owner) throw new Error("NOTIFY_EMAIL_TO isn't set");
@@ -390,7 +400,7 @@ async function emailFromSite({ current, sections, freshKeys, warnings, done, sta
     people = await fetchPeople(site);
   } else {
     const toUpload = uploadOnlyKnown ? current.filter((e) => previous?.has(e.key)) : current;
-    const { uploaded, retired } = await uploadListings(site, toUpload, sourceNames, loaded, merges, retireKeys);
+    const { uploaded, retired } = await uploadListings(site, toUpload, sourceNames, loaded, merges, retireKeys, partly);
     console.log(`Tracker website (${site.url}): ${uploaded} listings uploaded, ${retired} closed since last run.`);
     // How each source fared, for the owner's Stats tab. Never worth failing the run over.
     await reportRunHealth(site, health).catch((err) => console.error(`Couldn't send the sources' health to the website: ${err.message}`));
@@ -709,11 +719,13 @@ async function readTracker(state, warnings) {
 
 async function runSource(source) {
   try {
-    const { entries, companies, warnings, partial = [] } = await source.fetch();
+    const { entries, companies, warnings, partial = [], outcomes = [], note } = await source.fetch();
     return {
       source,
       companies,
       warnings,
+      outcomes,
+      note,
       // Id prefixes this source couldn't check today (one firm's board down).
       // `partial: true`: part of the source (a feed, or pages past a limit) couldn't be read, so all of it is kept as it was.
       partial: (partial === true ? [""] : partial || []).map((p) => `${source.id}:${p}`),

@@ -35,7 +35,7 @@ export default function HowItWorks() {
         <dl className="feature-list">
           <div>
             <dt>One list instead of five</dt>
-            <dd>The big student job boards (The Trackr, TargetJobs, Higherin and eFinancialCareers) and over 100 firms’ own careers sites, checked before 6am. Between them they cover hundreds of firms.</dd>
+            <dd>The big student job boards (The Trackr, TargetJobs, Higherin and eFinancialCareers) and over 200 firms’ own careers sites, checked before 6am and again through the day. Between them they cover hundreds of firms.</dd>
           </div>
           <div>
             <dt>Your applications, in order</dt>

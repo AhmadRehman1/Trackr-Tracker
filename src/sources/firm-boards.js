@@ -1,5 +1,7 @@
-import { fetchJson as plainFetchJson, mapWithConcurrency } from "../http.js";
-import { isFirstYearTitle, isUkLocation, kindFromTitle, studentRoleKind } from "../filters.js";
+import { fetchJson as plainFetchJson, fetchText, mapWithConcurrency } from "../http.js";
+import { decodeEntities } from "../pipeline.js";
+import { boardId, boardsToRead, readFoundBoards, TOO_MANY } from "../boards.js";
+import { isFirstYearTitle, isUkLocation, kindFromTitle, locationCountry, studentRoleKind } from "../filters.js";
 import { fromText } from "../application.js";
 import { readYears } from "../years.js";
 import { deadlineFromText, today as londonToday, toIsoDate } from "../dates.js";
@@ -12,7 +14,8 @@ import { readFileSync } from "node:fs";
 // its careers page URL: boards.greenhouse.io/<slug>, jobs.lever.co/<slug>,
 // jobs.ashbyhq.com/<slug>, jobs.smartrecruiters.com/<slug>,
 // <tenant>.wd<N>.myworkdayjobs.com/<site>, or <host>/hcmUI/CandidateExperience/en/sites/<site>
-// (Oracle).
+// (Oracle). There's no need to add one that a listing already links to:
+// those are found and read by themselves (src/boards.js).
 const BOARDS = [
   { ats: "greenhouse", slug: "akunacapital", company: "Akuna Capital" },
   { ats: "greenhouse", slug: "capstoneinvestmentadvisors", company: "Capstone Investment Advisors" },
@@ -129,6 +132,9 @@ const BOARDS = [
   // route", so the links go to Jane Street's own apply pages instead.
   { ats: "janestreet", slug: "programmes", company: "Jane Street", programmes: true },
 ];
+
+/** The boards above, by the name src/boards.js gives each. */
+export const KNOWN_BOARDS = new Set(BOARDS.filter((b) => !["goldman", "janestreet"].includes(b.ats)).map(boardId));
 
 /**
  * The firm whose job board a link is on, from the boards above (Barclays
@@ -281,6 +287,32 @@ function workdayJson(url, options) {
 
 const fetchJson = plainFetchJson;
 
+// Workable limits how often one address may ask, across all its firms: one
+// board at a time, and once it says to slow down, the rest wait for the next run.
+export const WORKABLE = { gapMs: 1500 };
+let workableQueue = Promise.resolve();
+let workableBusy = false;
+function workableJson(url) {
+  const turn = workableQueue.then(async () => {
+    if (workableBusy) throw Object.assign(new Error("skipped this run: Workable asked us to slow down"), { status: 429, skipped: true });
+    try {
+      return await plainFetchJson(url, { slowDownRetries: 0 });
+    } catch (err) {
+      if (err.status === 429) workableBusy = true;
+      throw err;
+    } finally {
+      await sleep(WORKABLE.gapMs);
+    }
+  });
+  workableQueue = turn.catch(() => {});
+  return turn;
+}
+
+/** The parts of an address that are there: "London, United Kingdom". */
+const place = (...parts) => [...new Set(parts.flat().filter((p) => typeof p === "string" && p.trim()))].join(", ");
+/** The text of an XML element, without its CDATA wrapper. */
+const xmlText = (xml, tag) => (new RegExp(`<${tag}>([\\s\\S]*?)</${tag}>`).exec(xml)?.[1] ?? "").replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1").trim();
+
 function workday(rows) {
   return rows.map(([tenant, wd, site, company]) => ({ ats: "workday", slug: tenant, wd, site, company }));
 }
@@ -334,8 +366,8 @@ const ADAPTERS = {
       description: async () => (await fetchJson(`https://boards-api.greenhouse.io/v1/boards/${slug}/jobs/${j.id}`)).content,
     }));
   },
-  async lever({ slug }) {
-    const data = await fetchJson(`https://api.lever.co/v0/postings/${slug}?mode=json`);
+  async lever({ slug, eu }) {
+    const data = await fetchJson(`https://api.${eu ? "eu." : ""}lever.co/v0/postings/${encodeURIComponent(slug)}?mode=json`);
     return data.map((j) => ({
       id: j.id,
       title: j.text,
@@ -346,11 +378,11 @@ const ADAPTERS = {
     }));
   },
   async ashby({ slug }) {
-    const data = await fetchJson(`https://api.ashbyhq.com/posting-api/job-board/${slug}`);
+    const data = await fetchJson(`https://api.ashbyhq.com/posting-api/job-board/${encodeURIComponent(slug)}`);
     return data.jobs.map((j) => ({
       id: j.id,
       title: j.title,
-      location: j.location,
+      location: place(j.location, (j.secondaryLocations ?? []).map((l) => l.location), j.address?.postalAddress?.addressCountry),
       url: j.jobUrl,
       description: async () => j.descriptionHtml ?? j.descriptionPlain,
     }));
@@ -362,12 +394,79 @@ const ADAPTERS = {
       id: j.id,
       title: j.name,
       // Searched for in the UK (country=gb); with no place given, none is made up.
-      location: j.location?.fullLocation ?? j.location?.city ?? null,
+      location: j.location?.fullLocation?.replace(/(?:,\s*)+/g, ", ") ?? j.location?.city ?? null, // "London, , United Kingdom" when it has no region
       url: `https://jobs.smartrecruiters.com/${slug}/${j.id}`,
       description: async () => {
         const sections = (await fetchJson(`${api}/${j.id}`)).jobAd?.sections ?? {};
         return Object.values(sections).map((section) => section?.text ?? "").join("\n");
       },
+    }));
+  },
+  async workable({ slug }) {
+    const data = await workableJson(`https://apply.workable.com/api/v1/widget/accounts/${encodeURIComponent(slug)}?details=true`);
+    return (data.jobs ?? []).map((j) => ({
+      id: j.shortcode,
+      title: j.title,
+      location: place(j.locations?.length ? j.locations.flatMap((l) => [l.city, l.country]) : [j.city, j.country]),
+      url: `https://apply.workable.com/${encodeURIComponent(slug)}/j/${j.shortcode}/`,
+      description: async () => j.description,
+    }));
+  },
+  async pinpoint({ slug }) {
+    const { data = [] } = await fetchJson(`https://${slug}.pinpointhq.com/postings.json`);
+    return data.map((j) => ({
+      id: j.id,
+      title: j.title,
+      location: place(j.location?.city, j.location?.name, j.location?.province),
+      url: j.url,
+      deadline: plausibleDeadline(j.deadline_at),
+      description: async () => [j.description, j.key_responsibilities, j.skills_knowledge_expertise, j.benefits].filter(Boolean).join("\n"),
+    }));
+  },
+  async teamtailor({ slug }) {
+    const { items = [] } = await fetchJson(`https://${slug}.teamtailor.com/jobs.json`);
+    return items.map((j) => {
+      const post = j._jobposting ?? {};
+      return {
+        id: post.identifier?.value ?? j.id,
+        title: j.title,
+        location: place([post.jobLocation ?? []].flat().flatMap((l) => [l.address?.addressLocality, l.address?.addressCountry === "GB" ? "United Kingdom" : l.address?.addressCountry])),
+        url: j.url,
+        deadline: plausibleDeadline(post.validThrough),
+        description: async () => j.content_html ?? post.description,
+      };
+    });
+  },
+  async recruitee({ slug }) {
+    const { offers = [] } = await fetchJson(`https://${slug}.recruitee.com/api/offers/`);
+    return offers.map((j) => ({
+      id: j.id,
+      title: j.title,
+      location: place(j.locations?.length ? j.locations.flatMap((l) => [l.city, l.country]) : [j.location]),
+      url: j.careers_url,
+      deadline: plausibleDeadline(j.close_at),
+      description: async () => [j.description, j.requirements].filter(Boolean).join("\n"),
+    }));
+  },
+  async personio({ host }) {
+    const xml = await fetchText(`https://${host}/xml?language=en`, { accept: "application/xml, text/xml" });
+    return [...xml.matchAll(/<position>([\s\S]*?)<\/position>/g)].map(([, p]) => ({
+      id: xmlText(p, "id"),
+      // <jobDescriptions> has names of its own, so the job's is the one outside it.
+      title: decodeEntities(xmlText(p.replace(/<jobDescriptions>[\s\S]*?<\/jobDescriptions>/, ""), "name")),
+      location: place(xmlText(p, "office"), [...p.matchAll(/<additionalOffices>([\s\S]*?)<\/additionalOffices>/g)].flatMap(([, o]) => [...o.matchAll(/<office>([^<]*)<\/office>/g)].map((m) => m[1]))),
+      url: `https://${host}/job/${xmlText(p, "id")}`,
+      description: async () => xmlText(p, "jobDescriptions"),
+    }));
+  },
+  async bamboohr({ slug }) {
+    const { result = [] } = await fetchJson(`https://${slug}.bamboohr.com/careers/list`);
+    return result.map((j) => ({
+      id: j.id,
+      title: j.jobOpeningName,
+      location: place(j.location?.city, j.location?.state, j.atsLocation?.city, j.atsLocation?.country),
+      url: `https://${slug}.bamboohr.com/careers/${j.id}`,
+      description: async () => (await fetchJson(`https://${slug}.bamboohr.com/careers/${j.id}/detail`)).result?.jobOpening?.description,
     }));
   },
   async workday({ slug: tenant, wd, site }) {
@@ -444,8 +543,11 @@ const ADAPTERS = {
           }),
       );
   },
-  async oracle({ host, site, locationId }) {
+  async oracle({ host, site, locationId, found }) {
     const api = `https://${host}/hcmRestApi/resources/latest`;
+    // Its number for the UK, without which a global firm's first 25 results are rarely here.
+    if (found) locationId = await oracleUk(api, site);
+    if (found && !locationId) return [];
     const jobs = await searchAll(async (word) => {
       const finder = [`siteNumber=${site}`, "limit=25", "offset=0", `keyword="${word}"`, locationId && `locationId=${locationId}`, "sortBy=RELEVANCY"]
         .filter(Boolean)
@@ -466,6 +568,13 @@ const ADAPTERS = {
   },
 };
 
+/** An Oracle board's own number for "United Kingdom", or null if none of its jobs are here. */
+async function oracleUk(api, site) {
+  const finder = encodeURI(`findReqs;siteNumber=${site},facetsList=LOCATIONS,limit=1,offset=0`);
+  const data = await fetchJson(`${api}/recruitingCEJobRequisitions?onlyData=true&expand=locationsFacet&finder=${finder}`);
+  return (data.items?.[0]?.locationsFacet ?? []).find((l) => /^(?:United Kingdom|UK|Great Britain)$/i.test(l.Name))?.Id ?? null;
+}
+
 // Job descriptions that couldn't be read this run (reset by fetch).
 let unreadDescriptions = 0;
 
@@ -473,7 +582,9 @@ let unreadDescriptions = 0;
 async function readBoard(board) {
   const jobs = await ADAPTERS[board.ats](board);
   // A programmes feed lists only student programmes, under their own names ("FTTP 2027").
-  const matching = jobs.filter((j) => (board.programmes || forStudents(j.title)) && isUkLocation(j.location));
+  // A found board can be anyone's, anywhere, so its jobs have to say they're in the UK.
+  const here = (j) => (board.found ? locationCountry(`${j.location ?? ""} ${j.title}`) === "uk" && locationCountry(j.title) !== "abroad" : isUkLocation(j.location));
+  const matching = jobs.filter((j) => (board.programmes || forStudents(j.title)) && here(j));
   return Promise.all(
     matching.map(async (j) => {
       // Oracle has the description and closing date on the job's own record.
@@ -504,6 +615,8 @@ async function readBoard(board) {
         application: fromText(description ?? null),
         years: readYears(description ?? null),
         described: !!description,
+        // The first time a board is read, what's on it was mostly there already: not news (src/index.js).
+        ...(board.firstRead ? { firstRead: true } : {}),
       };
     }),
   );
@@ -519,6 +632,8 @@ async function readBoard(board) {
 // the email says it's time to run it again.
 export const WORKDAY_SNAPSHOT = { path: new URL("../../data/workday.json", import.meta.url), maxDays: 45, oldDays: 10 };
 const boardKey = (b) => `${b.slug}/${b.site}`;
+/** The boards found from listings' links that aren't in the list above. */
+const foundToRead = (found, now) => boardsToRead(found, { day: now.toISOString().slice(0, 10), known: KNOWN_BOARDS });
 
 /** data/workday.json, if it's there and not too old: { at, boards: { "<tenant>/<site>": { entries } } }, else null. */
 export function readWorkdaySnapshot(now = new Date(), { path = WORKDAY_SNAPSHOT.path } = {}) {
@@ -537,10 +652,10 @@ export function readWorkdaySnapshot(now = new Date(), { path = WORKDAY_SNAPSHOT.
  * run on a person's own computer): { at, boards: { key: { company, entries }
  * or { company, error } } }. `onBoard(board, result)` hears each as it's done.
  */
-export async function readWorkdayBoards({ onBoard = () => {}, now = new Date() } = {}) {
+export async function readWorkdayBoards({ onBoard = () => {}, now = new Date(), found = readFoundBoards() } = {}) {
   workdayRefusals = 0;
   const boards = {};
-  for (const board of BOARDS.filter((b) => b.ats === "workday")) {
+  for (const board of [...BOARDS, ...foundToRead(found, now)].filter((b) => b.ats === "workday")) {
     let result;
     try {
       result = { company: board.company, entries: await readBoard(board) };
@@ -559,18 +674,44 @@ export default {
   id: "firm-boards",
   name: "Firms' own careers pages",
 
-  async fetch({ now = new Date(), snapshot = readWorkdaySnapshot(now) } = {}) {
+  async fetch({ now = new Date(), snapshot = readWorkdaySnapshot(now), found = readFoundBoards() } = {}) {
     const failures = [];
     const failedPrefixes = [];
+    // How each found board went, for data/boards.json.
+    const outcomes = [];
     workdayRefusals = 0;
+    workableBusy = false;
     unreadDescriptions = 0;
     const fromSnapshot = (board) => (board.ats === "workday" ? snapshot?.boards?.[boardKey(board)]?.entries : null);
-    const perBoard = await mapWithConcurrency(inTurn(BOARDS, now), 6, async (board) => {
+    let notAsked = 0;
+    const perBoard = await mapWithConcurrency([...inTurn(BOARDS, now), ...foundToRead(found, now)], 8, async (board) => {
       const saved = fromSnapshot(board);
       if (saved) return saved;
+      if (board.found && board.ats === "workday") {
+        // Only read from someone's own computer (see WORKDAY_SNAPSHOT): nothing to go on until then.
+        if (!snapshot) failedPrefixes.push(`${board.ats}-${board.slug}-`);
+        notAsked++;
+        return [];
+      }
       try {
-        return await readBoard(board);
+        const entries = await readBoard(board);
+        if (!board.found) return entries;
+        const tooMany = entries.length > TOO_MANY;
+        outcomes.push({ id: board.id, ok: true, tooMany });
+        if (tooMany) {
+          // Said once: the board isn't read again (src/boards.js).
+          console.warn(`  ${board.company} (${board.id}): ${entries.length} student roles, so it looks like a recruiter's and is left out. If it's one firm, add it to BOARDS in src/sources/firm-boards.js.`);
+          return [];
+        }
+        return entries;
       } catch (err) {
+        if (board.found) {
+          // Nobody chose to follow this board, so it's in the log but not the owner's email.
+          if (!err.skipped) console.warn(`  ${board.company} (${board.id}, found from a link): ${err.message}`);
+          outcomes.push({ id: board.id, ok: false, status: err.status ?? null });
+          failedPrefixes.push(`${board.ats}-${board.slug}-`);
+          return [];
+        }
         // The full reason goes in the run's log; the email gets a summary (summarise below).
         if (!err.skipped) console.warn(`  ${board.company} (${board.ats}/${board.slug}): ${err.message}`);
         failures.push({ company: board.company, status: err.status ?? null, message: err.message, ats: board.ats });
@@ -596,7 +737,11 @@ export default {
     }
     // `partial`: ids starting with these weren't checked today, so their
     // listings are kept as they were rather than counted as gone.
-    return { entries: [...perBoard.flat(), ...programmePages(now)], warnings, partial: failedPrefixes };
+    // Two of a firm's sites can carry the same job.
+    const entries = [...new Map([...perBoard.flat(), ...programmePages(now)].map((e) => [e.id, e])).values()];
+    const asked = perBoard.length - notAsked;
+    const read = asked - failures.length - outcomes.filter((o) => !o.ok).length;
+    return { entries, warnings, partial: failedPrefixes, outcomes, note: `${read} of ${asked} careers boards read` };
   },
 };
 

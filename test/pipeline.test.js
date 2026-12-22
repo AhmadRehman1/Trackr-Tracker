@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { decodeEntities, dropClosed, dropCrossSourceDuplicates, dropListings, dropRemovedOnRequest, fullyLoaded, tidyEntry } from "../src/pipeline.js";
+import { decodeEntities, dropClosed, dropCrossSourceDuplicates, dropListings, dropRemovedOnRequest, fullyLoaded, partlyLoaded, runHealth, tidyEntry } from "../src/pipeline.js";
 
 const NOW = new Date("2026-10-14T05:00:00Z");
 const L = (key, company, title, extra = {}) => ({ key, company, title, url: `https://x.example/${key}`, deadline: null, eventDate: null, ...extra });
@@ -297,4 +297,22 @@ test("tidyEntry: a careers site's title given as the firm becomes the firm (Trad
   assert.equal(e.company, "Tradeweb");
   assert.equal(tidyEntry({ company: "Candidate Experience Site", title: "X", url: "https://other.example/" }).company, "Candidate Experience Site");
   assert.equal(tidyEntry({ company: "Careers Partners", title: "X", url: "https://ecnf.fa.us2.oraclecloud.com/" }).company, "Careers Partners");
+});
+
+test("partlyLoaded: a source read except for some boards, with those; not one that was left unread as a whole", () => {
+  const results = [
+    { source: { id: "trackr" }, partial: ["trackr:"], entries: [] },
+    { source: { id: "firm-boards" }, partial: ["firm-boards:greenhouse-imc-"], entries: [] },
+    { source: { id: "higherin" }, partial: [], entries: [] },
+    { source: { id: "targetjobs" }, error: new Error("down") },
+  ];
+  assert.deepEqual(partlyLoaded(results), { "firm-boards": ["firm-boards:greenhouse-imc-"] });
+});
+
+test("runHealth: a found board that didn't answer doesn't mark the whole source as partly read; its note says how many were", () => {
+  const source = { id: "firm-boards", name: "Firms' own careers pages" };
+  const [h] = runHealth([{ source, entries: [], partial: ["firm-boards:ashby-x-"], warnings: [], note: "224 of 238 careers boards read" }]);
+  assert.deepEqual([h.status, h.note], ["ok", "224 of 238 careers boards read"]);
+  assert.equal(runHealth([{ source, entries: [], partial: ["firm-boards:"], warnings: [] }])[0].status, "partial");
+  assert.equal(runHealth([{ source, entries: [], partial: ["firm-boards:greenhouse-imc-"], warnings: ["1 careers page has moved"] }])[0].status, "partial");
 });

@@ -318,7 +318,7 @@ ${fs
 <section class="page-head" aria-labelledby="page-title">
   <p class="kicker">Firms</p>
   <h1 id="page-title">Every firm, A to Z.</h1>
-  <p class="lede">${withListings} firms with spring weeks, internships and placements listed for ${year}, checked every morning. Each page has closing dates, what the application involves and links to apply.</p>
+  <p class="lede">${withListings} firms with spring weeks, internships and placements listed for ${year}, checked through the day. Each page has closing dates, what the application involves and links to apply.</p>
 </section>
 ${headFigures([[withListings, "firms with programmes listed"], [openFirms, "taking applications now"]])}
 </div>

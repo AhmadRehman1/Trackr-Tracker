@@ -398,9 +398,10 @@ sends the emails, just later.
 | **The Trackr** (`src/sources/trackr.js`) | UK Finance spring weeks, plus first-year-relevant events (eligibility like "Class of 2028" or "Final Year" is filtered out). Also internship listings with spring/insight titles, because Trackr files some smaller firms' spring weeks there (e.g. Maven Securities, CD&R, Rede Partners, Dare). And first-year spring weeks and events from its Tech list (the banks' and trading firms' technology programmes). |
 | **The Trackr: internships and placements** (same file) | Every summer internship, off-cycle internship and placement year on its Finance list, and on its Tech list when that can be read. The other sources below gather them too: firms' own boards (also searched for "internship", "summer analyst", "off-cycle" and "placement"), eFinancialCareers (extra searches), TargetJobs (its Internship and Placement types) and Higherin (its internships and placements sections). Titles are checked by `studentRoleKind` in `src/filters.js`, which leaves out graduate schemes, MBA, PhD and experienced roles. A source that can't read its internships or placements logs a warning and keeps its other listings. These are mostly for penultimate-year students. They have their own tabs on the site (Internships, Placements) and are their own choices when setting up and in Settings. Anyone who hasn't said what they're applying for gets spring weeks, insight days, work experience and events only, in the list's first tab and in their emails; the tracker asks them once, when they first open their link. The first run that lists internships and placements adds them without emailing anyone, and emails show at most 10 internships or placements per section and 15 "coming up" rows, then "and N more on your tracker". |
 | **Firms' own careers pages** (`src/sources/firm-boards.js`) | About 100 firms' own job sites: Greenhouse, Lever, Ashby and SmartRecruiters boards of trading firms, hedge funds, boutiques and fintechs (GSA, Five Rings, XTX, Optiver, Monzo...), plus the Workday and Oracle sites of banks, asset managers and insurers (J.P. Morgan, Citi, Morgan Stanley, Barclays, Deutsche Bank, Lloyds, NatWest, Marsh, BlackRock, Fidelity, LSEG, Aviva...). These often list programmes before the aggregators do, with a direct application link. Add a firm with its board in `BOARDS`. |
+| **Boards found from links** (`src/boards.js`, `data/boards.json`) | Whenever a listing from any source links to a firm's own job board, that board is remembered and read directly from the next run on, so its next programme is found without waiting for an aggregator, and a firm found one autumn is still watched the next. About 180 so far, on Greenhouse, Lever, Ashby, SmartRecruiters, Workable, Pinpoint, Teamtailor, Recruitee, Personio, BambooHR, Oracle and Workday (Workday ones only by `npm run workday`). Only jobs that say they're in the UK are kept. The first time a board is read, its internships and placements are added without emailing anyone; first-year programmes are announced. A board that answers "not found" for a week is left alone and tried again each month. A recruiter's board (three unlike firms on it, or over 30 student roles) is left out; list others in `NOT_READ`. One that fails is only in the run's log, not your email. |
 | **Higherin** (ex-RateMyPlacement) (`src/sources/higherin.js`) | "Insights" listings in banking, financial services, accountancy and business, where the employer marks them as for 1st years or the title says spring/insight. |
 | **TargetJobs** (`src/sources/targetjobs.js`) | Insight programmes, work experience and upcoming employer events in finance-related sectors. |
-| **eFinancialCareers** (`src/sources/efinancialcareers.js`) | Keyword searches ("spring week", "insight day", "first year"...), re-filtered by title, UK only, law firms excluded. |
+| **eFinancialCareers** (`src/sources/efinancialcareers.js`) | Keyword searches ("spring week", "insight day", "first year"...), and everything filed as an internship whatever it's called, re-filtered by title, UK only, law firms excluded. Each is read to its end, so what closes there comes off the site. |
 
 All sources call each site's own JSON API (the same one its frontend uses), not
 rendered pages. Shared filtering lives in `src/filters.js`:
@@ -509,7 +510,8 @@ own computer isn't turned away, so read them from there:
 npm run workday
 ```
 
-It reads each Workday board in turn (a few minutes), saves what it found in
+It reads each Workday board in turn, the 46 found from links too (10 to 20
+minutes), saves what it found in
 `data/workday.json`, and commits and pushes that file (on `main`, with
 nothing else changed; otherwise it prints the commands). The daily run then
 uses the file instead of asking Workday. Run it every week or two while
@@ -616,6 +618,7 @@ link still loads; a weekly workflow runs it and opens an issue if one breaks.
   - The first time a source is checked, its section lists everything it currently has ("first check").
   - A plain-text version is included for clients that don't show HTML.
 - **`data/opportunities.md`**: the full current list from every source, regenerated each run. Browse it on GitHub.
+- **`data/boards.json`**: the firms' job boards listings have linked to, and how reading each has gone (`src/boards.js`). Fix a firm's name here if a source got it wrong.
 - **`data/state.json`**: ids of everything seen so far, keyed `<source>:<id>`, used for the diff, plus the ids you've ticked off and the tracker issue's number. Entries from before the multi-source change were bare Trackr ids and are migrated automatically.
 
 If one source fails (for example a site changes its API), the others still run
@@ -798,10 +801,18 @@ override it, set `TRACKR_SEASON`.
 sharp", and on demand from the Actions tab). It commits `data/` back to the
 repo whenever anything changed.
 
+`.github/workflows/refresh-listings.yml` reads every source again at 10:15,
+13:15 and 16:15 UTC on weekdays and updates the website, so what opens in the
+morning is on the site the same day and what closes comes off. It has no
+email keys, so it can't email anyone, and it doesn't touch `data/`, so the
+next morning's emails still announce whatever it found. The website's
+scheduler starts it too: GitHub's own schedule has been running 6 to 16 hours
+late. `/api/admin/cron-runs` says when each one started.
+
 If the morning run fails, it opens an issue titled "The morning watcher is
 failing" (or comments on it if it's already open), and closes it once a run
-works again. The live-site checks do the same with "The live site is failing
-its checks". Watch the repository's issues (or turn on GitHub's issue
+works again. The daytime refresh does the same with "The daytime refresh is
+failing", and the live-site checks with "The live site is failing its checks". Watch the repository's issues (or turn on GitHub's issue
 notifications) to hear about them.
 
 To see the email now, run the workflow from the Actions tab with **"Send a

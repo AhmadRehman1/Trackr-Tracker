@@ -476,7 +476,7 @@ export default function App({ boot }) {
                     {tab === "mine" ? "Your applications, saved on this device" : totals ? `${totals.listed.toLocaleString("en-GB")} listed opportunities` : "Opportunities"}
                   </h1>
                   <p>
-                    Every spring week, internship and placement we can find, checked every morning. Track on this device or <a href={signupHref()}>sign up free</a> to sync across devices.
+                    Every spring week, internship and placement we can find, checked through the day. Track on this device or <a href={signupHref()}>sign up free</a> to sync across devices.
                   </p>
                   </div>
                   {/* The live numbers beside the title on computers, as on the front page. */}

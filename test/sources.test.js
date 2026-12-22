@@ -210,6 +210,32 @@ test("efc: keeps UK first-year roles once, crediting the firm behind a recruiter
   assert.match(entries[0].details, /^London · Posted /);
 });
 
+test("efc: everything filed as an internship is read to the end, whatever its title or search words, UK ones kept", async () => {
+  const asked = [];
+  agent
+    .get("https://job-search-api.efinancialcareers.com")
+    .intercept({ path: (p) => p.startsWith("/v1/efc/jobs/search?"), method: "GET" })
+    .reply(200, ({ path }) => {
+      const params = new URL(path, "https://x").searchParams;
+      if (params.get("filters.positionType") !== "INTERNSHIPS_AND_GRADUATE_TRAINEE") return { data: [] };
+      asked.push(params.get("page"));
+      // A page of nothing in the UK isn't the end: it isn't sorted.
+      if (params.get("page") === "1") return { data: Array.from({ length: 100 }, (_, i) => efcJob({ id: `ny${i}`, title: "Intern", jobLocation: { displayName: "New York, United States", country: "United States" } })) };
+      return {
+        data: [
+          efcJob({ id: "1", title: "Intern - SPG Sales", companyName: "Groupe BPCE", jobLocation: { displayName: "London, United Kingdom", city: "London", country: "United Kingdom" } }),
+          efcJob({ id: "2", title: "Vendor Sales Intern", jobLocation: { displayName: "Portsmouth, United States", country: "United States" } }),
+          efcJob({ id: "3", title: "Intern, Financial Accounting", jobLocation: { displayName: "Colombo, Sri Lanka", country: "Sri Lanka" } }),
+        ],
+      };
+    })
+    .persist();
+  const { entries, partial } = await efc.fetch();
+  assert.deepEqual(asked, ["1", "2"]);
+  assert.deepEqual(entries.map((e) => [e.id, e.company, e.wide]), [["1", "Groupe BPCE", true]]);
+  assert.equal(partial, false);
+});
+
 test("efc: a bank's compliance posting isn't mistaken for a law firm", async () => {
   fakeEfc([efcJob({ id: "1", sectors: ["COMPLIANCE_LEGAL/COMPLIANCE"] })]);
   const { entries } = await efc.fetch();
@@ -528,12 +554,12 @@ test("efc: reads further pages until one has nothing for students, and says so w
   }
   const { entries, warnings, partial } = result;
   assert.deepEqual(asked.filter((a) => a.startsWith("spring week:")), ["spring week:1", "spring week:2"]);
-  assert.equal(asked.filter((a) => a.startsWith("summer analyst:")).length, 10);
+  assert.equal(asked.filter((a) => a.startsWith("summer analyst:")).length, 20);
   assert.equal(entries.filter((e) => e.title === "Spring Week 2027").length, 100);
   assert.equal(partial, true);
   // Nothing the owner can act on: the run's log says so, not their email.
   assert.deepEqual(warnings, []);
-  assert.ok(logged.some((l) => /"summer analyst" search still had listings for students after 10 pages/.test(l)));
+  assert.ok(logged.some((l) => /"summer analyst" search still had listings for students after 20 pages/.test(l)));
 });
 
 test("efc: the same job posted again under a new id is listed once, the newer posting", async () => {

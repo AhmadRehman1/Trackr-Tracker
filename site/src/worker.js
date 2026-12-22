@@ -1107,11 +1107,13 @@ export async function alertIfNotStarted(env, result) {
  * (the 05:45 start failed, GitHub dropped or stuck the run, or it died
  * before emailing). A second run that day can't email twice: the watcher
  * skips a day that's already done, and the emails are claimed once a day
- * (morning_emails).
+ * (morning_emails). At a quarter past, three times each weekday, it has the
+ * listings read again (refreshListings).
  */
 export async function onSchedule(env, date) {
   if (isLondonAlarmTime(date)) return alarmIfNoEmails(env, date);
   if (isLondonEveningTime(date)) return remindForTomorrow(env, date);
+  if (isRefreshTime(date)) return refreshListings(env, date);
   const runTime = isLondonRunTime(date);
   const retryTime = !runTime && isLondonRetryTime(date);
   let result = null;
@@ -1232,11 +1234,34 @@ export function isLondonRunTime(date) {
   return londonHour(date) === 5 && londonMinute(date) >= 30;
 }
 
+/** True at 10:00-17:29 in London on a weekday, at a quarter past (the 10:15, 13:15 and 16:15 UTC crons; an hour later in summer). */
+export function isRefreshTime(date) {
+  const hour = londonHour(date);
+  const minute = londonMinute(date);
+  return hour >= 10 && hour <= 17 && minute >= 10 && minute < 30 && ![0, 6].includes(date.getUTCDay());
+}
+
+/**
+ * Has GitHub read every source again and update the site, emailing nobody
+ * (.github/workflows/refresh-listings.yml), so a programme that opens at
+ * 9am is here by lunchtime, not tomorrow. One that doesn't start is only
+ * recorded: the next is in a few hours, and the morning run follows.
+ */
+async function refreshListings(env, date) {
+  const result = await startWorkflow(env, "refresh-listings.yml").catch((err) => ({ started: false, reason: `couldn't reach GitHub: ${err.message}` }));
+  return recordFiring(env, date, result.started ? "listings refresh started" : `listings refresh didn't start: ${result.reason}`);
+}
+
 /** 18:00 London: the evening reminders for tomorrow (site/src/reminders.js), recorded like any firing. */
 export async function remindForTomorrow(env, date) {
   const origin = `https://${env.MAIL_DOMAIN || "ahmadstrackr.me"}`;
   const r = await eveningReminders(env, date, origin).catch((err) => ({ reason: `failed: ${err.message}` }));
   const reason = r.reason ?? `evening reminders: ${r.sent} sent${r.failed ? `, ${r.failed} failed` : ""} (${r.people} with something tomorrow)`;
+  return recordFiring(env, date, reason);
+}
+
+/** Notes what a firing that wasn't for the daily run did, in cron_runs. */
+async function recordFiring(env, date, reason) {
   await env.DB?.prepare("INSERT INTO cron_runs (at, london_hour, started, reason) VALUES (?1, ?2, NULL, ?3)")
     .bind(date.toISOString(), londonHour(date), reason)
     .run()
@@ -1280,11 +1305,7 @@ The run's log is in ${runs}. If it was turned away (billing, a token, GitHub dow
         .catch((err) => console.error("email alarm", err));
     }
   }
-  await env.DB?.prepare("INSERT INTO cron_runs (at, london_hour, started, reason) VALUES (?1, ?2, NULL, ?3)")
-    .bind(date.toISOString(), londonHour(date), reason)
-    .run()
-    .catch((err) => console.error("cron_runs", err));
-  return null;
+  return recordFiring(env, date, reason);
 }
 
 /** True at 06:00-06:29 in London: when the scheduler checks the emails went out (the 06:15 cron). */
@@ -1304,10 +1325,14 @@ async function morningEmailsSent(env, day) {
 }
 
 /** Asks GitHub to run the daily watcher now (the scheduled trigger). */
-export async function startDailyRun(env) {
+export function startDailyRun(env) {
+  return startWorkflow(env, "spring-week-check.yml");
+}
+
+async function startWorkflow(env, workflow) {
   if (!env.DISPATCH_TOKEN || !env.GITHUB_REPO) return { started: false, reason: "not set up" };
   const res = await fetch(
-    `${env.GITHUB_API_URL || "https://api.github.com"}/repos/${env.GITHUB_REPO}/actions/workflows/spring-week-check.yml/dispatches`,
+    `${env.GITHUB_API_URL || "https://api.github.com"}/repos/${env.GITHUB_REPO}/actions/workflows/${workflow}/dispatches`,
     {
       method: "POST",
       headers: {
@@ -1754,6 +1779,8 @@ async function upsertListings(db, { listings, seenAt }) {
  * `seenAt`'s day is retired too, whichever site it came from, as are
  * `keys`, listings the run found closed (a dead link, a posting taken
  * down) even if their site was only read in part.
+ * `partly` names the sources read except for some boards, and what those
+ * boards' keys start with: only their listings are left as they were.
  */
 /**
  * { pairs: [[fromKey, toKey]] } - a listing now shown under another site's
@@ -1829,7 +1856,7 @@ async function saveRunHealth(db, { sources }) {
   return { saved: clean.length };
 }
 
-async function retireListings(db, { seenAt, sources, keys }) {
+async function retireListings(db, { seenAt, sources, keys, partly = {} }) {
   if (typeof seenAt !== "string") throw new HttpError(400, "Expected { seenAt }");
   if (sources !== undefined && (!Array.isArray(sources) || !sources.every((s) => typeof s === "string"))) {
     throw new HttpError(400, "Expected sources to be a list of names");
@@ -1837,16 +1864,24 @@ async function retireListings(db, { seenAt, sources, keys }) {
   if (keys !== undefined && (!Array.isArray(keys) || !keys.every((k) => typeof k === "string"))) {
     throw new HttpError(400, "Expected keys to be a list of listing keys");
   }
+  // Sources read except for some parts: { source: [key prefixes not checked] }.
+  if (!partly || typeof partly !== "object" || Array.isArray(partly) || !Object.values(partly).every((p) => Array.isArray(p) && p.every((k) => typeof k === "string" && k))) {
+    throw new HttpError(400, "Expected partly to be { source: [key prefixes] }");
+  }
   const result = await db
     .prepare(
       `UPDATE listings SET active = 0 WHERE active = 1 AND (
          (last_seen < ?1 AND (?2 IS NULL OR substr(key, 1, instr(key, ':') - 1) IN (SELECT value FROM json_each(?2))))
+         -- Read except for some boards: what's missing has closed, unless it's on
+         -- one of those. (listings.key: json_each has a key of its own.)
+         OR (last_seen < ?1 AND substr(key, 1, instr(key, ':') - 1) IN (SELECT value FROM json_each(?4))
+             AND NOT EXISTS (SELECT 1 FROM json_each(?5) AS part WHERE substr(listings.key, 1, length(part.value)) = part.value))
          -- Closed, or the event has happened, whichever site it's from (even one that didn't load today).
          OR COALESCE(json_extract(data, '$.deadline'), json_extract(data, '$.eventDate')) < substr(?1, 1, 10)
          -- Found closed this run: a dead link, or a posting the job board says has gone.
          OR key IN (SELECT value FROM json_each(?3)))`,
     )
-    .bind(seenAt, sources === undefined ? null : JSON.stringify(sources), JSON.stringify(keys ?? []))
+    .bind(seenAt, sources === undefined ? null : JSON.stringify(sources), JSON.stringify(keys ?? []), JSON.stringify(Object.keys(partly)), JSON.stringify(Object.values(partly).flat()))
     .run();
   return { retired: result.meta?.changes ?? 0 };
 }

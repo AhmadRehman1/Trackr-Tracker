@@ -190,6 +190,22 @@ test("retiring closes listings the run found closed by key, even from a website 
   assert.equal((await admin("POST", "/api/admin/listings/retire", { seenAt: "x", keys: "trackr:a" })).status, 400);
 });
 
+test("retiring: a source read except for some boards closes what's missing, but not on those boards", async () => {
+  const { call, admin, me } = await setUp();
+  const board = (key) => ({ ...LISTINGS[1], key: `firm-boards:${key}`, deadline: null, eventDate: null });
+  await admin("POST", "/api/admin/listings", { listings: [board("greenhouse-imc-1"), board("ashby-x_y-1"), board("ashby-xzy-1"), board("lever-a-1")], seenAt: "2026-10-13T06:00:00Z" });
+  await admin("POST", "/api/admin/listings", { listings: [...LISTINGS, board("lever-a-1")], seenAt: "2026-10-14T06:00:00Z" });
+  // IMC's board and x_y's didn't answer; the rest of the firms' boards did.
+  const partly = { "firm-boards": ["firm-boards:greenhouse-imc-", "firm-boards:ashby-x_y-"] };
+  const { data } = await admin("POST", "/api/admin/listings/retire", { seenAt: "2026-10-14T06:00:00Z", sources: ["higherin"], partly });
+  assert.equal(data.retired, 1);
+  const open = (await call("GET", "/api/me", { token: me.token })).data.listings.filter((l) => l.active && l.key.startsWith("firm-boards:")).map((l) => l.key).sort();
+  assert.deepEqual(open, ["firm-boards:ashby-x_y-1", "firm-boards:greenhouse-imc-1", "firm-boards:lever-a-1"]);
+  for (const bad of [["firm-boards"], { "firm-boards": "x" }, { "firm-boards": [""] }]) {
+    assert.equal((await admin("POST", "/api/admin/listings/retire", { seenAt: "x", partly: bad })).status, 400, JSON.stringify(bad));
+  }
+});
+
 test("retiring closes anything past its date, even from a website that didn't load", async () => {
   const { call, admin, me } = await setUp();
   // The Trackr is down on the 21st, the day after Blackstone's closing date.
@@ -890,6 +906,42 @@ test("at 06:15 London the scheduler starts the run again only if the morning ema
         [true, "retry: no morning emails by 06:15"],
       ],
     );
+  } finally {
+    gh.close();
+  }
+});
+
+test("three times each weekday the scheduler has the listings refreshed, which isn't the daily run", async () => {
+  const { isRefreshTime } = await import("../site/src/worker.js");
+  const at = (time) => isRefreshTime(new Date(time));
+  for (const hour of ["10", "13", "16"]) {
+    assert.equal(at(`2026-12-22T${hour}:15:00Z`), true, `${hour}:15 GMT, a Tuesday`);
+    assert.equal(at(`2026-07-01T${hour}:15:00Z`), true, `${hour}:15 UTC in summer`);
+    assert.equal(at(`2026-12-26T${hour}:15:00Z`), false, "a Saturday");
+  }
+  // The scheduler's other firings, winter and summer.
+  for (const time of ["04:45", "05:45", "05:15", "06:15", "07:15", "17:00", "18:00"]) {
+    assert.equal(at(`2026-12-22T${time}:00Z`), false, time);
+    assert.equal(at(`2026-07-01T${time}:00Z`), false, `${time} in summer`);
+  }
+
+  const dispatches = [];
+  let answer = 204;
+  const gh = createServer((req, res) => {
+    dispatches.push(req.url);
+    res.writeHead(answer).end();
+  });
+  await new Promise((r) => gh.listen(0, r));
+  let last;
+  try {
+    const env = { DB: fakeD1(), ADMIN_TOKEN: "admin-secret", DISPATCH_TOKEN: "x", GITHUB_REPO: "o/r", GITHUB_API_URL: `http://127.0.0.1:${gh.address().port}` };
+    const fire = (time) => worker.scheduled({ scheduledTime: Date.parse(time) }, env, { waitUntil: (p) => (last = p) }).then(() => last);
+    await fire("2026-12-22T10:15:00Z");
+    assert.deepEqual(dispatches, ["/repos/o/r/actions/workflows/refresh-listings.yml/dispatches"]);
+    answer = 403;
+    await fire("2026-12-22T13:15:00Z");
+    const { runs } = await (await worker.fetch(new Request("https://t.test/api/admin/cron-runs", { headers: { Authorization: "Bearer admin-secret" } }), env)).json();
+    assert.deepEqual(runs.map((r) => [r.started, r.reason]), [[null, "listings refresh didn't start: GitHub 403"], [null, "listings refresh started"]]);
   } finally {
     gh.close();
   }

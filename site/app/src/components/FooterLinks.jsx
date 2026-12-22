@@ -42,7 +42,7 @@ export function FootMain() {
             Ahmad’s Trackr
           </a>
         </p>
-        <p>Spring weeks, internships and placements for UK students, checked every morning.</p>
+        <p>Spring weeks, internships and placements for UK students, checked through the day.</p>
       </div>
       <nav className="foot-cols" aria-label="Footer">
         {COLUMNS.map(([title, links]) => (

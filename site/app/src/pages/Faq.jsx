@@ -27,11 +27,11 @@ export default function Faq() {
         </details>
         <details>
           <summary>How is this different from The Trackr?</summary>
-          <p>It brings together spring weeks, insight days, internships, placements and events from several job sites (The Trackr, TargetJobs, Higherin and eFinancialCareers) and over 100 firms’ own careers sites: hundreds of firms in all, including smaller ones the big trackers miss. Links go to the firm’s own page wherever we can find it. You also get your own application tracker, a morning email and your dates in your calendar.</p>
+          <p>It brings together spring weeks, insight days, internships, placements and events from several job sites (The Trackr, TargetJobs, Higherin and eFinancialCareers) and over 200 firms’ own careers sites: hundreds of firms in all, including smaller ones the big trackers miss. Links go to the firm’s own page wherever we can find it. You also get your own application tracker, a morning email and your dates in your calendar.</p>
         </details>
         <details>
           <summary>Where do the listings come from, and how fresh are they?</summary>
-          <p>They’re checked every morning before 6am. Listings that close or disappear are removed, and links go to the programme’s own page where we can find it, and to the firm’s careers page until applications open.</p>
+          <p>They’re checked every morning before 6am, and three more times each weekday, so a programme that opens at 9am is usually here by lunchtime. Listings that close or disappear are removed, and links go to the programme’s own page where we can find it, and to the firm’s careers page until applications open.</p>
         </details>
         <details>
           <summary>Is this The Trackr?</summary>
