@@ -3,9 +3,11 @@ import { useApp } from "../App.jsx";
 import { STATUS_LABELS } from "../lib/constants.js";
 import { SORTS } from "../lib/listings.js";
 import { ACTIVE, CLOSED, floorOf } from "../lib/board.js";
-import { formatDate } from "../lib/dates.js";
+import { daysUntil, formatDate } from "../lib/dates.js";
 import { useDragToStage } from "../lib/drag.js";
+import { store } from "../lib/storage.js";
 import { flash, Reveal, reducedMotion, useGlide } from "../lib/motion.jsx";
+import Quiet from "./Quiet.jsx";
 import BoardCard, { openCards } from "./BoardCard.jsx";
 import { SkeletonCard } from "./Card.jsx";
 
@@ -18,6 +20,11 @@ const STAGE_EMPTY = {
   interview: "No interviews yet. When you’re invited, paste the email above.",
   offer: "No offers yet. This is where they land.",
 };
+
+// Asked once, when there are applications to share reply times from.
+const OFFER_FROM = 3;
+// A season worth a picture: this many applications.
+const RECAP_FROM = 5;
 
 /** A stage as a tower: a floor for each application in it, red when its date is within a week, lit when it's later. The words beside it say the same. */
 function Tower({ floors }) {
@@ -32,7 +39,20 @@ function Tower({ floors }) {
 
 /** My applications: what you're still in for, one column per stage. Cards are dragged between stages, or moved with their own menu, and glide to their place. */
 export default function Pipeline() {
-  const { data, updateView, saveProgress, showToast, demo } = useApp();
+  const { data, updateView, saveProgress, showToast, demo, setSettingsOpen } = useApp();
+  // Your own calendar feed is in Settings, where few people look.
+  const openCalendar = () => {
+    setSettingsOpen(true);
+    // Once Settings has opened (Reveal grows it), or the scroll aims at where the box was.
+    requestAnimationFrame(() =>
+      requestAnimationFrame(async () => {
+        const box = document.getElementById("calendar-box");
+        await Promise.allSettled((box?.closest(".settings")?.parentElement?.getAnimations?.() ?? []).map((a) => a.finished));
+        box?.scrollIntoView({ block: "center", behavior: reducedMotion() ? "auto" : "smooth" });
+        document.getElementById("cal-apple")?.focus({ preventScroll: true });
+      }),
+    );
+  };
   const mine = useRef(null);
   const board = useRef(null);
   const [showClosed, setShowClosed] = useState(false);
@@ -122,6 +142,29 @@ export default function Pipeline() {
     setTimeout(() => document.getElementById(`card-${key}`)?.scrollIntoView({ block: "start", behavior: reducedMotion() ? "auto" : "smooth" }), reducedMotion() ? 0 : 480);
   };
 
+  // "Share your season" (Recap.jsx), fetched when it's asked for.
+  const [recap, setRecap] = useState(false);
+  const [Recap, setRecapCode] = useState(null);
+  const openRecap = () => {
+    setRecap(true);
+    if (!Recap)
+      import("./Recap.jsx").then(
+        (m) => setRecapCode(() => m.default),
+        () => {
+          setRecap(false);
+          showToast("Couldn’t open that. Check your connection and try again.");
+        },
+      );
+  };
+
+  // The plan for the next online test (TestPlan.jsx), fetched only by someone who has one coming.
+  const [TestPlan, setPlanCode] = useState(null);
+  const [planFailed, setPlanFailed] = useState(false);
+  const wantsPlan = !!data && Object.values(data.progress).some((p) => p.status === "online_test" && p.nextStep);
+  useEffect(() => {
+    if (wantsPlan && !TestPlan) import("./TestPlan.jsx").then((m) => setPlanCode(() => m.default), () => setPlanFailed(true));
+  }, [wantsPlan, TestPlan]);
+
   const dragging = useDragToStage(mine, (key, to) => {
     const listing = now.current.listings.find((l) => l.key === key);
     if (listing) move(listing, to);
@@ -142,6 +185,8 @@ export default function Pipeline() {
   const floors = (status) => stages[status].map((l) => floorOf(data.progress[l.key]));
   const active = ACTIVE.some((s) => stages[s].length);
   const closed = CLOSED.reduce((n, s) => n + stages[s].length, 0);
+
+  const testAhead = !planFailed && stages.online_test.some((l) => data.progress[l.key].nextStep && daysUntil(data.progress[l.key].nextStep) >= 0);
 
   const onFocus = (e) => {
     const key = e.target.type === "date" && e.target.closest("[data-card]")?.dataset.card;
@@ -191,6 +236,7 @@ export default function Pipeline() {
 
   return (
     <section id="mine" ref={mine} role="tabpanel" aria-labelledby="tab-mine" onFocusCapture={onFocus} onBlurCapture={onBlur}>
+      {testAhead && (TestPlan ? <TestPlan data={data} demo={demo} openCalendar={openCalendar} /> : <div className="plan night is-waiting" aria-hidden="true" />)}
       <button type="button" id="invite-open" className="assistant-launcher invite-open press" aria-haspopup="dialog" onClick={() => openInvite()}>
         <span className="launcher-label">Paste an invite email</span>
         <span className="launcher-hint">Invited to a test or an interview? We’ll find the stage and the date.</span>
@@ -206,6 +252,7 @@ export default function Pipeline() {
           }}
         />
       )}
+      <Quiet data={data} onMove={move} saveProgress={saveProgress} showToast={showToast} />
       {active && <StageBar stages={stages} floors={floors} />}
       {active && (
         <p className="board-key">
@@ -243,6 +290,24 @@ export default function Pipeline() {
             <div className="closed-board">{CLOSED.filter((s) => stages[s].length).map(stage)}</div>
           </Reveal>
         </div>
+      )}
+      {tracked.length >= RECAP_FROM && (
+        <p className="recap-open">
+          <button type="button" className="button quiet press" id="recap-open" onClick={openRecap}>
+            Share your season
+          </button>
+          <span>A picture of how it’s going, with no firms named.</span>
+        </p>
+      )}
+      {tracked.length >= OFFER_FROM && <ShareTimes />}
+      {recap && Recap && (
+        <Recap
+          data={data}
+          onClose={() => {
+            setRecap(false);
+            requestAnimationFrame(() => document.getElementById("recap-open")?.focus({ preventScroll: true }));
+          }}
+        />
       )}
       {/* While a card is being dragged: the two stages that aren't columns, at the foot of the screen. */}
       {dragging && (
@@ -306,5 +371,41 @@ function StageBar({ stages, floors }) {
         </button>
       ))}
     </nav>
+  );
+}
+
+/** Asks, once, whether to share reply times (Settings has the switch). Nothing's shared unless they say so. */
+function ShareTimes() {
+  const { data, demo, setData, call, showToast } = useApp();
+  const [asked, setAsked] = useState(() => !!store("asked-timings"));
+  if (demo || asked || !data?.me || data.me.shareTimings !== false) return null;
+  const answer = async (yes) => {
+    try {
+      if (yes) {
+        const me = await call("PUT", "/api/me/settings", { shareTimings: true });
+        setData((d) => ({ ...d, me }));
+        showToast("Thank you. You can turn it off in Settings.");
+      }
+      store("asked-timings", "1");
+      setAsked(true);
+    } catch {
+      showToast("Couldn’t save that. Check your connection and try again.");
+    }
+  };
+  return (
+    <section className="share-times" aria-labelledby="share-times-h">
+      <h2 id="share-times-h">How long do firms take to reply?</h2>
+      <p>
+        Share when your applications move on, and each firm’s page can say. We note the date you mark each stage, from now on. A figure shows once at least 5 people have shared one, and never says whose. Turn it off in Settings and your dates are deleted.
+      </p>
+      <p className="button-row">
+        <button type="button" className="button quiet press" onClick={() => answer(true)}>
+          Share my dates
+        </button>
+        <button type="button" className="link-button" onClick={() => answer(false)}>
+          No thanks
+        </button>
+      </p>
+    </section>
   );
 }

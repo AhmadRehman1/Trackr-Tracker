@@ -16,7 +16,7 @@ import HeadFigures from "./components/HeadFigures.jsx";
 import Landing from "./components/Landing.jsx";
 import Tabs from "./components/Tabs.jsx";
 import Browse from "./components/Browse.jsx";
-import Pipeline from "./components/Pipeline.jsx";
+import { SkeletonCard } from "./components/Card.jsx";
 import Settings from "./components/Settings.jsx";
 import EmailChoice from "./components/EmailChoice.jsx";
 import Onboarding from "./components/Onboarding.jsx";
@@ -117,22 +117,42 @@ function withOutbox(fetched, token) {
   return { ...data, progress };
 }
 
-/** The Stats tab is only the owner's, so its code is fetched when it's opened, not by everyone. */
-function OwnerPanel() {
-  const [Panel, setPanel] = useState(null);
+// Parts of the app fetched on their own, so the list doesn't wait for them:
+// My applications (fetched quietly once the list is up, so it's there on the
+// first tap, and offline), and the Stats tab, which is only the owner's.
+const PARTS = {
+  mine: { load: () => import("./components/Pipeline.jsx"), what: "your applications" },
+  stats: { load: () => import("./components/OwnerStats.jsx"), what: "the stats" },
+};
+const loaded = {};
+const fetchPart = (id) => PARTS[id].load().then((m) => (loaded[id] = m.default));
+
+function Part({ id }) {
+  const [, redraw] = useState(0);
   const [failed, setFailed] = useState(false);
+  const get = () => {
+    setFailed(false);
+    fetchPart(id).then(() => redraw((n) => n + 1), () => setFailed(true));
+  };
   useEffect(() => {
-    import("./components/OwnerStats.jsx").then(
-      (m) => setPanel(() => m.default),
-      () => setFailed(true),
-    );
-  }, []);
+    if (!loaded[id]) get();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const Panel = loaded[id];
   if (Panel) return <Panel />;
-  return failed ? (
-    <div className="message">
-      <h2>Couldn’t load the stats</h2>
-      <p>Check your connection and refresh the page.</p>
-    </div>
+  if (failed)
+    return (
+      <div className="message">
+        <h2>Couldn’t load {PARTS[id].what}</h2>
+        <p>Check your connection, then try again.</p>
+        <button type="button" className="button" onClick={get}>
+          Try again
+        </button>
+      </div>
+    );
+  return id === "mine" ? (
+    <section id="mine" role="tabpanel" aria-labelledby="tab-mine">
+      <ol className="cards">{Array.from({ length: 3 }, (_, i) => <SkeletonCard key={i} />)}</ol>
+    </section>
   ) : null;
 }
 
@@ -440,6 +460,13 @@ export default function App({ boot }) {
     };
   }, [saver, updateView]);
 
+  // My applications, before it's asked for.
+  useEffect(() => {
+    if (!data || home || loaded.mine) return;
+    const t = setTimeout(() => fetchPart("mine").catch(() => {}), 1500);
+    return () => clearTimeout(t);
+  }, [!data]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // ------------------------------------------------------------ actions
 
   // Dates taken off by a move to another stage, by listing: moving it back (Undo, on the list or the board) puts its date back.
@@ -462,7 +489,7 @@ export default function App({ boot }) {
       }
       setData((d) => ({
         ...d,
-        progress: { ...d.progress, [key]: { status: "not_started", note: "", nextStep: null, ...d.progress[key], ...change } },
+        progress: { ...d.progress, [key]: { status: "not_started", note: "", nextStep: null, ...d.progress[key], ...change, updatedAt: new Date().toISOString() } },
       }));
       if (demo) setSave("Saved on this device");
       else saver.queue(key, change, delay);
@@ -601,8 +628,8 @@ export default function App({ boot }) {
               )}
               <div key={tab} id="panel" className={switched ? "a-slide" : undefined}>
                 {tab === "browse" && <Browse />}
-                {tab === "mine" && <Pipeline />}
-                {tab === "stats" && <OwnerPanel />}
+                {tab === "mine" && <Part key="mine" id="mine" />}
+                {tab === "stats" && <Part key="stats" id="stats" />}
               </div>
             </>
           )

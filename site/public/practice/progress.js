@@ -1,6 +1,7 @@
 // /practice: fills in "Where you left off", "Your progress" and each drill card's best score
 // from the scores kept on this device (engine.js, "trackr-practice").
 import { bestOf, h, loadAll } from "./engine.js";
+import { weakTopics } from "./weak-topics.js";
 
 const all = loadAll();
 const names = Object.fromEntries([...document.querySelectorAll(".drill-card-title a")].map((a) => [a.getAttribute("href").split("/").pop(), a.textContent]));
@@ -25,19 +26,8 @@ if (board && tried.length) {
     .sort((a, b) => b.last.t - a.last.t);
   // The last three, at the top of the page.
   document.getElementById("left-off-list")?.replaceChildren(...rows.slice(0, 3).map((x) => h("li", {}, h("a", { href: `/practice/${x.slug}` }, h("strong", {}, names[x.slug]), h("span", {}, `Best ${x.best.l}, ${when(x.last.t)}`)))));
-  // Question types across every run, weakest first.
-  const topics = {};
-  for (const [, runs] of tried)
-    for (const run of runs)
-      for (const [t, [ok, n]] of Object.entries(run.topics || {})) {
-        const x = (topics[t] ||= [0, 0]);
-        x[0] += ok;
-        x[1] += n;
-      }
-  const weak = Object.entries(topics)
-    .filter(([, [, n]]) => n >= 3)
-    .sort((a, b) => a[1][0] / a[1][1] - b[1][0] / b[1][1])
-    .slice(0, 5);
+  // The kinds of question you get wrong most lately, weakest first.
+  const weak = weakTopics(all).filter((t) => names[t.drill]).slice(0, 5);
   board.replaceChildren(
     h(
       "div",
@@ -54,8 +44,9 @@ if (board && tried.length) {
           "div",
           { class: "weak-spots" },
           h("h3", { class: "result-head" }, "Your weak spots"),
-          h("p", { class: "section-lede" }, "The question types you get wrong most often, across every drill."),
-          h("ul", { class: "weak-list" }, weak.map(([t, [ok, n]]) => h("li", {}, h("span", {}, t), h("span", { class: "num" }, `${Math.round((100 * ok) / n)}% right of ${n}`)))),
+          h("p", { class: "section-lede" }, "The kinds of question you’ve been getting wrong lately. Get one right for a while and it leaves the list."),
+          h("ul", { class: "weak-list" }, weak.map((t) => h("li", {}, h("span", {}, `${t.topic} (${names[t.drill]})`), h("span", { class: "num" }, `${t.right} of your last ${t.of}`)))),
+          h("p", {}, h("a", { class: "button", href: "/practice/weak-spots" }, "Practise your weak spots")),
         )
       : "",
     h(

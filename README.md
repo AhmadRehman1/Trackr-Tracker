@@ -276,6 +276,14 @@ only shown to you.
   which types to hear about (spring weeks, insight, work experience, events).
   Each person's email follows their own settings. Reminders for your own test
   and interview dates still come on the day before and the day itself.
+- **Saved searches**: "Save this search" on the list keeps up to five
+  (`saved_searches`); new matches lead the morning email or Monday's roundup.
+- **Reply times**: people who turn it on in Settings share the date each of
+  their applications moved stage (`stage_dates`). A firm's page says how long
+  it usually takes to reply once five people have one (`site/src/timings.js`).
+- **Link previews**: `/card/<firm>.png` is the firm's tower as it is today
+  (`site/src/card.js`). `node scripts/firm-card.mjs` remakes the night and the
+  letters it's drawn from.
 - **Calendar** (in Settings): **Apple Calendar**, **Google Calendar** or
   **Copy link** subscribes your calendar to a private feed of your test and
   interview dates (with a reminder at 6pm the evening before) and the dates of

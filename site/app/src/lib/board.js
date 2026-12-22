@@ -63,3 +63,31 @@ export function byFirm(rows) {
   }
   return [...out.values()];
 }
+
+// How long without news before an application counts as gone quiet.
+const QUIET_DAYS = { applied: 21, online_test: 14, interview: 10 };
+const DAY_MS = 86_400_000;
+
+/**
+ * Applications with no news for a while: [{ l, status, days, since }], the
+ * quietest first. Counted from when it was last changed on the tracker, or
+ * from its test or interview if that's later. One with a date still ahead
+ * isn't quiet. "Still waiting" saves it again, which starts the count afresh.
+ */
+export function quietOnes(listings, progress, now = Date.now()) {
+  const out = [];
+  for (const l of listings) {
+    const p = progress[l.key];
+    const limit = QUIET_DAYS[p?.status];
+    if (!limit || !p.updatedAt) continue;
+    if (p.nextStep && daysUntil(p.nextStep) >= 0) continue;
+    const date = p.nextStep ? Date.parse(`${p.nextStep}T00:00:00Z`) : 0;
+    const from = Math.max(Date.parse(p.updatedAt), date);
+    const days = Math.floor((now - from) / DAY_MS);
+    if (days >= limit) out.push({ l, status: p.status, days, since: date && date >= Date.parse(p.updatedAt) ? p.status : "news" });
+  }
+  return out.sort((a, b) => b.days - a.days);
+}
+
+/** "3 weeks", "10 days", "2 months". */
+export const spell = (days) => (days < 14 ? `${days} days` : days < 63 ? `${Math.floor(days / 7)} weeks` : `${Math.floor(days / 30.4)} months`);

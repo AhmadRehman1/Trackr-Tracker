@@ -18,7 +18,7 @@ export default function Settings() {
   const [version, setVersion] = useState(0);
   const savedHere = useRef(false);
   const frequency = me?.emailsOn === false ? "off" : me?.frequency;
-  const shape = `${me?.name}|${frequency}|${(me?.types ?? []).join()}|${me?.university}|${me?.year}`;
+  const shape = `${me?.shareTimings}|${me?.name}|${frequency}|${(me?.types ?? []).join()}|${me?.university}|${me?.year}`;
   useEffect(() => {
     if (savedHere.current) savedHere.current = false;
     else {
@@ -37,7 +37,7 @@ export default function Settings() {
       setNote({ text: "Pick at least one type.", error: true });
       return;
     }
-    const body = { name: form.name.value.trim(), types, emailsOn: chosen !== "off", university: form.university.value || null, year: form.year.value || null };
+    const body = { name: form.name.value.trim(), types, emailsOn: chosen !== "off", university: form.university.value || null, year: form.year.value || null, shareTimings: form.shareTimings.checked };
     if (chosen !== "off") body.frequency = chosen;
     try {
       const updated = await call("PUT", "/api/me/settings", body);
@@ -138,6 +138,22 @@ export default function Settings() {
                   </span>
                 </label>
               ))}
+            </div>
+          </fieldset>
+          {/* Off unless you turn it on (site/src/timings.js). */}
+          <fieldset className="set-group" id="set-timings">
+            <div className="set-group-head">
+              <legend>How long firms take to reply</legend>
+              <p>Hardly any firm says. Between us, we can.</p>
+            </div>
+            <div className="set-group-body onb-options">
+              <label className="onb-option">
+                <input type="checkbox" name="shareTimings" defaultChecked={!!me.shareTimings} />
+                <span className="onb-text">
+                  <strong>Share when my applications move on</strong>
+                  <span>From now on we note the date you mark each stage. A firm’s usual reply time shows once at least 5 people have shared one, and never says whose. Turn this off and your dates are deleted.</span>
+                </span>
+              </label>
             </div>
           </fieldset>
           {/* Stays at the foot of the screen while you scroll the form. */}

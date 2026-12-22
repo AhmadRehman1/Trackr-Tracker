@@ -8,6 +8,8 @@
 // never differ). `?l=<key>` is a share link to one listing: the page shows
 // it first and the link preview names it.
 
+import { replyIn } from "../app/src/lib/reply-time.js";
+import { MIN_PEOPLE } from "./timings.js";
 import { namesAFirm, slugOf } from "../app/src/lib/firms.js";
 import { CALLED } from "../app/src/lib/firm-names.js";
 import { firstYearsOf, WIDE_KINDS } from "../app/src/lib/tags.js";
@@ -408,13 +410,18 @@ ${rows.slice(0, LIKE).map((r) => openCard(r, now)).join("\n")}
 </section>`;
 }
 
-function applySection(firm) {
+/** "Usually replies about 12 days after you apply", once enough people have shared theirs (timings.js). */
+const replyLine = (firm, days) =>
+  days ? `<p class="firm-reply"><strong>Usually replies in about ${replyIn(days)}</strong> <span>From applying to hearing back, going by at least ${MIN_PEOPLE} students who shared theirs from their own trackers. Plenty hear later, or not at all.</span></p>` : "";
+
+function applySection(firm, replies) {
   const info = FIRMS.find((f) => f.name === firm.name);
   if (!info)
     return `<section class="firm-section firm-apply" aria-labelledby="apply-title">
   <h2 class="section-title" id="apply-title">Get ready to apply</h2>
   <p class="section-lede">We haven’t checked what ${esc(firm.name)}’s application involves. Many firms start with an online test or a video interview, and both get easier with practice.</p>
   <ul class="firm-links"><li><a href="/practice">Free practice tests</a></li><li><a href="/test-prep">What other firms ask for</a></li></ul>
+  ${replyLine(firm, replies)}
 </section>`;
   const tests = info.tests.filter((t) => t !== "own");
   const practice = PROVIDERS.filter((p) => tests.includes(p.name) && p.url);
@@ -430,6 +437,7 @@ function applySection(firm) {
   ${tests.length ? `<p class="firm-tests"><span class="label">Usually</span> ${tests.map(esc).join(" · ")}</p>` : ""}
   ${drills ? `<h3 class="firm-apply-head">Practise it here, free</h3>\n  <ul class="firm-links">${drills.drills.map((d) => `<li><a href="/practice/${d.slug}">${esc(d.name)}</a></li>`).join("")}</ul>` : ""}
   ${links ? `<h3 class="firm-apply-head">Official advice and practice</h3>\n  <ul class="firm-links">${links}</ul>` : ""}
+  ${replyLine(firm, replies)}
   <p class="small">Firms change their tests from year to year, so the invite you get has the final word. <a href="/test-prep#${prepId}">More on test preparation</a></p>
 </section>`;
 }
@@ -464,8 +472,12 @@ ${svg}
 </div>`;
 }
 
-/** The page's own content: what goes in faq.html's <main>, before its closing call to action. `firms` (every firm) adds firms like it at the end. */
-export function firmBody(firm, { sharedKey = null, now = today(), year = cycleYear(), firms = null } = {}) {
+/**
+ * Where each of a firm's programmes stands, and the page's sections in the
+ * list's own order (OPEN_SECTIONS in dates.js). The tower on the page and the
+ * one in its link preview both stack their floors in this order.
+ */
+function standing(firm, now, sharedKey = null) {
   const open = firm.listings.filter((l) => isOpen(l, now));
   // An event with a day of its own isn't "no date", even with no closing date for
   // signing up. A spring week with one is: it's the day it starts, and you apply long before.
@@ -474,6 +486,23 @@ export function firmBody(firm, { sharedKey = null, now = today(), year = cycleYe
   const undated = firm.listings.filter((l) => unconfirmed(l, now) && !onItsDay(l));
   const rest = firm.listings.filter((l) => !open.includes(l) && !unconfirmed(l, now));
   const [due, later] = [rest.filter(isDue), rest.filter((l) => !isDue(l))];
+  const groups = [openSection(open, firm, now, sharedKey), eventsSection(events, firm, now, sharedKey), undatedSection(undated, firm, now, sharedKey), dueSection(due, firm, now, sharedKey), laterSection(later, firm, now, sharedKey)].filter(Boolean);
+  return { open, events, undated, later, groups };
+}
+
+/** What a firm's link preview is drawn from (card.js): its name, a line, and its tower's floors. */
+export function firmCard(firm, now = today()) {
+  const { open, later, groups } = standing(firm, now);
+  const next = open.map((l) => l.deadline).filter(Boolean).sort()[0];
+  const n = firm.listings.length;
+  const line = !n ? "Nothing listed yet" : !open.length ? `${plural(n, "programme")} ${later.length === n ? "opening later" : "listed"}` : `${open.length} open now${next ? `, next closes ${CARD_DAY.format(new Date(`${next}T00:00:00Z`))}` : ""}`;
+  return { name: firm.name, line, seed: firm.slug, blocks: groups.map(({ rows }) => rows.map((l) => lightOf(l, now))) };
+}
+const CARD_DAY = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+
+/** The page's own content: what goes in faq.html's <main>, before its closing call to action. `firms` (every firm) adds firms like it at the end. */
+export function firmBody(firm, { sharedKey = null, now = today(), year = cycleYear(), firms = null, replies = null } = {}) {
+  const { open, events, undated, groups } = standing(firm, now, sharedKey);
   const unsure = undated.length;
   const next = open.find((l) => l.deadline);
   const daysLeft = next ? Math.round((Date.parse(next.deadline) - Date.parse(now)) / 86_400_000) : NaN;
@@ -481,8 +510,6 @@ export function firmBody(firm, { sharedKey = null, now = today(), year = cycleYe
   const counts = firm.listings.length
     ? `${firm.listings.length} ${firm.listings.length === 1 ? "programme" : "programmes"} listed${open.length ? `, ${open.length} taking applications now` : ", none taking applications yet"}${unsure ? `, ${unsure} ${unsure === 1 ? "date" : "dates"} not confirmed` : ""}${next ? `. Next closing date: ${day(next.deadline)}` : ""}${!open.length && events.length ? `. Next event: ${day(events.map((l) => l.eventDate).sort()[0])}` : ""}.`
     : `Nothing from ${firm.name} is listed right now. Programmes usually open between September and January, and we check every morning.`;
-  // Where each stands, in the list's own order (OPEN_SECTIONS in dates.js).
-  const groups = [openSection(open, firm, now, sharedKey), eventsSection(events, firm, now, sharedKey), undatedSection(undated, firm, now, sharedKey), dueSection(due, firm, now, sharedKey), laterSection(later, firm, now, sharedKey)].filter(Boolean);
   const sections = groups.map(({ html }) => html).join("\n");
   // A long list can be narrowed to one kind of programme (firms.js).
   const types = TYPES.map((t) => [t, firm.listings.filter((l) => typeOf(l) === t).length]).filter(([, count]) => count);
@@ -529,7 +556,7 @@ ${row(shared, firm, now, { shared: true, dated: true, id: false })}
 ${chips}${sections}
 </div>
 <aside class="firm-aside" aria-label="About ${esc(firm.name)}">
-${applySection(firm)}
+${applySection(firm, replies)}
 </aside>
 </div>
 ${likeSection(firm, firms, now) || '<p class="firm-back"><a href="/firms">Every firm, A to Z</a></p>'}`;
@@ -670,9 +697,9 @@ export function firmMeta(firm, { sharedKey = null, now = today(), year = cycleYe
 /**
  * faq.html with this page's head (title, description, canonical, link
  * preview) and `body` in place of the questions. Keeps faq.html's closing
- * call to action and footer. `script`: one more of our own scripts to load.
+ * call to action and footer. `script`: one more of our own scripts to load. `image`: { url, width, height, alt } for the link preview, instead of the site's own.
  */
-export function inTemplate(html, { title, description, ogTitle = title, ogDescription = description, url, body, ld = null, noindex = false, script = null }) {
+export function inTemplate(html, { title, description, ogTitle = title, ogDescription = description, url, body, ld = null, noindex = false, script = null, image = null }) {
   const start = html.indexOf('<main class="wrap" id="content">');
   const end = html.indexOf('<section class="cta night"');
   if (start < 0 || end < start) throw new Error("faq.html has changed: can't find where its content starts and ends");
@@ -684,6 +711,7 @@ export function inTemplate(html, { title, description, ogTitle = title, ogDescri
     .replace(/<meta property="og:url" content="[^"]*">/, `<meta property="og:url" content="${esc(url)}">`)
     .replace(/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${esc(ogTitle)}">`)
     .replace(/<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${esc(ogDescription)}">`)
+    .replace(/<meta property="og:image" content="[^"]*">/, (tag) => (image ? `<meta property="og:image" content="${esc(image.url)}">\n<meta property="og:image:width" content="${image.width}">\n<meta property="og:image:height" content="${image.height}">\n<meta property="og:image:alt" content="${esc(image.alt)}">` : tag))
     .replace("</head>", `${noindex ? '<meta name="robots" content="noindex, follow">\n' : ""}${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>\n` : ""}<script src="/share.js" defer></script>\n${script ? `<script src="${script}" defer></script>\n` : ""}</head>`)
     .replace('<body class="guest content-page">', '<body class="guest content-page firm-page">');
   return `${head}<main class="wrap" id="content">\n${body}\n\n${html.slice(end)}`;

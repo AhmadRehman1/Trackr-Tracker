@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useApp } from "../App.jsx";
-import { FIRM_BATCH, PREVIEW_COUNT, TOGGLES, TYPES } from "../lib/constants.js";
+import { DEFAULT_VIEW, FIRM_BATCH, PREVIEW_COUNT, TOGGLES, TYPES } from "../lib/constants.js";
 import { describeWhen, OPEN_SECTIONS } from "../lib/dates.js";
 import { firmPath } from "../lib/firms.js";
 import { byFirm, campusOf, cityCounts, soonestOf, filtersOn, isNew, matchingListings, openingLabel, openRank, resolveType, tagCounts, typeCounts } from "../lib/listings.js";
@@ -9,6 +9,9 @@ import { Launcher } from "./Assistant.jsx";
 import { useGlide, useLinger } from "../lib/motion.jsx";
 import { Floors, lightOf } from "./Skyline.jsx";
 import Card, { SkeletonCard } from "./Card.jsx";
+import { newIn } from "../lib/saved.js";
+import { nameOf, searchOf } from "../lib/saved-query.js";
+import { viewFromSearch } from "../lib/viewUrl.js";
 import Finder, { isWide, listLine } from "./Finder.jsx";
 import StatsBar from "./StatsBar.jsx";
 
@@ -284,6 +287,7 @@ export default function Browse() {
             ) : null}
           </p>
           <Launcher />
+          <Saved />
         </div>
         <button type="button" className="filters-toggle" aria-expanded={filtersOpen} aria-controls="filter-body" onClick={() => setFiltersOpen(!filtersOpen)}>
           {filtersOpen ? "Hide filters" : filterCount ? `Filters (${filterCount})` : "Filters and sort"}
@@ -407,6 +411,7 @@ export default function Browse() {
             Clear filters
           </button>
         )}
+        <SaveSearch view={{ ...view, type }} />
       </div>
       <ol className={`cards firms-list${sectioned ? " has-sections" : ""}`} id="cards" ref={list} onFocusCapture={onFocus}>
         {!shown ? (
@@ -504,6 +509,72 @@ const OPEN_ALL_UP_TO = 8;
 const total = (n, one) => `${n.toLocaleString("en-GB")} ${one}${n === 1 ? "" : "s"}`;
 
 /** Nothing to show: what's empty, one line on what to do about it, and the button that does it. */
+/** "Save this search": kept with your tracker, and in your morning email when something new matches. */
+function SaveSearch({ view }) {
+  const { data, demo, setData, call, showToast } = useApp();
+  const [busy, setBusy] = useState(false);
+  const query = searchOf(view);
+  // A type on its own is what your emails cover already.
+  if (demo || !data?.searches || !filtersOn({ ...view, status: "todo" })) return null;
+  const kept = data.searches.find((s) => s.query === query);
+  if (kept) return <span className="search-kept">Search saved</span>;
+  const save = async () => {
+    setBusy(true);
+    try {
+      const { searches } = await call("POST", "/api/me/searches", { query });
+      setData((d) => ({ ...d, searches }));
+      showToast(data.me.emailsOn ? "Saved. We’ll email you when something new matches." : "Saved. Your emails are off, so look here for what’s new.");
+    } catch (err) {
+      showToast(err.status ? err.message : "Couldn’t save that. Check your connection and try again.");
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <button type="button" className="link-button" id="save-search" disabled={busy} onClick={save}>
+      Save this search
+    </button>
+  );
+}
+
+/** Your saved searches, under the list's search: what each is called, how many are new this week, and a way to remove it. */
+function Saved() {
+  const { data, setData, call, updateView, showToast } = useApp();
+  const searches = data?.searches ?? [];
+  const news = useMemo(() => new Map(searches.map((s) => [s.id, newIn(s.query, data)])), [searches, data?.listings]);
+  if (!searches.length) return null;
+  const remove = async (s) => {
+    try {
+      const { searches } = await call("DELETE", `/api/me/searches/${s.id}`);
+      setData((d) => ({ ...d, searches }));
+      showToast(`Removed ${nameOf(s.query)}.`, async () => {
+        const back = await call("POST", "/api/me/searches", { query: s.query }).catch(() => null);
+        if (back) setData((d) => ({ ...d, searches: back.searches }));
+      });
+    } catch {
+      showToast("Couldn’t remove that. Check your connection and try again.");
+    }
+  };
+  return (
+    <section className="saved" aria-labelledby="saved-h">
+      <h2 id="saved-h">Saved searches</h2>
+      <ul>
+        {searches.map((s) => (
+          <li key={s.id}>
+            <button type="button" className="saved-go" onClick={() => updateView({ ...DEFAULT_VIEW, tab: "browse", type: "all", ...viewFromSearch(s.query) })}>
+              {nameOf(s.query)}
+              {news.get(s.id) > 0 && <span className="saved-new">{news.get(s.id)} new</span>}
+            </button>
+            <button type="button" className="saved-off" onClick={() => remove(s)}>
+              Remove<span className="visually-hidden"> {nameOf(s.query)}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 function Empty({ q, view, type, filtered, updateView, clear }) {
   const [title, hint, label, act] = q
     ? [`Nothing matches “${q}”.`, "Check the spelling, or try just the firm’s name.", "Clear search", () => updateView({ q: "" })]

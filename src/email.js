@@ -119,9 +119,11 @@ export function renderEmail({
   const fresh = sections.flatMap((s) =>
     s.entries.map((e) => ({
       ...e,
-      sourceName: ["trackr", "opened", "followed", "first-years", "opening-soon"].includes(s.sourceId) ? null : s.name,
+      sourceName: ["trackr", "opened", "followed", "saved", "first-years", "opening-soon"].includes(s.sourceId) ? null : s.name,
       // "Tell me when it opens": the person asked about these.
       ...(s.sourceId === "followed" ? { followed: true } : {}),
+      // New, and matches a search they saved on the list.
+      ...(s.sourceId === "saved" ? { saved: true } : {}),
       // Already listed, and just found to take first years (src/personal.js).
       ...(s.sourceId === "first-years" ? { firstYearNews: true } : {}),
       // Not open yet, and due to open within two weeks (weekly roundups, src/personal.js).
@@ -168,7 +170,9 @@ export function renderEmail({
     urgent > 0 && `${urgent} closing within ${SOON_DAYS} days`,
   ].filter(Boolean);
   const intro =
-    alertsOnly && followed.length > 0
+    alertsOnly && followed.length === 0 && fresh.length > 0
+    ? "New, and a match for a search you saved."
+    : alertsOnly && followed.length > 0
     ? `You asked us to tell you when ${followed.length === 1 ? "this" : "these"} opened.`
     : alertsOnly
     ? null
@@ -180,7 +184,7 @@ export function renderEmail({
 
   const words = trackerWords(trackerKind, personal || !!trackerUrl);
   const view = {
-    edition: alertsOnly ? (followed.length ? "Opening alert" : "Tracker reminder") : welcome ? "Your first update" : weekly ? "Weekly roundup" : "Morning update",
+    edition: alertsOnly ? (followed.length ? "Opening alert" : fresh.length ? "Saved search" : "Tracker reminder") : welcome ? "Your first update" : weekly ? "Weekly roundup" : "Morning update",
     groups,
     closings: [...fresh, ...comingUp],
     comingUp,
@@ -268,14 +272,20 @@ function groupNew(all) {
   if (followed.length > 0) {
     groups.push({ title: "Opened, as you asked", highlight: true, entries: followed });
   }
+  // Then what matches the searches they saved.
+  const saved = all.filter((e) => e.saved && !e.followed).sort(byDate);
+  if (saved.length > 0) {
+    const names = [...new Set(saved.map((e) => e.savedSearch))];
+    groups.push({ title: "New for your saved searches", note: `${names.join("; ")}. Remove a search on the list to stop these`, highlight: true, entries: saved });
+  }
   // Internships already listed that we've just found take first years: news to a first year.
-  const firstYears = all.filter((e) => e.firstYearNews && !e.followed).sort(byDate);
+  const firstYears = all.filter((e) => e.firstYearNews && !e.followed && !e.saved).sort(byDate);
   if (firstYears.length > 0) {
     groups.push({ title: "Internships that take first years", note: "Already listed; we’ve just found that first years can apply", highlight: true, entries: firstYears, limit: MAX_WIDE_GROUP });
   }
   // Weekly: not open yet, but last year's dates say within two weeks. Get ready, or follow it.
   const soon = all.filter((e) => e.openingSoon && !e.followed);
-  const fresh = all.filter((e) => !e.followed && !e.firstYearNews && !e.openingSoon);
+  const fresh = all.filter((e) => !e.followed && !e.saved && !e.firstYearNews && !e.openingSoon);
   const flagged = fresh.filter((e) => e.notOnTrackr).sort(byDate);
   if (flagged.length > 0) {
     groups.push({

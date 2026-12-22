@@ -1,6 +1,8 @@
 import { typeGroupOf } from "./email.js";
 import { daysUntil } from "./dates.js";
-import { applicationsFor, doneKeys } from "./site.js";
+import { applicationsFor, doneKeys, toListing } from "./site.js";
+import { found } from "../site/app/src/lib/saved.js";
+import { nameOf } from "../site/app/src/lib/saved-query.js";
 import { campusAllowed } from "../site/app/src/lib/universities.js";
 import { expectedOpening } from "./links.js";
 
@@ -50,16 +52,30 @@ export function emailFor(person, { sections, current, freshKeys, listings, first
   const alertSection = alerts.length > 0 ? [{ name: "Opened, as you asked", sourceId: "followed", firstScan: false, entries: alerts }] : [];
   const notAlert = (e) => !alertKeys.has(e.key);
 
+  // New in the last 7 days (not counting the very first upload, when everything was "first seen").
+  const since = now.getTime() - WEEK_MS;
+  const isNew = (e) => {
+    const seen = firstSeen?.firstSeen?.[e.key];
+    return !!seen && seen !== firstSeen.firstUpload && Date.parse(seen) > since;
+  };
+
+  // Searches they saved on the list, against what's new (this week's, for a
+  // weekly roundup): these come even outside the types they picked, as they
+  // asked for them, but only what's new, never what's been there all along.
+  const pool = weekly ? current.filter(isNew) : [...new Map(sections.filter((s) => !s.firstScan).flatMap((s) => s.entries).map((e) => [e.key, e])).values()];
+  const matched = new Map();
+  for (const query of person.searches ?? []) {
+    const listings = pool.filter((e) => !done.has(e.key) && notAlert(e)).map((e) => ({ ...toListing(e), active: true }));
+    for (const l of found(query, { listings, me: { university: person.university } })) if (!matched.has(l.key)) matched.set(l.key, nameOf(query));
+  }
+  const saved = pool.filter((e) => matched.has(e.key)).map((e) => ({ ...e, savedSearch: matched.get(e.key) }));
+  const savedSection = saved.length > 0 ? [{ name: "New for your saved searches", sourceId: "saved", firstScan: false, entries: saved }] : [];
+  const notSaved = (e) => !matched.has(e.key);
+
   let mySections;
   let newKeys;
   if (weekly) {
-    // New in the last 7 days (not counting the very first upload, when
-    // everything was "first seen"), grouped by site like the daily email.
-    const since = now.getTime() - WEEK_MS;
-    const isNew = (e) => {
-      const seen = firstSeen?.firstSeen?.[e.key];
-      return !!seen && seen !== firstSeen.firstUpload && Date.parse(seen) > since;
-    };
+    // Grouped by site like the daily email.
     const fresh = current.filter((e) => isNew(e) && keep(e));
     newKeys = new Set(fresh.map((e) => e.key));
     const bySource = new Map();
@@ -71,11 +87,13 @@ export function emailFor(person, { sections, current, freshKeys, listings, first
     mySections = [...bySource.values()];
   } else {
     mySections = sections
-      .map((s) => ({ ...s, entries: s.entries.filter((e) => keep(e) && notAlert(e)) }))
+      .map((s) => ({ ...s, entries: s.entries.filter((e) => keep(e) && notAlert(e) && notSaved(e)) }))
       .filter((s) => s.entries.length > 0);
     newKeys = freshKeys;
   }
-  if (weekly) mySections = mySections.map((s) => ({ ...s, entries: s.entries.filter(notAlert) })).filter((s) => s.entries.length > 0);
+  if (weekly) mySections = mySections.map((s) => ({ ...s, entries: s.entries.filter((e) => notAlert(e) && notSaved(e)) })).filter((s) => s.entries.length > 0);
+
+  if (saved.length > 0) newKeys = new Set([...newKeys, ...matched.keys()]);
 
   // Already listed, and found today (this week) to take first years.
   const foundLately = (e) => {
@@ -116,19 +134,21 @@ export function emailFor(person, { sections, current, freshKeys, listings, first
 
   const monday = now.getUTCDay() === 1;
   // Only the alerts (and their own dates): someone on "follows", or a weekly person between Mondays.
+  // A saved search counts as following it, for someone who only wants what they follow.
   const alertsOnly = followsOnly || (weekly && !monday && alerts.length > 0);
   if (alertsOnly) {
-    const send = current.length > 0 && (test || alerts.length > 0 || reminders);
-    return { send, weekly: false, alertsOnly: true, sections: alertSection, outstanding: [], applications };
+    const mine = followsOnly ? savedSection : [];
+    const send = current.length > 0 && (test || alerts.length > 0 || mine.length > 0 || reminders);
+    return { send, weekly: false, alertsOnly: true, sections: [...alertSection, ...mine], outstanding: [], applications };
   }
 
   let send;
   if (current.length === 0) send = false;
   else if (test || welcome || reminders || alerts.length > 0) send = true;
-  else if (weekly) send = monday && (mySections.length > 0 || closingSoon.length > 0);
-  else send = mySections.length > 0 || closingSoon.length > 0;
+  else if (weekly) send = monday && (mySections.length > 0 || saved.length > 0 || closingSoon.length > 0);
+  else send = mySections.length > 0 || saved.length > 0 || closingSoon.length > 0;
 
-  return { send, weekly, alertsOnly: false, sections: [...alertSection, ...mySections], outstanding, applications };
+  return { send, weekly, alertsOnly: false, sections: [...alertSection, ...savedSection, ...mySections], outstanding, applications };
 }
 
 /** Why someone the run could email got nothing today (emailFor said no), for the run's log. */
