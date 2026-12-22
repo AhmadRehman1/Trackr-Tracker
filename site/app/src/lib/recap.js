@@ -7,17 +7,17 @@ const LIT = "#ffc061";
 const HOW_TALL = { applied: 3, online_test: 7, interview: 11, offer: 17, rejected: 3 };
 export const SIZE = [1080, 1350];
 
-/** { applied, tests, interviews, offers }: how many got at least that far. Rejected ones only count as applied for: how far they got isn't kept. */
+/** { applied, moved, interviews, offers }: how many got at least that far ("moved": past applying, whether or not there was a test). Rejected ones only count as applied for: how far they got isn't kept. */
 export function seasonCounts(progress) {
   const at = Object.values(progress ?? {}).map((p) => p.status);
   const n = (...s) => at.filter((x) => s.includes(x)).length;
-  return { applied: n("applied", "online_test", "interview", "offer", "rejected"), tests: n("online_test", "interview", "offer"), interviews: n("interview", "offer"), offers: n("offer") };
+  return { applied: n("applied", "online_test", "interview", "offer", "rejected"), moved: n("online_test", "interview", "offer"), interviews: n("interview", "offer"), offers: n("offer") };
 }
 
 const many = (n, one, more = `${one}s`) => `${n} ${n === 1 ? one : more}`;
 /** The lines of the picture: only what there is any of. */
 export function seasonLines(c) {
-  return [many(c.applied, "application"), c.tests && many(c.tests, "online test"), c.interviews && many(c.interviews, "interview"), c.offers && many(c.offers, "offer")].filter(Boolean);
+  return [many(c.applied, "application"), c.moved && `${c.moved} moved on`, c.interviews && many(c.interviews, "interview"), c.offers && many(c.offers, "offer")].filter(Boolean);
 }
 
 /** A small seeded random number generator, so the picture is the same each time for the same season. */

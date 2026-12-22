@@ -91,7 +91,7 @@ export default function Recap({ data, onClose }) {
           </button>
         </div>
         <p className="hint" role="status">
-          {note || "Rejected ones count as applications only: how far they got isn’t kept."}
+          {note || "An offer counts as an interview too. Rejected ones count as applications only: how far they got isn’t kept."}
         </p>
       </div>
     </dialog>

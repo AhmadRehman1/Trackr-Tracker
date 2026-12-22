@@ -1987,9 +1987,10 @@ a.firm:hover { text-decoration: underline; }
        of the screen would look faded and take a tap a little off. Its rows
        arrive with the list instead (a-card). */
 
-    /* The other pages: their sections, steps and questions rise in.
+    /* The other pages: their sections and steps rise in.
+       Not the questions: with the page at rest, the one at the foot of a laptop screen stayed half faded.
        Not the A to Z (a letter is taller than the screen, so it stayed faded for most of one), a firm's programmes or the test prep cards: the last two are white, and faded text on them is hard to read. */
-    .content-page main :is(.faq details, .calendar-section, .feature-list > div, .doc h2) {
+    .content-page main :is(.calendar-section, .feature-list > div, .doc h2) {
       animation: sd-rise var(--ease-out) both; animation-timeline: view(); animation-range: entry 5% cover 25%;
     }
 

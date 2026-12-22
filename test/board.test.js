@@ -130,8 +130,8 @@ test("the season's counts: how many got at least that far, and only lines with s
   const { seasonCounts, seasonLines, skylineOf, SIZE } = await import("../site/app/src/lib/recap.js");
   const of = (...list) => Object.fromEntries(list.map((status, i) => [i, { status, note: "secret" }]));
   const p = of("applied", "applied", "online_test", "interview", "offer", "rejected", "not_interested", "not_started");
-  assert.deepEqual(seasonCounts(p), { applied: 6, tests: 3, interviews: 2, offers: 1 });
-  assert.deepEqual(seasonLines(seasonCounts(p)), ["6 applications", "3 online tests", "2 interviews", "1 offer"]);
+  assert.deepEqual(seasonCounts(p), { applied: 6, moved: 3, interviews: 2, offers: 1 });
+  assert.deepEqual(seasonLines(seasonCounts(p)), ["6 applications", "3 moved on", "2 interviews", "1 offer"]);
   assert.deepEqual(seasonLines(seasonCounts(of("applied"))), ["1 application"]);
   // A tower for each application, all of them in the picture, and the same picture each time.
   const towers = skylineOf(p);
