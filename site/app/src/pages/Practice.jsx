@@ -1,6 +1,7 @@
 import { Fragment } from "react";
 import Page from "../components/Page.jsx";
 import HeadFigures from "../components/HeadFigures.jsx";
+import DrillPicture from "../components/DrillPicture.jsx";
 import { DRILLS, GROUPS, BY_PROVIDER, drillsForFirm, firmSlug } from "../lib/drills.js";
 import { LOGOS } from "../lib/logos.js";
 import { FIRMS } from "../../../../src/firm-tests.js";
@@ -26,6 +27,9 @@ function noDrills(f) {
   if (t.some((x) => /HackerRank|Codility/.test(x))) return "Usually a coding test, which these drills don’t cover.";
   return "We haven’t found which online test it sends. The numerical and situational judgement drills are the safest start.";
 }
+
+// The groups' names in the jump bar, short enough for all of them to fit in one line.
+const SHORT = { speed: "Speed", reasoning: "Numerical and verbal", abstract: "Abstract and logical", markets: "Markets", games: "Games and memory" };
 
 /** A firm's tile: its logo where we have one, else its name. Opens its details below its row (hub.js). */
 function FirmTile({ f, drills }) {
@@ -139,7 +143,7 @@ export default function Practice() {
         {GROUPS.map(([id, title], i) => (
           <Fragment key={id}>
             {i > 0 && " "}
-            <a href={`#${id}`}>{title}</a>
+            <a href={`#${id}`}>{SHORT[id] || title}</a>
           </Fragment>
         ))}{" "}
         <a href="#progress">Your progress</a>
@@ -148,13 +152,16 @@ export default function Practice() {
 
       {GROUPS.map(([id, title, text]) => (
         <section className="prep-group drill-group" id={id} aria-labelledby={`${id}-title`} key={id}>
-          <h2 className="section-title" id={`${id}-title`}>
-            {title}
-          </h2>
-          <p className="section-lede">{text}</p>
+          <div className="drill-group-head">
+            <h2 className="section-title" id={`${id}-title`}>
+              {title}
+            </h2>
+            <p className="section-lede">{text}</p>
+          </div>
           <ul className="drill-cards">
             {DRILLS.filter((d) => d.group === id).map((d) => (
               <li className="drill-card" key={d.slug}>
+                <DrillPicture slug={d.slug} />
                 <h3 className="drill-card-title">
                   <a href={`/practice/${d.slug}`}>{d.name}</a>
                 </h3>

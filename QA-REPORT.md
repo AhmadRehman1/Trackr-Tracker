@@ -673,3 +673,13 @@ Two pages were long lists with no way to look anything up.
   buttons only appear once their script runs.
 - `e2e/firms.spec.js` and `e2e/prep.spec.js` cover the searches, the buttons
   and their counts, on a computer and a phone.
+
+## A picture for every drill (22 December 2026)
+
+The practice page listed 54 drills as plain text. Each now has a small picture
+of what the test looks like, on the page, on its own page and in "More" lists.
+
+- They're drawn in the page (no image files): `practice.html` is 173 KB, 26 KB
+  as sent. A test checks that every drill has one, that no two are the same,
+  and that pictures showing a question count show the real one.
+- The bar of test kinds was cut off on a computer; every name fits now.

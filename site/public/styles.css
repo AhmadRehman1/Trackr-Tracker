@@ -2536,14 +2536,57 @@ a.firm:hover { color: var(--accent); }
 .settings .set-group-body .field :is(select, input[type="text"]) { width: 100%; max-width: 100%; margin: 0; height: 44px; }
 
 /* ---------- Online test practice (/practice and /practice/<slug>) ---------- */
-.drill-cards { list-style: none; margin: 24px 0 0; padding: 0; display: grid; gap: 0 48px; border-top: 2px solid var(--ink); }
-@media (min-width: 760px) { .drill-cards { grid-template-columns: 1fr 1fr; } }
-@media (min-width: 1200px) { .drill-cards { grid-template-columns: 1fr 1fr 1fr; } }
-.drill-card { padding: 20px 0 24px; border-bottom: 1px solid var(--border); }
-.drill-card-title { margin: 0; font-family: var(--display); font-size: 20px; font-weight: 600; line-height: 1.25; letter-spacing: -0.015em; }
+/* Each drill under a picture of itself (components/DrillPicture.jsx): a night
+   window, in either theme, with what you'd see in the test. */
+.drill-cards { list-style: none; margin: 28px 0 0; padding: 0; display: grid; gap: 36px 20px; }
+@media (min-width: 640px) { .drill-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 900px) { .drill-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* Wide: the group's name stays in view on the left while its drills go by. */
+@media (min-width: 1200px) {
+  .drill-group { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); column-gap: 32px; align-items: start; }
+  .drill-group-head { position: sticky; top: 100px; }
+  .drill-group .section-lede { font-size: 15px; }
+  .drill-group .drill-cards { margin-top: 0; }
+}
+.drill-card { position: relative; }
+.drill-card-title { margin: 14px 0 0; font-family: var(--display); font-size: 18px; font-weight: 600; line-height: 1.25; letter-spacing: -0.015em; }
 .drill-card-title a { color: var(--ink); text-decoration: none; }
+.drill-card-title a::after { content: ""; position: absolute; inset: 0; border-radius: calc(var(--radius) + 6px); }
 .drill-card-title a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
-.drill-card-text { margin: 6px 0 0; color: var(--muted); line-height: 1.5; text-wrap: pretty; }
+.drill-card-text { margin: 4px 0 0; font-size: 15px; color: var(--muted); line-height: 1.45; text-wrap: pretty; }
+.drill-picture {
+  display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: calc(var(--radius) + 6px); background: #04161d;
+  font-family: var(--display); font-weight: 600; letter-spacing: -0.02em;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .drill-picture { background: #0c2630; } }
+:root[data-theme="dark"] .drill-picture { background: #0c2630; }
+.dp-l { fill: #ffc061; }
+.dp-h { fill: #f0452b; }
+.dp-g { fill: #6fd3a5; }
+.dp-d { fill: #21404b; }
+.dp-p { fill: #e4eff0; }
+.dp-m { fill: #93acb4; }
+.dp-s { fill: #102b36; }
+.dp-k { fill: #04161d; }
+.dp-lo, .dp-ho, .dp-do, .dp-po, .dp-mo { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.dp-lo { stroke: #ffc061; }
+.dp-ho { stroke: #f0452b; }
+.dp-do { stroke: #21404b; }
+.dp-po { stroke: #e4eff0; }
+.dp-mo { stroke: #93acb4; }
+/* One drill in its group: the picture beside the words. */
+@media (min-width: 640px) {
+  .drill-card:only-child { grid-column: 1 / span 2; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto auto 1fr; column-gap: 20px; }
+  .drill-card:only-child .drill-picture { grid-row: 1 / span 4; }
+  .drill-card:only-child .drill-card-title { margin-top: 0; }
+}
+/* On a phone, a small picture on the left: a screen shows six, not three. */
+@media (max-width: 639px) {
+  .drill-cards { gap: 20px; }
+  .drill-card { display: grid; grid-template-columns: 128px minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; column-gap: 16px; align-items: start; }
+  .drill-card .drill-picture { grid-row: 1 / span 4; }
+  .drill-card-title { margin-top: 0; font-size: 17px; }
+}
 .drill-card-who, .drill-who { margin: 8px 0 0; font-size: 12px; font-weight: 600; color: var(--accent); }
 .drill-card-best { margin: 6px 0 0; font-size: 13px; color: var(--ok); }
 .drill-card-best:empty { display: none; }
@@ -2678,10 +2721,18 @@ a.firm:hover { color: var(--accent); }
 .drill-info p { margin: 0; color: var(--muted); line-height: 1.6; max-width: 40em; text-wrap: pretty; }
 .drill-info .drill-who { margin-top: 12px; }
 .drill-more { margin: 48px 0 0; }
-.drill-more-list { list-style: none; margin: 8px 0 0; padding: 0; border-top: 2px solid var(--ink); }
-.drill-more-list li { display: grid; gap: 2px; padding: 12px 0; border-bottom: 1px solid var(--border); }
-.drill-more-list a { font-weight: 600; }
-.drill-more-list span { color: var(--muted); font-size: 14px; }
+.drill-more-list { list-style: none; margin: 20px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 28px 20px; }
+.drill-more-list li { position: relative; }
+.drill-more-list a { display: block; margin-top: 10px; font-weight: 600; color: var(--ink); text-decoration: none; }
+.drill-more-list a::after { content: ""; position: absolute; inset: 0; border-radius: calc(var(--radius) + 6px); }
+.drill-more-list a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+.drill-more-list span { display: block; margin-top: 2px; color: var(--muted); font-size: 14px; line-height: 1.45; }
+@media (max-width: 639px) {
+  .drill-more-list { gap: 16px; }
+  .drill-more-list li { display: grid; grid-template-columns: 112px minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 14px; }
+  .drill-more-list .drill-picture { grid-row: 1 / span 2; }
+  .drill-more-list a { margin-top: 0; }
+}
 
 /* Abstract drills */
 .glyph { display: block; }
@@ -3739,6 +3790,12 @@ main.wrap { padding-bottom: 0; }
 /* A long choice of formats: only the chosen one explains itself, so Start stays close. */
 @media (max-width: 759px) { .fmt-list:has(> :nth-child(3)) .fmt:not(:has(input:checked)) .fmt-blurb { display: none; } .fmt { padding: 12px 16px; } }
 .drill-top + .drill { position: relative; margin-top: -96px; border: 0; }
+/* The drill's picture beside its name on computers; on a phone the drill itself is what you came for. */
+.drill-top > .drill-picture { display: none; }
+@media (min-width: 1024px) {
+  .drill-top { grid-template-columns: minmax(0, 1fr) 400px; align-items: end; }
+  .drill-top > .drill-picture { display: block; background: #0c2630; box-shadow: 0 0 0 1px rgb(228 239 240 / 0.1), 0 24px 60px rgb(0 0 0 / 0.45); }
+}
 .run-bar.night { align-items: center; min-height: 64px; margin-bottom: 32px; background: #05161c; border: 0; border-radius: 9px 9px 0 0; }
 .run-name { color: var(--text); }
 .run-timer, .game-hud .run-timer { font-size: 28px; line-height: 1.2; font-weight: 600; font-stretch: 108%; letter-spacing: -0.02em; }
@@ -3782,7 +3839,6 @@ main.wrap { padding-bottom: 0; }
 .result-top { margin: -24px -24px 32px; padding: 36px 24px 40px; border-radius: 9px 9px 0 0; background: #05161c url("/sky/horizon.webp") right bottom / auto 150% no-repeat; }
 .result-top .score-fig { border: 0; padding: 0; }
 .result-top .score-main { color: var(--lit); font-size: clamp(56px, 9vw, 120px); }
-.drill-more-list { border-top-width: 1px; }
 @media (max-width: 520px) { .ob-step { gap: 2px; } .data-table { font-size: 14px; } .data-table th, .data-table td { padding-right: 8px; } .result-top { margin: -16px -16px 24px; padding: 28px 16px 120px; background-size: auto 60%; } }
 @media (prefers-reduced-motion: reduce) { .run-rail::after, .onb-mail { transition: none; } }
 

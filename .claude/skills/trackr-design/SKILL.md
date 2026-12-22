@@ -230,6 +230,13 @@ programmes sit on the left and "What the application involves" stays in view
 on the right. Listing titles are ink, not accent; Share buttons are quiet
 outlined buttons. A share link (`?l=<key>`) shows the listing first in a
 "Shared with you" box and names it in the link preview.
+Every practice drill has a picture of itself (`components/DrillPicture.jsx`):
+a night window in either theme, 320 by 180, showing what's on screen in that
+test, with few, large marks so it reads at 120px on a phone. A new drill needs
+one (the build fails without it). Where windows or floors are counted, they
+are the test's real numbers (`test/pages.test.js` checks), and a sum shown is
+right. Amber is the answer or the part you're on, red the wrong one or the
+opposite. They're decoration: the name and what it is are always beside them.
 The front page's "How it works" is a scroll story (Story.jsx): the section
 pins under the header and the scroll scrubs one continuous animation of the
 product, forwards and backwards (new listings slide in, a tap marks one
