@@ -239,18 +239,27 @@ the count in words). Searching hides the
 cards, so the matches come straight under the box. Test prep has the same kind of
 search (`public/prep.js`), by firm or by test. The controls of both stay
 `hidden` until their script runs: without it, each page is still the whole
-list. On wide screens a firm's
-programmes sit on the left and "What the application involves" stays in view
-on the right. The masthead is that firm's own tower (site/src/tower.js, an SVG
+list. The masthead of a firm's page is that firm's own tower (site/src/tower.js, an SVG
 the Worker writes): a floor for each programme, top to bottom in the page's
-order, a step in the building for each kind, over `sky/quay.webp` (the City's
+order, a step in the building for each section, over `sky/quay.webp` (the City's
 low roofs only, so the one tower standing is that firm's). One floor is named
 beside it: the next to close, or the shared one. `/firms.js` names the floor
 you point at, marks its row, and keeps a small tower beside the list with your
 place in it. The tower is a picture of the list, so it's hidden from screen
-readers and skipped by Tab. Listing titles are ink, not accent; Share buttons are quiet
-outlined buttons. A share link (`?l=<key>`) shows the listing first in a
-"Shared with you" box and names it in the link preview.
+readers and skipped by Tab.
+Below it, programmes are grouped by where they stand, not by kind, under the
+list's own headings (OPEN_SECTIONS in dates.js): taking applications, events by
+their day, closing date not confirmed, may be open now, opening later. Each
+section gives its rows to the tower, so the two never disagree. A date or a
+caveat is said once, as the group's heading, never on every line. What's open
+is white cards beside its date; what has no date is plain lines, folded after
+six. The whole line opens the programme, with "Apply" on what's open (an arrow
+on a phone); Share is an icon until it has something to say. Kinds are buttons
+that narrow the list, from eight programmes. On wide screens "What the
+application involves" stays in view on the right. A share link (`?l=<key>`)
+shows the listing first in a "Shared with you" box and names it in the link
+preview. The page ends with four more firms of the same kind taking
+applications now.
 On the A to Z the letters stay in view and mark where you are; "Find a firm"
 (any word of its name, or a short or old one: `CALLED` in firms.js) and "Open
 now" are added by `/firms.js`, and hidden without it.

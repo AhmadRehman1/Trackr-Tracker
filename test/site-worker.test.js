@@ -1324,7 +1324,7 @@ test("a firm page's links to copies of other pages (the list searched for it, si
   for (const link of links) assert.match(link, /rel="nofollow"/, link);
 });
 
-test("each firm has a page: its programmes by type, closing dates, its tests and a sign-up", async () => {
+test("each firm has a page: what's open first under its closing date, its tests and a sign-up", async () => {
   const s = firmSite();
   await s.listings(FIRM_LISTINGS);
   const res = await s.get("/firms/goldman-sachs");
@@ -1337,12 +1337,89 @@ test("each firm has a page: its programmes by type, closing dates, its tests and
   const description = /<meta name="description" content="([^"]*)">/.exec(html)[1];
   assert.ok(description.length <= 170, `short enough for search results: ${description.length}`);
   assert.match(html, /2 programmes listed, 1 taking applications now/);
-  assert.match(html, /id="type-spring"[\s\S]*2027 Spring Programme[\s\S]*Closes 25 Nov 2099/);
-  assert.match(html, /id="type-internships"[\s\S]*2027 Summer Analyst[\s\S]*Opening later/);
+  assert.match(html, /id="taking"[\s\S]*Closes<\/span> <span class="date-big">25 November 2099[\s\S]*2027 Spring Programme[\s\S]*id="later"[\s\S]*No date yet[\s\S]*2027 Summer Analyst/);
   assert.match(html, /What the application involves[\s\S]*HireVue/, "the firm's usual tests");
   assert.match(html, /href="\/signup"/);
   assert.match(html, /<footer class="foot">/, "the site's own footer");
   assert.match(html, /"@type":"BreadcrumbList"/);
+});
+
+/** A date `n` days from today. */
+const inDays = (n) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
+
+test("a firm's programmes are grouped by where they stand, each once, with a floor each in its tower", async () => {
+  const s = firmSite();
+  const l = (key, rest) => ({ key: `t:${key}`, company: "Tower Co", title: `Programme ${key}`, kind: "Summer internship", url: `https://example.com/${key}`, ...rest });
+  const opened = (n) => ({ opens: null, lastYear: inDays(n - 365) });
+  await s.listings([
+    l("later-a", { details: "Not open yet · · London, United Kingdom", opening: opened(60) }),
+    l("rolling", { details: "Rolling deadline" }),
+    l("far", { deadline: inDays(40), apply: { applyWith: "CV · Cover letter", then: "Online test → Interview", credit: "Steps from a site we read." } }),
+    l("soon", { deadline: inDays(3) }),
+    l("due", { details: "Not open yet", opening: opened(-30) }),
+    l("checked", { details: "Not open yet", opening: opened(-30), checkedNotOpen: true }),
+    ...Array.from({ length: 9 }, (_, i) => l(`undated-${i}`)),
+  ]);
+  const html = await (await s.get("/firms/tower-co")).text();
+  const order = ["taking", "Programme soon", "Programme far", "Rolling", "Programme rolling", 'id="undated"', "Programme undated-0", 'id="due"', "Programme due", 'id="later"', "Later than last year", "Programme checked", "Likely", "Programme later-a"];
+  const main = html.slice(html.indexOf('class="firm-main"'));
+  const at = order.map((text) => main.indexOf(text));
+  assert.ok(at.every((n, i) => n > (at[i - 1] ?? -1)), `in order: ${order.map((t, i) => `${t} ${at[i]}`).join(", ")}`);
+
+  assert.match(html, /15 programmes listed, 3 taking applications now, 9 dates not confirmed\. Next closing date: /);
+  assert.equal([...html.matchAll(/class="firm-row /g)].length, 15, "each programme once");
+  assert.match(main, /Send CV, cover letter<\/li><li>Online test<\/li><li>Interview/, "what applying takes, in order");
+  assert.match(main, /Steps from a site we read\./, "and where that's from");
+  assert.match(main, /Summer internship\u00a0· London<\/p>/, "no empty details, and the country goes without saying");
+  assert.match(main, /<summary>Show the other 3<\/summary>/, "a long list with no dates is folded");
+  assert.equal([...main.matchAll(/not found a closing date|haven’t found a closing date/g)].length, 1, "said once, not on every line");
+
+  // The tower: a floor each, lit as its line is, and every floor goes to that line.
+  const lines = [...main.matchAll(/<li class="firm-row (is-\w+)[^"]*" id="([^"]+)"/g)].map((m) => `${m[2]} ${m[1]}`);
+  const floors = [...html.matchAll(/<a class="floor (is-\w+)" href="#([^"]+)"/g)].map((m) => `${m[2]} ${m[1]}`);
+  assert.deepEqual(floors.sort(), [...lines].sort());
+  assert.deepEqual(lines.map((l) => l.split(" ")[1]), ["is-hot", "is-lit", "is-lit", ...Array(12).fill("is-dim")]);
+  assert.doesNotMatch(html, /style=/, "nothing the security policy would block");
+});
+
+test("a firm's events are shown under their day, not as having no date", async () => {
+  const s = firmSite();
+  const event = (key, rest) => ({ key: `t:${key}`, company: "Event Co", title: `Evening ${key}`, kind: "Event", url: "https://example.com/e", ...rest });
+  await s.listings([event("b", { eventDate: inDays(40) }), event("a", { eventDate: inDays(9) }), event("c", { eventDate: inDays(50), deadline: inDays(20) })]);
+  const html = await (await s.get("/firms/event-co")).text();
+  const said = (n) => new Date(`${inDays(n)}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" });
+  const section = html.slice(html.indexOf('id="events"'));
+  const at = ["Coming up", said(9), "in 9 days", "Evening a", said(40), "Evening b"].map((t) => section.indexOf(t));
+  assert.ok(at.every((n, i) => n > (at[i - 1] ?? -1)), `under its own day, in order: ${at}`);
+  assert.match(html, new RegExp(`Event on ${said(50)}`), "one with a closing date says its day too");
+  assert.doesNotMatch(html, /not confirmed/);
+  assert.equal([...html.matchAll(/<a class="floor /g)].length, 3);
+});
+
+test("a spring week with a start day but no closing date has no date to apply by, and isn't an event to turn up to", async () => {
+  const s = firmSite();
+  const week = (key, rest) => ({ key: `t:${key}`, company: "Week Co", title: `Spring ${key}`, kind: "Spring week", url: "https://example.com/w", eventDate: "2099-04-07", ...rest });
+  await s.listings([week("a", { details: "London, 7–9 April 2099" }), week("b", { details: "Leeds" })]);
+  const html = await (await s.get("/firms/week-co")).text();
+  assert.match(html, /none taking applications yet, 2 dates not confirmed/);
+  assert.doesNotMatch(html, /id="events"/);
+  const undated = html.slice(html.indexOf('id="undated"'), html.indexOf("<aside"));
+  assert.match(undated, /Spring a[\s\S]*?<p class="meta">Spring week\u00a0· London, 7–9 April 2099</, "its day is said once");
+  assert.match(undated, /Spring b[\s\S]*?<p class="meta">Spring week on 7 April 2099\u00a0· Leeds</);
+});
+
+test("a firm page ends with more firms taking applications, its own kind first and never itself", async () => {
+  const s = firmSite();
+  const l = (company, tags, rest = {}) => ({ key: `t:${company}`, company, title: "Summer Analyst", kind: "Summer internship", deadline: "2099-01-10", tags, ...rest });
+  await s.listings([l("First Bank", ["Bank"]), l("Second Bank", ["Bank"]), l("Third Bank", ["Bank"], { deadline: "2099-01-05" }), l("Shut Bank", ["Bank"], { deadline: undefined }), l("Some Fund", ["Hedge fund"])]);
+  const like = async (slug) => {
+    const html = await (await s.get(`/firms/${slug}`)).text();
+    const part = html.slice(html.indexOf('class="firm-like"'));
+    return [/id="like-title">([^<]*)/.exec(part)[1], [...part.matchAll(/<a href="\/firms\/([^"]+)">/g)].map((m) => m[1])];
+  };
+  assert.deepEqual(await like("first-bank"), ["Banks taking applications now", ["third-bank", "second-bank"]]);
+  // The only one of its kind: firms with the same kind of programme.
+  assert.deepEqual(await like("some-fund"), ["Other firms with internships open", ["third-bank", "first-bank", "second-bank"]]);
 });
 
 test("other spellings of a firm go to its one page; job titles and unknown firms get no page", async () => {
@@ -1388,7 +1465,7 @@ test("a share link shows that listing first, and the link preview names it", asy
   assert.match(html, /<meta property="og:title" content="Goldman Sachs: 2027 Spring Programme">/);
   assert.match(html, /<meta property="og:description" content="Spring week · Closes 25 Nov 2099\./);
   assert.match(html, /<link rel="canonical" href="https:\/\/ahmadstrackr.me\/firms\/goldman-sachs">/, "one address for search engines");
-  assert.ok(html.indexOf("Shared with you") < html.indexOf('id="type-spring"'), "shown first");
+  assert.ok(html.indexOf("Shared with you") < html.indexOf('id="taking"'), "shown first");
   assert.match(html, /data-share="\/firms\/goldman-sachs\?l=trackr%3Ags1"/);
 });
 

@@ -124,7 +124,7 @@ export default {
           url,
           // Open once The Trackr has an application link, even one to its own
           // page: `url` is then the firm's careers page, since a Trackr page is never shown.
-          opening: (ownUrl || cleanUrl(p.url)) ? null : { opens: day(p.openingDate), lastYear: day(p.lastYearOpening) },
+          opening: (ownUrl || cleanUrl(p.url)) ? null : { opens: day(p.openingDate), lastYear: recentDay(p.lastYearOpening, today) },
           kind,
           // An internship or placement from a wide feed (see FEEDS).
           ...(wide && { wide: true }),
@@ -173,6 +173,12 @@ function eligibilityLabel(p) {
 
 function day(value) {
   return toIsoDate(value);
+}
+
+/** A day in the last two years or so, else null: a mistyped year ("1025-09-22") isn't a date to plan by. */
+function recentDay(value, today) {
+  const iso = day(value);
+  return iso && Math.abs(Number(iso.slice(0, 4)) - Number(today.slice(0, 4))) <= 2 ? iso : null;
 }
 
 /** Applications closed, or (for events) the event date has passed. */

@@ -1986,7 +1986,7 @@ async function firmPage(env, url, request, slug) {
   if (slug && !hasPage(firm)) return notFoundPage(env, url);
   const sharedKey = url.searchParams.get("l");
   const page = firm
-    ? { ...firmMeta(firm, { sharedKey }), url: `${url.origin}/firms/${firm.slug}`, body: firmBody(firm, { sharedKey }), ld: breadcrumbs(url.origin, firm), noindex: firm.listings.length === 0, script: "/firms.js" }
+    ? { ...firmMeta(firm, { sharedKey }), url: `${url.origin}/firms/${firm.slug}`, body: firmBody(firm, { sharedKey, firms }), ld: breadcrumbs(url.origin, firm), noindex: firm.listings.length === 0, script: "/firms.js" }
     : {
         title: "Spring weeks, internships and placements by firm",
         description: "Every firm with UK spring weeks, internships, placements and insight days, A to Z, with closing dates and how to apply. Checked through the day.",
