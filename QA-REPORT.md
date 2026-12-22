@@ -803,3 +803,13 @@ line (16 of Goldman Sachs's 18).
   kind only appear once their script runs, and the folded part opens anyway.
 - `test/site-worker.test.js` covers the order, the floors and the firms at the
   end; `e2e/firms.spec.js` the buttons, folded programmes and accessibility.
+
+## The seven more, checked on the live site (22 Dec 2026)
+
+- **One check was red.** PR #193 was merged 11 seconds before its iPhone tests finished with one failure: pressing a closing row in "This week" didn't bring the firm into view in the list. Every other check, the deploy and the live site checks passed. The fix is in its own pull request.
+- **Deployed.** The deploy log shows 0025_saved_searches.sql and 0026_reply_times.sql both applied, before the new code went up.
+- **Pages.** The front page, /opportunities, four firm pages and /practice/weak-spots at desktop and phone size: all 200, no page errors, no sideways scroll. The only failed request was Cloudflare's visit counter, which the check itself blocked. The front page's City drew at every point looked at down the scroll.
+- **Link previews.** Ten firm pages, including CD&R, J.P. Morgan and Moody's, point to their own picture. 105 firms' pictures fetched: every one a complete PNG. The 45 measured were 800x420 and 61 to 67 KB. A made-up firm gives a 404.
+- **Wording.** Every line #193 added to /privacy and /faq is live, and the lines it replaced are gone.
+- **Processor time for the pictures: still not measured on Cloudflare**, which needs the dashboard. From outside, 150 picture requests had no "exceeded CPU" error (1102) and never fell back to the site's own picture. Those are waiting times, not processor time. On the test machine a picture takes about 3.6 ms once warm (95% under about 5.7), but the first in a fresh process takes 19 to 24, plus about 35 to 45 to read and group the listings, which firm pages need too. Cloudflare allows 10 ms and tolerates going over now and then. No change made. If "Exceeded CPU limit" shows up in Metrics, save each firm's picture details with the listings snapshot first, then lighten the compression.
+- **Not checked:** real iPhones and Safari, WhatsApp itself, the share sheet, pasting a real invite email, and anything behind sign-in.
