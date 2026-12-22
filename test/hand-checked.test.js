@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { applyHandChecks, CHECKED_18_DEC, CHECKED_20_DEC, FIXED_7_DEC, HAND_CHECKED, HAND_CHECKED_UNTIL, HAND_CHECKS } from "../src/hand-checked.js";
+import { applyHandChecks, CDR_SPRING_INSIGHT, CHECKED_18_DEC, CHECKED_20_DEC, CHECKED_22_DEC, FIXED_7_DEC, HAND_CHECKED, HAND_CHECKED_UNTIL, HAND_CHECKS } from "../src/hand-checked.js";
 import { CHECKED_5_DEC } from "../src/hand-checked-dec.js";
 import { firstYearsOf } from "../src/years.js";
 
@@ -41,7 +41,7 @@ test("applyHandChecks: checks go stale, so nothing applies after HAND_CHECKED_UN
 
 test("each check says what was found, once per listing; closed means nothing else", () => {
   assert.ok(NOW.toISOString().slice(0, 10) <= HAND_CHECKED_UNTIL);
-  for (const list of [HAND_CHECKED, CHECKED_5_DEC, FIXED_7_DEC, CHECKED_18_DEC, CHECKED_20_DEC]) {
+  for (const list of [HAND_CHECKED, CHECKED_5_DEC, FIXED_7_DEC, CHECKED_18_DEC, CHECKED_20_DEC, CHECKED_22_DEC]) {
     const seen = new Set();
     for (const c of list) {
       assert.ok(c.title && /^https?:\/\//.test(c.url), JSON.stringify(c));
@@ -55,10 +55,11 @@ test("each check says what was found, once per listing; closed means nothing els
       seen.add(key);
     }
   }
-  assert.equal(HAND_CHECKS[0], CHECKED_20_DEC[0], "the newest check first");
+  assert.equal(HAND_CHECKS[0], CHECKED_22_DEC[0], "the newest check first");
   // A listing is in one list only, so the order never hides a check.
   const keys = (list) => new Set(list.map((c) => `${c.title} ${c.url}`));
-  const [m, n, a, b, c] = [CHECKED_20_DEC, CHECKED_18_DEC, FIXED_7_DEC, CHECKED_5_DEC, HAND_CHECKED].map(keys);
+  const [l, m, n, a, b, c] = [CHECKED_22_DEC, CHECKED_20_DEC, CHECKED_18_DEC, FIXED_7_DEC, CHECKED_5_DEC, HAND_CHECKED].map(keys);
+  for (const k of l) assert.ok(!m.has(k) && !n.has(k) && !a.has(k) && !b.has(k) && !c.has(k), `in two lists: ${k}`);
   for (const k of m) assert.ok(!n.has(k) && !a.has(k) && !b.has(k) && !c.has(k), `in two lists: ${k}`);
   for (const k of a) assert.ok(!b.has(k) && !c.has(k), `in two lists: ${k}`);
   for (const k of n) assert.ok(!a.has(k) && !b.has(k) && !c.has(k), `in two lists: ${k}`);
@@ -140,6 +141,11 @@ test("applyHandChecks: a date checked on the firm's page replaces the site's, an
     if (d.closed || d.notOpen || d.notOpenNow) continue;
     // Found open with no closing date (or rolling): nothing to date.
     if ((d.open || d.rolling) && !d.deadline) continue;
+    // Its event's date only: the firm's page gives no closing date.
+    if (d.eventDate && !d.deadline) {
+      assert.match(d.eventDate, /^202[67]-\d\d-\d\d$/, d.title);
+      continue;
+    }
     assert.match(d.deadline, /^202[67]-\d\d-\d\d$/, d.title);
     assert.ok(!Number.isNaN(Date.parse(d.deadline)), d.title);
     assert.ok(["firm", "aggregator"].includes(d.verified?.by), d.title);
@@ -190,4 +196,87 @@ test("applyHandChecks: EY's Audit Industrial Placement has closed except in Belf
   const results = [{ entries: [main, belfast] }];
   assert.deepEqual(applyHandChecks(results, { now: NOW }), [main]);
   assert.deepEqual(results[0].entries, [belfast]);
+});
+
+// ---------------------------------------------- CD&R's one spring programme
+
+const CDR_NOW = new Date("2026-12-23T05:45:00Z");
+const CDR_FORM = "https://apptrkr.io/cdr/cdr-spring-insight-programme-2027/private-equity-spring-insight-application-2027";
+const CDR_TRACKR = "trackr:ae3m3m8c82";
+
+/** The run's own steps on The Trackr's listing of it (`trackr`) and the page kept by hand. */
+async function cdrRun(trackr) {
+  const { programmePages } = await import("../src/sources/firm-boards.js");
+  const { dropCrossSourceDuplicates, tidyEntry } = await import("../src/pipeline.js");
+  const { justOpened, settleLinks } = await import("../src/links.js");
+  const { firstYearsOf } = await import("../src/years.js");
+  const entry = { key: CDR_TRACKR, company: "CD&R", title: "Private Equity Spring Insight 2027", kind: "Spring week", deadline: null, eventDate: null, details: "", application: { basis: "trackr", materials: [{ name: "CV", optional: false }], stages: ["Online test", "Interview"], rolling: true, tests: [] }, ...trackr };
+  const hand = programmePages(CDR_NOW).filter((p) => p.company === "CD&R").map((p) => ({ ...p, key: `firm-boards:${p.id}` }));
+  assert.equal(hand.length, 1);
+  const results = [{ source: { id: "trackr" }, entries: [tidyEntry(entry)] }, { source: { id: "firm-boards" }, entries: hand.map(tidyEntry) }];
+  applyHandChecks(results, { now: CDR_NOW });
+  dropCrossSourceDuplicates(results);
+  const everything = results.flatMap((r) => r.entries);
+  const notOpen = settleLinks(everything, CDR_NOW);
+  applyHandChecks(results, { now: CDR_NOW });
+  for (const e of everything) Object.assign(e, firstYearsOf(e));
+  const seen = new Map([[CDR_TRACKR, "CD&R — Private Equity Spring Insight 2027"]]);
+  return {
+    listed: everything.filter((e) => !e.duplicate),
+    merges: everything.filter((e) => e.duplicateOf).map((e) => [e.key, e.duplicateOf.key]),
+    fresh: everything.filter((e) => !e.duplicate && !seen.has(e.key)),
+    opened: justOpened(everything, { wasNotOpen: new Set([CDR_TRACKR]), notOpen, previous: seen }),
+  };
+}
+
+for (const [when, trackr, link] of [
+  ["not open yet and linked to CD&R's home page", { url: "https://www.cdr.com/", opening: { opens: null, lastYear: "2025-12-16" } }, CDR_SPRING_INSIGHT.url],
+  ["open and linked to the form", { url: CDR_FORM, opening: null }, CDR_FORM],
+]) {
+  test(`CD&R's spring insight is one open listing with CD&R's own facts, when The Trackr has it ${when}`, async () => {
+    const { toListing } = await import("../src/site.js");
+    const { listed, merges, fresh, opened } = await cdrRun(trackr);
+    assert.equal(listed.length, 1);
+    // The Trackr's key stays, so everyone following it or with a status on it keeps it; anyone on the other copy is moved to it.
+    assert.equal(listed[0].key, CDR_TRACKR);
+    assert.deepEqual(merges, [["firm-boards:cdr-spring-insight-2027", CDR_TRACKR]]);
+    // Emailed once, as just opened, and not as new as well.
+    assert.deepEqual(fresh, []);
+    assert.deepEqual(opened.map((e) => e.key), [CDR_TRACKR]);
+
+    const l = toListing(listed[0]);
+    assert.equal(l.url, link);
+    assert.equal(l.opening, undefined);
+    assert.equal(l.opened, "2026-12-18");
+    assert.equal(l.eventDate, "2027-04-07");
+    assert.equal(l.details, CDR_SPRING_INSIGHT.details, "once, with no 'Not open yet'");
+    assert.equal(listed[0].years.first, false);
+    // CD&R's page gives no closing date and doesn't say it's rolling, so neither do we.
+    assert.equal(l.deadline, null);
+    assert.equal(l.mayCloseEarly, undefined);
+    assert.deepEqual(l.apply.flags, []);
+    // The steps are still The Trackr's, and say so.
+    assert.equal(l.apply.then, "Online test → Interview");
+    assert.match(l.apply.credit, /The Trackr/);
+  });
+}
+
+test("only CD&R's two are joined: other firms' titles that differ the same way are still two programmes", async () => {
+  const { isSameProgramme } = await import("../src/filters.js");
+  const { dropCrossSourceDuplicates } = await import("../src/pipeline.js");
+  for (const company of ["KKR", "CD&R"]) {
+    assert.equal(isSameProgramme({ company, title: "Private Equity Spring Insight 2027" }, { company, title: `${company} Spring Insight Programme 2027` }), false, company);
+  }
+  const L = (key, title, url) => ({ key, company: "KKR", title, url, kind: "Spring week", deadline: null, eventDate: null });
+  const results = [
+    { source: { id: "trackr" }, entries: [L("trackr:k", "Private Equity Spring Insight 2027", "https://www.kkr.example/")] },
+    { source: { id: "firm-boards" }, entries: [L("firm-boards:k", "KKR Spring Insight Programme 2027", "https://apply.example/kkr/kkr-spring-insight-programme-2027")] },
+  ];
+  applyHandChecks(results, { now: CDR_NOW });
+  dropCrossSourceDuplicates(results);
+  assert.deepEqual(results.flatMap((r) => r.entries).map((e) => e.duplicate), [false, false]);
+  // Another CD&R programme isn't touched by the check either.
+  const other = { company: "CD&R", title: "Private Equity Internship Programme 2026/27", url: "https://www.cdr.com/", application: { rolling: true } };
+  applyHandChecks([{ entries: [other] }], { now: CDR_NOW });
+  assert.deepEqual([other.url, other.details, other.eventDate, other.application.rolling], ["https://www.cdr.com/", undefined, undefined, true]);
 });
