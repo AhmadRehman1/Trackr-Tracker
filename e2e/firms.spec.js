@@ -210,3 +210,17 @@ test.describe("the A to Z", () => {
     await context.close();
   });
 });
+
+test("sharing a firm's page shows its own tower: a picture that's really there", async ({ page, request }) => {
+  await page.goto("/firms/goldman-sachs");
+  const image = await page.locator('meta[property="og:image"]').getAttribute("content");
+  expect(new URL(image).pathname).toBe("/card/goldman-sachs.png");
+  const res = await request.get(new URL(image).pathname);
+  expect([res.status(), res.headers()["content-type"]]).toEqual([200, "image/png"]);
+  const body = await res.body();
+  expect([body.readUInt32BE(16), body.readUInt32BE(20)]).toEqual([800, 420]);
+  expect((await request.get("/card/no-such-firm-here.png")).status()).toBe(404);
+  // Pages without one of their own keep the site's.
+  await page.goto("/firms");
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /\/og\.png$/);
+});

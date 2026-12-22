@@ -264,6 +264,22 @@ ${svg}
 }
 
 /** The page's own content: what goes in faq.html's <main>, before its closing call to action. */
+/** A firm's programmes by kind, in its page's order: [[type, listings]]. */
+const groupsOf = (firm) =>
+  TYPES.map((t) => [t, firm.listings.filter((l) => typeOf(l) === t)])
+    .concat([[{ id: "other", label: "Other programmes" }, firm.listings.filter((l) => !typeOf(l))]])
+    .filter(([, rows]) => rows.length);
+
+/** What a firm's link preview is drawn from (card.js): its name, a line, and its tower's floors. */
+export function firmCard(firm, now = today()) {
+  const open = firm.listings.filter((l) => isOpen(l, now));
+  const next = open.map((l) => l.deadline).filter(Boolean).sort()[0];
+  const n = firm.listings.length;
+  const line = !n ? "Nothing listed yet" : !open.length ? `${n} ${n === 1 ? "programme" : "programmes"}, not open yet` : `${open.length} open now${next ? `, next closes ${CARD_DAY.format(new Date(`${next}T00:00:00Z`))}` : ""}`;
+  return { name: firm.name, line, seed: firm.slug, blocks: groupsOf(firm).map(([, rows]) => rows.map((l) => lightOf(l, now))) };
+}
+const CARD_DAY = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+
 export function firmBody(firm, { sharedKey = null, now = today(), year = cycleYear() } = {}) {
   const open = firm.listings.filter((l) => isOpen(l, now));
   const unsure = firm.listings.filter((l) => unconfirmed(l, now)).length;
@@ -273,10 +289,7 @@ export function firmBody(firm, { sharedKey = null, now = today(), year = cycleYe
   const counts = firm.listings.length
     ? `${firm.listings.length} ${firm.listings.length === 1 ? "programme" : "programmes"} listed${open.length ? `, ${open.length} taking applications now` : ", none taking applications yet"}${unsure ? `, ${unsure} ${unsure === 1 ? "date" : "dates"} not confirmed` : ""}${next ? `. Next closing date: ${day(next.deadline)}` : ""}.`
     : `Nothing from ${firm.name} is listed right now. Programmes usually open between September and January, and we check every morning.`;
-  const groups = TYPES
-    .map((t) => [t, firm.listings.filter((l) => typeOf(l) === t)])
-    .concat([[{ id: "other", label: "Other programmes" }, firm.listings.filter((l) => !typeOf(l))]])
-    .filter(([, rows]) => rows.length);
+  const groups = groupsOf(firm);
   const sections = groups
     .map(
       ([t, rows]) => `<section class="firm-section" aria-labelledby="type-${t.id}">
@@ -462,9 +475,9 @@ export function firmMeta(firm, { sharedKey = null, now = today(), year = cycleYe
 /**
  * faq.html with this page's head (title, description, canonical, link
  * preview) and `body` in place of the questions. Keeps faq.html's closing
- * call to action and footer. `script`: one more of our own scripts to load.
+ * call to action and footer. `script`: one more of our own scripts to load. `image`: { url, width, height, alt } for the link preview, instead of the site's own.
  */
-export function inTemplate(html, { title, description, ogTitle = title, ogDescription = description, url, body, ld = null, noindex = false, script = null }) {
+export function inTemplate(html, { title, description, ogTitle = title, ogDescription = description, url, body, ld = null, noindex = false, script = null, image = null }) {
   const start = html.indexOf('<main class="wrap" id="content">');
   const end = html.indexOf('<section class="cta night"');
   if (start < 0 || end < start) throw new Error("faq.html has changed: can't find where its content starts and ends");
@@ -476,6 +489,7 @@ export function inTemplate(html, { title, description, ogTitle = title, ogDescri
     .replace(/<meta property="og:url" content="[^"]*">/, `<meta property="og:url" content="${esc(url)}">`)
     .replace(/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${esc(ogTitle)}">`)
     .replace(/<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${esc(ogDescription)}">`)
+    .replace(/<meta property="og:image" content="[^"]*">/, (tag) => (image ? `<meta property="og:image" content="${esc(image.url)}">\n<meta property="og:image:width" content="${image.width}">\n<meta property="og:image:height" content="${image.height}">\n<meta property="og:image:alt" content="${esc(image.alt)}">` : tag))
     .replace("</head>", `${noindex ? '<meta name="robots" content="noindex, follow">\n' : ""}${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>\n` : ""}<script src="/share.js" defer></script>\n${script ? `<script src="${script}" defer></script>\n` : ""}</head>`)
     .replace('<body class="guest content-page">', '<body class="guest content-page firm-page">');
   return `${head}<main class="wrap" id="content">\n${body}\n\n${html.slice(end)}`;

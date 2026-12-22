@@ -15,7 +15,8 @@ import { calendarFeed } from "./calendar.js";
 import { canSend, send } from "./mail.js";
 import { bootText, isPast, renderPage, sitemap, today } from "./seo.js";
 import { reviewInput, reviewsBody } from "./reviews.js";
-import { breadcrumbs, firmBody, firmMeta, firmsIndexBody, firmsOf, hasPage, indexedFirms, inTemplate } from "./firms.js";
+import { cardKit, drawCard, H as CARD_H, png, W as CARD_W } from "./card.js";
+import { breadcrumbs, firmBody, firmCard, firmMeta, firmsIndexBody, firmsOf, hasPage, indexedFirms, inTemplate } from "./firms.js";
 import { MAX_PICKS, askModel, asksAsFirstYear, isAllowanceError, kindsOf, pickInput, readPicks, readRequest, readSearch, searchInput, shortlist, wordsPlan } from "./suggest.js";
 import { YEARS } from "../app/src/lib/types.js";
 import { CARRIED, carriedFrom, carryLinks } from "../app/src/lib/carry.js";
@@ -118,6 +119,9 @@ async function pageResponse(request, env, url) {
   // A page for each firm, and an A to Z of them (see firms.js).
   const firmPath = /^\/firms(?:\/([a-z0-9-]{1,80}))?\/?$/.exec(url.pathname);
   if (firmPath && env.ASSETS && env.DB && (request.method === "GET" || request.method === "HEAD")) return edgeCached(request, env, () => firmPage(env, url, request, firmPath[1] ?? null));
+  // The picture a firm's page shows when it's shared (see card.js).
+  const card = /^\/card\/([a-z0-9-]{1,80})\.png$/.exec(url.pathname);
+  if (card && env.ASSETS && env.DB && request.method === "GET") return edgeCached(request, env, () => firmPicture(env, url, card[1]));
   // Reviews: the ones the owner has shown, and a form to leave one.
   if (/^\/reviews\/?$/.test(url.pathname) && env.ASSETS && env.DB && (request.method === "GET" || request.method === "HEAD")) return reviewsPage(env, url, request);
   // The static pages (wrangler.toml sends them here first). Signing in is
@@ -1966,6 +1970,29 @@ async function appPage(env, url, request, page) {
   return new Response(request.method === "HEAD" ? null : body, { status: 200, headers });
 }
 
+let kit = null; // the night and the letters the pictures are drawn from, kept while this Worker lives
+
+/** /card/<slug>.png: a firm's tower as it is today. If it can't be drawn, the site's own preview picture. */
+async function firmPicture(env, url, slug) {
+  const { firms } = await firmsToday(env.DB);
+  const firm = firms.get(slug);
+  if (!hasPage(firm)) return new Response("Not found", { status: 404 });
+  try {
+    kit ??= Promise.all(["base", "type"].map(async (name) => {
+      const res = await env.ASSETS.fetch(new Request(new URL(`/card/${name}.bin`, url)));
+      if (!res.ok) throw new Error(`/card/${name}.bin: ${res.status}`);
+      return res.arrayBuffer();
+    })).then(([base, type]) => cardKit(base, type));
+    const { palette, ...rest } = await kit;
+    const body = await png(drawCard(rest, firmCard(firm)), palette);
+    return new Response(body, { headers: { "Content-Type": "image/png", "Cache-Control": "public, max-age=3600" } });
+  } catch (err) {
+    kit = null;
+    console.error(err);
+    return new Response(null, { status: 302, headers: { Location: "/og.png", "Cache-Control": "no-store" } });
+  }
+}
+
 /**
  * /firms and /firms/<slug>: drawn inside faq.html's header and footer. Another
  * spelling of a firm's name ("jpmc") is sent on to its page; a firm with no
@@ -1986,7 +2013,7 @@ async function firmPage(env, url, request, slug) {
   if (slug && !hasPage(firm)) return notFoundPage(env, url);
   const sharedKey = url.searchParams.get("l");
   const page = firm
-    ? { ...firmMeta(firm, { sharedKey }), url: `${url.origin}/firms/${firm.slug}`, body: firmBody(firm, { sharedKey }), ld: breadcrumbs(url.origin, firm), noindex: firm.listings.length === 0, script: "/firms.js" }
+    ? { ...firmMeta(firm, { sharedKey }), url: `${url.origin}/firms/${firm.slug}`, body: firmBody(firm, { sharedKey }), ld: breadcrumbs(url.origin, firm), noindex: firm.listings.length === 0, script: "/firms.js", image: { url: `${url.origin}/card/${firm.slug}.png?v=${londonDay().replace(/-/g, "")}`, width: CARD_W, height: CARD_H, alt: `${firm.name} on Ahmad’s Trackr: ${firmCard(firm).line}` } }
     : {
         title: "Spring weeks, internships and placements by firm",
         description: "Every firm with UK spring weeks, internships, placements and insight days, A to Z, with closing dates and how to apply. Checked through the day.",
