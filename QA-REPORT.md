@@ -822,3 +822,7 @@ line (16 of Goldman Sachs's 18).
 - A practice run on 22 December had it once in the email, under "Just opened". Only this programme was changed; how other firms' titles are matched is the same as before, and tested.
 - **To check on 23 January 2027:** the form is set to stop taking applications after 22 January, which the page doesn't tell students. The entry kept by hand goes then (it was to stay until 7 April).
 - npm test: 708 passing, 1 skipped (the app-size check, which needs the site built).
+
+## A scheme for school pupils, left out (22 Dec 2026)
+
+- PKF Smith Cooper's "Work Experience 2027" is for "a motivated school or college student", in its own page's words. It came in on 22 December from the newly read job boards and would have been emailed as new on 23 December. It's left out by hand; the firm's summer internship stays. A general rule for schemes like this comes with the first-year labels work.
