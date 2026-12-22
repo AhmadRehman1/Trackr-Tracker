@@ -7,11 +7,10 @@
 // element carries a class the dark styles below recolour.
 
 export const FONT = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
-const SERIF = "Georgia, 'Times New Roman', serif";
 
 // The site's tokens (site/public/styles.css :root), light then dark.
-export const C = { bg: "#fafaf8", surface: "#fffffe", border: "#e6e6e1", ink: "#14161a", muted: "#5d616b", accent: "#1e3a8a", alert: "#a1262b", ok: "#246b45" };
-const DARK = { bg: "#111214", surface: "#18191c", border: "#2a2c31", ink: "#ecedef", muted: "#a0a4ad", accent: "#9db2e8", alert: "#e7958f", ok: "#8cc7a2" };
+export const C = { bg: "#eff4f4", surface: "#fffffe", border: "#d5dfe1", ink: "#06191f", muted: "#49606a", accent: "#005468", alert: "#b8301a", ok: "#17694a", lit: "#ffc061", onLit: "#1f1200" };
+const DARK = { bg: "#071a21", surface: "#0d252e", border: "#28404a", ink: "#eaf2f2", muted: "#a3b9bf", accent: "#ffc061", alert: "#ff8a70", ok: "#86d9ae" };
 
 export const BRAND = "Ahmad's Trackr";
 
@@ -46,8 +45,6 @@ a { text-decoration: none; }
   .t-ok { color: ${DARK.ok} !important; }
   .t-rule { border-color: ${DARK.ink} !important; }
   .t-hair { border-color: ${DARK.border} !important; }
-  .t-button { background: ${DARK.accent} !important; }
-  .t-button a { color: ${DARK.bg} !important; }
   .t-logo { display: none !important; }
   .t-logo-dark { display: block !important; width: auto !important; max-height: none !important; overflow: visible !important; }
 }
@@ -64,13 +61,13 @@ export function link(url, text, { weight = 400, tone = "accent", underline = fal
  */
 export function button(url, text) {
   return `<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
-<td class="t-button" bgcolor="${C.accent}" style="border-radius:6px;background:${C.accent};mso-padding-alt:13px 22px;"><a href="${esc(url)}" style="display:inline-block;padding:13px 22px;font-family:${FONT};font-size:15px;line-height:20px;font-weight:700;color:${C.bg};text-decoration:none;">${esc(text)}</a></td>
+<td class="t-button" bgcolor="${C.lit}" style="border-radius:4px;background:${C.lit};mso-padding-alt:13px 22px;"><a href="${esc(url)}" style="display:inline-block;padding:13px 22px;font-family:${FONT};font-size:15px;line-height:20px;font-weight:700;color:${C.onLit};text-decoration:none;">${esc(text)}</a></td>
 </tr></table>`;
 }
 
-/** Small capitals: 12px, spaced, in a colour (the accent unless said). */
+/** A small line above or beside something, in a colour (the accent unless said). */
 export function label(text, tone = "accent") {
-  return `<span class="t-${tone}" style="font-size:12px;line-height:16px;letter-spacing:0.07em;font-weight:700;text-transform:uppercase;color:${C[tone]};">${esc(text)}</span>`;
+  return `<span class="t-${tone}" style="font-size:14px;line-height:20px;font-weight:700;color:${C[tone]};">${esc(text)}</span>`;
 }
 
 /**
@@ -114,7 +111,7 @@ ${right ? `<td class="t-when deadline" valign="top" align="right" style="padding
 /** "Ahmad's Trackr", the wordmark: the site's image, with a light version for dark mode (or text without either). */
 function wordmark(brandImage) {
   if (!brandImage) {
-    return `<div class="t-ink" style="font-family:${SERIF};font-size:23px;line-height:30px;font-weight:bold;color:${C.ink};">Ahmad's <s class="t-accent" style="color:${C.accent};font-style:italic;text-decoration-color:${C.accent};text-decoration-thickness:2px;">Trackr</s></div>`;
+    return `<div class="t-ink" style="font-family:${FONT};font-size:22px;line-height:30px;font-weight:bold;letter-spacing:-0.02em;color:${C.ink};">Ahmad's Trackr</div>`;
   }
   const dark = brandImage.replace(/brand\.png$/, "brand-dark.png");
   return `<img class="t-logo" src="${esc(brandImage)}" width="173" height="34" alt="${esc(BRAND)}" style="display:block;border:0;width:173px;height:34px;">${

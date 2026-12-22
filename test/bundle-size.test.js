@@ -39,8 +39,12 @@ import { gzipSync } from "node:zlib";
  * Plus 175 on 18 December 2026 for the filters in three sections, insight
  * days under Spring weeks and Settings in groups with option cards
  * (QA-REPORT.md, The list redrawn, and Settings organised).
+ * Plus 2,100 on 22 December 2026 for the City: the hero's tooltip and
+ * loader, the firms directory and the closing-dates chart (QA-REPORT.md,
+ * The City at 6am). The drawing itself, /skyline.js (8.4 KB), is a file of
+ * its own, loaded after the page is up, and isn't counted here.
  */
-export const BASELINE = 34_234 + 1_549 + 729 + 1_129 + 754 + 344 + 1_344 + 1_290 + 373 + 856 + 218 + 672 + 1_271 + 389 + 759 + 849 + 175 + 130 + 540 + 1_500 + 500;
+export const BASELINE = 34_234 + 1_549 + 729 + 1_129 + 754 + 344 + 1_344 + 1_290 + 373 + 856 + 218 + 672 + 1_271 + 389 + 759 + 849 + 175 + 130 + 540 + 1_500 + 500 + 2_100;
 export const BUDGET = Math.round(BASELINE * 1.1);
 
 const assets = new URL("../site/dist/assets/", import.meta.url);

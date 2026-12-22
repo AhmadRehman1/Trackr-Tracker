@@ -586,3 +586,12 @@ If any step doesn't work, say which and what you saw.
 ## Straight to the firm's page, not through an ad tracker (20 Dec 2026)
 
 - Some job-site listings (EY's on TargetJobs) link through an ad server (ad.doubleclick.net) before reaching the firm. The morning check already follows each link; now, for a link on an ad server, the listing keeps the firm's page it lands on, without the ad and campaign tags (dclid, gad_*, AA_tsrc, utm_*...). Students go straight to EY's own page, and the ad server isn't told who clicked. The run log says how many ("Linked N listings straight to the firm's page"). Tested.
+
+## The City at 6am: the whole site redrawn (22 Dec 2026)
+
+- The front page's hero is today's list drawn as the City before dawn: each tower a firm, each floor a programme, lit when it's taking applications and red in its last week. WebGL 2 with no library (`site/public/skyline.js`, 8.4 KB gzipped, loaded after the page is up); one still frame with reduced motion or a software renderer, a picture without WebGL. Pointing at a tower names the firm and programme.
+- New on the front page: a directory of firms with each one's floors, and a chart of how many programmes close on each of the next 42 days.
+- One typeface (Mona Sans, 98 KB) in place of three files (169 KB). New mark, icons, email logo, link preview and product shots; emails take the new colours.
+- The product shots are WebP now: 0.66 MB for all five, from 1.19 MB.
+- Baseline for the app's JavaScript raised by 2,100 bytes (54,298 to 56,398 as built): the hero's loader and tooltip, the directory and the chart.
+- The halftone and its script and test are gone with the band it was drawn for.

@@ -99,7 +99,11 @@ chat shows a preview card (`site/public/og.png`). A personal link opens
 straight into the tracker, without the front page. The header has Product
 and Resources menus (a Menu sheet on phones), and the product screenshots on
 the page (`site/public/shots/`) are real, taken from sample data with
-`node scripts/screenshots.mjs`; re-run it after visible changes. The design
+`node scripts/screenshots.mjs`; re-run it after visible changes. The City at
+the top of the page is drawn in the browser from today's listings
+(`site/public/skyline.js`); its stills (`site/public/sky/`) come from
+`node scripts/skyline.mjs`, and the icons, email logo and preview card from
+`node scripts/brand.mjs`. The design
 rules (type, colours, spacing, motion, what to avoid, how to check in a real
 browser) are in `.claude/skills/trackr-design/SKILL.md`. The footer links to the
 **Privacy policy** (`/privacy`) and **Terms** (`/terms`), and anyone who

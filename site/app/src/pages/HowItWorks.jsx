@@ -9,7 +9,7 @@ export default function HowItWorks() {
       path="/how-it-works"
       closing
     >
-      <div className="page-top">
+      <div className="page-top night">
       <section className="page-head" aria-labelledby="page-title">
         <p className="kicker">How it works</p>
         <h1 id="page-title">From the first opening to your last interview.</h1>
@@ -17,8 +17,8 @@ export default function HowItWorks() {
       </section>
       <figure className="shot head-shot">
         <picture>
-          <source srcSet="/shots/app-desktop-dark.png" media="(prefers-color-scheme: dark)" />
-          <img src="/shots/app-desktop-light.png" width="1040" height="1310" alt="The tracker on a laptop: a summary of your applications, what’s due next, and each application on a board by stage." />
+          <source srcSet="/shots/app-desktop-dark.webp" media="(prefers-color-scheme: dark)" />
+          <img src="/shots/app-desktop-light.webp" width="1040" height="1310" alt="The tracker on a laptop: a summary of your applications, what’s due next, and each application on a board by stage." />
         </picture>
       </figure>
       </div>
@@ -69,7 +69,7 @@ export default function HowItWorks() {
           </ul>
           <p className="hint">Daily or weekly, or off. Change it any time in Settings.</p>
         </div>
-        <figure className="shot email-shot"><img src="/shots/email.png" width="640" height="900" loading="lazy" alt="The 6am email: new spring weeks with closing dates, and what each application asks for." /></figure>
+        <figure className="shot email-shot"><img src="/shots/email.webp" width="640" height="900" loading="lazy" alt="The 6am email: new spring weeks with closing dates, and what each application asks for." /></figure>
       </section>
       <section className="calendar-section" id="calendar" aria-labelledby="calendar-title">
         <h2 className="section-title" id="calendar-title">Your dates, in your calendar</h2>

@@ -65,6 +65,7 @@ export default function Footer() {
 
   return (
     <footer className="foot" id="foot">
+      <div className="foot-night night">
       {/* Your emails and feedback on one ruled row above the site's footer. */}
       <div className="foot-tools">
       {/* Not while setting up, which asks how often itself. */}
@@ -84,8 +85,9 @@ export default function Footer() {
         <FeedbackForm open={feedbackOpen} token={tokenRef.current} draft={draft} />
       </div>
       </div>
-      <FootMain />
-      <FootBase />
+        <FootMain />
+        <FootBase />
+      </div>
     </footer>
   );
 }

@@ -39,7 +39,7 @@ export function FootMain() {
       <div className="foot-brand">
         <p className="wordmark">
           <a href="/" className="wordmark-link">
-            Ahmad’s <span className="struck">Trackr</span>
+            Ahmad’s Trackr
           </a>
         </p>
         <p>Spring weeks, internships and placements for UK students, checked every morning.</p>

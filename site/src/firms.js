@@ -248,7 +248,7 @@ ${rows.map((l) => row(l, firm, now, l === shared)).join("\n")}
     )
     .join("\n");
   return `<nav class="crumbs" aria-label="Breadcrumb"><a href="/firms">Firms</a> <span aria-hidden="true">/</span> <span aria-current="page">${esc(firm.name)}</span></nav>
-<div class="page-top">
+<div class="page-top night">
 <section class="page-head firm-intro" aria-labelledby="page-title">
   <p class="kicker">Firm</p>
   <h1 id="page-title">${esc(firm.name)} ${esc(whatItHas(firm))} ${year}</h1>
@@ -314,7 +314,7 @@ ${fs
     )
     .join("\n");
   const openFirms = list.filter((f) => f.listings.some((l) => isOpen(l, now))).length;
-  return `<div class="page-top">
+  return `<div class="page-top night">
 <section class="page-head" aria-labelledby="page-title">
   <p class="kicker">Firms</p>
   <h1 id="page-title">Every firm, A to Z.</h1>
@@ -352,7 +352,7 @@ export function firmMeta(firm, { sharedKey = null, now = today(), year = cycleYe
  */
 export function inTemplate(html, { title, description, ogTitle = title, ogDescription = description, url, body, ld = null, noindex = false }) {
   const start = html.indexOf('<main class="wrap" id="content">');
-  const end = html.indexOf('<section class="cta"');
+  const end = html.indexOf('<section class="cta night"');
   if (start < 0 || end < start) throw new Error("faq.html has changed: can't find where its content starts and ends");
   const head = html
     .slice(0, start)

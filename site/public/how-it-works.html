@@ -5,8 +5,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#fafaf8" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#05161c" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#05161c" media="(prefers-color-scheme: dark)">
 <title>How it works: Ahmad's Trackr</title>
 <meta name="description" content="How Ahmad's Trackr works: spring weeks, internships and placements in one list, your applications in order, a 6am email and your dates in your calendar.">
 <link rel="canonical" href="https://ahmadstrackr.me/how-it-works">
@@ -17,16 +17,16 @@
 <meta property="og:site_name" content="Ahmad's Trackr">
 <meta property="og:image" content="https://ahmadstrackr.me/og.png">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
-<link rel="preload" href="/fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css">
 <script src="/vt.js"></script>
 <script src="/carry.js" defer></script>
 <script src="/nav.js" defer></script>
 </head>
 <body class="guest content-page"><a class="skip" href="#content">Skip to content</a>
-<header class="top">
+<header class="top night">
   <div class="wrap">
-    <div class="brand"><a href="/" class="wordmark-link"><span class="wordmark">Ahmad’s <span class="struck">Trackr</span></span></a>
+    <div class="brand"><a href="/" class="wordmark-link"><span class="wordmark">Ahmad’s Trackr</span></a>
       <nav class="guest-nav" aria-label="Site">
         <div class="menu-group"><button type="button" class="nav-link nav-trigger" id="trigger-product" aria-expanded="false" aria-controls="menu-product">Product<span class="caret" aria-hidden="true"></span></button>
           <div class="nav-panel" id="menu-product" hidden>
@@ -60,13 +60,13 @@
   </div>
 </header>
 <main class="wrap" id="content">
-  <div class="page-top">
+  <div class="page-top night">
     <section class="page-head" aria-labelledby="page-title">
       <p class="kicker">How it works</p>
       <h1 id="page-title">From the first opening to your last interview.</h1>
       <p class="lede">One list of spring weeks, internships, placements and insight days, a place to track your applications, and a short email each morning so nothing closes without you knowing.</p>
     </section>
-    <figure class="shot head-shot"><picture><source srcset="/shots/app-desktop-dark.png" media="(prefers-color-scheme: dark)"><img src="/shots/app-desktop-light.png" width="1040" height="1310" alt="The tracker on a laptop: a summary of your applications, what’s due next, and each application on a board by stage."></picture></figure>
+    <figure class="shot head-shot"><picture><source srcset="/shots/app-desktop-dark.webp" media="(prefers-color-scheme: dark)"><img src="/shots/app-desktop-light.webp" width="1040" height="1310" alt="The tracker on a laptop: a summary of your applications, what’s due next, and each application on a board by stage."></picture></figure>
   </div>
   <section class="how" id="steps" aria-labelledby="how-title">
     <h2 id="how-title" class="section-title">Three steps, about a minute</h2>
@@ -115,7 +115,7 @@
       </ul>
       <p class="hint">Daily or weekly, or off. Change it any time in Settings.</p>
     </div>
-    <figure class="shot email-shot"><img src="/shots/email.png" width="640" height="900" loading="lazy" alt="The 6am email: new spring weeks with closing dates, and what each application asks for."></figure>
+    <figure class="shot email-shot"><img src="/shots/email.webp" width="640" height="900" loading="lazy" alt="The 6am email: new spring weeks with closing dates, and what each application asks for."></figure>
   </section>
   <section class="calendar-section" id="calendar" aria-labelledby="calendar-title">
     <h2 class="section-title" id="calendar-title">Your dates, in your calendar</h2>
@@ -125,51 +125,53 @@
       <li><strong>Always up to date.</strong> Change a date on your tracker and your calendar follows. Turn it on in Settings, on your tracker.</li>
     </ul>
   </section>
-  <section class="cta" aria-labelledby="cta-title">
+  <section class="cta night" aria-labelledby="cta-title">
     <h2 id="cta-title">New programmes open most weeks between September and March.</h2>
     <a href="/signup" class="button" data-start>Get my tracker</a>
     <p class="cta-more"><a href="/opportunities">See every opportunity</a></p>
   </section>
   <footer class="foot">
-    <div class="foot-main">
-      <div class="foot-brand">
-        <p class="wordmark"><a href="/" class="wordmark-link">Ahmad’s <span class="struck">Trackr</span></a></p>
-        <p>Spring weeks, internships and placements for UK students, checked every morning.</p>
+    <div class="foot-night night">
+      <div class="foot-main">
+        <div class="foot-brand">
+          <p class="wordmark"><a href="/" class="wordmark-link">Ahmad’s Trackr</a></p>
+          <p>Spring weeks, internships and placements for UK students, checked every morning.</p>
+        </div>
+        <nav class="foot-cols" aria-label="Footer">
+          <div class="foot-col">
+            <p class="foot-title">Product</p>
+            <ul>
+              <li><a href="/opportunities">Opportunities</a></li>
+              <li><a href="/firms">Firms A to Z</a></li>
+              <li><a href="/opportunities#tab=mine">Application tracker</a></li>
+              <li><a href="/how-it-works">How it works</a></li>
+              <li><a href="/test-prep">Test preparation</a></li>
+              <li><a href="/practice">Online test practice</a></li>
+            </ul>
+          </div>
+          <div class="foot-col">
+            <p class="foot-title">Help</p>
+            <ul>
+              <li><a href="/faq">Questions</a></li>
+              <li hidden data-reviews-link="true"><a href="/reviews">Reviews</a></li>
+              <li><a href="/#feedback">Send feedback</a></li>
+              <li><a href="/signin">Sign in</a></li>
+            </ul>
+          </div>
+          <div class="foot-col">
+            <p class="foot-title">Legal</p>
+            <ul>
+              <li><a href="/privacy">Privacy</a></li>
+              <li><a href="/terms">Terms</a></li>
+              <li><a href="/accessibility">Accessibility</a></li>
+            </ul>
+          </div>
+        </nav>
       </div>
-      <nav class="foot-cols" aria-label="Footer">
-        <div class="foot-col">
-          <p class="foot-title">Product</p>
-          <ul>
-            <li><a href="/opportunities">Opportunities</a></li>
-            <li><a href="/firms">Firms A to Z</a></li>
-            <li><a href="/opportunities#tab=mine">Application tracker</a></li>
-            <li><a href="/how-it-works">How it works</a></li>
-            <li><a href="/test-prep">Test preparation</a></li>
-            <li><a href="/practice">Online test practice</a></li>
-          </ul>
-        </div>
-        <div class="foot-col">
-          <p class="foot-title">Help</p>
-          <ul>
-            <li><a href="/faq">Questions</a></li>
-            <li hidden data-reviews-link="true"><a href="/reviews">Reviews</a></li>
-            <li><a href="/#feedback">Send feedback</a></li>
-            <li><a href="/signin">Sign in</a></li>
-          </ul>
-        </div>
-        <div class="foot-col">
-          <p class="foot-title">Legal</p>
-          <ul>
-            <li><a href="/privacy">Privacy</a></li>
-            <li><a href="/terms">Terms</a></li>
-            <li><a href="/accessibility">Accessibility</a></li>
-          </ul>
-        </div>
-      </nav>
-    </div>
-    <div class="foot-base">
-      <p class="disclaimer">Not affiliated with The Trackr or any employer. Listings come from public job sites and can change, so check the firm’s own page before you apply.</p>
-      <p>© 2026 Ahmad’s Trackr</p>
+      <div class="foot-base">
+        <p class="disclaimer">Not affiliated with The Trackr or any employer. Listings come from public job sites and can change, so check the firm’s own page before you apply.</p>
+        <p>© 2026 Ahmad’s Trackr</p>
+      </div>
     </div>
   </footer>
 </main>

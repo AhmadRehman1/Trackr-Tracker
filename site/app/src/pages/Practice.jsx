@@ -89,7 +89,7 @@ export default function Practice() {
       modules={["/practice/progress.js", "/practice/hub.js"]}
       closing
     >
-      <div className="page-top practice-top">
+      <div className="page-top practice-top night">
         <section className="page-head practice-head" aria-labelledby="page-title">
           <p className="kicker">Online test practice</p>
           <h1 id="page-title">Which online assessment does your firm send?</h1>

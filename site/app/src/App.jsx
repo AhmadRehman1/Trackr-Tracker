@@ -470,7 +470,7 @@ export default function App({ boot }) {
             <>
               {guest && (
                 <div className="tracker-head" id="tracker">
-                  <div className="list-top">
+                  <div className="list-top night">
                   <div className="list-intro">
                   <h1 className="section-title a-rise">
                     {tab === "mine" ? "Your applications, saved on this device" : totals ? `${totals.listed.toLocaleString("en-GB")} listed opportunities` : "Opportunities"}
@@ -498,7 +498,7 @@ export default function App({ boot }) {
 
         {guest && (
           <div className="landing-end">
-            <InView as="section" className="cta a-view" aria-labelledby="cta-title">
+            <InView as="section" className="cta night a-view" aria-labelledby="cta-title">
               <h2 id="cta-title" className="words-scroll">
                 <Words text="New programmes open most weeks between September and March." />
               </h2>

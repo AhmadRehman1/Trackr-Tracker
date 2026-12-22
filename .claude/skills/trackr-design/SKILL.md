@@ -5,59 +5,61 @@ description: Design rules for the Ahmad's Trackr website (site/public) and its e
 
 # Ahmad's Trackr design rules
 
-The site should feel like Mercury turned up a notch: precise, airy and
-confident, with boldness that comes from scale and weight (very large
-headlines, heavy ink rules, big figures, one reversed-out band), never from
-decoration. A real product, not a template. When in doubt, remove something.
+**The City at 6am, drawn from live data.** Every tower is a firm and every
+floor is one of its programmes. A lit floor is taking applications, a red one
+closes within a week, a dark one isn't open yet. That one idea carries the
+whole site: lit means open. Decoration has to say something true about the list.
 
-## References
-- **Mercury** (mercury.com): restraint, whitespace, crisp type, real product shots.
-- **Simplify Jobs** (simplify.jobs): the header's Product / Resources dropdowns.
+## Night and day
+- **Night** (`.night`, the same in both themes): the header, the top of every
+  main page, the closing band and the footer. It redefines the tokens, so
+  anything inside it needs no colours of its own.
+- **Day** (light theme) or a lighter night (dark theme): where people read and
+  work: the list, the board, FAQ answers, drills, the legal pages.
+- Where a page opens with numbers (`.head-figures`, `.welcome-figures`), they
+  are the river: a full-width dark band with the City standing on it. Never
+  put text or numbers straight on lit windows.
 
-## Tokens (site/public/styles.css `:root`)
-| Token | Light | Dark |
-|---|---|---|
-| `--bg` | `#FAFAF8` (never pure white) | `#111214` |
-| `--surface` | `#FFFFFE` | `#18191C` |
-| `--border` | `#E6E6E1` | `#2A2C31` |
-| `--text` / `--ink` | `#14161A` | `#ECEDEF` |
-| `--muted` | `#5D616B` | `#A0A4AD` |
-| `--accent` | `#1E3A8A` (hover `#172E6E`) | `#9DB2E8` |
-| `--alert` | `#A1262B` | `#E7958F` |
-| `--ok` | `#246B45` | `#8CC7A2` |
+## The City
+- `site/public/skyline.js` draws it (WebGL 2, no library), loaded after the
+  page is up by `components/Skyline.jsx`. Pointing at a tower names the firm
+  and the programme. It stops off screen, and draws one still frame with
+  reduced motion or a software renderer.
+- `site/public/sky/*.webp` are stills from the same code (`node
+  scripts/skyline.mjs`): before the live one is ready, without WebGL, and
+  along mastheads and the closing band.
+- `Floors` is a firm as a tiny tower, beside its name in the list and the
+  directory. `Closings` is the next six weeks as columns of floors.
 
-One accent colour. Red only for "closing soon", green only for offers.
+## Tokens (site/public/styles.css `:root` and `.night`)
+| Token | Light | Dark | Night |
+|---|---|---|---|
+| `--bg` | `#EFF4F4` | `#071A21` | `#05161C` |
+| `--surface` | `#FFFFFF` | `#0D252E` | `#0B222B` |
+| `--text` / `--ink` | `#06191F` | `#EAF2F2` | `#EAF2F2` |
+| `--muted` | `#49606A` | `#A3B9BF` | `#A3B9BF` |
+| `--accent` (links, focus) | `#005468` | `#FFC061` | `#FFC061` |
+| `--alert` (text) | `#B8301A` | `#FF8A70` | `#FF8A70` |
+| `--ok` | `#17694A` | `#86D9AE` | `#86D9AE` |
 
-- Never a pure grey (red, green and blue equal). Paper (`--bg`, `--surface`,
-  `--border`) is a faintly warm off-white; ink (`--text`, `--muted`) is a
-  faintly blue near-black, on purpose, like ink on paper. The dark theme is
-  cool throughout. A new grey takes the temperature of the family it joins;
-  don't start a third.
-- A colour's shades (hover, pressed, its dark-theme value, tints mixed from it)
-  keep its hue within a few degrees in OKLCH; only lightness and chroma change.
-  Now: accent 265–268, alert 24, ok 156 in both themes.
-- In the dark theme, every colour keeps its hue and loses chroma (the accent goes
-  from 0.138 to 0.081). It's lighter so it reads as text on the dark page, and a
-  light colour at full chroma glows. Change it in the dark tokens, never per component.
-- Text and icons on a coloured fill are `--bg` (it flips with the theme) or a
-  deeper shade of that fill's own colour, at 4.5:1 for text and 3:1 for icons;
-  never `--muted` or black on a colour.
+The lights are the same everywhere: `--lit #FFC061` (open, and the main
+button, with `--on-lit #1F1200` text), `--hot #F0452B` (closes within a week),
+`--dim` (not open yet). They mark things as small squares, bars and floors,
+always beside words; they are never the colour of text on a light page.
+Every grey leans to petrol. Text is 4.5:1 or better on what's behind it.
 
 ## Type
-- UI and headings: **Schibsted Grotesk** (self-hosted, `fonts/schibsted-grotesk.woff2`).
-- Body: Schibsted Grotesk too, 15.5px (one typeface for the whole site; only the wordmark differs).
+- **Mona Sans** (self-hosted, variable width and weight), one family for
+  everything. Headlines are wide (`font-stretch: 112%`), weight 600, tracking
+  -0.035em, line height about 1. Body is normal width, 16px.
+- Labels are sentence case at 13 to 15px; no capitals, no tracking.
+- Numbers are proportional. `tabular-nums` only in tables and running clocks:
+  Mona Sans's fixed-width figures have slab 1s and slashed 0s.
+- The wordmark is the mark (a T built like a tower, one floor lit), then
+  "Ahmad's Trackr". `node scripts/brand.mjs` draws the icons, email logo and
+  link preview; run it after skyline.mjs.
 - Typographer's punctuation in visible text: curly apostrophes and quotes (’ “ ”), en dashes for ranges, `hanging-punctuation: first`, `text-wrap: pretty` on paragraphs. Straight quotes only in code and attributes.
-- Every number that can change (counts, dates, stats) uses `font-variant-numeric: tabular-nums` so it doesn't jitter.
 - Links: underline 1px, offset 0.2em, 2px on hover. Selection is the accent at 22%.
-- The wordmark only: Newsreader 600, "Ahmad's" in ink and "Trackr" in italic
-  accent, struck through with one straight accent line (it isn't The Trackr).
-  The icon is that struck italic T, light on the accent. `node scripts/brand.mjs`
-  redraws the icons, email logo (brand.png) and link preview (og.png) from the
-  site's CSS; run it after screenshots.mjs.
-- Scale (px): 13, 15, 17, 20, 28, 40, 56, 72, 92. Headlines are weight 700, tracking -0.04em or tighter, line-height about 1, with `text-wrap: balance`.
-- The front page headline runs the full width (up to 92px); the pitch and the product shot sit under it. Section titles up to 60px, page titles up to 72px.
-- Live numbers are large figures (up to 84px) in a band under a 2px ink rule. Firm names are in ink at up to 34px.
-- Labels: 12px small capitals, +0.06em, in a colour; never filled pills.
 - Line height tightens as the type grows: the biggest headlines 0.95–1.05,
   stepping up to 1.2–1.3 for 20–28px headings, and a heading is never looser
   than a smaller one. Body text and labels 1.5; long reading (FAQ answers, How
@@ -94,34 +96,23 @@ One accent colour. Red only for "closing soon", green only for offers.
   How to apply), the underline tabs (the first lines up with the page edge)
   and the phone Menu button (its text lines up with the page edge).
   The sign-up button sets the boxes' 24px line height, so it's exactly as tall as them.
-- Corners 6px. Something rounded inside a padded box: the box's radius is the
-  inner radius plus the padding (the header dropdown 14px, the stage columns 18px),
-  so the curves run parallel.
+- Corners 4px on controls, 8 to 12px on cards and panels. Something rounded inside a padded box: the box's radius is the inner radius plus the padding, so the curves run parallel.
 - Borders are ink at low opacity (`--border`), not a solid grey, so a hairline
   looks the same on the page, a card or a grey column.
-- Paper: the page has a fine grain plus a soft, uneven mottle (two SVG noise data URIs on `body`; grain ink 6.5% and mottle 5% in light, white 4.5% and 3% in dark). The noise filters are pinned to their tile (`x=0 y=0 width=100% height=100%`) so tiles don't show seams. The ink band carries the same grain.
-- Halftone: the closing ink band shows the brand mark (the struck italic T) printed in dots, at 12% in the band's reverse colour, off to the right (`.cta::before`, masked with `/halftone.svg`; `node scripts/halftone.mjs` redraws it and a test checks it's current). It is the only halftone on the site. Paper and halftone are the only textures allowed; still no dot grids or gradients.
-- The header is the page colour with no rule until the page scrolls under it, then gets a hairline (`html.scrolled`, set by nav.js and main.jsx), and a 2px accent line along its foot fills with how far down the page you are (scroll timelines only). It never changes height: that would jolt the page. Menu links get a 2px ink underline growing from the middle on hover; on the front page the wordmark's strike draws across on load.
+- The header is night on every page (clear over the front page's hero until you scroll), then gets a hairline (`html.scrolled`, set by nav.js and main.jsx), and a 2px lit line along its foot fills with how far down the page you are (scroll timelines only). It never changes height: that would jolt the page. Menu links get a 2px ink underline growing from the middle on hover.
 - First paint is the real page. The Worker sends the front page's hero in its HTML (site/src/seo.js `heroHtml`, the same markup as Landing.jsx), with the real numbers, the sign-up form and the proof under its button, and the app takes over without anything moving. Nothing in the hero or a sign-up form fades, rises or is hidden on load, and a number is never shown as 0 or counted up: it's the final figure from the start. Entrances elsewhere are fine only if they never hide content on first paint (below the first screen, or played on a change).
-- The hero opens with a live line (free, and how many opened this week), underlines "in one place." with an accent rule that draws in (decoration only: the words are there from the start), and has a "New this week" card under the sign-up box (never on top of the product shot): it shows the first of up to six real listings that opened this week at first paint, then goes through the rest, each later one rising in, with a rail along its foot filling for 4 seconds until the next. It's the one thing that moves on its own, so it holds still under the pointer or focus, off screen, in a hidden tab and with reduced motion. The live numbers (listed, taking applications, firms) are plain figures under the 2px rule.
+- The hero opens with a live line (free, and how many opened this week), sets "in one place." in the lit colour, and has a "New this week" card on the river with the live numbers: it shows the first of up to six real listings that opened this week at first paint, then goes through the rest, each later one rising in, with a rail along its foot filling for 4 seconds until the next. It's the one thing that moves on its own, so it holds still under the pointer or focus, off screen, in a hidden tab and with reduced motion. The live numbers (listed, taking applications, firms) are plain figures beside it.
 - Under the sign-up button (front page and /signup), one muted line of proof: "1,433 listed programmes, checked at 5:52am today", from the live count and the time of the last morning update in London (site/app/src/lib/live.js `proofLine`). It says "yesterday" or the date when the update wasn't today, never "today" when it's false, and is in the HTML the Worker sends. Never a number written into a page by hand.
 - "Find programmes for you" is a quiet outlined block under the list's search (never floating over content); its panel slides in down the right-hand side on wide screens and rises as a sheet on phones. The site menu's link is `/opportunities#find`.
 - The list's search has a magnifier, Clear once there's text (Esc clears too), "/" to jump to it on keyboards, and a live count of matches under it.
-- Product screenshots sit in a mat: 10px of `--surface-2` inside a hairline, radius = inner radius + 10px.
-- The footer: wordmark and one line on the left; Product, Help and Legal columns (12px small-capital titles, muted links); then a hairline and the disclaimer with © on the right. Same markup on every static page and in `Footer.jsx`. Every tap target is at least 24px (axe target-size).
+- Product screenshots have no frame or window chrome: rounded corners and a soft shadow.
+- The footer: wordmark and one line on the left; Product, Help and Legal columns (14px titles, muted links); then a hairline and the disclaimer with © on the right. Same markup on every static page and in `Footer.jsx`. Every tap target is at least 24px (axe target-size).
 - Rows that scroll sideways on phones fade out at the right edge (mask-image).
 - Full-height things use `100dvh` (after a `100vh` fallback).
-- 1px hairline borders, and a 2px ink rule above the things that
-  matter most (the numbers band, a list's first row, the list's section heads). No shadows.
-- One reversed-out band per page: the closing call to action, full width, in
-  `--ink` with `--bg` type (so it flips in dark mode). Links and focus rings
-  inside it use `--bg`, never the accent. Its button is the normal size: the
-  band and its headline carry the emphasis, not an oversized button.
+- One shadow (`--shadow`), for things that float or lift. Rows in the list are white cards on the page; the board's stages have a bar that goes from dim to lit.
+- The closing band is the City at night with one lit button of the normal size.
 - Visitor pages grow to 1760px wide, with side margins that scale (24px to 80px), so
-  big monitors aren't two-thirds empty. On the front page from 1200px the headline
-  and sign-up sit on the left and the product shot fills the right, together
-  filling the first screen, with the live numbers under both; from 960 to 1199px
-  the headline runs across the top. Type and figures grow with the width.
+  big monitors aren't two-thirds empty. On the front page from 960px the words sit on the left over the dark side of the City; below that the City stands under them. Type and figures grow with the width.
 - Use the width on computers (1024px and up): the list has a sticky filter
   sidebar and cards in a grid (equal heights per row, status controls along
   the bottom); My applications shows the stages side by side; Settings is two
@@ -133,8 +124,7 @@ One accent colour. Red only for "closing soon", green only for offers.
 - Sentence case for every UI string (buttons, labels, headings, menus, tabs,
   table headers, toasts, email subjects): capitalise the first word, names and
   acronyms, nothing else. "My applications", "Delete my tracker", never "My
-  Applications". Small-capital labels are written in sentence case and set in
-  capitals by CSS.
+  Applications".
 - Buttons, and links styled as buttons, start with a verb and say what happens:
   "Get my tracker", "Browse opportunities", "Save changes". Never a bare
   Submit, OK, Continue, Yes or Confirm.
@@ -170,8 +160,6 @@ university one). The one exception is a lone search box with a
   starts the first one (My applications → "Browse opportunities"). A search or
   filter found nothing: it clears it, and the text names the search. It failed
   to load: "Try again". One message per cause, never a bare "No items found."
-- Not adopted, on purpose: layered drop shadows (there are no shadows) and an
-  oversized call-to-action button (see the reversed-out band).
 
 ## Motion
 The site is written in JSX (`site/app`): React components built with
@@ -203,14 +191,14 @@ no bounce, no overshoot, nothing that loops on its own.
 - No inline `<style>` tags or `style="..."` attributes in markup: the site's CSP (`style-src 'self'`) blocks them. The `style` prop on a component and `element.animate()` are fine.
 - Reduced motion (the CSS media queries, and `reducedMotion()` in `motion.jsx`): nothing moves or fades.
 
-## Never (the "looks vibecoded" list)
-Gradients, radial orbs, dot grids, glass or blur, neon or pastel colours,
-rainbow badges, purple-and-black, drop shadows, bubbly corners, icon sets
-(Lucide etc.), sparkle icons, emojis, checkmark bullets, animated arrows,
+## Never
+Decoration that says nothing (orbs, dot grids, stock gradients), rainbow
+badges, purple-and-black, icon sets, sparkle icons, emojis, checkmark bullets,
 fake terminal or window chrome, bento grids, three feature cards in a row,
-fake testimonials, pricing tiers, Inter/Geist/Space Grotesk, em dashes,
-"it's not X, it's Y" copy. Keep the Privacy and Terms pages, skeleton
-loaders and real product screenshots.
+fake testimonials, pricing tiers, em dashes, "it's not X, it's Y" copy. Keep
+the Privacy and Terms pages, skeleton loaders and real product screenshots.
+The only gradients are the sky and the scrims that keep words readable on it;
+the only blur is glass over the City.
 
 ## Pages
 `/` (front page; your tracker with a personal link), `/opportunities` (the
@@ -269,9 +257,7 @@ Longer explanations belong on their own page.
 ## Product screenshots
 `node scripts/screenshots.mjs` rebuilds `site/public/shots/` (app on desktop
 and phone, the morning email; light and dark) from sample data. Re-run it
-after visible UI changes. The shots leave out the paper grain: it's the
-page's paper, not part of the screen, and noise makes each PNG about three
-times bigger (keep the four app shots near 450 KB in all). Commit only the
+after visible UI changes. They are WebP, about 200 KB each on desktop. Commit only the
 images whose pixels changed; a re-run re-encodes untouched ones too.
 
 ## Before you ship: verify in a real browser

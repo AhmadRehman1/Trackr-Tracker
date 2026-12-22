@@ -107,7 +107,7 @@ export default function TestPrep() {
       path="/test-prep"
       closing
     >
-      <div className="page-top">
+      <div className="page-top night">
       <section className="page-head" aria-labelledby="page-title">
         <p className="kicker">Test preparation</p>
         <h1 id="page-title">Know the test before the invite arrives.</h1>

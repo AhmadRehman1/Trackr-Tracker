@@ -30,8 +30,8 @@ export default function Page({ title, description, path, doc = false, bodyClass 
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         <meta name="color-scheme" content="light dark" />
-        <meta name="theme-color" content="#fafaf8" media="(prefers-color-scheme: light)" />
-        <meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)" />
+        <meta name="theme-color" content="#05161c" media="(prefers-color-scheme: light)" />
+        <meta name="theme-color" content="#05161c" media="(prefers-color-scheme: dark)" />
         {!url && <meta name="robots" content="noindex" />}
         <title>{fullTitle}</title>
         {url && (
@@ -47,7 +47,7 @@ export default function Page({ title, description, path, doc = false, bodyClass 
           </>
         )}
         <link rel="icon" href="/icon.svg" type="image/svg+xml" />
-        <link rel="preload" href="/fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossOrigin="" />
+        <link rel="preload" href="/fonts/mona-sans.woff2" as="font" type="font/woff2" crossOrigin="" />
         <link rel="stylesheet" href="/styles.css" />
         <script src="/vt.js"></script>
         {["/carry.js", "/nav.js", ...scripts].map((src) => (
@@ -66,8 +66,10 @@ export default function Page({ title, description, path, doc = false, bodyClass 
           {children}
           {closing && <ClosingBand />}
           <footer className="foot">
-            <FootMain />
-            <FootBase />
+            <div className="foot-night night">
+              <FootMain />
+              <FootBase />
+            </div>
           </footer>
         </main>
       </body>
@@ -82,12 +84,12 @@ export default function Page({ title, description, path, doc = false, bodyClass 
  */
 function SiteHeader({ path }) {
   return (
-    <header className="top">
+    <header className="top night">
       <div className="wrap">
         <div className="brand">
           <a href="/" className="wordmark-link">
             <span className="wordmark">
-              Ahmad’s <span className="struck">Trackr</span>
+              Ahmad’s Trackr
             </span>
           </a>
           <nav className="guest-nav" aria-label="Site">
@@ -149,7 +151,7 @@ function MenuGroup({ id, label, links, two = false }) {
 /** The one reversed-out band: the closing call to action. */
 export function ClosingBand() {
   return (
-    <section className="cta" aria-labelledby="cta-title">
+    <section className="cta night" aria-labelledby="cta-title">
       <h2 id="cta-title">New programmes open most weeks between September and March.</h2>
       <a href="/signup" className="button" data-start="">
         Get my tracker
