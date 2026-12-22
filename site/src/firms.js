@@ -9,6 +9,7 @@
 // it first and the link preview names it.
 
 import { namesAFirm, slugOf } from "../app/src/lib/firms.js";
+import { CALLED } from "../app/src/lib/firm-names.js";
 import { firstYearsOf, WIDE_KINDS } from "../app/src/lib/tags.js";
 import { deadlineStatus, displayTitle } from "../app/src/lib/dates.js";
 import { FIRMS, firmTests } from "../../src/firm-tests.js";
@@ -47,22 +48,6 @@ const ALIASES = {
   gunvor: "Centalion (formerly Gunvor)",
   "siemens-energy": "Omterra (formerly Siemens Energy)",
   "general-electric": "GE Vernova",
-};
-
-// What people type for a firm on the A to Z, by the firm's slug: as the
-// list's own search knows them (site/app/src/lib/listings.js, which can't be loaded here).
-const CALLED = {
-  "jp-morgan": ["jpm"],
-  "goldman-sachs": ["gs"],
-  "morgan-stanley": ["ms"],
-  "bank-of-america": ["boa", "bofa", "baml", "merrill-lynch"],
-  "deutsche-bank": ["db"],
-  "susquehanna-international-group": ["sig"],
-  "hudson-river-trading": ["hrt"],
-  pwc: ["pricewaterhousecoopers", "price-waterhouse-coopers"],
-  ey: ["ernst-and-young", "ernst-young"],
-  ubs: ["credit-suisse"],
-  "p-and-g": ["procter-and-gamble"],
 };
 
 // Legal endings that don't change which firm it is.

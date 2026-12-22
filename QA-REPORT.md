@@ -740,3 +740,12 @@ Not checked: real iPhones and Safari (dragging isn't used on touch), and screen 
 - In the list, a date being typed was saved with the years 0002, 0020 and 0202 on the way, as the board did. Only a whole date is saved now.
 - Two searches for the A to Z were built the same day on two branches; one is left, with the best of both.
 - Found by the iPhone tests on GitHub, and fixed: "Find your firm's test" marked the search box but took no typing; the list's bar hid itself when the list was at its top (after picking a filter); "Practise" beside a test due this week was under 24px. There the type buttons end exactly at the header's foot, and Safari rounds the other way, so their last 16px count as gone.
+
+## Paste an invite email (22 Dec 2026)
+
+- My applications has "Paste an invite email": the email goes in a box and the page finds the application, the stage (online test, interview, offer, rejected), the date and a line for the notes ("HireVue interview, by 11:59pm"), each with the email's own words beside it. Nothing changes until it's saved, and Undo puts back the stage, the date and the notes. On a computer, pasting anywhere on the board opens it.
+- **The email is read on the device and never sent** (lib/invite.js: plain pattern matching, no AI). e2e/invite.spec.js checks that nothing from it is in any request. The privacy policy says so (6.4).
+- It would rather say nothing than guess. Of 18 emails written after the first 36 were passing, it read 15 right first time and said nothing for the other three; of 11 more, 8 were right, one said nothing and two gave the wrong stage. All 65 pass now (test/invite.test.js). Also 1,200 dates in ten formats, and 561 of the 563 firms on the list by name (the other two are one firm listed under two spellings).
+- **Not tried on real invite emails**: these were written for the test, in the shapes firms use. The first real ones that go wrong should be added to the test, with the names taken out.
+- Its code (10.3 KB gzipped) loads on its own once the board is up, so the list doesn't carry it.
+- On the board, a card's open date and notes boxes now follow a change made elsewhere (Undo, another tab): typing in one that was out of date would have saved over it.
