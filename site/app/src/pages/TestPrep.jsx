@@ -2,6 +2,8 @@ import { Fragment } from "react";
 import Page from "../components/Page.jsx";
 import HeadFigures from "../components/HeadFigures.jsx";
 import { slugOf } from "../lib/firms.js";
+import { firmSlug } from "../lib/drills.js";
+import { LOGOS } from "../lib/logos.js";
 import { FIRMS } from "../../../../src/firm-tests.js";
 import { PROVIDERS } from "../../../../src/practice.js";
 
@@ -46,36 +48,47 @@ const spaced = (items) =>
 /** The site a link goes to, as people know it: "hirevue.com". */
 const siteOf = (url) => new URL(url).hostname.replace(/^www\./, "");
 
-/** Practice links as rows: what it is, and whose site it's on. */
-const Links = ({ links }) => (
+/** Practice links: what each is, and whose site it opens. On a firm's own card its name isn't said again ("Barclays: hints and tips"). */
+const Links = ({ links, firm }) => (
   <ul className="prep-links">
-    {links.map((p) => (
-      <li key={p.url}>
-        <a href={p.url} target="_blank" rel="noopener noreferrer">
-          {p.label}
-        </a>
-        <span className="prep-site">{siteOf(p.url)}</span>
-      </li>
-    ))}
+    {links.map((p) => {
+      const own = firm && p.label.startsWith(`${firm}: `) ? p.label.slice(firm.length + 2) : p.label;
+      return (
+        <li key={p.url}>
+          <a href={p.url} target="_blank" rel="noopener noreferrer">
+            {own.charAt(0).toUpperCase() + own.slice(1)}
+          </a>
+          <span className="prep-site">{siteOf(p.url)}</span>
+        </li>
+      );
+    })}
   </ul>
 );
 
 const Tests = ({ tests }) => tests.length > 0 && <span className="tests">{tests.join(" · ")}</span>;
 
+/** What the search box (public/prep.js) matches a card on: the firm, its tests, and what's said about them. */
+const searchOf = (name, tests, what) => [name, ...tests, what].join(" ").toLowerCase();
+
+// The tests most firms here use, as one-tap searches.
+const COMMON = ["HireVue", "Cappfinity", "Aon", "HackerRank", "SHL"].map((t) => [t, FIRMS.filter((f) => f.tests.includes(t)).length]);
+
 function FirmRow({ firm }) {
   const tests = firm.tests.filter((t) => t !== "own");
   const practice = PROVIDERS.filter((p) => tests.includes(p.name) && p.url);
   const links = [...firm.prep, ...practice];
+  const logo = LOGOS[firmSlug(firm.name)];
   return (
-    <div className="prep-card" id={anchorOf(firm.name)}>
+    <div className="prep-card" id={anchorOf(firm.name)} data-search={searchOf(firm.name, tests, firm.what)}>
       <dt>
-        {firm.name} <Tests tests={tests} />
+        <span className="prep-name">{firm.name}</span> <Tests tests={tests} />
+        {logo && <img className="prep-logo" src={`/practice/logos/${logo}`} alt="" loading="lazy" decoding="async" />}
       </dt>
       <dd>
         <p className="prep-what">{firm.what}</p>
-        {links.length > 0 && <Links links={links} />}
+        {links.length > 0 && <Links links={links} firm={firm.name} />}
         <p className="prep-firm">
-          <a href={`/firms/${slugOf(firm.name)}`}>{firm.name}’s programmes and closing dates</a>
+          <a href={`/firms/${slugOf(firm.name)}`} aria-label={`${firm.name}’s programmes and closing dates`}>Programmes and closing dates</a>
         </p>
       </dd>
     </div>
@@ -86,7 +99,7 @@ function ProviderRow({ provider: p }) {
   // Providers with no official practice have a tip instead: "Pymetrics games: there's no..."
   const tip = p.url ? null : p.label.split(": ").slice(1).join(": ");
   return (
-    <div className="prep-card">
+    <div className="prep-card" data-search={searchOf(p.name, [p.stage], "")}>
       <dt>
         {p.name} <span className="tests">{p.stage}</span>
       </dt>
@@ -105,6 +118,7 @@ export default function TestPrep() {
       title="Test preparation"
       description="What each firm's spring week and insight programme usually asks you to sit, and free official practice for every test."
       path="/test-prep"
+      modules={["/prep.js"]}
       closing
     >
       <div className="page-top night">
@@ -119,7 +133,14 @@ export default function TestPrep() {
       <HeadFigures items={[[FIRMS.length, "firms’ tests"], [PROVIDERS.length, "test providers"], [PRACTICE_LINKS, "free official practice links"]]} />
       </div>
       <div className="prep-body">
-      <nav className="prep-jump" aria-label="On this page">
+      <div className="prep-tools" id="prep-tools">
+        <div className="prep-find" id="prep-find" role="search" hidden>
+          <label className="visually-hidden" htmlFor="prep-q">
+            Find a firm or a test
+          </label>
+          <input id="prep-q" className="firm-find-input" type="search" placeholder="Find a firm or a test" autoComplete="off" aria-describedby="prep-count" />
+        </div>
+        <nav className="prep-jump" aria-label="On this page">
         {spaced([
           ...groups.map(([[id, title]]) => (
             <a href={`#${id}`} key={id}>
@@ -128,7 +149,30 @@ export default function TestPrep() {
           )),
           <a href="#providers">Practice by test</a>,
         ])}
-      </nav>
+        </nav>
+      </div>
+      <div className="prep-common" id="prep-common" hidden>
+        <span>Which firms use</span>
+        {COMMON.map(([t, n]) => (
+          <button type="button" className="chip" data-q={t} aria-pressed="false" key={t}>
+            {t} <span className="count">{n}</span>
+          </button>
+        ))}
+      </div>
+      <p className="prep-count" id="prep-count" aria-live="polite"></p>
+      <div className="empty-note" id="prep-empty" hidden>
+        <p>
+          Nothing here matches “<span id="prep-empty-q"></span>”.
+        </p>
+        <p>
+          We only list firms whose tests we could confirm. The <a href="/practice">timed drills</a> cover the kinds of test most firms send.
+        </p>
+        <p>
+          <button type="button" className="button quiet" id="prep-clear">
+            Clear the search
+          </button>
+        </p>
+      </div>
       {groups.map(([[id, title], firms]) => (
         <section className="prep-group" id={id} aria-labelledby={`${id}-title`} key={id}>
           <h2 className="section-title" id={`${id}-title`}>

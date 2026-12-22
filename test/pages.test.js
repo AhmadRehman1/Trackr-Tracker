@@ -97,3 +97,16 @@ test("robots.txt lets Google crawl the per-firm copies of the sign-up and list p
   for (const page of ["/", "/?ref=linkedin", "/signup", "/signup?from=%2Ffirms%2Fripple&follow=trackr%3Ax", "/signin?follow=trackr%3Ax", "/opportunities", "/opportunities?q=7IM", "/firms/lloyds-banking-group", "/firms/goldman-sachs?l=trackr%3A1"]) assert.ok(!blocked(page), page);
   for (const hidden of ["/api/me", "/cal/abcdefghijklmnopqrstuvwxyz.ics"]) assert.ok(blocked(hidden), hidden);
 });
+
+test("every drill has its own picture, and the ones that count questions count the real number", () => {
+  const html = readFileSync(new URL("practice.html", DIR), "utf8");
+  const cards = [...html.matchAll(/<li class="drill-card">(.*?)<\/li>/gs)].map((m) => m[1]);
+  const pictures = new Map(cards.map((c) => [c.match(/href="\/practice\/([^"]+)"/)[1], c.match(/<svg class="drill-picture"[^>]*aria-hidden="true"[^>]*>(.*?)<\/svg>/s)?.[1]]));
+  assert.ok(pictures.size > 50);
+  for (const [slug, svg] of pictures) assert.ok(svg, `${slug} has a picture`);
+  assert.equal(new Set(pictures.values()).size, pictures.size, "no two are the same");
+  // A window or a floor is a small closed box in a path: "M10 20h8v6h-8z".
+  const windows = (slug) => (pictures.get(slug).match(/M[\d.]+ [\d.]+h[\d.]+v[\d.]+h-[\d.]+z/g) || []).length;
+  const REAL = { "sequences-test": 26, "sig-style-quant": 17, "gsa-style": 10 + 8 + 7, "maven-style": 50 + 30 + 18 + 1, "watson-glaser": 5 * 8, wonderlic: 50 };
+  assert.deepEqual(Object.fromEntries(Object.keys(REAL).map((k) => [k, windows(k)])), REAL);
+});

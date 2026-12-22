@@ -22,6 +22,7 @@
 <script src="/vt.js"></script>
 <script src="/carry.js" defer></script>
 <script src="/nav.js" defer></script>
+<script type="module" src="/prep.js"></script>
 </head>
 <body class="guest content-page"><a class="skip" href="#content">Skip to content</a>
 <header class="top night">
@@ -82,24 +83,34 @@
     </dl>
   </div>
   <div class="prep-body">
-    <nav class="prep-jump" aria-label="On this page"><a href="#banks">Banks and advisory firms</a> <a href="#consulting">Consulting and accountancy</a> <a href="#asset-managers">Asset managers</a> <a href="#trading">Trading firms</a> <a href="#others">Other firms</a> <a href="#providers">Practice by test</a></nav>
+    <div class="prep-tools" id="prep-tools">
+      <div class="prep-find" id="prep-find" role="search" hidden><label class="visually-hidden" for="prep-q">Find a firm or a test</label><input id="prep-q" class="firm-find-input" type="search" placeholder="Find a firm or a test" autocomplete="off" aria-describedby="prep-count"></div>
+      <nav class="prep-jump" aria-label="On this page"><a href="#banks">Banks and advisory firms</a> <a href="#consulting">Consulting and accountancy</a> <a href="#asset-managers">Asset managers</a> <a href="#trading">Trading firms</a> <a href="#others">Other firms</a> <a href="#providers">Practice by test</a></nav>
+    </div>
+    <div class="prep-common" id="prep-common" hidden><span>Which firms use</span><button type="button" class="chip" data-q="HireVue" aria-pressed="false">HireVue <span class="count">6</span></button><button type="button" class="chip" data-q="Cappfinity" aria-pressed="false">Cappfinity <span class="count">7</span></button><button type="button" class="chip" data-q="Aon" aria-pressed="false">Aon <span class="count">3</span></button><button type="button" class="chip" data-q="HackerRank" aria-pressed="false">HackerRank <span class="count">3</span></button><button type="button" class="chip" data-q="SHL" aria-pressed="false">SHL <span class="count">2</span></button></div>
+    <p class="prep-count" id="prep-count" aria-live="polite"></p>
+    <div class="empty-note" id="prep-empty" hidden>
+      <p>Nothing here matches “<span id="prep-empty-q"></span>”.</p>
+      <p>We only list firms whose tests we could confirm. The <a href="/practice">timed drills</a> cover the kinds of test most firms send.</p>
+      <p><button type="button" class="button quiet" id="prep-clear">Clear the search</button></p>
+    </div>
     <section class="prep-group" id="banks" aria-labelledby="banks-title">
       <h2 class="section-title" id="banks-title">Banks and advisory firms <span class="count">23</span></h2>
       <dl class="prep-list">
-        <div class="prep-card" id="goldman-sachs">
-          <dt>Goldman Sachs <span class="tests">HireVue · HackerRank</span></dt>
+        <div class="prep-card" id="goldman-sachs" data-search="goldman sachs hirevue hackerrank a hirevue video interview of about 30 minutes after you apply; engineering applicants also take a hackerrank coding test.">
+          <dt><span class="prep-name">Goldman Sachs</span> <span class="tests">HireVue · HackerRank</span><img class="prep-logo" src="/practice/logos/goldman-sachs.svg" alt loading="lazy" decoding="async"></dt>
           <dd>
             <p class="prep-what">A HireVue video interview of about 30 minutes after you apply; engineering applicants also take a HackerRank coding test.</p>
             <ul class="prep-links">
-              <li><a href="https://www.goldmansachs.com/careers/students/prepare" target="_blank" rel="noopener noreferrer">Goldman Sachs: how to prepare</a><span class="prep-site">goldmansachs.com</span></li>
+              <li><a href="https://www.goldmansachs.com/careers/students/prepare" target="_blank" rel="noopener noreferrer">How to prepare</a><span class="prep-site">goldmansachs.com</span></li>
               <li><a href="https://www.hirevue.com/candidates/interview-tips" target="_blank" rel="noopener noreferrer">HireVue interview tips</a><span class="prep-site">hirevue.com</span></li>
               <li><a href="https://www.hackerrank.com/interview/interview-preparation-kit" target="_blank" rel="noopener noreferrer">HackerRank interview prep</a><span class="prep-site">hackerrank.com</span></li>
             </ul>
-            <p class="prep-firm"><a href="/firms/goldman-sachs">Goldman Sachs’s programmes and closing dates</a></p>
+            <p class="prep-firm"><a href="/firms/goldman-sachs" aria-label="Goldman Sachs’s programmes and closing dates">Programmes and closing dates</a></p>
           </dd>
         </div>
-        <div class="prep-card" id="j-p-morgan">
-          <dt>J.P. Morgan <span class="tests">HireVue · HackerRank</span></dt>
+        <div class="prep-card" id="j-p-morgan" data-search="j.p. morgan hirevue hackerrank the first round is a recorded hirevue video interview. technology applicants also get a hackerrank coding test.">
+          <dt><span class="prep-name">J.P. Morgan</span> <span class="tests">HireVue · HackerRank</span></dt>
           <dd>
             <p class="prep-what">The first round is a recorded HireVue video interview. Technology applicants also get a HackerRank coding test.</p>
             <ul class="prep-links">
@@ -108,229 +119,229 @@
               <li><a href="https://www.hirevue.com/candidates/interview-tips" target="_blank" rel="noopener noreferrer">HireVue interview tips</a><span class="prep-site">hirevue.com</span></li>
               <li><a href="https://www.hackerrank.com/interview/interview-preparation-kit" target="_blank" rel="noopener noreferrer">HackerRank interview prep</a><span class="prep-site">hackerrank.com</span></li>
             </ul>
-            <p class="prep-firm"><a href="/firms/jp-morgan">J.P. Morgan’s programmes and closing dates</a></p>
+            <p class="prep-firm"><a href="/firms/jp-morgan" aria-label="J.P. Morgan’s programmes and closing dates">Programmes and closing dates</a></p>
           </dd>
         </div>
-        <div class="prep-card" id="morgan-stanley">
-          <dt>Morgan Stanley <span class="tests">HireVue</span></dt>
+        <div class="prep-card" id="morgan-stanley" data-search="morgan stanley hirevue usually a recorded hirevue video interview before live interviews. morgan stanley doesn't publish its uk test steps, so check your invite.">
+          <dt><span class="prep-name">Morgan Stanley</span> <span class="tests">HireVue</span><img class="prep-logo" src="/practice/logos/morgan-stanley.svg" alt loading="lazy" decoding="async"></dt>
           <dd>
             <p class="prep-what">Usually a recorded HireVue video interview before live interviews. Morgan Stanley doesn't publish its UK test steps, so check your invite.</p>
             <ul class="prep-links">
-              <li><a href="https://www.morganstanley.com/people-opportunities/students-graduates/resources/interview-preparation" target="_blank" rel="noopener noreferrer">Morgan Stanley: interview preparation</a><span class="prep-site">morganstanley.com</span></li>
-              <li><a href="https://www.morganstanley.com/articles/tips-for-video-interviews" target="_blank" rel="noopener noreferrer">Morgan Stanley: video interview tips</a><span class="prep-site">morganstanley.com</span></li>
+              <li><a href="https://www.morganstanley.com/people-opportunities/students-graduates/resources/interview-preparation" target="_blank" rel="noopener noreferrer">Interview preparation</a><span class="prep-site">morganstanley.com</span></li>
+              <li><a href="https://www.morganstanley.com/articles/tips-for-video-interviews" target="_blank" rel="noopener noreferrer">Video interview tips</a><span class="prep-site">morganstanley.com</span></li>
               <li><a href="https://www.hirevue.com/candidates/interview-tips" target="_blank" rel="noopener noreferrer">HireVue interview tips</a><span class="prep-site">hirevue.com</span></li>
             </ul>
-            <p class="prep-firm"><a href="/firms/morgan-stanley">Morgan Stanley’s programmes and closing dates</a></p>
+            <p class="prep-firm"><a href="/firms/morgan-stanley" aria-label="Morgan Stanley’s programmes and closing dates">Programmes and closing dates</a></p>
           </dd>
         </div>
-        <div class="prep-card" id="citi">
-          <dt>Citi </dt>
+        <div class="prep-card" id="citi" data-search="citi after you apply, an online skills survey (technology roles get a coding test), then a one-to-one interview.">
+          <dt><span class="prep-name">Citi</span> <img class="prep-logo" src="/practice/logos/citi.svg" alt loading="lazy" decoding="async"></dt>
           <dd>
             <p class="prep-what">After you apply, an online skills survey (technology roles get a coding test), then a one-to-one interview.</p>
             <ul class="prep-links">
-              <li><a href="https://jobs.citi.com/early-careers" target="_blank" rel="noopener noreferrer">Citi: early careers application process</a><span class="prep-site">jobs.citi.com</span></li>
+              <li><a href="https://jobs.citi.com/early-careers" target="_blank" rel="noopener noreferrer">Early careers application process</a><span class="prep-site">jobs.citi.com</span></li>
             </ul>
-            <p class="prep-firm"><a href="/firms/citi">Citi’s programmes and closing dates</a></p>
+            <p class="prep-firm"><a href="/firms/citi" aria-label="Citi’s programmes and closing dates">Programmes and closing dates</a></p>
           </dd>
         </div>
-        <div class="prep-card" id="bank-of-america">
-          <dt>Bank of America <span class="tests">HireVue</span></dt>
+        <div class="prep-card" id="bank-of-america" data-search="bank of america hirevue your application and a hirevue video interview must both be done by the deadline. do the practice questions first.">
+          <dt><span class="prep-name">Bank of America</span> <span class="tests">HireVue</span><img class="prep-logo" src="/practice/logos/bank-of-america.svg" alt loading="lazy" decoding="async"></dt>
           <dd>
             <p class="prep-what">Your application and a HireVue video interview must both be done by the deadline. Do the practice questions first.</p>
             <ul class="prep-links">
-              <li><a href="https://careers.bankofamerica.com/en-us/students/application-process" target="_blank" rel="noopener noreferrer">Bank of America: application process and video interview tips</a><span class="prep-site">careers.bankofamerica.com</span></li>
+              <li><a href="https://careers.bankofamerica.com/en-us/students/application-process" target="_blank" rel="noopener noreferrer">Application process and video interview tips</a><span class="prep-site">careers.bankofamerica.com</span></li>
               <li><a href="https://www.hirevue.com/candidates/interview-tips" target="_blank" rel="noopener noreferrer">HireVue interview tips</a><span class="prep-site">hirevue.com</span></li>
             </ul>
-            <p class="prep-firm"><a href="/firms/bank-of-america">Bank of America’s programmes and closing dates</a></p>
+            <p class="prep-firm"><a href="/firms/bank-of-america" aria-label="Bank of America’s programmes and closing dates">Programmes and closing dates</a></p>
           </dd>
         </div>
-        <div class="prep-card" id="barclays">
-          <dt>Barclays </dt>
+        <div class="prep-card" id="barclays" data-search="barclays two short interactive online assessments you can do on your phone, with practice tests on barclays' own platform.">
+          <dt><span class="prep-name">Barclays</span> <img class="prep-logo" src="/practice/logos/barclays.svg" alt loading="lazy" decoding="async"></dt>
           <dd>
             <p class="prep-what">Two short interactive online assessments you can do on your phone, with practice tests on Barclays' own platform.</p>
             <ul class="prep-links">
-              <li><a href="https://search.jobs.barclays/internship-graduate-application" target="_blank" rel="noopener noreferrer">Barclays: application process</a><span class="prep-site">search.jobs.barclays</span></li>
-              <li><a href="https://search.jobs.barclays/hints-and-tips" target="_blank" rel="noopener noreferrer">Barclays: hints and tips</a><span class="prep-site">search.jobs.barclays</span></li>
+              <li><a href="https://search.jobs.barclays/internship-graduate-application" target="_blank" rel="noopener noreferrer">Application process</a><span class="prep-site">search.jobs.barclays</span></li>
+              <li><a href="https://search.jobs.barclays/hints-and-tips" target="_blank" rel="noopener noreferrer">Hints and tips</a><span class="prep-site">search.jobs.barclays</span></li>
             </ul>
-            <p class="prep-firm"><a href="/firms/barclays">Barclays’s programmes and closing dates</a></p>
+            <p class="prep-firm"><a href="/firms/barclays" aria-label="Barclays’s programmes and closing dates">Programmes and closing dates</a></p>
           </dd>
         </div>
-        <div class="prep-card" id="deutsche-bank">
-          <dt>Deutsche Bank </dt>
+        <div class="prep-card" id="deutsche-bank" data-search="deutsche bank an online situational judgement test, then reasoning tests and a recorded video interview: two minutes to prepare, two to answer, one attempt.">
+          <dt><span class="prep-name">Deutsche Bank</span> <img class="prep-logo" src="/practice/logos/deutsche-bank.svg" alt loading="lazy" decoding="async"></dt>
           <dd>
             <p class="prep-what">An online situational judgement test, then reasoning tests and a recorded video interview: two minutes to prepare, two to answer, one attempt.</p>
             <ul class="prep-links">
-              <li><a href="https://careers.db.com/students-graduates/your-application/" target="_blank" rel="noopener noreferrer">Deutsche Bank: let's prepare</a><span class="prep-site">careers.db.com</span></li>
-              <li><a href="https://careers.db.com/students-graduates/your-application/faq/" target="_blank" rel="noopener noreferrer">Deutsche Bank: application FAQs</a><span class="prep-site">careers.db.com</span></li>
+              <li><a href="https://careers.db.com/students-graduates/your-application/" target="_blank" rel="noopener noreferrer">Let's prepare</a><span class="prep-site">careers.db.com</span></li>
+              <li><a href="https://careers.db.com/students-graduates/your-application/faq/" target="_blank" rel="noopener noreferrer">Application FAQs</a><span class="prep-site">careers.db.com</span></li>
             </ul>
-            <p class="prep-firm"><a href="/firms/deutsche-bank">Deutsche Bank’s programmes and closing dates</a></p>
+            <p class="prep-firm"><a href="/firms/deutsche-bank" aria-label="Deutsche Bank’s programmes and closing dates">Programmes and closing dates</a></p>
           </dd>
         </div>
-        <div class="prep-card" id="ubs">
-          <dt>UBS <span class="tests">Aon</span></dt>
+        <div class="prep-card" id="ubs" data-search="ubs aon online reasoning tests and a culture match test within seven days (no retakes), then a recorded video interview.">
+          <dt><span class="prep-name">UBS</span> <span class="tests">Aon</span></dt>
           <dd>
             <p class="prep-what">Online reasoning tests and a Culture Match test within seven days (no retakes), then a recorded video interview.</p>
             <ul class="prep-links">
-              <li><a href="https://www.ubs.com/global/en/careers/early-careers/faqs-university-students.html" target="_blank" rel="noopener noreferrer">UBS: early careers FAQs</a><span class="prep-site">ubs.com</span></li>
-              <li><a href="https://www.ubs.com/global/en/careers/about-us/stories/2017/10-tips-for-video-interview-success.html" target="_blank" rel="noopener noreferrer">UBS: video interview tips</a><span class="prep-site">ubs.com</span></li>
+              <li><a href="https://www.ubs.com/global/en/careers/early-careers/faqs-university-students.html" target="_blank" rel="noopener noreferrer">Early careers FAQs</a><span class="prep-site">ubs.com</span></li>
+              <li><a href="https://www.ubs.com/global/en/careers/about-us/stories/2017/10-tips-for-video-interview-success.html" target="_blank" rel="noopener noreferrer">Video interview tips</a><span class="prep-site">ubs.com</span></li>
             </ul>
-            <p class="prep-firm"><a href="/firms/ubs">UBS’s programmes and closing dates</a></p>
+            <p class="prep-firm"><a href="/firms/ubs" aria-label="UBS’s programmes and closing dates">Programmes and closing dates</a></p>
           </dd>
         </div>
-        <div class="prep-card" id="hsbc">
-          <dt>HSBC <span class="tests">Cappfinity</span></dt>
+        <div class="prep-card" id="hsbc" data-search="hsbc cappfinity one online assessment of about 40 minutes with short written and video answers.">
+          <dt><span class="prep-name">HSBC</span> <span class="tests">Cappfinity</span><img class="prep-logo" src="/practice/logos/hsbc.svg" alt loading="lazy" decoding="async"></dt>
           <dd>
             <p class="prep-what">One online assessment of about 40 minutes with short written and video answers.</p>
             <ul class="prep-links">
-              <li><a href="https://www.hsbc.com/careers/students-and-graduates/application-guide" target="_blank" rel="noopener noreferrer">HSBC: application guide</a><span class="prep-site">hsbc.com</span></li>
-              <li><a href="https://hsbc.preparationplus.com" target="_blank" rel="noopener noreferrer">HSBC: Practice Zone</a><span class="prep-site">hsbc.preparationplus.com</span></li>
+              <li><a href="https://www.hsbc.com/careers/students-and-graduates/application-guide" target="_blank" rel="noopener noreferrer">Application guide</a><span class="prep-site">hsbc.com</span></li>
+              <li><a href="https://hsbc.preparationplus.com" target="_blank" rel="noopener noreferrer">Practice Zone</a><span class="prep-site">hsbc.preparationplus.com</span></li>
               <li><a href="https://www.cappfinity.com/practice-assessments/" target="_blank" rel="noopener noreferrer">Cappfinity practice assessments</a><span class="prep-site">cappfinity.com</span></li>
             </ul>
-            <p class="prep-firm"><a href="/firms/hsbc">HSBC’s programmes and closing dates</a></p>
+            <p class="prep-firm"><a href="/firms/hsbc" aria-label="HSBC’s programmes and closing dates">Programmes and closing dates</a></p>
           </dd>
         </div>
-        <div class="prep-card" id="nomura">
-          <dt>Nomura <span class="tests">Aon</span></dt>
+        <div class="prep-card" id="nomura" data-search="nomura aon aon online assessments within five days of the invite, then a phone interview.">
+          <dt><span class="prep-name">Nomura</span> <span class="tests">Aon</span><img class="prep-logo" src="/practice/logos/nomura.svg" alt loading="lazy" decoding="async"></dt>
           <dd>
             <p class="prep-what">Aon online assessments within five days of the invite, then a phone interview.</p>
             <ul class="prep-links">
-              <li><a href="https://www.nomura.com/careers/early-careers/application-process/" target="_blank" rel="noopener noreferrer">Nomura: application process</a><span class="prep-site">nomura.com</span></li>
-              <li><a href="https://www.nomura.com/careers/early-careers/interview-tips/" target="_blank" rel="noopener noreferrer">Nomura: interview tips</a><span class="prep-site">nomura.com</span></li>
+              <li><a href="https://www.nomura.com/careers/early-careers/application-process/" target="_blank" rel="noopener noreferrer">Application process</a><span class="prep-site">nomura.com</span></li>
+              <li><a href="https://www.nomura.com/careers/early-careers/interview-tips/" target="_blank" rel="noopener noreferrer">Interview tips</a><span class="prep-site">nomura.com</span></li>
             </ul>
-            <p class="prep-firm"><a href="/firms/nomura">Nomura’s programmes and closing dates</a></p>
+            <p class="prep-firm"><a href="/firms/nomura" aria-label="Nomura’s programmes and closing dates">Programmes and closing dates</a></p>
           </dd>
         </div>
-        <div class="prep-card" id="bnp-paribas">
-          <dt>BNP Paribas <span class="tests">Aon</span></dt>
+        <div class="prep-card" id="bnp-paribas" data-search="bnp paribas aon spring insight applicants send a cv and take aon online tests, then have an interview.">
+          <dt><span class="prep-name">BNP Paribas</span> <span class="tests">Aon</span></dt>
           <dd>
             <p class="prep-what">Spring insight applicants send a CV and take Aon online tests, then have an interview.</p>
             <ul class="prep-links">
               <li><a href="https://careers.bnpparibas.co.uk/faqs/" target="_blank" rel="noopener noreferrer">BNP Paribas UK: FAQs</a><span class="prep-site">careers.bnpparibas.co.uk</span></li>
             </ul>
-            <p class="prep-firm"><a href="/firms/bnp-paribas">BNP Paribas’s programmes and closing dates</a></p>
+            <p class="prep-firm"><a href="/firms/bnp-paribas" aria-label="BNP Paribas’s programmes and closing dates">Programmes and closing dates</a></p>
           </dd>
         </div>
-        <div class="prep-card" id="lloyds-banking-group">
-          <dt>Lloyds Banking Group <span class="tests">Cappfinity</span></dt>
+        <div class="prep-card" id="lloyds-banking-group" data-search="lloyds banking group cappfinity a 60-minute online assessment, then a job insight assessment with video and written answers.">
+          <dt><span class="prep-name">Lloyds Banking Group</span> <span class="tests">Cappfinity</span></dt>
           <dd>
             <p class="prep-what">A 60-minute online assessment, then a job insight assessment with video and written answers.</p>
             <ul class="prep-links">
-              <li><a href="https://www.lloydsbankinggrouptalent.com/our-opportunities/undergraduates/summer-internship-application-process/" target="_blank" rel="noopener noreferrer">Lloyds Banking Group: application process</a><span class="prep-site">lloydsbankinggrouptalent.com</span></li>
-              <li><a href="https://lbg.preparationplus.com/" target="_blank" rel="noopener noreferrer">Lloyds Banking Group: Assessment Practice Zone</a><span class="prep-site">lbg.preparationplus.com</span></li>
+              <li><a href="https://www.lloydsbankinggrouptalent.com/our-opportunities/undergraduates/summer-internship-application-process/" target="_blank" rel="noopener noreferrer">Application process</a><span class="prep-site">lloydsbankinggrouptalent.com</span></li>
+              <li><a href="https://lbg.preparationplus.com/" target="_blank" rel="noopener noreferrer">Assessment Practice Zone</a><span class="prep-site">lbg.preparationplus.com</span></li>
               <li><a href="https://www.cappfinity.com/practice-assessments/" target="_blank" rel="noopener noreferrer">Cappfinity practice assessments</a><span class="prep-site">cappfinity.com</span></li>
             </ul>
-            <p class="prep-firm"><a href="/firms/lloyds-banking-group">Lloyds Banking Group’s programmes and closing dates</a></p>
+            <p class="prep-firm"><a href="/firms/lloyds-banking-group" aria-label="Lloyds Banking Group’s programmes and closing dates">Programmes and closing dates</a></p>
           </dd>
         </div>
-        <div class="prep-card" id="santander">
-          <dt>Santander </dt>
+        <div class="prep-card" id="santander" data-search="santander some roles use three short online games and a recorded video interview of 4 to 5 questions, done within 7 days.">
+          <dt><span class="prep-name">Santander</span> <img class="prep-logo" src="/practice/logos/santander.svg" alt loading="lazy" decoding="async"></dt>
           <dd>
             <p class="prep-what">Some roles use three short online games and a recorded video interview of 4 to 5 questions, done within 7 days.</p>
             <ul class="prep-links">
               <li><a href="https://www.santander.com/en/careers/uk-careers/the-application-process" target="_blank" rel="noopener noreferrer">Santander UK: application process</a><span class="prep-site">santander.com</span></li>
               <li><a href="https://www.santander.com/en/careers/uk-careers/the-application-process/tips-advice" target="_blank" rel="noopener noreferrer">Santander UK: tips and advice</a><span class="prep-site">santander.com</span></li>
             </ul>
-            <p class="prep-firm"><a href="/firms/santander">Santander’s programmes and closing dates</a></p>
+            <p class="prep-firm"><a href="/firms/santander" aria-label="Santander’s programmes and closing dates">Programmes and closing dates</a></p>
           </dd>
         </div>
-        <div class="prep-card" id="standard-chartered">
-          <dt>Standard Chartered </dt>
+        <div class="prep-card" id="standard-chartered" data-search="standard chartered a skills insight assessment (behaviour and reasoning), then a recorded workplace scenarios video interview.">
+          <dt><span class="prep-name">Standard Chartered</span> <img class="prep-logo" src="/practice/logos/standard-chartered.svg" alt loading="lazy" decoding="async"></dt>
           <dd>
             <p class="prep-what">A Skills Insight Assessment (behaviour and reasoning), then a recorded Workplace Scenarios video interview.</p>
             <ul class="prep-links">
-              <li><a href="https://www.sc.com/en/global-careers/early-careers/apply/hints-and-tips/" target="_blank" rel="noopener noreferrer">Standard Chartered: application hints and tips</a><span class="prep-site">sc.com</span></li>
-              <li><a href="https://www.sc.com/en/global-careers/candidate-experience/skills-insight-assessment/" target="_blank" rel="noopener noreferrer">Standard Chartered: Skills Insight Assessment</a><span class="prep-site">sc.com</span></li>
+              <li><a href="https://www.sc.com/en/global-careers/early-careers/apply/hints-and-tips/" target="_blank" rel="noopener noreferrer">Application hints and tips</a><span class="prep-site">sc.com</span></li>
+              <li><a href="https://www.sc.com/en/global-careers/candidate-experience/skills-insight-assessment/" target="_blank" rel="noopener noreferrer">Skills Insight Assessment</a><span class="prep-site">sc.com</span></li>
             </ul>
-            <p class="prep-firm"><a href="/firms/standard-chartered">Standard Chartered’s programmes and closing dates</a></p>
+            <p class="prep-firm"><a href="/firms/standard-chartered" aria-label="Standard Chartered’s programmes and closing dates">Programmes and closing dates</a></p>
           </dd>
         </div>
-        <div class="prep-card" id="scotiabank">
-          <dt>Scotiabank </dt>
+        <div class="prep-card" id="scotiabank" data-search="scotiabank apply with a cv, then a recorded video interview, a virtual panel interview and an assessment centre.">
+          <dt><span class="prep-name">Scotiabank</span> </dt>
           <dd>
             <p class="prep-what">Apply with a CV, then a recorded video interview, a virtual panel interview and an assessment centre.</p>
-            <p class="prep-firm"><a href="/firms/scotiabank">Scotiabank’s programmes and closing dates</a></p>
+            <p class="prep-firm"><a href="/firms/scotiabank" aria-label="Scotiabank’s programmes and closing dates">Programmes and closing dates</a></p>
           </dd>
         </div>
-        <div class="prep-card" id="macquarie">
-          <dt>Macquarie </dt>
+        <div class="prep-card" id="macquarie" data-search="macquarie an online psychometric test (your recruiter sends a practice link), then a recorded video interview.">
+          <dt><span class="prep-name">Macquarie</span> </dt>
           <dd>
             <p class="prep-what">An online psychometric test (your recruiter sends a practice link), then a recorded video interview.</p>
             <ul class="prep-links">
-              <li><a href="https://www.macquarie.com/uk/en/careers/graduates-and-interns/recruitment-process.html" target="_blank" rel="noopener noreferrer">Macquarie: graduate and intern recruitment process</a><span class="prep-site">macquarie.com</span></li>
+              <li><a href="https://www.macquarie.com/uk/en/careers/graduates-and-interns/recruitment-process.html" target="_blank" rel="noopener noreferrer">Graduate and intern recruitment process</a><span class="prep-site">macquarie.com</span></li>
             </ul>
-            <p class="prep-firm"><a href="/firms/macquarie">Macquarie’s programmes and closing dates</a></p>
+            <p class="prep-firm"><a href="/firms/macquarie" aria-label="Macquarie’s programmes and closing dates">Programmes and closing dates</a></p>
           </dd>
         </div>
-        <div class="prep-card" id="lazard">
-          <dt>Lazard <span class="tests">Criteria</span></dt>
+        <div class="prep-card" id="lazard" data-search="lazard criteria about 35 to 40 minutes of criteria tests: a 15-minute aptitude test (no calculator), a behavioural questionnaire and a recorded video.">
+          <dt><span class="prep-name">Lazard</span> <span class="tests">Criteria</span></dt>
           <dd>
             <p class="prep-what">About 35 to 40 minutes of Criteria tests: a 15-minute aptitude test (no calculator), a behavioural questionnaire and a recorded video.</p>
             <ul class="prep-links">
-              <li><a href="https://www.lazard.com/about-lazard/locations/united-kingdom/careers-in-the-united-kingdom/early-career-programmes-in-the-uk/" target="_blank" rel="noopener noreferrer">Lazard: UK early careers assessment process</a><span class="prep-site">lazard.com</span></li>
+              <li><a href="https://www.lazard.com/about-lazard/locations/united-kingdom/careers-in-the-united-kingdom/early-career-programmes-in-the-uk/" target="_blank" rel="noopener noreferrer">UK early careers assessment process</a><span class="prep-site">lazard.com</span></li>
               <li><a href="https://www.criteriacorp.com/candidates/practice-tests" target="_blank" rel="noopener noreferrer">Criteria practice tests</a><span class="prep-site">criteriacorp.com</span></li>
             </ul>
-            <p class="prep-firm"><a href="/firms/lazard">Lazard’s programmes and closing dates</a></p>
+            <p class="prep-firm"><a href="/firms/lazard" aria-label="Lazard’s programmes and closing dates">Programmes and closing dates</a></p>
           </dd>
         </div>
-        <div class="prep-card" id="rothschild-and-co">
-          <dt>Rothschild &amp; Co </dt>
+        <div class="prep-card" id="rothschild-and-co" data-search="rothschild &amp; co an untimed online assessment arrives within 3 working days of applying and must be finished by the deadline. no extensions.">
+          <dt><span class="prep-name">Rothschild &amp; Co</span> </dt>
           <dd>
             <p class="prep-what">An untimed online assessment arrives within 3 working days of applying and must be finished by the deadline. No extensions.</p>
             <ul class="prep-links">
-              <li><a href="https://www.rothschildandco.com/en/careers/students-and-graduates/faqs/" target="_blank" rel="noopener noreferrer">Rothschild &amp; Co: students and graduates FAQs</a><span class="prep-site">rothschildandco.com</span></li>
+              <li><a href="https://www.rothschildandco.com/en/careers/students-and-graduates/faqs/" target="_blank" rel="noopener noreferrer">Students and graduates FAQs</a><span class="prep-site">rothschildandco.com</span></li>
             </ul>
-            <p class="prep-firm"><a href="/firms/rothschild-and-co">Rothschild &amp; Co’s programmes and closing dates</a></p>
+            <p class="prep-firm"><a href="/firms/rothschild-and-co" aria-label="Rothschild &amp; Co’s programmes and closing dates">Programmes and closing dates</a></p>
           </dd>
         </div>
-        <div class="prep-card" id="pjt-partners">
-          <dt>PJT Partners </dt>
+        <div class="prep-card" id="pjt-partners" data-search="pjt partners a suited online assessment, linked in the job description, as part of your application.">
+          <dt><span class="prep-name">PJT Partners</span> </dt>
           <dd>
             <p class="prep-what">A Suited online assessment, linked in the job description, as part of your application.</p>
             <ul class="prep-links">
-              <li><a href="https://www.pjtpartners.com/careers/students" target="_blank" rel="noopener noreferrer">PJT Partners: students</a><span class="prep-site">pjtpartners.com</span></li>
+              <li><a href="https://www.pjtpartners.com/careers/students" target="_blank" rel="noopener noreferrer">Students</a><span class="prep-site">pjtpartners.com</span></li>
             </ul>
-            <p class="prep-firm"><a href="/firms/pjt-partners">PJT Partners’s programmes and closing dates</a></p>
+            <p class="prep-firm"><a href="/firms/pjt-partners" aria-label="PJT Partners’s programmes and closing dates">Programmes and closing dates</a></p>
           </dd>
         </div>
-        <div class="prep-card" id="moelis">
-          <dt>Moelis </dt>
+        <div class="prep-card" id="moelis" data-search="moelis a 30-minute suited assessment. you take it once and can share the result with other firms that use suited.">
+          <dt><span class="prep-name">Moelis</span> </dt>
           <dd>
             <p class="prep-what">A 30-minute Suited assessment. You take it once and can share the result with other firms that use Suited.</p>
             <ul class="prep-links">
-              <li><a href="https://www.moelis.com/careers/explore-opportunities/" target="_blank" rel="noopener noreferrer">Moelis: application process and Suited FAQ</a><span class="prep-site">moelis.com</span></li>
+              <li><a href="https://www.moelis.com/careers/explore-opportunities/" target="_blank" rel="noopener noreferrer">Application process and Suited FAQ</a><span class="prep-site">moelis.com</span></li>
             </ul>
-            <p class="prep-firm"><a href="/firms/moelis">Moelis’s programmes and closing dates</a></p>
+            <p class="prep-firm"><a href="/firms/moelis" aria-label="Moelis’s programmes and closing dates">Programmes and closing dates</a></p>
           </dd>
         </div>
-        <div class="prep-card" id="houlihan-lokey">
-          <dt>Houlihan Lokey </dt>
+        <div class="prep-card" id="houlihan-lokey" data-search="houlihan lokey no online test is listed: a phone interview after you apply, then in-person interviews.">
+          <dt><span class="prep-name">Houlihan Lokey</span> <img class="prep-logo" src="/practice/logos/houlihan-lokey.svg" alt loading="lazy" decoding="async"></dt>
           <dd>
             <p class="prep-what">No online test is listed: a phone interview after you apply, then in-person interviews.</p>
             <ul class="prep-links">
-              <li><a href="https://hl.com/careers/early-careers/how-to-apply/" target="_blank" rel="noopener noreferrer">Houlihan Lokey: how to apply</a><span class="prep-site">hl.com</span></li>
+              <li><a href="https://hl.com/careers/early-careers/how-to-apply/" target="_blank" rel="noopener noreferrer">How to apply</a><span class="prep-site">hl.com</span></li>
             </ul>
-            <p class="prep-firm"><a href="/firms/houlihan-lokey">Houlihan Lokey’s programmes and closing dates</a></p>
+            <p class="prep-firm"><a href="/firms/houlihan-lokey" aria-label="Houlihan Lokey’s programmes and closing dates">Programmes and closing dates</a></p>
           </dd>
         </div>
-        <div class="prep-card" id="perella-weinberg">
-          <dt>Perella Weinberg </dt>
+        <div class="prep-card" id="perella-weinberg" data-search="perella weinberg no online test when you apply. the final assessment day includes verbal and numerical tests, interviews and a case study.">
+          <dt><span class="prep-name">Perella Weinberg</span> </dt>
           <dd>
             <p class="prep-what">No online test when you apply. The final assessment day includes verbal and numerical tests, interviews and a case study.</p>
             <ul class="prep-links">
-              <li><a href="https://pwpartners.com/careers/intern-graduate-recruitment/" target="_blank" rel="noopener noreferrer">Perella Weinberg: intern and graduate recruitment</a><span class="prep-site">pwpartners.com</span></li>
+              <li><a href="https://pwpartners.com/careers/intern-graduate-recruitment/" target="_blank" rel="noopener noreferrer">Intern and graduate recruitment</a><span class="prep-site">pwpartners.com</span></li>
             </ul>
-            <p class="prep-firm"><a href="/firms/perella-weinberg">Perella Weinberg’s programmes and closing dates</a></p>
+            <p class="prep-firm"><a href="/firms/perella-weinberg" aria-label="Perella Weinberg’s programmes and closing dates">Programmes and closing dates</a></p>
           </dd>
         </div>
-        <div class="prep-card" id="piper-sandler">
-          <dt>Piper Sandler <span class="tests">HireVue</span></dt>
+        <div class="prep-card" id="piper-sandler" data-search="piper sandler hirevue a recorded hirevue video interview first (with prep time and a re-record), then live interviews.">
+          <dt><span class="prep-name">Piper Sandler</span> <span class="tests">HireVue</span></dt>
           <dd>
             <p class="prep-what">A recorded HireVue video interview first (with prep time and a re-record), then live interviews.</p>
             <ul class="prep-links">
-              <li><a href="https://www.pipersandler.com/careers/how-we-hire" target="_blank" rel="noopener noreferrer">Piper Sandler: how we hire</a><span class="prep-site">pipersandler.com</span></li>
+              <li><a href="https://www.pipersandler.com/careers/how-we-hire" target="_blank" rel="noopener noreferrer">How we hire</a><span class="prep-site">pipersandler.com</span></li>
               <li><a href="https://www.hirevue.com/candidates/interview-tips" target="_blank" rel="noopener noreferrer">HireVue interview tips</a><span class="prep-site">hirevue.com</span></li>
             </ul>
-            <p class="prep-firm"><a href="/firms/piper-sandler">Piper Sandler’s programmes and closing dates</a></p>
+            <p class="prep-firm"><a href="/firms/piper-sandler" aria-label="Piper Sandler’s programmes and closing dates">Programmes and closing dates</a></p>
           </dd>
         </div>
       </dl>
@@ -338,125 +349,125 @@
     <section class="prep-group" id="consulting" aria-labelledby="consulting-title">
       <h2 class="section-title" id="consulting-title">Consulting and accountancy <span class="count">12</span></h2>
       <dl class="prep-list">
-        <div class="prep-card" id="pwc">
-          <dt>PwC <span class="tests">SHL</span></dt>
+        <div class="prep-card" id="pwc" data-search="pwc shl a two-part shl online test (a behavioural profile, then a timed thinking test), then an on-demand video interview on shl.">
+          <dt><span class="prep-name">PwC</span> <span class="tests">SHL</span><img class="prep-logo" src="/practice/logos/pwc.svg" alt loading="lazy" decoding="async"></dt>
           <dd>
             <p class="prep-what">A two-part SHL online test (a behavioural profile, then a timed thinking test), then an on-demand video interview on SHL.</p>
             <ul class="prep-links">
               <li><a href="https://www.shl.com/shldirect/en/practice-tests/" target="_blank" rel="noopener noreferrer">SHL practice tests</a><span class="prep-site">shl.com</span></li>
             </ul>
-            <p class="prep-firm"><a href="/firms/pwc">PwC’s programmes and closing dates</a></p>
+            <p class="prep-firm"><a href="/firms/pwc" aria-label="PwC’s programmes and closing dates">Programmes and closing dates</a></p>
           </dd>
         </div>
-        <div class="prep-card" id="deloitte">
-          <dt>Deloitte <span class="tests">Cappfinity</span></dt>
+        <div class="prep-card" id="deloitte" data-search="deloitte cappfinity an immersive online assessment, then a job simulation with recorded video answers. spring into deloitte ends after the job simulation.">
+          <dt><span class="prep-name">Deloitte</span> <span class="tests">Cappfinity</span><img class="prep-logo" src="/practice/logos/deloitte.svg" alt loading="lazy" decoding="async"></dt>
           <dd>
             <p class="prep-what">An immersive online assessment, then a job simulation with recorded video answers. Spring into Deloitte ends after the job simulation.</p>
             <ul class="prep-links">
-              <li><a href="https://www.deloitte.com/uk/en/careers/early-careers/early-careers-assessment.html" target="_blank" rel="noopener noreferrer">Deloitte: early careers assessment process</a><span class="prep-site">deloitte.com</span></li>
-              <li><a href="https://deloitte.preparationplus.com/" target="_blank" rel="noopener noreferrer">Deloitte: Candidate Zone practice</a><span class="prep-site">deloitte.preparationplus.com</span></li>
+              <li><a href="https://www.deloitte.com/uk/en/careers/early-careers/early-careers-assessment.html" target="_blank" rel="noopener noreferrer">Early careers assessment process</a><span class="prep-site">deloitte.com</span></li>
+              <li><a href="https://deloitte.preparationplus.com/" target="_blank" rel="noopener noreferrer">Candidate Zone practice</a><span class="prep-site">deloitte.preparationplus.com</span></li>
               <li><a href="https://www.cappfinity.com/practice-assessments/" target="_blank" rel="noopener noreferrer">Cappfinity practice assessments</a><span class="prep-site">cappfinity.com</span></li>
             </ul>
-            <p class="prep-firm"><a href="/firms/deloitte">Deloitte’s programmes and closing dates</a></p>
+            <p class="prep-firm"><a href="/firms/deloitte" aria-label="Deloitte’s programmes and closing dates">Programmes and closing dates</a></p>
           </dd>
         </div>
-        <div class="prep-card" id="ey">
-          <dt>EY <span class="tests">Cappfinity</span></dt>
+        <div class="prep-card" id="ey" data-search="ey cappfinity online assessments: a realistic job preview, then a behavioural skills test. practise first in the prep hub in ey's portal.">
+          <dt><span class="prep-name">EY</span> <span class="tests">Cappfinity</span><img class="prep-logo" src="/practice/logos/ey.svg" alt loading="lazy" decoding="async"></dt>
           <dd>
             <p class="prep-what">Online assessments: a realistic job preview, then a behavioural skills test. Practise first in the prep hub in EY's portal.</p>
             <ul class="prep-links">
-              <li><a href="https://www.ey.com/en_uk/careers/students/application-process" target="_blank" rel="noopener noreferrer">EY: student application process</a><span class="prep-site">ey.com</span></li>
+              <li><a href="https://www.ey.com/en_uk/careers/students/application-process" target="_blank" rel="noopener noreferrer">Student application process</a><span class="prep-site">ey.com</span></li>
               <li><a href="https://www.cappfinity.com/practice-assessments/" target="_blank" rel="noopener noreferrer">Cappfinity practice assessments</a><span class="prep-site">cappfinity.com</span></li>
             </ul>
-            <p class="prep-firm"><a href="/firms/ey">EY’s programmes and closing dates</a></p>
+            <p class="prep-firm"><a href="/firms/ey" aria-label="EY’s programmes and closing dates">Programmes and closing dates</a></p>
           </dd>
         </div>
-        <div class="prep-card" id="kpmg">
-          <dt>KPMG <span class="tests">Cappfinity · SHL</span></dt>
+        <div class="prep-card" id="kpmg" data-search="kpmg cappfinity shl two online assessments (about 60 minutes in total) sent after you apply, then a recorded video interview of six questions.">
+          <dt><span class="prep-name">KPMG</span> <span class="tests">Cappfinity · SHL</span><img class="prep-logo" src="/practice/logos/kpmg.svg" alt loading="lazy" decoding="async"></dt>
           <dd>
             <p class="prep-what">Two online assessments (about 60 minutes in total) sent after you apply, then a recorded video interview of six questions.</p>
             <ul class="prep-links">
-              <li><a href="https://www.kpmgcareers.co.uk/undergraduate/applying-to-kpmg" target="_blank" rel="noopener noreferrer">KPMG: applying to KPMG</a><span class="prep-site">kpmgcareers.co.uk</span></li>
-              <li><a href="https://www.kpmgcareers.co.uk/undergraduate/applying-to-kpmg/application-advice/" target="_blank" rel="noopener noreferrer">KPMG: application tips and practice test</a><span class="prep-site">kpmgcareers.co.uk</span></li>
+              <li><a href="https://www.kpmgcareers.co.uk/undergraduate/applying-to-kpmg" target="_blank" rel="noopener noreferrer">Applying to KPMG</a><span class="prep-site">kpmgcareers.co.uk</span></li>
+              <li><a href="https://www.kpmgcareers.co.uk/undergraduate/applying-to-kpmg/application-advice/" target="_blank" rel="noopener noreferrer">Application tips and practice test</a><span class="prep-site">kpmgcareers.co.uk</span></li>
               <li><a href="https://www.shl.com/shldirect/en/practice-tests/" target="_blank" rel="noopener noreferrer">SHL practice tests</a><span class="prep-site">shl.com</span></li>
               <li><a href="https://www.cappfinity.com/practice-assessments/" target="_blank" rel="noopener noreferrer">Cappfinity practice assessments</a><span class="prep-site">cappfinity.com</span></li>
             </ul>
-            <p class="prep-firm"><a href="/firms/kpmg">KPMG’s programmes and closing dates</a></p>
+            <p class="prep-firm"><a href="/firms/kpmg" aria-label="KPMG’s programmes and closing dates">Programmes and closing dates</a></p>
           </dd>
         </div>
-        <div class="prep-card" id="mckinsey">
-          <dt>McKinsey </dt>
+        <div class="prep-card" id="mckinsey" data-search="mckinsey solve, mckinsey's own problem-solving game (about 70 minutes, on a pc or mac), usually sent after you apply.">
+          <dt><span class="prep-name">McKinsey</span> <img class="prep-logo" src="/practice/logos/mckinsey.svg" alt loading="lazy" decoding="async"></dt>
           <dd>
             <p class="prep-what">Solve, McKinsey's own problem-solving game (about 70 minutes, on a PC or Mac), usually sent after you apply.</p>
-            <p class="prep-firm"><a href="/firms/mckinsey">McKinsey’s programmes and closing dates</a></p>
+            <p class="prep-firm"><a href="/firms/mckinsey" aria-label="McKinsey’s programmes and closing dates">Programmes and closing dates</a></p>
           </dd>
         </div>
-        <div class="prep-card" id="bcg">
-          <dt>BCG </dt>
+        <div class="prep-card" id="bcg" data-search="bcg usually casey, bcg's own chatbot case (about 25 to 35 minutes, ending with a short recorded recommendation). some offices use other tests.">
+          <dt><span class="prep-name">BCG</span> <img class="prep-logo" src="/practice/logos/bcg.svg" alt loading="lazy" decoding="async"></dt>
           <dd>
             <p class="prep-what">Usually Casey, BCG's own chatbot case (about 25 to 35 minutes, ending with a short recorded recommendation). Some offices use other tests.</p>
-            <p class="prep-firm"><a href="/firms/bcg">BCG’s programmes and closing dates</a></p>
+            <p class="prep-firm"><a href="/firms/bcg" aria-label="BCG’s programmes and closing dates">Programmes and closing dates</a></p>
           </dd>
         </div>
-        <div class="prep-card" id="bain">
-          <dt>Bain <span class="tests">Sova</span></dt>
+        <div class="prep-card" id="bain" data-search="bain sova a digital assessment of about 30 to 40 minutes on sova or testgorilla; your invite says which. london candidates usually get sova.">
+          <dt><span class="prep-name">Bain</span> <span class="tests">Sova</span><img class="prep-logo" src="/practice/logos/bain.svg" alt loading="lazy" decoding="async"></dt>
           <dd>
             <p class="prep-what">A digital assessment of about 30 to 40 minutes on Sova or TestGorilla; your invite says which. London candidates usually get Sova.</p>
             <ul class="prep-links">
-              <li><a href="https://www.bain.com/careers/hiring-process/digital-assessment/" target="_blank" rel="noopener noreferrer">Bain: digital assessment guide</a><span class="prep-site">bain.com</span></li>
+              <li><a href="https://www.bain.com/careers/hiring-process/digital-assessment/" target="_blank" rel="noopener noreferrer">Digital assessment guide</a><span class="prep-site">bain.com</span></li>
               <li><a href="https://www.sovaassessment.com/candidate-preparation-hub" target="_blank" rel="noopener noreferrer">Sova preparation hub</a><span class="prep-site">sovaassessment.com</span></li>
             </ul>
-            <p class="prep-firm"><a href="/firms/bain">Bain’s programmes and closing dates</a></p>
+            <p class="prep-firm"><a href="/firms/bain" aria-label="Bain’s programmes and closing dates">Programmes and closing dates</a></p>
           </dd>
         </div>
-        <div class="prep-card" id="forvis-mazars">
-          <dt>Forvis Mazars </dt>
+        <div class="prep-card" id="forvis-mazars" data-search="forvis mazars a five-minute strengths assessment that needs no preparation, then a live video interview with the recruitment team at a time you book.">
+          <dt><span class="prep-name">Forvis Mazars</span> </dt>
           <dd>
             <p class="prep-what">A five-minute strengths assessment that needs no preparation, then a live video interview with the recruitment team at a time you book.</p>
             <ul class="prep-links">
-              <li><a href="https://careers-uk.forvismazars.com/jobs/selection-process/" target="_blank" rel="noopener noreferrer">Forvis Mazars: selection process</a><span class="prep-site">careers-uk.forvismazars.com</span></li>
+              <li><a href="https://careers-uk.forvismazars.com/jobs/selection-process/" target="_blank" rel="noopener noreferrer">Selection process</a><span class="prep-site">careers-uk.forvismazars.com</span></li>
             </ul>
-            <p class="prep-firm"><a href="/firms/forvis-mazars">Forvis Mazars’s programmes and closing dates</a></p>
+            <p class="prep-firm"><a href="/firms/forvis-mazars" aria-label="Forvis Mazars’s programmes and closing dates">Programmes and closing dates</a></p>
           </dd>
         </div>
-        <div class="prep-card" id="bdo">
-          <dt>BDO <span class="tests">Arctic Shores</span></dt>
+        <div class="prep-card" id="bdo" data-search="bdo arctic shores a puzzle-style assessment that needs no revision, then a recorded video interview with scenario questions and a practice question first.">
+          <dt><span class="prep-name">BDO</span> <span class="tests">Arctic Shores</span><img class="prep-logo" src="/practice/logos/bdo.svg" alt loading="lazy" decoding="async"></dt>
           <dd>
             <p class="prep-what">A puzzle-style assessment that needs no revision, then a recorded video interview with scenario questions and a practice question first.</p>
             <ul class="prep-links">
-              <li><a href="https://careers.bdo.co.uk/recruitment-process-early-career" target="_blank" rel="noopener noreferrer">BDO: early careers recruitment process</a><span class="prep-site">careers.bdo.co.uk</span></li>
-              <li><a href="https://careers.bdo.co.uk/interview-hints-and-tips" target="_blank" rel="noopener noreferrer">BDO: interview hints and tips</a><span class="prep-site">careers.bdo.co.uk</span></li>
+              <li><a href="https://careers.bdo.co.uk/recruitment-process-early-career" target="_blank" rel="noopener noreferrer">Early careers recruitment process</a><span class="prep-site">careers.bdo.co.uk</span></li>
+              <li><a href="https://careers.bdo.co.uk/interview-hints-and-tips" target="_blank" rel="noopener noreferrer">Interview hints and tips</a><span class="prep-site">careers.bdo.co.uk</span></li>
               <li><a href="https://www.arcticshores.com/candidate-guidance" target="_blank" rel="noopener noreferrer">Arctic Shores candidate guidance</a><span class="prep-site">arcticshores.com</span></li>
             </ul>
-            <p class="prep-firm"><a href="/firms/bdo">BDO’s programmes and closing dates</a></p>
+            <p class="prep-firm"><a href="/firms/bdo" aria-label="BDO’s programmes and closing dates">Programmes and closing dates</a></p>
           </dd>
         </div>
-        <div class="prep-card" id="pkf">
-          <dt>PKF </dt>
+        <div class="prep-card" id="pkf" data-search="pkf a numerical and verbal reasoning online test after you apply, then a phone interview.">
+          <dt><span class="prep-name">PKF</span> </dt>
           <dd>
             <p class="prep-what">A numerical and verbal reasoning online test after you apply, then a phone interview.</p>
-            <p class="prep-firm"><a href="/firms/pkf">PKF’s programmes and closing dates</a></p>
+            <p class="prep-firm"><a href="/firms/pkf" aria-label="PKF’s programmes and closing dates">Programmes and closing dates</a></p>
           </dd>
         </div>
-        <div class="prep-card" id="zs">
-          <dt>ZS </dt>
+        <div class="prep-card" id="zs" data-search="zs some roles have an online reasoning assessment, then case and behavioural interviews. practise with zs's own sample cases.">
+          <dt><span class="prep-name">ZS</span> </dt>
           <dd>
             <p class="prep-what">Some roles have an online reasoning assessment, then case and behavioural interviews. Practise with ZS's own sample cases.</p>
             <ul class="prep-links">
-              <li><a href="https://www.zs.com/careers/interview-process" target="_blank" rel="noopener noreferrer">ZS: interview process</a><span class="prep-site">zs.com</span></li>
-              <li><a href="https://www.zs.com/careers/interview-process/case-interview-practice" target="_blank" rel="noopener noreferrer">ZS: case interview practice</a><span class="prep-site">zs.com</span></li>
+              <li><a href="https://www.zs.com/careers/interview-process" target="_blank" rel="noopener noreferrer">Interview process</a><span class="prep-site">zs.com</span></li>
+              <li><a href="https://www.zs.com/careers/interview-process/case-interview-practice" target="_blank" rel="noopener noreferrer">Case interview practice</a><span class="prep-site">zs.com</span></li>
             </ul>
-            <p class="prep-firm"><a href="/firms/zs">ZS’s programmes and closing dates</a></p>
+            <p class="prep-firm"><a href="/firms/zs" aria-label="ZS’s programmes and closing dates">Programmes and closing dates</a></p>
           </dd>
         </div>
-        <div class="prep-card" id="frontier-economics">
-          <dt>Frontier Economics </dt>
+        <div class="prep-card" id="frontier-economics" data-search="frontier economics no online test or video interview: after shortlisting, one case-study interview, with background material sent beforehand.">
+          <dt><span class="prep-name">Frontier Economics</span> </dt>
           <dd>
             <p class="prep-what">No online test or video interview: after shortlisting, one case-study interview, with background material sent beforehand.</p>
             <ul class="prep-links">
-              <li><a href="https://www.frontier-economics.com/uk/en/careers/interns" target="_blank" rel="noopener noreferrer">Frontier Economics: interns</a><span class="prep-site">frontier-economics.com</span></li>
+              <li><a href="https://www.frontier-economics.com/uk/en/careers/interns" target="_blank" rel="noopener noreferrer">Interns</a><span class="prep-site">frontier-economics.com</span></li>
             </ul>
-            <p class="prep-firm"><a href="/firms/frontier-economics">Frontier Economics’s programmes and closing dates</a></p>
+            <p class="prep-firm"><a href="/firms/frontier-economics" aria-label="Frontier Economics’s programmes and closing dates">Programmes and closing dates</a></p>
           </dd>
         </div>
       </dl>
@@ -464,54 +475,54 @@
     <section class="prep-group" id="asset-managers" aria-labelledby="asset-managers-title">
       <h2 class="section-title" id="asset-managers-title">Asset managers <span class="count">5</span></h2>
       <dl class="prep-list">
-        <div class="prep-card" id="blackrock">
-          <dt>BlackRock <span class="tests">HireVue</span></dt>
+        <div class="prep-card" id="blackrock" data-search="blackrock hirevue a recorded pre-interview assessment (hirevue) sent after you apply. applications aren't considered until it's done.">
+          <dt><span class="prep-name">BlackRock</span> <span class="tests">HireVue</span><img class="prep-logo" src="/practice/logos/blackrock.svg" alt loading="lazy" decoding="async"></dt>
           <dd>
             <p class="prep-what">A recorded pre-interview assessment (HireVue) sent after you apply. Applications aren't considered until it's done.</p>
             <ul class="prep-links">
-              <li><a href="https://careers.blackrock.com/en/early-careers" target="_blank" rel="noopener noreferrer">BlackRock: early careers process and tips</a><span class="prep-site">careers.blackrock.com</span></li>
+              <li><a href="https://careers.blackrock.com/en/early-careers" target="_blank" rel="noopener noreferrer">Early careers process and tips</a><span class="prep-site">careers.blackrock.com</span></li>
               <li><a href="https://www.hirevue.com/candidates/interview-tips" target="_blank" rel="noopener noreferrer">HireVue interview tips</a><span class="prep-site">hirevue.com</span></li>
             </ul>
-            <p class="prep-firm"><a href="/firms/blackrock">BlackRock’s programmes and closing dates</a></p>
+            <p class="prep-firm"><a href="/firms/blackrock" aria-label="BlackRock’s programmes and closing dates">Programmes and closing dates</a></p>
           </dd>
         </div>
-        <div class="prep-card" id="fidelity-international">
-          <dt>Fidelity International </dt>
+        <div class="prep-card" id="fidelity-international" data-search="fidelity international thinking tests and/or a personality questionnaire (20 to 30 minutes, within 5 days), then a first-round video interview.">
+          <dt><span class="prep-name">Fidelity International</span> </dt>
           <dd>
             <p class="prep-what">Thinking tests and/or a personality questionnaire (20 to 30 minutes, within 5 days), then a first-round video interview.</p>
             <ul class="prep-links">
-              <li><a href="https://careers.fidelityinternational.com/working-here-overview/our-hiring-process/" target="_blank" rel="noopener noreferrer">Fidelity International: our hiring process</a><span class="prep-site">careers.fidelityinternational.com</span></li>
+              <li><a href="https://careers.fidelityinternational.com/working-here-overview/our-hiring-process/" target="_blank" rel="noopener noreferrer">Our hiring process</a><span class="prep-site">careers.fidelityinternational.com</span></li>
             </ul>
-            <p class="prep-firm"><a href="/firms/fidelity-international">Fidelity International’s programmes and closing dates</a></p>
+            <p class="prep-firm"><a href="/firms/fidelity-international" aria-label="Fidelity International’s programmes and closing dates">Programmes and closing dates</a></p>
           </dd>
         </div>
-        <div class="prep-card" id="schroders">
-          <dt>Schroders </dt>
+        <div class="prep-card" id="schroders" data-search="schroders three online stages: a thinking test, a motivation questionnaire, then workplace scenarios with a short recorded video answer.">
+          <dt><span class="prep-name">Schroders</span> </dt>
           <dd>
             <p class="prep-what">Three online stages: a thinking test, a motivation questionnaire, then workplace scenarios with a short recorded video answer.</p>
             <ul class="prep-links">
-              <li><a href="https://www.schroders.com/en-gb/uk/individual/about-us/careers/graduates/faqs/" target="_blank" rel="noopener noreferrer">Schroders: graduate FAQs</a><span class="prep-site">schroders.com</span></li>
+              <li><a href="https://www.schroders.com/en-gb/uk/individual/about-us/careers/graduates/faqs/" target="_blank" rel="noopener noreferrer">Graduate FAQs</a><span class="prep-site">schroders.com</span></li>
             </ul>
-            <p class="prep-firm"><a href="/firms/schroders">Schroders’s programmes and closing dates</a></p>
+            <p class="prep-firm"><a href="/firms/schroders" aria-label="Schroders’s programmes and closing dates">Programmes and closing dates</a></p>
           </dd>
         </div>
-        <div class="prep-card" id="mandg">
-          <dt>M&amp;G <span class="tests">Cappfinity</span></dt>
+        <div class="prep-card" id="mandg" data-search="m&amp;g cappfinity an untimed cappfinity online assessment (allow 45 minutes, 5 days to finish), then a cappfinity video interview.">
+          <dt><span class="prep-name">M&amp;G</span> <span class="tests">Cappfinity</span></dt>
           <dd>
             <p class="prep-what">An untimed Cappfinity online assessment (allow 45 minutes, 5 days to finish), then a Cappfinity video interview.</p>
             <ul class="prep-links">
-              <li><a href="https://group.mandg.com/careers/routes-into-mandg/faqs" target="_blank" rel="noopener noreferrer">M&amp;G: early careers FAQs</a><span class="prep-site">group.mandg.com</span></li>
-              <li><a href="https://mandg.preparationplus.com/" target="_blank" rel="noopener noreferrer">M&amp;G: Candidate Preparation Zone</a><span class="prep-site">mandg.preparationplus.com</span></li>
+              <li><a href="https://group.mandg.com/careers/routes-into-mandg/faqs" target="_blank" rel="noopener noreferrer">Early careers FAQs</a><span class="prep-site">group.mandg.com</span></li>
+              <li><a href="https://mandg.preparationplus.com/" target="_blank" rel="noopener noreferrer">Candidate Preparation Zone</a><span class="prep-site">mandg.preparationplus.com</span></li>
               <li><a href="https://www.cappfinity.com/practice-assessments/" target="_blank" rel="noopener noreferrer">Cappfinity practice assessments</a><span class="prep-site">cappfinity.com</span></li>
             </ul>
-            <p class="prep-firm"><a href="/firms/m-and-g">M&amp;G’s programmes and closing dates</a></p>
+            <p class="prep-firm"><a href="/firms/m-and-g" aria-label="M&amp;G’s programmes and closing dates">Programmes and closing dates</a></p>
           </dd>
         </div>
-        <div class="prep-card" id="pimco">
-          <dt>PIMCO </dt>
+        <div class="prep-card" id="pimco" data-search="pimco after the cv screen, a one-way video interview and assessment, then live video interviews.">
+          <dt><span class="prep-name">PIMCO</span> </dt>
           <dd>
             <p class="prep-what">After the CV screen, a one-way video interview and assessment, then live video interviews.</p>
-            <p class="prep-firm"><a href="/firms/pimco">PIMCO’s programmes and closing dates</a></p>
+            <p class="prep-firm"><a href="/firms/pimco" aria-label="PIMCO’s programmes and closing dates">Programmes and closing dates</a></p>
           </dd>
         </div>
       </dl>
@@ -519,46 +530,46 @@
     <section class="prep-group" id="trading" aria-labelledby="trading-title">
       <h2 class="section-title" id="trading-title">Trading firms <span class="count">8</span></h2>
       <dl class="prep-list">
-        <div class="prep-card" id="jane-street">
-          <dt>Jane Street </dt>
+        <div class="prep-card" id="jane-street" data-search="jane street phone or video interviews rather than an online test. use jane street's free guides to practise probability and mental maths.">
+          <dt><span class="prep-name">Jane Street</span> <img class="prep-logo" src="/practice/logos/jane-street.svg" alt loading="lazy" decoding="async"></dt>
           <dd>
             <p class="prep-what">Phone or video interviews rather than an online test. Use Jane Street's free guides to practise probability and mental maths.</p>
             <ul class="prep-links">
-              <li><a href="https://www.janestreet.com/join-jane-street/interviewing/" target="_blank" rel="noopener noreferrer">Jane Street: interviewing</a><span class="prep-site">janestreet.com</span></li>
-              <li><a href="https://www.janestreet.com/static/pdfs/trading-interview.pdf" target="_blank" rel="noopener noreferrer">Jane Street: probability and markets guide (PDF)</a><span class="prep-site">janestreet.com</span></li>
+              <li><a href="https://www.janestreet.com/join-jane-street/interviewing/" target="_blank" rel="noopener noreferrer">Interviewing</a><span class="prep-site">janestreet.com</span></li>
+              <li><a href="https://www.janestreet.com/static/pdfs/trading-interview.pdf" target="_blank" rel="noopener noreferrer">Probability and markets guide (PDF)</a><span class="prep-site">janestreet.com</span></li>
             </ul>
-            <p class="prep-firm"><a href="/firms/jane-street">Jane Street’s programmes and closing dates</a></p>
+            <p class="prep-firm"><a href="/firms/jane-street" aria-label="Jane Street’s programmes and closing dates">Programmes and closing dates</a></p>
           </dd>
         </div>
-        <div class="prep-card" id="optiver">
-          <dt>Optiver </dt>
+        <div class="prep-card" id="optiver" data-search="optiver optiver's own online assessments, starting with a timed mental maths test (no calculator). you can only sit them once every 8 months.">
+          <dt><span class="prep-name">Optiver</span> <img class="prep-logo" src="/practice/logos/optiver.svg" alt loading="lazy" decoding="async"></dt>
           <dd>
             <p class="prep-what">Optiver's own online assessments, starting with a timed mental maths test (no calculator). You can only sit them once every 8 months.</p>
             <ul class="prep-links">
-              <li><a href="https://optiver.com/working-at-optiver/career-hub/optiver-eu-campus-recruiting-qa/" target="_blank" rel="noopener noreferrer">Optiver: EU campus recruiting FAQ</a><span class="prep-site">optiver.com</span></li>
+              <li><a href="https://optiver.com/working-at-optiver/career-hub/optiver-eu-campus-recruiting-qa/" target="_blank" rel="noopener noreferrer">EU campus recruiting FAQ</a><span class="prep-site">optiver.com</span></li>
             </ul>
-            <p class="prep-firm"><a href="/firms/optiver">Optiver’s programmes and closing dates</a></p>
+            <p class="prep-firm"><a href="/firms/optiver" aria-label="Optiver’s programmes and closing dates">Programmes and closing dates</a></p>
           </dd>
         </div>
-        <div class="prep-card" id="imc">
-          <dt>IMC </dt>
+        <div class="prep-card" id="imc" data-search="imc an assessment after the cv review that varies by role. ask your recruiter for the format, then prepare.">
+          <dt><span class="prep-name">IMC</span> </dt>
           <dd>
             <p class="prep-what">An assessment after the CV review that varies by role. Ask your recruiter for the format, then prepare.</p>
             <ul class="prep-links">
-              <li><a href="https://www.imc.com/eu/careers/recruitment-process" target="_blank" rel="noopener noreferrer">IMC: recruitment process (Europe)</a><span class="prep-site">imc.com</span></li>
+              <li><a href="https://www.imc.com/eu/careers/recruitment-process" target="_blank" rel="noopener noreferrer">Recruitment process (Europe)</a><span class="prep-site">imc.com</span></li>
             </ul>
-            <p class="prep-firm"><a href="/firms/imc">IMC’s programmes and closing dates</a></p>
+            <p class="prep-firm"><a href="/firms/imc" aria-label="IMC’s programmes and closing dates">Programmes and closing dates</a></p>
           </dd>
         </div>
-        <div class="prep-card" id="g-research">
-          <dt>G-Research </dt>
+        <div class="prep-card" id="g-research" data-search="g-research quant research interns take an online quantitative aptitude test; engineering interns take an online skills test. then interviews.">
+          <dt><span class="prep-name">G-Research</span> </dt>
           <dd>
             <p class="prep-what">Quant research interns take an online quantitative aptitude test; engineering interns take an online skills test. Then interviews.</p>
-            <p class="prep-firm"><a href="/firms/g-research">G-Research’s programmes and closing dates</a></p>
+            <p class="prep-firm"><a href="/firms/g-research" aria-label="G-Research’s programmes and closing dates">Programmes and closing dates</a></p>
           </dd>
         </div>
-        <div class="prep-card" id="hudson-river-trading">
-          <dt>Hudson River Trading <span class="tests">HackerRank · Codility</span></dt>
+        <div class="prep-card" id="hudson-river-trading" data-search="hudson river trading hackerrank codility a timed coding test, usually on hackerrank or codility, before phone screens and interviews.">
+          <dt><span class="prep-name">Hudson River Trading</span> <span class="tests">HackerRank · Codility</span></dt>
           <dd>
             <p class="prep-what">A timed coding test, usually on HackerRank or Codility, before phone screens and interviews.</p>
             <ul class="prep-links">
@@ -566,33 +577,33 @@
               <li><a href="https://app.codility.com/programmers/" target="_blank" rel="noopener noreferrer">Codility practice lessons</a><span class="prep-site">app.codility.com</span></li>
               <li><a href="https://www.hackerrank.com/interview/interview-preparation-kit" target="_blank" rel="noopener noreferrer">HackerRank interview prep</a><span class="prep-site">hackerrank.com</span></li>
             </ul>
-            <p class="prep-firm"><a href="/firms/hudson-river-trading">Hudson River Trading’s programmes and closing dates</a></p>
+            <p class="prep-firm"><a href="/firms/hudson-river-trading" aria-label="Hudson River Trading’s programmes and closing dates">Programmes and closing dates</a></p>
           </dd>
         </div>
-        <div class="prep-card" id="drw">
-          <dt>DRW <span class="tests">Codility</span></dt>
+        <div class="prep-card" id="drw" data-search="drw codility a timed challenge at home: a codility coding test for software roles, or a probability and logic test for quant and trading.">
+          <dt><span class="prep-name">DRW</span> <span class="tests">Codility</span></dt>
           <dd>
             <p class="prep-what">A timed challenge at home: a Codility coding test for software roles, or a probability and logic test for quant and trading.</p>
             <ul class="prep-links">
-              <li><a href="https://www.drw.com/updates/insights/gearing-up-for-the-technical-challenge" target="_blank" rel="noopener noreferrer">DRW: preparing for the technical challenge</a><span class="prep-site">drw.com</span></li>
-              <li><a href="https://www.drw.com/work-at-drw/interns" target="_blank" rel="noopener noreferrer">DRW: intern hiring process</a><span class="prep-site">drw.com</span></li>
+              <li><a href="https://www.drw.com/updates/insights/gearing-up-for-the-technical-challenge" target="_blank" rel="noopener noreferrer">Preparing for the technical challenge</a><span class="prep-site">drw.com</span></li>
+              <li><a href="https://www.drw.com/work-at-drw/interns" target="_blank" rel="noopener noreferrer">Intern hiring process</a><span class="prep-site">drw.com</span></li>
               <li><a href="https://app.codility.com/programmers/" target="_blank" rel="noopener noreferrer">Codility practice lessons</a><span class="prep-site">app.codility.com</span></li>
             </ul>
-            <p class="prep-firm"><a href="/firms/drw">DRW’s programmes and closing dates</a></p>
+            <p class="prep-firm"><a href="/firms/drw" aria-label="DRW’s programmes and closing dates">Programmes and closing dates</a></p>
           </dd>
         </div>
-        <div class="prep-card" id="da-vinci">
-          <dt>Da Vinci </dt>
+        <div class="prep-card" id="da-vinci" data-search="da vinci a one-minute video introduction, then da vinci's own trading challenge, then technical and final interviews.">
+          <dt><span class="prep-name">Da Vinci</span> </dt>
           <dd>
             <p class="prep-what">A one-minute video introduction, then Da Vinci's own trading challenge, then technical and final interviews.</p>
-            <p class="prep-firm"><a href="/firms/da-vinci">Da Vinci’s programmes and closing dates</a></p>
+            <p class="prep-firm"><a href="/firms/da-vinci" aria-label="Da Vinci’s programmes and closing dates">Programmes and closing dates</a></p>
           </dd>
         </div>
-        <div class="prep-card" id="capula">
-          <dt>Capula </dt>
+        <div class="prep-card" id="capula" data-search="capula no online test mentioned: a video interview with the talent team, then technical and trading-team rounds.">
+          <dt><span class="prep-name">Capula</span> </dt>
           <dd>
             <p class="prep-what">No online test mentioned: a video interview with the talent team, then technical and trading-team rounds.</p>
-            <p class="prep-firm"><a href="/firms/capula">Capula’s programmes and closing dates</a></p>
+            <p class="prep-firm"><a href="/firms/capula" aria-label="Capula’s programmes and closing dates">Programmes and closing dates</a></p>
           </dd>
         </div>
       </dl>
@@ -600,46 +611,46 @@
     <section class="prep-group" id="others" aria-labelledby="others-title">
       <h2 class="section-title" id="others-title">Other firms <span class="count">4</span></h2>
       <dl class="prep-list">
-        <div class="prep-card" id="bp">
-          <dt>bp </dt>
+        <div class="prep-card" id="bp" data-search="bp short online exercises (numerical, logical or situational), then an on-demand recorded video interview.">
+          <dt><span class="prep-name">bp</span> </dt>
           <dd>
             <p class="prep-what">Short online exercises (numerical, logical or situational), then an on-demand recorded video interview.</p>
             <ul class="prep-links">
-              <li><a href="https://careers.bp.com/application-process" target="_blank" rel="noopener noreferrer">bp: application process</a><span class="prep-site">careers.bp.com</span></li>
+              <li><a href="https://careers.bp.com/application-process" target="_blank" rel="noopener noreferrer">Application process</a><span class="prep-site">careers.bp.com</span></li>
             </ul>
-            <p class="prep-firm"><a href="/firms/bp">bp’s programmes and closing dates</a></p>
+            <p class="prep-firm"><a href="/firms/bp" aria-label="bp’s programmes and closing dates">Programmes and closing dates</a></p>
           </dd>
         </div>
-        <div class="prep-card" id="sky">
-          <dt>Sky <span class="tests">Cappfinity</span></dt>
+        <div class="prep-card" id="sky" data-search="sky cappfinity cappfinity online assessments (an immersive assessment and job simulation), a video interview, and sometimes numerical or coding tests.">
+          <dt><span class="prep-name">Sky</span> <span class="tests">Cappfinity</span><img class="prep-logo" src="/practice/logos/sky.svg" alt loading="lazy" decoding="async"></dt>
           <dd>
             <p class="prep-what">Cappfinity online assessments (an immersive assessment and job simulation), a video interview, and sometimes numerical or coding tests.</p>
             <ul class="prep-links">
-              <li><a href="https://sky.preparationplus.com/" target="_blank" rel="noopener noreferrer">Sky: Prep Hub</a><span class="prep-site">sky.preparationplus.com</span></li>
-              <li><a href="https://careers.sky.com/application-journey" target="_blank" rel="noopener noreferrer">Sky: application journey</a><span class="prep-site">careers.sky.com</span></li>
+              <li><a href="https://sky.preparationplus.com/" target="_blank" rel="noopener noreferrer">Prep Hub</a><span class="prep-site">sky.preparationplus.com</span></li>
+              <li><a href="https://careers.sky.com/application-journey" target="_blank" rel="noopener noreferrer">Application journey</a><span class="prep-site">careers.sky.com</span></li>
               <li><a href="https://www.cappfinity.com/practice-assessments/" target="_blank" rel="noopener noreferrer">Cappfinity practice assessments</a><span class="prep-site">cappfinity.com</span></li>
             </ul>
-            <p class="prep-firm"><a href="/firms/sky">Sky’s programmes and closing dates</a></p>
+            <p class="prep-firm"><a href="/firms/sky" aria-label="Sky’s programmes and closing dates">Programmes and closing dates</a></p>
           </dd>
         </div>
-        <div class="prep-card" id="pandg">
-          <dt>P&amp;G </dt>
+        <div class="prep-card" id="pandg" data-search="p&amp;g p&amp;g's own online tests: the peak performance assessment (about 20 minutes) and an interactive assessment (about 30 minutes), by role.">
+          <dt><span class="prep-name">P&amp;G</span> <img class="prep-logo" src="/practice/logos/pandg.svg" alt loading="lazy" decoding="async"></dt>
           <dd>
             <p class="prep-what">P&amp;G's own online tests: the PEAK Performance Assessment (about 20 minutes) and an Interactive Assessment (about 30 minutes), by role.</p>
             <ul class="prep-links">
-              <li><a href="https://www.pgcareers.com/assessment-overviews" target="_blank" rel="noopener noreferrer">P&amp;G: assessment overview</a><span class="prep-site">pgcareers.com</span></li>
+              <li><a href="https://www.pgcareers.com/assessment-overviews" target="_blank" rel="noopener noreferrer">Assessment overview</a><span class="prep-site">pgcareers.com</span></li>
             </ul>
-            <p class="prep-firm"><a href="/firms/p-and-g">P&amp;G’s programmes and closing dates</a></p>
+            <p class="prep-firm"><a href="/firms/p-and-g" aria-label="P&amp;G’s programmes and closing dates">Programmes and closing dates</a></p>
           </dd>
         </div>
-        <div class="prep-card" id="british-airways">
-          <dt>British Airways </dt>
+        <div class="prep-card" id="british-airways" data-search="british airways complete the discover and prep hub, apply, take an online assessment, then a video interview on motivation and fit.">
+          <dt><span class="prep-name">British Airways</span> </dt>
           <dd>
             <p class="prep-what">Complete the Discover and Prep hub, apply, take an online assessment, then a video interview on motivation and fit.</p>
             <ul class="prep-links">
-              <li><a href="https://careers.ba.com/graduates-bps-and-interns" target="_blank" rel="noopener noreferrer">British Airways: graduates and interns</a><span class="prep-site">careers.ba.com</span></li>
+              <li><a href="https://careers.ba.com/graduates-bps-and-interns" target="_blank" rel="noopener noreferrer">Graduates and interns</a><span class="prep-site">careers.ba.com</span></li>
             </ul>
-            <p class="prep-firm"><a href="/firms/british-airways">British Airways’s programmes and closing dates</a></p>
+            <p class="prep-firm"><a href="/firms/british-airways" aria-label="British Airways’s programmes and closing dates">Programmes and closing dates</a></p>
           </dd>
         </div>
       </dl>
@@ -648,7 +659,7 @@
       <h2 class="section-title" id="providers-title">Practice by test <span class="count">14</span></h2>
       <p class="section-lede">When you know which company runs the test, practise on its own site. When you don't, SHL and Cappfinity are the most common for spring weeks.</p>
       <dl class="prep-list">
-        <div class="prep-card">
+        <div class="prep-card" data-search="hirevue video interview ">
           <dt>HireVue <span class="tests">Video interview</span></dt>
           <dd>
             <ul class="prep-links">
@@ -656,7 +667,7 @@
             </ul>
           </dd>
         </div>
-        <div class="prep-card">
+        <div class="prep-card" data-search="shl online test ">
           <dt>SHL <span class="tests">Online test</span></dt>
           <dd>
             <ul class="prep-links">
@@ -664,7 +675,7 @@
             </ul>
           </dd>
         </div>
-        <div class="prep-card">
+        <div class="prep-card" data-search="cappfinity online test ">
           <dt>Cappfinity <span class="tests">Online test</span></dt>
           <dd>
             <ul class="prep-links">
@@ -672,7 +683,7 @@
             </ul>
           </dd>
         </div>
-        <div class="prep-card">
+        <div class="prep-card" data-search="watson glaser online test ">
           <dt>Watson Glaser <span class="tests">Online test</span></dt>
           <dd>
             <ul class="prep-links">
@@ -680,7 +691,7 @@
             </ul>
           </dd>
         </div>
-        <div class="prep-card">
+        <div class="prep-card" data-search="arctic shores online test ">
           <dt>Arctic Shores <span class="tests">Online test</span></dt>
           <dd>
             <ul class="prep-links">
@@ -688,7 +699,7 @@
             </ul>
           </dd>
         </div>
-        <div class="prep-card">
+        <div class="prep-card" data-search="sova online test ">
           <dt>Sova <span class="tests">Online test</span></dt>
           <dd>
             <ul class="prep-links">
@@ -696,7 +707,7 @@
             </ul>
           </dd>
         </div>
-        <div class="prep-card">
+        <div class="prep-card" data-search="saville online test ">
           <dt>Saville <span class="tests">Online test</span></dt>
           <dd>
             <ul class="prep-links">
@@ -704,7 +715,7 @@
             </ul>
           </dd>
         </div>
-        <div class="prep-card">
+        <div class="prep-card" data-search="criteria online test ">
           <dt>Criteria <span class="tests">Online test</span></dt>
           <dd>
             <ul class="prep-links">
@@ -712,7 +723,7 @@
             </ul>
           </dd>
         </div>
-        <div class="prep-card">
+        <div class="prep-card" data-search="clevry online test ">
           <dt>Clevry <span class="tests">Online test</span></dt>
           <dd>
             <ul class="prep-links">
@@ -720,7 +731,7 @@
             </ul>
           </dd>
         </div>
-        <div class="prep-card">
+        <div class="prep-card" data-search="codility online test ">
           <dt>Codility <span class="tests">Online test</span></dt>
           <dd>
             <ul class="prep-links">
@@ -728,7 +739,7 @@
             </ul>
           </dd>
         </div>
-        <div class="prep-card">
+        <div class="prep-card" data-search="hackerrank online test ">
           <dt>HackerRank <span class="tests">Online test</span></dt>
           <dd>
             <ul class="prep-links">
@@ -736,19 +747,19 @@
             </ul>
           </dd>
         </div>
-        <div class="prep-card">
+        <div class="prep-card" data-search="pymetrics online test ">
           <dt>Pymetrics <span class="tests">Online test</span></dt>
           <dd>
             <p class="prep-what">There's no official practice. They measure traits, not knowledge, so play naturally and read each game's instructions.</p>
           </dd>
         </div>
-        <div class="prep-card">
+        <div class="prep-card" data-search="aon online test ">
           <dt>Aon <span class="tests">Online test</span></dt>
           <dd>
             <p class="prep-what">There's no free official practice. The invite usually includes practice questions first, so do those.</p>
           </dd>
         </div>
-        <div class="prep-card">
+        <div class="prep-card" data-search="korn ferry online test ">
           <dt>Korn Ferry <span class="tests">Online test</span></dt>
           <dd>
             <p class="prep-what">Practice questions come with the test link, so do them before starting.</p>

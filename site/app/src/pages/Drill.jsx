@@ -1,4 +1,5 @@
 import Page from "../components/Page.jsx";
+import DrillPicture from "../components/DrillPicture.jsx";
 import { DRILLS, GROUPS } from "../lib/drills.js";
 
 // /practice/<slug>: one drill's page. The drill runs in #drill, from
@@ -18,6 +19,7 @@ function DrillPage({ drill: d }) {
         <h1 id="page-title">{d.name}</h1>
         <p className="lede">{d.short}</p>
       </section>
+      <DrillPicture slug={d.slug} />
       </div>
       <div id="drill" className="drill" data-drill={d.slug}>
         <p className="drill-loading">The drill needs JavaScript to run. If it doesn’t appear, reload the page.</p>
@@ -47,6 +49,7 @@ function DrillPage({ drill: d }) {
           <ul className="drill-more-list">
             {others.map((x) => (
               <li key={x.slug}>
+                <DrillPicture slug={x.slug} />
                 <a href={`/practice/${x.slug}`}>{x.name}</a>
                 <span>{x.short}</span>
               </li>

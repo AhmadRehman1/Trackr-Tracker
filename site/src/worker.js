@@ -1988,7 +1988,7 @@ async function firmPage(env, url, request, slug) {
     ? { ...firmMeta(firm, { sharedKey }), url: `${url.origin}/firms/${firm.slug}`, body: firmBody(firm, { sharedKey }), ld: breadcrumbs(url.origin, firm), noindex: firm.listings.length === 0 }
     : {
         title: "Spring weeks, internships and placements by firm",
-        description: "Every firm with UK spring weeks, internships, placements and insight days, A to Z, with closing dates and how to apply. Checked every morning.",
+        description: "Every firm with UK spring weeks, internships, placements and insight days, A to Z, with closing dates and how to apply. Checked through the day.",
         url: `${url.origin}/firms`,
         body: firmsIndexBody(firms),
         ld: breadcrumbs(url.origin, null),
@@ -1998,7 +1998,10 @@ async function firmPage(env, url, request, slug) {
   headers.delete("ETag");
   headers.set("Content-Type", "text/html; charset=utf-8");
   headers.set("Cache-Control", "public, max-age=0, must-revalidate");
-  return new Response(request.method === "HEAD" ? null : inTemplate(html, page), { status: 200, headers });
+  let out = inTemplate(html, page);
+  // The A to Z's search, on that page alone.
+  if (!firm) out = out.replace('<script src="/share.js" defer></script>', '<script src="/firms.js" defer></script>');
+  return new Response(request.method === "HEAD" ? null : out, { status: 200, headers });
 }
 
 /**
