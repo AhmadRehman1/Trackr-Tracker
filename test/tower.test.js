@@ -56,10 +56,10 @@ test("each floor is lit as its programme is, and leads to its row; names are esc
   const html = firmBody(firm, { now: "2099-01-01" });
   assert.match(html, /<a class="floor is-hot" href="#l-a-1" tabindex="-1"[^>]*><title>Spring &lt;b&gt;Week&lt;\/b&gt;: Closes 5 Jan 2099<\/title>/);
   assert.match(html, /<a class="floor is-dim" href="#l-a-2"/);
-  assert.match(html, /<li class="firm-row is-hot" id="l-a-1">/);
+  assert.match(html, /<li class="firm-row is-hot" id="l-a-1"/);
   assert.match(html, /1<\/dd><\/div><div><dt class="is-hot">closes within a week/);
   assert.doesNotMatch(html, /Not open yet/, "said once, as Opening later");
-  assert.match(html, /London · Opening later/);
+  assert.match(html, /id="later-title">Opening later <span class="count">1</);
 });
 
 test("a shared programme's row has its id once, so its link goes to one place", () => {

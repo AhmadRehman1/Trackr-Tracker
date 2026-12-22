@@ -89,17 +89,21 @@ test("trackr: closed, past, duplicate and penultimate-only listings are dropped"
 });
 
 test("trackr: a listing not open yet links to the careers page with its expected opening", async () => {
+  const lastYear = Number(day(0).slice(0, 4)) - 1;
   fakeTrackr({
     "spring-weeks": [
-      programme({ id: "a", url: null, closingDate: null, openingDate: `${day(10)}T00:00:00Z`, lastYearOpening: "2025-10-01T00:00:00Z" }),
+      programme({ id: "a", url: null, closingDate: null, openingDate: `${day(10)}T00:00:00Z`, lastYearOpening: `${lastYear}-10-01T00:00:00Z` }),
+      // A year mistyped at the source isn't a date to plan by.
+      programme({ id: "c", name: "Risk Spring Week", url: null, closingDate: null, lastYearOpening: "1025-09-22T00:00:00Z" }),
       programme({ id: "b", name: "Asset Management Spring Week", url: null, company: { name: "Tiny Fund" }, closingDate: null }),
     ],
   });
   const { entries } = await trackr.fetch();
   assert.equal(entries[0].url, "https://gs.example/careers");
-  assert.deepEqual(entries[0].opening, { opens: day(10), lastYear: "2025-10-01" });
+  assert.deepEqual(entries[0].opening, { opens: day(10), lastYear: `${lastYear}-10-01` });
+  assert.deepEqual(entries.find((e) => e.id === "c").opening, { opens: null, lastYear: null });
   // No link and no careers site: left out, never a link to The Trackr's own page.
-  assert.equal(entries.length, 1);
+  assert.deepEqual(entries.map((e) => e.id), ["a", "c"]);
 });
 
 test("trackr: events are labelled with format and eligibility; internships need a first-year signal", async () => {

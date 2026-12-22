@@ -772,3 +772,34 @@ Not checked: real iPhones and Safari (dragging isn't used on touch), and screen 
 - Two new tables (0025, 0026) and one new column. The deploy applies them before the new code goes up.
 - The privacy policy covers saved searches (contract) and shared dates (consent). Its section 16.2 promises an email before data is used for a new purpose.
 - Caught by its own tests before it went anywhere: the quiet panel's class was the outlined button's; and "Add your dates to your calendar" stopped short on a phone, as Settings was still opening.
+
+## A firm's own page: what's open first (22 December 2026)
+
+Each firm's page listed its programmes by kind, so what was open could be
+anywhere, and "Closing date not confirmed" and a Share button were on every
+line (16 of Goldman Sachs's 18).
+
+- **What's open comes first**, soonest to close at the top, with what to send
+  and what happens next where we know it. Then the list's own order: no date,
+  may be open, opening later.
+- **The tower follows the list.** Its floors are in the new order, stepped in
+  at each heading. All 558 pages were drawn from the live listings and checked:
+  each programme on its page once, and one floor for each.
+- **Words over the picture.** Every line at the top of four firms' pages, at
+  six widths, was measured against the brightest pixel behind it, as axe can't
+  judge text on a picture. The summary line dropped under 4 to 1 where it
+  crossed the dawn (4.5 is the rule); it's lighter and wraps sooner now, and
+  the lowest anywhere is 5.6.
+- **Buttons on the edge.** On a tablet, a firm with nothing listed (HSBC) had
+  its buttons sitting on the bottom edge of the picture. They have room now.
+- **Dates that had gone.** 106 programmes hadn't opened by the day they did
+  last year. Grouped by "likely" date, they'd have shown one in the past; they
+  say "Later than last year" instead.
+- **Events keep their day.** An event with no closing date (KPMG's three) is
+  under the day it's on, not under "no date".
+- **A year of 1025.** One programme's "last year it opened" date was mistyped
+  on the site we read. A year that far out is now ignored (`src/sources/trackr.js`).
+- **Without scripts** the page is still the full list: the buttons for each
+  kind only appear once their script runs, and the folded part opens anyway.
+- `test/site-worker.test.js` covers the order, the floors and the firms at the
+  end; `e2e/firms.spec.js` the buttons, folded programmes and accessibility.

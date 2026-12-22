@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import AxeBuilder from "@axe-core/playwright";
 import { breadcrumbs, firmBody, firmMeta, firmsOf, inTemplate } from "../site/src/firms.js";
 import { test, expect } from "./helpers.js";
 import { day } from "./seed.js";
@@ -107,6 +108,53 @@ test("one programme, and none, are each drawn as what they are", async ({ page }
   await expect(page.locator(".tower-tag")).toContainText("Nothing listed yet");
   await expect(page.getByRole("link", { name: "Email me when they open" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Browse what’s open" })).toHaveAttribute("href", "/opportunities");
+});
+
+// The same firm with ten more that have no date: six of them show, and a button for the rest.
+const LONG = [...PROGRAMMES, ...Array.from({ length: 10 }, (_, i) => L(20 + i, i === 9 ? "Placement" : "Summer internship", i === 9 ? "Zinc Placement" : `Role ${i}`))];
+const lines = (page) => page.locator(".firm-main .firm-row:visible");
+
+test("a firm's long list narrows to one kind of programme, and back", async ({ page }) => {
+  await bigFirm(page, LONG);
+  await expect(lines(page)).toHaveCount(12);
+  const kinds = page.getByRole("group", { name: "Kind of programme" });
+  await kinds.getByRole("button", { name: "Spring weeks 1" }).click();
+  await expect(kinds.getByRole("button", { name: "Spring weeks 1" })).toHaveAttribute("aria-pressed", "true");
+  await expect(lines(page)).toHaveCount(1);
+  await expect(page.getByRole("heading", { name: "Taking applications 1" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^Opening later/ })).toBeHidden();
+  // A match that was folded away shows.
+  await kinds.getByRole("button", { name: "Placements 2" }).click();
+  await expect(lines(page)).toHaveText([/Zinc Placement/, /Industrial Placement/]);
+  await kinds.getByRole("button", { name: "All 19" }).click();
+  await expect(lines(page)).toHaveCount(12);
+  await expect(page.getByRole("heading", { name: "Closing date not confirmed 13" })).toBeVisible();
+  await page.getByText("Show the other 7").click();
+  await expect(lines(page)).toHaveCount(19);
+});
+
+test("a floor leads to its programme even when that's folded away or left out by its kind", async ({ page }) => {
+  await bigFirm(page, LONG);
+  const row = page.locator("#l-tower-29");
+  await expect(row).toBeHidden();
+  await page.evaluate(() => (location.hash = "#l-tower-29"));
+  await expect(row).toBeInViewport();
+  await page.getByRole("group", { name: "Kind of programme" }).getByRole("button", { name: "Spring weeks 1" }).click();
+  await expect(row).toBeHidden();
+  await page.evaluate(() => (location.hash = "#l-tower-3"));
+  await expect(page.locator("#l-tower-3")).toBeInViewport();
+});
+
+test("a firm's long page is accessible, light and dark, and never scrolls sideways", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await bigFirm(page, LONG);
+  await page.getByText("Show the other 7").click();
+  for (const colorScheme of ["light", "dark"]) {
+    await page.emulateMedia({ colorScheme });
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(", ")}`), colorScheme).toEqual([]);
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 });
 
 test.describe("the A to Z", () => {

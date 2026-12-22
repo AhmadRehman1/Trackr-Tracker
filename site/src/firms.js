@@ -13,10 +13,11 @@ import { MIN_PEOPLE } from "./timings.js";
 import { namesAFirm, slugOf } from "../app/src/lib/firms.js";
 import { CALLED } from "../app/src/lib/firm-names.js";
 import { firstYearsOf, WIDE_KINDS } from "../app/src/lib/tags.js";
-import { deadlineStatus, displayTitle } from "../app/src/lib/dates.js";
+import { deadlineStatus, displayTitle, expectedOpening } from "../app/src/lib/dates.js";
 import { FIRMS, firmTests } from "../../src/firm-tests.js";
 import { companyKey, firmDisplayName } from "../../src/filters.js";
 import { PROVIDERS } from "../../src/practice.js";
+import { drillsFor } from "../../src/firm-drills.js";
 import { plotSvg, towerSvg } from "./tower.js";
 import { day, esc, isOpen, isPast, nextDate, today } from "./seo.js";
 
@@ -190,27 +191,223 @@ const unconfirmed = (l, now) => !isOpen(l, now) && deadlineStatus({ ...l, active
 // Not taking applications yet ("Opening soon", or "May be open now" going by last year).
 const notYet = (l) => ["opening", "due"].includes(deadlineStatus({ ...l, active: l.active ?? true }).id);
 
-function row(l, firm, now, shared, id = anchor(l.key)) {
+const daysTo = (date, now) => Math.round((Date.parse(date) - Date.parse(now)) / 86_400_000);
+/** "15 January", with the year when it's most of a year away. */
+const longDay = (iso, now) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC", ...(Math.abs(daysTo(iso, now)) > 300 ? { year: "numeric" } : {}) });
+const inDays = (iso, now) => {
+  const n = daysTo(iso, now);
+  return n <= 0 ? "today" : n === 1 ? "tomorrow" : `in ${n} days`;
+};
+const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+const lowerFirst = (s) => (/^[A-Z][a-z]/.test(s) ? s[0].toLowerCase() + s.slice(1) : s);
+
+/** What applying takes, in order: "Send CV, cover letter", then "Online test", "Interview". From the listing's own steps, where it has any. */
+function stepsOf(l) {
+  const together = (text) => text.split(" · ").map((w, i) => (i ? lowerFirst(w) : w)).join(", ");
+  return [l.apply?.applyWith && `Send ${lowerFirst(l.apply.applyWith)}`, ...(l.apply?.then ?? "").split(" → ")].filter(Boolean).map(together);
+}
+
+const SHARE_ICON = '<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 12V3M6.5 6L10 2.5L13.5 6M5 9H4v8h12V9h-1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+/**
+ * One programme. Its date is its group's heading, so it isn't said here
+ * (`dated` says it: the listing someone was sent stands on its own).
+ */
+function row(l, firm, now, { shared = false, dated = false, id = true } = {}) {
   const when = whenOf(l, now);
+  const open = isOpen(l, now);
+  const later = notYet(l);
   // An internship or placement says whether first years can apply (src/years.js), when it's known.
   const years = WIDE_KINDS.includes(l.kind) ? { yes: "Open to first years", no: "Not for first years" }[firstYearsOf(l)] : null;
-  const later = notYet(l) && !when?.text.startsWith("May be open");
-  // "Opening later" says it once: some firms' own "Not open yet" is in the details too.
-  const own = (l.details ?? "").replace(/^Register interest( · )?/, "").replace(later ? /(^| · )Not open yet(?= · |$)/i : /$^/, "").replace(/^ · /, "");
-  const details = [l.kind, years, own, later ? "Opening later" : null].filter(Boolean);
+  // Its other details, without what the page says elsewhere (and every one is in the UK).
+  const said = (l.details ?? "")
+    .split("·")
+    .map((part) => part.trim().replace(/, (United Kingdom|UK)$/, ""))
+    .filter((part) => part && !/^(Register interest|Not open yet|Rolling deadline)/.test(part));
+  // The day it's on, unless its heading or its own details say so ("London, 7–9 April 2027").
+  const sayDay = l.eventDate && (l.deadline || l.kind !== "Event") && !said.some((part) => part.includes(longDay(l.eventDate, now).split(" ")[1]));
+  const early = l.deadline && deadlineStatus(l).id === "closingEarly" ? "May close early" : null;
+  const details = [dated ? (when?.text ?? (later ? "Opening later" : null)) : null, sayDay ? `${l.kind} on ${longDay(l.eventDate, now)}` : l.kind, years, ...said, early].filter(Boolean);
   const title = external(l.url) ? `<a class="title" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(titleOf(l))}<span class="visually-hidden"> (opens in a new tab)</span></a>` : `<span class="title">${esc(titleOf(l))}</span>`;
+  const steps = open ? stepsOf(l) : [];
   const share = `/firms/${firm.slug}?l=${encodeURIComponent(l.key)}`;
   // "Tell me when it opens": a link to sign up that follows it (nav.js adds
   // where the visit came from); share.js makes it follow straight away for
   // someone with a tracker on this device.
-  const follow = !notYet(l)
+  const follow = !later
     ? ""
     : `<p class="follow-line"><a class="follow-toggle" href="/signup?from=${encodeURIComponent(`/firms/${firm.slug}`)}&amp;follow=${encodeURIComponent(l.key)}" rel="nofollow" data-follow="${esc(l.key)}">Tell me when it opens<span class="visually-hidden">: ${esc(titleOf(l))}</span></a></p>`;
-  return `<li class="firm-row ${LIGHT[lightOf(l, now)]}${shared ? " is-shared" : ""}"${id ? ` id="${id}"` : ""}>
-  <div class="firm-row-main">${title}<p class="meta">${details.map(esc).join(" · ")}</p>${follow}</div>
-  ${when ? `<span class="when${when.urgent ? " urgent" : ""}">${esc(when.text)}</span>` : ""}
-  <button type="button" class="share-button" data-share="${esc(share)}" data-share-title="${esc(`${firm.name}: ${titleOf(l)}`)}"${when ? ` data-share-when="${esc(when.text)}"` : ""} hidden>Share<span class="visually-hidden"> ${esc(titleOf(l))}</span></button>
+  return `<li class="firm-row ${LIGHT[lightOf(l, now)]}${shared ? " is-shared" : ""}"${id ? ` id="${anchor(l.key)}"` : ""} data-type="${typeOf(l)?.id ?? "other"}">
+  <div class="firm-row-main">${title}${details.length ? `<p class="meta">${details.map(esc).join("\u00a0· ")}</p>` : ""}${steps.length ? `<ol class="apply-steps" aria-label="How you apply">${steps.map((t) => `<li>${esc(t)}</li>`).join("")}</ol>` : ""}</div>
+  ${follow}
+  ${external(l.url) && (!later || isDue(l)) ? `<span class="firm-go" aria-hidden="true"><span>${open ? "Apply" : ""}</span></span>` : ""}
+  <button type="button" class="share-button" data-share="${esc(share)}" data-share-title="${esc(`${firm.name}: ${titleOf(l)}`)}"${when ? ` data-share-when="${esc(when.text)}"` : ""} hidden>${SHARE_ICON}<span class="share-said">Share</span><span class="visually-hidden"> ${esc(titleOf(l))}</span></button>
 </li>`;
+}
+
+/** Listings under one heading each: [{ id, what, big, small, rows }] by what `of` says of a listing, in the order met. */
+function grouped(rows, of) {
+  const groups = new Map();
+  for (const l of rows) {
+    const g = of(l);
+    if (!groups.has(g.id)) groups.set(g.id, { ...g, rows: [] });
+    groups.get(g.id).rows.push(l);
+  }
+  return [...groups.values()];
+}
+
+const dateGroup = (g, firm, now, sharedKey) => `<div class="date-group">
+  <h3 class="date-head${g.light ? ` ${g.light}` : ""}">${g.what ? `<span class="date-what">${esc(g.what)}</span> ` : ""}<span class="date-big">${esc(g.big)}</span>${g.small ? ` <span class="date-small">${esc(g.small)}</span>` : ""}</h3>
+  <ul class="firm-rows">
+${g.rows.map((l) => row(l, firm, now, { shared: l.key === sharedKey })).join("\n")}
+  </ul>
+</div>`;
+
+/*
+ * The page's sections: where a programme stands, one heading each. Each gives
+ * { rows, html }, its programmes in the order they're shown, since the firm's
+ * tower stacks its floors in that order; null when it has none.
+ */
+
+/** Taking applications, by closing date, soonest first; the rolling ones last. */
+function openSection(open, firm, now, sharedKey) {
+  if (!open.length) return null;
+  const dated = open.filter((l) => l.deadline).sort((a, b) => a.deadline.localeCompare(b.deadline));
+  const rolling = open.filter((l) => !l.deadline);
+  const groups = grouped([...dated, ...rolling], (l) =>
+    l.deadline
+      ? { id: l.deadline, what: "Closes", big: longDay(l.deadline, now), small: inDays(l.deadline, now), light: LIGHT[lightOf(l, now)] }
+      : { id: "rolling", what: "Deadline", big: "Rolling", small: "read as they arrive, so apply early", light: LIGHT[1] },
+  );
+  const credit = open.find((l) => stepsOf(l).length && l.apply?.credit)?.apply.credit;
+  const html = `<section class="firm-section" id="taking" aria-labelledby="open-title">
+  <h2 class="section-title" id="open-title">Taking applications <span class="count">${open.length}</span></h2>
+${groups.map((g) => dateGroup(g, firm, now, sharedKey)).join("\n")}
+  ${credit ? `<p class="firm-credit">${esc(credit)}</p>` : ""}
+</section>`;
+  return { rows: groups.flatMap((g) => g.rows), html };
+}
+
+const isDue = (l) => deadlineStatus(l).id === "due";
+
+/** Events with a day of their own and no closing date for signing up, by that day. */
+function eventsSection(events, firm, now, sharedKey) {
+  if (!events.length) return null;
+  const groups = grouped([...events].sort((a, b) => a.eventDate.localeCompare(b.eventDate)), (l) => ({ id: l.eventDate, what: "On", big: longDay(l.eventDate, now), small: inDays(l.eventDate, now) }));
+  const html = `<section class="firm-section" id="events" aria-labelledby="events-title">
+  <h2 class="section-title" id="events-title">Coming up <span class="count">${events.length}</span></h2>
+  <p class="section-lede">Places can go before the day, so sign up early on ${esc(firm.name)}’s page.</p>
+${groups.map((g) => dateGroup(g, firm, now, sharedKey)).join("\n")}
+</section>`;
+  return { rows: groups.flatMap((g) => g.rows), html };
+}
+
+/** Not seen open yet, though by now last year it was. */
+function dueSection(due, firm, now, sharedKey) {
+  if (!due.length) return null;
+  const html = `<section class="firm-section" id="due" aria-labelledby="due-title">
+  <h2 class="section-title" id="due-title">May be open now <span class="count">${due.length}</span></h2>
+  <p class="section-lede">${due.length === 1 ? "It" : "They"} had opened by now last year, so check ${esc(firm.name)}’s page.</p>
+  <ul class="firm-rows">
+${due.map((l) => row(l, firm, now, { shared: l.key === sharedKey })).join("\n")}
+  </ul>
+</section>`;
+  return { rows: due, html };
+}
+
+/** Opening later, by when it's expected, going by last year. */
+function laterSection(later, firm, now, sharedKey) {
+  if (!later.length) return null;
+  // Past last year's date and still shut (someone has looked, or it'd be "may be open now").
+  const late = (l) => (expectedOpening(l) ?? now) < now;
+  const at = (l) => (late(l) ? "0" : (expectedOpening(l) ?? "9999"));
+  const groups = grouped([...later].sort((a, b) => at(a).localeCompare(at(b))), (l) => {
+    const date = expectedOpening(l);
+    if (late(l)) return { id: "late", big: "Later than last year", small: "not open when we checked" };
+    if (!date) return { id: "later", big: "No date yet", small: "we’ll see it when it opens" };
+    if (l.opening?.opens) return { id: `on-${date}`, what: "Opens", big: longDay(date, now), small: inDays(date, now) };
+    return { id: date, what: "Likely", big: longDay(date, now), small: "going by last year" };
+  });
+  const html = `<section class="firm-section" id="later" aria-labelledby="later-title">
+  <h2 class="section-title" id="later-title">Opening later <span class="count">${later.length}</span></h2>
+${groups.map((g) => dateGroup(g, firm, now, sharedKey)).join("\n")}
+</section>`;
+  return { rows: groups.flatMap((g) => g.rows), html };
+}
+
+// How many programmes with no date show before "Show the other N".
+const UNDATED_FIRST = 6;
+
+/** Listed with no closing date anywhere: said once, then a plain list. */
+function undatedSection(rows, firm, now, sharedKey) {
+  if (!rows.length) return null;
+  const order = (l) => TYPES.findIndex((t) => t === typeOf(l));
+  const sorted = [...rows].sort((a, b) => order(a) - order(b) || titleOf(a).localeCompare(titleOf(b)));
+  // Plain lines, unless one or two are all the firm has.
+  const plain = rows.length > 3 || firm.listings.length > rows.length;
+  const list = (ls) => `<ul class="firm-rows${plain ? " is-plain" : ""}">
+${ls.map((l) => row(l, firm, now, { shared: l.key === sharedKey })).join("\n")}
+  </ul>`;
+  // One left over isn't worth a button.
+  const first = sorted.length > UNDATED_FIRST + 1 ? sorted.slice(0, UNDATED_FIRST) : sorted;
+  const rest = sorted.slice(first.length);
+  const html = `<section class="firm-section" id="undated" aria-labelledby="undated-title">
+  <h2 class="section-title" id="undated-title">Closing date not confirmed <span class="count">${rows.length}</span></h2>
+  <p class="section-lede">${rows.length === 1 ? "It’s listed, but we haven’t found a closing date anywhere. It" : "These are listed, but we haven’t found a closing date for them anywhere. They"} may be open now, so check ${esc(firm.name)}’s page.</p>
+  ${list(first)}
+  ${rest.length ? `<details class="more-rows"><summary>Show the other ${rest.length}</summary>\n${list(rest)}</details>` : ""}
+</section>`;
+  return { rows: sorted, html };
+}
+
+/* ----- Firms like it ----- */
+
+// A kind of firm (src/tags.js) as a heading has it, and the kinds that count as the same.
+const FIRMS_LIKE = {
+  Bank: "Banks",
+  "Boutique bank": "Boutique banks",
+  "Trading firm": "Trading firms",
+  "Hedge fund": "Hedge funds",
+  "Asset manager": "Asset managers",
+  "Private equity or VC": "Private equity and VC firms",
+  "Big Four": "Accountancy firms",
+  "Accountancy firm": "Accountancy firms",
+  "Tech company": "Tech companies",
+  Consultancy: "Consultancies",
+  Insurer: "Insurers",
+  Fintech: "Fintechs",
+  "Exchange or data firm": "Exchanges and data firms",
+  "Public sector": "Public sector employers",
+};
+
+/** What kind of firm it is, by most of its listings' tags: "Hedge fund", or null. */
+function kindOfFirm(firm) {
+  const n = new Map();
+  for (const l of firm.listings) for (const t of l.tags ?? []) if (FIRMS_LIKE[t]) n.set(t, (n.get(t) ?? 0) + 1);
+  return [...n].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
+}
+
+const LIKE = 4;
+
+/** Four more firms taking applications: the same kind of firm, else firms with the same kind of programme open. */
+function likeSection(firm, firms, now) {
+  if (!firms) return "";
+  const open = openFirms([...firms.values()].filter((f) => f !== firm), now);
+  const kind = kindOfFirm(firm);
+  const same = kind ? open.filter(({ f }) => FIRMS_LIKE[kindOfFirm(f)] === FIRMS_LIKE[kind]) : [];
+  const types = new Set(firm.listings.map((l) => typeOf(l)).filter(Boolean));
+  const type = TYPES.find((t) => types.has(t));
+  const alike = type ? open.filter((r) => r.open.some((l) => typeOf(l) === type)) : [];
+  const [title, rows] =
+    same.length >= 2 ? [`${FIRMS_LIKE[kind]} taking applications now`, same] : alike.length >= 2 ? [`Other firms with ${PLURAL[type.id]} open`, alike] : ["Other firms taking applications now", open];
+  if (!rows.length) return "";
+  return `<section class="firm-like" aria-labelledby="like-title">
+  <h2 class="section-title" id="like-title">${esc(title)}</h2>
+  <ul class="open-grid">
+${rows.slice(0, LIKE).map((r) => openCard(r, now)).join("\n")}
+  </ul>
+  <p class="firm-back"><a href="/firms">Every firm, A to Z</a></p>
+</section>`;
 }
 
 /** "Usually replies about 12 days after you apply", once enough people have shared theirs (timings.js). */
@@ -228,14 +425,18 @@ function applySection(firm, replies) {
 </section>`;
   const tests = info.tests.filter((t) => t !== "own");
   const practice = PROVIDERS.filter((p) => tests.includes(p.name) && p.url);
-  const links = [...info.prep, ...practice].map((p) => `<li><a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">${esc(p.label)}</a></li>`).join("");
+  // Its own name isn't said again on its own page: "Goldman Sachs: how to prepare".
+  const own = (label) => (label.startsWith(`${info.name}: `) ? label.slice(info.name.length + 2) : label);
+  const links = [...info.prep, ...practice].map((p) => `<li><a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">${esc(own(p.label).replace(/^./, (c) => c.toUpperCase()))}</a></li>`).join("");
+  const drills = drillsFor(info.name);
   // The test preparation page's own anchor for the firm (site/app/src/pages/TestPrep.jsx).
   const prepId = info.name.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   return `<section class="firm-section firm-apply" aria-labelledby="apply-title">
   <h2 class="section-title" id="apply-title">What the application involves</h2>
   <p class="section-lede">${esc(info.what)}</p>
   ${tests.length ? `<p class="firm-tests"><span class="label">Usually</span> ${tests.map(esc).join(" · ")}</p>` : ""}
-  ${links ? `<ul class="firm-links">${links}</ul>` : ""}
+  ${drills ? `<h3 class="firm-apply-head">Practise it here, free</h3>\n  <ul class="firm-links">${drills.drills.map((d) => `<li><a href="/practice/${d.slug}">${esc(d.name)}</a></li>`).join("")}</ul>` : ""}
+  ${links ? `<h3 class="firm-apply-head">Official advice and practice</h3>\n  <ul class="firm-links">${links}</ul>` : ""}
   ${replyLine(firm, replies)}
   <p class="small">Firms change their tests from year to year, so the invite you get has the final word. <a href="/test-prep#${prepId}">More on test preparation</a></p>
 </section>`;
@@ -258,9 +459,9 @@ function headFigures(items) {
 function towerFigure(firm, groups, now, named) {
   if (!groups.length) return `<div class="firm-tower" aria-hidden="true">${plotSvg()}
 <div class="tower-tag"><svg class="tower-space" width="1" height="75%"></svg><p class="is-dim"><strong>Nothing listed yet</strong><span>A floor goes up for each programme.</span></p></div></div>`;
-  const inOrder = groups.flatMap(([, rows]) => rows);
+  const inOrder = groups.flatMap(({ rows }) => rows);
   const said = (l) => whenOf(l, now)?.text ?? (notYet(l) ? "Opening later" : l.kind ?? "");
-  const blocks = groups.map(([, rows]) => rows.map((l) => ({ id: anchor(l.key), state: lightOf(l, now), name: esc(`${titleOf(l)}: ${said(l)}`) })));
+  const blocks = groups.map(({ rows }) => rows.map((l) => ({ id: anchor(l.key), state: lightOf(l, now), name: esc(`${titleOf(l)}: ${said(l)}`) })));
   const at = Math.max(0, inOrder.indexOf(named));
   const l = inOrder[at];
   const { svg, at: down } = towerSvg(blocks, { seed: firm.slug, at });
@@ -271,43 +472,51 @@ ${svg}
 </div>`;
 }
 
-/** The page's own content: what goes in faq.html's <main>, before its closing call to action. */
-/** A firm's programmes by kind, in its page's order: [[type, listings]]. */
-const groupsOf = (firm) =>
-  TYPES.map((t) => [t, firm.listings.filter((l) => typeOf(l) === t)])
-    .concat([[{ id: "other", label: "Other programmes" }, firm.listings.filter((l) => !typeOf(l))]])
-    .filter(([, rows]) => rows.length);
+/**
+ * Where each of a firm's programmes stands, and the page's sections in the
+ * list's own order (OPEN_SECTIONS in dates.js). The tower on the page and the
+ * one in its link preview both stack their floors in this order.
+ */
+function standing(firm, now, sharedKey = null) {
+  const open = firm.listings.filter((l) => isOpen(l, now));
+  // An event with a day of its own isn't "no date", even with no closing date for
+  // signing up. A spring week with one is: it's the day it starts, and you apply long before.
+  const onItsDay = (l) => l.kind === "Event" && l.eventDate;
+  const events = firm.listings.filter((l) => unconfirmed(l, now) && onItsDay(l));
+  const undated = firm.listings.filter((l) => unconfirmed(l, now) && !onItsDay(l));
+  const rest = firm.listings.filter((l) => !open.includes(l) && !unconfirmed(l, now));
+  const [due, later] = [rest.filter(isDue), rest.filter((l) => !isDue(l))];
+  const groups = [openSection(open, firm, now, sharedKey), eventsSection(events, firm, now, sharedKey), undatedSection(undated, firm, now, sharedKey), dueSection(due, firm, now, sharedKey), laterSection(later, firm, now, sharedKey)].filter(Boolean);
+  return { open, events, undated, later, groups };
+}
 
 /** What a firm's link preview is drawn from (card.js): its name, a line, and its tower's floors. */
 export function firmCard(firm, now = today()) {
-  const open = firm.listings.filter((l) => isOpen(l, now));
+  const { open, later, groups } = standing(firm, now);
   const next = open.map((l) => l.deadline).filter(Boolean).sort()[0];
   const n = firm.listings.length;
-  const line = !n ? "Nothing listed yet" : !open.length ? `${n} ${n === 1 ? "programme" : "programmes"}, not open yet` : `${open.length} open now${next ? `, next closes ${CARD_DAY.format(new Date(`${next}T00:00:00Z`))}` : ""}`;
-  return { name: firm.name, line, seed: firm.slug, blocks: groupsOf(firm).map(([, rows]) => rows.map((l) => lightOf(l, now))) };
+  const line = !n ? "Nothing listed yet" : !open.length ? `${plural(n, "programme")} ${later.length === n ? "opening later" : "listed"}` : `${open.length} open now${next ? `, next closes ${CARD_DAY.format(new Date(`${next}T00:00:00Z`))}` : ""}`;
+  return { name: firm.name, line, seed: firm.slug, blocks: groups.map(({ rows }) => rows.map((l) => lightOf(l, now))) };
 }
 const CARD_DAY = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
 
-export function firmBody(firm, { sharedKey = null, now = today(), year = cycleYear(), replies = null } = {}) {
-  const open = firm.listings.filter((l) => isOpen(l, now));
-  const unsure = firm.listings.filter((l) => unconfirmed(l, now)).length;
+/** The page's own content: what goes in faq.html's <main>, before its closing call to action. `firms` (every firm) adds firms like it at the end. */
+export function firmBody(firm, { sharedKey = null, now = today(), year = cycleYear(), firms = null, replies = null } = {}) {
+  const { open, events, undated, groups } = standing(firm, now, sharedKey);
+  const unsure = undated.length;
   const next = open.find((l) => l.deadline);
   const daysLeft = next ? Math.round((Date.parse(next.deadline) - Date.parse(now)) / 86_400_000) : NaN;
   const shared = sharedKey ? firm.listings.find((l) => l.key === sharedKey) : null;
   const counts = firm.listings.length
-    ? `${firm.listings.length} ${firm.listings.length === 1 ? "programme" : "programmes"} listed${open.length ? `, ${open.length} taking applications now` : ", none taking applications yet"}${unsure ? `, ${unsure} ${unsure === 1 ? "date" : "dates"} not confirmed` : ""}${next ? `. Next closing date: ${day(next.deadline)}` : ""}.`
+    ? `${firm.listings.length} ${firm.listings.length === 1 ? "programme" : "programmes"} listed${open.length ? `, ${open.length} taking applications now` : ", none taking applications yet"}${unsure ? `, ${unsure} ${unsure === 1 ? "date" : "dates"} not confirmed` : ""}${next ? `. Next closing date: ${day(next.deadline)}` : ""}${!open.length && events.length ? `. Next event: ${day(events.map((l) => l.eventDate).sort()[0])}` : ""}.`
     : `Nothing from ${firm.name} is listed right now. Programmes usually open between September and January, and we check every morning.`;
-  const groups = groupsOf(firm);
-  const sections = groups
-    .map(
-      ([t, rows]) => `<section class="firm-section" aria-labelledby="type-${t.id}">
-  <h2 class="section-title" id="type-${t.id}">${esc(t.label)} <span class="count">${rows.length}</span></h2>
-  <ul class="firm-rows">
-${rows.map((l) => row(l, firm, now, l === shared)).join("\n")}
-  </ul>
-</section>`,
-    )
-    .join("\n");
+  const sections = groups.map(({ html }) => html).join("\n");
+  // A long list can be narrowed to one kind of programme (firms.js).
+  const types = TYPES.map((t) => [t, firm.listings.filter((l) => typeOf(l) === t).length]).filter(([, count]) => count);
+  const chips =
+    firm.listings.length >= 8 && types.length > 1
+      ? `<div class="firm-kinds" id="firm-kinds" role="group" aria-label="Kind of programme" hidden><button type="button" class="chip" data-kind="" aria-pressed="true">All <span class="count">${firm.listings.length}</span></button>${types.map(([t, count]) => `<button type="button" class="chip" data-kind="${t.id}" aria-pressed="false">${esc(t.label)} <span class="count">${count}</span></button>`).join("")}</div>\n`
+      : "";
   const closing = firm.listings.filter((l) => lightOf(l, now) === 2).length;
   const h1 = `${firm.name} ${whatItHas(firm)} ${year}`;
   return `<nav class="crumbs" aria-label="Breadcrumb"><a href="/firms">Firms</a> <span aria-hidden="true">/</span> <span aria-current="page">${esc(firm.name)}</span></nav>
@@ -339,21 +548,19 @@ ${
     ? `<section class="firm-section shared-callout" aria-labelledby="shared-title">
   <h2 class="section-title" id="shared-title">Shared with you</h2>
   <ul class="firm-rows">
-${row(shared, firm, now, true, null)}
+${row(shared, firm, now, { shared: true, dated: true, id: false })}
   </ul>
 </section>`
     : ""
 }
-${sections}
+${chips}${sections}
 </div>
 <aside class="firm-aside" aria-label="About ${esc(firm.name)}">
 ${applySection(firm, replies)}
-<p class="firm-back"><a href="/firms">Every firm, A to Z</a></p>
 </aside>
-</div>`;
+</div>
+${likeSection(firm, firms, now) || '<p class="firm-back"><a href="/firms">Every firm, A to Z</a></p>'}`;
 }
-
-const daysTo = (date, now) => Math.round((Date.parse(date) - Date.parse(now)) / 86_400_000);
 
 /** A firm as a tiny tower, a floor for each programme (up to 8): red closes within a week, amber is open, dark isn't yet. The same as Floors in site/app/src/components/Skyline.jsx. */
 function floors(firm, now) {
@@ -372,24 +579,31 @@ function floors(firm, now) {
 // How many of the firms taking applications show before "Show all".
 const OPEN_FIRST = 12;
 
-/** The firms taking applications, soonest to close first. */
-function openNow(list, now) {
-  const rows = list
+/** The firms taking applications, soonest to close first: [{ f, open, next }]. */
+function openFirms(list, now) {
+  return list
     .map((f) => ({ f, open: f.listings.filter((l) => isOpen(l, now)) }))
     .filter(({ open }) => open.length)
     .map((r) => ({ ...r, next: r.open.map((l) => l.deadline).filter(Boolean).sort()[0] ?? null }))
     .sort((a, b) => (a.next ?? "9999").localeCompare(b.next ?? "9999") || b.open.length - a.open.length || a.f.name.localeCompare(b.f.name));
+}
+
+/** One of them as a card. */
+function openCard({ f, open, next }, now, hidden = false) {
+  const days = next ? daysTo(next, now) : null;
+  const when = days === null ? "No closing date given" : days <= 7 ? `Closes ${inDays(next, now)}` : `Closes ${longDay(next, now)}`;
+  return `    <li${hidden ? " hidden" : ""}><a href="/firms/${f.slug}">${floors(f, now)}<span class="open-name">${esc(f.name)}</span><span class="open-when${days !== null && days <= 7 ? " is-soon" : ""}">${when}</span><span class="open-n">${open.length} open</span></a></li>`;
+}
+
+/** The firms taking applications, at the top of the A to Z. */
+function openNow(list, now) {
+  const rows = openFirms(list, now);
   if (!rows.length) return "";
-  const card = ({ f, open, next }, i) => {
-    const days = next ? daysTo(next, now) : null;
-    const when = days === null ? "No closing date given" : days === 0 ? "Closes today" : days === 1 ? "Closes tomorrow" : days <= 7 ? `Closes in ${days} days` : `Closes ${new Date(`${next}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" })}`;
-    return `    <li${i >= OPEN_FIRST ? " hidden" : ""}><a href="/firms/${f.slug}">${floors(f, now)}<span class="open-name">${esc(f.name)}</span><span class="open-when${days !== null && days <= 7 ? " is-soon" : ""}">${when}</span><span class="open-n">${open.length} open</span></a></li>`;
-  };
   return `<section class="open-now" id="open-now" aria-labelledby="open-title">
   <h2 class="section-title" id="open-title">Taking applications now</h2>
   <p class="section-lede">Soonest to close first.</p>
   <ul class="open-grid" id="open-grid">
-${rows.map(card).join("\n")}
+${rows.map((r, i) => openCard(r, now, i >= OPEN_FIRST)).join("\n")}
   </ul>
   ${rows.length > OPEN_FIRST ? `<p><button type="button" class="button quiet" id="open-more" hidden>Show all ${rows.length} firms</button></p>` : ""}
 </section>`;
@@ -424,20 +638,20 @@ ${fs
 </section>`,
     )
     .join("\n");
-  const openFirms = list.filter((f) => f.listings.some((l) => isOpen(l, now))).length;
+  const openCount = list.filter((f) => f.listings.some((l) => isOpen(l, now))).length;
   return `<div class="page-top firms-top night">
 <section class="page-head" aria-labelledby="page-title">
   <p class="kicker">Firms</p>
   <h1 id="page-title">Every firm, A to Z.</h1>
   <p class="lede">${withListings} firms with spring weeks, internships and placements listed for ${year}, checked through the day. Each page has closing dates, what the application involves and links to apply.</p>
 </section>
-${headFigures([[withListings, "firms with programmes listed"], [openFirms, "taking applications now"]])}
+${headFigures([[withListings, "firms with programmes listed"], [openCount, "taking applications now"]])}
 </div>
 <section class="az" id="az" aria-labelledby="az-title" data-az>
 <div class="az-tools">
 <div class="az-find" role="search">
   <input type="search" id="find-firm" class="az-input" aria-label="Find a firm" placeholder="Find a firm" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
-  <button type="button" class="az-now" id="az-now" aria-pressed="false">Open now <span class="count">${openFirms}</span></button>
+  <button type="button" class="az-now" id="az-now" aria-pressed="false">Open now <span class="count">${openCount}</span></button>
 </div>
 <nav class="az-jump" aria-label="Jump to a letter"><a class="az-to-find" href="#find-firm"><span class="visually-hidden">Find a firm</span></a><div class="az-letters">${jump}</div></nav>
 </div>

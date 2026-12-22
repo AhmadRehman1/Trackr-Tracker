@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { inflateSync, crc32 } from "node:zlib";
 import { cardKit, CHARS, drawCard, H, png, W } from "../site/src/card.js";
-import { firmCard } from "../site/src/firms.js";
+import { firmBody, firmCard } from "../site/src/firms.js";
 
 // A firm's link preview (site/src/card.js), drawn from the files scripts/firm-card.mjs makes.
 
@@ -52,6 +52,16 @@ test("firmCard: what the card says, from the firm's listings", () => {
   const say = (...listings) => firmCard({ name: "X", slug: "x", listings }, "2026-12-22").line;
   assert.equal(say(), "Nothing listed yet");
   assert.equal(say(l("2027-01-08"), l("2026-12-26")), "2 open now, next closes 26 Dec");
-  assert.equal(say(l(null, { details: "Not open yet" })), "1 programme, not open yet");
+  assert.equal(say(l(null, { details: "Not open yet" })), "1 programme opening later");
+  assert.equal(say(l(null), l(null)), "2 programmes listed", "no date found isn't the same as not open");
   assert.deepEqual(firmCard({ name: "X", slug: "x", listings: [l("2026-12-26"), l("2027-02-01")] }, "2026-12-22").blocks, [[2, 1]]);
+});
+
+test("the preview's tower is the page's own, floor for floor", () => {
+  const l = (key, extra) => ({ key, company: "X", title: key, kind: "Spring week", active: true, details: "", ...extra });
+  const firm = { name: "X", slug: "x", listings: [l("later", { details: "Not open yet" }), l("undated", { kind: "Placement" }), l("open", { deadline: "2099-02-01" }), l("rolling", { details: "Rolling" }), l("day", { kind: "Event", eventDate: "2099-01-05" })] };
+  const lit = { "is-dim": 0, "is-lit": 1, "is-hot": 2 };
+  const page = [...firmBody(firm, { now: "2026-12-22" }).matchAll(/<li class="firm-row (is-\w+)/g)].map((m) => lit[m[1]]);
+  assert.deepEqual(firmCard(firm, "2026-12-22").blocks.flat(), page);
+  assert.deepEqual(firmCard(firm, "2026-12-22").blocks.map((b) => b.length), [2, 1, 1, 1]);
 });
