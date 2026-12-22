@@ -31,9 +31,16 @@ const QUERIES = [
 ];
 
 const PAGE_SIZE = 100;
-// "summer internship" and "summer analyst" still had student roles on page 5
-// (11 December), so 10: at most 65 more requests a day, one at a time.
-const MAX_PAGES = 10;
+// The longest search for students ran out on page 14 (22 December). Stopping
+// before the end costs more than the pages: none of eFC's closed listings can
+// be taken off that day (see `partial`).
+const MAX_PAGES = 20;
+
+// Everything a firm filed under "Internships & Graduate Trainee", whatever
+// it's called: about 1,000 worldwide, and a dozen here that no search finds
+// ("Intern - SPG Sales"). The searches are still needed: most firms file
+// theirs under "Permanent".
+const INTERNSHIPS = { q: "", "filters.positionType": "INTERNSHIPS_AND_GRADUATE_TRAINEE" };
 
 export default {
   id: "efinancialcareers",
@@ -49,18 +56,20 @@ export default {
     // today (see fullyLoaded).
     let partial = false;
 
-    for (const q of QUERIES) {
+    for (const search of [...QUERIES.map((q) => ({ q })), INTERNSHIPS]) {
+      // Not sorted by how well it matches, so a page with nothing for students isn't the end of it.
+      const sorted = search !== INTERNSHIPS;
       for (let page = 1; page <= MAX_PAGES; page++) {
-        const params = new URLSearchParams({ q, countryCode2: "GB", page: String(page), pageSize: String(PAGE_SIZE), language: "en" });
+        const params = new URLSearchParams({ ...search, countryCode2: "GB", page: String(page), pageSize: String(PAGE_SIZE), language: "en" });
         const jobs = (await fetchJson(`${SEARCH_URL}?${params}`)).data ?? [];
         let relevant = 0;
         for (const job of jobs) if (addJob(entries, reposts, job)) relevant++;
         // The last page, or a page with nothing for students: nothing further down will have any.
-        if (jobs.length < PAGE_SIZE || relevant === 0) break;
+        if (jobs.length < PAGE_SIZE || (sorted && relevant === 0)) break;
         // Nothing for the owner to do about it, so the run's log says so, not
         // their email; `partial` keeps eFC's unread listings from being retired.
         if (page === MAX_PAGES) {
-          console.log(`eFinancialCareers: its "${q}" search still had listings for students after ${MAX_PAGES} pages; only those were read.`);
+          console.log(`eFinancialCareers: its ${sorted ? `"${search.q}" search` : "internships list"} still had listings for students after ${MAX_PAGES} pages; only those were read.`);
           partial = true;
         }
       }
@@ -80,7 +89,9 @@ function addJob(entries, reposts, job) {
   const firstYear = isFirstYearTitle(job.title);
   const wideKind = firstYear ? null : studentRoleKind(job.title);
   if (!firstYear && !wideKind) return false;
-  if (!isUkLocation(location) || isLawFirmPosting(job)) return false;
+  // Its own country first: "Portsmouth, United States" and "Colombo, Sri Lanka" are in its UK results too.
+  const country = job.jobLocation?.country;
+  if ((country && country !== "United Kingdom") || !isUkLocation(location) || isLawFirmPosting(job)) return false;
   if (entries.has(job.id)) return true;
   // The description too: two teams can post the same title in the same city.
   const repost = [job.companyName || job.clientBrandName, job.title, location, job.description].map((s) => String(s ?? "").replace(/\s+/g, " ").trim().toLowerCase()).join("|");

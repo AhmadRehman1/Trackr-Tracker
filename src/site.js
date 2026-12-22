@@ -69,7 +69,7 @@ function admin(cfg, method, path, body) {
  * closed this run (a dead link, a posting taken down), retired even when
  * their source wasn't read in full.
  */
-export async function uploadListings(cfg, entries, sourceNames = {}, sources = undefined, merges = [], retire = []) {
+export async function uploadListings(cfg, entries, sourceNames = {}, sources = undefined, merges = [], retire = [], partly = {}) {
   const seenAt = new Date().toISOString();
   const listings = entries.map((e) => toListing(e, sourceNames));
   for (let i = 0; i < listings.length; i += CHUNK) {
@@ -80,7 +80,7 @@ export async function uploadListings(cfg, entries, sourceNames = {}, sources = u
   for (let i = 0; i < merges.length; i += CHUNK) {
     await admin(cfg, "POST", "/api/admin/listings/merge", { pairs: merges.slice(i, i + CHUNK) });
   }
-  const { retired } = await admin(cfg, "POST", "/api/admin/listings/retire", { seenAt, sources, ...(retire.length && { keys: retire }) });
+  const { retired } = await admin(cfg, "POST", "/api/admin/listings/retire", { seenAt, sources, ...(retire.length && { keys: retire }), ...(Object.keys(partly).length && { partly }) });
   return { uploaded: listings.length, retired };
 }
 

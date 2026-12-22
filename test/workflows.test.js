@@ -61,3 +61,14 @@ test("the browser and speed jobs run on pull requests only", () => {
     assert.match(body, /(^|\n)    if: github\.event_name == 'pull_request'\n/, `${job} job`);
   }
 });
+
+// The daytime refresh must never email anyone or hold up the morning run.
+test("the daytime refresh has no email keys, its own queue, and only refreshes", () => {
+  const refresh = workflows.find((w) => w.name === "refresh-listings.yml").text;
+  const watcher = workflows.find((w) => w.name === "spring-week-check.yml").text;
+  assert.match(refresh, /run: npm run check -- --refresh-listings\n/);
+  assert.doesNotMatch(refresh, /BREVO|RESEND|SMTP|AWS_|FRIENDS_EMAILS/);
+  const group = (text) => /\n  group: (.+)\n/.exec(text)[1];
+  assert.notEqual(group(refresh), group(watcher));
+  assert.match(refresh, /scripts\/report-run\.sh failed "The daytime refresh is failing"/);
+});

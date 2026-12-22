@@ -618,3 +618,38 @@ The screens past the front door, looked at one by one (setting up, an empty trac
 - The sign-in email still loads nothing when opened. Its skyline is table cells.
 - `/fonts/*` may be fetched from other origins, so Apple Mail can use the site's typeface.
 - Looked at in Chromium at 700 and 390 px, light and dark, with styles stripped and with pictures off. Not seen in real Gmail, Outlook or Apple Mail.
+
+## Finding opportunities (22 December 2026)
+
+Measured with a dry run of the whole watcher from a cloud container, against
+that morning's real run.
+
+| | Before | After |
+|---|---|---|
+| Listings on the site | 1,076 | 1,151 |
+| From firms' own careers pages | 62 | 158 |
+| Careers boards read each run (43 Workday ones from a saved file) | about 100 | 224 of 238 |
+| Times a weekday the listings are read | 1 | 4 |
+| Time for a full run | about 6 minutes | about 5 minutes |
+
+- **Boards nobody was reading.** Listings had linked to about 95 readable job
+  boards that were never read themselves. They, and 44 more of well-known
+  firms, had 140 open UK student roles: 68 weren't on the site at all, and 72
+  only came from job sites. New ones are now added by themselves
+  (`src/boards.js`).
+- **GitHub's own schedule runs 6 to 16 hours late.** Jobs set for 07:00 UTC
+  started between 12:54 and 23:43 over the last 25 runs. The new daytime
+  refresh is started by the website's scheduler instead.
+- **eFinancialCareers was never read to the end** (three searches stopped at
+  10 pages), so none of its closed listings could be taken off. They run out
+  on pages 11 to 14; the limit is now 20. Its own internships list adds 14
+  that no search found.
+- **One firm's page being down kept every firm's closed listings up.** Only
+  that firm's are kept now. A test caught a mistake in the first version of
+  this, which would have closed a firm's listings whenever its page was down.
+- **Junk kept out.** One outfit posts the same internship dozens of times
+  under four names (63 listings here); it's left out, and so is any board with
+  over 30 student roles or three unlike firms.
+- **Not read:** Workday turns cloud servers away, so its 46 newly found boards
+  need `npm run workday`; Workable was limiting this container, so its 13
+  were counted as not read; TAL.net's robots.txt says no.

@@ -124,6 +124,18 @@ export function fullyLoaded(results) {
 }
 
 /**
+ * The sources read except for some named parts (a firm's board that didn't
+ * answer): { sourceId: [prefixes of the keys that weren't checked] }. Their
+ * other missing listings may be retired too, so one careers page having a bad
+ * day doesn't keep every other firm's closed listings up. A source unread as
+ * a whole ("trackr:") isn't here.
+ */
+export function partlyLoaded(results) {
+  const partly = results.filter((r) => !r.error && r.partial?.length && !r.partial.includes(`${r.source.id}:`));
+  return Object.fromEntries(partly.map((r) => [r.source.id, r.partial]));
+}
+
+/**
  * Drops listings whose closing date has passed (some sites keep closed
  * postings up), and the same programme on any other site, which may not
  * say it's closed.
@@ -543,8 +555,8 @@ export function checkListings(results, now = new Date()) {
 export function runHealth(results, empty = []) {
   return results.map((r) => ({
     name: r.source.name,
-    status: r.error ? "failed" : empty.includes(r) ? "empty" : r.partial?.length ? "partial" : "ok",
+    status: r.error ? "failed" : empty.includes(r) ? "empty" : r.partial?.length && (r.warnings?.length || r.partial.includes(`${r.source.id}:`)) ? "partial" : "ok",
     listed: r.error ? null : r.entries.filter((e) => !e.duplicate).length,
-    note: r.error ? r.error.message : (r.warnings ?? []).map(String)[0] ?? null,
+    note: r.error ? r.error.message : (r.warnings ?? []).map(String)[0] ?? r.note ?? null,
   }));
 }

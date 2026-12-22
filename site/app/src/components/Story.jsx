@@ -27,7 +27,7 @@ import { londonDay } from "../lib/live.js";
 const STEPS = [
   {
     title: "Everything in one list",
-    text: "Spring weeks, internships and placements at hundreds of firms, from the big student job boards and over 100 firms’ own careers sites, checked every morning. New ones are marked.",
+    text: "Spring weeks, internships and placements at hundreds of firms, from the big student job boards and over 200 firms’ own careers sites, checked through the day. New ones are marked.",
   },
   {
     title: "Mark what you apply to",

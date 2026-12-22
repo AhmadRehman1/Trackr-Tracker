@@ -142,7 +142,7 @@ ${siteHeader()}
 <main class="wrap">
 ${heroHtml(Array.isArray(data) ? { listings } : data)}
 <section class="seo-page" aria-labelledby="ssr-open-title">
-<p class="lede">Ahmad's Trackr gathers listings at hundreds of firms from The Trackr, TargetJobs, Higherin, eFinancialCareers and over 100 firms' own careers sites, checked every morning. Keep track of what you've applied to, and get an email before anything closes.</p>
+<p class="lede">Ahmad's Trackr gathers listings at hundreds of firms from The Trackr, TargetJobs, Higherin, eFinancialCareers and over 200 firms' own careers sites, checked through the day. Keep track of what you've applied to, and get an email before anything closes.</p>
 <h2 id="ssr-open-title">Taking applications now</h2>
 ${list(open.slice(0, 25))}
 <p><a href="/opportunities">See all ${liveNumbers(listings).listed} listed opportunities</a> · <a href="/signup">Get your free tracker</a></p>
@@ -150,7 +150,7 @@ ${list(open.slice(0, 25))}
 </main></div>`;
   }
   const main = `<h1>${liveNumbers(listings).listed.toLocaleString("en-GB")} listed opportunities</h1>
-<p class="lede">Every UK spring week, internship, placement and insight day we can find, checked every morning, with closing dates and links to each firm's own page.</p>
+<p class="lede">Every UK spring week, internship, placement and insight day we can find, checked through the day, with closing dates and links to each firm's own page.</p>
 <h2>Taking applications (${open.length})</h2>
 ${list(open)}
 ${unconfirmed.length ? `<h2>Closing date not confirmed (${unconfirmed.length})</h2>

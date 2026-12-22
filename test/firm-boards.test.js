@@ -10,13 +10,16 @@ delete process.env.HTTPS_PROXY;
 delete process.env.https_proxy;
 
 const { MockAgent, setGlobalDispatcher, getGlobalDispatcher } = await import("undici");
-const { default: firmBoards, programmePages, summarise, WORKDAY, WORKDAY_SNAPSHOT, inTurn, readWorkdayBoards, readWorkdaySnapshot } = await import("../src/sources/firm-boards.js");
+const { default: firmBoards, programmePages, summarise, WORKDAY, WORKDAY_SNAPSHOT, WORKABLE, inTurn, readWorkdayBoards, readWorkdaySnapshot } = await import("../src/sources/firm-boards.js");
 const { mkdtemp, writeFile } = await import("node:fs/promises");
 const { tmpdir } = await import("node:os");
 const { join } = await import("node:path");
 const { pathToFileURL } = await import("node:url");
 // The tests' Workday answers are the fake web's: never data/workday.json from a real run.
 WORKDAY_SNAPSHOT.path = pathToFileURL(join(tmpdir(), "no-such-workday-snapshot.json"));
+// Nor the careers boards real listings have linked to.
+const { FOUND_BOARDS } = await import("../src/boards.js");
+FOUND_BOARDS.path = pathToFileURL(join(tmpdir(), "no-such-boards.json"));
 const { RETRY } = await import("../src/http.js");
 WORKDAY.gapMs = 0;
 RETRY.delayMs = 1;
@@ -365,4 +368,68 @@ test("readWorkdayBoards reads every Workday board in turn, and goes on past one 
   assert.deepEqual(snap.boards["barclays/External_Career_Site_Barclays"].entries.map((e) => [e.id, e.kind, e.url]), [["workday-barclays-R9", "Spring week", "https://barclays.example/R9"]]);
   assert.equal(snap.boards["citi/2"].status, 429);
   assert.ok(Object.values(snap.boards).filter((b) => b.entries).length > 40, "the boards after Citi were still read");
+});
+
+// Boards found from listings' links (src/boards.js).
+const foundBoards = (...boards) => Object.fromEntries(boards.map((b) => [`${b.ats}/${b.host ?? b.slug}`.toLowerCase(), { company: `${b.ats} firm`, found: "2026-12-01", ...b }]));
+const readFound = (found, routes) => {
+  fakeBoards(routes);
+  WORKABLE.gapMs = 0;
+  return firmBoards.fetch({ found, snapshot: null });
+};
+
+test("found boards: each kind of applicant system is read for its UK student roles, with their closing dates", async () => {
+  const uk = { title: "Summer Internship 2027", city: "London", country: "United Kingdom" };
+  const closes = day(30);
+  const { entries } = await readFound(
+    foundBoards(
+      { ats: "workable", slug: "w" }, { ats: "pinpoint", slug: "p" }, { ats: "teamtailor", slug: "t" }, { ats: "recruitee", slug: "r" },
+      { ats: "personio", slug: "per", host: "per.jobs.personio.com" }, { ats: "bamboohr", slug: "b" }, { ats: "lever", slug: "eu", eu: true },
+      { ats: "oracle", slug: "ora", host: "ora.fa.em2.oraclecloud.com", site: "CX_7" },
+    ),
+    [
+      ["https://apply.workable.com/api/v1/widget/accounts/w", { jobs: [{ shortcode: "A1", title: uk.title, city: uk.city, country: uk.country, description: "x" }, { shortcode: "A2", title: uk.title, city: "Paris", country: "France" }] }],
+      ["https://p.pinpointhq.com/postings.json", { data: [{ id: "1", title: uk.title, url: "https://p.pinpointhq.com/en/postings/1", deadline_at: closes, location: { city: "London", name: "UK - London" } }] }],
+      ["https://t.teamtailor.com/jobs.json", { items: [{ id: "u", title: uk.title, url: "https://t.teamtailor.com/jobs/5-x", content_html: "x", _jobposting: { identifier: { value: "5" }, validThrough: closes, jobLocation: [{ address: { addressLocality: "Leeds", addressCountry: "GB" } }] } }] }],
+      ["https://r.recruitee.com/api/offers/", { offers: [{ id: 7, title: uk.title, careers_url: "https://r.recruitee.com/o/x", close_at: closes, locations: [{ city: "Bristol", country: "United Kingdom" }] }] }],
+      ["https://per.jobs.personio.com/xml", "<workzag-jobs><position><id>9</id><office>London</office><jobDescriptions><jobDescription><name>About us</name><value><![CDATA[<p>x</p>]]></value></jobDescription></jobDescriptions><name>M&amp;A Internship 2027</name></position></workzag-jobs>"],
+      ["https://b.bamboohr.com/careers/list", { result: [{ id: "3", jobOpeningName: uk.title, location: { city: "Reading", state: "Berkshire" }, atsLocation: { country: "United Kingdom" } }] }],
+      ["https://b.bamboohr.com/careers/3/detail", { result: { jobOpening: { description: "x" } } }],
+      ["https://api.eu.lever.co/v0/postings/eu", [{ id: "l1", text: uk.title, categories: { location: "Edinburgh" }, hostedUrl: "https://jobs.eu.lever.co/eu/l1" }]],
+      [({ url }) => url.includes("ora.fa.em2") && url.includes("facetsList"), { items: [{ locationsFacet: [{ Id: 1, Name: "United States" }, { Id: 22, Name: "United Kingdom" }, { Id: 23, Name: "London, United Kingdom" }] }] }],
+      [({ url }) => url.includes("ora.fa.em2") && url.includes("recruitingCEJobRequisitions?"), { items: [{ requisitionList: [{ Id: "44", Title: uk.title, PrimaryLocation: "London, United Kingdom", PrimaryLocationCountry: "GB" }] }] }],
+      [({ url }) => url.includes("ora.fa.em2"), { items: [{ Id: "44", ExternalDescriptionStr: "x" }] }],
+    ],
+  );
+  const got = byId(entries.filter((e) => e.firstRead));
+  assert.deepEqual(Object.keys(got).sort(), ["bamboohr-b-3", "lever-eu-l1", "oracle-ora-44", "personio-per-9", "pinpoint-p-1", "recruitee-r-7", "teamtailor-t-5", "workable-w-A1"]);
+  assert.equal(got["personio-per-9"].title, "M&A Internship 2027");
+  assert.equal(got["workable-w-A1"].url, "https://apply.workable.com/w/j/A1/");
+  assert.equal(got["teamtailor-t-5"].details, "Leeds, United Kingdom");
+  for (const id of ["pinpoint-p-1", "teamtailor-t-5", "recruitee-r-7"]) assert.equal(got[id].deadline, closes, id);
+  for (const e of Object.values(got)) assert.equal(e.kind, "Summer internship");
+  assert.ok(requests.filter((r) => r.url.includes("ora.fa.em2") && /keyword/.test(r.url)).every((r) => r.url.includes("22")), "searched in the UK");
+});
+
+test("found boards: a job has to say it's in the UK, and one with too many is a recruiter's", async () => {
+  const job = (id, title, location) => ({ id, title, location: { name: location }, absolute_url: `https://x.example/${id}` });
+  const { entries, outcomes, warnings } = await readFound(foundBoards({ ats: "greenhouse", slug: "mixed" }, { ats: "greenhouse", slug: "mill" }), [
+    ["https://boards-api.greenhouse.io/v1/boards/mixed/jobs", { jobs: [job(1, "Summer Internship", "London"), job(2, "Summer Internship", "Hybrid"), job(3, "Internship - Brussels", "London or Brussels"), job(4, "Internship, London", "In-Office")] }],
+    ["https://boards-api.greenhouse.io/v1/boards/mill/jobs", { jobs: Array.from({ length: 31 }, (_, i) => job(100 + i, `Internship ${i}`, "London")) }],
+  ]);
+  assert.deepEqual(entries.filter((e) => e.firstRead).map((e) => e.id), ["greenhouse-mixed-1", "greenhouse-mixed-4"]);
+  assert.deepEqual(outcomes, [{ id: "greenhouse/mixed", ok: true, tooMany: false }, { id: "greenhouse/mill", ok: true, tooMany: true }]);
+  assert.deepEqual(warnings, []);
+});
+
+test("found boards: one that fails keeps its listings and isn't in the owner's email; Workable's stop asking once it says to slow down", async () => {
+  const { warnings, partial, outcomes } = await readFound(
+    foundBoards({ ats: "ashby", slug: "gone" }, { ats: "workable", slug: "one" }, { ats: "workable", slug: "two" }, { ats: "workday", slug: "tp", wd: 107, site: "TP-ICAP" }),
+    [["https://api.ashbyhq.com/posting-api/job-board/gone", 404], ["https://apply.workable.com/", 429]],
+  );
+  assert.deepEqual(warnings, []);
+  assert.deepEqual(partial.sort(), ["ashby-gone-", "workable-one-", "workable-two-", "workday-tp-"]);
+  assert.equal(requests.filter((r) => r.url.startsWith("https://apply.workable.com/")).length, 1);
+  assert.equal(requests.filter((r) => r.url.includes("tp.wd107")).length, 0, "Workday is only read from your own computer");
+  assert.deepEqual(outcomes.map((o) => [o.id, o.ok, o.status]), [["ashby/gone", false, 404], ["workable/one", false, 429], ["workable/two", false, 429]]);
 });

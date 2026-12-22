@@ -8,8 +8,8 @@
 //   npm run workday -- --no-push   only save the file
 //
 // Run it every week or two while programmes are opening (October to
-// February). It asks one thing at a time with a pause between, so it takes a
-// few minutes. A board that can't be read today keeps what the last run found.
+// February). It asks one thing at a time with a pause between, so it takes
+// 10 to 20 minutes. A board that can't be read today keeps what the last run found.
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { readWorkdayBoards, WORKDAY_SNAPSHOT } from "../src/sources/firm-boards.js";
@@ -22,7 +22,7 @@ try {
   // first run
 }
 
-console.log("Reading the Workday careers boards, one at a time (a few minutes)…");
+console.log("Reading the Workday careers boards, one at a time (10 to 20 minutes)…");
 let ok = 0;
 let failed = 0;
 const snap = await readWorkdayBoards({
