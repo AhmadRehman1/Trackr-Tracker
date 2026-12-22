@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-21T05:51:34.729Z",
+  "updatedAt": "2026-12-22T05:50:35.244Z",
   "trackerIssue": null,
   "siteImported": true,
-  "lastDailyRun": "2026-12-21",
+  "lastDailyRun": "2026-12-22",
   "widened": [
     "efinancialcareers",
     "firm-boards",
@@ -175,7 +175,6 @@
     "trackr:ibag5bb3wf",
     "trackr:ic6ofdv115",
     "trackr:ic7l70anjf",
-    "trackr:ifa4g777x0",
     "trackr:ihi3cnwshc",
     "trackr:ihrc1ep631",
     "trackr:ilqxy88jxy",
@@ -238,6 +237,7 @@
     "trackr:mktq4bhsho",
     "trackr:mno7xwvia8",
     "trackr:mnsrytzfk3",
+    "trackr:movntocu5j",
     "trackr:mrnzfa2ghs",
     "trackr:ms7jt5unrt",
     "trackr:msolvicly4",
@@ -248,7 +248,6 @@
     "trackr:n4v69tcmek",
     "trackr:nadba48zlf",
     "trackr:nicq9bigfs",
-    "trackr:nk94lqpsx4",
     "trackr:nkolo41yma",
     "trackr:nqfmugwsqd",
     "trackr:ns8veuqs44",
@@ -306,7 +305,6 @@
     "trackr:raxklkcbqb",
     "trackr:reoaohzgrc",
     "trackr:rfey4f7mgn",
-    "trackr:rh0p6c84y7",
     "trackr:rj9dou0y5g",
     "trackr:roe83u4ofz",
     "trackr:rpwfds4klk",
@@ -343,7 +341,6 @@
     "trackr:txro22shvd",
     "trackr:u009d56g9z",
     "trackr:ua2s6zlfxd",
-    "trackr:udldh99my2",
     "trackr:udpmv2ci7s",
     "trackr:udv0c0vqep",
     "trackr:ueb5zedcbt",
@@ -524,7 +521,7 @@
     },
     {
       "id": "efinancialcareers:5LzZm1aqy9G5xvJn",
-      "label": "Rothschild & Co — UK Pioneer Work Experience Programme - Summer 2027"
+      "label": "Rothschild & Co. — UK Pioneer Work Experience Programme - Summer 2027"
     },
     {
       "id": "efinancialcareers:679wLsWrKw2x2wei",
@@ -780,7 +777,7 @@
     },
     {
       "id": "efinancialcareers:htslqT7xvUfV7M4b",
-      "label": "Rothschild & Co — 2027 UK Global Advisory Off-Cycle Internship"
+      "label": "Rothschild & Co. — 2027 UK Global Advisory Off-Cycle Internship"
     },
     {
       "id": "efinancialcareers:Hw8pBWuuony0NO2Q",
@@ -924,7 +921,7 @@
     },
     {
       "id": "efinancialcareers:mqmeKrPYiotLHOeA",
-      "label": "Rothschild & Co — Leveraged Finance 2027 Summer Analyst Programme"
+      "label": "Rothschild & Co. — Leveraged Finance 2027 Summer Analyst Programme"
     },
     {
       "id": "efinancialcareers:mt0CbRjOc99Ozhqk",
@@ -956,7 +953,7 @@
     },
     {
       "id": "efinancialcareers:PBbBQqngIRnmBeKN",
-      "label": "Rothschild & Co — UK Horizon Women's Work Experience Programme - Summer 2027"
+      "label": "Rothschild & Co. — UK Horizon Women's Work Experience Programme - Summer 2027"
     },
     {
       "id": "efinancialcareers:PlkRedT69PTlnyUA",
@@ -1136,7 +1133,7 @@
     },
     {
       "id": "efinancialcareers:w4dPjDax6IZftKmC",
-      "label": "Rothschild & Co — 2027 Global Advisory Central and Eastern European Long Term Internship - London"
+      "label": "Rothschild & Co. — 2027 Global Advisory Central and Eastern European Long Term Internship - London"
     },
     {
       "id": "efinancialcareers:wB1t48PatSZxJNKU",
@@ -1359,6 +1356,10 @@
       "label": "Quadrature — Internships"
     },
     {
+      "id": "firm-boards:greenhouse-quberesearchandtechnologies-8623972002",
+      "label": "Qube Research & Technologies — 2027 - Internship, Data Engineering"
+    },
+    {
       "id": "firm-boards:greenhouse-quberesearchandtechnologies-8773084002",
       "label": "Qube Research & Technologies — 2027 - Internship, Software Engineering and Quantitative Development"
     },
@@ -1423,16 +1424,8 @@
       "label": "Hudson River Trading — Software Engineering Internship (C++ or Python) – Summer 2027"
     },
     {
-      "id": "firm-boards:greenhouse-wehrtyou-8257369",
-      "label": "Hudson River Trading — Data Scientist Intern - 2027"
-    },
-    {
-      "id": "firm-boards:greenhouse-williamblair-5326167007",
-      "label": "William Blair — London Investment Banking Summer Analyst, Secondary Advisory"
-    },
-    {
-      "id": "firm-boards:greenhouse-williamblair-5329362007",
-      "label": "William Blair — London Investment Banking Summer Analyst, Fund Placement"
+      "id": "firm-boards:greenhouse-williamblair-5331089007",
+      "label": "William Blair — London Investment Banking Summer Analyst, Debt Advisory"
     },
     {
       "id": "firm-boards:greenhouse-xantium-4360768009",
@@ -1473,6 +1466,10 @@
     {
       "id": "firm-boards:oracle-jpmc-210813508",
       "label": "J.P. Morgan — 2027 – Equity Research – Off-Cycle Internship Program – London (March-May)"
+    },
+    {
+      "id": "firm-boards:oracle-jpmc-210817824",
+      "label": "J.P. Morgan — 2027 Applied Research Internship - Associate Program"
     },
     {
       "id": "firm-boards:workday-barclays-JR-0000124685",
@@ -1692,47 +1689,47 @@
     },
     {
       "id": "higherin:44502",
-      "label": "RSM — Audit Placement - Aberdeen - September 2027"
+      "label": "RSM UK — Audit Placement - Aberdeen - September 2027"
     },
     {
       "id": "higherin:44537",
-      "label": "RSM — Audit Placement - Gatwick - September 2027"
+      "label": "RSM UK — Audit Placement - Gatwick - September 2027"
     },
     {
       "id": "higherin:44544",
-      "label": "RSM — Audit Placement - Guildford - September 2027"
+      "label": "RSM UK — Audit Placement - Guildford - September 2027"
     },
     {
       "id": "higherin:44565",
-      "label": "RSM — Audit Placement - Hull - September 2027"
+      "label": "RSM UK — Audit Placement - Hull - September 2027"
     },
     {
       "id": "higherin:44598",
-      "label": "RSM — Audit Placement - Preston - September 2027"
+      "label": "RSM UK — Audit Placement - Preston - September 2027"
     },
     {
       "id": "higherin:44600",
-      "label": "RSM — Tax Placement - Nottingham - September 2027"
+      "label": "RSM UK — Tax Placement - Nottingham - September 2027"
     },
     {
       "id": "higherin:44605",
-      "label": "RSM — Audit Placement - Newcastle - September 2027"
+      "label": "RSM UK — Audit Placement - Newcastle - September 2027"
     },
     {
       "id": "higherin:44610",
-      "label": "RSM — Audit Placement - Milton Keynes - September 2027"
+      "label": "RSM UK — Audit Placement - Milton Keynes - September 2027"
     },
     {
       "id": "higherin:44613",
-      "label": "RSM — Audit Placement - Stoke - September 2027"
+      "label": "RSM UK — Audit Placement - Stoke - September 2027"
     },
     {
       "id": "higherin:44615",
-      "label": "RSM — Audit Placement - Southampton - September 2027"
+      "label": "RSM UK — Audit Placement - Southampton - September 2027"
     },
     {
       "id": "higherin:44619",
-      "label": "RSM — Audit Placement - Reading - September 2027"
+      "label": "RSM UK — Audit Placement - Reading - September 2027"
     },
     {
       "id": "higherin:44952",
@@ -1825,10 +1822,6 @@
     {
       "id": "higherin:46503",
       "label": "EY — Audit Summer Internship – July 2027"
-    },
-    {
-      "id": "higherin:46532",
-      "label": "British Airways — Discover BA Programme 2027"
     },
     {
       "id": "higherin:46557",
@@ -1964,79 +1957,79 @@
     },
     {
       "id": "higherin:47632",
-      "label": "RSM — Tax Internship - Preston - June 2027"
+      "label": "RSM UK — Tax Internship - Preston - June 2027"
     },
     {
       "id": "higherin:47633",
-      "label": "RSM — Tax Internship - Southampton- June 2027"
+      "label": "RSM UK — Tax Internship - Southampton- June 2027"
     },
     {
       "id": "higherin:47634",
-      "label": "RSM — Tax Internship - Reading - June 2027"
+      "label": "RSM UK — Tax Internship - Reading - June 2027"
     },
     {
       "id": "higherin:47635",
-      "label": "RSM — Audit Internship - Hull - June 2027"
+      "label": "RSM UK — Audit Internship - Hull - June 2027"
     },
     {
       "id": "higherin:47637",
-      "label": "RSM — Tax Internship - Birmingham - June 2027"
+      "label": "RSM UK — Tax Internship - Birmingham - June 2027"
     },
     {
       "id": "higherin:47640",
-      "label": "RSM — Audit Internship - Newcastle - June 2027"
+      "label": "RSM UK — Audit Internship - Newcastle - June 2027"
     },
     {
       "id": "higherin:47642",
-      "label": "RSM — Tax Internship - Stoke - June 2027"
+      "label": "RSM UK — Tax Internship - Stoke - June 2027"
     },
     {
       "id": "higherin:47644",
-      "label": "RSM — Tax Internship - Newcastle - June 2027"
+      "label": "RSM UK — Tax Internship - Newcastle - June 2027"
     },
     {
       "id": "higherin:47646",
-      "label": "RSM — Tax Internship - Bristol - June 2027"
+      "label": "RSM UK — Tax Internship - Bristol - June 2027"
     },
     {
       "id": "higherin:47647",
-      "label": "RSM — Audit Internship - Southampton - June 2027"
+      "label": "RSM UK — Audit Internship - Southampton - June 2027"
     },
     {
       "id": "higherin:47649",
-      "label": "RSM — Tax Internship - Milton Keynes - June 2027"
+      "label": "RSM UK — Tax Internship - Milton Keynes - June 2027"
     },
     {
       "id": "higherin:47652",
-      "label": "RSM — Tax Internship - Leicester - June 2027"
+      "label": "RSM UK — Tax Internship - Leicester - June 2027"
     },
     {
       "id": "higherin:47655",
-      "label": "RSM — Audit Internship - Leeds - June 2027"
+      "label": "RSM UK — Audit Internship - Leeds - June 2027"
     },
     {
       "id": "higherin:47657",
-      "label": "RSM — Tax Internship - Manchester - June 2027"
+      "label": "RSM UK — Tax Internship - Manchester - June 2027"
     },
     {
       "id": "higherin:47658",
-      "label": "RSM — Tax Internship - Hull - June 2027"
+      "label": "RSM UK — Tax Internship - Hull - June 2027"
     },
     {
       "id": "higherin:47659",
-      "label": "RSM — Tax Internship - Leeds - June 2027"
+      "label": "RSM UK — Tax Internship - Leeds - June 2027"
     },
     {
       "id": "higherin:47660",
-      "label": "RSM — Tax Internship - Edinburgh - June 2027"
+      "label": "RSM UK — Tax Internship - Edinburgh - June 2027"
     },
     {
       "id": "higherin:47661",
-      "label": "RSM — Audit Internship - Preston - June 2027"
+      "label": "RSM UK — Audit Internship - Preston - June 2027"
     },
     {
       "id": "higherin:47662",
-      "label": "RSM — Audit Internship - Stoke - June 2027"
+      "label": "RSM UK — Audit Internship - Stoke - June 2027"
     },
     {
       "id": "higherin:47685",
@@ -2140,47 +2133,47 @@
     },
     {
       "id": "targetjobs:job-240147",
-      "label": "RSM — Audit Placement - Southampton - September 2027"
+      "label": "RSM UK — Audit Placement - Southampton - September 2027"
     },
     {
       "id": "targetjobs:job-240149",
-      "label": "RSM — Audit Placement - Reading - September 2027"
+      "label": "RSM UK — Audit Placement - Reading - September 2027"
     },
     {
       "id": "targetjobs:job-240151",
-      "label": "RSM — Audit Placement - Preston - September 2027"
+      "label": "RSM UK — Audit Placement - Preston - September 2027"
     },
     {
       "id": "targetjobs:job-240155",
-      "label": "RSM — Audit Placement - Newcastle - September 2027"
+      "label": "RSM UK — Audit Placement - Newcastle - September 2027"
     },
     {
       "id": "targetjobs:job-240157",
-      "label": "RSM — Audit Placement - Milton Keynes - September 2027"
+      "label": "RSM UK — Audit Placement - Milton Keynes - September 2027"
     },
     {
       "id": "targetjobs:job-240169",
-      "label": "RSM — Audit Placement - Hull - September 2027"
+      "label": "RSM UK — Audit Placement - Hull - September 2027"
     },
     {
       "id": "targetjobs:job-240171",
-      "label": "RSM — Audit Placement - Guildford - September 2027"
+      "label": "RSM UK — Audit Placement - Guildford - September 2027"
     },
     {
       "id": "targetjobs:job-240173",
-      "label": "RSM — Audit Placement - Gatwick - September 2027"
+      "label": "RSM UK — Audit Placement - Gatwick - September 2027"
     },
     {
       "id": "targetjobs:job-240181",
-      "label": "RSM — Audit Placement - Aberdeen - September 2027"
+      "label": "RSM UK — Audit Placement - Aberdeen - September 2027"
     },
     {
       "id": "targetjobs:job-240199",
-      "label": "RSM — Tax Placement - Nottingham - September 2027"
+      "label": "RSM UK — Tax Placement - Nottingham - September 2027"
     },
     {
       "id": "targetjobs:job-240201",
-      "label": "RSM — Tax Placement - September 2027"
+      "label": "RSM UK — Tax Placement - September 2027"
     },
     {
       "id": "targetjobs:job-240783",
@@ -2268,11 +2261,11 @@
     },
     {
       "id": "targetjobs:job-247819",
-      "label": "Rothschild & Co — Long Term Internship - Dutch Coverage Team - 2027"
+      "label": "Rothschild & Co. — Long Term Internship - Dutch Coverage Team - 2027"
     },
     {
       "id": "targetjobs:job-247833",
-      "label": "Rothschild & Co — UK Horizon Women's Work Experience Programme - Summer 2027"
+      "label": "Rothschild & Co. — UK Horizon Women's Work Experience Programme - Summer 2027"
     },
     {
       "id": "targetjobs:job-248357",
@@ -2440,23 +2433,23 @@
     },
     {
       "id": "targetjobs:job-256199",
-      "label": "RSM — Audit Placement - September 2027"
+      "label": "RSM UK — Audit Placement - September 2027"
     },
     {
       "id": "targetjobs:job-256207",
-      "label": "RSM — Tax Placement - Bristol - September 2027"
+      "label": "RSM UK — Tax Placement - Bristol - September 2027"
     },
     {
       "id": "targetjobs:job-256209",
-      "label": "RSM — Tax Placement - Leeds - September 2027"
+      "label": "RSM UK — Tax Placement - Leeds - September 2027"
     },
     {
       "id": "targetjobs:job-256211",
-      "label": "RSM — Tax Placement - London - September 2027"
+      "label": "RSM UK — Tax Placement - London - September 2027"
     },
     {
       "id": "targetjobs:job-256213",
-      "label": "RSM — Tax Placement - Manchester - September 2027"
+      "label": "RSM UK — Tax Placement - Manchester - September 2027"
     },
     {
       "id": "targetjobs:job-256649",
@@ -2572,7 +2565,7 @@
     },
     {
       "id": "targetjobs:job-258655",
-      "label": "RSM — Audit Placement - Stoke - September 2027"
+      "label": "RSM UK — Audit Placement - Stoke - September 2027"
     },
     {
       "id": "targetjobs:job-258769",
@@ -2628,79 +2621,79 @@
     },
     {
       "id": "targetjobs:job-259885",
-      "label": "RSM — Audit Internship - Hull - June 2027"
+      "label": "RSM UK — Audit Internship - Hull - June 2027"
     },
     {
       "id": "targetjobs:job-259887",
-      "label": "RSM — Audit Internship - Leeds - June 2027"
+      "label": "RSM UK — Audit Internship - Leeds - June 2027"
     },
     {
       "id": "targetjobs:job-259897",
-      "label": "RSM — Audit Internship - Newcastle - June 2027"
+      "label": "RSM UK — Audit Internship - Newcastle - June 2027"
     },
     {
       "id": "targetjobs:job-259903",
-      "label": "RSM — Audit Internship - Preston - June 2027"
+      "label": "RSM UK — Audit Internship - Preston - June 2027"
     },
     {
       "id": "targetjobs:job-259907",
-      "label": "RSM — Audit Internship - Southampton - June 2027"
+      "label": "RSM UK — Audit Internship - Southampton - June 2027"
     },
     {
       "id": "targetjobs:job-259909",
-      "label": "RSM — Tax Internship - Bristol - June 2027"
+      "label": "RSM UK — Tax Internship - Bristol - June 2027"
     },
     {
       "id": "targetjobs:job-259911",
-      "label": "RSM — Tax Internship - Birmingham - June 2027"
+      "label": "RSM UK — Tax Internship - Birmingham - June 2027"
     },
     {
       "id": "targetjobs:job-259913",
-      "label": "RSM — Audit Internship - Stoke - June 2027"
+      "label": "RSM UK — Audit Internship - Stoke - June 2027"
     },
     {
       "id": "targetjobs:job-259915",
-      "label": "RSM — Tax Internship - Edinburgh - June 2027"
+      "label": "RSM UK — Tax Internship - Edinburgh - June 2027"
     },
     {
       "id": "targetjobs:job-259917",
-      "label": "RSM — Tax Internship - Hull - June 2027"
+      "label": "RSM UK — Tax Internship - Hull - June 2027"
     },
     {
       "id": "targetjobs:job-259919",
-      "label": "RSM — Tax Internship - Leeds - June 2027"
+      "label": "RSM UK — Tax Internship - Leeds - June 2027"
     },
     {
       "id": "targetjobs:job-259921",
-      "label": "RSM — Tax Internship - Manchester - June 2027"
+      "label": "RSM UK — Tax Internship - Manchester - June 2027"
     },
     {
       "id": "targetjobs:job-259925",
-      "label": "RSM — Tax Internship - Leicester - June 2027"
+      "label": "RSM UK — Tax Internship - Leicester - June 2027"
     },
     {
       "id": "targetjobs:job-259927",
-      "label": "RSM — Tax Internship - Milton Keynes - June 2027"
+      "label": "RSM UK — Tax Internship - Milton Keynes - June 2027"
     },
     {
       "id": "targetjobs:job-259929",
-      "label": "RSM — Tax Internship - Newcastle - June 2027"
+      "label": "RSM UK — Tax Internship - Newcastle - June 2027"
     },
     {
       "id": "targetjobs:job-259931",
-      "label": "RSM — Tax Internship - Preston - June 2027"
+      "label": "RSM UK — Tax Internship - Preston - June 2027"
     },
     {
       "id": "targetjobs:job-259933",
-      "label": "RSM — Tax Internship - Stoke - June 2027"
+      "label": "RSM UK — Tax Internship - Stoke - June 2027"
     },
     {
       "id": "targetjobs:job-259935",
-      "label": "RSM — Tax Internship - Southampton- June 2027"
+      "label": "RSM UK — Tax Internship - Southampton- June 2027"
     },
     {
       "id": "targetjobs:job-259937",
-      "label": "RSM — Tax Internship - Reading - June 2027"
+      "label": "RSM UK — Tax Internship - Reading - June 2027"
     },
     {
       "id": "targetjobs:job-260149",
@@ -2808,11 +2801,11 @@
     },
     {
       "id": "targetjobs:job-261855",
-      "label": "RSM — Tax Internship - June 2027"
+      "label": "RSM UK — Tax Internship - June 2027"
     },
     {
       "id": "targetjobs:job-261857",
-      "label": "RSM — Audit Internship - June 2027"
+      "label": "RSM UK — Audit Internship - June 2027"
     },
     {
       "id": "targetjobs:job-262111",
@@ -2881,10 +2874,6 @@
     {
       "id": "targetjobs:job-262651",
       "label": "Cummins — Placement Student -Finance: Warehousing & Transportation"
-    },
-    {
-      "id": "targetjobs:job-262713",
-      "label": "Broadstone Corporate Benefits — Summer Internship Programme (Insurance Actuarial)"
     },
     {
       "id": "targetjobs:job-262851",
@@ -3063,6 +3052,14 @@
       "label": "Procter & Gamble — Finance & Accounting Summer Internship 2027"
     },
     {
+      "id": "targetjobs:job-265977",
+      "label": "BDO Global — 2027 Tax Industrial Placement Programme"
+    },
+    {
+      "id": "targetjobs:job-265979",
+      "label": "BDO Global — 2027 Audit Industrial Placement programme"
+    },
+    {
       "id": "trackr:01zy4m51hk",
       "label": "The Carlyle Group — Intern - CETP Benelux"
     },
@@ -3083,6 +3080,10 @@
       "label": "J.P. Morgan — 2027 Commercial & Investment Banking - Sales - Summer Internship"
     },
     {
+      "id": "trackr:0u604uq5gw",
+      "label": "William Blair — Investment Banking Summer Analyst, Secondary Advisory"
+    },
+    {
       "id": "trackr:0xqflr02nc",
       "label": "Millennium Management — 2027 Quantitative Researcher Intern (6 Month Internship)"
     },
@@ -3097,14 +3098,6 @@
     {
       "id": "trackr:1egyi9umd5",
       "label": "Institute of Fiscal Studies — Economic Research Summer Intern"
-    },
-    {
-      "id": "trackr:3bkxb1k8og",
-      "label": "Hayfin Capital Management — Private Credit Intern (London - 6 Months)"
-    },
-    {
-      "id": "trackr:3c32n2t5m6",
-      "label": "Scotiabank — 2027 UK Finance Summer Internship"
     },
     {
       "id": "trackr:3gdseub1z9",
@@ -3159,10 +3152,6 @@
       "label": "QinetiQ — Data Scientist Year in Industry Placement 2027"
     },
     {
-      "id": "trackr:7ro5u80om7",
-      "label": "Cummins — Placement Student - Data Analytics"
-    },
-    {
       "id": "trackr:7vtxebw61y",
       "label": "Raymond James — M&A Off-Cycle Internship March 2027 - June 2027"
     },
@@ -3171,12 +3160,12 @@
       "label": "Susquehanna International Group — Discovery Programme: Equity Research"
     },
     {
-      "id": "trackr:86do5909wm",
-      "label": "Mubadala Capital — Private Equity Off-Cycle Internship (July 2027)"
-    },
-    {
       "id": "trackr:8auwmlwada",
       "label": "J.P. Morgan —  2027 Commercial & Investment Banking - Research - Summer Internship"
+    },
+    {
+      "id": "trackr:8gao6btt09",
+      "label": "Financial Times — FT Operations Intern (6 month, starting January 2027)"
     },
     {
       "id": "trackr:8i3mkzmamq",
@@ -3187,12 +3176,16 @@
       "label": "Crédit Agricole — 12 Month Internship - Leveraged Finance"
     },
     {
+      "id": "trackr:960bh4sewa",
+      "label": "Citadel Securities — Citadel Securities Spark"
+    },
+    {
       "id": "trackr:971tbvetgg",
       "label": "Control Risks — Summer 2027 Consulting Intern Programme"
     },
     {
-      "id": "trackr:9lnktlwn9h",
-      "label": "St James's Place — 2027 Investment Internship Programme"
+      "id": "trackr:9wchn514xn",
+      "label": "BNP Paribas — FMCG Private Debt Placement Year"
     },
     {
       "id": "trackr:9xqxksw2z5",
@@ -3297,10 +3290,6 @@
     {
       "id": "trackr:b363ms5gmt",
       "label": "Millennium Management — Millennium Investment Internship 2028"
-    },
-    {
-      "id": "trackr:b448vixj1a",
-      "label": "Scotiabank — 2027 UK Global Transaction Banking Summer Internship"
     },
     {
       "id": "trackr:b580ln7q0a",
@@ -3483,6 +3472,10 @@
       "label": "Houlihan Lokey — 12 Month Internship Program - Financial Restructuring"
     },
     {
+      "id": "trackr:csra00nfya",
+      "label": "Eurazeo — Internship - Eurazeo Planetary Boundaries Fund - Private Equity"
+    },
+    {
       "id": "trackr:cvekikg99d",
       "label": "Santander — Spring Insight Programme 2027"
     },
@@ -3583,6 +3576,10 @@
       "label": "Clear-Com —  Software Engineering Intern"
     },
     {
+      "id": "trackr:dqzmovsst1",
+      "label": "Canaccord Genuity — IB Advisory Off-Cycle Internship Programme 2027 - Healthcare"
+    },
+    {
       "id": "trackr:dth1z6oygc",
       "label": "Hudson River Trading — Explore HRT"
     },
@@ -3633,6 +3630,10 @@
     {
       "id": "trackr:e7s66y7vqb",
       "label": "Analysys Mason — Intern Associate Consultant, 2027"
+    },
+    {
+      "id": "trackr:e8kqim2bsm",
+      "label": "BNP Paribas — Financial Management & Controlling Group Placement Year"
     },
     {
       "id": "trackr:e9dmm1344n",
@@ -3691,10 +3692,6 @@
       "label": "Viasat — Software Engineer Intern"
     },
     {
-      "id": "trackr:etpr8cn8rs",
-      "label": "RSM — Internship 2027"
-    },
-    {
       "id": "trackr:eukawvuj14",
       "label": "Berenberg — 12 Month Industrial Placement, Tax"
     },
@@ -3725,6 +3722,10 @@
     {
       "id": "trackr:f0s3loy82w",
       "label": "The Dot Group — 2027 Summer Internship Programme"
+    },
+    {
+      "id": "trackr:f2glk3nl6u",
+      "label": "Man Group — 2027 Systematic Quant Researcher Internship (6-Month Off-Cycle)"
     },
     {
       "id": "trackr:f3er2yh88c",
@@ -3773,6 +3774,10 @@
     {
       "id": "trackr:ff5yclejqb",
       "label": "TD Synnex — AI Automation Analyst - Placement"
+    },
+    {
+      "id": "trackr:ffnuc2ppup",
+      "label": "William Blair — Investment Banking Summer Analyst, Fund Placement"
     },
     {
       "id": "trackr:fftgsursas",
@@ -3963,6 +3968,10 @@
       "label": "Capgemini — Internship Consulting or Technical routes 2027"
     },
     {
+      "id": "trackr:ghl33glogw",
+      "label": "Oxford Instruments — Software Engineering Placement Student"
+    },
+    {
       "id": "trackr:gj2uvzda84",
       "label": "National Wealth Fund — IT Intern"
     },
@@ -4015,8 +4024,8 @@
       "label": "Holiday Extras — Software Engineer Industrial Placement 2027"
     },
     {
-      "id": "trackr:h9lx21t7fd",
-      "label": "Scotiabank — 2027 UK Audit Summer Internship"
+      "id": "trackr:h9i218fwpq",
+      "label": "Oxford Instruments — Finance Placement Student"
     },
     {
       "id": "trackr:h9x0auvtwb",
@@ -4037,6 +4046,10 @@
     {
       "id": "trackr:hhn53i0160",
       "label": "Ripple — Software Engineer Intern (Summer)"
+    },
+    {
+      "id": "trackr:hi252jteza",
+      "label": "BNP Paribas — Client Service Placement Year"
     },
     {
       "id": "trackr:hlfo33pbr2",
@@ -4077,6 +4090,10 @@
     {
       "id": "trackr:hyt2ot2izo",
       "label": "Jefferies — 2027 Investment Banking Off Cycle Internship Programme London - Energy"
+    },
+    {
+      "id": "trackr:hzznfs7671",
+      "label": "BNP Paribas — Central Services Team Placement Year"
     },
     {
       "id": "trackr:i3yr3idl7p",
@@ -4120,7 +4137,7 @@
     },
     {
       "id": "trackr:ifa4g777x0",
-      "label": "Burford Capital — Summer Analyst Internship"
+      "label": "Burford Capital — 2027 Summer Analyst"
     },
     {
       "id": "trackr:ihi3cnwshc",
@@ -4129,6 +4146,10 @@
     {
       "id": "trackr:ihrc1ep631",
       "label": "Abaco Systems — Software Engineering Intern (12 Months)"
+    },
+    {
+      "id": "trackr:ij8kaqwmwp",
+      "label": "CVC — Off-Cycle Intern Programme 2027 - Liquid Credit"
     },
     {
       "id": "trackr:ilqxy88jxy",
@@ -4443,6 +4464,10 @@
       "label": "NextWave Consulting — Financial Markets Intern 2027"
     },
     {
+      "id": "trackr:lkdii3121g",
+      "label": "BNP Paribas — Product Management Placement Year"
+    },
+    {
       "id": "trackr:llnktbzcia",
       "label": "Quilter — Early Careers Programme - AI Summer Internship"
     },
@@ -4515,10 +4540,6 @@
       "label": "Moody's — EMEA Spring Insight Programme"
     },
     {
-      "id": "trackr:maac6syegw",
-      "label": "First Wealth — Summer Internship 2027"
-    },
-    {
       "id": "trackr:mfemukjvju",
       "label": "FactSet — Engineering Internship - Summer 2027"
     },
@@ -4541,6 +4562,10 @@
     {
       "id": "trackr:mnxkcd36a3",
       "label": "J.P. Morgan — 2027 Global Private Bank - Investment Solutions Summer Internship"
+    },
+    {
+      "id": "trackr:movntocu5j",
+      "label": "Enstar Group — Summer Internship Programme 2027"
     },
     {
       "id": "trackr:mpxqrjyhrp",
@@ -4592,7 +4617,7 @@
     },
     {
       "id": "trackr:n1325fc88w",
-      "label": "RSM — Placement Programme - 2027"
+      "label": "RSM UK — Placement Programme - 2027"
     },
     {
       "id": "trackr:n264nyqocl",
@@ -4601,6 +4626,10 @@
     {
       "id": "trackr:n3sey3apa6",
       "label": "Spreadex — Financial Trading Industrial Placement 2027"
+    },
+    {
+      "id": "trackr:n4cb9j5uff",
+      "label": "BNP Paribas — Climate-Tech Fund Impact Investing Placement Year"
     },
     {
       "id": "trackr:n4v69tcmek",
@@ -4644,11 +4673,15 @@
     },
     {
       "id": "trackr:nk94lqpsx4",
-      "label": "Oracle — Financial Analyst Intern"
+      "label": "Oracle — Intern"
     },
     {
       "id": "trackr:nkolo41yma",
       "label": "Caterpillar — Finance Placement Student"
+    },
+    {
+      "id": "trackr:nmqqhm25ff",
+      "label": "TD Securities — 2027 Summer Internship - Investment Banking (Energy, Power and Utilities)"
     },
     {
       "id": "trackr:nns3xm7sqa",
@@ -4657,6 +4690,10 @@
     {
       "id": "trackr:nqfmugwsqd",
       "label": "Terex — Finance Placement Student"
+    },
+    {
+      "id": "trackr:nqzeecl1s5",
+      "label": "BNP Paribas — Natural Capital Impact Investing Placement Year"
     },
     {
       "id": "trackr:ns8veuqs44",
@@ -4737,6 +4774,10 @@
     {
       "id": "trackr:ofcx6obbkr",
       "label": "Scania Financial Services — Industrial Placement - Sales"
+    },
+    {
+      "id": "trackr:ofg2b71yvm",
+      "label": "BNP Paribas — Infrastructure Debt Placement Year"
     },
     {
       "id": "trackr:ofoh3572lb",
@@ -4839,6 +4880,10 @@
       "label": "Da Vinci Trading — Quant Trading Intern (May 2028)"
     },
     {
+      "id": "trackr:pcdmuyy5jr",
+      "label": "BNP Paribas — Commercial Real Estate Debt Placement Year"
+    },
+    {
       "id": "trackr:pcef45k85e",
       "label": "TikTok — Intern, 2027 Summer"
     },
@@ -4881,6 +4926,10 @@
     {
       "id": "trackr:pqi68hrixa",
       "label": "Jane Street — 2027 Summer Internship"
+    },
+    {
+      "id": "trackr:prd4ctad6q",
+      "label": "William Blair — Investment Banking Summer Analyst, Debt Advisory"
     },
     {
       "id": "trackr:ptxvgkuwbs",
@@ -5079,6 +5128,10 @@
       "label": "ASMPT — Placement Student, Software Engineering"
     },
     {
+      "id": "trackr:r7hkz888wq",
+      "label": "Bending Spoons — Software engineer, summer intern"
+    },
+    {
       "id": "trackr:r89ozgmwps",
       "label": "SAP — Technical - Intern (13 Month Placement)"
     },
@@ -5112,7 +5165,7 @@
     },
     {
       "id": "trackr:rh0p6c84y7",
-      "label": "Travelport — Technology Internship"
+      "label": "Travelport — Cloud Platform Intern"
     },
     {
       "id": "trackr:rhvgwzhez5",
@@ -5203,10 +5256,6 @@
       "label": "Dow Jones — Summer 2027 Internship – Data Analyst Intern"
     },
     {
-      "id": "trackr:seznp26awp",
-      "label": "CITIC CLSA — Internship Programme 2027"
-    },
-    {
       "id": "trackr:shcq22w8th",
       "label": "CME Group — 1 year Industrial Placement - Fixed Income Markets"
     },
@@ -5237,6 +5286,10 @@
     {
       "id": "trackr:snpf5u5ao0",
       "label": "Citi — 2027 Citi Summer Insight Programme"
+    },
+    {
+      "id": "trackr:so07mqe3xb",
+      "label": "Rothschild & Co. — 2027 UK Global Advisory Off-Cycle Internship"
     },
     {
       "id": "trackr:solur51h9q",
@@ -5323,6 +5376,10 @@
       "label": "Dimensional Fund Advisors — Investment Research - Summer Intern 2027"
     },
     {
+      "id": "trackr:th535hl04x",
+      "label": "Castleton Commodities International — CCI UK Coffee Chats: Summer Analyst 2028"
+    },
+    {
       "id": "trackr:thbak1wdfq",
       "label": "Markel — 2027 Summer Internship Programme"
     },
@@ -5337,6 +5394,10 @@
     {
       "id": "trackr:tmwidvkzpt",
       "label": "Brevan Howard — 2027 Summer Internship – Systematic Data Engineering"
+    },
+    {
+      "id": "trackr:tnplmzxa5i",
+      "label": "Flok Health — Software Engineering Summer Internship"
     },
     {
       "id": "trackr:touhdurx30",
@@ -5371,10 +5432,6 @@
       "label": "TTP — Summer Internship - Software Engineering Consultant - 2027"
     },
     {
-      "id": "trackr:twiav5mr2j",
-      "label": "Zeus Capital — Zeus 2027 Internship"
-    },
-    {
       "id": "trackr:twwwd5dcrz",
       "label": "S&W — Internship Programme - July 2027"
     },
@@ -5393,10 +5450,6 @@
     {
       "id": "trackr:u33co8d9xy",
       "label": "NESO — Commercial Analyst Industrial Placement"
-    },
-    {
-      "id": "trackr:u4fjarbbww",
-      "label": "Scotiabank — 2027 UK Treasury Summer Internship"
     },
     {
       "id": "trackr:u6u7g8623u",
@@ -5703,16 +5756,8 @@
       "label": "Morgan Stanley — 2027 Quantitative Finance Off-Cycle Internship"
     },
     {
-      "id": "trackr:x3ops1ftx9",
-      "label": "Flow Traders — Summer Trading Internship"
-    },
-    {
       "id": "trackr:x3pn87uz0d",
       "label": "Balyasny Asset Management — Quantitative Developer, Systematic Investment Teams (Summer Internship)"
-    },
-    {
-      "id": "trackr:x4lauhf8pn",
-      "label": "Scotiabank — 2027 UK Business Risk Management Summer Internship"
     },
     {
       "id": "trackr:x5hkaupzif",
@@ -5869,6 +5914,10 @@
     {
       "id": "trackr:y8ot4o9ay1",
       "label": "Sona Asset Management — Summer Intern Programme"
+    },
+    {
+      "id": "trackr:y9cgdmhgee",
+      "label": "Evercore — PCA Capital Formation Off Cycle Internship"
     },
     {
       "id": "trackr:y9pu80zfum",
@@ -6125,8 +6174,8 @@
       "first": null,
       "v": 2
     },
-    "trackr:3bkxb1k8og": {
-      "at": "2026-12-17",
+    "trackr:0u604uq5gw": {
+      "at": "2026-12-22",
       "first": null,
       "v": 2
     },
@@ -6149,18 +6198,15 @@
       "first": null,
       "v": 2
     },
-    "trackr:7ro5u80om7": {
-      "at": "2026-12-07",
-      "first": null
-    },
     "trackr:7vtxebw61y": {
       "at": "2026-12-12",
       "first": null,
       "v": 2
     },
-    "trackr:86do5909wm": {
-      "at": "2026-12-08",
-      "first": null
+    "trackr:8gao6btt09": {
+      "at": "2026-12-22",
+      "first": null,
+      "v": 2
     },
     "trackr:8oc8njs1l1": {
       "at": "2026-11-30",
@@ -6168,6 +6214,11 @@
     },
     "trackr:971tbvetgg": {
       "at": "2026-12-17",
+      "first": null,
+      "v": 2
+    },
+    "trackr:9wchn514xn": {
+      "at": "2026-12-22",
       "first": null,
       "v": 2
     },
@@ -6232,6 +6283,16 @@
       "at": "2026-11-30",
       "first": null
     },
+    "trackr:dqzmovsst1": {
+      "at": "2026-12-22",
+      "first": null,
+      "v": 2
+    },
+    "trackr:e8kqim2bsm": {
+      "at": "2026-12-22",
+      "first": null,
+      "v": 2
+    },
     "trackr:eqd430ze34": {
       "at": "2026-11-30",
       "first": null
@@ -6239,6 +6300,11 @@
     "trackr:ezkl5odb9f": {
       "at": "2026-12-01",
       "first": null
+    },
+    "trackr:f2glk3nl6u": {
+      "at": "2026-12-22",
+      "first": null,
+      "v": 2
     },
     "trackr:f5eoqbqeyo": {
       "at": "2026-12-04",
@@ -6252,6 +6318,11 @@
       "at": "2026-12-11",
       "first": false,
       "quote": "Candidates must be currently studying an undergraduate degree, which includes a placement with an expected graduation year of 2029.",
+      "v": 2
+    },
+    "trackr:ffnuc2ppup": {
+      "at": "2026-12-22",
+      "first": null,
       "v": 2
     },
     "trackr:fhj3sud4nv": {
@@ -6294,6 +6365,11 @@
       "first": null,
       "v": 2
     },
+    "trackr:hi252jteza": {
+      "at": "2026-12-22",
+      "first": null,
+      "v": 2
+    },
     "trackr:hln9c2tzyo": {
       "at": "2026-12-11",
       "first": true,
@@ -6304,13 +6380,28 @@
       "at": "2026-11-30",
       "first": null
     },
+    "trackr:hzznfs7671": {
+      "at": "2026-12-22",
+      "first": null,
+      "v": 2
+    },
     "trackr:i3yr3idl7p": {
       "at": "2026-11-30",
       "first": null
     },
+    "trackr:ifa4g777x0": {
+      "at": "2026-12-22",
+      "first": null,
+      "v": 2
+    },
     "trackr:ihi3cnwshc": {
       "at": "2026-12-07",
       "first": null
+    },
+    "trackr:ij8kaqwmwp": {
+      "at": "2026-12-22",
+      "first": null,
+      "v": 2
     },
     "trackr:j9bml0081h": {
       "at": "2026-11-30",
@@ -6365,6 +6456,11 @@
       "at": "2026-11-30",
       "first": null
     },
+    "trackr:lkdii3121g": {
+      "at": "2026-12-22",
+      "first": null,
+      "v": 2
+    },
     "trackr:llxdub5rbc": {
       "at": "2026-12-17",
       "first": null,
@@ -6412,6 +6508,11 @@
       "at": "2026-11-30",
       "first": null
     },
+    "trackr:n4cb9j5uff": {
+      "at": "2026-12-22",
+      "first": null,
+      "v": 2
+    },
     "trackr:njmrrv1z68": {
       "at": "2026-12-01",
       "first": null
@@ -6420,8 +6521,18 @@
       "at": "2026-12-01",
       "first": null
     },
+    "trackr:nqzeecl1s5": {
+      "at": "2026-12-22",
+      "first": null,
+      "v": 2
+    },
     "trackr:nte49219o5": {
       "at": "2026-12-12",
+      "first": null,
+      "v": 2
+    },
+    "trackr:ofg2b71yvm": {
+      "at": "2026-12-22",
       "first": null,
       "v": 2
     },
@@ -6436,6 +6547,11 @@
     "trackr:p6sa190bce": {
       "at": "2026-12-01",
       "first": null
+    },
+    "trackr:pcdmuyy5jr": {
+      "at": "2026-12-22",
+      "first": null,
+      "v": 2
     },
     "trackr:phagqm50eh": {
       "at": "2026-12-12",
@@ -6490,6 +6606,11 @@
       "at": "2026-12-02",
       "first": null
     },
+    "trackr:quig4d87tl": {
+      "at": "2026-12-22",
+      "first": null,
+      "v": 2
+    },
     "trackr:r3ex4eby8v": {
       "at": "2026-12-04",
       "first": null
@@ -6498,6 +6619,11 @@
       "at": "2026-11-30",
       "first": null
     },
+    "trackr:r7hkz888wq": {
+      "at": "2026-12-22",
+      "first": null,
+      "v": 2
+    },
     "trackr:r9gx7phnh1": {
       "at": "2026-11-30",
       "first": null
@@ -6505,6 +6631,11 @@
     "trackr:rfey4f7mgn": {
       "at": "2026-11-30",
       "first": null
+    },
+    "trackr:rh0p6c84y7": {
+      "at": "2026-12-22",
+      "first": null,
+      "v": 2
     },
     "trackr:rhvgwzhez5": {
       "at": "2026-12-01",
@@ -6527,9 +6658,10 @@
       "first": null,
       "v": 2
     },
-    "trackr:seznp26awp": {
-      "at": "2026-11-30",
-      "first": null
+    "trackr:so07mqe3xb": {
+      "at": "2026-12-22",
+      "first": null,
+      "v": 2
     },
     "trackr:sqeppod4qo": {
       "at": "2026-12-12",
@@ -6548,6 +6680,11 @@
       "at": "2026-11-30",
       "first": null
     },
+    "trackr:tnplmzxa5i": {
+      "at": "2026-12-22",
+      "first": null,
+      "v": 2
+    },
     "trackr:touhdurx30": {
       "at": "2026-12-20",
       "first": null,
@@ -6557,12 +6694,6 @@
       "at": "2026-12-07",
       "first": null
     },
-    "trackr:twiav5mr2j": {
-      "at": "2026-12-12",
-      "first": false,
-      "quote": "we’re offering a 10-week programme for university students and recent graduates from Monday 28 June to Friday 3 September 2027.",
-      "v": 2
-    },
     "trackr:u90ffc8sht": {
       "at": "2026-12-09",
       "first": null
@@ -6570,6 +6701,12 @@
     "trackr:ubbv6p9tsy": {
       "at": "2026-11-30",
       "first": null
+    },
+    "trackr:udldh99my2": {
+      "at": "2026-12-22",
+      "first": false,
+      "quote": "You are studying in the penultimate year of an undergraduate Bachelor's Degree programme, in a related discipline",
+      "v": 2
     },
     "trackr:uhco25svzv": {
       "at": "2026-12-17",
@@ -6685,6 +6822,11 @@
       "first": null,
       "v": 2
     },
+    "trackr:y9cgdmhgee": {
+      "at": "2026-12-22",
+      "first": null,
+      "v": 2
+    },
     "trackr:ylyn1lgzth": {
       "at": "2026-11-30",
       "first": null
@@ -6736,6 +6878,9 @@
     "higherin:46006": "2026-12-07",
     "higherin:46007": "2026-12-07",
     "higherin:46008": "2026-12-07",
+    "targetjobs:job-258233": "2026-12-22",
+    "targetjobs:job-258235": "2026-12-22",
+    "targetjobs:job-258237": "2026-12-22",
     "targetjobs:job-261321": "2026-12-21",
     "targetjobs:job-261325": "2026-12-21",
     "targetjobs:job-261329": "2026-12-21",
