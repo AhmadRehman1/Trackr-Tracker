@@ -1638,22 +1638,10 @@ html.scrolled .guest .top, html.scrolled .top { border-bottom-color: var(--borde
 .firm-links { margin: 16px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
 .firm-apply .small { margin: 20px 0 0; font-size: 14px; color: var(--muted); max-width: 680px; }
 .firm-back { margin: 48px 0 0; }
-.az-jump { position: sticky; top: 72px; z-index: 2; display: flex; flex-wrap: wrap; gap: 4px; margin: 48px 0 0; padding: 10px 0; background: var(--bg); border-bottom: 1px solid var(--border); }
-.az-jump a { display: inline-grid; place-items: center; min-width: 32px; min-height: 32px; border-radius: var(--radius); font-weight: 600; font-size: 14px; color: var(--text); text-decoration: none; }
-.az-jump a:hover { background: var(--surface); }
-.az-group { margin: 40px 0 0; scroll-margin-top: 140px; }
-.az-letter { margin: 0; padding-bottom: 8px; border-bottom: 2px solid var(--ink); font-size: 28px; letter-spacing: -0.02em; }
-.az-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); column-gap: 32px; }
-.az-list li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
-.az-list a { font-weight: 600; color: var(--text); text-decoration: none; }
-.az-list a:hover { color: var(--accent); text-decoration: underline; }
-.az-note { flex: none; font-size: 13px; color: var(--muted); }
-.az-note.is-open { color: var(--ok); font-weight: 600; }
 @media (max-width: 640px) {
   .firm-row { grid-template-columns: minmax(0, 1fr) auto; }
   .firm-row .when { grid-column: 1; grid-row: 2; justify-self: start; }
   .firm-row .share-button { grid-column: 2; grid-row: 1 / span 2; }
-  .az-jump { top: 64px; }
 }
 /* Share (a link to the listing on its firm's page) sits with Add note; the firm's name links to its page. */
 .share-toggle { appearance: none; border: 0; background: none; cursor: pointer; padding: 6px 4px; min-height: 24px; color: var(--muted); font: inherit; font-size: 13px; font-weight: 600; }
@@ -1686,7 +1674,7 @@ a.firm:hover { text-decoration: underline; }
   .firm-aside { position: sticky; top: 96px; }
   .firm-aside .section-title { font-size: 22px; }
 }
-.content-page main section .firm-row a.title, .content-page main section .az-list a { color: var(--text); text-decoration: none; }
+.content-page main section .firm-row a.title, .content-page main :is(section :is(.az-list, .open-grid), .firm-hits) a { color: var(--text); text-decoration: none; }
 .content-page main section .firm-row a.title:hover, .content-page main section .az-list a:hover { color: var(--accent); text-decoration: underline; }
 .content-page main section .firm-row.is-shared a.title { color: var(--accent); }
 .firm-row { grid-template-columns: minmax(0, 1fr) minmax(8.5em, auto) auto; }
@@ -1955,8 +1943,9 @@ a.firm:hover { text-decoration: underline; }
        arrive with the list instead (a-card). */
 
     /* The other pages: their sections, steps and questions rise in.
-       Not a firm's programmes or the test prep cards: they are white, and faded text on them is hard to read. */
-    .content-page main :is(.faq details, .calendar-section, .feature-list > div, .doc h2, .az-group) {
+       Not a firm's programmes or the test prep cards: they are white, and faded text on them is hard to read.
+       Nor the A to Z: a letter is taller than the screen, so it stayed faded for most of one. */
+    .content-page main :is(.faq details, .calendar-section, .feature-list > div, .doc h2) {
       animation: sd-rise var(--ease-out) both; animation-timeline: view(); animation-range: entry 5% cover 25%;
     }
 
@@ -2939,34 +2928,67 @@ div.peg { cursor: default; }
 
 /* ---------------------------------------------------- Firm pages */
 
-/* A to Z: the letters in a sticky track; each letter in its own column on
-   computers, its firms as cells beside it. Open firms lead; firms with
-   nothing listed are quieter. */
-.az-jump {
-  top: 84px; gap: 2px; margin: 48px 0 0; padding: 4px; border: 0;
-  background: var(--surface-2); border-radius: calc(var(--radius) + 4px);
+/* /firms: who's taking applications, as cards, soonest first; then every
+   firm A to Z, each beside its own tiny tower. The letters and "Open now
+   only" stay in reach in one sticky bar (site/public/firms.js). */
+.firms-top > .firm-find { grid-column: 1 / -1; max-width: 680px; margin: 0 0 40px; }
+.firms-top .firm-find-input { width: 100%; }
+.firms-top .firm-count { margin-bottom: -10px; }
+.firm-hits { list-style: none; margin: 8px 0 0; padding: 6px; border-radius: calc(var(--radius) + 4px); background: var(--surface); box-shadow: 0 0 0 1px var(--border); }
+.firm-hits[hidden] { display: none; }
+.firm-hits li { position: relative; display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; align-items: center; gap: 14px; min-height: 48px; padding: 4px 14px; border-radius: var(--radius); }
+.firm-hits a { grid-column: 2; font-size: 16px; font-weight: 600; color: var(--text); text-decoration: none; }
+.firm-hits a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.firm-hits li:hover { background: var(--surface-2); }
+.open-now { margin-top: 64px; }
+.open-grid { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 12px; margin: 24px 0 0; padding: 0; }
+.open-grid li[hidden] { display: none; }
+.open-grid a {
+  display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; grid-template-rows: auto auto; gap: 4px 16px; align-items: baseline; height: 100%;
+  padding: 18px 20px; border-radius: calc(var(--radius) + 6px); background: var(--surface); color: var(--text); text-decoration: none;
+  box-shadow: 0 1px 2px rgb(6 40 52 / 0.08); transition: box-shadow 200ms var(--ease-out);
 }
-.az-jump a { min-width: 34px; min-height: 34px; border-radius: var(--radius); color: var(--muted); transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out); }
+.open-grid .floors { grid-row: 1 / span 2; align-self: end; margin-bottom: 4px; }
+.open-name { font-size: 17px; font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.open-n { grid-column: 3; grid-row: 1; font-size: 14px; color: var(--muted); }
+.open-when { grid-column: 2 / -1; grid-row: 2; font-size: 14px; color: var(--muted); }
+.open-when.is-soon { color: var(--alert); font-weight: 600; }
+@media (hover: hover) { .open-grid a:hover { box-shadow: var(--shadow); } }
+.open-now .button { margin-top: 20px; }
+
+.az { margin-top: 88px; }
+.az-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px 32px; }
+.az-key { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 0; padding: 0; font-size: 14px; color: var(--muted); }
+.az-key li { display: flex; align-items: center; gap: 8px; }
+.az-key i { width: 14px; height: 6px; background: var(--lit); }
+.az-key .k2 { background: var(--hot); }
+.az-key .k0 { background: var(--dim); }
+.az-bar { position: sticky; top: 84px; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; margin: 24px 0 0; padding: 4px; background: var(--surface-2); border-radius: calc(var(--radius) + 4px); }
+.az-bar .chip { flex: none; min-height: 34px; padding: 4px 14px; }
+.az-jump { display: flex; flex-wrap: wrap; gap: 2px; min-width: 0; }
+.az-jump a { display: inline-grid; place-items: center; min-width: 34px; min-height: 34px; border-radius: var(--radius); font-size: 14px; font-weight: 600; color: var(--muted); text-decoration: none; transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out); }
 .az-jump a:hover { background: var(--surface); color: var(--text); }
-.az-group { margin: 0; padding: 32px 0; border-top: 1px solid var(--border); }
-.az-jump + .az-group { margin-top: 32px; border-top: 0; }
-.az-letter { padding: 0 0 12px; border: 0; font-size: 32px; font-weight: 700; letter-spacing: -0.03em; line-height: 1; }
-.az-list { gap: 6px; column-gap: 6px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
-.az-list li {
-  position: relative; align-items: center; min-height: 52px; padding: 12px 14px; border: 1px solid var(--border);
-  border-radius: calc(var(--radius) + 4px); background: var(--surface); transition: border-color 150ms var(--ease-out);
-}
-.az-list li:hover { border-color: color-mix(in oklab, var(--ink) 22%, transparent); }
-.az-list a { font-size: 15px; }
-.az-list a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
-.az-list a:hover { text-decoration: none; }
-.az-list li.is-empty { background: none; border-style: dashed; }
-.az-list li.is-empty a { font-weight: 500; color: var(--muted); }
-.az-list li.is-empty:hover a { color: var(--text); }
-.az-list li.is-open { border-color: color-mix(in oklab, var(--ok) 35%, var(--border)); }
+.az-jump a[hidden] { display: none; }
+.az-group { padding: 28px 0; border-top: 1px solid var(--border); scroll-margin-top: 140px; }
+.az-group[hidden] { display: none; }
+.az-bar + .az-group { border-top: 0; }
+.az .firm-empty { margin-top: 32px; }
+.az-letter { margin: 0 0 8px; font-size: 32px; font-weight: 700; letter-spacing: -0.03em; line-height: 1; }
+.az-list { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 0 32px; margin: 0; padding: 0; }
+.az-list li { position: relative; display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 44px; padding: 6px 0; }
+.az-list li[hidden] { display: none; }
+.az-list a { grid-column: 2; font-size: 15px; font-weight: 500; line-height: 1.3; color: var(--text); text-decoration: none; overflow-wrap: anywhere; }
+.az-list a::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius); }
+.az-list a:hover { color: var(--accent); text-decoration: underline; }
+.az-list .is-open a { font-weight: 600; }
+.az-list .is-empty a { color: var(--muted); }
+.az-note { grid-column: 3; font-size: 14px; color: var(--muted); }
+.floors .f2 { fill: var(--hot); }
+.floors .f1 { fill: var(--lit); }
+.floors .f0 { fill: var(--dim); }
 @media (min-width: 1024px) {
   .az-group { display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: start; }
-  .az-letter { position: sticky; top: 148px; padding: 10px 0 0; }
+  .az-letter { position: sticky; top: 148px; margin: 0; padding: 7px 0 0; }
 }
 
 /* One firm: its programmes in a white card, rows inside; what the
@@ -2987,9 +3009,21 @@ div.peg { cursor: default; }
   .firm-aside .firm-apply { padding: 20px; }
 }
 @media (max-width: 1023px) {
-  .az-jump { top: 72px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .az-bar { top: 72px; }
+  .az-jump { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .az-jump::-webkit-scrollbar { display: none; }
   .az-jump a { flex: none; min-width: 40px; min-height: 40px; }
+  .az-bar .chip { min-height: 40px; }
+}
+@media (max-width: 640px) {
+  .open-grid { gap: 8px; }
+  .open-grid a { padding: 14px 16px; }
+  .az { margin-top: 64px; }
+  /* Two columns, or 548 firms are 30 screens of thumbing. */
+  .az-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
+  .az-list li { gap: 0 10px; }
+  .az-list .floors { grid-row: 1 / span 2; }
+  .az-list .az-note { grid-column: 2; font-size: 13px; }
 }
 
 /* --------------------------------------------- Front page, finished */
@@ -3054,50 +3088,67 @@ div.peg { cursor: default; }
 
 /* ---------------------------------------------------- Test prep */
 
-/* The kinds of firm in a sticky track, as on the A to Z; each firm in a
-   white card: its tests, what to expect, then its practice as rows that say
-   whose site they open. */
-.prep-jump {
-  position: sticky; top: 84px; z-index: 2; display: flex; gap: 2px; margin: 48px 0 0; padding: 4px;
-  background: var(--surface-2); border-radius: calc(var(--radius) + 4px); overflow-x: auto; scrollbar-width: none;
+/* The search box and the kinds of firm in one sticky bar, as on the A to Z;
+   each firm in a white card: its tests, what to expect, then its practice. */
+.prep-tools {
+  position: sticky; top: 84px; z-index: 2; display: flex; align-items: center; gap: 4px; margin: 48px 0 0; padding: 4px; scroll-margin-top: 84px;
+  background: var(--surface-2); border-radius: calc(var(--radius) + 4px);
 }
+.prep-find { flex: 1 1 260px; min-width: 0; }
+.prep-find[hidden] { display: none; }
+.prep-find .firm-find-input { width: 100%; min-height: 40px; padding: 6px 14px; font-size: 16px; border-color: transparent; border-radius: var(--radius); }
+.prep-jump { flex: 0 1 auto; display: flex; gap: 2px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.prep-jump[hidden] { display: none; }
 .prep-jump::-webkit-scrollbar { display: none; }
 .prep-jump a {
-  flex: none; display: inline-grid; place-items: center; min-height: 36px; padding: 0 14px; border-radius: var(--radius);
+  flex: none; display: inline-grid; place-items: center; min-height: 40px; padding: 0 12px; border-radius: var(--radius);
   font-size: 14px; font-weight: 600; color: var(--muted); text-decoration: none; white-space: nowrap;
   transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out);
 }
 .prep-jump a:hover { background: var(--surface); color: var(--text); }
+.prep-common { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 20px 0 0; font-size: 15px; color: var(--muted); }
+.prep-common[hidden] { display: none; }
+.prep-common > span { margin-right: 4px; }
+.prep-common .chip .count { margin-left: 4px; font-weight: 400; color: inherit; }
+.prep-count { margin: 20px 0 0; font-size: 15px; color: var(--muted); }
+.prep-count:empty { display: none; }
+#prep-empty { margin-top: 24px; }
 .prep-group { margin: 64px 0 0; scroll-margin-top: 148px; }
+.prep-group[hidden], .prep-list > .prep-card[hidden] { display: none; }
+.prep-count:not(:empty) ~ .prep-group { margin-top: 32px; }
 .prep-group .section-title { margin: 0; font-size: clamp(26px, 3vw, 36px); letter-spacing: -0.035em; line-height: 1.1; }
 .prep-group .section-title .count { margin-left: 4px; font-size: inherit; letter-spacing: inherit; vertical-align: baseline; color: var(--muted); font-weight: 600; }
 .prep-group .section-lede { margin-top: 10px; }
-.prep-list { margin: 20px 0 0; gap: 12px; align-items: start; }
+.prep-list { margin: 20px 0 0; gap: 12px; align-items: stretch; }
 .prep-list > .prep-card {
-  display: flex; flex-direction: column; height: 100%; padding: 22px 24px 18px; border: 1px solid var(--border);
+  display: flex; flex-direction: column; padding: 20px 24px 14px; border: 1px solid var(--border);
   border-radius: calc(var(--radius) + 6px); background: var(--surface); scroll-margin-top: 148px;
   transition: border-color 150ms var(--ease-out);
 }
 .prep-list > .prep-card:hover { border-color: color-mix(in oklab, var(--ink) 22%, transparent); }
 .prep-list > .prep-card:target { border-color: var(--accent); }
-.prep-card dt { font-size: 19px; gap: 6px 12px; }
-.prep-card dd { display: flex; flex-direction: column; flex: 1; margin: 10px 0 0; }
-.prep-card .prep-what { font-size: 15px; line-height: 1.6; color: var(--muted); }
-.prep-list dd ul.prep-links { display: block; list-style: none; margin: 16px 0 0; padding: 0; font-size: 15px; }
-.prep-links li { display: flex; justify-content: space-between; align-items: baseline; gap: 4px 16px; border-top: 1px solid var(--border); }
-.prep-list dd .prep-links a { flex: 1; min-width: 0; padding: 11px 0; color: var(--text); font-weight: 500; text-decoration: none; }
-.prep-list dd .prep-links a:hover { color: var(--accent); text-decoration: underline; }
+.prep-card dt { position: relative; font-size: 19px; gap: 2px 12px; }
+.prep-card dt:has(.prep-logo) { padding-right: 116px; }
+.prep-logo { position: absolute; right: 0; top: 0; max-width: 96px; max-height: 24px; width: auto; height: auto; filter: grayscale(1) contrast(1.15); opacity: 0.7; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .prep-logo { filter: grayscale(1) invert(1) brightness(1.4); } }
+:root[data-theme="dark"] .prep-logo { filter: grayscale(1) invert(1) brightness(1.4); }
+.prep-card dd { display: flex; flex-direction: column; flex: 1; margin: 8px 0 0; }
+.prep-card .prep-what { margin-bottom: 10px; font-size: 15px; line-height: 1.55; color: var(--muted); text-wrap: pretty; }
+/* Links run on in a line, not a row each: a card with four is no taller than its neighbour. */
+.prep-list dd ul.prep-links { display: flex; flex-wrap: wrap; gap: 0 20px; list-style: none; margin: auto 0 0; padding: 0; font-size: 15px; }
+.prep-links li { display: flex; align-items: baseline; gap: 8px; }
+.prep-list dd .prep-links a { padding: 6px 0; font-weight: 500; }
 .prep-site { flex: none; font-size: 13px; color: var(--muted); }
-.prep-card .prep-firm { margin: auto 0 0; padding-top: 14px; font-size: 14px; }
-.prep-card .prep-links + .prep-firm { border-top: 1px solid var(--border); padding-top: 4px; }
-.prep-card .prep-firm a { padding: 10px 0; }
-.prep-card dd > :only-child { margin-bottom: 0; }
-/* The providers are short: three across on computers. */
-@media (min-width: 1024px) { #providers .prep-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.prep-card[id] .prep-site { display: none; }
+.prep-card .prep-firm { margin: 6px 0 0; padding-top: 6px; border-top: 1px solid var(--border); font-size: 14px; }
+.prep-card .prep-firm a { padding: 6px 0; }
+.prep-card .prep-what + .prep-firm { margin-top: auto; }
+/* Three across on computers. */
+@media (min-width: 1024px) { .prep-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 640px) {
-  .prep-jump { top: 72px; margin-top: 32px; }
-  .prep-list > .prep-card { padding: 18px 18px 14px; }
-  .prep-site { display: none; }
+  .prep-tools { top: 80px; display: grid; margin-top: 32px; scroll-margin-top: 80px; }
+  .prep-find .firm-find-input { min-height: 44px; }
+  .prep-list > .prep-card { padding: 18px 18px 10px; }
 }
 
 /* Opportunities and My applications: the page's two halves, so they read
@@ -3610,12 +3661,8 @@ main.wrap { padding-bottom: 0; }
 .signup-points { border-top: 1px solid var(--border); }
 .signup-points .side-title { color: var(--text); font-size: 20px; }
 .signup-points .email-points li::before { content: none; }
-.firm-tile, .az-list li, .prep-list > .prep-card { border-color: transparent; box-shadow: 0 1px 2px rgb(6 40 52 / 0.08); }
-@media (hover: hover) { .firm-tile:hover, .prep-list > .prep-card:hover, .az-list li:not(.is-empty):hover { border-color: var(--border); box-shadow: var(--shadow); } }
-.az-list li.is-empty { box-shadow: none; border-color: var(--border); }
-.az-list li.is-open { border-color: transparent; }
-.az-note.is-open { color: var(--text); }
-.az-note.is-open::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 1px; background: var(--lit); }
+.firm-tile, .prep-list > .prep-card { border-color: transparent; box-shadow: 0 1px 2px rgb(6 40 52 / 0.08); }
+@media (hover: hover) { .firm-tile:hover, .prep-list > .prep-card:hover { border-color: var(--border); box-shadow: var(--shadow); } }
 .firm-panel { border-top-color: var(--lit); box-shadow: var(--shadow); }
 .night .firm-tile { background: var(--surface); }
 .practice-top :is(.firm-tile img) { filter: grayscale(1) invert(1) brightness(1.4); }

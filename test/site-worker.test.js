@@ -1408,6 +1408,30 @@ test("/firms lists every firm A to Z, and the sitemap has the pages with somethi
   assert.match(html, /href="\/firms\/morgan-stanley"/, "but still in the A to Z");
 });
 
+test("/firms: who's taking applications comes first, soonest to close leading, each firm drawn as its tower", async () => {
+  const { firmsIndexBody, firmsOf } = await import("../site/src/firms.js");
+  const inDays = (n) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
+  const now = inDays(0);
+  const l = (company, n, deadline) => ({ key: `trackr:${company}${n}`, company, title: `Spring Week ${n}`, kind: "Spring week", url: "https://x.example/", deadline });
+  const later = (company, n) => ({ ...l(company, n, null), opening: { opens: inDays(20) } });
+  const many = Array.from({ length: 12 }, (_, i) => l(`Firm ${String.fromCharCode(65 + i)}`, 1, inDays(60)));
+  const { firms } = firmsOf([l("Later Close", 1, inDays(70)), l("Soon Co", 1, inDays(2)), l("Soon Co", 2, inDays(40)), later("Soon Co", 3), later("Shut Co", 1), l("Today Co", 1, now), ...many]);
+  const html = firmsIndexBody(firms, { now, year: 2027 });
+  const cards = [...html.matchAll(/<li( hidden)?><a href="\/firms\/([^"]+)">.*?<span class="open-when([^"]*)">([^<]*)<\/span><span class="open-n">([^<]*)</g)].map((m) => [m[2], !m[1], m[3].trim(), m[4], m[5]]);
+  assert.deepEqual(cards.slice(0, 3), [
+    ["today-co", true, "is-soon", "Closes today", "1 open"],
+    ["soon-co", true, "is-soon", "Closes in 2 days", "2 open"],
+    ["firm-a", true, "", `Closes ${new Date(inDays(60)).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" })}`, "1 open"],
+  ]);
+  assert.equal(cards.length, 15);
+  assert.equal(cards.filter((c) => c[1]).length, 12, "the rest wait behind the button");
+  assert.match(html, /id="open-more" hidden>Show all 15 firms</);
+  assert.ok(!cards.some(([slug]) => slug === "shut-co"));
+  // Soon Co: a red floor at the bottom, an amber one, then a dark one on top.
+  assert.match(html, /<svg class="floors" width="14" height="11" viewBox="0 0 14 11" aria-hidden="true"><path class="f2" d="M0 8h14v3H0z"\/><path class="f1" d="M0 4h14v3H0z"\/><path class="f0" d="M0 0h14v3H0z"\/><\/svg><a href="\/firms\/soon-co">/);
+  assert.match(html, /<a href="\/firms\/shut-co">Shut Co<\/a> <span class="visually-hidden">Opening later<\/span>/, "said to screen readers, drawn for everyone else");
+});
+
 test("a job board's number or \"Unknown company\" stays listed but gets no firm page, sitemap entry or link to one", async () => {
   const s = firmSite();
   await s.listings([

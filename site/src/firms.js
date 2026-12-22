@@ -285,7 +285,49 @@ ${applySection(firm)}
 </div>`;
 }
 
-/** /firms: every firm, A to Z, with how many programmes each has open. */
+const daysTo = (date, now) => Math.round((Date.parse(date) - Date.parse(now)) / 86_400_000);
+
+/** A firm as a tiny tower, a floor for each programme (up to 8): red closes within a week, amber is open, dark isn't yet. The same as Floors in site/app/src/components/Skyline.jsx. */
+function floors(firm, now) {
+  const state = (l) => (!isOpen(l, now) ? 0 : l.deadline && daysTo(l.deadline, now) <= 7 ? 2 : 1);
+  const s = firm.listings.map(state).sort((a, b) => b - a).slice(0, 8);
+  if (!s.length) return "";
+  const height = s.length * 4 - 1;
+  // The brightest floors are the lowest, one path for each colour.
+  const paths = [2, 1, 0].map((v) => {
+    const at = s.flatMap((x, i) => (x === v ? [`M0 ${height - i * 4 - 3}h14v3H0z`] : []));
+    return at.length ? `<path class="f${v}" d="${at.join("")}"/>` : "";
+  });
+  return `<svg class="floors" width="14" height="${height}" viewBox="0 0 14 ${height}" aria-hidden="true">${paths.join("")}</svg>`;
+}
+
+// How many of the firms taking applications show before "Show all".
+const OPEN_FIRST = 12;
+
+/** The firms taking applications, soonest to close first. */
+function openNow(list, now) {
+  const rows = list
+    .map((f) => ({ f, open: f.listings.filter((l) => isOpen(l, now)) }))
+    .filter(({ open }) => open.length)
+    .map((r) => ({ ...r, next: r.open.map((l) => l.deadline).filter(Boolean).sort()[0] ?? null }))
+    .sort((a, b) => (a.next ?? "9999").localeCompare(b.next ?? "9999") || b.open.length - a.open.length || a.f.name.localeCompare(b.f.name));
+  if (!rows.length) return "";
+  const card = ({ f, open, next }, i) => {
+    const days = next ? daysTo(next, now) : null;
+    const when = days === null ? "No closing date given" : days === 0 ? "Closes today" : days === 1 ? "Closes tomorrow" : days <= 7 ? `Closes in ${days} days` : `Closes ${new Date(`${next}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" })}`;
+    return `    <li${i >= OPEN_FIRST ? " hidden" : ""}><a href="/firms/${f.slug}">${floors(f, now)}<span class="open-name">${esc(f.name)}</span><span class="open-when${days !== null && days <= 7 ? " is-soon" : ""}">${when}</span><span class="open-n">${open.length} open</span></a></li>`;
+  };
+  return `<section class="open-now" id="open-now" aria-labelledby="open-title">
+  <h2 class="section-title" id="open-title">Taking applications now</h2>
+  <p class="section-lede">Soonest to close first.</p>
+  <ul class="open-grid" id="open-grid">
+${rows.map(card).join("\n")}
+  </ul>
+  ${rows.length > OPEN_FIRST ? `<p><button type="button" class="button quiet" id="open-more" hidden>Show all ${rows.length} firms</button></p>` : ""}
+</section>`;
+}
+
+/** /firms: who's taking applications, then every firm A to Z. site/public/firms.js adds the search and "Open now only". */
 export function firmsIndexBody(firms, { now = today(), year = cycleYear() } = {}) {
   const list = listedFirms(firms);
   const letters = new Map();
@@ -299,14 +341,14 @@ export function firmsIndexBody(firms, { now = today(), year = cycleYear() } = {}
   const blocks = [...letters]
     .map(
       ([letter, fs]) => `<section class="az-group" id="letter-${letter === "#" ? "0" : letter}" aria-labelledby="az-${letter === "#" ? "0" : letter}">
-  <h2 class="az-letter" id="az-${letter === "#" ? "0" : letter}">${letter}</h2>
+  <h3 class="az-letter" id="az-${letter === "#" ? "0" : letter}">${letter}</h3>
   <ul class="az-list">
 ${fs
   .map((f) => {
     const open = f.listings.filter((l) => isOpen(l, now)).length;
+    // Only "2 open" is written out: the tower and the key say the rest, and a screen reader hears it.
     const note = open ? `${open} open` : f.listings.some((l) => unconfirmed(l, now)) ? "Dates not confirmed" : f.listings.length ? "Opening later" : "Nothing listed yet";
-    // Open ones stand out; firms with nothing listed are quieter.
-    return `    <li class="${open ? "is-open" : f.listings.length ? "is-later" : "is-empty"}"><a href="/firms/${f.slug}">${esc(f.name)}</a> <span class="az-note${open ? " is-open" : ""}">${note}</span></li>`;
+    return `    <li class="${open ? "is-open" : f.listings.length ? "is-later" : "is-empty"}">${floors(f, now)}<a href="/firms/${f.slug}">${esc(f.name)}</a> <span class="${open ? "az-note is-open" : "visually-hidden"}">${note}</span></li>`;
   })
   .join("\n")}
   </ul>
@@ -314,16 +356,41 @@ ${fs
     )
     .join("\n");
   const openFirms = list.filter((f) => f.listings.some((l) => isOpen(l, now))).length;
-  return `<div class="page-top night">
+  return `<div class="page-top firms-top night">
 <section class="page-head" aria-labelledby="page-title">
   <p class="kicker">Firms</p>
   <h1 id="page-title">Every firm, A to Z.</h1>
   <p class="lede">${withListings} firms with spring weeks, internships and placements listed for ${year}, checked through the day. Each page has closing dates, what the application involves and links to apply.</p>
 </section>
 ${headFigures([[withListings, "firms with programmes listed"], [openFirms, "taking applications now"]])}
+<div class="firm-find" role="search" id="firm-find" hidden>
+  <label class="firm-find-label" for="firm-q">Find a firm</label>
+  <input id="firm-q" class="firm-find-input" type="search" placeholder="Barclays, Jane Street, PwC…" autocomplete="off" aria-describedby="firm-count">
+  <ul class="firm-hits" id="firm-hits" aria-label="Matching firms" hidden></ul>
+  <p class="firm-count" id="firm-count" aria-live="polite"></p>
 </div>
-<nav class="az-jump" aria-label="Jump to a letter">${jump}</nav>
-${blocks}`;
+</div>
+${openNow(list, now)}
+<section class="az" id="az" aria-labelledby="az-title">
+<div class="az-head">
+  <h2 class="section-title" id="az-title">A to Z</h2>
+  <ul class="az-key" aria-label="What the towers show">
+    <li><i class="k2"></i>Closes within a week</li>
+    <li><i class="k1"></i>Open</li>
+    <li><i class="k0"></i>Not open yet</li>
+  </ul>
+</div>
+<div class="az-bar">
+  <nav class="az-jump" aria-label="Jump to a letter">${jump}</nav>
+  ${openFirms ? `<button type="button" class="chip" id="open-only" aria-pressed="false" hidden>Open now only</button>` : ""}
+</div>
+${blocks}
+<div class="empty-note firm-empty" id="firm-empty" hidden>
+  <p>No firm here matches “<span id="firm-empty-q"></span>”.</p>
+  <p>It may be listed under another name, or have nothing for students this year. <a id="firm-empty-link" href="/opportunities">Search every programme</a></p>
+  <p><button type="button" class="button quiet" id="firm-clear">Clear the search</button></p>
+</div>
+</section>`;
 }
 
 /** The title, description and link-preview text for a firm's page (or one shared listing on it). */

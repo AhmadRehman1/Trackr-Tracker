@@ -653,3 +653,23 @@ that morning's real run.
 - **Not read:** Workday turns cloud servers away, so its 46 newly found boards
   need `npm run workday`; Workable was limiting this container, so its 13
   were counted as not read; TAL.net's robots.txt says no.
+
+## Finding a firm (22 December 2026)
+
+Two pages were long lists with no way to look anything up.
+
+| | Before | After |
+|---|---|---|
+| `/firms` on a computer | 14,114px | 10,948px |
+| `/test-prep` on a computer | 11,701px | about 9,100px |
+| Find a firm by typing | no | yes, both (names, initials, no accents or full stops needed) |
+| See who's open now | read all 548 | first on the page, soonest to close first |
+| See which firms use a test | read all 52 | one tap |
+
+- **The A to Z was hard to read while scrolling.** Each letter faded in over
+  its whole height, so the long ones sat at about 40% opacity well up the
+  screen. They don't fade now.
+- **Without scripts** both pages are still the full list: the search boxes and
+  buttons only appear once their script runs.
+- `e2e/firms.spec.js` and `e2e/prep.spec.js` cover the searches, the buttons
+  and their counts, on a computer and a phone.

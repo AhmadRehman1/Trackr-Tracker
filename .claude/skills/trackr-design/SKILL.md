@@ -181,7 +181,7 @@ no bounce, no overshoot, nothing that loops on its own.
 - Easing: only three curves, the same in CSS and motion.jsx. Ease-out `cubic-bezier(0.25, 1, 0.5, 1)` (`--ease-out`, `EASE`; `--ease` is an alias) for anything arriving, leaving, settling or tied to the scroll; emphasis `cubic-bezier(0.32, 0.72, 0, 1)` (`--ease-emph`, `EMPH`) for the story's bigger moves; ease-in-out `cubic-bezier(0.65, 0, 0.35, 1)` (`--ease-move`, `MOVE`) for things travelling across the screen (cards gliding, the tab underline). No ease-in on screen, no bounce, overshoot or scale above 1.
 - Rises: 24px for things arriving after load (never the hero, which is there at first paint), 32px for sections scrolling into view, 16px for cards. List rows are staggered 30ms apart. Firm names pop in (scale 0.9 to 1).
 - Scroll-linked on the front page: where the browser has CSS scroll timelines (`animation-timeline: scroll()/view()`), sections move with the scroll itself, forwards and back, instead of playing once: the hero headline lifts 24px and dims as you leave it; the firm names pop in (the first five staggered), "What's coming up" rises, its rows slide in, and the closing band's headline grows in. Moves are 16 to 24px with the ease-out, and every reveal runs `entry 10%` to `cover 30%`, so it's done before it's a third of the way up the screen. No parallax: nothing moves at a different speed from the page. They use the separate `translate`/`scale` properties, so they add to entrance animations (`transform`) and hover or press. Elsewhere the play-once `a-view` reveals stay; with reduced motion nothing moves.
-- Also with the scroll: the hero's product shot drifts up and settles back as you leave it; the closing band opens out from an inset rounded card to the full width; on the other pages, steps, questions, test groups and firm sections rise in; and the footer's brand and columns rise in one after another. Never on the list's own rows (a row still rising at the foot of the screen looks faded and takes a tap off target), and never on something already on the first screen (it would sit half-finished). FAQ answers open and close to their own height (`interpolate-size`).
+- Also with the scroll: the hero's product shot drifts up and settles back as you leave it; the closing band opens out from an inset rounded card to the full width; on the other pages, steps and questions rise in (never a section taller than the screen: `cover` counts its whole height, so the A to Z's letters stayed faded for most of one); and the footer's brand and columns rise in one after another. Never on the list's own rows (a row still rising at the foot of the screen looks faded and takes a tap off target), and never on something already on the first screen (it would sit half-finished). FAQ answers open and close to their own height (`interpolate-size`).
 - Section headlines on the front page reveal word by word (`Words` in motion.jsx): each word sits in a clipped box and rises from behind its edge, 45ms after the last, with the emphasis curve. The section titles and the closing band's play with the scroll (`words-scroll`); the hero's headline doesn't move at all. Only position moves, never opacity, so contrast never dips, and the heading still reads as one sentence.
 - Between pages, a 220ms ease-out crossfade with the header staying put (`@view-transition`, Chrome and Safari 18.2+; a normal load elsewhere; off with reduced motion). `vt.js` loads before first paint on every page so a crossfade cut short by a redirect isn't reported as an error.
 - What's inside a panel settles in piece by piece as it opens (30ms apart).
@@ -217,7 +217,15 @@ can't carry `style` props (the CSP); `npm run pages` fails if one does.
 `test/pages.test.js` fails if a page is out of date with its JSX.
 Firm pages (`/firms/<slug>`) and the A to Z (`/firms`) are drawn by the
 Worker (site/src/firms.js) inside faq.html's header, closing band and footer,
-so they never drift from the static pages. On wide screens a firm's
+so they never drift from the static pages. The A to Z leads with the firms
+taking applications now, soonest to close first, as white cards; the list
+itself is plain lines, never boxes (548 of them), each beside its own tiny
+tower (`floors()`: one floor a programme, red, amber or dark, with a key and
+the count in words). Its search shows the first matches right under the box,
+because the list is a screen further down. Test prep has the same kind of
+search (`public/prep.js`), by firm or by test. The controls of both stay
+`hidden` until their script runs: without it, each page is still the whole
+list. On wide screens a firm's
 programmes sit on the left and "What the application involves" stays in view
 on the right. Listing titles are ink, not accent; Share buttons are quiet
 outlined buttons. A share link (`?l=<key>`) shows the listing first in a
