@@ -4,3 +4,7 @@
   X-Content-Type-Options: nosniff
   Strict-Transport-Security: max-age=31536000
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), hid=(), midi=(), magnetometer=(), gyroscope=(), accelerometer=(), browsing-topics=()
+
+# Mail apps ask for the typeface from outside the site (src/email-kit.js).
+/fonts/*
+  Access-Control-Allow-Origin: *

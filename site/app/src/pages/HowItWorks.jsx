@@ -69,7 +69,7 @@ export default function HowItWorks() {
           </ul>
           <p className="hint">Daily or weekly, or off. Change it any time in Settings.</p>
         </div>
-        <figure className="shot email-shot"><img src="/shots/email.webp" width="640" height="900" loading="lazy" alt="The 6am email: new spring weeks with closing dates, and what each application asks for." /></figure>
+        <figure className="shot email-shot"><img src="/shots/email.webp" width="640" height="1130" loading="lazy" alt="The 6am email: how many opportunities are new, your next steps, then new spring weeks with closing dates and what each application asks for." /></figure>
       </section>
       <section className="calendar-section" id="calendar" aria-labelledby="calendar-title">
         <h2 className="section-title" id="calendar-title">Your dates, in your calendar</h2>

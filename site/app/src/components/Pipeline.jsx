@@ -91,11 +91,16 @@ export default function Pipeline() {
       <div id="pipeline" ref={board}>
         {active.length === 0 ? (
           // Nothing tracked yet, or everything tracked is rejected or not interested: one empty state, two wordings.
-          <div className="empty empty-start a-fade">
+          <div className="empty-board night a-fade">
             <p>{closed.length ? "Nothing in progress. Find the next one to apply for." : "Nothing here yet. Set a listing’s status to Applied (or anything else) and it shows up here, grouped by stage."}</p>
             <button type="button" className="button" onClick={() => updateView({ tab: "browse" })}>
               Browse opportunities
             </button>
+            <ol className="climb" aria-hidden="true">
+              {ACTIVE.map((s) => (
+                <li key={s}>{STATUS_LABELS[s]}</li>
+              ))}
+            </ol>
           </div>
         ) : (
           ACTIVE.map((status) => stage(status, inStage(status)))

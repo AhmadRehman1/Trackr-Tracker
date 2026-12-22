@@ -6,7 +6,7 @@ import { fmt, h } from "../engine.js";
 
 const COLOURS = [
   { name: "Blue", cls: "is-blue", max: 32 },
-  { name: "Ink", cls: "is-ink", max: 16 },
+  { name: "Amber", cls: "is-amber", max: 16 },
   { name: "Red", cls: "is-red", max: 8 },
 ];
 

@@ -17,7 +17,7 @@ export function linkEmail(link_, name, { replacement = false } = {}) {
 <p style="margin:6px 0 0;font-size:14px;line-height:21px;word-break:break-all;overflow-wrap:anywhere;">${link(link_, link_, { underline: true })}</p>
 </td></tr>
 <tr><td class="t-pad" style="padding:28px 2px 0;">
-<div class="t-muted t-hair" style="padding:14px 16px;border:1px solid ${C.border};border-radius:10px;font-size:14px;line-height:21px;color:${C.muted};"><strong class="t-ink" style="color:${C.ink};">Keep this link private.</strong> ${esc(privacy)}</div>
+<div class="t-muted t-hair" style="padding:14px 16px;border:1px solid ${C.border};border-radius:12px;font-size:14px;line-height:21px;color:${C.muted};"><strong class="t-ink" style="color:${C.ink};">Keep this link private.</strong> ${esc(privacy)}</div>
 </td></tr>
 `;
   return {

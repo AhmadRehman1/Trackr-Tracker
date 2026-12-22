@@ -230,11 +230,13 @@ export function runDrill(root, spec) {
     saveRun(spec.id, { f: f.id, s: res.score, m: res.max || null, p: pct, l: label, t: Date.now(), topics: res.topics || null });
     const isBest = !prev || res.score > prev.s;
     const box = h("div", { class: "results", tabindex: "-1" });
-    box.append(
+    box.append(h(
+      "div",
+      { class: "result-top night" },
       h("p", { class: "drill-label" }, `${f.label}: your result`),
       h("p", { class: "score-fig" }, h("span", { class: "score-main" }, label), res.unit ? h("span", { class: "score-unit" }, res.unit) : null),
       h("p", { class: "score-note" }, [pct != null && res.showPct !== false ? `${pct}%` : null, prev ? (isBest ? "a new best on this device" : `your best is ${prev.l}`) : "your first run on this device"].filter(Boolean).join(" · ")),
-    );
+    ));
     if (res.lines?.length) {
       box.append(h("dl", { class: "result-lines" }, res.lines.map(([k, v]) => h("div", {}, h("dt", {}, k), h("dd", {}, v)))));
     }
@@ -307,7 +309,7 @@ export function runDrill(root, spec) {
 function playGame(root, spec, state, r, finish) {
   const stage = h("div", { class: "game-stage" });
   const quit = h("button", { type: "button", class: "text-button", onclick: () => done({ score: 0, max: 0, label: "Stopped", lines: [], showPct: false }) }, "Stop");
-  root.append(h("div", { class: "run-bar" }, h("span", { class: "run-name" }, `${spec.name} · ${state.format.label}`), quit), stage);
+  root.append(h("div", { class: "run-bar night" }, h("span", { class: "run-name" }, `${spec.name} · ${state.format.label}`), quit), stage);
   const timers = new Set();
   let over = false;
   const ctx = {
@@ -455,7 +457,8 @@ function sitPaper(root, spec, state, r, finish) {
   const scoreEl = f.liveScore ? h("span", { class: "run-live" }) : null;
   const calcBtn = f.calculator ? h("button", { type: "button", class: "text-button", "aria-expanded": "false", onclick: () => toggleCalc() }, "Calculator") : null;
   const finishBtn = h("button", { type: "button", class: "text-button", onclick: () => confirmFinish() }, f.endless ? "Stop" : "Finish");
-  const bar = h("div", { class: "run-bar" }, h("span", { class: "run-name" }, spec.name), countEl, scoreEl, qTimerEl, timerEl, calcBtn, finishBtn);
+  // The rail along the bar's foot is the time left.
+  const bar = h("div", { class: "run-bar night" }, h("span", { class: "run-name" }, spec.name), countEl, scoreEl, qTimerEl, timerEl, calcBtn, finishBtn, f.time ? h("span", { class: "run-rail", "aria-hidden": "true" }) : null);
   const body = h("div", { class: "q-body" });
   const palette = free ? h("nav", { class: "palette", "aria-label": "Questions" }) : null;
   const calc = f.calculator ? calculator() : null;
@@ -480,6 +483,7 @@ function sitPaper(root, spec, state, r, finish) {
     if (f.time) {
       const left = f.time - used;
       timerEl.textContent = clock(left);
+      bar.style.setProperty("--left", String(Math.max(0, left / f.time)));
       timerEl.classList.toggle("is-low", left <= Math.min(60, f.time * 0.1));
       if (left <= 0) return end();
     } else timerEl.textContent = clock(used);
@@ -549,7 +553,9 @@ function sitPaper(root, spec, state, r, finish) {
 
     if (qq.section && (i === 0 || q(i - 1).section !== qq.section)) body.append(h("p", { class: "q-section" }, qq.section));
     if (qq.context) body.append(contextNode(qq));
-    const stem = h("div", { class: "q-stem", id: "q-stem" }, typeof qq.stem === "function" ? qq.stem() : qq.stem);
+    // A bare sum ("48 + 19") is set as large as it can be.
+    const sum = typeof qq.stem === "string" && qq.stem.length <= 18 && /\d/.test(qq.stem) && !/[a-z]{3}/i.test(qq.stem);
+    const stem = h("div", { class: `q-stem${sum ? " is-sum" : ""}`, id: "q-stem" }, typeof qq.stem === "function" ? qq.stem() : qq.stem);
     body.append(stem);
 
     const kind = qq.kind || (qq.options ? "choice" : "typed");

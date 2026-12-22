@@ -2,7 +2,7 @@ import { linkEmail } from "./link-email.js";
 import { daysUntil, formatDate, today } from "./dates.js";
 import { describeApplication } from "./application.js";
 import { drillsFor } from "./firm-drills.js";
-import { C, FONT, card, cardRow, esc, label, layout, link, rowHead, sectionHead } from "./email-kit.js";
+import { C, FONT, NIGHT, card, cardRow, esc, firmName, label, layout, link, rowHead, sectionHead, towers, urgentText } from "./email-kit.js";
 
 export { BRAND } from "./email-kit.js";
 
@@ -182,6 +182,7 @@ export function renderEmail({
   const view = {
     edition: alertsOnly ? (followed.length ? "Opening alert" : "Tracker reminder") : welcome ? "Your first update" : weekly ? "Weekly roundup" : "Morning update",
     groups,
+    closings: [...fresh, ...comingUp],
     comingUp,
     later,
     trackerUrl,
@@ -500,7 +501,8 @@ function practiceLinks(r, trackerUrl) {
   const origin = siteOrigin(trackerUrl);
   const drills = r.status === "online_test" && origin ? drillsFor(r.company) : null;
   if (drills) {
-    return [...drills.drills.map((d) => ({ label: d.name, url: `${origin}/practice/${d.slug}` })), { label: `All ${drills.count} for ${drills.firm}`, url: `${origin}/practice#firm-${drills.slug}` }];
+    const named = drills.drills.map((d) => ({ label: d.name, url: `${origin}/practice/${d.slug}` }));
+    return drills.count > named.length ? [...named, { label: `All ${drills.count} for ${drills.firm}`, url: `${origin}/practice#firm-${drills.slug}` }] : named;
   }
   return describeApplication(r.application)?.practice ?? [];
 }
@@ -569,19 +571,22 @@ function practiceHeading(practice) {
 
 // ---------------------------------------------------------------- html
 
-function renderHtml({ edition, groups, comingUp, later, trackerUrl, words, headline, highlights, intro, welcome, brandImage, applications, warnings, reportUrl, personal, stopUrl, stopText, whyNote, note, now }) {
+function renderHtml({ edition, groups, closings, comingUp, later, trackerUrl, words, headline, highlights, intro, welcome, brandImage, applications, warnings, reportUrl, personal, stopUrl, stopText, whyNote, note, now }) {
   const firms = [...new Set([...groups.flatMap((g) => g.entries), ...comingUp].map((e) => e.company))];
   const preheader = [...highlights, firms.slice(0, 6).join(", ")].filter(Boolean).join(" · ");
 
   // Give imminent deadlines priority without duplicating any rows.
   const upcoming = renderComingUp(comingUp, trackerUrl, words, now);
   const urgent = comingUp.some((entry) => describeWhen(entry, now)?.urgent);
+  // The picture of the fortnight heads the list it's of, and never comes before someone's own next steps.
+  const own = (note ? renderNote(note) : "") + renderReminders(applications?.reminders ?? [], trackerUrl);
+  const newOnes = groups.map((g) => renderGroup(g, now, trackerUrl)).join("");
+  const fortnight = renderFortnight(closings, now, { first: !own && (urgent || !newOnes) });
   const body =
-    (note ? renderNote(note) : "") +
-    renderReminders(applications?.reminders ?? [], trackerUrl) +
-    (urgent ? upcoming : "") +
-    groups.map((g) => renderGroup(g, now, trackerUrl)).join("") +
-    (urgent ? "" : upcoming) +
+    own +
+    (urgent ? fortnight + upcoming : "") +
+    newOnes +
+    (urgent ? "" : fortnight + upcoming) +
     renderLater(later, trackerUrl, words) +
     renderApplicationsSummary(applications, trackerUrl);
 
@@ -602,14 +607,12 @@ function renderHtml({ edition, groups, comingUp, later, trackerUrl, words, headl
 
   // The first email: what the tracker is, with its button and a word on keeping the link private.
   const lede = welcome ? esc(welcome) : intro ? esc(intro) : null;
-  const after =
-    (welcome && trackerUrl ? `<p class="t-muted" style="margin:12px 0 0;font-size:13px;line-height:19px;color:${C.muted};">${esc(LINK_IS_PRIVATE)}</p>` : "") + renderFigures(highlights);
   return layout({
     title: headline,
     preheader,
     brandImage,
     date: formatDate(now.toISOString().slice(0, 10)),
-    masthead: { label: edition, headline, lede, button: trackerUrl && words ? [trackerUrl, words.open] : null, after },
+    masthead: { label: edition, headline, lede, button: trackerUrl && words ? [trackerUrl, words.open] : null, note: welcome && trackerUrl ? esc(LINK_IS_PRIVATE) : null, figures: renderFigures(highlights) },
     body,
     footer,
   });
@@ -625,14 +628,15 @@ function renderGroup(group, now, trackerUrl) {
 /** A closing date or event day: red and bold only when it's close, as everywhere on the site. */
 function whenText(when) {
   if (!when) return "";
-  const tone = when.urgent ? "alert" : when.soon ? "ink" : "muted";
-  return `<span class="t-${tone}" style="font-size:13px;line-height:22px;font-weight:${when.urgent || when.soon ? 700 : 400};color:${C[tone]};">${esc(when.label)}</span>`;
+  if (when.urgent) return urgentText(when.label);
+  const tone = when.soon ? "ink" : "muted";
+  return `<span class="t-${tone}" style="font-size:14px;line-height:23px;font-weight:${when.soon ? 700 : 400};color:${C[tone]};">${esc(when.label)}</span>`;
 }
 
 function renderEntry(entry, index, now) {
   const when = describeWhen(entry, now);
   const meta = metaParts(entry).map(esc).join(" &middot; ");
-  const left = `<div class="t-ink" style="font-size:16px;line-height:22px;font-weight:700;color:${C.ink};">${esc(entry.company)}</div>
+  const left = `${firmName(entry.company)}
 <div style="margin-top:2px;font-size:15px;line-height:22px;">${link(entry.url, entry.title)}</div>
 <div class="t-muted" style="margin-top:6px;font-size:13px;line-height:19px;color:${C.muted};">${entry.kind ? `${label(entry.kind, "muted")}${meta ? "&nbsp;&nbsp;" : ""}` : ""}${meta}</div>`;
   return cardRow(rowHead(left, whenText(when)) + renderApplication(entry.application), { first: index === 0 });
@@ -709,9 +713,9 @@ function renderReminders(reminders, trackerUrl) {
   const rows = reminders.map((r, i) => {
     const practice = practiceLinks(r, trackerUrl);
     const links = practice.map((p) => (p.url ? link(p.url, p.label) : esc(p.label))).join(" &middot; ");
-    const left = `<div class="t-ink" style="font-size:16px;line-height:22px;font-weight:700;color:${C.ink};">${esc(r.company)}</div>
+    const left = `${firmName(r.company)}
 <div style="margin-top:2px;font-size:15px;line-height:22px;">${r.url ? link(r.url, r.title) : `<span class="t-ink" style="color:${C.ink};">${esc(r.title)}</span>`}</div>`;
-    const right = `<span class="t-alert" style="font-size:13px;line-height:22px;font-weight:700;color:${C.alert};">${esc(reminderLabel(r))}</span>`;
+    const right = urgentText(reminderLabel(r));
     // Practice goes under the whole row, not squeezed beside the date.
     const under = links ? `<div class="t-muted" style="margin-top:8px;font-size:13px;line-height:20px;color:${C.muted};font-family:${FONT};">Practice: ${links}</div>` : "";
     return cardRow(rowHead(left, right) + under, { first: i === 0 });
@@ -753,8 +757,8 @@ export function renderLinkEmail({ link: url, name }) {
 const FIGURE_ORDER = [/closing/, /next step/, /new opportunit/, /expected to open/, /coming up/, /smaller firms/];
 
 /**
- * The masthead's highlights ("2 closing within 7 days") as a ruled row of
- * figures, as on the site: two to four, two to a row on phones. One alone,
+ * The masthead's highlights ("2 closing within 7 days") as a row of
+ * figures in the river under the City, as on the site: two to four, two to a row on phones. One alone,
  * or without a number in front of each, they stay a line of words.
  */
 function renderFigures(highlights) {
@@ -762,21 +766,63 @@ function renderFigures(highlights) {
   const split = highlights.map((h) => /^(\d+) (.+)$/.exec(h));
   // One figure alone, or any without a number: a line of words reads better.
   if (split.length < 2 || split.some((m) => !m)) {
-    return `<p style="margin:18px 0 0;font-size:14px;line-height:21px;">${highlights
-      .map((h) => (h.includes("closing") ? `<span class="t-alert" style="color:${C.alert};font-weight:700;">${esc(h)}</span>` : `<span class="t-muted" style="color:${C.muted};">${esc(h)}</span>`))
+    return `<p style="margin:10px 0 8px;font-size:16px;line-height:23px;">${highlights
+      .map((h) => (h.includes("closing") ? `<span style="color:${NIGHT.alert};font-weight:700;">${esc(h)}</span>` : `<span style="color:${NIGHT.ink};">${esc(h)}</span>`))
       .join(" &middot; ")}</p>`;
   }
   const rank = (m) => FIGURE_ORDER.findIndex((re) => re.test(m[2]));
   const shown = split.length > 4 ? split.filter((m) => [...split].sort((a, b) => rank(a) - rank(b)).slice(0, 4).includes(m)) : split;
   const cells = shown
     .map(([, n, text], i) => {
-      const tone = text.startsWith("closing") ? "alert" : "ink";
-      return `<td class="t-figure t-hair" valign="top" width="${Math.floor(100 / shown.length)}%" style="padding:16px 12px 16px ${i ? "16px" : "0"};${i ? `border-left:1px solid ${C.border};` : ""}font-family:${FONT};">
-<div class="t-figure-n t-${tone}" style="font-size:34px;line-height:34px;font-weight:700;letter-spacing:-0.04em;font-variant-numeric:tabular-nums;color:${C[tone]};">${esc(n)}</div>
-<div class="t-muted" style="margin-top:10px;font-size:13px;line-height:18px;color:${C.muted};">${esc(text)}</div></td>`;
+      return `<td class="t-figure${shown.length === 3 ? " t-third" : ""}" valign="top" width="${Math.floor(100 / shown.length)}%" style="padding:14px 12px 14px ${i ? "18px" : "0"};${i ? `border-left:1px solid ${NIGHT.line};` : ""}font-family:${FONT};">
+<div class="t-figure-n" style="font-size:40px;line-height:40px;font-weight:700;letter-spacing:-0.04em;color:${text.startsWith("closing") ? NIGHT.alert : NIGHT.ink};">${esc(n)}</div>
+<div style="margin-top:8px;font-size:14px;line-height:19px;color:${NIGHT.muted};">${esc(text).replace(/(\d) days/, "$1&nbsp;days")}</div></td>`;
     })
     .join("");
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="t-hair" style="margin-top:28px;border-top:1px solid ${C.border};border-bottom:1px solid ${C.border};"><tr>${cells}</tr></table>`;
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>${cells}</tr></table>`;
+}
+
+const FORTNIGHT = 14;
+// The tallest tower in floors (7px each). When a day has more than this, every tower is drawn to scale with it.
+const MAX_FLOORS = 14;
+
+/**
+ * The next 14 days as towers, a floor for each programme closing that day,
+ * red within a week as everywhere on the site (on a very busy fortnight, the
+ * same shape to scale). Only what's in this email or
+ * coming up, and only when there are enough to make a shape.
+ */
+function renderFortnight(entries, now, { first = true } = {}) {
+  const days = Array.from({ length: FORTNIGHT }, () => 0);
+  // Each programme counts once, as in "closing within 7 days" above it, so the red towers add up to that figure.
+  for (const { deadline } of entries) {
+    const day = deadline ? daysUntil(deadline, now) : -1;
+    if (day >= 0 && day < FORTNIGHT) days[day]++;
+  }
+  const total = days.reduce((a, b) => a + b, 0);
+  if (total < 4 || days.filter(Boolean).length < 3) return "";
+  const most = Math.max(...days);
+  const dateOf = (day) => new Date(Date.parse(`${today(now)}T12:00:00Z`) + day * 86_400_000);
+  const part = (day, options) => dateOf(day).toLocaleDateString("en-GB", { timeZone: "UTC", ...options });
+  const list = days.map((n, day) => {
+    const height = n ? Math.max(1, most > MAX_FLOORS ? Math.round((n / most) * MAX_FLOORS) : n) * 7 : 2;
+    return {
+      height,
+      lit: n ? height : 0,
+      colour: day <= SOON_DAYS ? NIGHT.hot : NIGHT.lit,
+      top: n ? `<div style="padding-bottom:5px;font-size:14px;line-height:18px;font-weight:700;color:${NIGHT.ink};">${n}</div>` : "",
+      foot: `<div style="font-size:12px;line-height:16px;color:${NIGHT.muted};">${part(day, { weekday: "narrow" })}<br><span style="color:${NIGHT.ink};">${part(day, { day: "numeric" })}</span></div>`,
+    };
+  });
+  const busiest = days.indexOf(most);
+  return `<tr><td class="t-gut" style="padding:${first ? 20 : 48}px 0 0;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${NIGHT.bg}" style="background:${NIGHT.bg};border-radius:12px;border-collapse:separate;"><tr><td class="t-pad" style="padding:22px 24px 20px;font-family:${FONT};">
+<h2 class="t-h2" style="margin:0;font-family:${FONT};font-size:20px;line-height:26px;font-weight:700;letter-spacing:-0.02em;color:${NIGHT.ink};">${total} close in the next two weeks</h2>
+<p style="margin:4px 0 20px;font-size:14px;line-height:21px;color:${NIGHT.muted};">The busiest day is ${busiest === 0 ? "today" : busiest === 1 ? "tomorrow" : `${part(busiest, { weekday: "long", day: "numeric", month: "long" })}`}, with ${most}.</p>
+<div aria-hidden="true">${towers(list)}</div>
+</td></tr></table>
+</td></tr>
+`;
 }
 
 // What to apply with and what comes after, in one quiet line or two; where
