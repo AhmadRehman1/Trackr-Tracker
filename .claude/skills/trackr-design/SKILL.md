@@ -129,6 +129,10 @@ Every grey leans to petrol. Text is 4.5:1 or better on what's behind it.
   control, and the rest behind Details. On a computer a card can be dragged to
   another stage; the button, the menu and the drag share one `move`. On phones
   the stages with their counts stay under the header and follow the scroll.
+- "Paste an invite email" (Invite.jsx, lib/invite.js) reads the email on the
+  device: never send it, log it or keep it, and never fill in what it doesn't
+  say. Each thing found shows the email's own words beside it. A new shape of
+  email goes in test/invite.test.js first.
 
 ## Words, forms and states
 - Sentence case for every UI string (buttons, labels, headings, menus, tabs,

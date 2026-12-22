@@ -3,6 +3,7 @@ import { useApp } from "../App.jsx";
 import { STATUS_LABELS } from "../lib/constants.js";
 import { SORTS } from "../lib/listings.js";
 import { ACTIVE, CLOSED, floorOf } from "../lib/board.js";
+import { formatDate } from "../lib/dates.js";
 import { useDragToStage } from "../lib/drag.js";
 import { flash, Reveal, reducedMotion, useGlide } from "../lib/motion.jsx";
 import BoardCard, { openCards } from "./BoardCard.jsx";
@@ -13,8 +14,8 @@ const STAGE_NOTES = { online_test: "Tests usually expire 2–7 days after the in
 // What an empty stage is for (wide screens show every stage, so the board keeps its shape).
 const STAGE_EMPTY = {
   applied: "Nothing applied for yet. Set a listing to Applied and it lands here.",
-  online_test: "No tests yet. Move a card here when the invite arrives.",
-  interview: "No interviews yet. Move a card here when you’re invited.",
+  online_test: "No tests yet. When an invite arrives, paste it above.",
+  interview: "No interviews yet. When you’re invited, paste the email above.",
   offer: "No offers yet. This is where they land.",
 };
 
@@ -73,6 +74,53 @@ export default function Pipeline() {
     flash(el);
     if (m.focus) el.querySelector("select")?.focus();
   });
+
+  // "Paste an invite email" (Invite.jsx): its code comes on its own, once the
+  // board is up, so it's there offline too. null: closed, else the email it opens with.
+  const [invite, setInvite] = useState(null);
+  const [Invite, setInviteCode] = useState(null);
+  const loadInvite = useCallback(() => import("./Invite.jsx").then((m) => setInviteCode(() => m.default)), []);
+  useEffect(() => {
+    const t = setTimeout(() => loadInvite().catch(() => {}), 1200); // tried again when it's asked for
+    return () => clearTimeout(t);
+  }, [loadInvite]);
+  const openInvite = useCallback(
+    (text = "") => {
+      setInvite(text);
+      loadInvite().catch(() => {
+        setInvite(null);
+        showToast("Couldn’t open that. Check your connection and try again.");
+      });
+    },
+    [loadInvite, showToast],
+  );
+  // An email pasted anywhere on the board, not into a box, is meant for it.
+  useEffect(() => {
+    const onPaste = (e) => {
+      if (e.target.closest?.("input, textarea, select, dialog, [contenteditable]") || document.querySelector("dialog[open]")) return;
+      const text = e.clipboardData?.getData("text/plain") ?? "";
+      if (text.trim().length > 80) openInvite(text);
+    };
+    document.addEventListener("paste", onPaste);
+    return () => document.removeEventListener("paste", onPaste);
+  }, [openInvite]);
+  const onInvite = ({ listing, status, nextStep, note }) => {
+    const { key, company } = listing;
+    const before = { status: "not_started", nextStep: null, note: "", ...now.current.progress[key] };
+    const added = note && !before.note.includes(note) ? { note: `${before.note ? `${before.note.trimEnd()}\n` : ""}${note}`.slice(0, 2000) } : {};
+    moved.current = { key };
+    saveProgress(key, { status, ...(nextStep && { nextStep }), ...added });
+    const opened = ["online_test", "interview"].includes(status) && !openCards.has(key);
+    if (opened) openCards.add(key);
+    const day = nextStep ? `, ${formatDate(nextStep)}` : "";
+    showToast(before.status === status ? `${company} saved: ${STATUS_LABELS[status]}${day}.` : `${company} moved to ${STATUS_LABELS[status]}${day}.`, () => {
+      if (opened) openCards.delete(key);
+      moved.current = { key };
+      saveProgress(key, { status: before.status, nextStep: before.nextStep, note: before.note });
+    });
+    // Once it has glided to its new stage: before that, it isn't where it will be.
+    setTimeout(() => document.getElementById(`card-${key}`)?.scrollIntoView({ block: "start", behavior: reducedMotion() ? "auto" : "smooth" }), reducedMotion() ? 0 : 480);
+  };
 
   const dragging = useDragToStage(mine, (key, to) => {
     const listing = now.current.listings.find((l) => l.key === key);
@@ -143,6 +191,21 @@ export default function Pipeline() {
 
   return (
     <section id="mine" ref={mine} role="tabpanel" aria-labelledby="tab-mine" onFocusCapture={onFocus} onBlurCapture={onBlur}>
+      <button type="button" id="invite-open" className="assistant-launcher invite-open press" aria-haspopup="dialog" onClick={() => openInvite()}>
+        <span className="launcher-label">Paste an invite email</span>
+        <span className="launcher-hint">Invited to a test or an interview? We’ll find the stage and the date.</span>
+      </button>
+      {invite !== null && Invite && (
+        <Invite
+          data={data}
+          initial={invite}
+          onSave={onInvite}
+          onClose={() => {
+            setInvite(null);
+            requestAnimationFrame(() => document.getElementById("invite-open")?.focus({ preventScroll: true }));
+          }}
+        />
+      )}
       {active && <StageBar stages={stages} floors={floors} />}
       {active && (
         <p className="board-key">

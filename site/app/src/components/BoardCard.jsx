@@ -60,6 +60,15 @@ function BoardCard({ listing, progress, onMove, saveProgress, showToast, index =
     keyed.current.timer = setTimeout(settle, KEYS_MS);
   };
 
+  // Changed from outside its own box (a pasted invite, Undo, another tab): the boxes say so too, unless you're in one.
+  const boxes = useRef(null);
+  useEffect(() => {
+    for (const [sel, value] of [["textarea", note], ['input[type="date"]', nextStep ?? ""]]) {
+      const el = boxes.current?.querySelector(sel);
+      if (el && el !== document.activeElement && el.value !== value) el.value = value;
+    }
+  }, [note, nextStep, open]);
+
   const onDate = (e) => {
     const value = e.target.value;
     if (value && !isWholeDate(value)) return;
@@ -71,7 +80,7 @@ function BoardCard({ listing, progress, onMove, saveProgress, showToast, index =
   };
 
   return (
-    <li id={`card-${listing.key}`} data-card={listing.key} data-flip={listing.key} className={`card a-card board-card${open ? " is-open" : ""}`} style={stagger(index, 10)}>
+    <li ref={boxes} id={`card-${listing.key}`} data-card={listing.key} data-flip={listing.key} className={`card a-card board-card${open ? " is-open" : ""}`} style={stagger(index, 10)}>
       <div className="bc-head">
         {page ? (
           <a className="firm" href={page}>
