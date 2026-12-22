@@ -278,7 +278,7 @@ test("Goldman's Get Set for GS is listed from its own page until the season ends
   // Goldman is on The Trackr: not one of the "firms the big trackers miss".
   assert.equal(gs.notOnTrackr, undefined);
   assert.match(gs.details, /3-year degree · London, Birmingham · Rolling deadline/);
-  assert.equal(programmePages(new Date("2027-04-01T06:00:00Z")).length, 0);
+  assert.equal(programmePages(new Date("2027-04-01T06:00:00Z")).some((p) => p.company === "Goldman Sachs"), false);
 });
 
 test("isUnwantedForAnyYear keeps penultimate-year and graduate titles, but not apprenticeships, senior roles or law", () => {
@@ -355,4 +355,15 @@ test("hasFirstYearSignal: a 'not', a master's first year, a graduation year or a
     assert.ok(!hasFirstYearSignal(title, extra, OCT_2026), `${title} | ${extra}`);
   }
   assert.ok(hasFirstYearSignal("Summer Analyst 2028", "", OCT_2026));
+});
+
+test("CD&R's Spring Insight is listed from its own page, open, and not for first years", async () => {
+  const { programmePages } = await import("../src/sources/firm-boards.js");
+  const cdr = programmePages(new Date("2026-12-23T06:00:00Z")).find((p) => p.company === "CD&R");
+  assert.equal(cdr.title, "CD&R Spring Insight Programme 2027");
+  assert.equal(cdr.url, "https://apptrkr.io/cdr/cdr-spring-insight-programme-2027");
+  assert.equal(cdr.years.first, false);
+  assert.match(cdr.years.quote, /between 2027 and 2028/);
+  assert.equal(cdr.deadline, null);
+  assert.equal(programmePages(new Date("2027-04-08T06:00:00Z")).some((p) => p.company === "CD&R"), false);
 });

@@ -754,3 +754,8 @@ Not checked: real iPhones and Safari (dragging isn't used on touch), and screen 
 
 - EY's Audit Industrial Placement (July 2027) says "Applications for this role are closed" on EY's own search; only the Northern Ireland intake is open, and that's its own listing (closes 3 Jan 2027). The main one is closed by hand; the Belfast one stays. Tested.
 - docs/chrome-workday-check-prompt.md now lists the 46 Workday boards the tracker found on 22 Dec (data/boards.json), 89 in all, asks for today's date instead of 7 Dec, and adds StoneX (whose site turns away automated checks; its two metals internships couldn't be checked on 21 Dec). StoneX's rows aren't Workday, so scripts/workday-from-csv.mjs leaves them for a hand check.
+
+## CD&R Spring Insight Programme 2027 (22 Dec 2026)
+
+- Added from CD&R's own application page (https://apptrkr.io/cdr/cdr-spring-insight-programme-2027), at Ahmad's request: a private equity spring insight in London, 7–9 April 2027, with travel and accommodation covered. Open now; the page gives no closing date, so the site says "Closing date not confirmed".
+- Not for first years: "Students completing their studies (Bachelor’s and Masters’) between 2027 and 2028 with availability for internships in 2028" (a current first year finishes in 2029). Kept until the event, 7 April 2027.
