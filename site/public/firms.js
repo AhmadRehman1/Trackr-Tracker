@@ -2,6 +2,49 @@
 // Both are whole without this: every floor of a firm's tower links to its
 // programme, and every letter to its firms.
 
+// A programme can be folded away ("Show the other 10") or left out by a kind of programme.
+const isShown = (row) => !row.hidden && !row.closest("details:not([open])");
+/** Puts a programme back on the page: the tower and links lead to all of them. */
+function unfold(row) {
+  if (row.hidden) document.querySelector('#firm-kinds [data-kind=""]').click();
+  const more = row.closest("details");
+  if (more) more.open = true;
+}
+
+{
+  // A long list, narrowed to one kind of programme.
+  const kinds = document.getElementById("firm-kinds");
+  if (kinds) {
+    kinds.hidden = false;
+    const chips = [...kinds.querySelectorAll("button")];
+    const sections = [...document.querySelectorAll(".firm-main .firm-section[id]")];
+    kinds.addEventListener("click", (e) => {
+      const chip = e.target.closest("button");
+      if (!chip) return;
+      const kind = chip.dataset.kind;
+      for (const c of chips) c.setAttribute("aria-pressed", String(c === chip));
+      for (const section of sections) {
+        const rows = [...section.querySelectorAll(".firm-row")];
+        for (const row of rows) row.hidden = !!kind && row.dataset.type !== kind;
+        // What's folded away shows while the list is narrowed, or a match could be out of sight.
+        for (const more of section.querySelectorAll(".more-rows")) more.open = !!kind;
+        for (const part of [section, ...section.querySelectorAll(".date-group, .more-rows")]) part.hidden = !part.querySelector(".firm-row:not([hidden])");
+        section.querySelector(".count").textContent = rows.filter((r) => !r.hidden).length;
+      }
+    });
+  }
+
+  // A link to a programme that isn't showing brings it back.
+  const arrive = () => {
+    const row = location.hash.startsWith("#l-") && document.getElementById(location.hash.slice(1));
+    if (!row || isShown(row)) return;
+    unfold(row);
+    row.scrollIntoView();
+  };
+  addEventListener("hashchange", arrive);
+  arrive();
+}
+
 {
   // One firm: its tower and its list are the same thing twice, so pointing at
   // either marks the other, and a small tower beside the list keeps your place.
@@ -83,12 +126,17 @@
       rail = floors.map((f, i) => {
         const n = document.createElement("i");
         n.className = lightOf(f);
-        // A step where the list moves on to another kind of programme.
-        if (i && rows[i].parentNode !== rows[i - 1].parentNode) n.classList.add("is-step");
+        // A step where the list moves on to its next section.
+        if (i && rows[i].closest("section") !== rows[i - 1].closest("section")) n.classList.add("is-step");
         return n;
       });
       stack.append(...rail);
-      stack.addEventListener("click", (e) => rows[rail.indexOf(e.target)]?.scrollIntoView({ block: "center" }));
+      stack.addEventListener("click", (e) => {
+        const row = rows[rail.indexOf(e.target)];
+        if (!row) return;
+        unfold(row);
+        row.scrollIntoView({ block: "center" });
+      });
       track.append(stack);
       main.append(track);
     }
@@ -99,7 +147,7 @@
       const box = main.getBoundingClientRect();
       const reading = box.top < line && box.bottom > line;
       rail?.[0].closest(".firm-rail").classList.toggle("is-on", reading);
-      mark(reading ? rows.findLastIndex((r) => r.getBoundingClientRect().top < line) : -1);
+      mark(reading ? rows.findLastIndex((r) => isShown(r) && r.getBoundingClientRect().top < line) : -1);
     };
     let due = 0;
     addEventListener("scroll", () => (due ||= requestAnimationFrame(() => ((due = 0), follow()))), { passive: true });

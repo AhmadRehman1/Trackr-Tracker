@@ -754,3 +754,34 @@ Not checked: real iPhones and Safari (dragging isn't used on touch), and screen 
 
 - EY's Audit Industrial Placement (July 2027) says "Applications for this role are closed" on EY's own search; only the Northern Ireland intake is open, and that's its own listing (closes 3 Jan 2027). The main one is closed by hand; the Belfast one stays. Tested.
 - docs/chrome-workday-check-prompt.md now lists the 46 Workday boards the tracker found on 22 Dec (data/boards.json), 89 in all, asks for today's date instead of 7 Dec, and adds StoneX (whose site turns away automated checks; its two metals internships couldn't be checked on 21 Dec). StoneX's rows aren't Workday, so scripts/workday-from-csv.mjs leaves them for a hand check.
+
+## A firm's own page: what's open first (22 December 2026)
+
+Each firm's page listed its programmes by kind, so what was open could be
+anywhere, and "Closing date not confirmed" and a Share button were on every
+line (16 of Goldman Sachs's 18).
+
+- **What's open comes first**, soonest to close at the top, with what to send
+  and what happens next where we know it. Then the list's own order: no date,
+  may be open, opening later.
+- **The tower follows the list.** Its floors are in the new order, stepped in
+  at each heading. All 558 pages were drawn from the live listings and checked:
+  each programme on its page once, and one floor for each.
+- **Words over the picture.** Every line at the top of four firms' pages, at
+  six widths, was measured against the brightest pixel behind it, as axe can't
+  judge text on a picture. The summary line dropped under 4 to 1 where it
+  crossed the dawn (4.5 is the rule); it's lighter and wraps sooner now, and
+  the lowest anywhere is 5.6.
+- **Buttons on the edge.** On a tablet, a firm with nothing listed (HSBC) had
+  its buttons sitting on the bottom edge of the picture. They have room now.
+- **Dates that had gone.** 106 programmes hadn't opened by the day they did
+  last year. Grouped by "likely" date, they'd have shown one in the past; they
+  say "Later than last year" instead.
+- **Events keep their day.** An event with no closing date (KPMG's three) is
+  under the day it's on, not under "no date".
+- **A year of 1025.** One programme's "last year it opened" date was mistyped
+  on the site we read. A year that far out is now ignored (`src/sources/trackr.js`).
+- **Without scripts** the page is still the full list: the buttons for each
+  kind only appear once their script runs, and the folded part opens anyway.
+- `test/site-worker.test.js` covers the order, the floors and the firms at the
+  end; `e2e/firms.spec.js` the buttons, folded programmes and accessibility.
