@@ -1,8 +1,8 @@
 # Check the Workday firms in Chrome
 
-You're checking job boards for Ahmad's Trackr (https://ahmadstrackr.me), a site for UK university students listing spring weeks, insight days, internships and placements. The 43 firms below post their programmes on Workday job boards, which block the site's automatic checks, so we read them by hand in a normal browser. Your job: list every UK student programme on each board.
+You're checking job boards for Ahmad's Trackr (https://ahmadstrackr.me), a site for UK university students listing spring weeks, insight days, internships and placements. The firms below post their programmes on Workday job boards, which block the site's automatic checks, so we read them by hand in a normal browser. Your job: list every UK student programme on each board.
 
-Today is 7 December 2026. Programmes are mostly for 2027. A current first year started university in September 2026 and (on a 3-year course) graduates in 2029.
+Today is [today's date, e.g. 30 December 2026]. Programmes are mostly for 2027. A current first year started university in September 2026 and (on a 3-year course) graduates in 2029.
 
 ## For each board below
 
@@ -66,6 +66,61 @@ Work through the boards in order. Save the file after every 10 boards so nothing
 41. Hargreaves Lansdown | https://hargreaveslansdown.wd3.myworkdayjobs.com/hargreaveslansdown
 42. FTI Consulting | https://fticonsulting.wd108.myworkdayjobs.com/fticonsultingcareers
 43. Accenture | https://accenture.wd103.myworkdayjobs.com/accentureCareers
+
+Boards the tracker found by itself on 22 Dec 2026 (data/boards.json). Some firms appear twice because they have a second board, often for early careers:
+
+44. AIG | https://aig.wd1.myworkdayjobs.com/early_careers
+45. Altera | https://altera.wd1.myworkdayjobs.com/Altera
+46. Arch Capital Group | https://archgroup.wd1.myworkdayjobs.com/Careers
+47. Ardian | https://ardian.wd103.myworkdayjobs.com/ArdianCareers
+48. AVEVA | https://aveva.wd3.myworkdayjobs.com/AVEVA_careers
+49. Barings | https://barings.wd1.myworkdayjobs.com/Barings
+50. BBVA | https://bbva.wd3.myworkdayjobs.com/bbva
+51. BCI | https://bci.wd10.myworkdayjobs.com/BCI_Careers
+52. BDO Global | https://bdouk.wd3.myworkdayjobs.com/BDO_Early_in_Career
+53. Blackstone | https://blackstone.wd1.myworkdayjobs.com/Blackstone_Campus_Careers
+54. Cadence | https://cadence.wd1.myworkdayjobs.com/External_Careers
+55. Cambridge Associates | https://cambridgeassociates.wd5.myworkdayjobs.com/Cambridge_Associates
+56. Capital One | https://capitalone.wd12.myworkdayjobs.com/Capital_One
+57. Caterpillar | https://cat.wd5.myworkdayjobs.com/CaterpillarCareers
+58. Clearwater Analytics | https://clearwateranalytics.wd1.myworkdayjobs.com/Clearwater_Analytics_Careers
+59. CrowdStrike | https://crowdstrike.wd5.myworkdayjobs.com/crowdstrikecareers
+60. Deloitte Ireland | https://deloitteie.wd3.myworkdayjobs.com/Early_Careers
+61. Expedia | https://expedia.wd108.myworkdayjobs.com/private
+62. FCA | https://fca.wd3.myworkdayjobs.com/FCA_earlycareers
+63. Compass Lexecon | https://fticonsulting.wd108.myworkdayjobs.com/CompassLexeconCareers
+64. GSK ViiV | https://gsk.wd5.myworkdayjobs.com/ViiV_Careers
+65. Jain Global | https://jainglobal.wd5.myworkdayjobs.com/ExternalSite
+66. JLL | https://jll.wd1.myworkdayjobs.com/jllcareers
+67. Lloyds Banking Group | https://lbg.wd3.myworkdayjobs.com/Undergraduate_careers
+68. MBDA | https://mbda.wd3.myworkdayjobs.com/MBDA-UK
+69. MBDA | https://mbda.wd3.myworkdayjobs.com/Virtual-Posting
+70. MFS | https://mfs.wd1.myworkdayjobs.com/MFS-Careers
+71. Mimecast | https://mimecast.wd5.myworkdayjobs.com/Mimecast-Careers
+72. Marsh McLennan | https://mmc.wd1.myworkdayjobs.com/MMC
+73. Morningstar | https://morningstar.wd5.myworkdayjobs.com/morningstar
+74. Motorola Solutions | https://motorolasolutions.wd5.myworkdayjobs.com/Careers
+75. MUFG | https://mufgub.wd3.myworkdayjobs.com/MUFG-EarlyCareers
+76. NCR Atleos | https://ncratleos.wd1.myworkdayjobs.com/ext_non_usalteos
+77. OMERS | https://omers.wd3.myworkdayjobs.com/OMERS_External
+78. Castleton Commodities International | https://osv-cci.wd1.myworkdayjobs.com/CCICareers
+79. Prudential | https://pru.wd5.myworkdayjobs.com/Careers
+80. Rolls-Royce | https://rollsroyce.wd3.myworkdayjobs.com/Intern_Graduate
+81. Ryan | https://ryan.wd1.myworkdayjobs.com/RyanCareers
+82. Sailpoint | https://sailpoint.wd1.myworkdayjobs.com/SailPoint
+83. Salesforce | https://salesforce.wd12.myworkdayjobs.com/External_Career_Site
+84. Shell | https://shell.wd3.myworkdayjobs.com/ShellCareers
+85. TP ICAP | https://tp.wd107.myworkdayjobs.com/TP-ICAP
+86. Triton Partners | https://tritonpartners.wd3.myworkdayjobs.com/External
+87. Grant Thornton | https://ukgrantt.wd3.myworkdayjobs.com/TraineeCareersGrantThornton
+88. Vanguard | https://vanguard.wd5.myworkdayjobs.com/vanguard_external
+89. Visa | https://visa.wd5.myworkdayjobs.com/Visa_Early_Careers
+
+## One more firm, not on Workday
+
+StoneX's careers site turns away automated checks. Open https://www.stonex.com/en/careers/ (follow its "search jobs" or "students" link), search **intern** and **graduate**, and record its UK student programmes the same way, with board_url `https://www.stonex.com/en/careers/`. The tracker has two: "Intern – Trading & Sales (Metals)" and "Intern - Developer (Front Office Metals)"; say whether each is still there.
+
+It's fine to do this in more than one sitting: work through the boards in order and save the file after every 10, then say where you stopped.
 
 ## What to give back
 
