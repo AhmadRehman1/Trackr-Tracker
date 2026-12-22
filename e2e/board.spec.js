@@ -166,9 +166,20 @@ test("typing a date saves the date, not the years on the way to it", async ({ pa
   const field = lazard.getByLabel("Next step on");
   await expect(field).toBeFocused();
   const [y, m, d] = day(3).split("-");
-  // The order the browser's field asks for (day first in the UK, month first in the US).
-  const order = await page.evaluate(() => new Intl.DateTimeFormat().formatToParts(new Date()).filter((p) => p.type !== "literal").map((p) => p.type));
-  await page.keyboard.type(order.map((part) => ({ day: d, month: m, year: y })[part]).join(""), { delay: 30 });
+  if (testInfo.project.name === "iphone") {
+    // An iPhone has a picker, not a field you type in. Its value is set as typing would on
+    // the way, so a half-typed year is still refused there.
+    for (const value of [`000${y[0]}-${m}-${d}`, `00${y.slice(0, 2)}-${m}-${d}`, `0${y.slice(0, 3)}-${m}-${d}`, day(3)]) {
+      await field.evaluate((el, value) => {
+        el.value = value;
+        for (const name of ["input", "change"]) el.dispatchEvent(new Event(name, { bubbles: true }));
+      }, value);
+    }
+  } else {
+    // The order the browser's field asks for (day first in the UK, month first in the US).
+    const order = await page.evaluate(() => new Intl.DateTimeFormat().formatToParts(new Date()).filter((p) => p.type !== "literal").map((p) => p.type));
+    await page.keyboard.type(order.map((part) => ({ day: d, month: m, year: y })[part]).join(""), { delay: 30 });
+  }
   await expect(lazard.getByText("In 3 days")).toBeVisible();
   // The dated one goes first, but only once you've left the field.
   await expect(page.locator("#stage-applied .firm").first()).toHaveText("Goldman Sachs");

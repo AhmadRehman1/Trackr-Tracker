@@ -26,7 +26,9 @@ test.beforeEach(async ({ page }) => {
     await route.fulfill({ response: res, body: (await res.text()).replace(/<script[^>]*id="boot-data"[\s\S]*?<\/script>/, "") });
   });
   await page.route("**/api/demo", (route) => route.fulfill({ json: { listings: LISTINGS, statuses: [], firstUpload: null, lastChecked: null } }));
-  await page.route(/\/firms\/bank/, (route) => route.fulfill({ contentType: "text/html", body: '<!doctype html><title>A firm</title><script src="/vt.js"></script><link rel="stylesheet" href="/styles.css"><h1>A firm</h1>' }));
+  // These firms aren't on the server, so their pages are one that is. A cut-down page made up here
+  // set off the browser's own crossfade error now and then, which no real page does.
+  await page.route(/\/firms\/bank/, async (route) => route.fulfill({ response: await route.fetch({ url: new URL("/firms/goldman-sachs", route.request().url()).toString() }) }));
 });
 
 const firm = (page, name) => page.locator("li.firm-group").filter({ has: page.getByText(name, { exact: true }) });
@@ -133,7 +135,7 @@ test("Back from a firm's page comes back to the same place, with the same firms 
   await expect(link).toBeVisible();
   const before = await topOf(firm(page, "Bank 15"));
   await link.click();
-  await expect(page.getByRole("heading", { name: "A firm" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /^Goldman Sachs/ })).toBeVisible();
   await page.goBack();
   await expect(link).toBeVisible();
   await expect.poll(async () => Math.abs((await topOf(firm(page, "Bank 15"))) - before)).toBeLessThanOrEqual(1);

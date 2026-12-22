@@ -72,6 +72,16 @@ addEventListener("hashchange", () => {
   }
 });
 
+// "Find your firm's test" goes to the box ready to type. Followed as a plain
+// link, Safari marks the box as focused but takes no typing, and an iPhone
+// brings up no keyboard: only focus() from the tap itself does.
+document.querySelector('a[href="#prep-q"]')?.addEventListener("click", (e) => {
+  if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  e.preventDefault();
+  input.focus({ preventScroll: true });
+  tools.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+});
+
 byId("prep-find").hidden = false;
 byId("prep-common").hidden = false;
 if (input.value) apply();

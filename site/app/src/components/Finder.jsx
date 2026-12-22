@@ -67,22 +67,28 @@ export default function Finder({ list, firms, drawn, sort, view, type, counts, t
   }, [firms, drawn]);
 
   // The bar is there once the types above the list have gone under the header, until the list ends.
-  useEffect(() => {
-    if (typeof IntersectionObserver !== "function") return;
+  // Measured as you scroll, against the header as it is now: an observer set up with the header's
+  // height as the page loaded never showed the bar at the top of the list on an iPhone.
+  const look = useRef(() => {});
+  look.current = () => {
+    const header = headerHeight();
     const types = document.getElementById("type-chips");
-    const seen = new Map();
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) seen.set(e.target, !e.isIntersecting);
-        setOn(seen.get(types) && !seen.get(list.current));
-      },
-      // As far down as the page goes, so all that isn't in sight is what has gone up under the header.
-      { rootMargin: `-${headerHeight()}px 0px 1000000px` },
-    );
-    io.observe(types);
-    io.observe(list.current);
-    return () => io.disconnect();
+    if (!types || !list.current) return; // the list is on its way out (another tab, a tracker just deleted)
+    setOn(types.getBoundingClientRect().bottom <= header && list.current.getBoundingClientRect().bottom > header);
+  };
+  useEffect(() => {
+    let due = 0;
+    const later = () => (due ||= requestAnimationFrame(() => ((due = 0), look.current())));
+    addEventListener("scroll", later, { passive: true });
+    addEventListener("resize", later);
+    return () => {
+      cancelAnimationFrame(due);
+      removeEventListener("scroll", later);
+      removeEventListener("resize", later);
+    };
   }, []);
+  // And when the list itself changes, which can move it without a scroll.
+  useEffect(() => look.current(), [firms, drawn]);
 
   // A new search, filter or type starts from the top of the list.
   useEffect(() => {
