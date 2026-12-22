@@ -10,6 +10,7 @@ function DrillPage({ drill: d }) {
   const others = DRILLS.filter((x) => x.group === d.group && x.slug !== d.slug);
   return (
     <Page title={`${d.name} practice`} description={d.short} path={`/practice/${d.slug}`} modules={["/practice/run.js"]} bodyClass="drill-page">
+      <div className="page-top drill-top night">
       <section className="page-head drill-head" aria-labelledby="page-title">
         <p className="kicker">
           <a href="/practice">Online test practice</a> · {group[1]}
@@ -17,6 +18,7 @@ function DrillPage({ drill: d }) {
         <h1 id="page-title">{d.name}</h1>
         <p className="lede">{d.short}</p>
       </section>
+      </div>
       <div id="drill" className="drill" data-drill={d.slug}>
         <p className="drill-loading">The drill needs JavaScript to run. If it doesn’t appear, reload the page.</p>
       </div>

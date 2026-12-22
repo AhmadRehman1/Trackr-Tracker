@@ -595,3 +595,14 @@ If any step doesn't work, say which and what you saw.
 - The product shots are WebP now: 0.66 MB for all five, from 1.19 MB.
 - Baseline for the app's JavaScript raised by 2,100 bytes (54,298 to 56,398 as built): the hero's loader and tooltip, the directory and the chart.
 - The halftone and its script and test are gone with the band it was drawn for.
+
+### The City at 6am: the rooms inside (22 December 2026, second pass)
+
+The screens past the front door, looked at one by one (setting up, an empty tracker, drills mid-run, the finder, Stats) and finished:
+
+- Setting up has the 6am email beside it on wide screens, made from today's list and changing with each answer. It's a picture of the answers, so it's hidden from screen readers.
+- An empty My applications shows the climb from Applied to Offer as four towers.
+- Drills: a night masthead, a clock with the time left as a rail, sums as large as they fit, larger figures, balloons over the City, and the result lit up. "Ink" balloons are "Amber" now, as ink can't be seen at night. On phones, only the chosen format explains itself, so Start is close.
+- Fixed-width figures have a slashed zero in Mona Sans, so they're kept to tables.
+- Stats: the main figures first, then every count with a bar. Applications by stage is in stage order.
+- Baseline for the app's JavaScript raised by 745 bytes (56,381 to 57,126 as built) for the example email, the finder's starting points and the Stats bars.

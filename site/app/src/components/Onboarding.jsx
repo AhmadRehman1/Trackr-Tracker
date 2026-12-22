@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useApp } from "../App.jsx";
 import { DEFAULT_TYPES, EMAIL_TYPES, FREQUENCY_OPTIONS, YEARS, pickType, typePicked } from "../lib/constants.js";
+import { describeWhen, displayTitle, isOpenNow, notOpenYet } from "../lib/dates.js";
+import { campusOf, kindsFor, SORTS } from "../lib/listings.js";
 
 // Setting up, the first time someone opens their link. Signing up only asks
 // for an email; once they're in, three short questions, one at a time: the
@@ -21,6 +23,48 @@ const DONE = {
   follows: "You’re all set. Tap “Tell me when it opens” on anything not open yet.",
   off: "You’re all set. Turn emails on any time in Settings.",
 };
+
+// Under the example email: when one comes, by how often they'll hear from us.
+const WHEN = {
+  daily: "Every morning at 6am",
+  weekly: "Once a week, on Mondays",
+  follows: "Only when something you follow opens",
+  off: "No emails. It’s all in your tracker",
+};
+
+/** The email these answers bring, from today's list, over the City. Wide screens only, and only a picture of the answers, so screen readers skip it. */
+function Morning({ listings, name, types, frequency }) {
+  const kinds = kindsFor(types);
+  const mine = listings.filter((l) => l.active && kinds.has(l.kind) && !campusOf(l)).sort(SORTS.open);
+  const open = mine.filter(isOpenNow);
+  const follows = frequency === "follows";
+  // One programme a firm, so one busy firm doesn't fill it.
+  const rows = follows ? mine.filter(notOpenYet).slice(0, 1) : open.filter((l, i) => open.findIndex((o) => o.company === l.company) === i).slice(0, 4);
+  return (
+    <aside className="onb-morning night" aria-hidden="true">
+      <div className={`onb-mail${frequency === "off" ? " is-off" : ""}`}>
+        <p className="onb-from">
+          <b>Ahmad’s Trackr</b> 6:00am
+        </p>
+        <p className="onb-hi">Good morning{name && `, ${name}`}.</p>
+        <p className="onb-sum">{follows ? "One you follow has just opened." : `${open.length} open now in what you picked.`}</p>
+        <ul>
+          {rows.map((l) => {
+            const when = !follows && describeWhen(l);
+            return (
+              <li key={l.key} className="a-rise">
+                <b>{l.company}</b>
+                <span>{displayTitle(l)}</span>
+                <em className={when?.urgent ? "is-soon" : undefined}>{when ? when.label : "Open now"}</em>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+      <p className="onb-when">{WHEN[frequency]}</p>
+    </aside>
+  );
+}
 
 export default function Onboarding({ onDone }) {
   const { data, setData, call, updateView, showToast } = useApp();
@@ -89,6 +133,7 @@ export default function Onboarding({ onDone }) {
 
   return (
     <section className="onboarding" aria-labelledby="onb-title">
+      <div className="onb-ask">
       <p className="onb-count" aria-hidden="true">
         Step {step + 1} of {STEPS.length}
       </p>
@@ -195,6 +240,8 @@ export default function Onboarding({ onDone }) {
           </button>
         </div>
       </form>
+      </div>
+      <Morning listings={data.listings} name={name.trim()} types={types} frequency={frequency} />
     </section>
   );
 }

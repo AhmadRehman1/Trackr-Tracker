@@ -42,9 +42,12 @@ import { gzipSync } from "node:zlib";
  * Plus 2,100 on 22 December 2026 for the City: the hero's tooltip and
  * loader, the firms directory and the closing-dates chart (QA-REPORT.md,
  * The City at 6am). The drawing itself, /skyline.js (8.4 KB), is a file of
- * its own, loaded after the page is up, and isn't counted here.
+ * its own, loaded after the page is up, and isn't counted here. Plus 745
+ * the same day for the example email beside setting up, the finder's
+ * starting points and the bars on the Stats tab (QA-REPORT.md, The City at
+ * 6am: the rooms inside).
  */
-export const BASELINE = 34_234 + 1_549 + 729 + 1_129 + 754 + 344 + 1_344 + 1_290 + 373 + 856 + 218 + 672 + 1_271 + 389 + 759 + 849 + 175 + 130 + 540 + 1_500 + 500 + 2_100;
+export const BASELINE = 34_234 + 1_549 + 729 + 1_129 + 754 + 344 + 1_344 + 1_290 + 373 + 856 + 218 + 672 + 1_271 + 389 + 759 + 849 + 175 + 130 + 540 + 1_500 + 500 + 2_100 + 745;
 export const BUDGET = Math.round(BASELINE * 1.1);
 
 const assets = new URL("../site/dist/assets/", import.meta.url);

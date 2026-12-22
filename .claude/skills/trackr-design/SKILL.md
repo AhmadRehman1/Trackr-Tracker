@@ -77,6 +77,7 @@ Every grey leans to petrol. Text is 4.5:1 or better on what's behind it.
 - Stacked figure and label: start with a gap equal to the label's font size (a
   13px label 13px under its figure). When the two sizes are within 1.25× of
   each other, they're lines of one block at the larger line height, no gap.
+- Fixed-width figures (`tabular-nums`) have a slashed zero in this face: tables only. Clocks, counts and money in running text use the ordinary figures.
 
 ## Space and shape
 - Spacing scale (px): 4, 8, 12, 16, 24, 32, 48, 64, 96.

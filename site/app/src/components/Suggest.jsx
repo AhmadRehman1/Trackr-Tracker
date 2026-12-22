@@ -25,6 +25,9 @@ const GROUPS = [
   { id: "placements", label: "Placements", types: ["placements"] },
 ];
 
+// To start from, before anything's typed.
+const EXAMPLES = ["Quant trading, I’m a second year", "M&A at a boutique bank in London", "Audit or tax near Manchester"];
+
 /**
  * `onStatus({ busy })` and `onStatus({ count })` tell the corner button
  * what's happening; `open` is whether the panel is open (the answer's
@@ -155,6 +158,23 @@ export default function Suggest({ onStatus = () => {}, open = true }) {
       <p className="visually-hidden" role="status">
         {busy ? "Finding programmes…" : picks ? `${picks.length} ${picks.length === 1 ? "programme" : "programmes"} found` : ""}
       </p>
+      {!result && !ask && (
+        <div className="suggest-examples a-fade">
+          <p className="suggest-label">Or start from one of these</p>
+          {EXAMPLES.map((x) => (
+            <button
+              key={x}
+              type="button"
+              onClick={() => {
+                setAsk(x);
+                field.current?.focus();
+              }}
+            >
+              {x}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="suggest-results" ref={results}>
         {busy ? (
           <>

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useApp } from "../App.jsx";
-import { STATUS_LABELS } from "../lib/constants.js";
+import { PIPELINE, STATUS_LABELS } from "../lib/constants.js";
 import { stagger } from "../lib/motion.jsx";
 import OwnerRefs from "./OwnerRefs.jsx";
 import OwnerReviews from "./OwnerReviews.jsx";
@@ -16,13 +16,14 @@ const OFF_HOW = {
   "before this was recorded": "Before this was recorded",
 };
 
-/** Labels with counts, biggest first. */
+/** Labels with counts, each over a bar as long as its share of the biggest. */
 function Counts({ rows, empty = null }) {
   if (!rows.length) return empty && <p>{empty}</p>;
+  const most = Math.max(1, ...rows.map(([, n]) => n));
   return (
     <ol className="owner-list owner-weeks">
       {rows.map(([label, n]) => (
-        <li key={label}>
+        <li key={label} style={{ "--share": n / most }}>
           <span>{label}</span>
           <strong>{n}</strong>
         </li>
@@ -76,68 +77,53 @@ export default function OwnerStats() {
                 </div>
               ))}
             </div>
-            <SourceHealth health={s.health} />
+            <div className="owner-cols">
+              <section>
+                <h2>New people each week</h2>
+                <Counts
+                  rows={[...s.newByWeek]
+                    .reverse()
+                    .map((w, i) => [i === 0 ? "This week" : `Week of ${new Date(`${w.weekStart}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" })}`, w.count])}
+                />
+              </section>
+              <section>
+                <h2>What year they’re in</h2>
+                <p className="muted">Everyone with a tracker, as they said when setting up (or in Settings).</p>
+                <Counts rows={s.years ?? []} empty="No one yet." />
+              </section>
+              <section>
+                <h2>Applications by stage</h2>
+                <Counts rows={[...PIPELINE].filter((k) => s.statuses[k]).map((k) => [STATUS_LABELS[k], s.statuses[k]])} empty="No one’s tracking anything yet." />
+              </section>
+            </div>
             <OwnerRefs />
-            <Referrals />
-            <OwnerReviews />
-            <h2>New people each week</h2>
-            <ol className="owner-list owner-weeks">
-              {[...s.newByWeek].reverse().map((w, i) => (
-                <li key={w.weekStart}>
-                  <span>{i === 0 ? "This week" : `Week of ${new Date(`${w.weekStart}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" })}`}</span>
-                  <strong>{w.count}</strong>
-                </li>
-              ))}
-            </ol>
-            <h2>What year they’re in</h2>
-            <p className="muted">Everyone with a tracker, as they said when setting up (or in Settings).</p>
-            <Counts rows={s.years ?? []} empty="No one yet." />
-            {s.landings.length > 0 && (
-              <>
-                <h2>The page they signed up from</h2>
-                <Counts rows={s.landings} />
-              </>
-            )}
-            <h2>How emails were turned off ({s.emailsOff.total})</h2>
-            {s.emailsOff.total > 0 && (
-              <p className="muted">
-                {s.emailsOff.university} of {s.emailsOff.total} use a university address.
-              </p>
-            )}
-            <Counts rows={s.emailsOff.how.map(([how, n]) => [OFF_HOW[how] ?? how, n])} empty="No one has turned them off." />
-            {s.emailsOff.total > 0 && <Counts rows={s.emailsOff.when.map(([when, n]) => [when[0].toUpperCase() + when.slice(1), n])} />}
-            <h2>Applications by stage</h2>
-            <p>
-              {Object.entries(s.statuses)
-                .map(([k, n]) => `${n} ${STATUS_LABELS[k]?.toLowerCase() ?? k}`)
-                .join(" · ") || "No one's tracking anything yet."}
-            </p>
-            <h2>Most followed (waiting for them to open)</h2>
-            {s.following.top.length ? (
-              <ol className="owner-list">
-                {s.following.top.map((t) => (
-                  <li key={t.key}>
-                    {t.company}: {t.title}
-                    <span className="muted">{t.count} following</span>
-                  </li>
-                ))}
-              </ol>
-            ) : (
-              <p>No one’s following anything yet.</p>
-            )}
-            <h2>Most-tracked programmes</h2>
-            {s.topTracked.length ? (
-              <ol className="owner-list">
-                {s.topTracked.map((t) => (
-                  <li key={`${t.company}${t.title}`}>
-                    {t.company}: {t.title}
-                    <span className="muted">{t.count} tracking</span>
-                  </li>
-                ))}
-              </ol>
-            ) : (
-              <p>Nothing yet.</p>
-            )}
+            <div className="owner-cols">
+              <section>
+                <h2>Most-tracked programmes</h2>
+                <Counts rows={s.topTracked.map((t) => [`${t.company}: ${t.title}`, t.count])} empty="Nothing yet." />
+              </section>
+              <section>
+                <h2>Most followed</h2>
+                <p className="muted">Not open yet, and waiting for an email when they are.</p>
+                <Counts rows={s.following.top.map((t) => [`${t.company}: ${t.title}`, t.count])} empty="No one’s following anything yet." />
+              </section>
+              <section>
+                <h2>How emails were turned off ({s.emailsOff.total})</h2>
+                {s.emailsOff.total > 0 && (
+                  <p className="muted">
+                    {s.emailsOff.university} of {s.emailsOff.total} use a university address.
+                  </p>
+                )}
+                <Counts rows={s.emailsOff.how.map(([how, n]) => [OFF_HOW[how] ?? how, n])} empty="No one has turned them off." />
+                {s.emailsOff.total > 0 && <Counts rows={s.emailsOff.when.map(([when, n]) => [when[0].toUpperCase() + when.slice(1), n])} />}
+              </section>
+              {s.landings.length > 0 && (
+                <section>
+                  <h2>The page they signed up from</h2>
+                  <Counts rows={s.landings} />
+                </section>
+              )}
+            </div>
             <h2>Feedback ({s.feedback.length})</h2>
             {s.feedback.length ? (
               <ul className="owner-list">
@@ -153,6 +139,15 @@ export default function OwnerStats() {
             ) : (
               <p>No messages yet.</p>
             )}
+            <div className="owner-cols owner-forms">
+              <section>
+                <Referrals />
+              </section>
+              <section>
+                <OwnerReviews />
+              </section>
+            </div>
+            <SourceHealth health={s.health} />
           </>
         )}
       </div>
