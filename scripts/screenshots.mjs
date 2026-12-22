@@ -8,7 +8,7 @@
 // Needs Playwright with Chromium (npm i -D playwright, or set PLAYWRIGHT_PATH;
 // CHROMIUM_PATH picks a browser already on the machine).
 import { createServer } from "node:http";
-import { readFile, mkdir } from "node:fs/promises";
+import { readFile, mkdir, writeFile } from "node:fs/promises";
 import { extname, join } from "node:path";
 import { createRequire } from "node:module";
 import { renderEmail } from "../src/email.js";
@@ -55,7 +55,7 @@ const PROGRESS = {
 const STATUSES = ["not_started", "applied", "online_test", "interview", "offer", "rejected", "not_interested"];
 const ME = { me: { name: "Sam", emailsOn: true, frequency: "daily", types: ["spring", "insight", "work", "events"], owner: false }, statuses: STATUSES, firstUpload: day(-30), listings: LISTINGS, progress: PROGRESS };
 
-const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".woff2": "font/woff2", ".webmanifest": "application/manifest+json" };
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp", ".woff2": "font/woff2", ".webmanifest": "application/manifest+json" };
 const server = createServer(async (req, res) => {
   const path = new URL(req.url, "http://x").pathname;
   const send = (status, type, body) => {
@@ -92,24 +92,18 @@ try {
       await page.goto(`${base}/#t=${TOKEN}`, { waitUntil: "networkidle" });
       await page.waitForSelector("#pipeline .card");
       await page.evaluate(() => document.fonts.ready);
-      // No paper grain in the shots: it's the page's paper, not part of the
-      // screen pictured on it, and noise doesn't compress (it makes each PNG
-      // about three times bigger).
-      await page.evaluate(() => {
-        document.body.style.backgroundImage = "none";
-      });
       // Headless Chromium shows date fields in US order whatever the locale;
       // show them as UK students see them on their own devices.
       await page.evaluate(() => {
         for (const input of document.querySelectorAll('input[type="date"]')) {
           const [y, m, d] = input.value.split("-");
           if (!d) {
-            input.style.width = `${input.offsetWidth}px`;
+            Object.assign(input.style, { width: `${input.offsetWidth}px`, boxSizing: "border-box", maxWidth: "100%" });
             input.type = "text";
             input.placeholder = "dd/mm/yyyy";
             continue;
           }
-          input.style.width = `${input.offsetWidth}px`;
+          Object.assign(input.style, { width: `${input.offsetWidth}px`, boxSizing: "border-box", maxWidth: "100%" });
           input.type = "text";
           input.value = `${d}/${m}/${y}`;
         }
@@ -121,9 +115,8 @@ try {
         const bottoms = [...document.querySelectorAll("#pipeline .card, .this-week li")].map((c) => c.getBoundingClientRect().bottom).filter((b) => b <= innerHeight - 8);
         return { x: 0, y: 0, width: innerWidth, height: Math.round(Math.max(...bottoms, innerHeight * 0.6) + 16) };
       }, name === "desktop");
-      await page.screenshot({ path: join(OUT, `app-${name}-${scheme}.png`), fullPage: name === "desktop", clip });
+      await save(page, `app-${name}-${scheme}`, await page.screenshot({ fullPage: name === "desktop", clip }));
       await page.close();
-      console.log(`shots/app-${name}-${scheme}.png`);
     }
   }
 
@@ -145,11 +138,23 @@ try {
   const page = await browser.newPage({ viewport: { width: 640, height: 900 }, deviceScaleFactor: 2 });
   await page.route(`${base}/email`, (route) => route.fulfill({ contentType: "text/html", body: email.html }));
   await page.goto(`${base}/email`, { waitUntil: "networkidle" });
-  await page.screenshot({ path: join(OUT, "email.png") });
-  console.log("shots/email.png");
+  await save(page, "email", await page.screenshot());
 } finally {
   await browser.close();
   server.close();
+}
+
+/** Keeps a screenshot as WebP: a fifth of the PNG's size with the City in it. */
+async function save(page, name, png) {
+  const data = await page.evaluate(async (src) => {
+    const img = Object.assign(new Image(), { src });
+    await img.decode();
+    const canvas = Object.assign(document.createElement("canvas"), { width: img.width, height: img.height });
+    canvas.getContext("2d").drawImage(img, 0, 0);
+    return canvas.toDataURL("image/webp", 0.9);
+  }, `data:image/png;base64,${png.toString("base64")}`);
+  await writeFile(join(OUT, `${name}.webp`), Buffer.from(data.split(",")[1], "base64"));
+  console.log(`shots/${name}.webp`);
 }
 
 async function loadPlaywright() {

@@ -20,13 +20,13 @@ export default function Header() {
     document.getElementById("app-menu-button")?.focus();
   };
   return (
-    <header className="top">
+    <header className="top night">
       <div className="wrap">
         <div className="brand">
           <div>
             <p className="wordmark">
               <a href="/" className="wordmark-link">
-                Ahmad’s <span className="struck">Trackr</span>
+                Ahmad’s Trackr
               </a>
             </p>
             {hello && (

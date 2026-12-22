@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { useApp } from "../App.jsx";
 import { FAMOUS } from "../lib/constants.js";
-import { describeWhen, displayTitle, nextDateOf } from "../lib/dates.js";
+import { daysUntil, describeWhen, displayTitle, nextDateOf } from "../lib/dates.js";
 import { post } from "../lib/api.js";
 import { campusOf } from "../lib/listings.js";
 import { firmPath } from "../lib/firms.js";
 import { InView, reducedMotion, stagger, Words } from "../lib/motion.jsx";
+import Skyline, { firmsOf, Floors } from "./Skyline.jsx";
 import Story, { storyRows } from "./Story.jsx";
 import { arrivalForSignup } from "../lib/arrival.js";
 // The same file /signup.js loads (site/public/email-typo.js), so both forms catch the same slips.
@@ -26,7 +27,8 @@ export default function Landing() {
   const proof = numbers ? proofLine(numbers.listed, data.lastChecked) : null;
   return (
     <div className="landing" id="landing">
-      <section className="hero" id="hero" aria-labelledby="hero-title">
+      <section className="hero night" id="hero" aria-labelledby="hero-title">
+        {data ? <Skyline listings={data.listings} /> : <div className="hero-sky" aria-hidden="true" />}
         <div className="hero-head">
           <p className="kicker live-line">
             <span>Free for UK students</span>
@@ -38,24 +40,30 @@ export default function Landing() {
           <p className="hero-intro">Track your applications and get a reminder before deadlines.</p>
         </div>
         <div className="hero-copy">
-          <div>
-            <JoinForm proof={proof} />
-            <PasteForm />
-            <a className="browse-open" href={numbers?.taking ? "/opportunities?type=all&open-now=1" : "/opportunities?type=all"}>
-              {numbers?.taking ? `Browse open programmes (${numbers.taking.toLocaleString("en-GB")})` : "Browse programmes"}
-            </a>
-          </div>
+          <JoinForm proof={proof} />
+          <PasteForm />
+          <a className="browse-open" href={numbers?.taking ? "/opportunities?type=all&open-now=1" : "/opportunities?type=all"}>
+            {numbers?.taking ? `Browse open programmes (${numbers.taking.toLocaleString("en-GB")})` : "Browse programmes"}
+          </a>
+        </div>
+        <div className="hero-river">
+          <p className="hero-key">Each tower is a firm, each floor a programme: lit if it’s open, red if it closes within a week.</p>
+          <HeroStats numbers={numbers} />
           <JustIn picks={data ? justInPicks(data.listings, data.firstUpload) : []} />
         </div>
+      </section>
+      <section className="product" aria-labelledby="product-title">
+        <h2 className="section-title words-scroll" id="product-title">
+          <Words text="Every application, and what it needs next." />
+        </h2>
         <figure className="shot hero-shot">
           <picture>
-            <source srcSet="/shots/app-phone-dark.png" width="390" height="729" media="(max-width: 560px) and (prefers-color-scheme: dark)" />
-            <source srcSet="/shots/app-phone-light.png" width="390" height="729" media="(max-width: 560px)" />
-            <source srcSet="/shots/app-desktop-dark.png" media="(prefers-color-scheme: dark)" />
-            <img src="/shots/app-desktop-light.png" width="1040" height="1310" alt="The tracker on a laptop: a summary of your applications, what’s due next, and each one on a board by stage: applied, online test and interview." />
+            <source srcSet="/shots/app-phone-dark.webp" width="390" height="729" media="(max-width: 560px) and (prefers-color-scheme: dark)" />
+            <source srcSet="/shots/app-phone-light.webp" width="390" height="729" media="(max-width: 560px)" />
+            <source srcSet="/shots/app-desktop-dark.webp" media="(prefers-color-scheme: dark)" />
+            <img src="/shots/app-desktop-light.webp" width="1040" height="1310" loading="lazy" alt="The tracker on a laptop: a summary of your applications, what’s due next, and each one on a board by stage: applied, online test and interview." />
           </picture>
         </figure>
-        <HeroStats numbers={numbers} />
       </section>
       <Firms open={open} />
       <Story picture={data ? storyRows(storyPicks(data.listings), data.firstUpload) : null} />
@@ -302,38 +310,42 @@ function HeroStats({ numbers }) {
       {stats.map(([n, label]) => (
         <div className="hero-stat" key={label}>
           <dt>{label}</dt>
-          <dd>{n === undefined || n === null ? <span className="sk sk-word" aria-hidden="true" /> : n}</dd>
+          <dd>{n === undefined || n === null ? <span className="sk sk-word" aria-hidden="true" /> : n.toLocaleString("en-GB")}</dd>
         </div>
       ))}
     </dl>
   );
 }
 
+/** The firms as the board in a lobby: the best known first, each with its floors and how many programmes it has. */
 function Firms({ open }) {
-  // Best-known names first, then the rest, as a sample.
-  const all = open ? [...new Set(open.map((l) => l.company))] : null;
-  const names = all ? all.sort((a, b) => fame(b) - fame(a) || a.localeCompare(b)).slice(0, 12) : null;
-  const rest = all ? all.length - names.length : 0;
+  const all = open ? firmsOf(open).sort((a, b) => fame(b.name) - fame(a.name) || b.floors.length - a.floors.length || a.name.localeCompare(b.name)) : null;
+  const shown = all?.slice(0, 24);
+  const rest = all ? all.length - shown.length : 0;
   return (
     <section className="firms" aria-label="Firms on the tracker">
-      <InView as="h2" className="a-view">
+      <InView as="h2" className="section-title a-view">
         Firms with programmes listed today
       </InView>
       {/* Keyed on loading so the names reveal when they arrive, even if the list was already on screen. */}
-      <InView as="ul" key={names ? "names" : "loading"} id="firm-list" className="a-view-list pop" margin="-40px">
-        {names
-          ? [...names.map((n, i) => (
-              <li key={n} style={stagger(i, 14)}>
-                <a href={firmPath(n) ?? `/opportunities?q=${encodeURIComponent(n)}`}>{n}</a>
+      <InView as="ul" key={shown ? "names" : "loading"} id="firm-list" className="directory a-view-list pop" margin="-40px">
+        {shown
+          ? shown.map(({ name, floors }, i) => (
+              <li key={name} style={stagger(i, 14)}>
+                <a href={firmPath(name) ?? `/opportunities?q=${encodeURIComponent(name)}`}>
+                  <Floors states={floors.map((f) => f.state)} />
+                  <span className="directory-name">{name}</span>
+                  <span className="directory-n">{floors.length}</span>
+                </a>
               </li>
-            )),
-            rest > 0 && (
-              <li key="more" className="more" style={stagger(names.length, 14)}>
-                and {rest} more
-              </li>
-            )]
+            ))
           : Array.from({ length: 8 }, (_, i) => <li key={i} className="sk sk-word" />)}
       </InView>
+      {rest > 0 && (
+        <a href="/firms" className="directory-more">
+          See all {all.length} firms
+        </a>
+      )}
     </section>
   );
 }
@@ -366,6 +378,7 @@ function ComingUp({ open }) {
         </h2>
         <p>The next closing dates, live.</p>
       </InView>
+      {listed && <Closings listings={listed} />}
       <div className="closing">
         <InView as="ol" key={upcoming ? "list" : "loading"} id="preview-list" className="preview-list a-view-list">
           {upcoming
@@ -392,9 +405,49 @@ function ComingUp({ open }) {
               ))}
         </InView>
         <a href="/opportunities" id="preview-more" className="preview-more">
-          {listed ? `See all ${listed.length}` : "See all"}
+          {listed ? `See all ${listed.length.toLocaleString("en-GB")}` : "See all"}
         </a>
       </div>
     </section>
+  );
+}
+
+const AHEAD = 42;
+const DAY = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short" });
+
+/** How many programmes close on each of the next six weeks' days: a column a day, a floor a programme. */
+function Closings({ listings }) {
+  const [at, setAt] = useState(null);
+  const days = Array.from({ length: AHEAD }, (_, i) => ({ i, date: DAY.format(new Date(Date.now() + i * 86_400_000)), n: 0 }));
+  for (const l of listings) {
+    const d = l.deadline ? daysUntil(l.deadline) : -1;
+    if (d >= 0 && d < AHEAD) days[d].n++;
+  }
+  const max = Math.max(...days.map((d) => d.n));
+  if (!max) return null;
+  const busiest = days.find((d) => d.n === max);
+  const shown = at ?? busiest;
+  return (
+    <figure className="closings night">
+      <figcaption>
+        <strong>{shown.n}</strong> {shown.n === 1 ? "programme closes" : "programmes close"} {shown.i === 0 ? "today" : shown.i === 1 ? "tomorrow" : `on ${shown.date}`}
+        {!at && <span>, the busiest day in the next six weeks</span>}
+      </figcaption>
+      <ol onMouseLeave={() => setAt(null)}>
+        {days.map((d) => (
+          <li key={d.i} className={`${d.i <= 7 ? "is-hot" : ""}${shown === d || shown.i === d.i ? " is-at" : ""}`} onMouseEnter={() => setAt(d)} onClick={() => setAt(d)}>
+            <span className="closings-bar" style={{ height: `${(d.n / max) * 100}%` }} />
+            <span className={d.i % 7 ? "visually-hidden" : "closings-day"}>
+              {d.i ? d.date.replace(/^\w+,? /, "") : "Today"}
+              <span className="visually-hidden">: {d.n}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
+      <p className="closings-key">
+        <span className="is-hot">Closes within a week</span>
+        <span>Closes later</span>
+      </p>
+    </figure>
   );
 }

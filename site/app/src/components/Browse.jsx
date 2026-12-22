@@ -7,6 +7,7 @@ import { byFirm, campusOf, cityCounts, soonestOf, filtersOn, isNew, matchingList
 import { TAG_GROUPS, TAGS } from "../lib/tags.js";
 import { Launcher } from "./Assistant.jsx";
 import { useGlide, useLinger } from "../lib/motion.jsx";
+import { Floors, lightOf } from "./Skyline.jsx";
 import Card, { SkeletonCard } from "./Card.jsx";
 import StatsBar from "./StatsBar.jsx";
 
@@ -211,7 +212,7 @@ export default function Browse() {
         {TYPES.filter((t) => t.tab !== false).filter((t) => t.id === type || t.id === "all" || !counts || counts[t.id] > 0).map((t) => (
           <button key={t.id} type="button" className="type-tab press" aria-pressed={type === t.id} data-type={t.id} onClick={() => updateView({ type: t.id })}>
             {t.label}
-            {counts && <span className="count"> {counts[t.id]}</span>}
+            {counts && <span className="count"> {counts[t.id].toLocaleString("en-GB")}</span>}
           </button>
         ))}
       </div>
@@ -323,6 +324,7 @@ function Firm({ firm, open, onToggle, showKind, data, listStatus, saveProgress, 
       <h3 className="firm-head">
         <button type="button" aria-expanded={open} aria-controls={id} onClick={onToggle}>
           <span className="apply-caret" aria-hidden="true"></span>
+          <Floors states={firm.rows.map(({ item }) => lightOf(item))} />
           <span className="firm-info">
             <span className="firm">{firm.company}</span>
             {fresh && <span className="badge new">New</span>}

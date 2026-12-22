@@ -89,11 +89,6 @@ test("every static page is up to date with its JSX", { skip: !appPackages && "si
   for (const [file, html] of Object.entries(pages)) assert.equal(read(file), html, `${file} is out of date: run npm run pages in site/app`);
 });
 
-test("the halftone in the closing band is up to date with its script", async () => {
-  const { renderHalftone } = await import("../scripts/halftone.mjs");
-  assert.equal(read("halftone.svg"), renderHalftone(), "run: node scripts/halftone.mjs");
-});
-
 test("robots.txt lets Google crawl the per-firm copies of the sign-up and list pages, so it sees their canonical link", () => {
   const robots = read("robots.txt");
   const disallowed = [...robots.matchAll(/^Disallow: (.+)$/gm)].map((m) => m[1].trim());

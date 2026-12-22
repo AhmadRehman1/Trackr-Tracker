@@ -68,7 +68,7 @@ export default function Welcome({ tab }) {
   };
 
   return (
-    <section className="welcome" aria-labelledby="app-title">
+    <section className="welcome night" aria-labelledby="app-title">
       <div className="welcome-head">
         <p className="kicker a-rise" style={stagger(0)}>
           {TODAY.format(new Date())}

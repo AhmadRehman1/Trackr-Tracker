@@ -6,7 +6,7 @@ for (const path of ["/", "/opportunities", ...STATIC_PAGES, ...FIRM_PAGES]) {
     expect(res.status()).toBe(200);
     await expect(page).toHaveTitle(/Ahmad's Trackr/);
     await expect(page.locator("h1:visible")).toHaveCount(1);
-    expect(await page.evaluate(async () => (await document.fonts.ready, document.fonts.check("15px 'Schibsted Grotesk'")))).toBe(true);
+    expect(await page.evaluate(async () => (await document.fonts.ready, document.fonts.check("15px 'Mona Sans'")))).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
   });
 }

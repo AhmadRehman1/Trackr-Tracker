@@ -4,6 +4,7 @@ import Page from "../components/Page.jsx";
 export default function NotFound() {
   return (
     <Page title="Page not found" doc bodyClass="not-found">
+      <div className="lost night">
       <p className="kicker">404</p>
       <h1>This page doesn’t exist</h1>
       <p>The link may be mistyped or out of date.</p>
@@ -14,6 +15,7 @@ export default function NotFound() {
         <li><a href="/test-prep">Test preparation</a></li>
         <li><a href="/faq">Questions</a></li>
       </ul>
+      </div>
     </Page>
   );
 }

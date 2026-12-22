@@ -80,7 +80,7 @@ function list(listings) {
 function siteHeader() {
   const group = (id, label, links, two) => `<div class="menu-group"><button type="button" class="nav-link nav-trigger" id="trigger-${id}" aria-expanded="false" aria-controls="menu-${id}">${label}<span class="caret" aria-hidden="true"></span></button>
 <div class="nav-panel" id="menu-${id}" hidden><ul class="panel-list${two ? " two" : ""}">${links.map(([href, title, text]) => `<li><a href="${esc(href)}"><strong>${esc(title)}</strong><span>${esc(text)}</span></a></li>`).join("")}</ul></div></div>`;
-  return `<header class="top"><div class="wrap"><div class="brand"><a href="/" class="wordmark-link"><span class="wordmark">Ahmad’s <span class="struck">Trackr</span></span></a>
+  return `<header class="top night"><div class="wrap"><div class="brand"><a href="/" class="wordmark-link"><span class="wordmark">Ahmad’s Trackr</span></a>
 <nav class="guest-nav" aria-label="Site">${group("product", "Product", PRODUCT, true)}${group("resources", "Resources", RESOURCES, false)}<a href="/signin" class="nav-link" id="sign-in">Sign in</a> <a href="/signup" rel="nofollow" class="button small lift" data-start="">Get started</a> <button type="button" class="nav-link menu-button" id="menu-button" aria-expanded="false" aria-controls="mobile-menu">Menu</button></nav></div></div></header>`;
 }
 
@@ -105,18 +105,19 @@ function justInHtml(picks) {
 export function heroHtml({ listings, firstUpload = null, lastChecked = null }, now = new Date()) {
   const n = liveNumbers(listings, firstUpload);
   const proof = proofLine(n.listed, lastChecked, now) ?? "";
-  const stat = (value, label) => `<div class="hero-stat"><dt>${label}</dt><dd>${value}</dd></div>`;
-  return `<div class="landing" id="landing"><section class="hero" id="hero" aria-labelledby="hero-title">
+  const stat = (value, label) => `<div class="hero-stat"><dt>${label}</dt><dd>${value.toLocaleString("en-GB")}</dd></div>`;
+  return `<div class="landing" id="landing"><section class="hero night" id="hero" aria-labelledby="hero-title">
+<div class="hero-sky" aria-hidden="true"></div>
 <div class="hero-head"><p class="kicker live-line"><span>Free for UK students</span>${n.fresh ? `<span class="live-new">${n.fresh} new this week</span>` : ""}</p>
 <h1 id="hero-title">Spring weeks, internships and placements, <span class="hero-mark">in one place.</span></h1><p class="hero-intro">Track your applications and get a reminder before deadlines.</p></div>
-<div class="hero-copy"><div><form class="join-form" id="join-form" novalidate><div class="join-field"><label for="join-email">Email address</label><p class="hint" id="join-email-hint">Any email address works</p><input id="join-email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com" aria-describedby="join-email-hint" required></div><input class="trap" name="trap" tabindex="-1" autocomplete="off" aria-hidden="true" hidden><button type="submit" id="join-button" class="lift">Get my tracker</button></form>
+<div class="hero-copy"><form class="join-form" id="join-form" novalidate><div class="join-field"><label for="join-email">Email address</label><p class="hint" id="join-email-hint">Any email address works</p><input id="join-email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com" aria-describedby="join-email-hint" required></div><input class="trap" name="trap" tabindex="-1" autocomplete="off" aria-hidden="true" hidden><button type="submit" id="join-button" class="lift">Get my tracker</button></form>
 <p class="join-proof" id="join-proof">${esc(proof)}</p>
 <p id="join-note" class="join-note" role="status" aria-live="polite">We’ll email you a link to sign in. No password needed.</p>
 <p class="hint signup-legal">By signing up you agree to our <a href="/terms">terms</a> and <a href="/privacy">privacy policy</a>.</p>
 <a class="browse-open" href="/opportunities?type=all${n.taking ? "&amp;open-now=1" : ""}">${n.taking ? `Browse open programmes (${n.taking.toLocaleString("en-GB")})` : "Browse programmes"}</a></div>
-${justInHtml(justInPicks(listings, firstUpload))}</div>
-<figure class="shot hero-shot"><picture><source srcset="/shots/app-phone-dark.png" width="390" height="729" media="(max-width: 560px) and (prefers-color-scheme: dark)"><source srcset="/shots/app-phone-light.png" width="390" height="729" media="(max-width: 560px)"><source srcset="/shots/app-desktop-dark.png" media="(prefers-color-scheme: dark)"><img src="/shots/app-desktop-light.png" width="1040" height="1310" alt="The tracker on a laptop: a summary of your applications, what’s due next, and each one on a board by stage: applied, online test and interview."></picture></figure>
+<div class="hero-river"><p class="hero-key">Each tower is a firm, each floor a programme: lit if it’s open, red if it closes within a week.</p>
 <dl id="hero-stats" class="hero-stats">${stat(n.listed, "listed")}${stat(n.taking, "taking applications")}${stat(n.firms, "firms")}</dl>
+${justInHtml(justInPicks(listings, firstUpload))}</div>
 </section></div>`;
 }
 
@@ -133,7 +134,7 @@ export function pageBody(page, data) {
   const notOpen = current.filter((l) => !isOpen(l, today())).sort((a, b) => a.company.localeCompare(b.company));
   const unconfirmed = notOpen.filter((l) => deadlineStatus({ ...l, active: true }).id === "unconfirmed");
   const later = notOpen.filter((l) => !unconfirmed.includes(l));
-  const header = `<header class="top"><div class="wrap"><div class="brand"><a href="/" class="wordmark-link"><span class="wordmark">Ahmad's <span class="struck">Trackr</span></span></a>
+  const header = `<header class="top night"><div class="wrap"><div class="brand"><a href="/" class="wordmark-link"><span class="wordmark">Ahmad's Trackr</span></a>
 <nav class="seo-nav" aria-label="Site"><a href="/opportunities">Opportunities</a> <a href="/firms">Firms</a> <a href="/how-it-works">How it works</a> <a href="/test-prep">Test preparation</a> <a href="/practice">Test practice</a> <a href="/faq">Questions</a> <a href="/signup">Get started</a></nav></div></div></header>`;
   if (page === "home") {
     return `<div class="ssr"><a class="skip" href="#hero">Skip to sign-up</a>

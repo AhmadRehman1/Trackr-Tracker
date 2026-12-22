@@ -110,7 +110,7 @@ export default function Terms() {
       <h2 id="ip">10. Our intellectual property</h2>
       <p>10.1 The site’s design, text, code, logo, the selection and arrangement of listings, and the other material we create are owned by Ahmad Rehman or used with permission. They are protected by copyright, database right and other laws.</p>
       <p>10.2 You may view and use the service for your own personal, non-commercial purposes, and share links to the site. Any other use, including copying or adapting our material, needs our written permission.</p>
-      <p>10.3 The names “Ahmad’s Trackr” and the struck-through Trackr logo may not be used in a way that suggests we endorse or are connected with anything without our permission.</p>
+      <p>10.3 The names “Ahmad’s Trackr” and its logo may not be used in a way that suggests we endorse or are connected with anything without our permission.</p>
       <h2 id="availability">11. Availability and changes to the service</h2>
       <p>11.1 We aim to keep the service running, but do not promise that it will always be available, uninterrupted, error-free or secure. It may be unavailable because of maintenance, faults, problems with our providers or the websites we gather listings from, or events beyond our control.</p>
       <p>11.2 We may change, add or remove features, sources or listings at any time, for example to improve the service, respond to changes on other websites or comply with the law.</p>
