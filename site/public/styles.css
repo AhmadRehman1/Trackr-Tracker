@@ -1420,6 +1420,19 @@ html { overflow-x: clip; }
   .plan-days li { font-size: 12px; padding-top: 8px; }
   .plan-days li:not(.is-test) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
+/* Saved searches, under the list's own search (Browse.jsx). */
+.saved { margin: 20px 0 0; }
+.saved h2 { margin: 0 0 4px; font-family: inherit; font-size: 13px; font-weight: 600; font-stretch: normal; line-height: 1.5; letter-spacing: 0; color: var(--muted); }
+.saved ul { list-style: none; margin: 0; padding: 0; }
+.saved li { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; border-top: 1px solid var(--border); }
+.saved button { appearance: none; border: 0; background: none; font: inherit; cursor: pointer; padding: 9px 0; min-height: 40px; }
+.saved .saved-go { flex: 1; min-width: 0; text-align: left; font-size: 14px; font-weight: 600; line-height: 1.4; color: var(--text); overflow-wrap: anywhere; }
+.saved-go:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 0.2em; }
+.saved-new { display: inline-block; margin-left: 8px; padding: 0 6px; border-radius: 2px; background: var(--lit); color: var(--on-lit); font-size: 12px; font-weight: 600; line-height: 18px; }
+.saved .saved-off { flex: none; font-size: 13px; color: var(--muted); }
+.saved-off:hover { color: var(--text); text-decoration: underline; }
+.search-kept { font-size: 14px; color: var(--muted); }
+
 /* Applications with no news for weeks, folded under one line (Quiet.jsx). */
 .gone-quiet { margin: 8px 0 0; }
 .quiet-toggle { appearance: none; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 0; border: 0; background: none; color: var(--text); font: inherit; font-size: 15px; font-weight: 600; text-align: left; cursor: pointer; }
