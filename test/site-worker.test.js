@@ -1396,6 +1396,18 @@ test("a firm's events are shown under their day, not as having no date", async (
   assert.equal([...html.matchAll(/<a class="floor /g)].length, 3);
 });
 
+test("a spring week with a start day but no closing date has no date to apply by, and isn't an event to turn up to", async () => {
+  const s = firmSite();
+  const week = (key, rest) => ({ key: `t:${key}`, company: "Week Co", title: `Spring ${key}`, kind: "Spring week", url: "https://example.com/w", eventDate: "2099-04-07", ...rest });
+  await s.listings([week("a", { details: "London, 7–9 April 2099" }), week("b", { details: "Leeds" })]);
+  const html = await (await s.get("/firms/week-co")).text();
+  assert.match(html, /none taking applications yet, 2 dates not confirmed/);
+  assert.doesNotMatch(html, /id="events"/);
+  const undated = html.slice(html.indexOf('id="undated"'), html.indexOf("<aside"));
+  assert.match(undated, /Spring a[\s\S]*?<p class="meta">Spring week\u00a0· London, 7–9 April 2099</, "its day is said once");
+  assert.match(undated, /Spring b[\s\S]*?<p class="meta">Spring week on 7 April 2099\u00a0· Leeds</);
+});
+
 test("a firm page ends with more firms taking applications, its own kind first and never itself", async () => {
   const s = firmSite();
   const l = (company, tags, rest = {}) => ({ key: `t:${company}`, company, title: "Summer Analyst", kind: "Summer internship", deadline: "2099-01-10", tags, ...rest });

@@ -226,6 +226,20 @@ export const PROGRAMMES = [
     verified: { on: "2026-12-10", by: "firm" },
     until: "2027-01-18",
   },
+  // CD&R's own application page (Ahmad, 22 Dec 2026): open now, no closing date given.
+  // "Available for 7th to 9th April 2027 (N.B. CD&R will cover travel to London and accommodation costs)"
+  {
+    id: "cdr-spring-insight-2027",
+    company: "CD&R",
+    title: "CD&R Spring Insight Programme 2027",
+    url: "https://apptrkr.io/cdr/cdr-spring-insight-programme-2027",
+    kind: "Spring week",
+    details: "Private equity · London, 7–9 April 2027 · Travel and accommodation covered",
+    years: { first: false, quote: "Students completing their studies (Bachelor’s and Masters’) between 2027 and 2028 with availability for internships in 2028", from: "hand" },
+    eventDate: "2027-04-07",
+    verified: { on: "2026-12-22", by: "firm" },
+    until: "2027-04-07",
+  },
 ];
 
 /**

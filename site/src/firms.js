@@ -222,8 +222,10 @@ function row(l, firm, now, { shared = false, dated = false, id = true } = {}) {
     .split("·")
     .map((part) => part.trim().replace(/, (United Kingdom|UK)$/, ""))
     .filter((part) => part && !/^(Register interest|Not open yet|Rolling deadline)/.test(part));
+  // The day it's on, unless its heading or its own details say so ("London, 7–9 April 2027").
+  const sayDay = l.eventDate && (l.deadline || l.kind !== "Event") && !said.some((part) => part.includes(longDay(l.eventDate, now).split(" ")[1]));
   const early = l.deadline && deadlineStatus(l).id === "closingEarly" ? "May close early" : null;
-  const details = [dated ? (when?.text ?? (later ? "Opening later" : null)) : null, l.deadline && l.eventDate ? `${l.kind} on ${longDay(l.eventDate, now)}` : l.kind, years, ...said, early].filter(Boolean);
+  const details = [dated ? (when?.text ?? (later ? "Opening later" : null)) : null, sayDay ? `${l.kind} on ${longDay(l.eventDate, now)}` : l.kind, years, ...said, early].filter(Boolean);
   const title = external(l.url) ? `<a class="title" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(titleOf(l))}<span class="visually-hidden"> (opens in a new tab)</span></a>` : `<span class="title">${esc(titleOf(l))}</span>`;
   const steps = open ? stepsOf(l) : [];
   const share = `/firms/${firm.slug}?l=${encodeURIComponent(l.key)}`;
@@ -465,9 +467,11 @@ ${svg}
 /** The page's own content: what goes in faq.html's <main>, before its closing call to action. `firms` (every firm) adds firms like it at the end. */
 export function firmBody(firm, { sharedKey = null, now = today(), year = cycleYear(), firms = null } = {}) {
   const open = firm.listings.filter((l) => isOpen(l, now));
-  // An event with a day of its own isn't "no date", even with no closing date for signing up.
-  const events = firm.listings.filter((l) => unconfirmed(l, now) && l.eventDate);
-  const undated = firm.listings.filter((l) => unconfirmed(l, now) && !l.eventDate);
+  // An event with a day of its own isn't "no date", even with no closing date for
+  // signing up. A spring week with one is: it's the day it starts, and you apply long before.
+  const onItsDay = (l) => l.kind === "Event" && l.eventDate;
+  const events = firm.listings.filter((l) => unconfirmed(l, now) && onItsDay(l));
+  const undated = firm.listings.filter((l) => unconfirmed(l, now) && !onItsDay(l));
   const rest = firm.listings.filter((l) => !open.includes(l) && !unconfirmed(l, now));
   const [due, later] = [rest.filter(isDue), rest.filter((l) => !isDue(l))];
   const unsure = undated.length;
