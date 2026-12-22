@@ -105,3 +105,37 @@ test("back online, a save waiting to try again goes straight away", async () => 
   assert.equal(saver.busy(), false);
   assert.equal(statuses.at(-1), "Saved");
 });
+
+const daysBack = (n) => new Date(Date.now() - n * 86_400_000).toISOString();
+const isoDay = (n) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
+
+test("quietOnes: weeks with no news, counted from the last change or the test or interview, whichever is later", async () => {
+  const { quietOnes, spell } = await import("../site/app/src/lib/board.js");
+  const listings = ["old", "fresh", "ahead", "test", "offer", "none", "undated"].map((key) => ({ key }));
+  const progress = {
+    old: { status: "applied", updatedAt: daysBack(40) },
+    fresh: { status: "applied", updatedAt: daysBack(20) },
+    ahead: { status: "applied", updatedAt: daysBack(60), nextStep: isoDay(2) }, // a date still to come
+    test: { status: "interview", updatedAt: daysBack(50), nextStep: isoDay(-12) },
+    offer: { status: "offer", updatedAt: daysBack(90) },
+    undated: { status: "applied" }, // from before this was kept
+  };
+  const quiet = quietOnes(listings, progress);
+  assert.deepEqual(quiet.map((q) => [q.l.key, q.since]), [["old", "news"], ["test", "interview"]]);
+  assert.equal(quiet[0].days, 40);
+  assert.deepEqual([10, 20, 40, 70, 95].map(spell), ["10 days", "2 weeks", "5 weeks", "2 months", "3 months"]);
+});
+
+test("the season's counts: how many got at least that far, and only lines with something in them", async () => {
+  const { seasonCounts, seasonLines, skylineOf, SIZE } = await import("../site/app/src/lib/recap.js");
+  const of = (...list) => Object.fromEntries(list.map((status, i) => [i, { status, note: "secret" }]));
+  const p = of("applied", "applied", "online_test", "interview", "offer", "rejected", "not_interested", "not_started");
+  assert.deepEqual(seasonCounts(p), { applied: 6, tests: 3, interviews: 2, offers: 1 });
+  assert.deepEqual(seasonLines(seasonCounts(p)), ["6 applications", "3 online tests", "2 interviews", "1 offer"]);
+  assert.deepEqual(seasonLines(seasonCounts(of("applied"))), ["1 application"]);
+  // A tower for each application, all of them in the picture, and the same picture each time.
+  const towers = skylineOf(p);
+  assert.equal(towers.length, 6);
+  assert.deepEqual(skylineOf(p), towers);
+  for (const n of [5, 25, 60, 140]) for (const t of skylineOf(of(...Array.from({ length: n }, (_, i) => ["applied", "rejected", "online_test", "offer"][i % 4])))) assert.ok(t.x > -40 && t.x + t.w < SIZE[0] + 40, `${n}: ${t.x}`);
+});

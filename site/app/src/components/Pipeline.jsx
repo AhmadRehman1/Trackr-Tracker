@@ -6,6 +6,7 @@ import { ACTIVE, CLOSED, floorOf } from "../lib/board.js";
 import { daysUntil, formatDate } from "../lib/dates.js";
 import { useDragToStage } from "../lib/drag.js";
 import { flash, Reveal, reducedMotion, useGlide } from "../lib/motion.jsx";
+import Quiet from "./Quiet.jsx";
 import BoardCard, { openCards } from "./BoardCard.jsx";
 import { SkeletonCard } from "./Card.jsx";
 
@@ -18,6 +19,9 @@ const STAGE_EMPTY = {
   interview: "No interviews yet. When you’re invited, paste the email above.",
   offer: "No offers yet. This is where they land.",
 };
+
+// A season worth a picture: this many applications.
+const RECAP_FROM = 5;
 
 /** A stage as a tower: a floor for each application in it, red when its date is within a week, lit when it's later. The words beside it say the same. */
 function Tower({ floors }) {
@@ -122,6 +126,21 @@ export default function Pipeline() {
     setTimeout(() => document.getElementById(`card-${key}`)?.scrollIntoView({ block: "start", behavior: reducedMotion() ? "auto" : "smooth" }), reducedMotion() ? 0 : 480);
   };
 
+  // "Share your season" (Recap.jsx), fetched when it's asked for.
+  const [recap, setRecap] = useState(false);
+  const [Recap, setRecapCode] = useState(null);
+  const openRecap = () => {
+    setRecap(true);
+    if (!Recap)
+      import("./Recap.jsx").then(
+        (m) => setRecapCode(() => m.default),
+        () => {
+          setRecap(false);
+          showToast("Couldn’t open that. Check your connection and try again.");
+        },
+      );
+  };
+
   // The plan for the next online test (TestPlan.jsx), fetched only by someone who has one coming.
   const [TestPlan, setPlanCode] = useState(null);
   const [planFailed, setPlanFailed] = useState(false);
@@ -217,6 +236,7 @@ export default function Pipeline() {
           }}
         />
       )}
+      <Quiet data={data} onMove={move} saveProgress={saveProgress} showToast={showToast} />
       {active && <StageBar stages={stages} floors={floors} />}
       {active && (
         <p className="board-key">
@@ -254,6 +274,23 @@ export default function Pipeline() {
             <div className="closed-board">{CLOSED.filter((s) => stages[s].length).map(stage)}</div>
           </Reveal>
         </div>
+      )}
+      {tracked.length >= RECAP_FROM && (
+        <p className="recap-open">
+          <button type="button" className="button quiet press" id="recap-open" onClick={openRecap}>
+            Share your season
+          </button>
+          <span>A picture of how it’s going, with no firms named.</span>
+        </p>
+      )}
+      {recap && Recap && (
+        <Recap
+          data={data}
+          onClose={() => {
+            setRecap(false);
+            requestAnimationFrame(() => document.getElementById("recap-open")?.focus({ preventScroll: true }));
+          }}
+        />
       )}
       {/* While a card is being dragged: the two stages that aren't columns, at the foot of the screen. */}
       {dragging && (

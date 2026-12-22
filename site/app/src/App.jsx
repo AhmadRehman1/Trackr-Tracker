@@ -489,7 +489,7 @@ export default function App({ boot }) {
       }
       setData((d) => ({
         ...d,
-        progress: { ...d.progress, [key]: { status: "not_started", note: "", nextStep: null, ...d.progress[key], ...change } },
+        progress: { ...d.progress, [key]: { status: "not_started", note: "", nextStep: null, ...d.progress[key], ...change, updatedAt: new Date().toISOString() } },
       }));
       if (demo) setSave("Saved on this device");
       else saver.queue(key, change, delay);
