@@ -67,14 +67,15 @@ export default function Finder({ list, firms, drawn, sort, view, type, counts, t
   }, [firms, drawn]);
 
   // The bar is there once the types above the list have gone under the header, until the list ends.
-  // Measured as you scroll, against the header as it is now: an observer set up with the header's
-  // height as the page loaded never showed the bar at the top of the list on an iPhone.
+  // Starting the list from its top (a new filter or type) can leave the types' foot exactly at the
+  // header's: a fraction of a pixel under it in Safari, so the bar hid. Their last 16px count as
+  // gone, which the bar covers anyway.
   const look = useRef(() => {});
   look.current = () => {
     const header = headerHeight();
     const types = document.getElementById("type-chips");
     if (!types || !list.current) return; // the list is on its way out (another tab, a tracker just deleted)
-    setOn(types.getBoundingClientRect().bottom <= header && list.current.getBoundingClientRect().bottom > header);
+    setOn(types.getBoundingClientRect().bottom <= header + 16 && list.current.getBoundingClientRect().bottom > header);
   };
   useEffect(() => {
     let due = 0;

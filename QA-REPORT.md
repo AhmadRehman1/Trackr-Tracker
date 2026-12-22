@@ -739,4 +739,4 @@ Not checked: real iPhones and Safari (dragging isn't used on touch), and screen 
 - skyline.js is about 12.2 KB gzipped (8.4 before), loaded after the page is up.
 - In the list, a date being typed was saved with the years 0002, 0020 and 0202 on the way, as the board did. Only a whole date is saved now.
 - Two searches for the A to Z were built the same day on two branches; one is left, with the best of both.
-- Found by the iPhone tests on GitHub, and fixed: "Find your firm's test" marked the search box but took no typing; the list's bar hid itself when the list was at its top (after picking a filter); "Practise" beside a test due this week was under 24px. The bar is measured as you scroll now, not by an observer set up once.
+- Found by the iPhone tests on GitHub, and fixed: "Find your firm's test" marked the search box but took no typing; the list's bar hid itself when the list was at its top (after picking a filter); "Practise" beside a test due this week was under 24px. There the type buttons end exactly at the header's foot, and Safari rounds the other way, so their last 16px count as gone.

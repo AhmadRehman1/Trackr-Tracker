@@ -76,6 +76,11 @@ test("on a phone a bar stays with you: where you are, search, type and filters",
   await bar.getByLabel("Type").selectOption("placements");
   await expect(page.locator("li.firm-group").first()).toBeInViewport();
   await expect(bar).toBeVisible();
+  // Even with the types a few pixels under the header: at the list's top they end right at its foot, and
+  // which side of it they land on is down to the browser's rounding.
+  await page.evaluate(() => scrollBy({ top: document.getElementById("type-chips").getBoundingClientRect().bottom - document.querySelector(".top").offsetHeight - 6, behavior: "instant" }));
+  await page.waitForTimeout(400);
+  await expect(bar).toBeVisible();
   await bar.getByLabel("Type").selectOption("all");
 
   // Filters open under the bar, and say what they'd show.
