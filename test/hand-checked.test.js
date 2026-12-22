@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { applyHandChecks, CDR_SPRING_INSIGHT, CHECKED_18_DEC, CHECKED_20_DEC, CHECKED_22_DEC, FIXED_7_DEC, HAND_CHECKED, HAND_CHECKED_UNTIL, HAND_CHECKS } from "../src/hand-checked.js";
+import { applyHandChecks, CDR_SPRING_INSIGHT, CHECKED_18_DEC, CHECKED_20_DEC, CHECKED_22_DEC, FIXED_7_DEC, FOR_SCHOOLS_22_DEC, HAND_CHECKED, HAND_CHECKED_UNTIL, HAND_CHECKS } from "../src/hand-checked.js";
 import { CHECKED_5_DEC } from "../src/hand-checked-dec.js";
 import { firstYearsOf } from "../src/years.js";
 
@@ -41,7 +41,7 @@ test("applyHandChecks: checks go stale, so nothing applies after HAND_CHECKED_UN
 
 test("each check says what was found, once per listing; closed means nothing else", () => {
   assert.ok(NOW.toISOString().slice(0, 10) <= HAND_CHECKED_UNTIL);
-  for (const list of [HAND_CHECKED, CHECKED_5_DEC, FIXED_7_DEC, CHECKED_18_DEC, CHECKED_20_DEC, CHECKED_22_DEC]) {
+  for (const list of [HAND_CHECKED, CHECKED_5_DEC, FIXED_7_DEC, CHECKED_18_DEC, CHECKED_20_DEC, CHECKED_22_DEC, FOR_SCHOOLS_22_DEC]) {
     const seen = new Set();
     for (const c of list) {
       assert.ok(c.title && /^https?:\/\//.test(c.url), JSON.stringify(c));
@@ -279,4 +279,12 @@ test("only CD&R's two are joined: other firms' titles that differ the same way a
   const other = { company: "CD&R", title: "Private Equity Internship Programme 2026/27", url: "https://www.cdr.com/", application: { rolling: true } };
   applyHandChecks([{ entries: [other] }], { now: CDR_NOW });
   assert.deepEqual([other.url, other.details, other.eventDate, other.application.rolling], ["https://www.cdr.com/", undefined, undefined, true]);
+});
+
+test("applyHandChecks: PKF Smith Cooper's work experience is for school pupils, so it's left out; its internship stays", () => {
+  const pupils = { company: "PKF Smith Cooper", title: "Work Experience 2027", url: "https://pkfsmithcooper.teamtailor.com/jobs/8571164-work-experience-2027" };
+  const internship = { company: "PKF Smith Cooper", title: "Internship - Summer 2027", url: "https://pkfsmithcooper.teamtailor.com/" };
+  const results = [{ entries: [pupils, internship] }];
+  assert.deepEqual(applyHandChecks(results, { now: NOW }), [pupils]);
+  assert.deepEqual(results[0].entries, [internship]);
 });
