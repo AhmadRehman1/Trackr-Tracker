@@ -29,6 +29,9 @@ const keyRows = (key) =>
     .join("")}</table></td></tr>
 `;
 
+// "2026-12-24", whatever the machine's own time zone.
+const LONDON_DAY = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/London", year: "numeric", month: "2-digit", day: "2-digit" });
+
 const gap = (height) => `<tr><td style="font-size:0;line-height:0;height:${height}px;">&nbsp;</td></tr>\n`;
 
 function itemHtml(site, item) {
@@ -45,7 +48,8 @@ function pictureCard(site, item) {
   return card([`<tr><td style="padding:0;">${item.link ? `<a href="${site.url}${item.link[0]}" style="text-decoration:none;">${img}</a>` : img}</td></tr>`, cardRow(itemHtml(site, item), { first: true, pad: "18px 20px 20px" })]) + gap(16);
 }
 
-export function renderUpdate(person, site, update = UPDATES[0]) {
+export function renderUpdate(person, site, update = UPDATES[0], now = new Date()) {
+  const greeting = update.greeting && LONDON_DAY.format(now) <= update.greeting.until ? update.greeting : null;
   const tracker = personLink(site, person);
   const all = `${site.url}/whats-new`;
   const stop = `${tracker}&stop=1`;
@@ -58,6 +62,7 @@ export function renderUpdate(person, site, update = UPDATES[0]) {
   return {
     subject: update.subject,
     text: [
+      ...(greeting ? [`${greeting.top}.`] : []),
       `${hello}${update.lede}`,
       ...(update.key ? [update.key.map(([, line]) => `${line}.`).join("\n")] : []),
       ...(update.button ? [`${words}: ${to}`] : []),
@@ -65,6 +70,7 @@ export function renderUpdate(person, site, update = UPDATES[0]) {
       `Open your tracker: ${tracker}`,
       `This list on the site: ${all}`,
       `Something not working, or missing? Reply to this email.`,
+      ...(greeting ? [greeting.end] : []),
       `${once} ${why}`,
       `Stop these emails: ${stop}`,
     ].join("\n\n") + "\n",
@@ -72,8 +78,8 @@ export function renderUpdate(person, site, update = UPDATES[0]) {
       title: update.title,
       preheader: update.lede,
       brandImage: `${site.url}/brand.png`,
-      masthead: { label: "What’s new", headline: update.title, lede: `${esc(hello)}${esc(update.lede)}`, button: [to, words] },
-      body: `${gap(24)}${update.key ? keyRows(update.key) : ""}${pictured.map((item) => pictureCard(site, item)).join("")}${rest.length ? card(rest.map((item, i) => cardRow(itemHtml(site, item), { first: i === 0 }))) : ""}<tr><td class="t-pad" style="padding:20px 4px 0;"><p class="t-muted" style="margin:0;font-size:15px;line-height:23px;color:${C.muted};">Something not working, or missing? Reply to this email. ${link(tracker, "Open your tracker", { weight: 600 })} or ${link(all, "see this list on the site", { weight: 600 })}.</p></td></tr>
+      masthead: { label: greeting ? greeting.top : "What’s new", headline: update.title, lede: `${esc(hello)}${esc(update.lede)}`, button: [to, words] },
+      body: `${gap(24)}${update.key ? keyRows(update.key) : ""}${pictured.map((item) => pictureCard(site, item)).join("")}${rest.length ? card(rest.map((item, i) => cardRow(itemHtml(site, item), { first: i === 0 }))) : ""}<tr><td class="t-pad" style="padding:20px 4px 0;"><p class="t-muted" style="margin:0;font-size:15px;line-height:23px;color:${C.muted};">Something not working, or missing? Reply to this email. ${link(tracker, "Open your tracker", { weight: 600 })} or ${link(all, "see this list on the site", { weight: 600 })}.</p>${greeting ? `<p class="t-ink" style="margin:20px 0 0;font-size:17px;line-height:25px;font-weight:700;color:${C.ink};">${esc(greeting.end)}</p>` : ""}</td></tr>
 `,
       footer: [esc(once), esc(why), link(stop, "Stop these emails", { tone: "muted", underline: true })],
     }),

@@ -6,6 +6,8 @@
 //
 // The first `items` can have a `picture`: { src (a JPEG or PNG in site/public, as
 // Outlook shows no WebP), alt, width, height }. `key` is what the lights mean.
+// `greeting` is for the email only, as the page stays up for months: a line above the
+// title and one to end on, left out of anything sent after `until` (a date in London).
 //
 // `id` is also how the site knows who's had the email, so never reuse one.
 export const UPDATES = [
@@ -16,6 +18,7 @@ export const UPDATES = [
     subject: "Ahmad’s Trackr is now a city, and every tower is a firm",
     lede: "We’ve redrawn the whole site. Every tower is a firm, and every floor is one of its spring weeks, internships or placements.",
     button: ["/city", "See the City"],
+    greeting: { until: "2026-12-26", top: "Merry Christmas from Ahmad’s Trackr", end: "Merry Christmas, and good luck with your applications in the new year." },
     key: [
       ["lit", "A lit floor is open"],
       ["hot", "A red one closes within a week"],

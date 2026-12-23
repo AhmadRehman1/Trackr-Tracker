@@ -291,12 +291,13 @@ export default function App({ boot }) {
       } catch (err) {
         setSave("");
         const copy = storeJson("tracker-copy", null);
-        if (!err.status && copy?.token === tok) {
-          // Offline (no response at all): show the last copy; changes queue up and save later.
+        const down = err.status >= 500;
+        if ((!err.status || down) && copy?.token === tok) {
+          // Offline (no response at all), or the site can't read its database: show the last copy; changes queue up and save later.
           setDemo(false);
           setData(withOutbox(copy.data, tok));
           resend(tok);
-          setSave("Offline: showing your last copy", true);
+          setSave(down ? "The site is having trouble: showing your last copy" : "Offline: showing your last copy", true);
           return;
         }
         const before = store("tracker-token-before");
@@ -316,7 +317,7 @@ export default function App({ boot }) {
           await loadDemo();
           setJoinNote({ text: "That link doesn’t work any more. Enter your email and we’ll send you your current one.", tone: "error" });
         } else {
-          setMessage({ title: "Couldn’t load your tracker", text: "Check your connection and refresh the page." });
+          setMessage({ title: "Couldn’t load your tracker", text: down ? "The site is having trouble. Your applications are safe, so try again later." : "Check your connection and refresh the page." });
         }
       }
     },

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
-import { statSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { UPDATES } from "../site/app/src/lib/whats-new.js";
 import { HTML_BUDGET } from "../src/email.js";
@@ -98,6 +98,18 @@ test("the email says what's new, whose tracker it opens, why they got it and how
   assert.ok(Buffer.byteLength(html) < HTML_BUDGET);
   // No name given: no "Hi undefined".
   assert.doesNotMatch(renderUpdate(PEOPLE[2], SITE).text, /^Hi/);
+});
+
+test("the greeting opens and ends the email up to its last day in London, and is never sent late or put on the page", () => {
+  const greeting = { until: "2026-12-26", top: "Merry Christmas from us", end: "Merry Christmas, and good luck." };
+  const at = (when) => renderUpdate(PEOPLE[1], SITE, { ...UPDATES[0], greeting }, new Date(when));
+  for (const part of [at("2026-12-24T11:00:00Z").html, at("2026-12-26T23:59:00Z").text]) {
+    assert.ok(part.includes(greeting.top) && part.includes(greeting.end));
+    assert.ok(part.indexOf(greeting.top) < part.indexOf(UPDATES[0].lede) || part.indexOf(greeting.top) < part.indexOf("<h1"), "first");
+  }
+  for (const part of Object.values(at("2026-12-27T00:00:00Z")).filter((p) => typeof p === "string")) assert.doesNotMatch(part, /Christmas/);
+  assert.match(at("2026-12-27T00:00:00Z").html, /What’s new/);
+  assert.doesNotMatch(readFileSync(new URL("../site/public/whats-new.html", import.meta.url), "utf8"), /Christmas/);
 });
 
 test("each picture is a file the site has, that Outlook can show, with words for when it's off", () => {
