@@ -3,7 +3,8 @@
 // careers pages that don't say which programmes are open. Each names the
 // listing by its title and page (the link without its ?query), whichever
 // site lists it, and says what was found:
-//   closed: true   the firm has taken it down (or it's closed): it's dropped
+//   closed: true   the firm has taken it down (or it's closed, or it was never for
+//                  university students): it's dropped
 //   newUrl         the firm's own advert, where the link went elsewhere: it's replaced
 //   company        the firm's real name (a site had it wrong)
 //   years          { first, quote }: who the advert says it's for (first
@@ -219,7 +220,14 @@ export const CHECKED_22_DEC = CDR_PAGES.map((url) => ({
   details: CDR_SPRING_INSIGHT.details,
 }));
 
-export const HAND_CHECKS = [...CHECKED_22_DEC, ...CHECKED_20_DEC, ...CHECKED_18_DEC, ...FIXED_7_DEC, ...CHECKED_5_DEC, ...HAND_CHECKED];
+// Checked 22 Dec 2026 on the firms' own pages: for school pupils, not university students, so
+// left off the list. PKF Smith Cooper's says "Are you a motivated school or college student eager
+// to gain a week of hands-on experience in the world of accounting and advisory services?"
+export const FOR_SCHOOLS_22_DEC = [
+  { firm: "PKF Smith Cooper", title: "Work Experience 2027", url: "https://pkfsmithcooper.teamtailor.com/jobs/8571164-work-experience-2027", closed: true },
+];
+
+export const HAND_CHECKS = [...CHECKED_22_DEC, ...FOR_SCHOOLS_22_DEC, ...CHECKED_20_DEC, ...CHECKED_18_DEC, ...FIXED_7_DEC, ...CHECKED_5_DEC, ...HAND_CHECKED];
 
 const page = (url) => (url ?? "").split(/[?#]/)[0].replace(/\/$/, "").toLowerCase();
 const words = (title) => (title ?? "").toLowerCase().replace(/\s+/g, " ").trim();
