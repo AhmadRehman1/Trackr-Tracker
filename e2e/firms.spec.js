@@ -42,6 +42,27 @@ test("a firm's tower has a floor for each programme, lit as it is on the list, a
   expect(await page.locator(".firm-tower a").evaluateAll((all) => all.every((a) => a.getAttribute("tabindex") === "-1" && a.closest("[aria-hidden=true]")))).toBe(true);
 });
 
+test("a programme with no closing date can be followed in case it gets one", async ({ page }) => {
+  await bigFirm(page);
+  const row = page.locator(".firm-row").filter({ hasText: "Equity Summer Analyst" });
+  await expect(row.getByRole("link", { name: /^Remind me if it gets a closing date/ })).toHaveAttribute("href", "/signup?from=%2Ffirms%2Fgoldman-sachs&follow=tower%3A6&closes=date");
+
+  // With a tracker on this device it's a button, and follows straight away.
+  await page.evaluate(() => localStorage.setItem("tracker-token", "someone"));
+  await page.route("**/api/me/follows", (route) => route.fulfill({ json: { follows: [] } }));
+  const saved = [];
+  await page.route("**/api/progress/**", (route) => (saved.push([decodeURIComponent(route.request().url().split("/").pop()), route.request().postDataJSON()]), route.fulfill({ json: {} })));
+  await page.reload();
+  const button = row.locator(".follow-toggle");
+  await expect(button).toHaveText(/^Remind me if it gets a closing date/);
+  await button.click();
+  await expect(button).toHaveText(/^We’ll remind you if it gets a closing date/);
+  await expect(button).toHaveAttribute("aria-pressed", "true");
+  await button.click();
+  await expect(button).toHaveText(/^Remind me if it gets a closing date/);
+  expect(saved).toEqual([["tower:6", { follow: true }], ["tower:6", { follow: false }]]);
+});
+
 test("the headline and the figures stay clear of the tower", async ({ page }) => {
   await bigFirm(page);
   const overlaps = await page.evaluate(() => {

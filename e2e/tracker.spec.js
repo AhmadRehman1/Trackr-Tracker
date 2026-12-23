@@ -232,6 +232,47 @@ test("\"Remind me before it closes\" on something open: by keyboard, saved, gone
   await expect(page.locator(".follow-toggle")).toHaveCount(0);
 });
 
+test.describe("with no closing date", () => {
+  // The routes below change what the server says, so nothing may answer for it.
+  test.use({ serviceWorkers: "block" });
+
+  test("\"Remind me if it gets a closing date\": on, saved, and off again; once there's a date it's the usual reminder", async ({ page, request, tokens, expectAccessible }, testInfo) => {
+    // Houlihan Lokey's, as if the firm gave no date yet.
+    const token = tokens[`settings-${testInfo.project.name}`];
+    const auth = { Authorization: `Bearer ${token}` };
+    await request.put("/api/progress/trackr%3A5", { headers: auth, data: { follow: false } });
+    let dated = false;
+    await page.route("**/api/me", async (route) => {
+      const response = await route.fetch();
+      const me = await response.json();
+      if (!dated) for (const l of me.listings) if (l.key === "trackr:5") l.deadline = null;
+      await route.fulfill({ response, json: me });
+    });
+    const following = async () => (await savedTracker(request, token)).progress["trackr:5"]?.follow ?? false;
+    const all = () => page.getByRole("button", { name: /^All\b/ }).click();
+    const row = card(page, "Houlihan Lokey");
+    await page.goto(`/opportunities#t=${token}`);
+    await all();
+    const button = row.getByRole("button", { name: /^Remind me if it gets a closing date/ });
+    await expect(button).toHaveAttribute("aria-pressed", "false");
+    await expectAccessible();
+    await button.click();
+    await expect(page.getByText("If Houlihan Lokey gives a closing date in time, we’ll remind you before it. Some close without one, so don’t wait.")).toBeVisible();
+    await expect(row.getByRole("button", { name: /^We’ll remind you if it gets a closing date/ })).toHaveAttribute("aria-pressed", "true");
+    await expect.poll(following).toBe(true);
+
+    // The morning a date turns up, it's followed already.
+    dated = true;
+    await page.reload();
+    await all();
+    const on = row.getByRole("button", { name: /^We’ll remind you before it closes/ });
+    await expect(on).toHaveAttribute("aria-pressed", "true");
+    await on.click();
+    await expect(row.getByRole("button", { name: /^Remind me before it closes/ })).toBeVisible();
+    await expect.poll(following).toBe(false);
+  });
+});
+
 test("the morning email's \"See everything closing within 7 days\" opens the tracker on just that, whatever the type", async ({ page, tokens }) => {
   await page.goto(`/?soon=1#t=${tokens.reader}`);
   // The seed's one listing closing this week, and none of the later ones, internships or events.

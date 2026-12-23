@@ -157,6 +157,9 @@ export function deadlineStatus(l) {
   return { id: "unconfirmed", label: "Closing date not confirmed" };
 }
 
+/** Open with no closing date found yet, and not rolling or an event's own day: a date may still turn up. */
+export const awaitsDate = (l) => !l.eventDate && deadlineStatus(l).id === "unconfirmed";
+
 /** Taking applications as far as anyone can say: a closing date still ahead, or rolling with none. */
 export function isOpenNow(l) {
   return ["open", "closingEarly", "rolling"].includes(deadlineStatus({ ...l, active: l.active ?? true }).id);

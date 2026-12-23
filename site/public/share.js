@@ -24,7 +24,7 @@ for (const button of document.querySelectorAll("[data-share]")) {
   });
 }
 
-// "Tell me when it opens" and "Remind me before it closes" on the firm pages
+// "Tell me when it opens" and the reminder buttons on the firm pages
 // (the words as in site/app/src/lib/follow.js). Without a tracker on this
 // device it's a link to sign up, which follows the programme once the
 // emailed link is opened. With one, it follows (or stops following) straight
@@ -41,12 +41,17 @@ for (const button of document.querySelectorAll("[data-share]")) {
     const buttons = [];
     // Whether they get emails at all: not known until the server says, and nothing's promised before then.
     let emails = null;
-    const paint = ({ button, label, closes }, on) => {
+    const WORDS = {
+      opens: ["Tell me when it opens", "We’ll email you when it opens"],
+      closes: ["Remind me before it closes", "We’ll remind you before it closes"],
+      date: ["Remind me if it gets a closing date", "We’ll remind you if it gets a closing date"],
+    };
+    const paint = ({ button, label, kind }, on) => {
       button.setAttribute("aria-pressed", String(on));
-      if (!on) label.textContent = closes ? "Remind me before it closes" : "Tell me when it opens";
+      if (!on) label.textContent = WORDS[kind][0];
       else if (emails === null) label.textContent = "Following";
       else if (!emails) label.textContent = "Following, but your emails are off";
-      else label.textContent = closes ? "We’ll remind you before it closes" : "We’ll email you when it opens";
+      else label.textContent = WORDS[kind][1];
     };
     for (const link of document.querySelectorAll("a[data-follow]")) {
       const key = link.dataset.follow;
@@ -54,7 +59,7 @@ for (const button of document.querySelectorAll("[data-share]")) {
       button.type = "button";
       button.className = link.className;
       const label = document.createElement("span");
-      const it = { key, button, label, closes: "closes" in link.dataset };
+      const it = { key, button, label, kind: link.dataset.closes === "date" ? "date" : "closes" in link.dataset ? "closes" : "opens" };
       paint(it, false);
       button.append(label, ...[...link.querySelectorAll(".visually-hidden")].map((n) => n.cloneNode(true)));
       link.replaceWith(button);
@@ -68,7 +73,7 @@ for (const button of document.querySelectorAll("[data-share]")) {
             body: JSON.stringify({ follow: on }),
           });
           // An old link on this device: sign in again, and it follows once the new link is opened.
-          if (res.status === 401) return location.assign(`/signin?follow=${encodeURIComponent(key)}${it.closes ? "&closes=1" : ""}`);
+          if (res.status === 401) return location.assign(`/signin?follow=${encodeURIComponent(key)}${{ closes: "&closes=1", date: "&closes=date" }[it.kind] ?? ""}`);
           if (!res.ok) throw new Error(String(res.status));
           for (const b of buttons) if (b.key === key) paint(b, on);
         } catch {

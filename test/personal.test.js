@@ -215,6 +215,16 @@ test("closing soon, daily: what they follow is at the top from 7 days to 2 befor
   assert.deepEqual(said(follower("daily")), [7, 6, 5, 4, 3, 2].map((days) => [days, ["trackr:bcg"]]), "the day before is the 6pm email's");
 });
 
+test("following something with no closing date sends nothing, until a date is found", () => {
+  const undated = { ...bcg, deadline: null };
+  const input = { ...rush, current: [undated, later], listings: new Map([undated, later].map((e) => [e.key, e])) };
+  for (const frequency of ["daily", "weekly", "follows"]) assert.deepEqual(said(follower(frequency), input).filter(([, closing]) => closing.length > 0), [], frequency);
+  // Found with five days to go: the reminders start that morning.
+  const from = (n) => (n < 5 ? input : rush);
+  const days = Array.from({ length: 12 }, (_, n) => (emailFor(follower("daily"), { ...from(n), now: onDay(n) }).closing.length > 0 ? 10 - n : null)).filter(Boolean);
+  assert.deepEqual(days, [5, 4, 3, 2]);
+});
+
 test("closing soon, weekly: in the last Monday's roundup before it closes, and no email of its own", () => {
   // Closes Friday 20 Nov: Monday 16 Nov.
   assert.deepEqual(said(follower("weekly")), [[4, ["trackr:bcg"]]]);

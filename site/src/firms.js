@@ -13,7 +13,7 @@ import { MIN_PEOPLE } from "./timings.js";
 import { namesAFirm, slugOf } from "../app/src/lib/firms.js";
 import { CALLED } from "../app/src/lib/firm-names.js";
 import { firstYearsOf, WIDE_KINDS } from "../app/src/lib/tags.js";
-import { deadlineStatus, displayTitle, expectedOpening } from "../app/src/lib/dates.js";
+import { awaitsDate, deadlineStatus, displayTitle, expectedOpening } from "../app/src/lib/dates.js";
 import { FIRMS, firmTests } from "../../src/firm-tests.js";
 import { companyKey, firmDisplayName } from "../../src/filters.js";
 import { PROVIDERS } from "../../src/practice.js";
@@ -233,13 +233,15 @@ function row(l, firm, now, { shared = false, dated = false, id = true } = {}) {
   const share = `/firms/${firm.slug}?l=${encodeURIComponent(l.key)}`;
   // "Tell me when it opens", or "Remind me before it closes" on what's open
   // with two days or more left (the last reminder is at 6pm the evening
-  // before; site/app/src/lib/follow.js): a link to sign up that follows it (nav.js adds
+  // before; site/app/src/lib/follow.js), or "Remind me if it gets a closing
+  // date" on what gives none: a link to sign up that follows it (nav.js adds
   // where the visit came from); share.js makes it follow straight away for
   // someone with a tracker on this device.
   const closes = open && l.deadline && daysTo(l.deadline, now) >= 2;
-  const follow = !later && !closes
+  const undated = !later && !closes && awaitsDate(l);
+  const follow = !later && !closes && !undated
     ? ""
-    : `<p class="follow-line"><a class="follow-toggle" href="/signup?from=${encodeURIComponent(`/firms/${firm.slug}`)}&amp;follow=${encodeURIComponent(l.key)}${closes ? "&amp;closes=1" : ""}" rel="nofollow" data-follow="${esc(l.key)}"${closes ? " data-closes" : ""}>${closes ? "Remind me before it closes" : "Tell me when it opens"}<span class="visually-hidden">: ${esc(titleOf(l))}</span></a></p>`;
+    : `<p class="follow-line"><a class="follow-toggle" href="/signup?from=${encodeURIComponent(`/firms/${firm.slug}`)}&amp;follow=${encodeURIComponent(l.key)}${closes ? "&amp;closes=1" : undated ? "&amp;closes=date" : ""}" rel="nofollow" data-follow="${esc(l.key)}"${closes ? " data-closes" : undated ? ' data-closes="date"' : ""}>${closes ? "Remind me before it closes" : undated ? "Remind me if it gets a closing date" : "Tell me when it opens"}<span class="visually-hidden">: ${esc(titleOf(l))}</span></a></p>`;
   return `<li class="firm-row ${LIGHT[lightOf(l, now)]}${shared ? " is-shared" : ""}"${id ? ` id="${anchor(l.key)}"` : ""} data-type="${typeOf(l)?.id ?? "other"}">
   <div class="firm-row-main">${title}${details.length ? `<p class="meta">${details.map(esc).join("\u00a0· ")}</p>` : ""}${steps.length ? `<ol class="apply-steps" aria-label="How you apply">${steps.map((t) => `<li>${esc(t)}</li>`).join("")}</ol>` : ""}</div>
   ${follow}

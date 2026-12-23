@@ -245,7 +245,9 @@ test("an error under the sign-up form is in the alert colour, not the grey of th
 });
 
 test("the sign-up page's words change only for the values it knows", async ({ page }) => {
-  for (const closes of ["", "0", "true", "%3Cb%3Ehi%3C%2Fb%3E"]) {
+  await page.goto("/signup?follow=trackr%3A2&closes=date");
+  await expect(page.locator("#signup-lede")).toHaveText("Enter your email and we’ll send your private link. Open it, and we’ll remind you if this programme gets a closing date.");
+  for (const closes of ["", "0", "true", "constructor", "%3Cb%3Ehi%3C%2Fb%3E"]) {
     await page.goto(`/signup?follow=trackr%3A2&closes=${closes}`);
     await expect(page.locator("#signup-lede")).toHaveText("Enter your email and we’ll send your private link. Open it, and we’ll email you the morning this programme opens.");
   }
