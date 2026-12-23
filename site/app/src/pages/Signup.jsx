@@ -30,7 +30,8 @@ export function Signup({ signIn = false }) {
           {/* The form, what happens next and the way to sign in instead, in one white card. */}
           <div className="signup-card">
           <p className="signup-have" id="signup-have" hidden>You already have a tracker on this device. <a href="/">Open my tracker</a></p>
-          <form className="join-form signup-form" id="signup-form" noValidate>
+          {/* data-waits: until /signup.js is here, vt.js keeps a press for it and says so in that note. */}
+          <form className="join-form signup-form" id="signup-form" data-waits="signup-note" noValidate>
             <div className="join-field">
               <label htmlFor="signup-email">Email address</label>
               <p className="hint" id="signup-email-hint">Any email address works</p>
@@ -45,6 +46,9 @@ export function Signup({ signIn = false }) {
           <p className="join-note" id="signup-note" role="status" aria-live="polite">
             {signIn ? "We’ll send your private link to this address" : "No password. We email you a private link"} from {MAIL_FROM}. Check your spam folder if it’s not there in a minute.
           </p>
+          <noscript>
+            <p className="join-note error">This form needs JavaScript, which is off in this browser. Turn it on, then reload the page.</p>
+          </noscript>
           <div className="signup-sent" id="signup-sent" tabIndex={-1} hidden>
             <h2>Check your inbox</h2>
             <p id="signup-sent-text"></p>
