@@ -296,7 +296,7 @@ test("a long section is cut short with a count of the rest, so nobody gets hundr
   const listing = (i, extra) => ({ key: `trackr:x${i}`, company: `Firm ${String(i).padStart(2, "0")}`, title: `Programme ${i}`, url: `https://example.com/${i}`, kind: "Summer internship", deadline: "2026-12-20", ...extra });
   const internships = Array.from({ length: 14 }, (_, i) => listing(i));
   const springWeeks = Array.from({ length: 12 }, (_, i) => listing(100 + i, { kind: "Spring week" }));
-  const closing = Array.from({ length: 18 }, (_, i) => listing(200 + i, { deadline: "2026-11-10" }));
+  const closing = Array.from({ length: 18 }, (_, i) => listing(200 + i, { deadline: "2026-11-12" }));
   const { text, html, subject } = renderEmail({
     sections: [{ name: "The Trackr", sourceId: "trackr", firstScan: false, entries: [...internships, ...springWeeks] }],
     outstanding: closing,
@@ -492,7 +492,7 @@ test("on a very big day the email stays under Gmail's clipping size, footer and 
   }));
   const tracker = "https://tracker.example/#t=abc";
   const email = renderEmail({ sections: [{ name: "The Trackr", sourceId: "trackr", firstScan: false, entries }], outstanding: entries.slice(0, 200), trackerUrl: tracker, trackerKind: "site", stopUrl: `${tracker}&stop=1`, now: new Date("2027-01-02T06:00:00Z") });
-  assert.ok(email.html.length <= HTML_BUDGET, `${email.html.length} bytes`);
+  assert.ok(Buffer.byteLength(email.html) <= HTML_BUDGET, `${Buffer.byteLength(email.html)} bytes`);
   assert.match(email.html, /stop=1/, "the footer's links are still there");
   assert.match(email.html, /and \d+ more/);
 });
@@ -513,4 +513,95 @@ test("next steps: an online test at a firm with drills on the site links them, a
   assert.doesNotMatch(one.html + one.text, /All 1 for/);
   // No drills for an interview: the general practice, as before.
   assert.doesNotMatch(email.text.split("Nowhere Ltd")[1] ?? "", /ahmadstrackr\.me\/practice/);
+});
+
+// "Yours, closing soon": what someone follows, hasn't applied to, and closes within the week.
+const yours = (company, deadline, extra = {}) => ({ key: `trackr:${company}`, company, title: `${company} Programme`, url: `https://x.test/yours/${encodeURIComponent(company)}`, kind: "Placement", deadline, ...extra });
+const SITE = { trackerUrl: "https://t.test/#t=abc", stopUrl: "https://t.test/#t=abc&stop=1", trackerKind: "site", now: NOW };
+const headingsOf = (html) => [...html.matchAll(/<h2[^>]*>([^<]+)/g)].map((m) => m[1].trim());
+
+test("what someone follows closing in 3 days leads the subject, and has a section at the top, once", () => {
+  const closing = [yours("BCG", "2026-10-15", { mayCloseEarly: true }), yours("Bain", "2026-10-17")];
+  const { subject, text, html } = renderEmail({ sections: SECTIONS, outstanding: OUTSTANDING, closing, ...SITE });
+  assert.match(subject, /^BCG closes in 3 days · 4 new opportunities/);
+  assert.equal(headingsOf(html)[0], "Yours, closing soon");
+  assert.match(text, /YOURS, CLOSING SOON \(2\)\nYou follow these and haven’t marked them as applied\. Once you do, the reminders stop\.\n\nBCG: BCG Programme\n  Closes in 3 days · Placement · May close early\n  https:\/\/x\.test\/yours\/BCG\n/);
+  assert.doesNotMatch(text.match(/Bain: .*\n.*/)[0], /early/, "only where it's true");
+  for (const e of closing) {
+    assert.equal(text.split(e.url).length - 1, 1, `${e.company} once in the text`);
+    assert.equal(html.split(`href="${e.url}"`).length - 1, 1, `${e.company} once in the HTML`);
+  }
+  assert.doesNotMatch(html, /style="[^"]*"[A-Za-z]/);
+});
+
+test("the subject's counts take in what they follow, in the HTML and the text alike", () => {
+  const closing = [yours("BCG", "2026-10-15"), yours("Bain", "2026-10-17"), yours("LEK", "2026-10-19")];
+  const without = renderEmail({ sections: SECTIONS, outstanding: OUTSTANDING, ...SITE });
+  const withYours = renderEmail({ sections: SECTIONS, outstanding: OUTSTANDING, closing, ...SITE });
+  const count = (s, what) => Number(s.match(new RegExp(`(\\d+) ${what}`))?.[1] ?? 0);
+  for (const what of ["coming up", "closing within 7 days"]) assert.equal(count(withYours.subject, what), count(without.subject, what) + 3, what);
+  assert.equal(withYours.text.split("\n")[1], withYours.subject.split(" · ").slice(1).join(" · "), "the text says the same as the subject");
+  // The picture of the fortnight counts them too.
+  const more = [yours("PwC", "2026-10-20"), yours("EY", "2026-10-21"), yours("KPMG", "2026-10-22"), yours("Aon", "2026-10-23")];
+  const total = (extra) => Number(renderEmail({ sections: [], outstanding: more, ...extra, ...SITE }).html.match(/>(\d+) close in the next two weeks</)[1]);
+  assert.deepEqual([total({}), total({ closing })], [4, 7]);
+});
+
+test("the subject for one firm, several, and a roundup; what just opened still goes first", () => {
+  const subject = (closing, extra = {}) => renderEmail({ sections: [], outstanding: [], closing, ...SITE, ...extra }).subject;
+  assert.equal(subject([yours("BCG", "2026-10-15")], { alertsOnly: true }), "BCG closes in 3 days");
+  assert.equal(subject([yours("BCG", "2026-10-15"), yours("BCG", "2026-10-15", { key: "trackr:b2" })], { alertsOnly: true }), "BCG closes in 3 days");
+  assert.equal(subject([yours("BCG", "2026-10-15"), yours("Bain", "2026-10-15")], { alertsOnly: true }), "2 programmes you follow close in 3 days");
+  // Not on the other days: it's in the email, but it isn't the headline.
+  for (const day of ["2026-10-14", "2026-10-16", "2026-10-19"]) assert.doesNotMatch(subject([yours("BCG", day)]), /BCG|closes? in/);
+  // A roundup covers the week, so it's a figure there.
+  assert.match(subject([yours("BCG", "2026-10-15")], { sections: SECTIONS, weekly: true }), /^4 new opportunities · 1 you follow closing soon/);
+  const opened = { name: "Opened, as you asked", sourceId: "followed", firstScan: false, entries: [yours("Goldman Sachs", "2026-11-30")] };
+  assert.match(subject([yours("BCG", "2026-10-15")], { sections: [opened], alertsOnly: true }), /^Goldman Sachs just opened · 1 you follow closing in 3 days/);
+});
+
+test("the short email for \"only what I follow\" says why it came, once, and how to stop it", () => {
+  const { text, html } = renderEmail({ sections: [], outstanding: [], closing: [yours("BCG", "2026-10-15")], alertsOnly: true, ...SITE });
+  for (const body of [text, html]) assert.equal(body.split("You follow this and haven’t marked it as applied. Once you do, the reminders stop.").length - 1, 1);
+  assert.match(text, /Change or stop these emails: https:\/\/t\.test\/#t=abc&stop=1/);
+  assert.doesNotMatch(text, /You asked us to tell you/, "nothing opened");
+});
+
+test("with eight followed on the biggest day, nothing of theirs is cut and the email stays under Gmail's limit, footer and all", async () => {
+  const { HTML_BUDGET } = await import("../src/email.js");
+  const now = new Date("2027-01-01T06:00:00Z");
+  const kinds = ["Spring week", "Summer internship", "Placement", "Insight event", "Off-cycle internship"];
+  const entry = (i, deadline) => ({ key: `k${i}`, company: `Firm & Partners’ ${i}`, title: `A long programme title for a big day, number ${i} of many`, url: `https://firm${i}.example/careers/students/programmes/${i}?ref=board`, kind: kinds[i % kinds.length], details: "Applications just opened · London", deadline });
+  const closing = Array.from({ length: 11 }, (_, i) => yours(`A Long Firm Name LLP ${i}`, i < 4 ? "2027-01-04" : "2027-01-08", { title: `2027 Industrial Placement in Engineering and Technology, number ${i}`, mayCloseEarly: true }));
+  for (const weekly of [false, true]) {
+    const { html, text } = renderEmail({
+      sections: [{ name: "The Trackr", sourceId: "trackr", firstScan: false, entries: Array.from({ length: 400 }, (_, i) => entry(i, "2027-01-20")) }],
+      outstanding: Array.from({ length: 113 }, (_, i) => entry(1000 + i, "2027-01-04")),
+      closing, weekly, ...SITE, now,
+    });
+    assert.ok(Buffer.byteLength(html) <= HTML_BUDGET, `${Buffer.byteLength(html)} bytes`);
+    for (const [i, e] of closing.entries()) assert.equal(html.includes(`href="${e.url}"`), i < 8, e.company);
+    assert.match(html, /and 3 more/);
+    assert.match(html, /href="https:\/\/t\.test\/#t=abc&amp;stop=1"/, "the stop link");
+    assert.match(html, /<\/html>\s*$/);
+    assert.match(text, /&stop=1/);
+  }
+});
+
+test("when this week's closing dates run past the end of Coming up, it links the list filtered to them", () => {
+  const rows = (n, deadline) => Array.from({ length: n }, (_, i) => yours(`Firm ${String(i).padStart(2, "0")}`, deadline));
+  const send = (outstanding, extra = {}) => renderEmail({ sections: [], outstanding, ...SITE, ...extra });
+  const cut = send(rows(18, "2026-10-19"));
+  assert.match(cut.html, /<a href="https:\/\/t\.test\/\?soon=1#t=abc"[^>]*>See everything closing within 7 days<\/a>/);
+  assert.match(cut.text, /See everything closing within 7 days: https:\/\/t\.test\/\?soon=1#t=abc/);
+  assert.doesNotMatch(cut.text, /and 8 more/, "one link, not two");
+  // All of this week's are shown (or the rest are later): the count, as before.
+  for (const outstanding of [rows(18, "2026-10-21"), [...rows(9, "2026-10-14"), ...rows(9, "2026-10-21")]]) {
+    const { html, text } = send(outstanding);
+    assert.doesNotMatch(html + text, /soon=1/);
+    assert.match(text, /and 8 more on your tracker/);
+  }
+  assert.doesNotMatch(send(rows(9, "2026-10-14")).text, /soon=1|more on your tracker/);
+  // The GitHub checklist has no such filter.
+  assert.doesNotMatch(send(rows(18, "2026-10-19"), { trackerUrl: "https://github.com/x/y/issues/1", trackerKind: "issue" }).text, /soon=1/);
 });

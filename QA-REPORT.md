@@ -878,3 +878,14 @@ The iPhone check that finished red just after #193 was merged.
 - **Hand checks show their day.** Cards about who can apply now say, for example, "checked by hand, 22 Dec 2026". BDO's Black Heritage programme shows BDO's own words; no such sentence was found for the other 23 that had our note in quote marks.
 - **Other job boards' robots.txt, looked at and not changed:** Greenhouse, Lever, Workable, Teamtailor, Pinpoint, Recruitee, Personio, BambooHR, The Trackr, TargetJobs and Higherin don't object to the addresses we use. Goldman's (api-higher.gs.com) has none, J.P. Morgan's (jpmc.fa.oraclecloud.com) answers 403 for its robots.txt, and Ashby's API answers 401.
 - npm test: 745 passing, 1 skipped (the app-size check, which needs the site built). Browser tests not run here: the site loads none of these files.
+
+## Reminders before a programme closes (23 Dec 2026)
+
+- **What was wrong.** Someone who followed a programme was only told by name at 6pm the evening before it closed. Following was only possible before it opened, so of the 229 programmes closing by 31 January, one could be followed.
+- **What changed.** Open programmes with a closing date have a "Remind me before it closes" button, on the list and on firm pages. Daily emails start with "Yours, closing soon" from 7 days to 2 days before, and the subject names it at 3 days. Weekly emails show it on Monday if it closes in the next 9 days. "Only what I follow" gets one short email 3 days before. The 6pm email the day before stays as it was. Marking a programme as anything stops the reminders. When more closes this week than the email can list, its last line is a link: "See everything closing within 7 days".
+- **Only true promises.** The button isn't offered once the last reminder can't be sent. Someone with emails off is told so. Signing up from the button says the right thing.
+- **Privacy page, one sentence.** Before: "the programmes you've asked us to tell you about when they open". After: "the programmes you follow, so we can email you when they open and before they close". Nothing new is collected. People who already tapped "Tell me when it opens" get the closing reminders too.
+- **Checked.** Emails made from real listings for every day to 31 January, for every email setting, stayed under the 95,000-byte limit (the largest was 94,966), with their stop links and nothing listed twice. The button was looked at on phone and computer sizes, in light and dark. The app is 59,761 bytes against its cap of 62,269. No emails were sent.
+- **Not checked:** a real iPhone, real mail apps, and a screen reader by ear.
+- **Known.** "Coming up" counts one more day than the towers picture.
+- npm test: 754 passing. Browser tests, desktop and Android: 362 passed, 16 skipped (the ones that only apply to one of the two).

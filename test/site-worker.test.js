@@ -625,6 +625,7 @@ test("\"only what I follow\" is an email setting, and its unsubscribe page only 
   const page = await (await worker.fetch(new Request(`https://tracker.test/api/unsubscribe/${key}`), { DB: s.env.DB })).text();
   assert.match(page, /<h1>Stop the emails\?<\/h1>/);
   assert.doesNotMatch(page, /value="weekly"/, "weekly would be more emails, not fewer");
+  assert.match(page, /when something you follow opens or is about to close/);
   const { data } = await s.call("GET", "/api/stats", { token: s.me.token });
   assert.equal(data.people.followsOnly, 1);
 });
@@ -1306,13 +1307,42 @@ const FIRM_LISTINGS = [
   { key: "x:evil", company: "Evil <Co>", title: "</script><b>", kind: "Event", eventDate: "2099-01-01" },
 ];
 
-test("a firm page offers \"Tell me when it opens\" on what isn't open yet, and only there", async () => {
+test("a firm page offers \"Tell me when it opens\" on what isn't open yet, and \"Remind me before it closes\" on what is", async () => {
   const s = firmSite();
   await s.listings(FIRM_LISTINGS);
   const html = await (await s.get("/firms/goldman-sachs")).text();
   const follows = [...html.matchAll(/data-follow="([^"]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(follows, ["workday:gs2"], "the summer analyst role (not open yet), not the open spring programme");
+  assert.deepEqual(follows.sort(), ["trackr:gs1", "workday:gs2"]);
+  const button = (key) => html.match(new RegExp(`<a class="follow-toggle"[^>]*data-follow="${key}"[^>]*>[^<]+`))[0];
+  assert.match(button("workday:gs2"), /follow=workday%3Ags2" rel="nofollow" data-follow="workday:gs2">Tell me when it opens$/, "the summer analyst role, not open yet");
+  assert.match(button("trackr:gs1"), /follow=trackr%3Ags1&amp;closes=1" rel="nofollow" data-follow="trackr:gs1" data-closes>Remind me before it closes$/, "the open spring programme");
   assert.ok(html.includes('href="/signup?from=%2Ffirms%2Fgoldman-sachs&amp;follow=workday%3Ags2"'), "a sign-up link without JavaScript");
+});
+
+test("a firm page only offers a reminder that can still be sent: a closing date two days away or more", async () => {
+  const { firmBody, firmsOf } = await import("../site/src/firms.js");
+  const day = (n) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
+  const offered = (listing) => /data-follow=/.test(firmBody(firmsOf([{ key: "k", company: "Goldman Sachs", title: "Spring Week", kind: "Spring week", ...listing }]).firms.get("goldman-sachs")));
+  assert.deepEqual([0, 1, 2, 30].map((n) => offered({ deadline: day(n) })), [false, false, true, true], "the last reminder goes at 6pm the evening before");
+  assert.equal(offered({}), false, "no closing date");
+  assert.equal(offered({ kind: "Event", eventDate: day(9) }), false, "an event's own date isn't a closing date");
+});
+
+test("a firm page's HTML is the same whoever asks: who follows what, and their email setting, come only from /api/me/follows", async () => {
+  const s = firmSite();
+  await s.listings(FIRM_LISTINGS);
+  const ask = (method, path, token, body) => worker.fetch(new Request(`https://ahmadstrackr.me${path}`, { method, headers: { Authorization: `Bearer ${token}`, Cookie: `token=${token}` }, body: body && JSON.stringify(body) }), s.env);
+  const { people } = await (await ask("POST", "/api/admin/people", "admin-secret", { people: [{ email: "sam@x.com" }, { email: "kim@x.com" }] })).json();
+  const [sam, kim] = people;
+  assert.equal((await ask("PUT", "/api/progress/trackr%3Ags1", sam.token, { follow: true })).status, 200);
+  assert.equal((await ask("PUT", "/api/me/emails", sam.token, { on: false })).status, 200);
+  const visitor = await (await s.get("/firms/goldman-sachs")).text();
+  for (const { token } of [sam, kim]) assert.equal(await (await ask("GET", "/firms/goldman-sachs", token)).text(), visitor);
+  assert.doesNotMatch(visitor, /emails are off|We’ll remind you|aria-pressed="true"/);
+  const mine = await ask("GET", "/api/me/follows", sam.token);
+  assert.equal(mine.headers.get("Cache-Control"), "no-store");
+  assert.deepEqual(await mine.json(), { follows: ["trackr:gs1"], emailsOff: true });
+  assert.deepEqual(await (await ask("GET", "/api/me/follows", kim.token)).json(), { follows: [] });
 });
 
 test("a firm page's links to copies of other pages (the list searched for it, sign-up to follow something) are nofollow", async () => {

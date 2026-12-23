@@ -129,6 +129,14 @@ those secrets instead). The sign-up box (and
   person's email leads with it, whether they're on daily, weekly (a short
   email that day) or "only programmes I follow". Visitors without a tracker
   are taken to sign up, and opening the emailed link follows it.
+- **Remind me before it closes**: the same follow, on anything open with a
+  closing date two days away or more (`site/app/src/lib/follow.js`). Until
+  it's marked as anything, "Yours, closing soon" leads the morning email from
+  7 days to 2 days before (the subject names it at 3 days), or Monday's
+  roundup if it closes in the next 9 days; "only programmes I follow" gets a
+  short email 3 days before (`src/personal.js`). Everyone but people with
+  emails off gets the 6pm reminder the day before. No migration: both buttons
+  set `progress.follow`.
 
 ### Email providers
 

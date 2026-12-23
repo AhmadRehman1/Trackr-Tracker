@@ -59,7 +59,7 @@ test("internships say whether first years can apply, and the list narrows by tha
 
   if (viewport.width < 1024) await page.getByRole("button", { name: /Filters and sort/ }).click();
   await page.getByRole("button", { name: "Open to first years" }).click();
-  await expect(page.getByRole("link", { name: /2027 Summer Analyst Programme/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /^2027 Summer Analyst Programme/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /2027 Summer Internship/ })).toHaveCount(0);
   await page.getByRole("button", { name: "Open to first years" }).click();
 
@@ -75,7 +75,7 @@ test("internships say whether first years can apply, and the list narrows by tha
 
   // A search finds tags by their other names.
   await page.locator("#q").fill("M&A");
-  await expect(page.getByRole("link", { name: /2027 Summer Analyst Programme/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /^2027 Summer Analyst Programme/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /Insight Evening/ })).toHaveCount(0);
 });
 
@@ -108,7 +108,7 @@ test("a firm's page lists its programmes, and Share copies a link that opens on 
   await page.getByRole("link", { name: /Goldman Sachs: tests, dates and every programme/ }).click();
   await expect(page).toHaveURL(/\/firms\/goldman-sachs$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^Goldman Sachs spring weeks \d{4}$/);
-  await expect(page.getByRole("link", { name: /Spring Week 2027/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /^Spring Week 2027/ })).toBeVisible();
   // Where there's no share sheet, the link is copied.
   await page.evaluate(() => Object.defineProperty(navigator, "share", { value: undefined }));
   await page.getByRole("button", { name: /^Share Spring Week 2027/ }).click();

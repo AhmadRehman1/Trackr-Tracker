@@ -9,6 +9,7 @@ import { store, storeJson } from "./lib/storage.js";
 import { createSaver, mergeOutbox } from "./lib/saver.js";
 import { dateAfterMove } from "./lib/board.js";
 import { InView, Reveal, Words } from "./lib/motion.jsx";
+import { followKind, followSaid } from "./lib/follow.js";
 import { signupHref } from "./lib/arrival.js";
 import Header from "./components/Header.jsx";
 import Welcome from "./components/Welcome.jsx";
@@ -506,7 +507,7 @@ export default function App({ boot }) {
     const listing = data.listings.find((l) => l.key === key);
     if (!listing) return;
     if (!data.progress[key]?.follow) saveProgress(key, { follow: true });
-    setToast({ id: Date.now(), text: `We’ll email you the morning ${listing.company} opens.` });
+    setToast({ id: Date.now(), text: followSaid(listing, followKind(listing, data.progress[key]), true, data.me.emailsOn === false) });
   }, [data, demo, saveProgress]);
 
   const showToast = useCallback((text, undo) => setToast({ id: Date.now(), text, undo }), []);

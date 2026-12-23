@@ -224,7 +224,7 @@ export default function Pipeline() {
         {items.length ? (
           <ol className="cards">
             {items.map((l, i) => (
-              <BoardCard key={l.key} listing={l} progress={data.progress[l.key]} onMove={move} saveProgress={saveProgress} showToast={showToast} index={i} demo={demo} />
+              <BoardCard key={l.key} listing={l} progress={data.progress[l.key]} onMove={move} saveProgress={saveProgress} showToast={showToast} index={i} demo={demo} emailsOff={data.me?.emailsOn === false} />
             ))}
           </ol>
         ) : (

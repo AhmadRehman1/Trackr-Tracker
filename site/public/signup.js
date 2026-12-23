@@ -23,12 +23,14 @@
     $("signup-switch").replaceChildren("New here? ", Object.assign(document.createElement("a"), { href: "/signup", textContent: "Get started" }));
   }
 
-  // From "Tell me when it opens": the link we email follows that programme.
-  const follow = new URLSearchParams(location.search).get("follow") || "";
+  // From "Tell me when it opens" or "Remind me before it closes": the link we email follows that programme.
+  const query = new URLSearchParams(location.search);
+  const follow = query.get("follow") || "";
   if (follow) {
+    const what = query.get("closes") === "1" ? "remind you before this programme closes" : "email you the morning this programme opens";
     $("signup-lede").textContent = signIn
-      ? "Enter the email you signed up with. Open the link we send, and we’ll email you the morning this programme opens."
-      : "Enter your email and we’ll send your private link. Open it, and we’ll email you the morning this programme opens.";
+      ? `Enter the email you signed up with. Open the link we send, and we’ll ${what}.`
+      : `Enter your email and we’ll send your private link. Open it, and we’ll ${what}.`;
   }
 
   try {

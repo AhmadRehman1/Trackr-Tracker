@@ -54,7 +54,7 @@ export const DEFAULT_TYPES = ["spring", "insight", "work", "events"];
 export const FREQUENCY_OPTIONS = [
   { id: "daily", label: "Every morning", note: "What’s new and what’s closing, at 6am" },
   { id: "weekly", label: "Once a week", note: "A roundup every Monday" },
-  { id: "follows", label: "Only what I follow", note: "When a programme you follow opens, and your own dates" },
+  { id: "follows", label: "Only what I follow", note: "When a programme you follow opens or is about to close, and your own dates" },
   { id: "off", label: "No emails", note: "Just the tracker. Turn them on any time in Settings" },
 ];
 
