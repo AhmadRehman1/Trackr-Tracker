@@ -5,6 +5,17 @@ import { found } from "../site/app/src/lib/saved.js";
 import { nameOf } from "../site/app/src/lib/saved-query.js";
 import { campusAllowed } from "../site/app/src/lib/universities.js";
 import { expectedOpening } from "./links.js";
+import { WIDE_KINDS } from "../site/app/src/lib/tags.js";
+
+// Programmes someone follows that close soon ("Yours, closing soon", at the
+// top of their email): from this many days before, down to two. The day
+// before belongs to the 6pm reminder (site/src/reminders.js), so nobody is
+// told twice. A roundup looks further ahead, so that whichever day a
+// programme closes, one Monday gives at least three days' notice.
+const YOURS_DAYS = 7;
+const YOURS_DAYS_WEEKLY = 9;
+// The morning the subject leads with it, and "only what I follow" gets an email for it.
+export const NUDGE_DAYS = 3;
 
 // The weekly roundup's "Expected to open in the next 2 weeks".
 const OPENING_SOON_DAYS = 14;
@@ -27,18 +38,26 @@ const DEFAULT_TYPES = ["spring", "insight", "work", "events"];
  * whatever their types or university, since they asked. A weekly person
  * between Mondays, and someone on "follows" (only what they follow), gets
  * just those (and their own dates): alertsOnly.
+ * What they follow that closes soon, and they haven't applied to, comes back
+ * as `closing` and in no other section: every morning for daily people, in
+ * the Monday roundup for weekly ones, and for "follows" in an email of its
+ * own three days before. Whatever their types or university, as they asked.
  * First years (anyone who wants spring weeks, insight days, work experience
  * or events) also get the internships and placements that say first years
  * can apply, and, in a section of their own ("first-years"), the ones
  * already listed that were found to today (this week, weekly): from
  * `firstYearsOpen`, { key: the day it was found } (src/years.js).
- * Returns { send, weekly, alertsOnly, sections, outstanding, applications }.
+ * Returns { send, weekly, alertsOnly, sections, outstanding, closing, applications }.
  */
 export function emailFor(person, { sections, current, freshKeys, listings, firstSeen, sourceNames, remindDays, firstYearsOpen = {}, now = new Date(), test = false }) {
   const types = person.types ?? DEFAULT_TYPES;
   const firstYear = types.some((t) => DEFAULT_TYPES.includes(t));
   const forFirstYears = (e) => firstYear && e.firstYears === "yes" && !!e.firstYearsWhy;
-  const ofType = (e) => types.includes(typeGroupOf(e).id) || forFirstYears(e);
+  // A spring week or insight day that says it isn't for first years: not sent to
+  // someone who's told us they're one. Anyone else gets it, marked (src/email.js).
+  const inFirstYear = ["first", "school"].includes(person.year);
+  const notForThem = (e) => inFirstYear && e.firstYears === "no" && !WIDE_KINDS.includes(e.kind);
+  const ofType = (e) => (types.includes(typeGroupOf(e).id) && !notForThem(e)) || forFirstYears(e);
   const wanted = (e) => ofType(e) && campusAllowed(e, person.university);
   const done = doneKeys(person);
   const keep = (e) => wanted(e) && !done.has(e.key);
@@ -50,7 +69,18 @@ export function emailFor(person, { sections, current, freshKeys, listings, first
   const alerts = opened.filter((e) => person.progress?.[e.key]?.follow && !["not_interested", "rejected"].includes(person.progress[e.key].status));
   const alertKeys = new Set(alerts.map((e) => e.key));
   const alertSection = alerts.length > 0 ? [{ name: "Opened, as you asked", sourceId: "followed", firstScan: false, entries: alerts }] : [];
-  const notAlert = (e) => !alertKeys.has(e.key);
+
+  const monday = now.getUTCDay() === 1;
+  const daysLeft = (e) => (e.deadline ? daysUntil(e.deadline, now) : -1);
+  const yours = (e) => {
+    const p = person.progress?.[e.key];
+    return !!p?.follow && p.status === "not_started" && !alertKeys.has(e.key) && daysLeft(e) >= 2 && daysLeft(e) <= (weekly ? YOURS_DAYS_WEEKLY : YOURS_DAYS);
+  };
+  // Not in a weekly person's alert between Mondays: Monday's roundup had it.
+  const closing = weekly && !monday ? [] : current.filter(yours).sort((a, b) => a.deadline.localeCompare(b.deadline) || a.company.localeCompare(b.company));
+  // In a section of its own already, so in none of the others.
+  const shown = new Set([...alertKeys, ...closing.map((e) => e.key)]);
+  const notAlert = (e) => !shown.has(e.key);
 
   // New in the last 7 days (not counting the very first upload, when everything was "first seen").
   const since = now.getTime() - WEEK_MS;
@@ -132,28 +162,27 @@ export function emailFor(person, { sections, current, freshKeys, listings, first
   const welcome = !person.welcomedAt;
   const reminders = applications.reminders.length > 0;
 
-  const monday = now.getUTCDay() === 1;
   // Only the alerts (and their own dates): someone on "follows", or a weekly person between Mondays.
   // A saved search counts as following it, for someone who only wants what they follow.
   const alertsOnly = followsOnly || (weekly && !monday && alerts.length > 0);
   if (alertsOnly) {
     const mine = followsOnly ? savedSection : [];
-    const send = current.length > 0 && (test || alerts.length > 0 || mine.length > 0 || reminders);
-    return { send, weekly: false, alertsOnly: true, sections: [...alertSection, ...mine], outstanding: [], applications };
+    const send = current.length > 0 && (test || alerts.length > 0 || mine.length > 0 || reminders || closing.some((e) => daysLeft(e) === NUDGE_DAYS));
+    return { send, weekly: false, alertsOnly: true, sections: [...alertSection, ...mine], outstanding: [], closing, applications };
   }
 
   let send;
   if (current.length === 0) send = false;
   else if (test || welcome || reminders || alerts.length > 0) send = true;
-  else if (weekly) send = monday && (mySections.length > 0 || saved.length > 0 || closingSoon.length > 0);
-  else send = mySections.length > 0 || saved.length > 0 || closingSoon.length > 0;
+  else if (weekly) send = monday && (mySections.length > 0 || saved.length > 0 || closingSoon.length > 0 || closing.length > 0);
+  else send = mySections.length > 0 || saved.length > 0 || closingSoon.length > 0 || closing.length > 0;
 
-  return { send, weekly, alertsOnly: false, sections: [...alertSection, ...savedSection, ...mySections], outstanding, applications };
+  return { send, weekly, alertsOnly: false, sections: [...alertSection, ...savedSection, ...mySections], outstanding, closing, applications };
 }
 
 /** Why someone the run could email got nothing today (emailFor said no), for the run's log. */
 export function whyNoEmail(person) {
-  if (person.frequency === "follows") return "only what they follow, and none of it opened";
+  if (person.frequency === "follows") return "only what they follow, and none of it opened or closes in 3 days";
   if (person.frequency === "weekly") return "weekly (Mondays)";
   return "nothing new or closing soon in what they chose";
 }

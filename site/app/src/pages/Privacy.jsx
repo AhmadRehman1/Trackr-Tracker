@@ -85,7 +85,7 @@ export default function Privacy() {
             </tr>
             <tr>
               <td>The year you’re in</td>
-              <td>If you choose it when you set up your tracker, or in Settings (for example first year or master’s). It is optional and is used to suggest which kinds of opportunity to email you about.</td>
+              <td>If you choose it when you set up your tracker, or in Settings (for example first year or master’s). It is optional and is used to suggest which kinds of opportunity to email you about, and to leave out programmes that aren’t for your year.</td>
             </tr>
             <tr>
               <td>Your university</td>
@@ -93,7 +93,7 @@ export default function Privacy() {
             </tr>
             <tr>
               <td>Your tracker</td>
-              <td>The status you set for each listing (for example applied, online test, interview, offer, rejected or not interested), the dates of your next steps, any notes you write, and the programmes you’ve asked us to tell you about when they open.</td>
+              <td>The status you set for each listing (for example applied, online test, interview, offer, rejected or not interested), the dates of your next steps, any notes you write, and the programmes you follow, so we can email you when they open and before they close.</td>
             </tr>
             <tr>
               <td>Saved searches</td>

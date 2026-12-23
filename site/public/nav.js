@@ -52,8 +52,8 @@
       if (ref) params.set("ref", ref);
       // A copy of the sign-up page per visit isn't for search engines (robots.txt keeps them off too).
       for (const a of document.querySelectorAll("[data-start]")) Object.assign(a, { href: `/signup?${params}`, rel: "nofollow" });
-      // "Tell me when it opens" on a firm page: the same, plus the programme.
-      for (const a of document.querySelectorAll("a[data-follow]")) Object.assign(a, { href: `/signup?${params}&follow=${encodeURIComponent(a.dataset.follow)}`, rel: "nofollow" });
+      // "Tell me when it opens" and "Remind me before it closes" on a firm page: the same, plus the programme.
+      for (const a of document.querySelectorAll("a[data-follow]")) Object.assign(a, { href: `/signup?${params}&follow=${encodeURIComponent(a.dataset.follow)}${"closes" in a.dataset ? "&closes=1" : ""}`, rel: "nofollow" });
     }
   }
 

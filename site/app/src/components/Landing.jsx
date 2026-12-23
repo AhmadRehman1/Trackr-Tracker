@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useApp } from "../App.jsx";
 import { FAMOUS } from "../lib/constants.js";
 import { daysUntil, describeWhen, displayTitle, nextDateOf } from "../lib/dates.js";
@@ -179,6 +179,18 @@ function JustIn({ picks }) {
   );
 }
 
+// What was done in the sign-up form the Worker sent before the app replaces
+// it: read by main.jsx just before it renders, used once by JoinForm, and
+// kept nowhere else.
+let typed = null;
+export function keepTyped() {
+  const form = document.getElementById("join-form");
+  if (!form) return;
+  // `pressed`: vt.js held a press for us.
+  typed = { email: form.email.value, trap: form.trap.value, pressed: "pressed" in form.dataset, focused: document.activeElement === form.email };
+  delete form.dataset.waits; // the app is here, so nothing's missing
+}
+
 function JoinForm({ proof }) {
   const { joinNote, setJoinNote } = useApp();
   const [busy, setBusy] = useState(false);
@@ -189,6 +201,17 @@ function JoinForm({ proof }) {
   useEffect(() => {
     if (joinNote?.fix) fixButton.current?.focus();
   }, [joinNote]);
+  // Before it's on the screen: their address (and the cursor, at its end) back where they were, and a press they'd made sent.
+  useLayoutEffect(() => {
+    if (!typed) return;
+    const { form } = email.current;
+    const was = typed;
+    typed = null;
+    form.email.value = was.email;
+    form.trap.value = was.trap;
+    if (was.focused) form.email.focus({ preventScroll: true });
+    if (was.pressed) form.querySelector("#join-button").click();
+  }, []);
   const onSubmit = async (e) => {
     e.preventDefault();
     const form = e.currentTarget;

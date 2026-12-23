@@ -21,6 +21,8 @@ WORKDAY_SNAPSHOT.path = pathToFileURL(join(tmpdir(), "no-such-workday-snapshot.j
 const { FOUND_BOARDS } = await import("../src/boards.js");
 FOUND_BOARDS.path = pathToFileURL(join(tmpdir(), "no-such-boards.json"));
 const { RETRY } = await import("../src/http.js");
+const { SMARTRECRUITERS } = await import("../src/smartrecruiters.js");
+SMARTRECRUITERS.gapMs = 0;
 WORKDAY.gapMs = 0;
 RETRY.delayMs = 1;
 RETRY.slowDownMs = 1;
@@ -35,7 +37,7 @@ function empty(origin, path) {
   if (origin.includes("greenhouse")) return { jobs: [] };
   if (origin.includes("lever")) return [];
   if (origin.includes("ashby")) return { jobs: [] };
-  if (origin.includes("smartrecruiters")) return { content: [] };
+  if (origin.includes("smartrecruiters")) return '<p id="st-noOpeningsFound">No jobs found</p>';
   if (origin.includes("myworkdayjobs")) return { jobPostings: [] };
   if (origin.includes("gs.com")) return { data: { roleSearch: { items: [] } } };
   if (origin.includes("oraclecloud")) return { items: [{ requisitionList: [] }] };
@@ -64,7 +66,8 @@ function fakeBoards(routes = [], { otherwise } = {}) {
       const route = routes.find(([match]) => (typeof match === "string" ? url.startsWith(match) : match({ url, body })));
       const answer = route ? route[1] : otherwise ?? empty(req.origin, req.path);
       if (typeof answer === "number") return { statusCode: answer, data: "" };
-      return { statusCode: 200, data: typeof answer === "function" ? answer({ url, body }) : answer };
+      const data = typeof answer === "function" ? answer({ url, body }) : answer;
+      return { statusCode: 200, data, ...(typeof data === "string" ? { responseOptions: { headers: { "content-type": "text/html" } } } : {}) };
     })
     .persist();
 }
@@ -194,18 +197,31 @@ test("lever, ashby, smartrecruiters and Goldman's site are read too", async () =
   fakeBoards([
     ["https://api.lever.co/v0/postings/zopa", [{ id: "l1", text: "Spring Insight Week", categories: { location: "London" }, hostedUrl: "https://zopa.example/l1", descriptionPlain: "Two days." }]],
     ["https://api.ashbyhq.com/posting-api/job-board/clearbank", { jobs: [{ id: "a1", title: "First Year Insight Day", location: "London", jobUrl: "https://clearbank.example/a1" }] }],
-    ["https://api.smartrecruiters.com/v1/companies/Wise/postings?", ({ url }) => ({ content: url.includes("q=insight") ? [{ id: "s1", name: "Spring Insight Programme", location: { city: "London" } }] : [] })],
-    ["https://api.smartrecruiters.com/v1/companies/Wise/postings/s1", { jobAd: { sections: { jobDescription: { text: "Apply by 1 December 2026." } } } }],
+    ["https://careers.smartrecruiters.com/Experian?search=insight", '<section data-qty="1"><h3 class="opening-title">London, United Kingdom</h3><a href="https://jobs.smartrecruiters.com/Experian/744-spring" class="js-job-ad-link"><h4>Spring Insight Programme</h4></a></section>'],
+    ["https://jobs.smartrecruiters.com/Experian/744", '<section id="st-jobDescription"><p>Apply by 1 December 2026.</p></section>'],
     ["https://api-higher.gs.com", { data: { roleSearch: { items: [{ roleId: "123_456", jobTitle: "Spring Insight Programme", locations: [{ city: "London", country: "United Kingdom" }] }] } } }],
   ]);
   const { entries } = await firmBoards.fetch();
   const found = byId(entries);
   assert.equal(found["lever-zopa-l1"]?.url, "https://zopa.example/l1");
   assert.equal(found["ashby-clearbank-a1"]?.company, "ClearBank");
-  assert.equal(found["smartrecruiters-Wise-s1"]?.url, "https://jobs.smartrecruiters.com/Wise/s1");
-  assert.equal(found["smartrecruiters-Wise-s1"]?.deadline, "2026-12-01");
+  assert.equal(found["smartrecruiters-Experian-744"]?.url, "https://jobs.smartrecruiters.com/Experian/744");
+  assert.equal(found["smartrecruiters-Experian-744"]?.deadline, "2026-12-01");
   assert.equal(found["goldman-gs-123_456"]?.url, "https://higher.gs.com/roles/123");
   assert.equal(found["goldman-gs-123_456"]?.details, "London, United Kingdom");
+});
+
+test("smartrecruiters: a board listed on the firm's own site, or shown only in part, keeps the listings it had", async () => {
+  const place = (n) => `<section data-qty="${n}"><h3 class="opening-title">London, United Kingdom</h3><a href="https://jobs.smartrecruiters.com/TTP1/7-summer" class="js-job-ad-link"><h4>Summer Internship 2027</h4></a></section>`;
+  fakeBoards([["https://careers.smartrecruiters.com/TTP1?search=internship", place(12)]]);
+  const board = (slug, company) => ({ ats: "smartrecruiters", slug, company, found: "2026-12-22", read: "2026-12-22" });
+  const { entries, partial, outcomes } = await firmBoards.fetch({ found: { "smartrecruiters/ttp1": board("TTP1", "TTP"), "smartrecruiters/boschgroup": board("BoschGroup", "Bosch") } });
+  assert.ok(byId(entries)["smartrecruiters-TTP1-7"]);
+  assert.ok(partial.includes("smartrecruiters-TTP1-"), "12 in London, 1 shown: the other 11 may still be open");
+  assert.ok(partial.includes("smartrecruiters-BoschGroup-"));
+  // Not counted as a board that's gone, which would stop it being tried.
+  assert.deepEqual(outcomes.find((o) => o.id === "smartrecruiters/boschgroup"), { id: "smartrecruiters/boschgroup", ok: false, status: null });
+  assert.equal(requests.some((r) => /api\.smartrecruiters|BoschGroup/.test(r.url)), false);
 });
 
 test("janestreet: its London university programmes still open, linked to its own apply pages", async () => {

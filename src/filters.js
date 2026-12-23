@@ -170,14 +170,16 @@ export function hasFirstYearSignal(title, extra = "", now = new Date()) {
   return years.some((y) => y >= start + 2);
 }
 
-const REGISTER_INTEREST = /^\s*register\s+(?:your\s+)?interest\s*[-–:]\s*/i;
+// Before the title or after it, always set apart by a dash or colon. As the website's (site/app/src/lib/dates.js).
+const REGISTER_INTEREST = /^\s*register\s+(?:your\s+)?interest\s*[-–:]\s*|\s*[-–:]\s*register\s+(?:your\s+)?interest\s*$/i;
 
 /**
- * "Register Your Interest - Discover EY Insight Programme 2027": the title
- * without the prefix, or null if it has none. These aren't open yet.
+ * "Register Your Interest - Discover EY Insight Programme 2027" or "Audit
+ * Placement - Register your interest": the title without those words, or null
+ * if it hasn't got them. These aren't open yet.
  */
 export function registerInterestTitle(title) {
-  return REGISTER_INTEREST.test(title ?? "") ? title.replace(REGISTER_INTEREST, "") : null;
+  return REGISTER_INTEREST.test(title ?? "") ? title.replace(REGISTER_INTEREST, "") || null : null;
 }
 
 /** Short type label for the email, from the title when a site has no type field. */

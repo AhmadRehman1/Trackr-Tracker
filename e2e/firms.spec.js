@@ -37,7 +37,8 @@ test("a firm's tower has a floor for each programme, lit as it is on the list, a
   // From the top down, it's the list's own order.
   const down = await page.evaluate(() => [...document.querySelectorAll(".firm-row[id]")].map((r) => document.querySelector(`a.floor[href="#${r.id}"]`).getBoundingClientRect().top));
   expect(down).toEqual([...down].sort((a, b) => a - b));
-  await expect(page.getByRole("link", { name: "Bonds Summer Analyst" })).toHaveCount(1);
+  // Its row's link, and no second one from the tower (its "Remind me before it closes" names it too).
+  await expect(page.getByRole("link", { name: "Bonds Summer Analyst" }).and(page.locator(":not(.follow-toggle)"))).toHaveCount(1);
   expect(await page.locator(".firm-tower a").evaluateAll((all) => all.every((a) => a.getAttribute("tabindex") === "-1" && a.closest("[aria-hidden=true]")))).toBe(true);
 });
 
@@ -271,4 +272,17 @@ test("sharing a firm's page shows its own tower: a picture that's really there",
   // Pages without one of their own keep the site's.
   await page.goto("/firms");
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /\/og\.png$/);
+});
+
+test("a spring week that isn't for first years says so on the firm's page, and one that is doesn't need to", async ({ page }) => {
+  await bigFirm(page, [
+    L(1, "Spring week", "Spring Insight Week", { deadline: day(3) }),
+    L(2, "Spring week", "Spring into Quant Finance", { deadline: day(20), firstYears: "no", firstYearsWhy: "The listing says: “Graduating in 2028.”" }),
+    L(3, "Summer internship", "Credit Summer Analyst", { deadline: day(21), firstYears: "yes", firstYearsWhy: "The listing says: “Open to all years.”" }),
+  ]);
+  const meta = (title) => page.locator("li.firm-row").filter({ hasText: title }).locator(".meta").first();
+  await expect(meta("Spring into Quant Finance")).toContainText("Not for first years");
+  await expect(meta("Spring Insight Week")).toBeVisible();
+  await expect(meta("Spring Insight Week")).not.toContainText("first years");
+  await expect(meta("Credit Summer Analyst")).toContainText("Open to first years");
 });

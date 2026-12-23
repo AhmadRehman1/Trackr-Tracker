@@ -28,3 +28,41 @@ try {
 } catch {
   // no scores, or storage blocked
 }
+
+// A sign-up form is on the screen before the script that sends it (marked
+// data-waits, naming the note under it; the script takes the mark off).
+// Pressed in between, the browser would try to send it itself: the site's
+// security policy blocks that, and the browser gives up loading the script
+// too, so the form was dead until a reload. The press is held instead, and
+// the script sends it. Changing the address lets go of it, so a half-typed
+// one is never sent. Any error here leaves the form as it would have been.
+{
+  let late = false; // every script has run, or failed to arrive
+  const say = (form, text, tone = "") => {
+    const note = document.getElementById(form.dataset.waits);
+    if (!note) return;
+    note.dataset.was ??= note.textContent;
+    note.style.minHeight ||= `${note.getBoundingClientRect().height}px`; // shorter words don't move what's under it
+    note.className = `join-note ${tone}`.trim();
+    note.textContent = text ?? note.dataset.was;
+  };
+  const failed = (form) => say(form, "This page didn’t load fully, so the form can’t send. Check your connection, then reload the page.", "error");
+  addEventListener("submit", (e) => {
+    const form = e.target;
+    if (!form.dataset?.waits) return;
+    e.preventDefault();
+    if (late) return failed(form);
+    form.dataset.pressed = "";
+    say(form, "Still loading. We’ll send it as soon as the page is ready. If nothing happens, reload the page.");
+  }, true);
+  addEventListener("input", (e) => {
+    const form = e.target.form;
+    if (late || !form?.dataset.waits || !("pressed" in form.dataset)) return;
+    delete form.dataset.pressed;
+    say(form);
+  }, true);
+  addEventListener("DOMContentLoaded", () => {
+    late = true;
+    document.querySelectorAll("form[data-waits]").forEach(failed);
+  });
+}

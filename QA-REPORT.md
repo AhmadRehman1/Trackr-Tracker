@@ -869,6 +869,45 @@ The iPhone check that finished red just after #193 was merged.
 - npm test: 712 passing. Browser tests, desktop and Android: 354 passing, 16 skipped.
 - **Still open, a fault on the site:** on the sign-up page, pressing "Get my tracker" before the page's script has loaded does nothing and shows no message. Seen with the script slowed on purpose; not tried on a real slow connection. The sign-in page uses the same form.
 
+## SmartRecruiters: the ordinary pages, not its data feed (23 Dec 2026)
+
+- **Why.** SmartRecruiters' robots.txt for its data feed (api.smartrecruiters.com) asks every automated visitor but LinkedIn to stay away, and we were reading it. Ahmad agreed to stop. The watcher now reads the job pages anyone can open, one at a time with a second's pause, and stops for the day if asked to slow down. About 100 page requests a run.
+- **What's lost: nothing today.** Of the 19 listings that came from it, 15 are found the same way as before, with the same dates. Bosch's 4 can't be: its list sends you to its own site, and SmartRecruiters' main robots.txt names Bosch. They stay up, but nothing will notice when they close, so they need checking by hand.
+- **"Show more jobs".** Long lists are cut short, so it also asks for what that button would load (careers.smartrecruiters.com/<firm>/api/more). No robots.txt covers that address: careers. and jobs. have none.
+- **Closed jobs.** An expired job still has a page, so the watcher reads its "Sorry, this job has expired" notice. It spotted a closed TTP internship.
+- **Hand checks show their day.** Cards about who can apply now say, for example, "checked by hand, 22 Dec 2026". BDO's Black Heritage programme shows BDO's own words; no such sentence was found for the other 23 that had our note in quote marks.
+- **Other job boards' robots.txt, looked at and not changed:** Greenhouse, Lever, Workable, Teamtailor, Pinpoint, Recruitee, Personio, BambooHR, The Trackr, TargetJobs and Higherin don't object to the addresses we use. Goldman's (api-higher.gs.com) has none, J.P. Morgan's (jpmc.fa.oraclecloud.com) answers 403 for its robots.txt, and Ashby's API answers 401.
+- npm test: 745 passing, 1 skipped (the app-size check, which needs the site built). Browser tests not run here: the site loads none of these files.
+
+## Reminders before a programme closes (23 Dec 2026)
+
+- **What was wrong.** Someone who followed a programme was only told by name at 6pm the evening before it closed. Following was only possible before it opened, so of the 229 programmes closing by 31 January, one could be followed.
+- **What changed.** Open programmes with a closing date have a "Remind me before it closes" button, on the list and on firm pages. Daily emails start with "Yours, closing soon" from 7 days to 2 days before, and the subject names it at 3 days. Weekly emails show it on Monday if it closes in the next 9 days. "Only what I follow" gets one short email 3 days before. The 6pm email the day before stays as it was. Marking a programme as anything stops the reminders. When more closes this week than the email can list, its last line is a link: "See everything closing within 7 days".
+- **Only true promises.** The button isn't offered once the last reminder can't be sent. Someone with emails off is told so. Signing up from the button says the right thing.
+- **Privacy page, one sentence.** Before: "the programmes you've asked us to tell you about when they open". After: "the programmes you follow, so we can email you when they open and before they close". Nothing new is collected. People who already tapped "Tell me when it opens" get the closing reminders too.
+- **Checked.** Emails made from real listings for every day to 31 January, for every email setting, stayed under the 95,000-byte limit (the largest was 94,966), with their stop links and nothing listed twice. The button was looked at on phone and computer sizes, in light and dark. The app is 59,761 bytes against its cap of 62,269. No emails were sent.
+- **Not checked:** a real iPhone, real mail apps, and a screen reader by ear.
+- **Known.** "Coming up" counts one more day than the towers picture.
+- npm test: 754 passing. Browser tests, desktop and Android: 362 passed, 16 skipped (the ones that only apply to one of the two).
+
+## Not for first years, everywhere (23 Dec 2026)
+
+- **What was wrong.** Seven spring weeks and insight programmes ask for students who finish in 2027 or 2028, or are in their second year, but looked like they were for first years: G-Research, SIG, CD&R, GP Bullhound (two), AlphaSights and GIC INSPIRES. Their cards, firm pages and emails now say "Not for first years", and the "Open to first years" filter leaves them out.
+- **Emails.** People who told us they're a first year, or still at school, aren't sent these unless they follow one or it matches a search they saved. Everyone else still gets them, with the label. The privacy page now says someone's year is used "to leave out programmes that aren't for your year" too.
+- **"Register your interest" at the end of a title** (UHY twice, Dixon Wilson, Knight Frank) is recognised like titles that start with it. The first three no longer look open. Knight Frank still says it opens on 11 January, and its "Tell me when it opens" emails go out that day.
+- **Measured** on pages saved on 22 December, before and after: exactly those 7 labels and 4 titles changed, out of 1,116 listings. Nothing appeared or disappeared.
+- Lookalike titles are left alone, with tests: "Interest Rate Derivatives", "Conflicts of Interest", "Register of Interests".
+- npm test: 761 passing. Browser tests, desktop and Android: 366 passing, 16 skipped. App size 59,777 bytes of 62,269.
+
+## Sign-up buttons on a slow connection (23 Dec 2026)
+
+- **What was wrong.** On the front page, /signup and /signin, pressing the button before the page had finished loading did nothing, and it stayed dead until a reload: the browser's own attempt to send the form was blocked by the site's security rule, and that also stopped the page's script loading. On the front page, an email typed early was wiped as well.
+- **Now** an early press (or Enter) is held, the page says "Still loading", and it's sent once when ready. Typed emails stay put. Changing the address after pressing lets go of the press, so a half-typed address is never sent. If the script fails to load, or JavaScript is off, the page says so. Nothing typed is stored.
+- **Tests.** 34 new browser test runs (17 each on desktop and Android); 32 of them failed before the fix. The other 2, opening a personal link, should pass either way. The cause and the fix were also seen with a slow local server.
+- npm test: 743 passing. Browser tests, desktop and Android: 396 passing, 16 skipped. App size 59,919 bytes of 62,269.
+- **Check on a real iPhone:** the keyboard stays up if you're typing in the front page's email box as it finishes loading.
+- **Known:** error notes on the /signup card show in bold grey, not red, as before.
+
 ## The morning email of 23 December, and what it showed (23 Dec 2026)
 
 - **What was looked at.** The log of the 05:45 run, which finished at 05:51, and the live list against the day before's. 88 emails went out, with 1 to 12 new listings each (4 to 38 the day before). Everything merged overnight did what it should: the corrected dates, the first-year labels, the closed listings, and CD&R once.

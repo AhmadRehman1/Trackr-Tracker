@@ -29,7 +29,7 @@ import { eveningReminders, isLondonEveningTime } from "./reminders.js";
 
 export const STATUSES = ["not_started", "applied", "online_test", "interview", "offer", "rejected", "not_interested"];
 // Email settings: how often, and which types (the page's type filters).
-// "follows": only emails about programmes you follow opening, and your own dates.
+// "follows": only emails about programmes you follow opening or closing, and your own dates.
 export const FREQUENCIES = ["daily", "weekly", "follows"];
 export const TYPE_IDS = ["spring", "insight", "work", "events", "internships", "placements"];
 // What someone gets until they say what they're applying for: the
@@ -340,7 +340,7 @@ async function route(request, env, url) {
   // The programmes you follow (just their keys), for the firm pages' buttons: /api/me is the whole list.
   if (method === "GET" && path === "/api/me/follows") {
     const { results } = await db.prepare("SELECT key FROM progress WHERE person_id = ?1 AND follow = 1").bind(me.id).all();
-    return json({ follows: results.map((r) => r.key) }, 200, { "Cache-Control": "no-store" });
+    return json({ follows: results.map((r) => r.key), ...(me.emails_off === 1 ? { emailsOff: true } : {}) }, 200, { "Cache-Control": "no-store" });
   }
   if (method === "PUT" && path === "/api/me/settings") return json(await saveSettings(db, me, await body(request)));
   // Searches kept from the list, for the list and the morning email.
@@ -438,7 +438,7 @@ async function saveProgress(db, me, key, input) {
   if (nextStep !== undefined && nextStep !== null && nextStep !== "" && !isIsoDate(nextStep)) {
     throw new HttpError(400, "Next step must be a date (YYYY-MM-DD)");
   }
-  // follow: "Tell me when it opens" on (true) or off (false).
+  // follow: "Tell me when it opens" or "Remind me before it closes" on (true) or off (false).
   const follow = input.follow;
   if (follow !== undefined && typeof follow !== "boolean") throw new HttpError(400, "follow must be true or false");
   if (status === undefined && note === undefined && nextStep === undefined && follow === undefined) throw new HttpError(400, "Nothing to save");
@@ -1678,7 +1678,7 @@ async function emailLink(request, env, url, { email, name, trap, from, follow })
     .run();
   const person = await db.prepare("SELECT token, name FROM people WHERE email = ?1").bind(address).first();
 
-  // Signed up from "Tell me when it opens": the link carries the programme,
+  // Signed up from "Tell me when it opens" or "Remind me before it closes": the link carries the programme,
   // and opening it (which proves the address is theirs) follows it.
   const following = typeof follow === "string" && follow.length <= 200 ? await db.prepare("SELECT key FROM listings WHERE key = ?1 AND active = 1").bind(follow).first() : null;
   const link = `${url.origin}/#t=${person.token}${following ? `&follow=${encodeURIComponent(following.key)}` : ""}`;
@@ -2123,7 +2123,7 @@ async function unsubscribe(request, db, key) {
     return page("Stop the weekly emails?", "This stops the Monday roundup from Ahmad’s Trackr. Your tracker stays as it is.", [["stop", "Stop the emails", "primary"]]);
   }
   if (person?.email_frequency === "follows") {
-    return page("Stop the emails?", "You only get an email when something you follow opens, or one of your own dates is near. This stops those too. Your tracker stays as it is.", [["stop", "Stop the emails", "primary"]]);
+    return page("Stop the emails?", "You only get an email when something you follow opens or is about to close, or one of your own dates is near. This stops those too. Your tracker stays as it is.", [["stop", "Stop the emails", "primary"]]);
   }
   return page("Fewer emails?", "You can get one roundup on Mondays instead of an email every day, or stop them altogether. Your tracker stays as it is either way.", [
     ["weekly", "Weekly instead", "primary"],

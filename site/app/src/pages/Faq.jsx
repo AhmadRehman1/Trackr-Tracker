@@ -23,7 +23,7 @@ export default function Faq() {
         </details>
         <details>
           <summary>Who is it for?</summary>
-          <p>Any UK university student. First years (and second years on a four-year course) get spring weeks, insight days and events, and the internships that take first years: every internship and placement says whether first years can apply, and why. Second and penultimate years get summer and off-cycle internships and placement years as well. Each listing says what it is, and you can filter the list and your emails to the types you want. The firm’s own page always has the final word on who can apply.</p>
+          <p>Any UK university student. First years (and second years on a four-year course) get spring weeks, insight days and events, and the internships that take first years: every internship and placement says whether first years can apply, and why, and so does a spring week or insight day that isn’t for them. Second and penultimate years get summer and off-cycle internships and placement years as well. Each listing says what it is, and you can filter the list and your emails to the types you want. The firm’s own page always has the final word on who can apply.</p>
         </details>
         <details>
           <summary>How is this different from The Trackr?</summary>
@@ -47,7 +47,7 @@ export default function Faq() {
         </details>
         <details>
           <summary>Can you tell me when something specific comes up?</summary>
-          <p>Yes. Search the list or pick filters, then choose Save this search. When something new matches, it’s at the top of your next email. You can keep up to five. To hear when one programme opens, choose Tell me when it opens on it.</p>
+          <p>Yes. Search the list or pick filters, then choose Save this search. When something new matches, it’s at the top of your next email. You can keep up to five. To hear when one programme opens, choose Tell me when it opens on it. If it’s already open, choose Remind me before it closes.</p>
         </details>
         <details>
           <summary>How do you know how long a firm takes to reply?</summary>
