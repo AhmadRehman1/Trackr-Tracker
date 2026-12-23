@@ -1,3 +1,4 @@
+import { STATUS_LABELS } from "../lib/constants.js";
 import { useEffect, useRef, useState } from "react";
 import { describeWhen, displayTitle } from "../lib/dates.js";
 import { firmPath } from "../lib/firms.js";
@@ -125,7 +126,7 @@ export default function Skyline({ firms, plan }) {
           const side = p.x + w < innerWidth - 12 ? "x" : "left";
           const from = side === "x" ? p.x : p.left - w;
           if (from < left || !taken.every((o) => Math.abs(o.y - p.y) > h + 8 || from > o.from + o.w + 10 || o.from > from + w + 10)) return null;
-          el.lastChild.textContent = STAGES[taken.length];
+          if (!plan.yours) el.lastChild.textContent = STAGES[taken.length];
           taken.push({ y: p.y, from, w });
           return { side, w: side === "x" ? 0 : w };
         });
@@ -192,10 +193,10 @@ export default function Skyline({ firms, plan }) {
     <div className="hero-sky" ref={box} aria-hidden="true">
       <div className="sky-pin">
         <canvas />
-        {plan.mine.map(({ l: one }) => (
+        {plan.mine.map(({ l: one, status }) => (
           <span className="sky-label" key={one.key}>
             <strong>{one.company}</strong>
-            <span>{STAGES[0]}</span>
+            <span>{STATUS_LABELS[status] ?? STAGES[0]}</span>
           </span>
         ))}
         {l && (

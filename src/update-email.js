@@ -7,7 +7,7 @@
 // them off, who hasn't opened the link we emailed them (it may not be their
 // address), or who asked to hear only about programmes they follow.
 import { UPDATES } from "../site/app/src/lib/whats-new.js";
-import { C, card, cardRow, esc, layout, link } from "./email-kit.js";
+import { C, FONT, card, cardRow, esc, layout, link } from "./email-kit.js";
 import { maskAddress, sendWithRetry, unsubscribeHeaders } from "./notify.js";
 import { personLink } from "./site.js";
 
@@ -20,24 +20,47 @@ export function whyNotSent(person) {
   return null;
 }
 
+const LIGHTS = { lit: "#FFC061", hot: "#F0452B", dim: "#7E99A2" };
+
+/** What the lights mean: a small square beside each line, as on the site. */
+const keyRows = (key) =>
+  `<tr><td class="t-pad" style="padding:0 4px 20px;"><table role="presentation" cellpadding="0" cellspacing="0" border="0">${key
+    .map(([light, words]) => `<tr><td valign="middle" style="padding:4px 10px 4px 0;"><div style="width:12px;height:12px;border-radius:2px;background:${LIGHTS[light]};font-size:0;line-height:0;">&nbsp;</div></td><td class="t-ink" style="padding:4px 0;font-family:${FONT};font-size:15px;line-height:22px;color:${C.ink};">${esc(words)}</td></tr>`)
+    .join("")}</table></td></tr>
+`;
+
+const gap = (height) => `<tr><td style="font-size:0;line-height:0;height:${height}px;">&nbsp;</td></tr>\n`;
+
+function itemHtml(site, item) {
+  return `<div class="t-ink" style="font-size:${item.picture ? "20px;line-height:26px;letter-spacing:-0.02em" : "17px;line-height:24px"};font-weight:700;color:${C.ink};">${esc(item.title)}</div>
+<p class="t-muted" style="margin:6px 0 0;font-size:15px;line-height:23px;color:${C.muted};">${esc(item.text)}${item.link ? ` ${link(site.url + item.link[0], item.link[1], { weight: 600 })}` : ""}</p>`;
+}
+
+/** One with a picture: a card of its own, the picture (a link too) across its top. */
+function pictureCard(site, item) {
+  const { src, alt, width, height } = item.picture;
+  const shown = 600;
+  const img = `<img src="${site.url}${src}" width="${shown}" height="${Math.round((height * shown) / width)}" alt="${esc(alt)}" border="0" style="display:block;width:100%;height:auto;border-radius:11px 11px 0 0;background:#05161c;color:#eaf2f2;font-family:${FONT};font-size:14px;line-height:20px;">`;
+  // Not a cardRow(): phones give those a margin at the sides, and the picture goes to the edges.
+  return card([`<tr><td style="padding:0;">${item.link ? `<a href="${site.url}${item.link[0]}" style="text-decoration:none;">${img}</a>` : img}</td></tr>`, cardRow(itemHtml(site, item), { first: true, pad: "18px 20px 20px" })]) + gap(16);
+}
+
 export function renderUpdate(person, site, update = UPDATES[0]) {
   const tracker = personLink(site, person);
   const all = `${site.url}/whats-new`;
   const stop = `${tracker}&stop=1`;
   const hello = person.name ? `Hi ${person.name}. ` : "";
+  const [to, words] = update.button ? [site.url + update.button[0], update.button[1]] : [tracker, "Open your tracker"];
   const once = "This is a one-off email about changes to the site. Your usual emails carry on as they were.";
   const why = `You’re getting this because you have a tracker at ${new URL(site.url).host} with emails switched on.`;
-  const rows = update.items.map((item, i) =>
-    cardRow(
-      `<div class="t-ink" style="font-size:17px;line-height:24px;font-weight:700;color:${C.ink};">${esc(item.title)}</div>
-<p class="t-muted" style="margin:6px 0 0;font-size:15px;line-height:23px;color:${C.muted};">${esc(item.text)}${item.link ? ` ${link(site.url + item.link[0], item.link[1], { weight: 600 })}` : ""}</p>`,
-      { first: i === 0 },
-    ),
-  );
+  const pictured = update.items.filter((item) => item.picture);
+  const rest = update.items.filter((item) => !item.picture);
   return {
     subject: update.subject,
     text: [
       `${hello}${update.lede}`,
+      ...(update.key ? [update.key.map(([, line]) => `${line}.`).join("\n")] : []),
+      ...(update.button ? [`${words}: ${to}`] : []),
       ...update.items.map((item) => `${item.title.toUpperCase()}\n${item.text}${item.link ? `\n${site.url}${item.link[0]}` : ""}`),
       `Open your tracker: ${tracker}`,
       `This list on the site: ${all}`,
@@ -49,9 +72,8 @@ export function renderUpdate(person, site, update = UPDATES[0]) {
       title: update.title,
       preheader: update.lede,
       brandImage: `${site.url}/brand.png`,
-      masthead: { label: "What’s new", headline: update.title, lede: `${esc(hello)}${esc(update.lede)}`, button: [tracker, "Open your tracker"] },
-      body: `<tr><td style="font-size:0;line-height:0;height:24px;">&nbsp;</td></tr>
-${card(rows)}<tr><td class="t-pad" style="padding:20px 4px 0;"><p class="t-muted" style="margin:0;font-size:15px;line-height:23px;color:${C.muted};">Something not working, or missing? Reply to this email. ${link(all, "See this list on the site", { weight: 600 })}</p></td></tr>
+      masthead: { label: "What’s new", headline: update.title, lede: `${esc(hello)}${esc(update.lede)}`, button: [to, words] },
+      body: `${gap(24)}${update.key ? keyRows(update.key) : ""}${pictured.map((item) => pictureCard(site, item)).join("")}${rest.length ? card(rest.map((item, i) => cardRow(itemHtml(site, item), { first: i === 0 }))) : ""}<tr><td class="t-pad" style="padding:20px 4px 0;"><p class="t-muted" style="margin:0;font-size:15px;line-height:23px;color:${C.muted};">Something not working, or missing? Reply to this email. ${link(tracker, "Open your tracker", { weight: 600 })} or ${link(all, "see this list on the site", { weight: 600 })}.</p></td></tr>
 `,
       footer: [esc(once), esc(why), link(stop, "Stop these emails", { tone: "muted", underline: true })],
     }),

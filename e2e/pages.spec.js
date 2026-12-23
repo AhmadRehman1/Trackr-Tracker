@@ -194,6 +194,20 @@ for (const reducedMotion of ["no-preference", "reduce"]) {
   });
 }
 
+test("nothing you press on the front page moves as it scrolls into view, so a press is never lost", async ({ page }) => {
+  await page.goto("/");
+  const links = page.locator("#preview-more, .upcoming-copy a, .landing-end .cta :is(.button, .cta-more)");
+  await expect(links).toHaveCount(4);
+  for (const link of await links.all()) {
+    const moves = await link.evaluate((el) => {
+      const names = [];
+      for (let n = el; n && n.tagName !== "SECTION"; n = n.parentElement) if (getComputedStyle(n).animationName !== "none") names.push(`${n.className}: ${getComputedStyle(n).animationName}`);
+      return names;
+    });
+    expect(moves).toEqual([]);
+  }
+});
+
 test("without WebGL the still City stays behind the words", async ({ page }) => {
   await page.addInitScript(() => (HTMLCanvasElement.prototype.getContext = () => null));
   await page.goto("/");

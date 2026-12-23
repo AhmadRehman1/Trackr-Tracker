@@ -3,6 +3,11 @@ import { useApp } from "../App.jsx";
 import { PRODUCT, RESOURCES } from "../lib/nav.js";
 import { Presence } from "../lib/motion.jsx";
 import { signupHref } from "../lib/arrival.js";
+import { PAGE } from "../lib/constants.js";
+import { store } from "../lib/storage.js";
+
+// On /city, someone with a tracker here goes back to it (as /nav.js has it on the other pages).
+const hasTracker = () => PAGE === "city" && !!store("tracker-token");
 
 /** The header: wordmark, greeting, save status, settings, and (for visitors) the site menus. */
 export default function Header() {
@@ -183,12 +188,20 @@ function GuestNav({ sheet, setSheet }) {
               <path d="m13 13 4.25 4.25" />
             </svg>
         </a>
-        <a href="/signin" className="nav-link" id="sign-in">
-          Sign in
-        </a>
-        <a href={signupHref()} rel="nofollow" className="button small lift" data-start="">
-          Get started
-        </a>
+        {hasTracker() ? (
+          <a href="/" className="button small lift">
+            My tracker
+          </a>
+        ) : (
+          <>
+            <a href="/signin" className="nav-link" id="sign-in">
+              Sign in
+            </a>
+            <a href={signupHref()} rel="nofollow" className="button small lift" data-start="">
+              Get started
+            </a>
+          </>
+        )}
         <button type="button" className="nav-link menu-button" id="menu-button" aria-expanded={sheet} aria-controls="mobile-menu" onClick={() => setSheet(!sheet)}>
           <span key={sheet ? "close" : "menu"} className="a-swap">
             {sheet ? "Close" : "Menu"}
@@ -223,12 +236,20 @@ function MenuSheet({ open, close }) {
                 <LinkList links={links} onPick={close} stagger={g * links.length} />
               </div>
             ))}
-            <a href={signupHref()} rel="nofollow" className="button sheet-start" data-start="">
-              Get started
-            </a>
-            <a href="/signin" className="sheet-signin" onClick={close}>
-              Sign in
-            </a>
+            {hasTracker() ? (
+              <a href="/" className="button sheet-start">
+                My tracker
+              </a>
+            ) : (
+              <>
+                <a href={signupHref()} rel="nofollow" className="button sheet-start" data-start="">
+                  Get started
+                </a>
+                <a href="/signin" className="sheet-signin" onClick={close}>
+                  Sign in
+                </a>
+              </>
+            )}
           </div>
         )}
       </Presence>

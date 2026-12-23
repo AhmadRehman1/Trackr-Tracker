@@ -39,14 +39,18 @@ function tourPicks(firms) {
     .map(({ l, k }) => ({ l, k }));
 }
 
+const OWN_STAGES = ["applied", "online_test", "interview", "offer"];
+
 /**
  * What the flight shows, from today's list:
  * - week: how many close within a week, and the three soonest (well-known firms first)
  * - firm: one well-known firm with plenty open, and a few of its floors ({ l, state, k: which floor })
- * - mine: up to sixteen programmes as an example of a tracker, one per firm
+ * - mine: up to sixteen programmes as an example of a tracker, one per firm;
+ *   or, with `own` ({ key: status }, someone's tracker), what they've applied
+ *   to that's still listed, each with its `status`
  * - stops: the shots there's something to show in, in order
  */
-export function flightPlan(firms) {
+export function flightPlan(firms, own = null) {
   const floors = firms.flatMap((f) => f.floors.map((floor, k) => ({ ...floor, k })));
   const fame = (l) => (FAMOUS.test(l.company) ? 1 : 0);
   const closing = floors.filter((f) => f.state === 2).map((f) => f.l);
@@ -62,10 +66,16 @@ export function flightPlan(firms) {
     .filter((f) => FAMOUS.test(f.name) && count(f, 1) + count(f, 2) >= 3)
     .sort((a, b) => dates(b) - dates(a) || count(b, 1) - count(a, 1) || b.floors.length - a.floors.length || a.name.localeCompare(b.name))[0];
   const firm = best && { name: best.name, listed: best.floors.length, taking: count(best, 1) + count(best, 2), floors: spread(best.floors, 5) };
-  const mine = tourPicks(firms);
+  // What they're still in for, the furthest along first (it's named first). None yet: the example.
+  const going = floors
+    .filter((f) => OWN_STAGES.includes(own?.[f.l.key]))
+    .map(({ l, k }) => ({ l, k, status: own[l.key] }))
+    .sort((a, b) => OWN_STAGES.indexOf(b.status) - OWN_STAGES.indexOf(a.status));
+  const mine = going.length ? going : tourPicks(firms);
+  const enough = going.length > 0 || mine.length >= 3;
   const week = { count: closing.length, soonest };
-  const stops = ["hero", week.count > 0 && "week", firm && "firm", mine.length >= 3 && "mine", floors.length > 0 && "dawn", floors.length > 0 && "day"].filter(Boolean);
-  return { week, firm, mine: mine.length >= 3 ? mine : [], stops };
+  const stops = ["hero", week.count > 0 && "week", firm && "firm", enough && "mine", floors.length > 0 && "dawn", floors.length > 0 && "day"].filter(Boolean);
+  return { week, firm, mine: enough ? mine : [], yours: going.length, stops };
 }
 
 /**
