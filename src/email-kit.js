@@ -8,6 +8,8 @@
 // Mac): every coloured element in the daylight part carries a class the dark
 // styles below recolour. The masthead is the same in both.
 
+import { isWinter } from "./season.js";
+
 export const FONT = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
 
 // The site's tokens (site/public/styles.css :root), light then dark.
@@ -162,9 +164,10 @@ const SKYLINE = [[2, 0], [4, 3], [3, 0], [6, 2], [5, 5], [9, 0], [7, 4], [16, 11
  * note? (HTML under the button), figures? (HTML in the river, under the City) };
  * `body` is table rows (sectionHead, card...); `footer` is lines of HTML.
  * `brandImage` is the site's /brand.png: the City's picture and the typeface
- * come from beside it. Without it the email loads nothing at all.
+ * come from beside it (the snowy one in winter, by `now`). Without it the email
+ * loads nothing at all.
  */
-export function layout({ title, preheader = "", brandImage = null, date = null, masthead, body = "", footer = [] }) {
+export function layout({ title, preheader = "", brandImage = null, date = null, masthead, body = "", footer = [], now = new Date() }) {
   const m = masthead;
   const origin = brandImage?.replace(/\/brand\.png$/, "") ?? null;
   const foot = m.figures ? "" : "border-radius:0 0 14px 14px;";
@@ -202,7 +205,7 @@ ${m.note ? `<p style="margin:14px 0 0;font-size:13px;line-height:19px;color:${NI
 </td></tr>
 ${
   origin
-    ? `<tr><td style="font-size:0;line-height:0;"><img src="${esc(origin)}/sky/email.jpg" width="640" alt="" style="display:block;border:0;width:100%;height:auto;${foot}"></td></tr>`
+    ? `<tr><td style="font-size:0;line-height:0;"><img src="${esc(origin)}/sky/${isWinter(now) ? "winter/" : ""}email.jpg" width="640" alt="" style="display:block;border:0;width:100%;height:auto;${foot}"></td></tr>`
     : `<!--[if !mso]><!--><tr><td class="t-pad" style="padding:40px 28px 0;">${towers(SKYLINE.map(([height, lit], i) => ({ height: height * 7, lit: lit * 7, colour: i === 9 ? NIGHT.hot : NIGHT.lit })))}</td></tr><!--<![endif]-->
 <tr><td class="t-pad" style="padding:0 28px 22px;"><div style="border-top:1px solid ${NIGHT.line};font-size:0;line-height:0;">&nbsp;</div></td></tr>`
 }

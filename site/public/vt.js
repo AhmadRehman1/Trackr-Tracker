@@ -19,6 +19,19 @@ try {
   // storage blocked: a visitor
 }
 
+// Winter: 1 December to 6 January, by the date in London. The class puts snow
+// on the City's still pictures (styles.css) and tells the live one to
+// (Skyline.jsx). Pages can be kept for a day, so it's worked out here rather
+// than by the Worker. The function is src/season.js's own, word for word
+// (test/season.test.js checks): change it there first.
+{
+  function isWinter(date) {
+    const month = date.getUTCMonth();
+    return month === 11 || (month === 0 && date.getUTCDate() <= 6);
+  }
+  if (isWinter(new Date())) document.documentElement.classList.add("is-winter");
+}
+
 // How many drills this device has scores for (up to three): /practice leaves
 // room at its top for "Where you left off", so nothing moves when it's filled.
 try {
