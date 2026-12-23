@@ -25,7 +25,9 @@ test("an undated listing is 'date not confirmed', not taking applications", () =
   assert.deepEqual(listed("taking"), ["open", "rolling"]);
   assert.match(section("undated"), /Closing date not confirmed <span class="count">2</);
   assert.deepEqual(listed("undated"), ["undated", "undated2"]);
-  assert.doesNotMatch(section("undated"), /Tell me when it opens/);
+  assert.doesNotMatch(section("undated"), /Tell me when it opens|Remind me before it closes/);
+  assert.equal(section("undated").match(/closes=date" rel="nofollow" data-follow="undated2?" data-closes="date">Remind me if it gets a closing date</g).length, 2);
+  assert.doesNotMatch(section("taking"), /if it gets a closing date/, "nor on a rolling one");
   assert.match(section("later"), /Opening later <span class="count">1</);
   assert.deepEqual(listed("later"), ["later"]);
   assert.match(section("later"), /Tell me when it opens/);

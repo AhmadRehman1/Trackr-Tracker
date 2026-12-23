@@ -924,3 +924,12 @@ The iPhone check that finished red just after #193 was merged.
 - **Fixed:** they listen before they're on the screen. The same goes for the list's "jump to" panel.
 - **Tests:** a new one presses Esc in that instant. It failed 5 times in 5 before the fix and passes now, and the repeated check missed 0 of 240.
 - npm test: 734 passing. Browser tests, desktop and Android: 355 passed, 17 skipped.
+
+## A reminder for programmes with no closing date (23 Dec 2026)
+
+- **Why.** On 23 December, 262 of the 695 open programmes had no closing date and weren't rolling, so they had no reminder button. If a firm published a date later, nobody waiting for it could be told.
+- **Now** those have "Remind me if it gets a closing date", on the list and on firm pages. When the morning update finds a date, the reminders added earlier today take over. Nothing is sent before then.
+- **Only what's true.** It says "if", and adds "Some close without one, so don't wait." If a date turns up with less than two days to go, there may be no time to remind anyone, so it says "in time". Rolling programmes and events with their own day don't have the button.
+- **Nothing new on the server:** it's the same "follow" as the other two buttons, with no migration, no new email and nothing new collected. The FAQ has one more sentence.
+- **Tests:** following something undated sends nothing for daily, weekly and "only what I follow" people, and the reminders start the morning a date is found. The browser tests turn it on and off on the list and a firm page, and add the date in between.
+- npm test: 777 passing, counting the app-size check, which is run once the site is built. Browser tests, desktop and Android: 405 passed, 17 skipped.

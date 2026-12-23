@@ -1324,7 +1324,8 @@ test("a firm page only offers a reminder that can still be sent: a closing date 
   const day = (n) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
   const offered = (listing) => /data-follow=/.test(firmBody(firmsOf([{ key: "k", company: "Goldman Sachs", title: "Spring Week", kind: "Spring week", ...listing }]).firms.get("goldman-sachs")));
   assert.deepEqual([0, 1, 2, 30].map((n) => offered({ deadline: day(n) })), [false, false, true, true], "the last reminder goes at 6pm the evening before");
-  assert.equal(offered({}), false, "no closing date");
+  assert.equal(offered({}), true, "no closing date yet: reminded if it gets one");
+  assert.equal(offered({ details: "Rolling" }), false, "rolling: there won't be one");
   assert.equal(offered({ kind: "Event", eventDate: day(9) }), false, "an event's own date isn't a closing date");
 });
 

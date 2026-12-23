@@ -137,6 +137,9 @@ those secrets instead). The sign-up box (and
   short email 3 days before (`src/personal.js`). Everyone but people with
   emails off gets the 6pm reminder the day before. No migration: both buttons
   set `progress.follow`.
+- **Remind me if it gets a closing date**: the same again, on anything open
+  with no closing date found and not rolling. Nothing is sent until the
+  morning update finds a date; then the reminders above come as usual.
 
 ### Email providers
 

@@ -109,7 +109,7 @@ function Card({ listing, progress, firstUpload, listStatus, saveProgress, showTo
   const followButton =
     follow &&
     (demo ? (
-      <a className="follow-toggle" href={`${signupHref()}&follow=${encodeURIComponent(listing.key)}${follow === "closes" ? "&closes=1" : ""}`} rel="nofollow">
+      <a className="follow-toggle" href={`${signupHref()}&follow=${encodeURIComponent(listing.key)}${{ closes: "&closes=1", date: "&closes=date" }[follow] ?? ""}`} rel="nofollow">
         {followLabel(follow)}<span className="visually-hidden">: {displayTitle(listing)}</span>
       </a>
     ) : (
