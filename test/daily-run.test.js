@@ -31,6 +31,8 @@ before(async () => {
     let raw = "";
     req.on("data", (c) => (raw += c));
     req.on("end", () => {
+      // What Brevo says became of earlier emails: nothing to report.
+      if (req.method === "GET") return res.writeHead(200, { "Content-Type": "application/json" }).end('{"events":[],"contacts":[]}');
       paths.push(req.url);
       const b = JSON.parse(raw);
       const email = b.sender ? { to: b.to.map((t) => t.email), subject: b.subject, text: b.textContent, html: b.htmlContent, headers: b.headers } : b;
@@ -354,4 +356,37 @@ test("the morning email goes through Brevo, never Resend", async (t) => {
   assert.deepEqual(emails.map((e) => e.to), [["me@example.com"]]);
   assert.deepEqual(paths, ["/v3/smtp/email"]);
   assert.match(out, /mail type=digest to=m\*\*\*@example\.com via=brevo/);
+});
+
+/** A stand-in for the website's admin API, with these people signed up. */
+async function fakeSite(t, people) {
+  const answers = {
+    "/api/admin/listings": { ok: true },
+    "/api/admin/listings/retire": { retired: 0 },
+    "/api/admin/people": { people },
+    "/api/admin/cron-runs": { runs: [] },
+    "/api/admin/link-requests": { requests: [] },
+    "/api/admin/morning-emails": { claimed: true },
+  };
+  const server = createServer((req, res) => {
+    req.resume().on("end", () => res.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify(answers[req.url] ?? {})));
+  });
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  t.after(() => new Promise((r) => server.close(r)));
+  return { TRACKER_URL: `http://127.0.0.1:${server.address().port}`, TRACKER_ADMIN_TOKEN: "test" };
+}
+
+test("the run's log says how big the day's biggest email was", async (t) => {
+  const person = (id, extra) => ({ id, email: `p${id}@example.com`, token: `t${id}`, active: true, confirmed: true, frequency: "daily", welcomedAt: day(-9), progress: {}, ...extra });
+  // The third has turned emails off, so there's none of theirs to measure.
+  const env = await fakeSite(t, [person(1, { owner: true }), person(2, { types: ["spring", "summer"] }), person(3, { emailsOn: false })]);
+  const dir = await project({ lastDailyRun: day(-1), entries: [] });
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const { code, out, emails } = await run(dir, { web: withTrackr(GS, JPM), env });
+
+  assert.equal(code, 0, out);
+  assert.equal(emails.length, 2, out);
+  const biggest = Math.max(...emails.map((e) => Buffer.byteLength(e.html)));
+  assert.ok(out.includes(`Biggest email: ${(biggest / 1000).toFixed(1)} KB of the 95.0 KB we allow.`), out);
+  assert.equal(out.match(/Biggest email/g).length, 1);
 });

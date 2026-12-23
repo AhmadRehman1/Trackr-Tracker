@@ -225,6 +225,25 @@ test("a visitor taps \"Remind me before it closes\", signs up, and is told only 
   await expect(page.getByText(/We’ll remind you/)).toHaveCount(0);
 });
 
+test("an error under the sign-up form is in the alert colour, not the grey of the notes", async ({ page, expectAccessible }) => {
+  for (const [path, button] of [["/signup", "Get my tracker"], ["/signin", "Email me my link"]]) {
+    await page.goto(path);
+    const note = page.locator(".signup-card .join-note");
+    const colour = () => note.evaluate((el) => getComputedStyle(el).color);
+    const alert = await note.evaluate((el) => {
+      const probe = el.parentElement.appendChild(Object.assign(document.createElement("i"), { style: "color: var(--alert)" }));
+      const color = getComputedStyle(probe).color;
+      probe.remove();
+      return color;
+    });
+    expect(await colour(), `${path}: the note to start with`).not.toBe(alert);
+    await page.getByRole("button", { name: button }).click();
+    await expect(note).toHaveText("Enter your email address.");
+    await expect.poll(colour, `${path}: the error`).toBe(alert);
+    await expectAccessible();
+  }
+});
+
 test("the sign-up page's words change only for the values it knows", async ({ page }) => {
   await page.goto("/signup?follow=trackr%3A2&closes=date");
   await expect(page.locator("#signup-lede")).toHaveText("Enter your email and we’ll send your private link. Open it, and we’ll remind you if this programme gets a closing date.");

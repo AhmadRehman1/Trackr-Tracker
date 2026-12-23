@@ -925,6 +925,20 @@ The iPhone check that finished red just after #193 was merged.
 - **Tests:** a new one presses Esc in that instant. It failed 5 times in 5 before the fix and passes now, and the repeated check missed 0 of 240.
 - npm test: 734 passing. Browser tests, desktop and Android: 355 passed, 17 skipped.
 
+## How big the morning emails are (23 Dec 2026)
+
+- **Why.** Gmail hides the end of an email over 102 KB, where the links to change or stop it are. We keep each one under 95 KB, but the run's log never said how close they get, so it couldn't be checked afterwards.
+- **Now** the log has one line, for example "Biggest email: 61.0 KB of the 95.0 KB we allow.", and a warning if any went over. It names nobody. Nothing in the emails, or who gets them, changes.
+- **Tests:** one runs the whole morning against a stand-in for the website, which no test did before, and checks the line against the emails it sent.
+- npm test: 777 passing, 1 skipped (the app-size check, which needs the site built). Browser tests, desktop and Android: 401 passed, 17 skipped.
+
+## Errors on the sign-up and sign-in pages (23 Dec 2026)
+
+- **What was wrong.** "Enter your email address." and other errors under the form showed in the same grey as the notes. A rule for the card's notes was overriding the red one. On the front page they were red already.
+- **Fixed** by taking the colour out of that rule. Checked by eye at phone size.
+- **Tests:** a new one checks the colour, and that it's easy to read, on both pages. It fails without the fix.
+- npm test: 778 passing. Browser tests, desktop and Android: 403 passed, 17 skipped.
+
 ## A reminder for programmes with no closing date (23 Dec 2026)
 
 - **Why.** On 23 December, 262 of the 695 open programmes had no closing date and weren't rolling, so they had no reminder button. If a firm published a date later, nobody waiting for it could be told.
