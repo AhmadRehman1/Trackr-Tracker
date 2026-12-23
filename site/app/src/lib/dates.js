@@ -73,14 +73,15 @@ export function nextDateOf(l) {
   return [l.deadline, l.eventDate].find((d) => d && daysUntil(d) >= 0) ?? null;
 }
 
-const REGISTER_TITLE = /^\s*register\s+(?:your\s+)?interest\s*[-–:]\s*/i;
+// Before the title or after it, as the daily run reads it (src/filters.js).
+const REGISTER_TITLE = /^\s*register\s+(?:your\s+)?interest\s*[-–:]\s*|\s*[-–:]\s*register\s+(?:your\s+)?interest\s*$/i;
 
 /** A register-your-interest listing: marked so by the daily run, or still titled so. */
 export function isRegisterInterest(l) {
   return /^Register interest\b/.test(l.details ?? "") || REGISTER_TITLE.test(l.title ?? "");
 }
 
-/** The title as shown: without a "Register Your Interest -" prefix, and tidied if it's pipe-separated. The stored title is unchanged. */
+/** The title as shown: without "Register your interest" before or after it, and tidied if it's pipe-separated. The stored title is unchanged. */
 export function displayTitle(l) {
   return tidyTitle((l.title ?? "").replace(REGISTER_TITLE, ""));
 }

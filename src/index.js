@@ -4,7 +4,7 @@ import { rememberBoards } from "./boards.js";
 import higherin from "./sources/higherin.js";
 import targetjobs from "./sources/targetjobs.js";
 import efinancialcareers from "./sources/efinancialcareers.js";
-import { applyHandChecks } from "./hand-checked.js";
+import { checkByHand } from "./register-interest.js";
 import { brevoMisses, describeBrevo, readBrevo } from "./brevo-report.js";
 import { applyCorrections } from "./corrections.js";
 import { checkLinks, cleanUrl, deadLinkWarnings, dropGonePostings, justOpened, recheckOverdue, settleLinks } from "./links.js";
@@ -131,7 +131,7 @@ async function main() {
 
   dropRemovedOnRequest(results);
   // Checked by hand in a browser (src/hand-checked.js): again after the links are tidied below.
-  const handClosed = applyHandChecks(results);
+  const handClosed = checkByHand(results);
   // Dates checked on the firm's own page, where a site had them wrong (src/corrections.js).
   const corrected = applyCorrections(results);
   if (corrected.dropped.length || corrected.redated.length) {
@@ -180,7 +180,7 @@ async function main() {
   // Retired on the website even when their source was only read in part (which keeps its other listings).
   const retireKeys = [...deadLinks, ...gone].map((e) => e.key);
   for (const key of retireKeys) notOpen.delete(key);
-  handClosed.push(...applyHandChecks(results));
+  handClosed.push(...checkByHand(results));
   if (handClosed.length > 0) console.log(`Dropped ${handClosed.length} listing${handClosed.length === 1 ? "" : "s"} found closed by hand (src/hand-checked.js).`);
   // Whether first years can apply to each internship and placement: from
   // what the sites said, another site's copy, or the listing's own page
