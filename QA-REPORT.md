@@ -980,3 +980,9 @@ The iPhone check that finished red just after #193 was merged.
   - **A lost press, on the live site too.** "See all" on the front page, and the buttons in its closing band, slid up 24px as they scrolled into view. Pressed on a busy machine, one could move out from under the pointer before it was let go, and nothing happened. Links and buttons no longer move by themselves; the headings and rows still do. Caught by recording 120 presses: on the version live today, one landed beside the link.
   - **A test in too much of a hurry.** Setting up by keyboard looked for "Good morning, Kai.", which the sample email in the last question also says, so it could check the server before the answers were saved. It now waits for the tracker's own greeting.
   - After both fixes: 437 passed, 17 skipped, none failed.
+
+## Merry Christmas in the What's new email (23 Dec 2026)
+
+- **Why.** Ahmad asked for it. The email opens with "Merry Christmas from Ahmad's Trackr" and ends with "Merry Christmas, and good luck with your applications in the new year."
+- **Only when it's true:** it leaves itself out of anything sent after 26 December, London time, and it isn't on `/whats-new`, which stays up for months.
+- npm test: 801 passing, 1 skipped (the app-size check, which needs the app built). Browser tests, desktop and Android: 437 passed, 17 skipped. The email was looked at on a phone and a computer, light and dark.
