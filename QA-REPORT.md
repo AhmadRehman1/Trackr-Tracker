@@ -879,3 +879,12 @@ The iPhone check that finished red just after #193 was merged.
 - **Not checked:** a real iPhone, real mail apps, and a screen reader by ear.
 - **Known.** "Coming up" counts one more day than the towers picture.
 - npm test: 754 passing. Browser tests, desktop and Android: 362 passed, 16 skipped (the ones that only apply to one of the two).
+
+## Sign-up buttons on a slow connection (23 Dec 2026)
+
+- **What was wrong.** On the front page, /signup and /signin, pressing the button before the page had finished loading did nothing, and it stayed dead until a reload: the browser's own attempt to send the form was blocked by the site's security rule, and that also stopped the page's script loading. On the front page, an email typed early was wiped as well.
+- **Now** an early press (or Enter) is held, the page says "Still loading", and it's sent once when ready. Typed emails stay put. Changing the address after pressing lets go of the press, so a half-typed address is never sent. If the script fails to load, or JavaScript is off, the page says so. Nothing typed is stored.
+- **Tests.** 34 new browser test runs (17 each on desktop and Android); 32 of them failed before the fix. The other 2, opening a personal link, should pass either way. The cause and the fix were also seen with a slow local server.
+- npm test: 743 passing. Browser tests, desktop and Android: 396 passing, 16 skipped. App size 59,919 bytes of 62,269.
+- **Check on a real iPhone:** the keyboard stays up if you're typing in the front page's email box as it finishes loading.
+- **Known:** error notes on the /signup card show in bold grey, not red, as before.
