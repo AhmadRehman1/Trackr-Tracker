@@ -12,6 +12,9 @@
 //                  posted yet): shown as "Not open yet", with no date
 //   rolling        no closing date any more ("reviewed on a rolling basis"):
 //                  a site's date is cleared, so it isn't hidden as past
+//   notRolling     a site says applications are read as they arrive, but the firm's
+//                  page doesn't: the listing doesn't say so either
+//   eventDate      the day the programme starts (YYYY-MM-DD), where a site has none
 //   verified       { on, by }: when the date was checked, and whether on the
 //                  firm's own page ("firm") or only on other trackers
 //                  ("aggregator": the firm's page didn't say)
@@ -58,7 +61,29 @@ const RSM_TAX = [
   url: `https://www.rsmuk.com/careers/jobs/ec${n}`,
 }));
 
+// CD&R's pages The Trackr has linked "Private Equity Spring Insight 2027" to: its home page
+// until it opened, then the application form (22 Dec 2026), which is on the programme's page.
+export const CDR_PAGES = [
+  "https://www.cdr.com/",
+  "https://apptrkr.io/cdr/cdr-spring-insight-programme-2027",
+  "https://apptrkr.io/cdr/cdr-spring-insight-programme-2027/private-equity-spring-insight-application-2027",
+];
+
+// Checked 22 Dec 2026 on CD&R's application page. "Applications will open here on the 18th
+// December 2026"; "Available for 7th to 9th April 2027". It gives no closing date, and says
+// nothing of applications being read as they arrive (The Trackr has it as rolling): only that
+// they'll be processed "over the coming weeks", with offers "extended in February".
+export const CHECKED_22_DEC_DATES = CDR_PAGES.map((url) => ({
+  firm: "CD&R",
+  title: "Private Equity Spring Insight 2027",
+  url,
+  opened: "2026-12-18",
+  eventDate: "2027-04-07",
+  notRolling: true,
+}));
+
 export const CHECKED_DATES = [
+  ...CHECKED_22_DEC_DATES,
   // TD Securities' Workday job (R_1518241): opened 23 Nov, ends 13 Dec 2026.
   { firm: "TD Securities", title: "2027 Summer Internship - Technology", url: "https://td.wd3.myworkdayjobs.com/TD_Bank_Careers/job/Belfast-United-Kingdom/XMLNAME-2027-Summer-Internship---Technology_R_1518241", deadline: "2026-12-13", opened: "2026-11-23", verified: ON_7_DEC },
   { firm: "TD Bank Group", title: "2027 Summer Internship - Technology", url: "https://www.efinancialcareers.co.uk/jobs-UK-Belfast-2027_Summer_Internship_-_Technology.id25028428", deadline: "2026-12-13", opened: "2026-11-23", verified: ON_7_DEC },

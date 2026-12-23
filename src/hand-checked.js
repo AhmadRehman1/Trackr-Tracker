@@ -3,18 +3,21 @@
 // careers pages that don't say which programmes are open. Each names the
 // listing by its title and page (the link without its ?query), whichever
 // site lists it, and says what was found:
-//   closed: true   the firm has taken it down (or it's closed): it's dropped
+//   closed: true   the firm has taken it down (or it's closed, or it was never for
+//                  university students): it's dropped
 //   newUrl         the firm's own advert, where the link went elsewhere: it's replaced
 //   company        the firm's real name (a site had it wrong)
 //   years          { first, quote }: who the advert says it's for (first
 //                  years or not), which wins over what the watcher read
 //   kind           what it really is, where a site filed it wrongly
 //                  ("Off-cycle internship" listed as a placement)
+//   details        what the firm's page says that the site doesn't (where, when,
+//                  who it needs): added to the listing's own details
 // Checks go stale (firms reopen programmes under the same title and page),
 // so they apply until HAND_CHECKED_UNTIL; check again before extending it.
 // The newest checks come first and win.
 import { CHECKED_5_DEC } from "./hand-checked-dec.js";
-import { CHECKED_DATES } from "./checked-dates.js";
+import { CDR_PAGES, CHECKED_DATES } from "./checked-dates.js";
 import { today as londonToday } from "./dates.js";
 
 export const HAND_CHECKED_UNTIL = "2027-03-31";
@@ -192,7 +195,39 @@ export const CHECKED_20_DEC = [
   { firm: "Tesco", title: "Finance Internship", url: "https://www.tesco.com/careers/en-GB/our-teams/early-careers/internships", closed: true },
 ];
 
-export const HAND_CHECKS = [...CHECKED_20_DEC, ...CHECKED_18_DEC, ...FIXED_7_DEC, ...CHECKED_5_DEC, ...HAND_CHECKED];
+// CD&R's one spring programme, from its own application page (read 22 Dec 2026). Its campaign
+// is called "CD&R Spring Insight Programme 2027", the heading on it "Private Equity Spring
+// Insight 2027" (The Trackr's name for it), and the form "Private Equity Spring Insight
+// Application 2027". Also the page kept by hand in src/sources/firm-boards.js.
+export const CDR_SPRING_INSIGHT = {
+  title: "Private Equity Spring Insight 2027",
+  url: "https://apptrkr.io/cdr/cdr-spring-insight-programme-2027",
+  // "Available for 7th to 9th April 2027 (N.B. CD&R will cover travel to London and accommodation costs)";
+  // "Minimum of 8 weeks of internship experience completed, or lined-up, in M&A, private equity or consulting".
+  details: "Private equity · London, 7–9 April 2027 · Travel and accommodation covered · For students finishing in 2027 or 2028 · Needs 8 weeks of internships, done or lined up",
+  years: { first: false, quote: "Students completing their studies (Bachelor’s and Masters’) between 2027 and 2028 with availability for internships in 2028" },
+};
+
+// Checked 22 Dec 2026: what CD&R's page says goes onto The Trackr's listing of it, whichever
+// of CD&R's pages The Trackr links to. Its home page says nothing about the programme, so
+// that link is swapped for the application page.
+export const CHECKED_22_DEC = CDR_PAGES.map((url) => ({
+  firm: "CD&R",
+  title: CDR_SPRING_INSIGHT.title,
+  url,
+  ...(url === "https://www.cdr.com/" ? { newUrl: CDR_SPRING_INSIGHT.url } : {}),
+  years: CDR_SPRING_INSIGHT.years,
+  details: CDR_SPRING_INSIGHT.details,
+}));
+
+// Checked 22 Dec 2026 on the firms' own pages: for school pupils, not university students, so
+// left off the list. PKF Smith Cooper's says "Are you a motivated school or college student eager
+// to gain a week of hands-on experience in the world of accounting and advisory services?"
+export const FOR_SCHOOLS_22_DEC = [
+  { firm: "PKF Smith Cooper", title: "Work Experience 2027", url: "https://pkfsmithcooper.teamtailor.com/jobs/8571164-work-experience-2027", closed: true },
+];
+
+export const HAND_CHECKS = [...CHECKED_22_DEC, ...FOR_SCHOOLS_22_DEC, ...CHECKED_20_DEC, ...CHECKED_18_DEC, ...FIXED_7_DEC, ...CHECKED_5_DEC, ...HAND_CHECKED];
 
 const page = (url) => (url ?? "").split(/[?#]/)[0].replace(/\/$/, "").toLowerCase();
 const words = (title) => (title ?? "").toLowerCase().replace(/\s+/g, " ").trim();
@@ -230,6 +265,8 @@ export function applyHandChecks(results, { checks = HAND_CHECKS, dates = CHECKED
         e.kind = check.kind;
         e.wide = true;
       }
+      // Added once: the checks run twice, before and after the links are tidied.
+      if (check.details && !e.details?.includes(check.details)) e.details = [e.details, check.details].filter(Boolean).join(" · ");
       if (check.years) e.years = { first: check.years.first, quote: check.years.quote, from: "hand" };
       return true;
     });
@@ -245,7 +282,10 @@ function applyDate(e, d) {
     e.mayCloseEarly = true;
     if (e.application) e.application = { ...e.application, rolling: true };
   }
+  // The firm's page doesn't say it reads applications as they arrive, though a site does.
+  if (d.notRolling && e.application) e.application = { ...e.application, rolling: null };
   if (d.deadline) e.deadline = d.deadline;
+  if (d.eventDate) e.eventDate = d.eventDate;
   if (d.opened) e.opened = d.opened;
   if (d.opens) e.opening = { ...e.opening, opens: d.opens };
   if (d.mayCloseEarly) e.mayCloseEarly = true;

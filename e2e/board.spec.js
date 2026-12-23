@@ -270,9 +270,29 @@ test("This week puts today first, and a closing row finds the firm in the list",
   await week.getByRole("button", { name: /Goldman Sachs/ }).click();
   await expect(page.getByRole("tab", { name: /^Opportunities/ })).toHaveAttribute("aria-selected", "true");
   await expect(page.getByLabel("Search", { exact: true })).toHaveValue("Goldman Sachs");
-  await expect(page.getByRole("listitem").filter({ hasText: "Spring Week 2027" }).first()).toBeInViewport();
+  // The programme's own row in the list, not the row just pressed, which names it too and is still on screen until the page moves.
+  await expect(page.locator("#cards li.card").filter({ hasText: "Spring Week 2027" })).toBeInViewport({ ratio: 0.9 });
   // The week is still your week, whatever the list is searching for.
   await expect(week.getByRole("listitem").first()).toContainText("Lazard");
+});
+
+test.describe("the board's code still on its way", () => {
+  // Or it would answer for the route below.
+  test.use({ serviceWorkers: "block" });
+
+  test("a date pressed under This week, from the list, still finds its card once the board is drawn", async ({ page, request, tokens }, testInfo) => {
+    // The same person as above, with the same dates, so it doesn't matter which runs first.
+    const { token } = await someone(request, tokens, testInfo, 13, { [LAZARD]: { status: "online_test", nextStep: day(0) }, [HL]: { status: "online_test", nextStep: day(-3) } });
+    await page.route(/\/assets\/Pipeline[^/]*\.js/, async (route) => {
+      await new Promise((r) => setTimeout(r, 2500));
+      await route.continue();
+    });
+    await page.goto(`/#t=${token}`);
+    await page.getByRole("region", { name: "This week" }).getByRole("button", { name: /Lazard/ }).click();
+    await expect(page.getByRole("tab", { name: /^My applications/ })).toHaveAttribute("aria-selected", "true");
+    await expect(page.locator(".board-card")).toHaveCount(0);
+    await expect(card(page, "Lazard")).toBeInViewport({ ratio: 0.5 });
+  });
 });
 
 test("deleting a tracker leaves nothing of it on the device", async ({ page, request }, testInfo) => {
