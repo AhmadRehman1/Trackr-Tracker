@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { byDate, collapseSeries, describeWhen, renderEmail, renderLinkEmail } from "../src/email.js";
+import { byDate, collapseSeries, describeWhen, renderEmail, renderLinkEmail, sizeLine } from "../src/email.js";
 import { daysUntil, formatDate, parseDayMonthYear, toIsoDate } from "../src/dates.js";
 
 const NOW = new Date("2026-10-12T08:00:00Z");
@@ -612,4 +612,11 @@ test("when this week's closing dates run past the end of Coming up, it links the
   assert.doesNotMatch(send(rows(9, "2026-10-14")).text, /soon=1|more on your tracker/);
   // The GitHub checklist has no such filter.
   assert.doesNotMatch(send(rows(18, "2026-10-19"), { trackerUrl: "https://github.com/x/y/issues/1", trackerKind: "issue" }).text, /soon=1/);
+});
+
+test("the log's size line gives the biggest email, and warns only when one is over the limit", () => {
+  assert.equal(sizeLine([20_000, 94_966, 61_000]), "Biggest email: 95.0 KB of the 95.0 KB we allow.");
+  assert.equal(sizeLine([95_000]), "Biggest email: 95.0 KB of the 95.0 KB we allow.");
+  assert.equal(sizeLine([30_000, 95_600]), "Warning: Biggest email: 95.6 KB of the 95.0 KB we allow. 1 went over, so Gmail may have hidden the end of it.");
+  assert.match(sizeLine([96_000, 103_000]), /103\.0 KB .* 2 went over, so Gmail may have hidden the end of them\.$/);
 });
