@@ -878,3 +878,4 @@ The iPhone check that finished red just after #193 was merged.
 - **Checked.** Emails made from real listings for every day to 31 January, for every email setting, stayed under the 95,000-byte limit (the largest was 94,966), with their stop links and nothing listed twice. The button was looked at on phone and computer sizes, in light and dark. The app is 59,761 bytes against its cap of 62,269. No emails were sent.
 - **Not checked:** a real iPhone, real mail apps, and a screen reader by ear.
 - **Known.** "Coming up" counts one more day than the towers picture.
+- npm test: 754 passing. Browser tests, desktop and Android: 362 passed, 16 skipped (the ones that only apply to one of the two).
