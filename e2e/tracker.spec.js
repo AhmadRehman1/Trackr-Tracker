@@ -185,7 +185,7 @@ test("\"Tell me when it opens\" on something not open yet: on, saved, still on a
   await expect.poll(async () => (await savedTracker(request, token)).progress["higherin:4"]?.follow ?? false).toBe(false);
 });
 
-test("\"Remind me before it closes\" on something open: by keyboard, saved, gone once applied, and it can be turned off when it's too late to promise", async ({ page, request, tokens }, testInfo) => {
+test("\"Remind me before it closes\" on something open: by keyboard, saved, gone once applied, and it can be turned off when it's too late to promise", async ({ page, request, tokens, isMobile }, testInfo) => {
   // The Settings test's person: it leaves their applications alone, so the two can run side by side.
   const token = tokens[`settings-${testInfo.project.name}`];
   const auth = { Authorization: `Bearer ${token}` };
@@ -201,6 +201,7 @@ test("\"Remind me before it closes\" on something open: by keyboard, saved, gone
 
   const button = row.getByRole("button", { name: /^Remind me before it closes ?: Markets Spring Insight$/ });
   await expect(button).toHaveAttribute("aria-pressed", "false");
+  if (isMobile) expect(await button.evaluate((el) => parseFloat(getComputedStyle(el, "::after").height))).toBeGreaterThanOrEqual(44);
   await button.focus();
   await page.keyboard.press("Enter");
   await expect(page.getByText("We’ll remind you before J.P. Morgan closes. Mark it as applied and we’ll stop.")).toBeVisible();
@@ -228,7 +229,8 @@ test("\"Remind me before it closes\" on something open: by keyboard, saved, gone
   await page.reload();
   await page.getByRole("tab", { name: "Opportunities" }).click();
   await all();
-  await expect(card(page, "Goldman Sachs")).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Remind me before it closes ?: Spring Week 2027/ })).toBeVisible();
+  await expect(card(page, "J.P. Morgan").first()).toBeVisible();
   await expect(page.getByRole("button", { name: /remind you before it closes/ })).toHaveCount(0);
 });
 
