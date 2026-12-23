@@ -49,7 +49,9 @@ function boot() {
   // The header's search button (/opportunities#search): Browse.jsx focuses the search once it's drawn.
   if (hash.has("search")) document.documentElement.dataset.focusSearch = "";
   if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+  // Your tracker's tab needs only the name: the longer one is for search results.
   if (PAGE === "opportunities") document.title = "Opportunities: Ahmad's Trackr";
+  else if (token) document.title = "Ahmad's Trackr";
   return { token, tab, ...flags };
 }
 

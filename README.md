@@ -73,6 +73,9 @@ and live list. A few things only you can do:
    TXT record for you). Then **Sitemaps** → submit `sitemap.xml`, and **URL
    inspection** → `https://ahmadstrackr.me/` → **Request indexing**. A new
    domain usually shows up for its own name within a few days to a few weeks.
+   After changing the logo, name or title, **Request indexing** again: Google
+   shows its old copy until it next reads the front page, and the logo can
+   take a few weeks longer than the words.
 2. **Bing Webmaster Tools** ([bing.com/webmasters](https://www.bing.com/webmasters)):
    **Import from Google Search Console**, which also covers DuckDuckGo and
    Yahoo.
