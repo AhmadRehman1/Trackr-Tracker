@@ -221,6 +221,16 @@ export async function markWelcomed(cfg, person) {
   await admin(cfg, "POST", `/api/admin/people/${person.id}/welcomed`, {});
 }
 
+/** Records that someone's being sent the one-off email `update` (src/update-email.js): false if they've had it. */
+export async function claimUpdateEmail(cfg, update, person) {
+  return (await admin(cfg, "POST", "/api/admin/update-email", { update, person: person.id, action: "claim" })).claimed === true;
+}
+
+/** Takes that back, for one that couldn't be sent. */
+export async function releaseUpdateEmail(cfg, update, person) {
+  await admin(cfg, "POST", "/api/admin/update-email", { update, person: person.id, action: "release" });
+}
+
 /** Sets statuses for listings the person hasn't touched (existing progress wins). */
 export async function importProgress(cfg, person, statuses) {
   return (await admin(cfg, "POST", `/api/admin/people/${person.id}/import`, { statuses })).imported;

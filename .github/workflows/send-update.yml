@@ -1,0 +1,52 @@
+# The one-off email about what's new on the site: the newest entry in
+# site/app/src/lib/whats-new.js. Run it from the Actions tab: "Email people
+# what's new" → Run workflow. Send it to yourself first. Nobody is sent the
+# same one twice, however often this runs, and it leaves out anyone who
+# turned emails off. See scripts/send-update.mjs.
+name: Email people what's new
+
+on:
+  workflow_dispatch:
+    inputs:
+      who:
+        description: "Who to send it to"
+        type: choice
+        options: ["nobody: just count", "only me", "everyone"]
+        default: "nobody: just count"
+
+concurrency:
+  group: send-update
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Only the version that's live, so the email can't describe something that isn't.
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Send it
+        env:
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AWS_REGION: ${{ secrets.AWS_REGION }}
+          SES_ENABLED: ${{ vars.SES_ENABLED }}
+          MORNING_EMAIL_VIA: ${{ vars.MORNING_EMAIL_VIA }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          TRACKER_DOMAIN: ${{ vars.TRACKER_DOMAIN }}
+        run: node scripts/send-update.mjs ${{ inputs.who == 'everyone' && '--everyone' || inputs.who == 'only me' && '--test' || '' }}

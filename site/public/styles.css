@@ -4291,8 +4291,8 @@ html.on-list { --under: var(--head, 72px); scroll-padding-top: calc(var(--under)
   .lost::before { background-size: auto 280px; }
 }
 @media (max-width: 1023px) {
-  .page-top:has(> .head-shot) { padding-bottom: 216px; }
-  .page-top:has(> .head-shot)::before { background-size: auto 200px; }
+  .page-top:is(:has(> .head-shot), .news-top) { padding-bottom: 216px; }
+  .page-top:is(:has(> .head-shot), .news-top)::before { background-size: auto 200px; }
 }
 .signup-card { background: color-mix(in srgb, var(--surface) 90%, transparent); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
 .signup-points { border-top: 1px solid var(--border); }

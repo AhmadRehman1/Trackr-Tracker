@@ -31,7 +31,7 @@ const PAGES = {
 };
 
 // Pages listed in the sitemap; the static ones are files in site/public.
-const SITEMAP = ["/", "/opportunities", "/firms", "/how-it-works", "/test-prep", "/practice", ...DRILLS.map((d) => `/practice/${d.slug}`), "/faq", "/reviews", "/signup", "/privacy", "/terms", "/accessibility"];
+const SITEMAP = ["/", "/opportunities", "/firms", "/how-it-works", "/whats-new", "/test-prep", "/practice", ...DRILLS.map((d) => `/practice/${d.slug}`), "/faq", "/reviews", "/signup", "/privacy", "/terms", "/accessibility"];
 
 export const esc = (text) =>
   String(text ?? "")

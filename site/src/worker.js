@@ -162,7 +162,7 @@ async function apiResponse(request, env, url) {
 
 // The static pages the Worker serves (wrangler.toml's run_worker_first), so
 // their links can carry ?ref= and /signup can show live numbers.
-const STATIC_PAGE = /^\/(signup|signin|faq|how-it-works|test-prep|privacy|terms|accessibility)\/?$/;
+const STATIC_PAGE = /^\/(signup|signin|faq|how-it-works|whats-new|test-prep|privacy|terms|accessibility)\/?$/;
 
 /** An HTML page with this visit's ?ref= and utm_source on its internal links; anything else as it is. */
 export async function withCarry(res, carried) {
@@ -303,6 +303,7 @@ async function route(request, env, url) {
     if (method === "GET" && path === "/api/admin/listings/tracked") return json(await trackedListings(db));
     if (method === "GET" && path === "/api/admin/cron-runs") return json(await cronRuns(db));
     if (method === "POST" && path === "/api/admin/morning-emails") return json(await morningEmails(db, await body(request)));
+    if (method === "POST" && path === "/api/admin/update-email") return json(await updateEmail(db, await body(request)));
     if (method === "POST" && path === "/api/admin/run-health") return json(await saveRunHealth(db, await body(request)));
     if (method === "GET" && path === "/api/admin/link-requests") return json(await linkRequests(db, env));
     if (method === "GET" && path === "/api/admin/ref-codes") return json(await refCodes(db));
@@ -630,6 +631,7 @@ async function deleteMe(db, me) {
     db.prepare("DELETE FROM feedback WHERE person_id = ?1").bind(me.id),
     db.prepare("DELETE FROM suggestions WHERE person_id = ?1").bind(me.id),
     db.prepare("DELETE FROM link_requests WHERE email = ?1").bind(me.email),
+    db.prepare("DELETE FROM update_emails WHERE person_id = ?1").bind(me.id),
     db.prepare("DELETE FROM people WHERE id = ?1").bind(me.id),
   ]);
   return { deleted: true };
@@ -1897,6 +1899,23 @@ async function morningEmails(db, { day, action } = {}) {
     return { released: (meta?.changes ?? 0) === 1 };
   }
   const { meta } = await db.prepare("INSERT INTO morning_emails (day, claimed_at) VALUES (?1, ?2) ON CONFLICT (day) DO NOTHING").bind(day, new Date().toISOString()).run();
+  return { claimed: (meta?.changes ?? 0) === 1 };
+}
+
+/**
+ * { update, person, action } from the one-off email about what's new
+ * (src/update-email.js): "claim" records that this person is being sent it,
+ * and says no if they have been; "release" is for one that couldn't be sent.
+ */
+async function updateEmail(db, { update, person, action } = {}) {
+  if (typeof update !== "string" || !/^\d{4}-\d{2}-[a-z0-9-]{1,40}$/.test(update) || !Number.isInteger(person) || (action !== "claim" && action !== "release")) {
+    throw new HttpError(400, 'Expected { update: "YYYY-MM-name", person: id, action: "claim" | "release" }');
+  }
+  if (action === "release") {
+    const { meta } = await db.prepare("DELETE FROM update_emails WHERE update_id = ?1 AND person_id = ?2").bind(update, person).run();
+    return { released: (meta?.changes ?? 0) === 1 };
+  }
+  const { meta } = await db.prepare("INSERT INTO update_emails (update_id, person_id, sent_at) VALUES (?1, ?2, ?3) ON CONFLICT DO NOTHING").bind(update, person, new Date().toISOString()).run();
   return { claimed: (meta?.changes ?? 0) === 1 };
 }
 
