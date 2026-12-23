@@ -28,6 +28,8 @@ export function fromRelevantFor(relevantFor) {
 // ------------------------------------------------------------ the decision
 
 const WIDE_KINDS = new Set(["Summer internship", "Off-cycle internship", "Placement"]);
+/** Internships and placements: the kinds where first years being able to apply isn't the usual thing. */
+export const isWide = (e) => WIDE_KINDS.has(e.kind);
 const PLACEMENT_WHY = "Placement years are taken after second year, so first years apply for them next year.";
 const FROM = {
   listing: "The listing says",
@@ -51,30 +53,35 @@ function handWhy({ first, quote, on }) {
   return `Checked by hand on the firm’s advert${when}: first years ${first ? "can" : "can’t"} apply.`;
 }
 
+/** One sentence saying how we know, from what was found. */
+function whyOf(found, e) {
+  if (found.from === "higherin") return `Higherin, where the firm lists it: “${found.says}”.`;
+  if (found.from === "title") return `Its title says “${e.title}”.`;
+  if (found.from === "hand") return handWhy(found);
+  return `${FROM[found.from] ?? FROM.listing}: “${found.quote}”`;
+}
+
 /**
  * { firstYears, firstYearsWhy } for a listing, from what was found
  * (`e.years`, set by its source, by another site's copy, by reading its
- * page or by hand) and its title; a hand check wins over the title. Everything that isn't an internship or placement is
- * for first years. A placement year is never for first years: it's taken
+ * page or by hand) and its title; a hand check wins over the title. Everything
+ * that isn't an internship or placement is for first years unless what was
+ * found says it isn't ("2027 and 2028 grads only" on a spring week). A placement year is never for first years: it's taken
  * after second year, whatever the listing's page says (pages that "welcome
  * all years" mean all years can apply, in time).
  */
 export function firstYearsOf(e, now = new Date()) {
-  if (!WIDE_KINDS.has(e.kind)) return { firstYears: "yes", firstYearsWhy: null };
+  if (!isWide(e)) {
+    // A spring week that says it's for second years (G-Research's "must graduate in 2028").
+    if (e.years?.first === false) return { firstYears: "no", firstYearsWhy: whyOf(e.years, e) };
+    return { firstYears: "yes", firstYearsWhy: null };
+  }
   if (e.kind === "Placement") return { firstYears: "no", firstYearsWhy: PLACEMENT_WHY };
   // Checked by hand on the firm's own advert (src/hand-checked.js): that wins.
   const fromTitle = e.years?.from === "hand" ? null : readYears(e.title, now);
   const found = fromTitle ? { ...fromTitle, from: "title" } : e.years;
   if (found && typeof found.first === "boolean") {
-    const how =
-      found.from === "higherin"
-        ? `Higherin, where the firm lists it: “${found.says}”.`
-        : found.from === "title"
-          ? `Its title says “${e.title}”.`
-          : found.from === "hand"
-            ? handWhy(found)
-            : `${FROM[found.from] ?? FROM.listing}: “${found.quote}”`;
-    return { firstYears: found.first ? "yes" : "no", firstYearsWhy: how };
+    return { firstYears: found.first ? "yes" : "no", firstYearsWhy: whyOf(found, e) };
   }
   return {
     firstYears: "unclear",

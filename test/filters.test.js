@@ -259,6 +259,29 @@ test("register-interest prefixes come off titles", async () => {
   assert.equal(registerInterestTitle("Spring Insight Programme"), null);
 });
 
+test("register-interest comes off the end of a title too, and nothing else about interest does", async () => {
+  const { registerInterestTitle } = await import("../src/filters.js");
+  assert.equal(registerInterestTitle("Audit Placement - Register your interest"), "Audit Placement");
+  assert.equal(registerInterestTitle("Accounting & Business Services Placement - Register your interest"), "Accounting & Business Services Placement");
+  assert.equal(registerInterestTitle("Summer Internship Programme – Register Interest "), "Summer Internship Programme");
+  assert.equal(registerInterestTitle("4-Week Internship – London - Register your interest"), "4-Week Internship – London");
+  for (const title of [
+    "Interest Rates Trading Internship",
+    "Summer Internship - Interest Rate Derivatives",
+    "Internship - Conflicts of Interest",
+    "Placement - Register of Interests",
+    "Cash Register Interest Analyst",
+    "Register your interest",
+    " - Register your interest",
+    "Placement: how to register your interest",
+    "We'd love you to register your interest",
+    "Placement - Register your interest in Audit",
+    "Placement (register your interest by Friday)",
+    "",
+    null,
+  ]) assert.equal(registerInterestTitle(title), null, String(title));
+});
+
 test("single dates in free text, and The Trackr's month-year dates spelled out", async () => {
   const { singleDate, spellMonthYear } = await import("../src/dates.js");
   const now = new Date("2026-10-15T06:00:00Z");

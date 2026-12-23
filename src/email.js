@@ -3,6 +3,7 @@ import { linkEmail } from "./link-email.js";
 import { daysUntil, formatDate, today } from "./dates.js";
 import { describeApplication } from "./application.js";
 import { drillsFor } from "./firm-drills.js";
+import { WIDE_KINDS } from "../site/app/src/lib/tags.js";
 import { C, FONT, NIGHT, card, cardRow, esc, firmName, label, layout, link, rowHead, sectionHead, towers, urgentText } from "./email-kit.js";
 
 export { BRAND } from "./email-kit.js";
@@ -361,8 +362,8 @@ function singular(title) {
 }
 
 function metaParts(entry) {
-  // An internship or placement that first years can apply to says so (src/years.js).
-  const firstYears = entry.firstYearsWhy && entry.firstYears === "yes" ? "Open to first years" : null;
+  // An internship or placement that first years can apply to says so, and a spring week or insight day they can't (src/years.js).
+  const firstYears = !entry.firstYearsWhy ? null : entry.firstYears === "yes" ? "Open to first years" : entry.firstYears === "no" && !WIDE_KINDS.includes(entry.kind) ? "Not for first years" : null;
   return [firstYears, entry.details, entry.sourceName && `via ${entry.sourceName}`].filter(Boolean);
 }
 

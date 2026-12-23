@@ -59,7 +59,7 @@ export const FREQUENCY_OPTIONS = [
 ];
 
 export const TOGGLES = [
-  // Everything but internships and placements is for first years; those say per listing (src/years.js).
+  // Internships and placements say per listing (src/years.js); everything else is for first years unless it says it isn't.
   { id: "firstYears", label: "Open to first years" },
   { id: "openNow", label: "Open now" },
   { id: "soon", label: "Closing within 7 days" },

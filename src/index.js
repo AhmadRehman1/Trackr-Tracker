@@ -4,7 +4,7 @@ import { rememberBoards } from "./boards.js";
 import higherin from "./sources/higherin.js";
 import targetjobs from "./sources/targetjobs.js";
 import efinancialcareers from "./sources/efinancialcareers.js";
-import { applyHandChecks } from "./hand-checked.js";
+import { checkByHand } from "./register-interest.js";
 import { brevoMisses, describeBrevo, readBrevo } from "./brevo-report.js";
 import { applyCorrections } from "./corrections.js";
 import { checkLinks, cleanUrl, deadLinkWarnings, dropGonePostings, justOpened, recheckOverdue, settleLinks } from "./links.js";
@@ -12,7 +12,7 @@ import { companyKey, isKnownCompany } from "./filters.js";
 import { checkListings, dropClosed, dropCrossSourceDuplicates, dropListings, dropPastRounds, dropRemovedOnRequest, fullyLoaded, partlyLoaded, runHealth, tidyEntry } from "./pipeline.js";
 import { withFirmTests } from "./firm-tests.js";
 import { tagsFor } from "./tags.js";
-import { firstYearsOf, firstYearsSince, readYearsFromPages, shareYears } from "./years.js";
+import { firstYearsOf, firstYearsSince, isWide, readYearsFromPages, shareYears } from "./years.js";
 import { writeFile } from "node:fs/promises";
 import { loadState, saveState } from "./state.js";
 import { daysUntil, isLateBackup, today } from "./dates.js";
@@ -131,7 +131,7 @@ async function main() {
 
   dropRemovedOnRequest(results);
   // Checked by hand in a browser (src/hand-checked.js): again after the links are tidied below.
-  const handClosed = applyHandChecks(results);
+  const handClosed = checkByHand(results);
   // Dates checked on the firm's own page, where a site had them wrong (src/corrections.js).
   const corrected = applyCorrections(results);
   if (corrected.dropped.length || corrected.redated.length) {
@@ -180,7 +180,7 @@ async function main() {
   // Retired on the website even when their source was only read in part (which keeps its other listings).
   const retireKeys = [...deadLinks, ...gone].map((e) => e.key);
   for (const key of retireKeys) notOpen.delete(key);
-  handClosed.push(...applyHandChecks(results));
+  handClosed.push(...checkByHand(results));
   if (handClosed.length > 0) console.log(`Dropped ${handClosed.length} listing${handClosed.length === 1 ? "" : "s"} found closed by hand (src/hand-checked.js).`);
   // Whether first years can apply to each internship and placement: from
   // what the sites said, another site's copy, or the listing's own page
@@ -739,13 +739,15 @@ async function runSource(source) {
 
 /** One line in the log: how many internships and placements first years can apply to, and how many pages were read for it. */
 function logFirstYears(entries, memory) {
-  const wide = entries.filter((e) => !e.duplicate && e.firstYearsWhy);
+  const wide = entries.filter((e) => !e.duplicate && isWide(e));
   const count = (v) => wide.filter((e) => e.firstYears === v).length;
   const read = Object.values(memory).filter((m) => m.at === today()).length;
   console.log(
     `First years: ${count("yes")} internships and placements say first years can apply, ${count("no")} say or imply they can't, ${count("unclear")} don't say` +
       (read > 0 ? ` (${read} listing page${read === 1 ? "" : "s"} read today).` : "."),
   );
+  const early = entries.filter((e) => !e.duplicate && !isWide(e) && e.firstYears === "no");
+  if (early.length > 0) console.log(`Spring weeks, insight days and the like that aren't for first years: ${early.length} (${early.map((e) => `${e.company}: ${e.title}`).join("; ")}).`);
 }
 
 function flagFirmsNotOnTrackr(results) {

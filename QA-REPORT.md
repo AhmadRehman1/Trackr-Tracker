@@ -889,3 +889,12 @@ The iPhone check that finished red just after #193 was merged.
 - **Not checked:** a real iPhone, real mail apps, and a screen reader by ear.
 - **Known.** "Coming up" counts one more day than the towers picture.
 - npm test: 754 passing. Browser tests, desktop and Android: 362 passed, 16 skipped (the ones that only apply to one of the two).
+
+## Not for first years, everywhere (23 Dec 2026)
+
+- **What was wrong.** Seven spring weeks and insight programmes ask for students who finish in 2027 or 2028, or are in their second year, but looked like they were for first years: G-Research, SIG, CD&R, GP Bullhound (two), AlphaSights and GIC INSPIRES. Their cards, firm pages and emails now say "Not for first years", and the "Open to first years" filter leaves them out.
+- **Emails.** People who told us they're a first year, or still at school, aren't sent these unless they follow one or it matches a search they saved. Everyone else still gets them, with the label. The privacy page now says someone's year is used "to leave out programmes that aren't for your year" too.
+- **"Register your interest" at the end of a title** (UHY twice, Dixon Wilson, Knight Frank) is recognised like titles that start with it. The first three no longer look open. Knight Frank still says it opens on 11 January, and its "Tell me when it opens" emails go out that day.
+- **Measured** on pages saved on 22 December, before and after: exactly those 7 labels and 4 titles changed, out of 1,116 listings. Nothing appeared or disappeared.
+- Lookalike titles are left alone, with tests: "Interest Rate Derivatives", "Conflicts of Interest", "Register of Interests".
+- npm test: 761 passing. Browser tests, desktop and Android: 366 passing, 16 skipped. App size 59,777 bytes of 62,269.

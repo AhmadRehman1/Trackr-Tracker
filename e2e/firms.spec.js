@@ -273,3 +273,16 @@ test("sharing a firm's page shows its own tower: a picture that's really there",
   await page.goto("/firms");
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /\/og\.png$/);
 });
+
+test("a spring week that isn't for first years says so on the firm's page, and one that is doesn't need to", async ({ page }) => {
+  await bigFirm(page, [
+    L(1, "Spring week", "Spring Insight Week", { deadline: day(3) }),
+    L(2, "Spring week", "Spring into Quant Finance", { deadline: day(20), firstYears: "no", firstYearsWhy: "The listing says: “Graduating in 2028.”" }),
+    L(3, "Summer internship", "Credit Summer Analyst", { deadline: day(21), firstYears: "yes", firstYearsWhy: "The listing says: “Open to all years.”" }),
+  ]);
+  const meta = (title) => page.locator("li.firm-row").filter({ hasText: title }).locator(".meta").first();
+  await expect(meta("Spring into Quant Finance")).toContainText("Not for first years");
+  await expect(meta("Spring Insight Week")).toBeVisible();
+  await expect(meta("Spring Insight Week")).not.toContainText("first years");
+  await expect(meta("Credit Summer Analyst")).toContainText("Open to first years");
+});
