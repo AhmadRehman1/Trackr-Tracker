@@ -868,3 +868,13 @@ The iPhone check that finished red just after #193 was merged.
 - **Repeated under heavy load:** the old li-dec test failed 6 times in 80, and the whole file 2 in 96. The fixed tests failed 0 in 80 and 0 in 96. The original failure's own message is lost, so it can't be proved to be the same one, but this is the only cause that made it fail.
 - npm test: 712 passing. Browser tests, desktop and Android: 354 passing, 16 skipped.
 - **Still open, a fault on the site:** on the sign-up page, pressing "Get my tracker" before the page's script has loaded does nothing and shows no message. Seen with the script slowed on purpose; not tried on a real slow connection. The sign-in page uses the same form.
+
+## SmartRecruiters: the ordinary pages, not its data feed (23 Dec 2026)
+
+- **Why.** SmartRecruiters' robots.txt for its data feed (api.smartrecruiters.com) asks every automated visitor but LinkedIn to stay away, and we were reading it. Ahmad agreed to stop. The watcher now reads the job pages anyone can open, one at a time with a second's pause, and stops for the day if asked to slow down. About 100 page requests a run.
+- **What's lost: nothing today.** Of the 19 listings that came from it, 15 are found the same way as before, with the same dates. Bosch's 4 can't be: its list sends you to its own site, and SmartRecruiters' main robots.txt names Bosch. They stay up, but nothing will notice when they close, so they need checking by hand.
+- **"Show more jobs".** Long lists are cut short, so it also asks for what that button would load (careers.smartrecruiters.com/<firm>/api/more). No robots.txt covers that address: careers. and jobs. have none.
+- **Closed jobs.** An expired job still has a page, so the watcher reads its "Sorry, this job has expired" notice. It spotted a closed TTP internship.
+- **Hand checks show their day.** Cards about who can apply now say, for example, "checked by hand, 22 Dec 2026". BDO's Black Heritage programme shows BDO's own words; no such sentence was found for the other 23 that had our note in quote marks.
+- **Other job boards' robots.txt, looked at and not changed:** Greenhouse, Lever, Workable, Teamtailor, Pinpoint, Recruitee, Personio, BambooHR, The Trackr, TargetJobs and Higherin don't object to the addresses we use. Goldman's (api-higher.gs.com) has none, J.P. Morgan's (jpmc.fa.oraclecloud.com) answers 403 for its robots.txt, and Ashby's API answers 401.
+- npm test: 745 passing, 1 skipped (the app-size check, which needs the site built). Browser tests not run here: the site loads none of these files.
