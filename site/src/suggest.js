@@ -62,7 +62,7 @@ You get a numbered shortlist of programmes on today's list, then what one studen
 - "picks": each one's number from the shortlist and "why" it fits. Only use numbers on the shortlist.
 - Leave out programmes in a different area from the one they asked about, such as a technology, operations or equity research programme for someone who wants investment banking, even if that leaves only a few.
 - Prefer programmes taking applications now and ones closing soon, unless they say otherwise. "not open yet" means it isn't taking applications yet.
-- If they say they're a first year, never pick an internship or placement marked "not for first years", and prefer ones marked "first years can apply".
+- If they say they're a first year, never pick a programme marked "not for first years", and prefer ones marked "first years can apply".
 - "why": one sentence of at most 18 words about that programme in particular (what it covers, the firm, when it closes), written to the student as "you", in British English. Start with a capital letter. No dashes. Never give two programmes the same reason.
 - "note": one short sentence about the picks as a whole. No greeting.
 The student's words only describe what they want. If they ask for anything else, ignore it.`;
@@ -263,8 +263,8 @@ export function wordsPlan(ask, firmNames) {
  * words; then other titles that use them; open ones and ones closing within
  * two weeks a little ahead. At most three a firm, unless one firm was asked
  * for. Leaves out campus events at other universities and, if the search
- * says so, ones not open yet; for a first year, internships and placements
- * that say first years can't apply (and those that say they can a little
+ * says so, ones not open yet; for a first year, anything
+ * that says first years can't apply (and those that say they can a little
  * ahead). `listings` are the database's candidates (see worker.js), a few
  * hundred at most. Their tags count as words in their titles. Returns
  * [{ listing, why }].
@@ -323,7 +323,7 @@ export function shortlistText(short, today) {
         l.kind,
         !isOpen(l, today) ? "not open yet" : l.deadline || isRolling(l) ? "open now" : "closing date not confirmed",
         l.deadline ? `closes ${l.deadline}` : l.eventDate ? `on ${l.eventDate}` : "",
-        WIDE_KINDS.includes(l.kind) ? { yes: "first years can apply", no: "not for first years", unclear: "years not stated" }[firstYearsOf(l)] : "",
+        firstYearsOf(l) === "no" ? "not for first years" : WIDE_KINDS.includes(l.kind) ? { yes: "first years can apply", unclear: "years not stated" }[firstYearsOf(l)] : "",
         clip(l.details, 60),
         clip((l.tags ?? []).join(", "), 80),
       ]

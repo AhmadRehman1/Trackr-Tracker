@@ -12,7 +12,7 @@ import { companyKey, isKnownCompany } from "./filters.js";
 import { checkListings, dropClosed, dropCrossSourceDuplicates, dropListings, dropPastRounds, dropRemovedOnRequest, fullyLoaded, partlyLoaded, runHealth, tidyEntry } from "./pipeline.js";
 import { withFirmTests } from "./firm-tests.js";
 import { tagsFor } from "./tags.js";
-import { firstYearsOf, firstYearsSince, readYearsFromPages, shareYears } from "./years.js";
+import { firstYearsOf, firstYearsSince, isWide, readYearsFromPages, shareYears } from "./years.js";
 import { writeFile } from "node:fs/promises";
 import { loadState, saveState } from "./state.js";
 import { daysUntil, isLateBackup, today } from "./dates.js";
@@ -739,13 +739,15 @@ async function runSource(source) {
 
 /** One line in the log: how many internships and placements first years can apply to, and how many pages were read for it. */
 function logFirstYears(entries, memory) {
-  const wide = entries.filter((e) => !e.duplicate && e.firstYearsWhy);
+  const wide = entries.filter((e) => !e.duplicate && isWide(e));
   const count = (v) => wide.filter((e) => e.firstYears === v).length;
   const read = Object.values(memory).filter((m) => m.at === today()).length;
   console.log(
     `First years: ${count("yes")} internships and placements say first years can apply, ${count("no")} say or imply they can't, ${count("unclear")} don't say` +
       (read > 0 ? ` (${read} listing page${read === 1 ? "" : "s"} read today).` : "."),
   );
+  const early = entries.filter((e) => !e.duplicate && !isWide(e) && e.firstYears === "no");
+  if (early.length > 0) console.log(`Spring weeks, insight days and the like that aren't for first years: ${early.length} (${early.map((e) => `${e.company}: ${e.title}`).join("; ")}).`);
 }
 
 function flagFirmsNotOnTrackr(results) {

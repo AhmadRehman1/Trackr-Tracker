@@ -122,7 +122,7 @@ function Card({ listing, progress, firstUpload, listStatus, saveProgress, showTo
   const link = /^https?:\/\//i.test(listing.url ?? "") ? { href: listing.url } : {};
   const classes = ["card", "a-card", (status === "not_interested" || status === "rejected") && "is-done", leaving && "is-leaving"].filter(Boolean).join(" ");
 
-  // Internships and placements say whether first years can apply; everything else on the list is for them.
+  // Internships and placements say whether first years can apply; everything else is for them unless it says otherwise.
   const wide = WIDE_KINDS.includes(listing.kind);
   const firstYears = firstYearsOf(listing);
   const badges = (
@@ -180,7 +180,7 @@ function Card({ listing, progress, firstUpload, listStatus, saveProgress, showTo
       {checked && <span className="checked">{checked}</span>}
     </div>
   );
-  const yearsLine = wide && (
+  const yearsLine = (wide || firstYears === "no") && (
     <p className="first-years">
       <strong>{FIRST_YEARS[firstYears]}</strong>
       {listing.firstYearsWhy && <span className="why-years"> {listing.firstYearsWhy}</span>}
@@ -354,7 +354,7 @@ export default memo(
   (a, b) => a.listing === b.listing && a.progress === b.progress && a.firstUpload === b.firstUpload && a.listStatus === b.listStatus && a.leaving === b.leaving && a.compact === b.compact && a.showKind === b.showKind && a.saveProgress === b.saveProgress && a.showToast === b.showToast && a.demo === b.demo && a.emailsOff === b.emailsOff && a.why === b.why && a.onTag === b.onTag,
 );
 
-// What a card says about first years applying to an internship or placement.
+// What a card says about first years applying: to an internship or placement, or a spring week they can't.
 const FIRST_YEARS = { yes: "First years can apply.", no: "First years can’t apply.", unclear: "Not stated whether first years can apply." };
 
 /** "Next step" date for listings in progress: when the test is due or the interview is. */

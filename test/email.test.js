@@ -363,6 +363,14 @@ test("an alerts-only email with only a reminder doesn't say something opened; th
   assert.equal(three.subject, "PwC, EY and 1 more you follow just opened");
 });
 
+test("a spring week that isn't for first years says so; an internship that isn't doesn't need to", () => {
+  const e = (company, kind, extra) => ({ key: company, company, title: "2027 Programme", url: "https://x.test/", kind, deadline: "2026-11-20", ...extra });
+  const no = { firstYears: "no", firstYearsWhy: "Graduating in 2028." };
+  const { text } = renderEmail({ sections: [{ name: "The Trackr", sourceId: "trackr", firstScan: false, entries: [e("Quant Co", "Spring week", no), e("Bank Co", "Summer internship", no), e("Usual Co", "Spring week", { firstYears: "yes", firstYearsWhy: null })] }], now: NOW });
+  assert.equal(text.match(/Not for first years/g)?.length, 1);
+  assert.match(text, /Quant Co[^\n]*\n[^\n]*Not for first years|Quant Co[\s\S]{0,200}Not for first years/);
+});
+
 test("internships just found to take first years have a group of their own, saying so", () => {
   const found = { key: "trackr:f", company: "Houlihan Lokey", title: "2027 Summer Analyst Programme", url: "https://x.test/hl", kind: "Summer internship", deadline: "2026-11-20", firstYears: "yes", firstYearsWhy: "The listing says: “Any year.”" };
   const { subject, text, html } = renderEmail({ sections: [{ name: "Now open to first years", sourceId: "first-years", firstScan: false, entries: [found] }], now: NOW });
