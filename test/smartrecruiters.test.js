@@ -43,7 +43,7 @@ const NONE = '<p id="st-noOpeningsFound" class="apologiser-message">No jobs foun
 test("listedJobs: each job with the place it's under, as S&W's list shows them", () => {
   const html = group("Birmingham, United Kingdom", 1, link("SWGroup", "744000159421197", "audit", "12-Month Placement Programme, Audit, Birmingham (July 2027")) + group("Bristol, United Kingdom", 1, link("SWGroup", "744000159421289", "audit", "12-Month Placement Programme, Audit - Bristol (July 2027)"));
   assert.deepEqual(listedJobs(html), {
-    cut: false,
+    more: [],
     jobs: [
       { id: "744000159421197", title: "12-Month Placement Programme, Audit, Birmingham (July 2027", location: "Birmingham, United Kingdom" },
       { id: "744000159421289", title: "12-Month Placement Programme, Audit - Bristol (July 2027)", location: "Bristol, United Kingdom" },
@@ -58,17 +58,38 @@ test("listedJobs: a list with no headings, and one under departments, give each 
   assert.deepEqual(listedJobs(byDepartment).jobs, [{ id: "744000008455545", title: "M&A and Investments Intern (US)", location: "New York, NY" }]);
 });
 
+const MORE = '<a data-page="0" data-value="Cambridge%2C%20GB" data-type="location" data-more="/TTP1/api/more" class="link js-more">Show more jobs</a>';
+const flat = (from, n) => Array.from({ length: n }, (_, i) => link("PAConsulting", String(from + i), "x", "Consultant", '<ul><li class="job-desc">London, United Kingdom</li></ul>')).join("");
+const flatPage = (n) => `<section class="opening--columned"><ul>${flat(100, n)}</ul></section>`;
+
 test("listedJobs: says when UK jobs were left off the page, but not when only jobs abroad were", () => {
-  const one = link("RolandBerger", "1", "intern", "Internship");
-  assert.equal(listedJobs(group("London, United Kingdom", 11, one)).cut, true);
-  assert.equal(listedJobs(group("Munich, Germany", 10, one)).cut, false);
-  const flat = (n) => `<section class="opening--columned"><ul>${Array.from({ length: n }, (_, i) => link("PAConsulting", String(100 + i), "x", "Consultant", '<li class="job-desc">London, United Kingdom</li>')).join("")}</ul></section>`;
-  assert.equal(listedJobs(flat(49)).cut, true, "a full page: there may be more below it");
-  assert.equal(listedJobs(flat(6)).cut, false);
+  const one = link("TTP1", "1", "intern", "Internship");
+  assert.deepEqual(listedJobs(group("Cambridge, United Kingdom", 11, one + MORE)).more, [{ query: "&type=location&value=Cambridge%2C%20GB", place: "Cambridge, United Kingdom", left: 10 }]);
+  assert.deepEqual(listedJobs(group("Munich, Germany", 10, one)).more, []);
+  assert.equal(listedJobs(flatPage(49)).more.length, 1, "a full page: there may be more below it");
+  assert.deepEqual(listedJobs(flatPage(6)).more, []);
+});
+
+test("searchJobs: reads what 'Show more jobs' would add, and says if some are still missing", async () => {
+  const at = "https://careers.smartrecruiters.com/TTP1";
+  const first = group("Cambridge, United Kingdom", 3, link("TTP1", "1", "a", "Internship A") + MORE);
+  const next = (n) => `${at}/api/more?search=insight&page=${n}&type=location&value=Cambridge%2C%20GB`;
+  web({ [`${at}?search=insight`]: first, [next(1)]: link("TTP1", "2", "b", "Internship B"), [next(2)]: link("TTP1", "3", "c", "Internship C") });
+  const all = await searchJobs("TTP1", ["insight"]);
+  assert.deepEqual([all.cut, all.jobs.map((j) => `${j.id} ${j.location}`)], [false, ["1 Cambridge, United Kingdom", "2 Cambridge, United Kingdom", "3 Cambridge, United Kingdom"]]);
+  newRun();
+  web({ [`${at}?search=insight`]: first, [next(1)]: link("TTP1", "2", "b", "Internship B"), [next(2)]: [200, ""] });
+  assert.equal((await searchJobs("TTP1", ["insight"])).cut, true, "3 in Cambridge, 2 seen");
+  newRun();
+  // A list with no headings ends when there's nothing more.
+  const pa = "https://careers.smartrecruiters.com/PAConsulting";
+  web({ [`${pa}?search=insight`]: flatPage(49), [`${pa}/api/more?search=insight&page=1`]: flat(500, 1), [`${pa}/api/more?search=insight&page=2`]: [200, ""] });
+  const list = await searchJobs("PAConsulting", ["insight"]);
+  assert.deepEqual([list.cut, list.jobs.length, list.jobs.at(-1).location], [false, 50, "London, United Kingdom"]);
 });
 
 test("listedJobs: no jobs is an empty list; a page that isn't a list is null, never 'no jobs'", () => {
-  assert.deepEqual(listedJobs(NONE), { jobs: [], cut: false });
+  assert.deepEqual(listedJobs(NONE), { jobs: [], more: [] });
   assert.equal(listedJobs("<h1>Something went wrong</h1>"), null);
 });
 

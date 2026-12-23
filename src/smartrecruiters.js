@@ -16,8 +16,10 @@ export const SMARTRECRUITERS = { gapMs: Number(process.env.SMARTRECRUITERS_GAP_M
 export const LISTED_ELSEWHERE = new Set(["boschgroup", "partnersgroupag", "wise", "iqeq", "shawbrook"]);
 
 const LIST_HOST = "careers.smartrecruiters.com";
-// A list without place headings shows 49 jobs, then "more" as you scroll.
+// A list without headings shows 49 jobs, and the next ones as you scroll.
 const FLAT_LIST_MAX = 49;
+// The most "Show more jobs" pages read for one firm in a run.
+const MOST_MORE = 40;
 
 let queue = Promise.resolve();
 let busy = false;
@@ -59,52 +61,89 @@ export function smartRecruitersPage(url) {
   return pages.get(key);
 }
 
+/** The jobs in a piece of a list page; `place` is the heading they're under, if that's a place. */
+function jobsIn(html, place) {
+  const jobs = [];
+  for (const [, id, inner] of html.matchAll(/<a\s[^>]*href="https:\/\/jobs\.smartrecruiters\.com\/[^/"]+\/(\d+)[^"]*"[^>]*js-job-ad-link[^>]*>([\s\S]*?)<\/a>/g)) {
+    const title = /<h4[^>]*>([\s\S]*?)<\/h4>/.exec(inner)?.[1];
+    const own = /<(?:li class="job-desc"|span class="spl-me-1")>([^<]*)/.exec(inner)?.[1];
+    if (title) jobs.push({ id, title: decodeEntities(title).trim(), location: decodeEntities(place ?? own ?? "").trim() || null });
+  }
+  return jobs;
+}
+
 /**
- * The jobs on a firm's list page: { jobs: [{ id, title, location }], cut },
- * where `cut` says a UK heading (or a list with none) has more jobs than
- * the page shows. Null if it isn't such a page.
+ * The jobs on a firm's list page: { jobs: [{ id, title, location }], more },
+ * where `more` is what its "Show more jobs" would add: [{ query, place,
+ * left }], `left` being how many (null if it doesn't say). Places abroad are
+ * left out of it. Null if it isn't such a page.
  */
 export function listedJobs(html) {
   const page = String(html ?? "");
-  const parts = page.split(/<section\b/).slice(1);
   // Some firms' lists are under a heading for each department, not each place.
   const byPlace = !/is-active"[^>]*>(?:<spl-icon\b[^>]*><\/spl-icon>)?Department</.test(page);
   const jobs = [];
-  let cut = false;
-  for (const part of parts) {
+  const more = [];
+  for (const part of page.split(/<section\b/).slice(1)) {
     const heading = /<h3[^>]*class="[^"]*opening-title[^>]*>([^<]*)/.exec(part)?.[1];
-    const place = byPlace ? heading : null;
-    let shown = 0;
-    for (const [, id, inner] of part.matchAll(/<a\s[^>]*href="https:\/\/jobs\.smartrecruiters\.com\/[^/"]+\/(\d+)[^"]*"[^>]*js-job-ad-link[^>]*>([\s\S]*?)<\/a>/g)) {
-      shown++;
-      const title = /<h4[^>]*>([\s\S]*?)<\/h4>/.exec(inner)?.[1];
-      const own = /<(?:li class="job-desc"|span class="spl-me-1")>([^<]*)/.exec(inner)?.[1];
-      if (title) jobs.push({ id, title: decodeEntities(title).trim(), location: decodeEntities(place ?? own ?? "").trim() || null });
-    }
-    const all = Number(/^[^>]*data-qty="(\d+)"/.exec(part)?.[1] ?? 0);
-    if (heading ? all > shown && (!byPlace || /United Kingdom/.test(heading)) : shown >= FLAT_LIST_MAX) cut = true;
+    const place = byPlace ? heading : undefined;
+    const shown = jobsIn(part, place);
+    jobs.push(...shown);
+    if (heading) {
+      const left = Number(/^[^>]*data-qty="(\d+)"/.exec(part)?.[1] ?? 0) - shown.length;
+      const [, value, type] = /data-value="([^"]*)" data-type="([^"]*)"/.exec(part) ?? [];
+      if (left > 0 && (!byPlace || /United Kingdom/.test(heading))) more.push({ query: value ? `&type=${type}&value=${value}` : null, place, left });
+    } else if (shown.length >= FLAT_LIST_MAX) more.push({ query: "", place, left: null });
   }
   if (jobs.length === 0 && !page.includes('id="st-noOpeningsFound"')) return null;
-  return { jobs, cut };
+  return { jobs, more };
 }
 
-/** A firm's jobs matching any of `words`: { jobs, cut } (see listedJobs). Throws if its list can't be read. */
+/**
+ * A firm's jobs matching any of `words`: { jobs, cut }, where `cut` says some
+ * in the UK may be missing. Throws if its list can't be read.
+ */
 export async function searchJobs(slug, words) {
   if (LISTED_ELSEWHERE.has(slug.toLowerCase())) {
     throw Object.assign(new Error("not read: its jobs are listed on the firm's own site"), { skipped: true });
   }
   const byId = new Map();
-  let cut = false;
-  for (const word of words) {
-    const url = `https://${LIST_HOST}/${encodeURIComponent(slug)}?${new URLSearchParams({ search: word })}`;
+  const add = (jobs) => {
+    for (const job of jobs) if (!byId.has(job.id)) byId.set(job.id, job);
+  };
+  const base = `https://${LIST_HOST}/${encodeURIComponent(slug)}`;
+  const read = async (url) => {
     const page = await smartRecruitersPage(url);
     if (page.skipped) throw Object.assign(new Error("skipped this run: SmartRecruiters asked us to slow down"), { status: 429, skipped: true });
     if (page.status !== 200) throw Object.assign(new Error(`GET ${url} failed: ${page.status ?? page.failure}`), { status: page.status });
     if (new URL(page.finalUrl).hostname !== LIST_HOST) throw new Error(`its list now sends you to ${page.finalUrl}`);
-    const found = listedJobs(page.text);
-    if (!found) throw new Error(`no list of jobs on ${url}`);
-    for (const job of found.jobs) if (!byId.has(job.id)) byId.set(job.id, job);
-    cut ||= found.cut;
+    return page.text;
+  };
+  let cut = false;
+  let moreRead = 0;
+  for (const word of words) {
+    const search = new URLSearchParams({ search: word });
+    const found = listedJobs(await read(`${base}?${search}`));
+    if (!found) throw new Error(`no list of jobs on ${base}?${search}`);
+    add(found.jobs);
+    for (const { query, place, left } of found.more) {
+      let still = left ?? Infinity;
+      for (let n = 1; still > 0; n++) {
+        if (query === null || moreRead >= MOST_MORE) {
+          cut = true;
+          break;
+        }
+        moreRead++;
+        const next = jobsIn(await read(`${base}/api/more?${search}&page=${n}${query}`), place);
+        add(next);
+        still -= next.length;
+        // Nothing more: the end of a list that didn't say how long it was, else some are missing.
+        if (next.length === 0) {
+          if (left !== null) cut = true;
+          break;
+        }
+      }
+    }
   }
   return { jobs: [...byId.values()], cut };
 }
