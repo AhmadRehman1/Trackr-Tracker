@@ -160,6 +160,26 @@ export function dropClosed(results, now = new Date()) {
 }
 
 /**
+ * Leaves out programmes for pupils still at school ("aimed at students in
+ * year 13"): the site is for university students. Only when the advert says
+ * so and has nothing for university students (`years.pupils`, from
+ * year-rules.js); a hand check of who it's for wins, as it replaces `years`.
+ * Another site's copy goes too when it says nothing itself about who it's for
+ * (The Trackr's row for it): the same page, or the same title at the same
+ * firm, by the strict match dropClosed uses. Returns what was dropped.
+ */
+export function dropForPupils(results) {
+  const all = results.flatMap((r) => (r.error ? [] : r.entries));
+  const forPupils = all.filter((e) => e.years?.pupils);
+  if (forPupils.length === 0) return [];
+  const samePage = (e, p) => page(e.url) === page(p.url) && jobPage(e.url);
+  const isCopy = (e) => typeof e.years?.first !== "boolean" && forPupils.some((p) => samePage(e, p) || isSameProgramme(e, p, { strict: true }));
+  const dropped = all.filter((e) => e.years?.pupils || isCopy(e));
+  dropListings(results, dropped);
+  return dropped;
+}
+
+/**
  * The recruiting round students are applying for now: from September,
  * next year's (in December 2026 that's the 2027 round).
  */
@@ -383,6 +403,9 @@ function page(url) {
 }
 
 export function dropCrossSourceDuplicates(results) {
+  // Before copies are paired up, so a pupils' programme can't stay on under another site's row.
+  const forPupils = dropForPupils(results);
+  if (forPupils.length > 0) console.log(`Dropped ${forPupils.length} listing${forPupils.length === 1 ? "" : "s"} for school pupils: ${forPupils.map((e) => `${e.company} (${e.title})`).join(", ")}.`);
   const seen = [];
   for (const r of results) {
     if (r.error) continue;

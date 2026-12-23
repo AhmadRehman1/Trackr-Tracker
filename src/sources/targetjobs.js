@@ -1,6 +1,6 @@
 import { fetchJson } from "../http.js";
 import { cleanUrl } from "../links.js";
-import { isUkLocation, isUnwantedTitle, studentRoleKind } from "../filters.js";
+import { isUkLocation, isUnwantedTitle, locationCountry, needsUsWorkPermit, studentRoleKind } from "../filters.js";
 import { today, toIsoDate } from "../dates.js";
 import { fromText } from "../application.js";
 import { readYears } from "../years.js";
@@ -82,7 +82,7 @@ export default {
       warnings.push(`none of its ${opportunities.documents.length} insight programmes had a closing date we could read: its search may have renamed the field`);
     }
     for (const doc of opportunities.documents) {
-      if (isUnwantedTitle(doc.title)) continue;
+      if (isUnwantedTitle(doc.title) || isUsJob(doc)) continue;
       entries.push({
         id: `job-${doc.nid}`,
         company: companyOf(doc),
@@ -90,6 +90,7 @@ export default {
         ...linkOf(doc),
         kind: doc.opportunityType?.[0] ?? "Insight programme",
         application: fromText(doc.body),
+        years: readYears(doc.body),
         deadline: toIsoDate(doc.applicationDeadline),
         details: doc.location ?? "",
       });
@@ -110,7 +111,7 @@ export default {
       for (const doc of roles.documents) {
         const type = doc.opportunityType?.[0] ?? "";
         // UK only, and not agencies selling internships abroad.
-        if ((doc.location && !isUkLocation(doc.location)) || /intern group|beyond academy/i.test(companyOf(doc))) continue;
+        if ((doc.location && !isUkLocation(doc.location)) || /intern group|beyond academy/i.test(companyOf(doc)) || isUsJob(doc)) continue;
         // By its title, else by TargetJobs' own type (still ruling out graduate and experienced roles).
         const kind = studentRoleKind(doc.title) ?? studentRoleKind(`${doc.title} ${/placement/i.test(type) ? "placement" : "internship"}`);
         if (!kind) continue;
@@ -159,6 +160,11 @@ export default {
     return { entries, warnings, partial };
   },
 };
+
+/** A job in the US, by its advert: it needs a US work permit, and its place isn't one we know in the UK ("Lenox"). */
+function isUsJob(doc) {
+  return locationCountry(doc.location) !== "uk" && needsUsWorkPermit(doc.body);
+}
 
 function anyOf(name, values) {
   return { conjunction: "OR", conditions: values.map((value) => ({ name, value, operator: "=" })) };

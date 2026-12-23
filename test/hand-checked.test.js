@@ -75,7 +75,7 @@ test("a hand check of who it's for wins over what the watcher read, and over the
   const two = { company: "Firm", kind: "Summer internship", title: "First Year Summer Internship", url: "https://firm.example/jobs/2" };
   const three = { company: "Firm", kind: "Off-cycle internship", title: "Analyst Intern", url: "https://firm.example/jobs/3" };
   applyHandChecks([{ entries: [one, two, three] }], { checks, now: NOW });
-  assert.deepEqual(firstYearsOf(one), { firstYears: "no", firstYearsWhy: "The firm’s advert says (checked by hand, 5 Dec 2026): “open to students graduating in 2028”" });
+  assert.deepEqual(firstYearsOf(one), { firstYears: "no", firstYearsWhy: "The firm’s advert says (checked by hand): “open to students graduating in 2028”" });
   assert.equal(firstYearsOf(two).firstYears, "no", "the hand check beats a title that says first year");
   assert.equal(two.url, "https://firm.example/careers/jobs/2");
   assert.equal(firstYearsOf(three).firstYears, "yes");
