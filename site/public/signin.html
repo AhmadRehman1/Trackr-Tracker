@@ -69,13 +69,15 @@
       <p class="lede" id="signup-lede">Enter the email you signed up with and we'll send your private link again. There's no password.</p>
       <div class="signup-card">
         <p class="signup-have" id="signup-have" hidden>You already have a tracker on this device. <a href="/">Open my tracker</a></p>
-        <form class="join-form signup-form" id="signup-form" novalidate>
+        <form class="join-form signup-form" id="signup-form" data-waits="signup-note" novalidate>
           <div class="join-field"><label for="signup-email">Email address</label>
             <p class="hint" id="signup-email-hint">Any email address works</p>
             <input id="signup-email" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com" aria-describedby="signup-email-hint" required></div>
           <input class="trap" name="trap" id="signup-trap" tabindex="-1" autocomplete="off" aria-hidden="true" hidden> <button type="submit" id="signup-button">Email me my link</button></form>
         <p class="join-proof" id="signup-proof"></p>
         <p class="join-note" id="signup-note" role="status" aria-live="polite">We’ll send your private link to this address from noreply@ahmadstrackr.me. Check your spam folder if it’s not there in a minute.</p>
+        <noscript><p class="join-note error">This form needs JavaScript, which is off in this browser. Turn it on, then reload the page.</p>
+        </noscript>
         <div class="signup-sent" id="signup-sent" tabindex="-1" hidden>
           <h2>Check your inbox</h2>
           <p id="signup-sent-text"></p>

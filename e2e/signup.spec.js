@@ -312,3 +312,122 @@ test("on /signin, the \"Send to\" button signs in with the corrected address", a
   await expect(page.locator("#signup-sent")).toBeVisible();
   await expect(page.locator("#signup-sent")).toContainText(address.toLowerCase());
 });
+
+/** Keeps /signup.js from arriving until the returned function is called, as on a slow connection. */
+async function holdScript(page) {
+  let release;
+  const held = new Promise((r) => (release = r));
+  await page.route("**/signup.js", async (route) => {
+    await held;
+    await route.continue().catch(() => {}); // the browser gave up on it
+  });
+  return release;
+}
+
+/** The addresses the page asks us to email, as it asks. */
+function asked(page) {
+  const addresses = [];
+  page.on("request", (r) => new URL(r.url()).pathname === "/api/login" && addresses.push(r.postDataJSON().email));
+  return addresses;
+}
+
+const LOADING = "Still loading. We’ll send it as soon as the page is ready. If nothing happens, reload the page.";
+const FAILED = "This page didn’t load fully, so the form can’t send. Check your connection, then reload the page.";
+
+for (const [path, name] of [["/signup", "Get my tracker"], ["/signin", "Email me my link"]]) {
+  for (const how of ["a click", "Enter"]) {
+    test(`${path}: ${how} before the page's script has arrived is kept, and sent once when it does`, async ({ page, request, expectAccessible }, testInfo) => {
+      const address = newAddress(`early-${path.slice(1)}-${how.split(" ").at(-1).toLowerCase()}`, testInfo);
+      const sent = asked(page);
+      const release = await holdScript(page);
+      await page.goto(path, { waitUntil: "commit" });
+      const email = page.getByLabel("Email address");
+      const button = page.getByRole("button", { name });
+      const press = () => (how === "Enter" ? email.press("Enter") : button.click());
+      const note = page.locator("#signup-note");
+      const before = await note.textContent();
+      const under = page.locator("#signup-switch");
+      await email.fill(address);
+      const top = (await under.boundingBox()).y;
+      await press();
+      await expect(note).toHaveText(LOADING);
+      expect(Math.abs((await under.boundingBox()).y - top), "nothing under the note moves").toBeLessThan(1);
+      await expect(note).toHaveAttribute("role", "status"); // read out by a screen reader
+      await expect(email).toHaveValue(address);
+      await expectAccessible();
+      // Pressing again while it waits doesn't send two.
+      await press();
+      expect(sent).toEqual([]);
+
+      release();
+      await expect(page.getByRole("heading", { name: "Check your inbox" })).toBeVisible();
+      await expect(page.locator("#signup-sent-text")).toContainText(address);
+      expect((await emailTo(request, address)).subject).toBe("Your Ahmad's Trackr link");
+      expect(sent).toEqual([address]);
+
+      // "Use a different email" brings back the note the page came with, not the waiting one.
+      await page.getByRole("button", { name: "Use a different email" }).click();
+      await expect(note).toHaveText(before);
+    });
+  }
+
+  test(`${path}: an address changed after an early press isn't sent until it's pressed again`, async ({ page }, testInfo) => {
+    const address = newAddress(`changed-${path.slice(1)}`, testInfo);
+    const sent = asked(page);
+    const release = await holdScript(page);
+    await page.goto(path, { waitUntil: "commit" });
+    const email = page.getByLabel("Email address");
+    const note = page.locator("#signup-note");
+    const before = await note.textContent();
+    await email.fill("half@typed.co");
+    await page.getByRole("button", { name }).click();
+    await expect(note).toHaveText(LOADING);
+    await email.fill(address);
+    await expect(note).toHaveText(before);
+    release();
+    await page.waitForLoadState();
+    await expect(email).toHaveValue(address);
+    await page.getByRole("button", { name }).click();
+    await expect(page.locator("#signup-sent-text")).toContainText(address);
+    expect(sent).toEqual([address]);
+  });
+
+  test(`${path}: an early press gets the same checks as any other, and a normal press sends one request`, async ({ page }, testInfo) => {
+    const sent = asked(page);
+    const release = await holdScript(page);
+    await page.goto(path, { waitUntil: "commit" });
+    const email = page.getByLabel("Email address");
+    await email.fill("not an address");
+    await page.getByRole("button", { name }).click();
+    await expect(page.locator("#signup-note")).toHaveText(LOADING);
+    release();
+    await expect(page.locator("#signup-note")).toHaveText("That email address doesn't look right. Check it and try again.");
+    await expect(email).toBeFocused();
+    expect(sent).toEqual([]);
+
+    const address = newAddress(`normal-${path.slice(1)}`, testInfo);
+    await email.fill(address);
+    await page.getByRole("button", { name }).click();
+    await expect(page.locator("#signup-sent-text")).toContainText(address);
+    expect(sent).toEqual([address]);
+  });
+
+  test(`${path}: if the page's script never arrives, or scripts are off, the page says so`, async ({ page, browser }) => {
+    await page.route("**/signup.js", (route) => route.abort());
+    await page.goto(path);
+    const note = page.locator("#signup-note");
+    await expect(note).toHaveText(FAILED);
+    await page.getByLabel("Email address").fill("kept@example.com");
+    await page.getByRole("button", { name }).click();
+    await expect(note).toHaveText(FAILED);
+    await expect(page.getByLabel("Email address")).toHaveValue("kept@example.com");
+
+    const off = await browser.newContext({ javaScriptEnabled: false });
+    const plain = await off.newPage();
+    await plain.goto(path);
+    // (Playwright's text search leaves out what's in a <noscript>.)
+    await expect(plain.locator("noscript p")).toBeVisible();
+    await expect(plain.locator("noscript p")).toHaveText("This form needs JavaScript, which is off in this browser. Turn it on, then reload the page.");
+    await off.close();
+  });
+}

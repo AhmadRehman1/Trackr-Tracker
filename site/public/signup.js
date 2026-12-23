@@ -4,7 +4,8 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   // The note under the button, as the page has it (who the email is from), for "Use a different email".
-  const SIGN_UP_NOTE = $("signup-note").textContent.trim();
+  // (vt.js keeps it there if it's showing that the page is still loading.)
+  const SIGN_UP_NOTE = ($("signup-note").dataset.was ?? $("signup-note").textContent).trim();
   const SIGN_IN_NOTE = SIGN_UP_NOTE.replace(/^No password\. We email you a private link/, "We’ll send your private link to this address,");
   const signIn = location.pathname.replace(/\/+$/, "") === "/signin";
 
@@ -204,4 +205,10 @@
     $("signup-email").select();
     $("signup-email").focus();
   });
+
+  // Ready. A press made before this script arrived was held (vt.js): sent now, as if just pressed.
+  const pressed = "pressed" in form.dataset;
+  delete form.dataset.waits;
+  delete form.dataset.pressed;
+  if (pressed) $("signup-button").click();
 })();
