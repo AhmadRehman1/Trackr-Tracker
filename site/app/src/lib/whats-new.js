@@ -18,6 +18,11 @@ export const UPDATES = [
         text: "Tap “Remind me before it closes” on a programme with a closing date. You’ll get an email in the days before, and another at 6pm the evening before. Mark it as applied and the reminders stop. If it’s open but has no date yet, you can ask to be reminded if it gets one.",
       },
       {
+        title: "What’s closing, day by day",
+        text: "A new page lists everything with a closing date in the next few weeks, by the day it closes. You can narrow it to what first years can apply for.",
+        link: ["/closing", "See what’s closing"],
+      },
+      {
         title: "A plan for your next online test",
         text: "Move an application to Online test and add the date. Your tracker sets out what to practise each day until then, using the tests that firm usually sends where we know them.",
       },
