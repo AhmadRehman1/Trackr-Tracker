@@ -599,6 +599,15 @@ The daily run uploads the listings and reads everyone's progress
 Without the Cloudflare secrets, everything works as before (GitHub checklist,
 plus the friends' version of the email).
 
+**Telling everyone what's new:** add an entry at the top of
+`site/app/src/lib/whats-new.js`. It shows on `/whats-new` once merged. To email
+it as well, run **Actions → Email people what's new**: count first, then
+"only me", then "everyone" (`scripts/send-update.mjs`). It goes to people whose
+regular emails are on, and the site records each one before it's sent, so
+running it again never sends anyone a second copy. It never runs by itself.
+Keep clear of the 05:45 and 18:00 emails, and keep it to changes in the
+service: the privacy policy says we don't send marketing.
+
 **Lost link?** Run the workflow from the Actions tab with **"Email someone a
 new tracker link"** set to their address. Their old link stops working; their
 progress is kept.

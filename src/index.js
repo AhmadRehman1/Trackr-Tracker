@@ -25,7 +25,7 @@ import {
   writeTrackerIssue,
 } from "./tracker.js";
 import { renderEmail, renderLinkEmail, sizeLine } from "./email.js";
-import { closeSmtp, friendAddresses, maskAddress, parseRecipients, sendEmail, unsubscribeHeaders } from "./notify.js";
+import { closeSmtp, friendAddresses, maskAddress, parseRecipients, sendEmail, sendWithRetry, unsubscribeHeaders } from "./notify.js";
 import { emailFor, whyNoEmail } from "./personal.js";
 import {
   fetchFirstSeen,
@@ -592,23 +592,6 @@ async function emailFromSite({ current, sections, freshKeys, warnings, done, sta
       await markWelcomed(site, person).catch((err) => {
         console.warn(`Warning: emailed ${maskAddress(person.email)}, but couldn't record their welcome: ${err.message}`);
       });
-    }
-  }
-}
-
-/**
- * Sends one email, trying twice more (after 5s, then 20s) if every provider
- * was full or down. `avoid`: providers not to use for this person.
- */
-async function sendWithRetry(email, to, avoid = [], waits = [5_000, 20_000]) {
-  for (let attempt = 0; ; attempt++) {
-    try {
-      return await sendEmail(email, { to, avoid });
-    } catch (err) {
-      // A refused email (e.g. a bad address) won't go on a retry either.
-      if (err.rejected || attempt >= waits.length) throw err;
-      console.warn(`Retrying ${maskAddress(to)} (${err.message})`);
-      await new Promise((resolve) => setTimeout(resolve, waits[attempt]));
     }
   }
 }

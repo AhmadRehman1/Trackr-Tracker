@@ -12,6 +12,7 @@ import Privacy from "./Privacy.jsx";
 import Signup, { SigninPage } from "./Signup.jsx";
 import Terms from "./Terms.jsx";
 import TestPrep from "./TestPrep.jsx";
+import WhatsNew from "./WhatsNew.jsx";
 
 /** Each page's file in site/public, and its component (drill pages are in practice/). */
 export const PAGES = {
@@ -27,4 +28,5 @@ export const PAGES = {
   "signup.html": Signup,
   "terms.html": Terms,
   "test-prep.html": TestPrep,
+  "whats-new.html": WhatsNew,
 };

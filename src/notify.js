@@ -30,6 +30,23 @@ export async function sendEmail(message, { to = env("NOTIFY_EMAIL_TO"), type = "
   return send(mailEnv(), type, { ...message, to }, { only: env("MAIL_ONLY")?.toLowerCase() || null, first, avoid });
 }
 
+/**
+ * Sends one email, trying twice more (after 5s, then 20s) if every provider
+ * was full or down. `avoid`: providers not to use for this person.
+ */
+export async function sendWithRetry(email, to, avoid = [], waits = [5_000, 20_000]) {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await sendEmail(email, { to, avoid });
+    } catch (err) {
+      // A refused email (e.g. a bad address) won't go on a retry either.
+      if (err.rejected || attempt >= waits.length) throw err;
+      console.warn(`Retrying ${maskAddress(to)} (${err.message})`);
+      await new Promise((resolve) => setTimeout(resolve, waits[attempt]));
+    }
+  }
+}
+
 /** The settings send() reads, trimmed (secrets pasted with a newline broke runs before). */
 function mailEnv() {
   const keys = ["RESEND_API_KEY", "RESEND_API_URL", "BREVO_API_KEY", "BREVO_API_URL", "AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_REGION", "SES_ENABLED", "SES_API_URL", "SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASS", "REPLY_TO"];
