@@ -257,6 +257,33 @@ export function isUkLocation(location) {
   return locationCountry(location) !== "abroad";
 }
 
+// "Candidates must have permanent, unrestricted U.S. work authorization": asked
+// for outright, not "for our US offices" or "if you'd like to work in the US".
+const US = String.raw`(?:the )?(?:us|usa|united states(?: of america)?)`;
+const US_WORK_PERMIT = new RegExp(
+  [
+    String.raw`\b(?:must|required to|need to|needs to|have to|only)\b[^.;]{0,60}\b${US} (?:work authori[sz]ation|work permit|employment authori[sz]ation)\b`,
+    String.raw`\b(?:must|required to|need to|needs to|have to|only)\b[^.;]{0,60}\b(?:(?:authori[sz]ed|eligible|permitted|legally able|right) to work|able to (?:legally work|work legally))(?: \w+){0,3} in ${US}\b(?!\s*(?:or|and|\/|,)\s*(?:the )?(?:uk|united kingdom|eu)\b)`,
+    String.raw`\b${US} (?:work|employment) authori[sz]ation (?:is )?(?:required|essential)\b`,
+  ].join("|"),
+);
+// The sentence is about some of the applicants, or about the UK as well.
+const SOME_APPLICANTS = /\bif\b|\bfor (?:our |the |all |any )?(?:us|usa|united states|american?)\b|\b(?:us|united states|new york)[\s-]+(?:based )?(?:roles?|positions?|offices?|locations?|applicants?|candidates?|internships?)\b|\bfor (?:roles?|positions?|internships?|applicants?|candidates?|those)\b|\b(?:uk|united kingdom)\b|\bnot (?:be )?required\b/;
+
+/**
+ * True when an advert asks everyone for permission to work in the US: a job
+ * there, however a site listed it (Oliver Wyman's actuarial internship, "Lenox",
+ * on TargetJobs). One that only mentions the US, or asks it for the firm's US
+ * roles, isn't.
+ */
+export function needsUsWorkPermit(text) {
+  const plain = String(text ?? "")
+    .replace(/<[^>]+>|&nbsp;/g, " ")
+    .replace(/\bu\.\s?s\.(?:\s?a\.)?/gi, "US")
+    .toLowerCase();
+  return plain.split(/(?<=[.!?;])\s+|\n+/).some((s) => US_WORK_PERMIT.test(s) && !SOME_APPLICANTS.test(s));
+}
+
 /**
  * Reduces a company name to comparable words, so "JPMorgan Chase & Co." and
  * "J.P. Morgan" or "Rothschild & Co" and "Rothschild & Co." line up.

@@ -13,6 +13,7 @@ import { join } from "node:path";
 // email providers faked here, so what it emails and saves can be checked.
 
 const { programmePages } = await import("../src/sources/firm-boards.js");
+const { YEARS_RULES } = await import("../src/years.js");
 
 const ROOT = new URL("..", import.meta.url).pathname;
 const FAKE_WEB = new URL("./helpers/fake-web.js", import.meta.url).pathname;
@@ -195,8 +196,8 @@ test("each internship's own page is read for whether first years can apply, once
   const handNo = programmePages().filter((p) => p.wide && p.years?.first === false).length;
   assert.match(out, new RegExp(`First years: 1 internships and placements say first years can apply, ${1 + handNo} say or imply they can't, 1 don't say \\(2 listing pages read today\\)`));
   assert.deepEqual(state.years, {
-    "trackr:open": { at: day(0), first: true, quote: "We welcome applications from first and second year students.", v: 2 },
-    "trackr:quiet": { at: day(0), first: null, v: 2 },
+    "trackr:open": { at: day(0), first: true, quote: "We welcome applications from first and second year students.", v: YEARS_RULES },
+    "trackr:quiet": { at: day(0), first: null, v: YEARS_RULES },
   });
   const row = (name) => report.split("\n").find((line) => line.includes(name));
   assert.match(row("Houlihan Lokey"), /\| Summer internship \| Yes \|.*\| Investment banking, Boutique bank \|$/);

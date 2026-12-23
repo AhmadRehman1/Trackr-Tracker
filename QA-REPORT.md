@@ -838,6 +838,29 @@ The iPhone check that finished red just after #193 was merged.
 
 - PKF Smith Cooper's "Work Experience 2027" is for "a motivated school or college student", in its own page's words. It came in on 22 December from the newly read job boards and would have been emailed as new on 23 December. It's left out by hand; the firm's summer internship stays. A general rule for schemes like this comes with the first-year labels work.
 
+## Closing dates we weren't reading (23 Dec 2026)
+
+- **What was looked at.** The pages behind all 321 listings that said "Closing date not confirmed" on 22 December, except 42 on Workday, which we don't open. 229 could be read. Only 7 gave a clear closing date still ahead, and 49 said rolling or no deadline; most of the rest say nothing.
+- **What was wrong.** All 7 dates, and most of the rolling notes, were in text the morning run already fetches. "There is no deadline, we recruit on a rolling basis" was being read as *not* rolling (Cambridge Consultants' 17, TTP's 2). Oracle job boards' dates were missed when written with the requirements (WTW, Cummins). "Closing date - 31st Jan", "will close at 12pm (noon) on" and others weren't recognised.
+- **Never a guess.** A date is left out when the text gives two, when figures can be read two ways (04/01/2027), or when the weekday doesn't fit a date with no year.
+- **The result**, from two practice runs on the same saved pages, before and after: 7 now have a date, 37 say rolling, 1 opens on 11 January (Knight Frank, closes 22 February), 9 are dropped (6 closed, 2 past their date, 1 in the US), 1 had already gone (PKF), and 266 still say "Closing date not confirmed", because that's the truth.
+- **Three dates corrected, with Ahmad's agreement**, where the firm's own page disagreed with the site we read: Five Rings QT Connect closes on 4 January (we had 18 January), and QinetiQ's two placements on 29 January (we had 21 January; they may close early).
+- **Also by hand:** Scotiabank's three internships have closed; PwC's five summer internships and Talos's are not for first years. PA Consulting's three undated programmes say rolling, from its early careers questions page.
+- **The expiry date hidden in job pages (validThrough) isn't used.** Of 25 pages that had one, 20 were a placeholder (1 January 2050) and 3 more looked automatic.
+- Closed pages: more wordings are recognised, and a page that closes a programme by name only closes that programme.
+- npm test: 721 passing, 1 skipped (the app-size check, which needs the site built). Browser tests not run here: the site loads none of these files.
+
+## Who can apply: first years, school pupils and US jobs (23 Dec 2026)
+
+- **What was looked at.** The 133 programmes counted as open to first years on 22 December. 58 were checked against their adverts: 12 right, 8 wrong, 21 where the page doesn't say, and 17 that couldn't be read. The other 75 weren't checked.
+- **Labels put right (8).** PwC's five summer internships and one at Talos no longer say first years can apply: PwC's "open to all undergraduates, no matter the subject" is about the subject, not the year. Citi's HR internship in Belfast and Point72's Macro Data Analyst now say first years can't, where the site said "not stated".
+- **School pupils' programmes are left out**, as Ahmad decided. Rothschild's UK Pioneer and UK Horizon Women's go. University adverts that only mention A-levels, a business school or outreach to schools stay, with tests for each.
+- **A US job is gone:** Oliver Wyman's actuarial internship, listed under "Lenox", asks everyone for permission to work in the US.
+- **No invented quotes.** Some cards showed our own note, "open to first-year students", in quote marks as if the firm had written it, with one fixed date for every hand check. They now say "Checked by hand on the firm's advert: first years can apply". Six long quotes were cut off before the part that mattered, and now show it.
+- **Measured** with two practice runs on the same saved pages, before and after: 3 listings dropped and 8 labels changed, out of 1,130. The number whose advert says first years can apply goes from 26 to 19.
+- **Known, not fixed here:** six spring weeks and insight programmes still count as for first years although their adverts or notes say otherwise (G-Research, SIG, CD&R, GP Bullhound's two, AlphaSights). That fix also changes the cards and emails, so it comes after the deadline-reminder work.
+- npm test: 722 passing. Browser tests, desktop and Android: 354 passing, 16 skipped (the ones that only apply to one of the two).
+
 ## Referral tests that failed now and then (23 Dec 2026)
 
 - **Two causes, both in the tests, not the site.** (1) To check where a sign-up came from, the tests opened the local test database with a second program while the site was using it, and each could lock the other out: the read failed, or the site answered with an error. They now ask the running site for the same row. (2) The links on a firm's page were counted as soon as the address changed, before the page had arrived, so the count could be 0.

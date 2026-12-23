@@ -437,7 +437,7 @@ export async function checkLinks(entries, { pageOf = fetchPage, hostExists = dns
           if (!scan) return { state: "ok", finalUrl: landed };
           const closed = closedReason(page.text);
           if (!closed) return { state: "ok", finalUrl: landed };
-          return closed.alsoOpen ? { state: "unsure", reason: closed.quote, finalUrl: landed } : { state: "dead", reason: `the page says "${closed.quote}"` };
+          return { state: closed.alsoOpen ? "unsure" : "dead", reason: closed.alsoOpen ? closed.quote : `the page says "${closed.quote}"`, named: closed.named, finalUrl: landed };
         })().catch((err) => ({ state: "unknown", reason: err?.message ?? String(err) })),
       );
     }
@@ -452,9 +452,14 @@ export async function checkLinks(entries, { pageOf = fetchPage, hostExists = dns
   const toCheck = entries.filter((e) => e.url);
   await mapWithConcurrency(toCheck, concurrency, async (e) => {
     const scan = scanText(e);
-    const verdict = await judge(e.url, scan);
+    let verdict = await judge(e.url, scan);
+    // The page says a programme it names has closed: only if that's this one.
+    if (verdict.named) {
+      const own = verdict.named.find((n) => namesProgramme(n.name, e));
+      verdict = own ? { ...verdict, reason: verdict.state === "dead" ? `the page says "${own.quote}"` : own.quote } : { state: "ok", finalUrl: verdict.finalUrl };
+    }
     // An ad link (EY's on TargetJobs go through doubleclick.net): the firm's page it lands on, without the ad tags.
-    if (verdict.finalUrl && AD_TRACKER.test(hostOf(e.url) ?? "")) {
+    if (verdict.state !== "dead" && verdict.finalUrl && AD_TRACKER.test(hostOf(e.url) ?? "")) {
       const real = withoutAdTags(verdict.finalUrl);
       if (real && !AD_TRACKER.test(hostOf(real) ?? "")) {
         e.url = real;
@@ -578,22 +583,46 @@ const CLOSED = [
   /(?:position|role|vacancy) (?:has been |is )?(?:now )?filled/,
   /(?:job|vacancy|position|role|posting) (?:you are looking for )?is no longer (?:available|open|active)/,
   /applications? (?:are )?no longer being accepted/,
+  // Seen 22 Dec 2026: Morgan Stanley's, GSA's, Scotiabank's and Arbuthnot Latham's pages.
+  /(?:this|the) (?:programme|program|competition|scheme|internship|placement) (?:has now closed|is now closed|is no longer (?:available|open|active|accepting))/,
+  /not accepting (?:any )?(?:further|more|new) (?:applicants|applications)\b(?! from\b)/,
+  /(?:could not|couldn't|cannot|can't) find the (?:job|vacancy|role|position) you(?: are|'re) looking for/,
 ];
+// "Applications for 2027 GIC Internship Programme are now closed": closes the
+// listing only when it's the programme named (`namesProgramme`), as a page can
+// say it of last year's round or of another programme.
+const CLOSED_NAMED = /applications? for (?!(?:this|the) (?:role|position|job|vacancy|programme|program|opportunity|internship|placement) )([^.!?;:]{3,80}?) (?:have|has|are|is) (?:now )?closed/g;
 // What an open one says: a page with both is left for a person to check.
-const OPEN = /\bapply now\b|\bapply (?:for|to) this (?:job|role|position|programme)\b|applications? (?:are|is) (?:now )?open\b|\bstart (?:your|an) application\b/;
+const OPEN = /\bapply now\b|\bapply (?:for|to) this (?:job|role|position|programme)\b|applications? (?:for [^.!?;:]{3,80}? )?(?:are|is) (?:now )?open\b|\bstart (?:your|an) application\b/;
 
 /**
  * { quote, alsoOpen } when a page's text says its job has closed (`quote` is
  * the words it used), else null. Scripts, styles and tags are left out first,
- * so code and hidden data don't count.
+ * so code and hidden data don't count. When it's a named programme that has
+ * closed, `named` lists them ([{ quote, name }]) for the caller to compare.
  */
 export function closedReason(html) {
   const text = visibleText(html);
+  const alsoOpen = OPEN.test(text);
   for (const pattern of CLOSED) {
     const m = pattern.exec(text);
-    if (m) return { quote: m[0], alsoOpen: OPEN.test(text) };
+    if (m) return { quote: m[0], alsoOpen };
   }
-  return null;
+  const named = [...text.matchAll(CLOSED_NAMED)].map((m) => ({ quote: m[0], name: m[1] }));
+  return named.length ? { quote: named[0].quote, alsoOpen, named } : null;
+}
+
+/**
+ * Whether `name`, as a page writes it ("our 2027 GIC Internship Programme"),
+ * is this listing: every word of it is in the listing's title or firm, and any
+ * year it names is in the title ("2026 Summer Internship" isn't the 2027 one).
+ */
+export function namesProgramme(name, { title, company }) {
+  const yearsIn = (s) => s.match(/\b20\d\d\b/g) ?? [];
+  const own = titleWords(`${title} ${company}`);
+  const said = [...titleWords(name)].filter((w) => !/^(?:our|all|this|programme)$/.test(w));
+  const years = yearsIn(title);
+  return said.length > 0 && said.every((w) => own.has(w)) && yearsIn(name).every((y) => years.includes(y));
 }
 
 /** A page's visible words, in lower case on one line. */
@@ -604,7 +633,7 @@ function visibleText(html) {
     .replace(/<[^>]+>/g, " ")
     .replace(/&nbsp;|&#160;/gi, " ")
     .replace(/&amp;/gi, "&")
-    .replace(/&#39;|&rsquo;|&apos;/gi, "'")
+    .replace(/&#39;|&rsquo;|&#8217;|&apos;|’/gi, "'")
     .replace(/\s+/g, " ")
     .toLowerCase();
 }

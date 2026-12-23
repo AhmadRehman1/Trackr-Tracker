@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { decodeEntities, dropClosed, dropCrossSourceDuplicates, dropListings, dropRemovedOnRequest, fullyLoaded, partlyLoaded, runHealth, tidyEntry } from "../src/pipeline.js";
+import { decodeEntities, dropClosed, dropCrossSourceDuplicates, dropForPupils, dropListings, dropRemovedOnRequest, fullyLoaded, partlyLoaded, runHealth, tidyEntry } from "../src/pipeline.js";
 
 const NOW = new Date("2026-10-14T05:00:00Z");
 const L = (key, company, title, extra = {}) => ({ key, company, title, url: `https://x.example/${key}`, deadline: null, eventDate: null, ...extra });
@@ -315,4 +315,46 @@ test("runHealth: a found board that didn't answer doesn't mark the whole source 
   assert.deepEqual([h.status, h.note], ["ok", "224 of 238 careers boards read"]);
   assert.equal(runHealth([{ source, entries: [], partial: ["firm-boards:"], warnings: [] }])[0].status, "partial");
   assert.equal(runHealth([{ source, entries: [], partial: ["firm-boards:greenhouse-imc-"], warnings: ["1 careers page has moved"] }])[0].status, "partial");
+});
+
+test("dropForPupils: a programme for school pupils goes on every site, and nothing else at the firm does", () => {
+  const pupils = { first: false, pupils: true, quote: "aimed at students in year 13", from: "listing" };
+  const title = "UK Pioneer Work Experience Programme - Summer 2027";
+  const results = [
+    {
+      source: { id: "trackr" },
+      entries: [
+        L("trackr:copy", "Rothschild & Co.", title),
+        L("trackr:page", "Rothschild & Co.", "Pioneer", { url: "https://rothschild.example/jobs/12345?src=trackr" }),
+        // The firm's other programmes, and another firm's of the same name.
+        L("trackr:spring", "Rothschild & Co.", "2027 Spring Insight Programme"),
+        L("trackr:other", "Lazard", title),
+      ],
+    },
+    { source: { id: "down" }, error: new Error("down") },
+    {
+      source: { id: "efinancialcareers" },
+      entries: [
+        L("efc:pupils", "Rothschild & Co", title, { years: pupils, url: "https://rothschild.example/jobs/12345" }),
+        // Checked by hand, or an advert that says it takes students: kept.
+        L("efc:hand", "Rothschild & Co", title, { years: { first: true, quote: "First years.", from: "hand" } }),
+        L("efc:no", "Firm", "Summer Internship 2027", { years: { first: false, quote: "Penultimate years.", from: "listing" } }),
+      ],
+    },
+  ];
+  const logged = [];
+  const log = console.log;
+  console.log = (line) => logged.push(line);
+  try {
+    dropCrossSourceDuplicates(results);
+  } finally {
+    console.log = log;
+  }
+  assert.deepEqual(results.flatMap((r) => (r.entries ?? []).map((e) => e.key)), ["trackr:spring", "trackr:other", "efc:hand", "efc:no"]);
+  assert.match(logged.join("\n"), /Dropped 3 listings for school pupils: .*Rothschild/);
+  // A careers home page shared by a firm's programmes isn't "the same page".
+  const home = "https://firm.example/careers";
+  const shared = [{ source: { id: "trackr" }, entries: [L("a", "Firm", "Work Experience", { url: home, years: pupils }), L("b", "Firm", "Spring Week 2027", { url: home })] }];
+  assert.deepEqual(dropForPupils(shared).map((e) => e.key), ["a"]);
+  assert.deepEqual(shared[0].entries.map((e) => e.key), ["b"]);
 });
