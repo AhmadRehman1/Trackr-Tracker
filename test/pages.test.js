@@ -16,7 +16,7 @@ const read = (f) => readFileSync(new URL(f, DIR), "utf8");
 // Served by the Worker rather than a file of their own.
 // Pages the Worker draws: the app's two, sign-in, and the firm pages
 // (every researched firm has one, listed or not; see site/src/firms.js).
-const ROUTES = new Set(["/", "/opportunities", "/signin", "/firms", "/reviews", ...FIRMS.map((f) => `/firms/${slugOf(f.name)}`)]);
+const ROUTES = new Set(["/", "/opportunities", "/signin", "/closing", "/firms", "/reviews", ...FIRMS.map((f) => `/firms/${slugOf(f.name)}`)]);
 const navOf = (html) => /<nav class="guest-nav"[\s\S]*?<\/nav>/.exec(html)?.[0];
 
 test("every static page has the same site menu and loads nav.js", () => {

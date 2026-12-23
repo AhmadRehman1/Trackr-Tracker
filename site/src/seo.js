@@ -31,7 +31,7 @@ const PAGES = {
 };
 
 // Pages listed in the sitemap; the static ones are files in site/public.
-const SITEMAP = ["/", "/opportunities", "/firms", "/how-it-works", "/whats-new", "/test-prep", "/practice", ...DRILLS.map((d) => `/practice/${d.slug}`), "/faq", "/reviews", "/signup", "/privacy", "/terms", "/accessibility"];
+const SITEMAP = ["/", "/opportunities", "/closing", "/firms", "/how-it-works", "/whats-new", "/test-prep", "/practice", ...DRILLS.map((d) => `/practice/${d.slug}`), "/faq", "/reviews", "/signup", "/privacy", "/terms", "/accessibility"];
 
 export const esc = (text) =>
   String(text ?? "")
@@ -135,7 +135,7 @@ export function pageBody(page, data) {
   const unconfirmed = notOpen.filter((l) => deadlineStatus({ ...l, active: true }).id === "unconfirmed");
   const later = notOpen.filter((l) => !unconfirmed.includes(l));
   const header = `<header class="top night"><div class="wrap"><div class="brand"><a href="/" class="wordmark-link"><span class="wordmark">Ahmad's Trackr</span></a>
-<nav class="seo-nav" aria-label="Site"><a href="/opportunities">Opportunities</a> <a href="/firms">Firms</a> <a href="/how-it-works">How it works</a> <a href="/test-prep">Test preparation</a> <a href="/practice">Test practice</a> <a href="/faq">Questions</a> <a href="/signup">Get started</a></nav></div></div></header>`;
+<nav class="seo-nav" aria-label="Site"><a href="/opportunities">Opportunities</a> <a href="/closing">Closing soon</a> <a href="/firms">Firms</a> <a href="/how-it-works">How it works</a> <a href="/test-prep">Test preparation</a> <a href="/practice">Test practice</a> <a href="/faq">Questions</a> <a href="/signup">Get started</a></nav></div></div></header>`;
   if (page === "home") {
     return `<div class="ssr"><a class="skip" href="#hero">Skip to sign-up</a>
 ${siteHeader()}
@@ -234,7 +234,7 @@ export function bootText(data) {
 /** /sitemap.xml: the site's pages, with the listing pages dated by the last daily update. */
 export function sitemap(origin, listingsUpdated, firmSlugs = [], { reviews = false } = {}) {
   const lastmod = listingsUpdated ? `<lastmod>${listingsUpdated.slice(0, 10)}</lastmod>` : "";
-  const live = (path) => path === "/" || path === "/opportunities" || path.startsWith("/firms");
+  const live = (path) => path === "/" || path === "/opportunities" || path === "/closing" || path.startsWith("/firms");
   // /reviews only once there's a review on it.
   const urls = [...SITEMAP.filter((path) => reviews || path !== "/reviews"), ...firmSlugs.map((slug) => `/firms/${slug}`)].map(
     (path) => `  <url><loc>${esc(origin + path)}</loc>${live(path) ? `${lastmod}<changefreq>daily</changefreq>` : ""}</url>`,

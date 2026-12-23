@@ -958,3 +958,13 @@ The iPhone check that finished red just after #193 was merged.
 - **Not marketing.** The privacy policy allows "important changes to the service" and rules marketing out, so it only says what changed, with the usual link to stop. No opens or clicks are tracked.
 - **Tests:** the whole script runs against a stand-in for the website and Brevo: counting sends nothing, a test goes to the owner only, and "everyone" run twice sends once each.
 - npm test: 791 passing. Browser tests, desktop and Android: 413 passed, 17 skipped.
+
+## What's closing, day by day (23 Dec 2026)
+
+- **Why.** On 23 December, 232 programmes were due to close by the end of January. The list can be sorted by date, but there was no page to send to a group chat, or for a search like "spring weeks closing in January" to find.
+- **Now** `/closing` has everything with a closing date up to the Sunday five weeks after this one, by week, day and firm. At the top is a tower for each day, a floor for each programme, and pressing one goes to that day. It can be narrowed to one kind of programme, or to what first years can apply for (33 of the 232).
+- **The firm pages' own parts.** Programmes are described, linked and followed as they are there, so the two can't disagree. Something with no closing date isn't listed, and the page says so.
+- **Quick to draw:** about 7 to 12 ms for the 232 on this machine, down from about 16, by making the date formatter once. That helps the firm pages too. It's kept in Cloudflare's cache like them.
+- **Where it's linked:** Resources, the footer, the front page's "What's coming up", the sitemap, and the What's new list and email.
+- **Tests:** the weeks and days, across a month's end, an empty list, a very busy day, the filters, reminders, the narrowest phone, and readability in light and dark.
+- npm test: 801 passing. Browser tests, desktop and Android: 430 passed, 17 skipped, 1 failed. The failure was the Share button on the list (`e2e/pages.spec.js`), which this doesn't touch, while the machine was also drawing screenshots. It then passed 112 times in a row, 16 as it is and 96 slowed down or overloaded, so there's nothing found to fix. One to watch.
