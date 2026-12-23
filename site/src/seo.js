@@ -18,10 +18,11 @@ import { DRILLS } from "../app/src/lib/drills.js";
 
 const PAGES = {
   home: {
-    title: "Ahmad's Trackr",
+    // Under 60 characters, for the same reason as the description. The name comes first: it's what most people search for.
+    title: "Ahmad's Trackr: UK spring weeks, internships and placements",
     // Under 160 characters, so search results show all of it.
     description:
-      "Ahmad's Trackr is a free tracker for UK spring weeks, internships, placements and insight days. Track your applications and get an email before deadlines.",
+      "Free list of UK spring weeks, internships, placements and insight days, checked through the day. Track your applications and get reminders before they close.",
   },
   opportunities: {
     title: "Spring weeks and insight days open now: Ahmad's Trackr",

@@ -1131,7 +1131,10 @@ test("/ and /opportunities come with their listings in the HTML, for search engi
   const home = await get("/");
   assert.equal(home.headers.get("Content-Security-Policy"), "default-src 'self'", "keeps the security headers");
   const html = await home.text();
-  assert.match(html, /<title>Ahmad's Trackr<\/title>/);
+  const [, named] = /<title>([^<]*)<\/title>/.exec(html);
+  assert.match(named, /^Ahmad's Trackr: .*spring weeks/, "the name first, then what it is");
+  const [, said] = /<meta name="description" content="([^"]*)">/.exec(html);
+  assert.ok(named.length <= 60 && said.length <= 160, "search results show all of both");
   assert.match(html, /<link rel="canonical" href="https:\/\/ahmadstrackr.me\/">/);
   const description = /<meta name="description" content="([^"]*)">/.exec(html)[1];
   assert.ok(description.length <= 160, "search results show the whole description");
