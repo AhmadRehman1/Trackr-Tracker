@@ -931,3 +931,10 @@ The iPhone check that finished red just after #193 was merged.
 - **Now** the log has one line, for example "Biggest email: 61.0 KB of the 95.0 KB we allow.", and a warning if any went over. It names nobody. Nothing in the emails, or who gets them, changes.
 - **Tests:** one runs the whole morning against a stand-in for the website, which no test did before, and checks the line against the emails it sent.
 - npm test: 777 passing, 1 skipped (the app-size check, which needs the site built). Browser tests, desktop and Android: 401 passed, 17 skipped.
+
+## Errors on the sign-up and sign-in pages (23 Dec 2026)
+
+- **What was wrong.** "Enter your email address." and other errors under the form showed in the same grey as the notes. A rule for the card's notes was overriding the red one. On the front page they were red already.
+- **Fixed** by taking the colour out of that rule. Checked by eye at phone size.
+- **Tests:** a new one checks the colour, and that it's easy to read, on both pages. It fails without the fix.
+- npm test: 778 passing. Browser tests, desktop and Android: 403 passed, 17 skipped.
