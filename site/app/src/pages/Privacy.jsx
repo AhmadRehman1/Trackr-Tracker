@@ -85,7 +85,7 @@ export default function Privacy() {
             </tr>
             <tr>
               <td>The year you’re in</td>
-              <td>If you choose it when you set up your tracker, or in Settings (for example first year or master’s). It is optional and is used to suggest which kinds of opportunity to email you about.</td>
+              <td>If you choose it when you set up your tracker, or in Settings (for example first year or master’s). It is optional and is used to suggest which kinds of opportunity to email you about, and to leave out programmes that aren’t for your year.</td>
             </tr>
             <tr>
               <td>Your university</td>

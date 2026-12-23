@@ -457,7 +457,7 @@ column. To tag a firm the rules miss, add its name to the right list in
 **Whether first years can apply** is worked out for every internship
 (`src/years.js`); placement years are always "no" (they're taken after
 second year, whatever the listing says), and everything else on the list is
-for first years already. Each one is "yes", "no" or "not stated", with the reason shown
+for first years unless its own words, or a hand check, say otherwise. Each one is "yes", "no" or "not stated", with the reason shown
 on its card ("The listing says: “Open to first and second year
 students.”"). In order:
 
