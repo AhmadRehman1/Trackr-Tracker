@@ -1783,8 +1783,78 @@ test("the queries every page runs use an index, not a read of every listing ever
   for (const sql of hot) assert.doesNotMatch(plan(sql), /SCAN listings(?! USING)/, `${sql}\n${plan(sql)}`);
   const worker = read(new URL("../site/src/worker.js", import.meta.url), "utf8");
   // The closed listings you're tracking (the open ones come from the snapshot).
-  const closed = /`(SELECT key, data, first_seen, last_seen, active FROM listings\s+WHERE active = 0 AND key IN[\s\S]*?)`/.exec(worker)[1];
-  assert.doesNotMatch(plan(closed.replace(/\?1/g, "?")), /SCAN listings(?! USING)/, plan(closed));
+  const closed = /`(SELECT key, data, first_seen, last_seen, active FROM listings\s+WHERE \+active = 0 AND key IN[\s\S]*?)`/.exec(worker)[1];
+  assert.match(plan(closed.replace(/\?1/g, "?")), /SEARCH listings USING INDEX \S+ \(key=\?\)/, "each looked up by its key, not every closed listing read");
+});
+
+test("no page, and no tracker, reads every listing there is or has been, even from a worker that has just started", async () => {
+  // On 23 December 2026 two of these did, and the day's free allowance of rows ran out by 9pm.
+  const { env, listings } = firmSite();
+  await listings(FIRM_LISTINGS);
+  const { people } = await (await worker.fetch(new Request("https://ahmadstrackr.me/api/admin/people", { method: "POST", headers: { Authorization: `Bearer ${env.ADMIN_TOKEN}` }, body: JSON.stringify({ people: [{ email: "sam@example.com" }] }) }), env)).json();
+  const { prepare } = env.DB;
+  for (const path of ["/", "/opportunities", "/city", "/firms", "/firms/goldman-sachs", "/closing", "/sitemap.xml", "/signup", "/api/demo", "/api/me"]) {
+    const asked = [];
+    env.DB.prepare = (sql) => (asked.push(sql), prepare.call(env.DB, sql));
+    const fresh = await import(`../site/src/worker.js?cold=${Math.random()}`);
+    const res = await fresh.default.fetch(new Request(`https://ahmadstrackr.me${path}`, { headers: path === "/api/me" ? { Authorization: `Bearer ${people[0].token}` } : {} }), env);
+    env.DB.prepare = prepare;
+    assert.equal(res.status, 200, path);
+    assert.ok(asked.length, path);
+    for (const sql of asked.filter((q) => /\blistings\b/.test(q))) {
+      const plan = (await env.DB.prepare(`EXPLAIN QUERY PLAN ${sql}`).bind(...Array(new Set(sql.match(/\?\d+/g)).size).fill(1)).all()).results.map((r) => r.detail).join(" | ");
+      // One end of an index (MIN, MAX) is a row; a scan, or everything open or closed, is all of them.
+      if (/^SELECT (MIN|MAX)\(\w+\) AS \w+ FROM listings$/.test(sql)) continue;
+      assert.doesNotMatch(plan, /SCAN (listings|l)\b|listings_by_active/, `${path}: ${sql}\n${plan}`);
+    }
+  }
+});
+
+test("a firm keeps its page for good, though the list of firms is carried from one snapshot to the next", async () => {
+  const { env, get, listings } = firmSite();
+  await listings(FIRM_LISTINGS);
+  const companies = async () => JSON.parse((await env.DB.prepare("SELECT data FROM snapshot WHERE part = 0").first()).data).companies;
+  assert.ok((await companies()).includes("Gone Ltd"), "closed long ago");
+  await listings([{ key: "trackr:new", company: "Newcomer", title: "Spring Week", kind: "Spring week", deadline: "2099-01-01" }]);
+  await listings([{ key: "trackr:new", company: "Newcomer", title: "Spring Week", kind: "Spring week", deadline: "2020-01-01" }]);
+  const now = await companies();
+  assert.ok(now.includes("Gone Ltd") && now.includes("Newcomer"));
+  assert.equal(new Set(now).size, now.length, "each once");
+  assert.equal((await get("/firms/newcomer")).status, 200);
+});
+
+test("if the database can't be read, visitors get the last good copy of a page, not an error, and never someone's calendar", async () => {
+  const store = new Map();
+  globalThis.caches = { default: { match: async (req) => store.get(req.url)?.clone(), put: async (req, res) => void store.set(req.url, res) } };
+  try {
+    const { env, get, listings } = firmSite();
+    env.VERSION = { id: "v1" };
+    await listings(FIRM_LISTINGS);
+    const good = {};
+    for (const path of ["/", "/firms/goldman-sachs", "/closing"]) good[path] = await (await get(path)).text();
+    const { prepare } = env.DB;
+    env.DB.prepare = () => { const no = () => Promise.reject(new Error("D1 is over its daily limit")); const s = { all: no, first: no, run: no, bind: () => s }; return s; };
+    const fresh = await import(`../site/src/worker.js?down=${Math.random()}`);
+    const visit = (path) => fresh.default.fetch(new Request(`https://ahmadstrackr.me${path}`), env);
+    for (const path of Object.keys(good)) {
+      const res = await visit(path);
+      assert.equal(res.status, 200, path);
+      assert.equal(res.headers.get("Cache-Control"), "no-store", "the next visit asks again");
+      assert.equal(await res.text(), good[path], path);
+    }
+    assert.match(await (await visit("/firms/goldman-sachs?ref=li-post")).text(), /href="\/firms\?ref=li-post"/, "with this visit's own code on its links");
+    // A page nobody has opened yet has no copy to give; and another deploy's isn't used, as its scripts are gone.
+    await assert.rejects(async () => { const r = await visit("/firms/barclays"); if (r.status >= 500) throw new Error("no copy"); });
+    env.VERSION = { id: "v2" };
+    await assert.rejects(async () => { const r = await visit("/closing"); if (r.status >= 500) throw new Error("no copy"); });
+    // Back again: the page itself.
+    env.VERSION = { id: "v1" };
+    env.DB.prepare = prepare;
+    assert.notEqual((await visit("/closing")).headers.get("Cache-Control"), "no-store");
+    assert.ok(![...store.keys()].some((k) => k.includes("/cal/") && k.includes(".last")));
+  } finally {
+    delete globalThis.caches;
+  }
 });
 
 test("the open listings are saved ready-made on every upload, and pages, trackers and feeds read that copy", async () => {
@@ -1835,7 +1905,7 @@ test("a snapshot in the older format is made again, not misread", async () => {
   const res = await fresh.default.fetch(new Request("https://tracker.test/api/demo"), env);
   const data = await res.json();
   assert.deepEqual(data.listings.map((l) => l.key).sort(), ["higherin:b", "trackr:a"]);
-  assert.equal(JSON.parse((await env.DB.prepare("SELECT data FROM snapshot WHERE part = 0").first()).data).v, 4);
+  assert.equal(JSON.parse((await env.DB.prepare("SELECT data FROM snapshot WHERE part = 0").first()).data).v, 5);
 });
 
 test("every 5 minutes a worker checks the snapshot's stamp: the same listings are kept, changed ones read again", async (t) => {
@@ -1883,7 +1953,9 @@ test("public pages are kept in Cloudflare's cache: a second visit doesn't run th
     const first = await get("/firms/goldman-sachs");
     assert.equal(first.status, 200);
     const html = await first.text();
-    const kept = [...store.keys()];
+    // (The last good copy, for when the database is down, is the other one: see its own test.)
+    const pages = () => [...store.keys()].filter((k) => !k.endsWith(".last"));
+    const kept = pages();
     assert.equal(kept.length, 1);
     // Filed under the deploy, the listings' stamp and the day.
     assert.match(kept[0], /^https:\/\/ahmadstrackr\.me\/firms\/goldman-sachs\?_edge=v1\.[0-9a-f-]{36}\.\d{4}-\d{2}-\d{2}\.\d{4}-\d{2}-\d{2}$/);
@@ -1903,11 +1975,11 @@ test("public pages are kept in Cloudflare's cache: a second visit doesn't run th
     await listings([...FIRM_LISTINGS, { ...FIRM_LISTINGS[0], key: "trackr:gs-new", title: "Brand New Programme" }]);
     const third = await (await get("/firms/goldman-sachs")).text();
     assert.ok(third.includes("Brand New Programme"));
-    assert.equal(store.size, 2);
+    assert.equal(pages().length, 2);
     // A new deploy: the same.
     env.VERSION = { id: "v2" };
     await get("/firms/goldman-sachs");
-    assert.equal(store.size, 3);
+    assert.equal(pages().length, 3);
   } finally {
     delete globalThis.caches;
   }

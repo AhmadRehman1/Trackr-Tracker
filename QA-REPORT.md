@@ -988,6 +988,15 @@ The iPhone check that finished red just after #193 was merged.
 - **The title** said nothing about what the site is. It's now "Ahmad's Trackr: UK spring weeks, internships and placements", and the description says it's a free list, checked through the day, with reminders. Both fit without being cut off, and a test keeps them that way. Someone's own tracker still has just the name on its tab.
 - npm test: 801 passing. Browser tests, desktop and Android: 430 passed, 17 skipped, 1 failed: the keyboard set-up test that checked too early, which the City email's pull request (#212) fixes.
 
+## The day the database allowance ran out (23 Dec 2026)
+
+- **What happened.** Some time between 8:55pm and 9:03pm, the site passed Cloudflare's free limit of 5 million database rows read in a day. Until midnight, firm pages, `/closing` and the public list gave errors, trackers and sign-ups couldn't be relied on, and the deploys of #212 and #213 failed.
+- **Why.** Measured with the live list and 1,900 closed programmes. Opening a tracker read every closed programme there has been, 1,908 rows each time, to find the few that person tracks. A firm page, `/closing`, a firm's picture or the sitemap, drawn by a Worker that had just started, read every programme ever listed, about 3,037 rows, to collect the firms' names. Every deploy empties the page cache, and there were 16 that day.
+- **Now** a tracker reads 8 rows and those pages 5 or 6. The names are kept with the ready-made list. Saving the list after an update reads far less too: 8,935 rows for a morning's upload, down from 39,430.
+- **If it ever happens again,** visitors get the last good copy of a page instead of an error. Someone's tracker shows the last copy on their device, says the site is having trouble, and keeps their changes to send later.
+- **Not known:** Cloudflare's own count by page, which needs its dashboard. These two are the only big readers found, and both are measured, not guessed.
+- **Tests:** every public page and the tracker are opened by a Worker that has just started, and the test fails if any of them reads the whole list. Others cover the last good copies, firms keeping their pages, and the tracker's own copy.
+
 ## Merry Christmas in the What's new email (23 Dec 2026)
 
 - **Why.** Ahmad asked for it. The email opens with "Merry Christmas from Ahmad's Trackr" and ends with "Merry Christmas, and good luck with your applications in the new year."
