@@ -114,10 +114,11 @@ async function pageResponse(request, env, url) {
   const preferred = preferredUrl(url);
   if (preferred && (request.method === "GET" || request.method === "HEAD") && !/^\/(api|cal)\//.test(url.pathname)) return Response.redirect(preferred, 301);
   if (url.pathname === "/app.webmanifest") return personalManifest(url);
+  // /city is the front page at an address people with a tracker can open (its canonical is still /).
   // The front page and the live list (the same file; the app shows the
   // list instead of the landing sections) come with their listings in the
   // HTML, for search engines (see seo.js).
-  const page = url.pathname === "/" ? "home" : /^\/opportunities\/?$/.test(url.pathname) ? "opportunities" : null;
+  const page = url.pathname === "/" || /^\/city\/?$/.test(url.pathname) ? "home" : /^\/opportunities\/?$/.test(url.pathname) ? "opportunities" : null;
   if (page && env.ASSETS) return edgeCached(request, env, () => appPage(env, url, request, page));
   // A page for each firm, and an A to Z of them (see firms.js).
   const firmPath = /^\/firms(?:\/([a-z0-9-]{1,80}))?\/?$/.exec(url.pathname);

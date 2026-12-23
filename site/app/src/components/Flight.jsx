@@ -41,7 +41,7 @@ function Leg({ id, title, children }) {
 }
 
 export default function Flight({ plan }) {
-  const { week, firm, mine, stops } = plan;
+  const { week, firm, mine, stops, yours } = plan;
   const has = (id) => stops.includes(id);
   const n = (value) => value.toLocaleString("en-GB");
   // The email's example: what's closing first, then the rest.
@@ -77,9 +77,20 @@ export default function Flight({ plan }) {
         </Leg>
       )}
       {has("mine") && (
-        <Leg id="mine" title="Then keep only your lights on.">
-          <p>Mark what you apply to and it moves to your board, with its stage, your notes and what’s due next. The rest of the City goes quiet.</p>
-          <p className="leg-note">An example, using programmes open today.</p>
+        <Leg id="mine" title={yours ? "These lights are yours." : "Then keep only your lights on."}>
+          {yours ? (
+            <>
+              <p>{yours === 1 ? "The programme you’ve applied to that’s still listed" : `The ${n(yours)} programmes you’ve applied to that are still listed`}, each on its own firm’s tower. The rest of the City goes quiet.</p>
+              <a className="leg-more" href="/#tab=mine">
+                See your applications
+              </a>
+            </>
+          ) : (
+            <>
+              <p>Mark what you apply to and it moves to your board, with its stage, your notes and what’s due next. The rest of the City goes quiet.</p>
+              <p className="leg-note">An example, using programmes open today.</p>
+            </>
+          )}
         </Leg>
       )}
       {has("dawn") && (

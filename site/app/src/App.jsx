@@ -209,7 +209,7 @@ export default function App({ boot }) {
   const [feedbackOpen, setFeedbackOpen] = useState(boot.feedback);
 
   const guest = !token;
-  const home = guest && PAGE === "home";
+  const home = guest && PAGE !== "opportunities";
   const setSave = useCallback((text, error = false) => setSaveState({ text, error }), []);
 
   // This page's own keys in the device's list of unsaved changes, which every open tab shares.

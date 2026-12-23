@@ -603,7 +603,8 @@ Without the Cloudflare secrets, everything works as before (GitHub checklist,
 plus the friends' version of the email).
 
 **Telling everyone what's new:** add an entry at the top of
-`site/app/src/lib/whats-new.js`. It shows on `/whats-new` once merged. To email
+`site/app/src/lib/whats-new.js` (with pictures, if it has any, in
+`site/public/news/`). It shows on `/whats-new` once merged. To email
 it as well, run **Actions → Email people what's new**: count first, then
 "only me", then "everyone" (`scripts/send-update.mjs`). It goes to people whose
 regular emails are on, and the site records each one before it's sent, so

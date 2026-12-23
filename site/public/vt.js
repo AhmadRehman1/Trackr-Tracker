@@ -13,6 +13,7 @@ addEventListener("pagereveal", (e) => quiet(e.viewTransition));
 // (#t=...): the front page the Worker sends is the visitors' one, so it's
 // kept out of sight until the app draws their tracker (styles.css: has-tracker).
 try {
+  // (/city is the visitors' page for everyone, but not its sign-up form for someone with a tracker.)
   if (localStorage.getItem("tracker-token") || /(^#|&)t=/.test(location.hash)) document.documentElement.classList.add("has-tracker");
 } catch {
   // storage blocked: a visitor

@@ -19,6 +19,8 @@ function boot() {
     location.replace(`${old}${location.search}`);
     return null;
   }
+  // The City is shown as a visitor sees it: a tracker on this device is left alone (Landing.jsx reads it).
+  if (PAGE === "city") return { token: null, tab: null };
   const hash = new URLSearchParams(location.hash.slice(1));
   let token = hash.get("t");
   if (token) {
@@ -54,7 +56,7 @@ function boot() {
 }
 
 const state = boot();
-if (!state?.token) keepTyped(); // with a tracker, that form was never on the screen
+if (!state?.token && !(PAGE === "city" && store("tracker-token"))) keepTyped(); // with a tracker, that form was never on the screen
 if (state) {
   createRoot(document.getElementById("root")).render(
     <StrictMode>

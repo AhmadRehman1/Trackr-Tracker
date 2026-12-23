@@ -969,6 +969,18 @@ The iPhone check that finished red just after #193 was merged.
 - **Tests:** the weeks and days, across a month's end, an empty list, a very busy day, the filters, reminders, the narrowest phone, and readability in light and dark.
 - npm test: 801 passing. Browser tests, desktop and Android: 430 passed, 17 skipped, 1 failed. The failure was the Share button on the list (`e2e/pages.spec.js`), which this doesn't touch, while the machine was also drawing screenshots. It then passed 112 times in a row, 16 as it is and 96 slowed down or overloaded, so there's nothing found to fix. One to watch.
 
+## The What's new email, about the City (23 Dec 2026)
+
+- **Why.** Ahmad read the test email and wanted it to be about the redesign: the City and its towers.
+- **Now** it leads with that. It says what the lights mean, then has four pictures, each with a link: flying through the City, your own lights, a tower for every firm, and a tower for every day. The rest is three short lines. `/whats-new` says the same. The version before it only ever went to Ahmad as a test, so it's replaced.
+- **A problem it turned up:** people with a tracker couldn't see the City, as `/` is their tracker. `/city` shows it to anyone. With a tracker on the device, the part where everything else goes dark lights the programmes they've really applied to, with their stages. Nothing new is stored or sent: it reads the tracker the way the tracker page does, and shows the example if it can't.
+- **The pictures** are the live site's own, taken on 23 December: under 100 KB each, JPEG or PNG so Outlook shows them, with words for when pictures are off. The two firms named in one are the front page's example, not anyone's tracker. PwC's tower is drawn on the day it's opened.
+- **Tests:** whose lights they are and in what order, one application being enough, a tracker that can't be read, that `/city` leaves the tracker signed in, and that every picture in the email exists.
+- npm test: 803 passing. Browser tests, desktop and Android: 433 passed, 17 skipped, 2 failed, neither from this change. Both are found and fixed here:
+  - **A lost press, on the live site too.** "See all" on the front page, and the buttons in its closing band, slid up 24px as they scrolled into view. Pressed on a busy machine, one could move out from under the pointer before it was let go, and nothing happened. Links and buttons no longer move by themselves; the headings and rows still do. Caught by recording 120 presses: on the version live today, one landed beside the link.
+  - **A test in too much of a hurry.** Setting up by keyboard looked for "Good morning, Kai.", which the sample email in the last question also says, so it could check the server before the answers were saved. It now waits for the tracker's own greeting.
+  - After both fixes: 437 passed, 17 skipped, none failed.
+
 ## How the site looks in Google's results (23 Dec 2026)
 
 - **Why.** Ahmad sent a picture of the front page's result: the old blue logo, the bare address instead of the site's name, and "Ahmad's Trackr" as the whole title.

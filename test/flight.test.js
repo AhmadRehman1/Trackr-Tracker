@@ -40,6 +40,19 @@ test("flightPlan: real counts, the soonest at well-known firms, and one firm wit
   assert.deepEqual(plan.stops, ["hero", "week", "firm", "mine", "dawn", "day"]);
 });
 
+test("flightPlan: with someone's own applications, those are the lights, the furthest along first, and never an example", () => {
+  const list = [listing("Barclays", day(4)), listing("Tiny Capital", day(40)), listing("UBS", null, { details: "Not open yet" }), listing("Nomura", day(9)), listing("HSBC", day(9)), ...["PwC", "EY", "KPMG", "Deloitte"].map((f) => listing(f, day(20)))];
+  const [a, b, c, d, e] = list.map((l) => l.key);
+  const plan = flightPlan(firmsOf(list), { [a]: "applied", [b]: "interview", [c]: "online_test", [d]: "rejected", [e]: "not_started", gone: "applied" });
+  assert.deepEqual(plan.mine.map((m) => [m.l.company, m.status]), [["Tiny Capital", "interview"], ["UBS", "online_test"], ["Barclays", "applied"]]);
+  assert.equal(plan.yours, 3);
+  // One is enough when it's theirs; with none, it's the example, and says so.
+  assert.ok(flightPlan(firmsOf(list), { [a]: "offer" }).stops.includes("mine"));
+  const example = flightPlan(firmsOf(list), {});
+  assert.equal(example.yours, 0);
+  assert.ok(example.mine.length >= 3 && example.mine.every((m) => !m.status));
+});
+
 test("flightPlan: a part with nothing true to show is left out", () => {
   assert.deepEqual(flightPlan(firmsOf([])).stops, ["hero"]);
   assert.deepEqual(flightPlan(firmsOf([listing("Citi", day(60))])).stops, ["hero", "dawn", "day"]);

@@ -7,6 +7,7 @@ const COLUMNS = [
     [
       ["/opportunities", "Opportunities"],
       ["/closing", "Closing soon"],
+      ["/city", "See the City"],
       ["/firms", "Firms A to Z"],
       ["/opportunities#tab=mine", "Application tracker"],
       ["/how-it-works", "How it works"],

@@ -95,8 +95,9 @@ export const ADD_DATE_LABELS = { applied: "Add next step", online_test: "Add tes
 export const DEFAULT_VIEW = { tab: "browse", q: "", type: "auto", firstYears: false, area: "", firm: "", group: "", city: "", early: false, opening: false, openNow: false, soon: false, fresh: false, status: "todo", sort: "open", allCampuses: false, myCampus: false };
 
 // Visitors: "/" is the front page, "/opportunities" the live list. With a personal link, "/" is your tracker.
+// "/city" is the front page for anyone, so people with a tracker can see the City too.
 // (Not in a browser, as when the Worker uses these helpers: the front page.)
-export const PAGE = typeof location === "undefined" ? "home" : location.pathname.replace(/\/+$/, "") === "/opportunities" ? "opportunities" : "home";
+export const PAGE = typeof location === "undefined" ? "home" : ({ "/opportunities": "opportunities", "/city": "city" }[location.pathname.replace(/\/+$/, "")] ?? "home");
 
 // Whole words only: "ey" is EY, not the end of "Houlihan Lokey".
 export const FAMOUS =
