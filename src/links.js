@@ -598,6 +598,11 @@ const CLOSED = [
 // listing only when it's the programme named (`namesProgramme`), as a page can
 // say it of last year's round or of another programme.
 const CLOSED_NAMED = /applications? for (?!(?:this|the) (?:role|position|job|vacancy|programme|program|opportunity|internship|placement) )([^.!?;:]{3,80}?) (?:have|has|are|is) (?:now )?closed/g;
+// "Once the position is filled, we will close the advert": what will happen
+// later, not that it has (Cambridge Consultants' pages, 23 Dec 2026).
+const NOT_YET = /\b(?:once|when|until|till|if|after|before|unless|as soon as) (?:(?:the|this|that|your|our|a|an|any|all) )?$/;
+/** Every match of `pattern` in `text` that says so now. */
+const saidNow = (text, pattern) => [...text.matchAll(new RegExp(pattern.source, "g"))].filter((m) => !NOT_YET.test(text.slice(0, m.index)));
 // What an open one says: a page with both is left for a person to check.
 const OPEN = /\bapply now\b|\bapply (?:for|to) this (?:job|role|position|programme)\b|applications? (?:for [^.!?;:]{3,80}? )?(?:are|is) (?:now )?open\b|\bstart (?:your|an) application\b/;
 
@@ -611,10 +616,10 @@ export function closedReason(html) {
   const text = visibleText(html);
   const alsoOpen = OPEN.test(text);
   for (const pattern of CLOSED) {
-    const m = pattern.exec(text);
+    const [m] = saidNow(text, pattern);
     if (m) return { quote: m[0], alsoOpen };
   }
-  const named = [...text.matchAll(CLOSED_NAMED)].map((m) => ({ quote: m[0], name: m[1] }));
+  const named = saidNow(text, CLOSED_NAMED).map((m) => ({ quote: m[0], name: m[1] }));
   return named.length ? { quote: named[0].quote, alsoOpen, named } : null;
 }
 
