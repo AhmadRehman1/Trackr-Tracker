@@ -11,6 +11,7 @@
 //                  years or not), which wins over what the watcher read
 //   kind           what it really is, where a site filed it wrongly
 //                  ("Off-cycle internship" listed as a placement)
+//   on             the day it was checked, where that isn't its list's day (HAND_CHECKS below)
 //   details        what the firm's page says that the site doesn't (where, when,
 //                  who it needs): added to the listing's own details
 // Checks go stale (firms reopen programmes under the same title and page),
@@ -42,7 +43,7 @@ export const FIXED_7_DEC = [
   // Sites that no longer exist (found 7 Dec): Liberty Global's careers.libertyglobal.com has
   // gone (libertyglobal.com/careers goes to its job site now), and MKP Advisors' domain went
   // when it became MKI Global Partners (January 2026).
-  { firm: "Liberty Global", title: "Women in Finance Insight Week", url: "https://careers.libertyglobal.com/gb/en/home", newUrl: "https://www.libertyglobal.com/careers/", years: { first: true, quote: "open to first-year students" } },
+  { firm: "Liberty Global", title: "Women in Finance Insight Week", url: "https://careers.libertyglobal.com/gb/en/home", newUrl: "https://www.libertyglobal.com/careers/", years: { first: true, quote: "open to first-year students" }, on: "2026-12-05" },
   { firm: "Liberty Global", title: "Finance Intern", url: "https://careers.libertyglobal.com/gb/en/home", newUrl: "https://www.libertyglobal.com/careers/" },
   { firm: "Liberty Global", title: "Technology Industrial Placement", url: "https://careers.libertyglobal.com/gb/en/home", newUrl: "https://www.libertyglobal.com/careers/" },
   { firm: "MKI Global Partners", title: "Summer Analyst (Event-Driven/Special Situations)", url: "https://mkpadvisors.com/", newUrl: "https://www.mkiglobal.com/careers" },
@@ -57,7 +58,7 @@ export const FIXED_7_DEC = [
   // Its sign-up is a ticketing site (getmotive.uk); lseaic.com's own page links to it.
   { firm: "LSE AIC", title: "AIC Startup Competition", url: "https://getmotive.uk/e/v4swmp", newUrl: "https://www.lseaic.com/other-events" },
   // Explore HRT opened (Ahmad, 12 Dec 2026): its own job page, not the campus-recruiting hub.
-  { firm: "Hudson River Trading", title: "Explore HRT", url: "https://www.hudsonrivertrading.com/campus-recruiting/", newUrl: "https://www.hudsonrivertrading.com/hrt-job/explore-hrt/" },
+  { firm: "Hudson River Trading", title: "Explore HRT", url: "https://www.hudsonrivertrading.com/campus-recruiting/", newUrl: "https://www.hudsonrivertrading.com/hrt-job/explore-hrt/", on: "2026-12-12" },
 ];
 
 // Checked 24 Nov 2026, one page at a time in a browser.
@@ -126,7 +127,7 @@ export const HAND_CHECKED = [
 export const CHECKED_18_DEC = [
   // Citi's student pages moved to jobs.citi.com; its spring insights are on its events site.
   // (Moved here from the 5 Dec check, which found it's for first years.)
-  { firm: "Citi", title: "2027, Spring Insight, 1st Year Programme", url: "https://careers.citigroup.com/students-and-graduates/", newUrl: "https://citi.eightfold.ai/events/open?domain=citi.com&q=Spring+Insight&page=1&eventCategories=Pre-Internship+Program", years: { first: true, quote: "open to first-year students" } },
+  { firm: "Citi", title: "2027, Spring Insight, 1st Year Programme", url: "https://careers.citigroup.com/students-and-graduates/", newUrl: "https://citi.eightfold.ai/events/open?domain=citi.com&q=Spring+Insight&page=1&eventCategories=Pre-Internship+Program", years: { first: true, quote: "open to first-year students" }, on: "2026-12-05" },
   { firm: "Citi", title: "2027 Citi Summer Insight Programme", url: "https://careers.citigroup.com/students-and-graduates/", newUrl: "https://jobs.citi.com/early-career-programs-pre-internships" },
   // Rede's own page lists every programme as closed; there's no Spring into Rede on it.
   { firm: "Rede Partners", title: "Spring into Rede Insight Programme 2027", url: "https://www.rede-partners.com/join-us/graduate-scheme/", closed: true },
@@ -247,7 +248,14 @@ export const NOT_UK_22_DEC = [
   { firm: "Oliver Wyman", title: "Oliver Wyman Actuarial - Internship - Summer 2027", url: "https://mmc.wd1.myworkdayjobs.com/careers/job/New-York---1166/Oliver-Wyman-Actuarial---Internship---Summer-2027_R_356561-1", closed: true },
 ];
 
-export const HAND_CHECKS = [...CHECKED_22_DEC, ...FOR_SCHOOLS_22_DEC, ...YEARS_22_DEC, ...NOT_UK_22_DEC, ...CHECKED_20_DEC, ...CHECKED_18_DEC, ...FIXED_7_DEC, ...CHECKED_5_DEC, ...HAND_CHECKED];
+export const HAND_CHECKS = [
+  ["2026-12-22", [...CHECKED_22_DEC, ...FOR_SCHOOLS_22_DEC, ...YEARS_22_DEC, ...NOT_UK_22_DEC]],
+  ["2026-12-20", CHECKED_20_DEC],
+  ["2026-12-18", CHECKED_18_DEC],
+  ["2026-12-07", FIXED_7_DEC],
+  ["2026-12-05", CHECKED_5_DEC],
+  ["2026-11-24", HAND_CHECKED],
+].flatMap(([on, checks]) => checks.map((check) => ({ on, ...check })));
 
 const page = (url) => (url ?? "").split(/[?#]/)[0].replace(/\/$/, "").toLowerCase();
 const words = (title) => (title ?? "").toLowerCase().replace(/\s+/g, " ").trim();
@@ -287,7 +295,7 @@ export function applyHandChecks(results, { checks = HAND_CHECKS, dates = CHECKED
       }
       // Added once: the checks run twice, before and after the links are tidied.
       if (check.details && !e.details?.includes(check.details)) e.details = [e.details, check.details].filter(Boolean).join(" · ");
-      if (check.years) e.years = { first: check.years.first, quote: check.years.quote, from: "hand" };
+      if (check.years) e.years = { first: check.years.first, quote: check.years.quote, from: "hand", ...(check.on ? { on: check.on } : {}) };
       return true;
     });
   }

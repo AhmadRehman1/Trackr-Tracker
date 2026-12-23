@@ -1,7 +1,8 @@
 import { memo, useEffect, useRef, useState } from "react";
 import { ADD_DATE_LABELS, NEXT_STAGE, NEXT_STEP_LABELS, STATUS_LABELS } from "../lib/constants.js";
-import { describeWhen, deadlineStatus, displayTitle, notOpenYet } from "../lib/dates.js";
+import { describeWhen, deadlineStatus, displayTitle } from "../lib/dates.js";
 import { isWholeDate, stepWords } from "../lib/board.js";
+import { followKind, followLabel, followSaid } from "../lib/follow.js";
 import { firmPath } from "../lib/firms.js";
 import { bestRun, firmDrills } from "../lib/firm-drills.js";
 import { Reveal, stagger } from "../lib/motion.jsx";
@@ -19,7 +20,7 @@ const KEYS_MS = 600;
  * `onMove(listing, stage)` is the one way it changes stage, whether from the
  * menu, the button or a drag.
  */
-function BoardCard({ listing, progress, onMove, saveProgress, showToast, index = 0, demo = false }) {
+function BoardCard({ listing, progress, onMove, saveProgress, showToast, index = 0, demo = false, emailsOff = false }) {
   const { status = "not_started", nextStep = null, note = "", follow = false } = progress ?? {};
   const [open, setOpenState] = useState(() => openCards.has(listing.key));
   const setOpen = (next) => {
@@ -76,7 +77,7 @@ function BoardCard({ listing, progress, onMove, saveProgress, showToast, index =
   };
   const onFollow = () => {
     saveProgress(listing.key, { follow: !follow });
-    showToast(follow ? `No email when ${listing.company} opens, then.` : `We’ll email you the morning ${listing.company} opens.`);
+    showToast(followSaid(listing, "opens", !follow, emailsOff));
   };
 
   return (
@@ -183,9 +184,9 @@ function BoardCard({ listing, progress, onMove, saveProgress, showToast, index =
           <textarea rows={3} maxLength={2000} placeholder="e.g. used CV v3, HireVue done 12 Oct" defaultValue={note} onChange={(e) => saveProgress(listing.key, { note: e.target.value }, 700)} />
         </label>
         {when && <p className="bc-when">{when}</p>}
-        {!demo && listing.active && notOpenYet(listing) && !["rejected", "not_interested"].includes(status) && (
+        {!demo && followKind(listing, progress) === "opens" && (
           <button type="button" className="follow-toggle" aria-pressed={follow} onClick={onFollow}>
-            {follow ? "We’ll email you when it opens" : "Tell me when it opens"}
+            {followLabel("opens", follow, emailsOff)}
             {named}
           </button>
         )}
@@ -195,4 +196,4 @@ function BoardCard({ listing, progress, onMove, saveProgress, showToast, index =
 }
 
 // Only the card that changed is drawn again; `index` only staggers its entrance.
-export default memo(BoardCard, (a, b) => a.listing === b.listing && a.progress === b.progress && a.onMove === b.onMove && a.saveProgress === b.saveProgress && a.showToast === b.showToast && a.demo === b.demo);
+export default memo(BoardCard, (a, b) => a.listing === b.listing && a.progress === b.progress && a.onMove === b.onMove && a.saveProgress === b.saveProgress && a.showToast === b.showToast && a.demo === b.demo && a.emailsOff === b.emailsOff);

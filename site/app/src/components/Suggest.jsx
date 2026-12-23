@@ -239,6 +239,7 @@ export default function Suggest({ onStatus = () => {}, open = true }) {
                   showToast={showToast}
                   index={i}
                   demo={demo}
+                  emailsOff={data.me?.emailsOn === false}
                   why={p.why}
                 />
               ))}

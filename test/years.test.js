@@ -89,9 +89,15 @@ test("Higherin's year groups are the employer's own", () => {
   assert.equal(fromRelevantFor(null), null);
 });
 
-test("firstYearsOf: internships say why; everything else on the list is for first years", () => {
+test("firstYearsOf: internships say why; everything else on the list is for first years, unless its own words say not", () => {
   const internship = { kind: "Summer internship", title: "2027 Summer Internship" };
   assert.deepEqual(firstYearsOf({ kind: "Spring week", title: "Spring Week" }, NOW), { firstYears: "yes", firstYearsWhy: null });
+  // GP Bullhound's Future Stars, by The Trackr's note; one whose advert says yes, or nothing, needs no reason.
+  assert.deepEqual(firstYearsOf({ kind: "Spring week", title: "Future Stars Spring Week", years: { first: false, quote: "Graduating in 2027 or 2028 only", from: "trackr" } }, NOW), {
+    firstYears: "no",
+    firstYearsWhy: "The Trackr’s note says: “Graduating in 2027 or 2028 only”",
+  });
+  assert.deepEqual(firstYearsOf({ kind: "Insight day", title: "Insight Day", years: { first: true, quote: "First years.", from: "listing" } }, NOW), { firstYears: "yes", firstYearsWhy: null });
   assert.equal(firstYearsOf(internship, NOW).firstYears, "unclear");
   assert.match(firstYearsOf(internship, NOW).firstYearsWhy, /doesn’t say which years/);
   assert.deepEqual(firstYearsOf({ ...internship, years: { first: true, quote: "Open to all years.", from: "listing" } }, NOW), {

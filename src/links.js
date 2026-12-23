@@ -1,6 +1,7 @@
 import { lookup } from "node:dns/promises";
 import { daysUntil } from "./dates.js";
 import { fetchFinalUrl, fetchJsonStatus, fetchPage, fetchStatus, fetchText, mapWithConcurrency } from "./http.js";
+import { isSmartRecruitersJob, jobGone, smartRecruitersPage } from "./smartrecruiters.js";
 import { companyKey, jobPosting, titleWords } from "./filters.js";
 
 // A firm's general careers page ("/careers/students-and-graduates/"), not a
@@ -239,7 +240,8 @@ export function settleLinks(entries, now = new Date()) {
  * How to ask a job board whether the posting at `url` is still up: its
  * public API (`api`, read with `gone(body)`, a 404 meaning gone), or for
  * Greenhouse's EU boards, which have no public API, whether the page sends
- * you to the board's error page (`page`). `gone(body, status)` can also
+ * you to the board's error page (`page`), or for SmartRecruiters what the
+ * page says (`text`). `gone(body, status)` can also
  * read an error answer: Workday answers 403 with error code S22 for a job
  * it has taken down. Null for anything else: there, a page that loads
  * (Workday's own job pages always do, and draw "page not found" with
@@ -269,9 +271,8 @@ export function postingCheck(url) {
     const id = m[2];
     return { api: `https://api.ashbyhq.com/posting-api/job-board/${m[1]}`, gone: (b) => Array.isArray(b?.jobs) && !b.jobs.some((j) => j.id === id) };
   }
-  if (host === "jobs.smartrecruiters.com" && (m = /^\/([^/]+)\/(\d+)/.exec(path))) {
-    return { api: `https://api.smartrecruiters.com/v1/companies/${m[1]}/postings/${m[2]}`, gone: (b) => b?.active === false };
-  }
+  // Its API asks to be left alone; the job's own page says when it has expired.
+  if (isSmartRecruitersJob(url)) return { text: url, gone: jobGone };
   if (host === "apply.workable.com" && (m = /^\/([^/]+)\/j\/([A-Z0-9]+)/i.exec(path))) {
     return { api: `https://apply.workable.com/api/v2/accounts/${m[1]}/jobs/${m[2]}`, gone: (b) => typeof b?.state === "string" && b.state !== "published" };
   }
@@ -301,11 +302,12 @@ export function postingCheck(url) {
  * site that's down, slow or turning us away today leaves the listing be.
  * Any other listing of the same page goes too. Returns what was
  * dropped. `ask(url)` is { status, body } from the API (fetchJsonStatus); `finalUrlOf` and
- * `statusOf` are fetchFinalUrl and fetchStatus (src/http.js), or stand-ins.
+ * `statusOf` are fetchFinalUrl and fetchStatus (src/http.js), and `pageOf`
+ * smartRecruitersPage (src/smartrecruiters.js), or stand-ins.
  */
 export async function dropGonePostings(
   results,
-  { ask = fetchJsonStatus, finalUrlOf = fetchFinalUrl, statusOf = fetchStatus, concurrency = 6, workdayGapMs = 600, workdayGiveUpAfter = 3, onWarning = () => {} } = {},
+  { ask = fetchJsonStatus, finalUrlOf = fetchFinalUrl, statusOf = fetchStatus, pageOf = smartRecruitersPage, concurrency = 6, workdayGapMs = 600, workdayGiveUpAfter = 3, onWarning = () => {} } = {},
 ) {
   const asked = new Map();
   const once = (key, fn) => {
@@ -319,6 +321,7 @@ export async function dropGonePostings(
     }
     const check = postingCheck(e.url);
     if (!check) return false;
+    if (check.text) return check.gone(await once(`text ${check.text}`, () => pageOf(check.text)));
     if (check.page) return check.gone(await once(`page ${check.page}`, () => finalUrlOf(check.page)));
     const { status, body } = await once(`api ${check.api}`, () => (check.workday ? askWorkday(check.api) : ask(check.api)));
     if (status === 404 || status === 410) return true;
@@ -368,6 +371,9 @@ export async function dropGonePostings(
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+/** fetchPage, except that SmartRecruiters' pages are read in turn, and once a run. */
+const pageAt = (url) => (isSmartRecruitersJob(url) ? smartRecruitersPage(url) : fetchPage(url));
+
 /**
  * Checks every listing's link on the page it finally lands on, and says which
  * are dead, so the run can leave those listings out (and the website retire
@@ -392,7 +398,7 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
  * moved: [{ entry, from, reason }], swapped }: `unsure` are pages that say the job has closed but also invite
  * applications, kept for the owner to check by hand.
  */
-export async function checkLinks(entries, { pageOf = fetchPage, hostExists = dnsHasHost, concurrency = 10, retryDelayMs = 2000 } = {}) {
+export async function checkLinks(entries, { pageOf = pageAt, hostExists = dnsHasHost, concurrency = 10, retryDelayMs = 2000 } = {}) {
   const verdicts = new Map();
   const hosts = new Map();
   const siteExists = (url) => {
@@ -592,6 +598,11 @@ const CLOSED = [
 // listing only when it's the programme named (`namesProgramme`), as a page can
 // say it of last year's round or of another programme.
 const CLOSED_NAMED = /applications? for (?!(?:this|the) (?:role|position|job|vacancy|programme|program|opportunity|internship|placement) )([^.!?;:]{3,80}?) (?:have|has|are|is) (?:now )?closed/g;
+// "Once the position is filled, we will close the advert": what will happen
+// later, not that it has (Cambridge Consultants' pages, 23 Dec 2026).
+const NOT_YET = /\b(?:once|when|until|till|if|after|before|unless|as soon as) (?:(?:the|this|that|your|our|a|an|any|all) )?$/;
+/** Every match of `pattern` in `text` that says so now. */
+const saidNow = (text, pattern) => [...text.matchAll(new RegExp(pattern.source, "g"))].filter((m) => !NOT_YET.test(text.slice(0, m.index)));
 // What an open one says: a page with both is left for a person to check.
 const OPEN = /\bapply now\b|\bapply (?:for|to) this (?:job|role|position|programme)\b|applications? (?:for [^.!?;:]{3,80}? )?(?:are|is) (?:now )?open\b|\bstart (?:your|an) application\b/;
 
@@ -605,10 +616,10 @@ export function closedReason(html) {
   const text = visibleText(html);
   const alsoOpen = OPEN.test(text);
   for (const pattern of CLOSED) {
-    const m = pattern.exec(text);
+    const [m] = saidNow(text, pattern);
     if (m) return { quote: m[0], alsoOpen };
   }
-  const named = [...text.matchAll(CLOSED_NAMED)].map((m) => ({ quote: m[0], name: m[1] }));
+  const named = saidNow(text, CLOSED_NAMED).map((m) => ({ quote: m[0], name: m[1] }));
   return named.length ? { quote: named[0].quote, alsoOpen, named } : null;
 }
 

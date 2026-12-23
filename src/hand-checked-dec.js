@@ -416,7 +416,8 @@ export const CHECKED_5_DEC = [
   {"firm": "Canaccord Genuity", "title": "IB Advisory Off-Cycle Internship Programme 2027", "url": "https://canaccordgenuityltd.peoplehr.net/Pages/JobBoard/Opening.aspx?v=924cf136-7f26-441e-b436-311bd0664d40", "closed": true},
   {"firm": "AstraZeneca", "title": "Finance Planning & Reporting Internship", "url": "https://careers.astrazeneca.com/search-jobs", "closed": true},
   {"firm": "AstraZeneca", "title": "Digital & Data Internship", "url": "https://careers.astrazeneca.com/search-jobs", "closed": true},
-  {"firm": "BDO Global", "title": "Black Heritage Insight Programme", "url": "https://careers.bdo.co.uk/early-careers", "years": {"first": true, "quote": "open to first-year students"}},
+  // Its words are from careers.bdo.co.uk/work-experience-and-insight-days, read on 23 December.
+  {"firm": "BDO Global", "title": "Black Heritage Insight Programme", "url": "https://careers.bdo.co.uk/early-careers", "years": {"first": true, "quote": "a two-day insight programme for first-year university students from Black heritage backgrounds"}, "on": "2026-12-23"},
   {"firm": "BNP Paribas", "title": "Long Term Internship 2027 – Market Risk Intern", "url": "https://careers.bnpparibas.co.uk/jobs/london-long-term-internship-2027-market-risk-intern/", "closed": true},
   {"firm": "bp", "title": "Discovery Week 2027", "url": "https://careers.bp.com/early-careers", "years": {"first": true, "quote": "open to first-year students"}},
   {"firm": "BCG", "title": "London Insight Programe 2027", "url": "https://careers.bcg.com/global/en/early-careers", "years": {"first": true, "quote": "open to first-year students"}},

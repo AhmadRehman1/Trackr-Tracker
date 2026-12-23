@@ -389,6 +389,16 @@ function sameTitle(a, b) {
   return wa.size > 0 && wa.size === wb.size && [...wa].every((w) => wb.has(w));
 }
 
+/**
+ * The firm's own board has `e`, and beside it a job with exactly `s`'s title:
+ * so `s` is that other job, and `e` isn't a copy of it, however alike the
+ * titles. (Cambridge Consultants' board has "Software Engineering Internship"
+ * and "Software Engineering Internship - Healthcare"; The Trackr has the first.)
+ */
+function firmListsBoth(e, s, board) {
+  return !!e.direct && !sameTitle(e, s) && board.some((other) => other !== e && other.direct && sameTitle(other, s));
+}
+
 // Where a listing is, as the sites write it first in its details ("Watford", "Belfast City · Posted 16 Dec").
 const placeOf = (e) => (e.details ?? "").split(" · ")[0].trim().toLowerCase();
 /** The same office: both name the same place, or the title says it's in several. */
@@ -419,7 +429,9 @@ export function dropCrossSourceDuplicates(results) {
       const job = jobPosting(e.url);
       e.duplicateOf =
         (job && [...seen, ...here].find((s) => jobPosting(s.url) === job)) ??
-        seen.find((s) => isSameProgramme(e, s)) ??
+        // Its very own title first, before one that's only like it.
+        seen.find((s) => sameTitle(e, s) && isSameProgramme(e, s)) ??
+        seen.find((s) => isSameProgramme(e, s) && !firmListsBoth(e, s, r.entries)) ??
         here.find((s) => page(s.url) === page(e.url) && s.deadline === e.deadline && isSameProgramme(e, s, { strict: true })) ??
         here.find((s) => !!e.deadline && s.deadline === e.deadline && (s.eventDate ?? null) === (e.eventDate ?? null) && s.kind === e.kind && sameTitle(s, e)) ??
         // Reposted with no dates (TargetJobs' two TJX "Risk & Compliance Placement Programme"

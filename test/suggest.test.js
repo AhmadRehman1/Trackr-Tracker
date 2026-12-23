@@ -155,7 +155,13 @@ test("the shortlist reads tags, and leaves out internships first years can't app
   assert.deepEqual(shortlist(listings, plan, { today: TODAY }).map((s) => s.listing.key), ["a", "b", "c"], "the tag counts as a word in the title");
   assert.deepEqual(shortlist(listings, plan, { today: TODAY, firstYear: true }).map((s) => s.listing.key), ["b", "c"], "first years: the one they can apply to first");
   assert.match(shortlistText(shortlist(listings, plan, { today: TODAY }), TODAY).split("\n")[1], /\| first years can apply \| Investment banking, Boutique bank$/);
-  assert.match(PICK_RULES, /If they say they're a first year, never pick an internship or placement marked "not for first years"/);
+  assert.match(PICK_RULES, /If they say they're a first year, never pick a programme marked "not for first years"/);
+  // A spring week that says it isn't for them goes too, and says so to everyone else's picks.
+  const week = { key: "d", company: "G-Research", title: "Spring into Quant Finance", kind: "Spring week", deadline: "2099-12-01", tags: ["Quant"], firstYears: "no", firstYearsWhy: "Graduating in 2028." };
+  const quant = { ...plan, words: ["quant"] };
+  assert.deepEqual(shortlist([week], quant, { today: TODAY, firstYear: true }), []);
+  assert.match(shortlistText(shortlist([week], quant, { today: TODAY }), TODAY), /\| not for first years \|/);
+  assert.doesNotMatch(shortlistText(shortlist([{ ...week, firstYears: undefined }], quant, { today: TODAY }), TODAY), /first years/);
   for (const ask of ["I'm a first year", "1st-year student after M&A", "fresher looking for trading"]) assert.ok(asksAsFirstYear(ask), ask);
   for (const ask of ["Penultimate year, IB", "first-class degree"]) assert.ok(!asksAsFirstYear(ask), ask);
 });

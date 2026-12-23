@@ -170,14 +170,16 @@ export function hasFirstYearSignal(title, extra = "", now = new Date()) {
   return years.some((y) => y >= start + 2);
 }
 
-const REGISTER_INTEREST = /^\s*register\s+(?:your\s+)?interest\s*[-–:]\s*/i;
+// Before the title or after it, always set apart by a dash or colon. As the website's (site/app/src/lib/dates.js).
+const REGISTER_INTEREST = /^\s*register\s+(?:your\s+)?interest\s*[-–:]\s*|\s*[-–:]\s*register\s+(?:your\s+)?interest\s*$/i;
 
 /**
- * "Register Your Interest - Discover EY Insight Programme 2027": the title
- * without the prefix, or null if it has none. These aren't open yet.
+ * "Register Your Interest - Discover EY Insight Programme 2027" or "Audit
+ * Placement - Register your interest": the title without those words, or null
+ * if it hasn't got them. These aren't open yet.
  */
 export function registerInterestTitle(title) {
-  return REGISTER_INTEREST.test(title ?? "") ? title.replace(REGISTER_INTEREST, "") : null;
+  return REGISTER_INTEREST.test(title ?? "") ? title.replace(REGISTER_INTEREST, "") || null : null;
 }
 
 /** Short type label for the email, from the title when a site has no type field. */
@@ -392,7 +394,10 @@ export function firmDisplayName(key) {
  * A job board's own job, the same whichever site links to it or how: for
  * Workday, the tenant and the job's number (".../job/London/Actuarial-
  * Summer-Internship---2027_R26_1214" with or without "/en-US", the
- * location or a ?query is "archgroup R26_1214"). Null for anything else,
+ * location or a ?query is "archgroup R26_1214"); for Greenhouse, its job's
+ * number (.../jobs/6152695004 on either of its sites, the form a site embeds,
+ * or ?gh_jid=6152695004 on the firm's own page); for Oracle, the board and
+ * the job's number, whichever of the firm's sites it's on. Null for anything else,
  * where the same page can hold many programmes (a careers page).
  */
 export function jobPosting(url) {
@@ -409,6 +414,11 @@ export function jobPosting(url) {
   // Marsh McLennan's own careers site, in front of its Workday board ("mmc"): .../job/R_363208/NERA-Summer-Intern-2027-London.
   const mmc = host === "careers.marsh.com" ? /\/job\/(R_\d+)/i.exec(u.pathname) : null;
   if (mmc) return `mmc ${mmc[1].toLowerCase()}`;
+  const inPath = /(?:^|\.)greenhouse\.io$/.test(host) ? (/\/jobs\/(\d+)/.exec(u.pathname)?.[1] ?? u.searchParams.get("token")) : null;
+  const greenhouse = inPath ?? u.searchParams.get("gh_jid");
+  if (/^\d{5,}$/.test(greenhouse ?? "")) return `greenhouse ${greenhouse}`;
+  const oracle = /\.oraclecloud\.com$/.test(host) ? /\/job\/(\d+)/.exec(u.pathname) : null;
+  if (oracle) return `${host} ${oracle[1]}`;
   const tenant = /^([^.]+)\.wd\d+\.myworkdayjobs\.com$/i.exec(u.hostname)?.[1];
   if (!tenant) return null;
   const parts = u.pathname.split("/").filter(Boolean);

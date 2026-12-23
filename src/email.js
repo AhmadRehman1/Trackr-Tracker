@@ -1,7 +1,9 @@
+import { NUDGE_DAYS } from "./personal.js";
 import { linkEmail } from "./link-email.js";
 import { daysUntil, formatDate, today } from "./dates.js";
 import { describeApplication } from "./application.js";
 import { drillsFor } from "./firm-drills.js";
+import { WIDE_KINDS } from "../site/app/src/lib/tags.js";
 import { C, FONT, NIGHT, card, cardRow, esc, firmName, label, layout, link, rowHead, sectionHead, towers, urgentText } from "./email-kit.js";
 
 export { BRAND } from "./email-kit.js";
@@ -94,12 +96,14 @@ export function isComingUp(entry, now = new Date()) {
  * website, where everyone has their own link). `personal: false` is the
  * version for friends: it says who added them, and without a tracker link
  * of their own it doesn't mention ticking off. `welcome` is an optional
- * intro for someone's first email.
+ * intro for someone's first email. `closing` is what this person follows
+ * that closes soon (src/personal.js), shown first and nowhere else.
  * Returns { subject, text, html }.
  */
 export function renderEmail({
   sections,
   outstanding = [],
+  closing = [],
   trackerUrl = null,
   trackerKind = "issue",
   warnings = [],
@@ -136,8 +140,15 @@ export function renderEmail({
   const groups = groupNew(fresh);
   const comingUp = outstanding.filter((e) => isComingUp(e, now)).sort(byDate);
   const later = outstanding.filter((e) => !isComingUp(e, now));
+  // Three days before something they follow closes, the subject leads with it
+  // (unless something else they follow has just opened). Not in a roundup,
+  // where it's one of the week's figures.
+  const inThree = weekly ? [] : closing.filter((e) => daysUntil(e.deadline, now) === NUDGE_DAYS);
+  const nudge = inThree.length > 0 && followed.length === 0;
+  const closingFirms = [...new Set(inThree.map((e) => e.company))];
+  const ahead = comingUp.length + closing.length;
   const flagged = fresh.filter((e) => e.notOnTrackr).length;
-  const urgent = [...fresh, ...comingUp].filter((e) => isClosingSoon(e, now)).length;
+  const urgent = [...fresh, ...closing, ...comingUp].filter((e) => isClosingSoon(e, now)).length;
   const firstChecks = sections.filter((s) => s.firstScan).map((s) => s.name);
 
   const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
@@ -150,6 +161,10 @@ export function renderEmail({
         ? `${firmsFollowed[0]} and ${firmsFollowed[1]} just opened`
         : firmsFollowed.length > 2
           ? `${firmsFollowed[0]}, ${firmsFollowed[1]} and ${firmsFollowed.length - 2} more you follow just opened`
+        : nudge
+      ? closingFirms.length === 1
+        ? `${closingFirms[0]} closes in ${NUDGE_DAYS} days`
+        : `${inThree.length} programmes you follow close in ${NUDGE_DAYS} days`
         : fresh.length - openingSoon > 0
       ? `${plural(fresh.length - openingSoon, "new opportunity", "new opportunities")}`
         : openingSoon > 0
@@ -158,19 +173,26 @@ export function renderEmail({
         ? `${reminderLabel(reminders[0])}: ${reminders[0].company}`
         : reminders.length > 1
           ? `${reminders.length} next steps due soon`
-          : comingUp.length > 0
-        ? `${comingUp.length} coming up in the next 2 weeks`
+          : ahead > 0
+        ? `${ahead} coming up in the next 2 weeks`
         : `${plural(later.length, "opportunity", "opportunities")} still to do`;
   const highlights = [
-    followed.length > 0 && others > 0 && plural(others, "new opportunity", "new opportunities"),
+    weekly && closing.length > 0 && `${closing.length} you follow closing soon`,
+    followed.length > 0 && inThree.length > 0 && `${inThree.length} you follow closing in ${NUDGE_DAYS} days`,
+    (followed.length > 0 || nudge) && others > 0 && plural(others, "new opportunity", "new opportunities"),
     openingSoon > 0 && fresh.length > openingSoon && `${openingSoon} expected to open soon`,
-    fresh.length > 0 && reminders.length > 0 && plural(reminders.length, "next step due", "next steps due"),
-    fresh.length > 0 && comingUp.length > 0 && `${comingUp.length} coming up`,
+    (fresh.length > 0 || nudge) && reminders.length > 0 && plural(reminders.length, "next step due", "next steps due"),
+    (fresh.length > 0 || nudge) && ahead > 0 && !alertsOnly && `${ahead} coming up`,
     flagged > 0 && `${flagged} at smaller firms`,
-    urgent > 0 && `${urgent} closing within ${SOON_DAYS} days`,
+    // Not when the headline has already said it.
+    urgent > 0 && !(nudge && urgent === inThree.length) && `${urgent} closing within ${SOON_DAYS} days`,
   ].filter(Boolean);
+  // Nothing else in the email: the note goes under the headline, not in the section.
+  const alone = alertsOnly && nudge && fresh.length === 0;
   const intro =
-    alertsOnly && followed.length === 0 && fresh.length > 0
+    alone
+    ? yoursNote(closing)
+    : alertsOnly && followed.length === 0 && fresh.length > 0
     ? "New, and a match for a search you saved."
     : alertsOnly && followed.length > 0
     ? `You asked us to tell you when ${followed.length === 1 ? "this" : "these"} opened.`
@@ -186,7 +208,9 @@ export function renderEmail({
   const view = {
     edition: alertsOnly ? (followed.length ? "Opening alert" : fresh.length ? "Saved search" : "Tracker reminder") : welcome ? "Your first update" : weekly ? "Weekly roundup" : "Morning update",
     groups,
-    closings: [...fresh, ...comingUp],
+    closings: [...fresh, ...closing, ...comingUp],
+    closing,
+    closingNote: alone ? null : yoursNote(closing),
     comingUp,
     later,
     trackerUrl,
@@ -223,7 +247,7 @@ export const HTML_BUDGET = 95_000;
  */
 function withinGmailLimit(view) {
   let html = renderHtml(view);
-  for (let limit = 8; html.length > HTML_BUDGET && limit >= 2; limit = Math.floor(limit / 2)) {
+  for (let limit = 8; Buffer.byteLength(html) > HTML_BUDGET && limit >= 2; limit = Math.floor(limit / 2)) {
     html = renderHtml({ ...view, groups: view.groups.map((g) => ({ ...g, limit: Math.min(g.limit ?? g.entries.length, limit) })) });
   }
   return html;
@@ -338,8 +362,8 @@ function singular(title) {
 }
 
 function metaParts(entry) {
-  // An internship or placement that first years can apply to says so (src/years.js).
-  const firstYears = entry.firstYearsWhy && entry.firstYears === "yes" ? "Open to first years" : null;
+  // An internship or placement that first years can apply to says so, and a spring week or insight day they can't (src/years.js).
+  const firstYears = !entry.firstYearsWhy ? null : entry.firstYears === "yes" ? "Open to first years" : entry.firstYears === "no" && !WIDE_KINDS.includes(entry.kind) ? "Not for first years" : null;
   return [firstYears, entry.details, entry.sourceName && `via ${entry.sourceName}`].filter(Boolean);
 }
 
@@ -379,7 +403,7 @@ function seriesSummary(row) {
 
 const NOT_LISTED = "Requirements not listed, so check the listing";
 
-function renderText({ groups, comingUp, later, trackerUrl, words, headline, highlights, intro, welcome, applications, warnings, reportUrl, personal, stopUrl, stopText, whyNote, note, now }) {
+function renderText({ groups, closing, closingNote, comingUp, later, trackerUrl, words, headline, highlights, intro, welcome, applications, warnings, reportUrl, personal, stopUrl, stopText, whyNote, note, now }) {
   const out = [headline];
   if (highlights.length > 0) out.push(highlights.join(" · "));
   if (welcome) out.push("", welcome, ...(trackerUrl ? [`Your tracker: ${trackerUrl}`, LINK_IS_PRIVATE] : []));
@@ -391,6 +415,13 @@ function renderText({ groups, comingUp, later, trackerUrl, words, headline, high
     for (const r of reminders) {
       out.push("", `${r.company}: ${r.title}`, `  ${reminderLabel(r)}`, ...practiceFor(r, trackerUrl).map((line) => `  ${line}`), ...(r.url ? [`  ${r.url}`] : []));
     }
+  }
+
+  if (closing.length > 0) {
+    out.push("", "", `YOURS, CLOSING SOON (${closing.length})`, ...(closingNote ? [closingNote] : []));
+    for (const e of closing.slice(0, MAX_YOURS)) out.push("", `${e.company}: ${e.title}`, `  ${[describeWhen(e, now).label, ...yoursMeta(e)].join(" · ")}`, `  ${e.url}`);
+    const more = moreLine(closing.length - MAX_YOURS, trackerUrl);
+    if (more) out.push("", more);
   }
 
   for (const g of groups) {
@@ -433,7 +464,8 @@ function renderText({ groups, comingUp, later, trackerUrl, words, headline, high
         `  ${e.url}`,
       );
     }
-    const more = moreLine(rows.length - MAX_COMING_UP, trackerUrl);
+    const week = thisWeekUrl(rows, trackerUrl, now);
+    const more = week ? `${THIS_WEEK}: ${week}` : moreLine(rows.length - MAX_COMING_UP, trackerUrl);
     if (more) out.push("", more);
   }
 
@@ -451,6 +483,24 @@ function renderText({ groups, comingUp, later, trackerUrl, words, headline, high
   out.push("Questions? Reply to this email.");
   if (stopUrl) out.push(`${stopText}: ${stopUrl}`);
   return out.join("\n") + "\n";
+}
+
+// "Yours, closing soon": what they follow and haven't applied to. Never cut to fit; the new listings are.
+const MAX_YOURS = 8;
+const yoursNote = (closing) => `You follow ${closing.length === 1 ? "this and haven’t marked it" : "these and haven’t marked them"} as applied. Once you do, the reminders stop.`;
+
+function yoursMeta(e) {
+  const app = describeApplication(e.application);
+  const early = e.mayCloseEarly || app?.flags.some((f) => f.tone === "rolling");
+  return [e.kind, app?.applyWith && `Apply with ${app.applyWith}`, early && "May close early"].filter(Boolean);
+}
+
+// When some of this week's closing dates are past the end of "Coming up": the list on the site, filtered to them.
+const THIS_WEEK = "See everything closing within 7 days";
+
+function thisWeekUrl(rows, trackerUrl, now) {
+  if (!siteOrigin(trackerUrl) || !rows.slice(MAX_COMING_UP).some((e) => isClosingSoon(e, now))) return null;
+  return trackerUrl.replace(/\/#/, "/?soon=1#");
 }
 
 /**
@@ -581,15 +631,15 @@ function practiceHeading(practice) {
 
 // ---------------------------------------------------------------- html
 
-function renderHtml({ edition, groups, closings, comingUp, later, trackerUrl, words, headline, highlights, intro, welcome, brandImage, applications, warnings, reportUrl, personal, stopUrl, stopText, whyNote, note, now }) {
-  const firms = [...new Set([...groups.flatMap((g) => g.entries), ...comingUp].map((e) => e.company))];
+function renderHtml({ edition, groups, closings, closing, closingNote, comingUp, later, trackerUrl, words, headline, highlights, intro, welcome, brandImage, applications, warnings, reportUrl, personal, stopUrl, stopText, whyNote, note, now }) {
+  const firms = [...new Set([...closing, ...groups.flatMap((g) => g.entries), ...comingUp].map((e) => e.company))];
   const preheader = [...highlights, firms.slice(0, 6).join(", ")].filter(Boolean).join(" · ");
 
   // Give imminent deadlines priority without duplicating any rows.
   const upcoming = renderComingUp(comingUp, trackerUrl, words, now);
   const urgent = comingUp.some((entry) => describeWhen(entry, now)?.urgent);
   // The picture of the fortnight heads the list it's of, and never comes before someone's own next steps.
-  const own = (note ? renderNote(note) : "") + renderReminders(applications?.reminders ?? [], trackerUrl);
+  const own = (note ? renderNote(note) : "") + renderReminders(applications?.reminders ?? [], trackerUrl) + renderYours(closing, closingNote, trackerUrl, now);
   const newOnes = groups.map((g) => renderGroup(g, now, trackerUrl)).join("");
   const fortnight = renderFortnight(closings, now, { first: !own && (urgent || !newOnes) });
   const body =
@@ -676,6 +726,19 @@ export function groupByFirmAndDay(rows, now) {
   return out.map((row) => (row.items && row.items.length === 1 ? row.items[0] : row));
 }
 
+// "Yours, closing soon": at the top, a row each, with what to apply with.
+function renderYours(closing, note, trackerUrl, now) {
+  if (closing.length === 0) return "";
+  const rows = closing.slice(0, MAX_YOURS).map((e, i) => {
+    const left = `${firmName(e.company)}
+<div style="margin-top:2px;font-size:15px;line-height:22px;">${link(e.url, e.title)}</div>
+<div class="t-muted" style="margin-top:2px;font-size:13px;line-height:19px;color:${C.muted};">${esc(yoursMeta(e).join(" · "))}</div>`;
+    return cardRow(rowHead(left, whenText(describeWhen(e, now))), { first: i === 0 });
+  });
+  const more = moreRow(closing.length - MAX_YOURS, trackerUrl);
+  return sectionHead({ title: "Yours, closing soon", count: closing.length, note }) + card(more ? [...rows, more] : rows);
+}
+
 function renderComingUp(entries, trackerUrl, words, now) {
   if (entries.length === 0) return "";
   const all = groupByFirmAndDay(collapseSeries(entries, now), now);
@@ -695,7 +758,8 @@ ${meta ? `<div class="t-muted" style="margin-top:2px;font-size:13px;line-height:
     }
     return cardRow(rowHead(left, whenText(when)), { first: i === 0, pad: "14px 20px" });
   });
-  const more = moreRow(all.length - MAX_COMING_UP, trackerUrl);
+  const week = thisWeekUrl(all, trackerUrl, now);
+  const more = week ? cardRow(link(week, THIS_WEEK, { weight: 600 }), { pad: "12px 20px" }) : moreRow(all.length - MAX_COMING_UP, trackerUrl);
   return sectionHead({ title: "Coming up", count: entries.length, note: comingUpNote(words), link: trackerUrl && words && link(trackerUrl, words.update, { weight: 600 }) }) + card(more ? [...rows, more] : rows);
 }
 

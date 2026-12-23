@@ -1,9 +1,10 @@
 import { memo, useRef, useState } from "react";
 import { NEXT_STEP_LABELS, STATUS_LABELS } from "../lib/constants.js";
 import { isWholeDate } from "../lib/board.js";
-import { checkedLabel, countdown, daysUntil, deadlineStatus, describeWhen, displayTitle, dueLabel, isRegisterInterest, notOpenYet, openedLabel, verifiedLabel } from "../lib/dates.js";
+import { checkedLabel, countdown, daysUntil, deadlineStatus, describeWhen, displayTitle, dueLabel, isRegisterInterest, openedLabel, verifiedLabel } from "../lib/dates.js";
 import { SOON_DAYS } from "../lib/constants.js";
 import { isNew, statusMatches } from "../lib/listings.js";
+import { followKind, followLabel, followSaid } from "../lib/follow.js";
 import { firmPath } from "../lib/firms.js";
 import { bestRun, firmDrills } from "../lib/firm-drills.js";
 import { flash, Reveal, stagger, Words } from "../lib/motion.jsx";
@@ -34,7 +35,7 @@ function useKept(set, key, initial = false) {
  * apply, and your status, next-step date and note. In a list it glides to
  * its new place when the list changes, and between stages in My applications.
  */
-function Card({ listing, progress, firstUpload, listStatus, saveProgress, showToast, index = 0, leaving = false, compact = false, showKind = true, demo = false, why = null, onTag = null }) {
+function Card({ listing, progress, firstUpload, listStatus, saveProgress, showToast, index = 0, leaving = false, compact = false, showKind = true, demo = false, emailsOff = false, why = null, onTag = null }) {
   const status = progress?.status ?? "not_started";
   const when = describeWhen(listing);
   // Where it stands (open, may close early, rolling, closing date not confirmed, opening soon, closed): dates.js.
@@ -94,24 +95,26 @@ function Card({ listing, progress, firstUpload, listStatus, saveProgress, showTo
     </button>
   );
 
-  // "Tell me when it opens": on anything not taking applications yet. Without
-  // a tracker it's the way in: sign up, and the emailed link follows it.
+  // "Tell me when it opens", or "Remind me before it closes" once it's open
+  // (lib/follow.js). Without a tracker it's the way in: sign up, and the
+  // emailed link follows it.
   const following = !!progress?.follow;
-  const opensLater =
-    listing.active && notOpenYet(listing) && !(listing.deadline && daysUntil(listing.deadline) < 0) && !["not_interested", "rejected"].includes(status);
+  const follow = followKind(listing, progress);
   const onFollow = () => {
     saveProgress(listing.key, { follow: !following });
-    showToast(following ? `No email when ${listing.company} opens, then.` : `We’ll email you the morning ${listing.company} opens.`);
+    showToast(followSaid(listing, follow, !following, emailsOff));
+    // This button goes once it's off: stay on the row.
+    if (follow === "following") card.current?.querySelector("select")?.focus();
   };
   const followButton =
-    opensLater &&
+    follow &&
     (demo ? (
-      <a className="follow-toggle" href={`${signupHref()}&follow=${encodeURIComponent(listing.key)}`} rel="nofollow">
-        Tell me when it opens<span className="visually-hidden">: {displayTitle(listing)}</span>
+      <a className="follow-toggle" href={`${signupHref()}&follow=${encodeURIComponent(listing.key)}${follow === "closes" ? "&closes=1" : ""}`} rel="nofollow">
+        {followLabel(follow)}<span className="visually-hidden">: {displayTitle(listing)}</span>
       </a>
     ) : (
       <button type="button" className="follow-toggle" aria-pressed={following} onClick={onFollow}>
-        {following ? "We’ll email you when it opens" : "Tell me when it opens"}
+        {followLabel(follow, following, emailsOff)}
         <span className="visually-hidden">: {displayTitle(listing)}</span>
       </button>
     ));
@@ -119,7 +122,7 @@ function Card({ listing, progress, firstUpload, listStatus, saveProgress, showTo
   const link = /^https?:\/\//i.test(listing.url ?? "") ? { href: listing.url } : {};
   const classes = ["card", "a-card", (status === "not_interested" || status === "rejected") && "is-done", leaving && "is-leaving"].filter(Boolean).join(" ");
 
-  // Internships and placements say whether first years can apply; everything else on the list is for them.
+  // Internships and placements say whether first years can apply; everything else is for them unless it says otherwise.
   const wide = WIDE_KINDS.includes(listing.kind);
   const firstYears = firstYearsOf(listing);
   const badges = (
@@ -177,7 +180,7 @@ function Card({ listing, progress, firstUpload, listStatus, saveProgress, showTo
       {checked && <span className="checked">{checked}</span>}
     </div>
   );
-  const yearsLine = wide && (
+  const yearsLine = (wide || firstYears === "no") && (
     <p className="first-years">
       <strong>{FIRST_YEARS[firstYears]}</strong>
       {listing.firstYearsWhy && <span className="why-years"> {listing.firstYearsWhy}</span>}
@@ -348,10 +351,10 @@ function Card({ listing, progress, firstUpload, listStatus, saveProgress, showTo
 // only staggers a card's entrance, so a change to it alone is ignored.
 export default memo(
   Card,
-  (a, b) => a.listing === b.listing && a.progress === b.progress && a.firstUpload === b.firstUpload && a.listStatus === b.listStatus && a.leaving === b.leaving && a.compact === b.compact && a.showKind === b.showKind && a.saveProgress === b.saveProgress && a.showToast === b.showToast && a.demo === b.demo && a.why === b.why && a.onTag === b.onTag,
+  (a, b) => a.listing === b.listing && a.progress === b.progress && a.firstUpload === b.firstUpload && a.listStatus === b.listStatus && a.leaving === b.leaving && a.compact === b.compact && a.showKind === b.showKind && a.saveProgress === b.saveProgress && a.showToast === b.showToast && a.demo === b.demo && a.emailsOff === b.emailsOff && a.why === b.why && a.onTag === b.onTag,
 );
 
-// What a card says about first years applying to an internship or placement.
+// What a card says about first years applying: to an internship or placement, or a spring week they can't.
 const FIRST_YEARS = { yes: "First years can apply.", no: "First years can’t apply.", unclear: "Not stated whether first years can apply." };
 
 /** "Next step" date for listings in progress: when the test is due or the interview is. */

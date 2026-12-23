@@ -179,6 +179,59 @@ test("on a firm page: a visitor's \"Tell me when it opens\" goes to sign-up; som
   await expect(page.getByRole("button", { name: /^We’ll email you when it opens/ })).toHaveAttribute("aria-pressed", "true");
 });
 
+test("a visitor taps \"Remind me before it closes\", signs up, and is told only what's true, with emails on and off", async ({ page, request }, testInfo) => {
+  const address = newAddress("reminded", testInfo);
+  // On the list, and on the firm's page (nav.js keeps where they came from).
+  await page.goto("/opportunities");
+  await page.getByRole("button", { name: /^All\b/ }).click();
+  await expect(card(page, "J.P. Morgan").getByRole("link", { name: /^Remind me before it closes/ })).toHaveAttribute("href", "/signup?from=%2Fopportunities&follow=trackr%3A2&closes=1");
+  await page.goto("/firms/jp-morgan?ref=society");
+  const link = page.getByRole("link", { name: /^Remind me before it closes/ });
+  await expect(link).toHaveAttribute("href", "/signup?from=%2Ffirms%2Fjp-morgan&ref=society&follow=trackr%3A2&closes=1");
+  await link.click();
+  await expect(page.locator("#signup-lede")).toHaveText("Enter your email and we’ll send your private link. Open it, and we’ll remind you before this programme closes.");
+  await page.getByLabel("Email address").fill(address);
+  await page.getByRole("button", { name: "Get my tracker" }).click();
+  await expect(page.getByRole("heading", { name: "Check your inbox" })).toBeVisible();
+
+  const emailed = (await emailTo(request, address)).text.match(/http:\/\/127\.0\.0\.1:\d+\/#t=[\w-]+&follow=trackr%3A2/)?.[0];
+  expect(emailed, "the emailed link carries the programme").toBeTruthy();
+  await page.goto(emailed);
+  await expect(page.getByText("We’ll remind you before J.P. Morgan closes. Mark it as applied and we’ll stop.")).toBeVisible();
+  const token = emailed.match(/#t=([\w-]+)/)[1];
+  await expect.poll(async () => (await savedTracker(request, token)).progress["trackr:2"]?.follow).toBe(true);
+  await skipSetup(page);
+
+  // The firm's page shows it's on, on both of its buttons when it's the one they were sent.
+  await page.goto("/firms/jp-morgan?l=trackr%3A2");
+  const on = page.getByRole("button", { name: /^We’ll remind you before it closes/ });
+  await expect(on).toHaveCount(2);
+  await on.first().click();
+  await expect(page.getByRole("button", { name: /^Remind me before it closes/ })).toHaveCount(2);
+  await expect.poll(async () => (await savedTracker(request, token)).progress["trackr:2"]?.follow ?? false).toBe(false);
+
+  // Emails off: it can still be followed, but nothing says a reminder will come.
+  await request.put("/api/me/emails", { headers: { Authorization: `Bearer ${token}` }, data: { on: false } });
+  await page.reload();
+  await page.getByRole("button", { name: /^Remind me before it closes/ }).first().click();
+  await expect(page.getByRole("button", { name: /^Following, but your emails are off/ })).toHaveCount(2);
+  await page.goto("/opportunities");
+  await page.getByRole("button", { name: /^All\b/ }).click();
+  const row = card(page, "J.P. Morgan").getByRole("button", { name: /^Following, but your emails are off/ });
+  await expect(row).toHaveAttribute("aria-pressed", "true");
+  await row.click();
+  await card(page, "J.P. Morgan").getByRole("button", { name: /^Remind me before it closes/ }).click();
+  await expect(page.getByText("You’re following J.P. Morgan, but your emails are off. Turn them on in Settings to hear from us.")).toBeVisible();
+  await expect(page.getByText(/We’ll remind you/)).toHaveCount(0);
+});
+
+test("the sign-up page's words change only for the values it knows", async ({ page }) => {
+  for (const closes of ["", "0", "true", "%3Cb%3Ehi%3C%2Fb%3E"]) {
+    await page.goto(`/signup?follow=trackr%3A2&closes=${closes}`);
+    await expect(page.locator("#signup-lede")).toHaveText("Enter your email and we’ll send your private link. Open it, and we’ll email you the morning this programme opens.");
+  }
+});
+
 test("the owner makes a friend's referral link, and someone who joins through it counts for that friend", async ({ page, browser, request, tokens }, testInfo) => {
   // The owner's Stats tab: a link for this friend (named per run, as the browsers share the owner).
   const friend = `Friend ${testInfo.project.name} ${Date.now()}`;
@@ -258,4 +311,239 @@ test("on /signin, the \"Send to\" button signs in with the corrected address", a
   await page.locator("#signup-note").getByRole("button", { name: `Send to ${address}` }).click();
   await expect(page.locator("#signup-sent")).toBeVisible();
   await expect(page.locator("#signup-sent")).toContainText(address.toLowerCase());
+});
+
+/** Keeps the page's script from arriving until the returned function is called, as on a slow connection. */
+async function holdScript(page, script = "**/signup.js") {
+  let release;
+  const held = new Promise((r) => (release = r));
+  await page.route(script, async (route) => {
+    await held;
+    await route.continue().catch(() => {}); // the browser gave up on it
+  });
+  return release;
+}
+
+/** The addresses the page asks us to email, as it asks. */
+function asked(page) {
+  const addresses = [];
+  page.on("request", (r) => new URL(r.url()).pathname === "/api/login" && addresses.push(r.postDataJSON().email));
+  return addresses;
+}
+
+const LOADING = "Still loading. We’ll send it as soon as the page is ready. If nothing happens, reload the page.";
+const FAILED = "This page didn’t load fully, so the form can’t send. Check your connection, then reload the page.";
+
+for (const [path, name] of [["/signup", "Get my tracker"], ["/signin", "Email me my link"]]) {
+  for (const how of ["a click", "Enter"]) {
+    test(`${path}: ${how} before the page's script has arrived is kept, and sent once when it does`, async ({ page, request, expectAccessible }, testInfo) => {
+      const address = newAddress(`early-${path.slice(1)}-${how.split(" ").at(-1).toLowerCase()}`, testInfo);
+      const sent = asked(page);
+      const release = await holdScript(page);
+      await page.goto(path, { waitUntil: "commit" });
+      const email = page.getByLabel("Email address");
+      const button = page.getByRole("button", { name });
+      const press = () => (how === "Enter" ? email.press("Enter") : button.click());
+      const note = page.locator("#signup-note");
+      const before = await note.textContent();
+      const under = page.locator("#signup-switch");
+      await email.fill(address);
+      const top = (await under.boundingBox()).y;
+      await press();
+      await expect(note).toHaveText(LOADING);
+      expect(Math.abs((await under.boundingBox()).y - top), "nothing under the note moves").toBeLessThan(1);
+      await expect(note).toHaveAttribute("role", "status"); // read out by a screen reader
+      await expect(email).toHaveValue(address);
+      await expectAccessible();
+      // Pressing again while it waits doesn't send two.
+      await press();
+      expect(sent).toEqual([]);
+
+      release();
+      await expect(page.getByRole("heading", { name: "Check your inbox" })).toBeVisible();
+      await expect(page.locator("#signup-sent-text")).toContainText(address);
+      expect((await emailTo(request, address)).subject).toBe("Your Ahmad's Trackr link");
+      expect(sent).toEqual([address]);
+
+      // "Use a different email" brings back the note the page came with, not the waiting one.
+      await page.getByRole("button", { name: "Use a different email" }).click();
+      await expect(note).toHaveText(before);
+    });
+  }
+
+  test(`${path}: an address changed after an early press isn't sent until it's pressed again`, async ({ page }, testInfo) => {
+    const address = newAddress(`changed-${path.slice(1)}`, testInfo);
+    const sent = asked(page);
+    const release = await holdScript(page);
+    await page.goto(path, { waitUntil: "commit" });
+    const email = page.getByLabel("Email address");
+    const note = page.locator("#signup-note");
+    const before = await note.textContent();
+    await email.fill("half@typed.co");
+    await page.getByRole("button", { name }).click();
+    await expect(note).toHaveText(LOADING);
+    await email.fill(address);
+    await expect(note).toHaveText(before);
+    release();
+    await page.waitForLoadState();
+    await expect(email).toHaveValue(address);
+    await page.getByRole("button", { name }).click();
+    await expect(page.locator("#signup-sent-text")).toContainText(address);
+    expect(sent).toEqual([address]);
+  });
+
+  test(`${path}: an early press gets the same checks as any other, and a normal press sends one request`, async ({ page }, testInfo) => {
+    const sent = asked(page);
+    const release = await holdScript(page);
+    await page.goto(path, { waitUntil: "commit" });
+    const email = page.getByLabel("Email address");
+    await email.fill("not an address");
+    await page.getByRole("button", { name }).click();
+    await expect(page.locator("#signup-note")).toHaveText(LOADING);
+    release();
+    await expect(page.locator("#signup-note")).toHaveText("That email address doesn't look right. Check it and try again.");
+    await expect(email).toBeFocused();
+    expect(sent).toEqual([]);
+
+    const address = newAddress(`normal-${path.slice(1)}`, testInfo);
+    await email.fill(address);
+    await page.getByRole("button", { name }).click();
+    await expect(page.locator("#signup-sent-text")).toContainText(address);
+    expect(sent).toEqual([address]);
+  });
+
+  test(`${path}: if the page's script never arrives, or scripts are off, the page says so`, async ({ page, browser }) => {
+    await page.route("**/signup.js", (route) => route.abort());
+    await page.goto(path);
+    const note = page.locator("#signup-note");
+    await expect(note).toHaveText(FAILED);
+    await page.getByLabel("Email address").fill("kept@example.com");
+    await page.getByRole("button", { name }).click();
+    await expect(note).toHaveText(FAILED);
+    await expect(page.getByLabel("Email address")).toHaveValue("kept@example.com");
+
+    const off = await browser.newContext({ javaScriptEnabled: false });
+    const plain = await off.newPage();
+    await plain.goto(path);
+    // (Playwright's text search leaves out what's in a <noscript>.)
+    await expect(plain.locator("noscript p")).toBeVisible();
+    await expect(plain.locator("noscript p")).toHaveText("This form needs JavaScript, which is off in this browser. Turn it on, then reload the page.");
+    await off.close();
+  });
+}
+
+// The front page: the form is in the HTML the Worker sends, and the app draws its own over it when it arrives.
+const APP = /\/assets\/index-[\w-]+\.js$/;
+
+for (const how of ["a click", "Enter"]) {
+  test(`front page: ${how} before the app has arrived is kept, and sent once when it does`, async ({ page, request, expectAccessible }, testInfo) => {
+    const address = newAddress(`front-${how.split(" ").at(-1).toLowerCase()}`, testInfo);
+    const sent = asked(page);
+    const release = await holdScript(page, APP);
+    await page.goto("/?ref=early", { waitUntil: "commit" });
+    const form = page.locator("#join-form");
+    const email = form.getByLabel("Email");
+    const press = () => (how === "Enter" ? email.press("Enter") : form.getByRole("button", { name: "Get my tracker" }).click());
+    const note = page.locator("#join-note");
+    await email.fill(address);
+    await press();
+    await expect(note).toHaveText(LOADING);
+    await expect(note).toHaveAttribute("role", "status");
+    await expectAccessible();
+    await press();
+    expect(sent).toEqual([]);
+
+    release();
+    await expect(note).toContainText(`we've emailed a link to ${address}`);
+    await expect(email).toHaveValue(address);
+    expect((await emailTo(request, address)).subject).toBe("Your Ahmad's Trackr link");
+    expect(sent).toEqual([address]);
+  });
+}
+
+test("front page: an address half typed when the app arrives stays, with the cursor, and nothing is sent until it's pressed", async ({ page }, testInfo) => {
+  const address = newAddress("front-typing", testInfo);
+  const sent = asked(page);
+  const release = await holdScript(page, APP);
+  await page.goto("/", { waitUntil: "commit" });
+  const form = page.locator("#join-form");
+  const email = form.getByLabel("Email");
+  await email.pressSequentially(address.slice(0, 8));
+  await expect(form).toHaveAttribute("data-waits");
+  release();
+  await expect(form).not.toHaveAttribute("data-waits"); // the app's own form now
+  await expect(email).toHaveValue(address.slice(0, 8));
+  await expect(email).toBeFocused();
+  await page.keyboard.type(address.slice(8));
+  await expect(email).toHaveValue(address);
+  expect(sent).toEqual([]);
+  await form.getByRole("button", { name: "Get my tracker" }).click();
+  await expect(page.locator("#join-note")).toContainText(`we've emailed a link to ${address}`);
+  expect(sent).toEqual([address]);
+});
+
+test("front page: an address changed after an early press isn't sent until it's pressed again", async ({ page }, testInfo) => {
+  const address = newAddress("front-changed", testInfo);
+  const sent = asked(page);
+  const release = await holdScript(page, APP);
+  await page.goto("/", { waitUntil: "commit" });
+  const form = page.locator("#join-form");
+  const email = form.getByLabel("Email");
+  const note = page.locator("#join-note");
+  await email.fill("half@typed.co");
+  await form.getByRole("button", { name: "Get my tracker" }).click();
+  await expect(note).toHaveText(LOADING);
+  await email.fill(address);
+  await expect(note).toHaveText("We’ll email you a link to sign in. No password needed.");
+  release();
+  await expect(form).not.toHaveAttribute("data-waits");
+  await expect(email).toHaveValue(address);
+  expect(sent).toEqual([]);
+  await form.getByRole("button", { name: "Get my tracker" }).click();
+  await expect(note).toContainText(`we've emailed a link to ${address}`);
+  expect(sent).toEqual([address]);
+});
+
+test("front page: an early press gets the same checks as any other", async ({ page }) => {
+  const sent = asked(page);
+  const release = await holdScript(page, APP);
+  await page.goto("/", { waitUntil: "commit" });
+  const form = page.locator("#join-form");
+  await form.getByLabel("Email").fill("not an address");
+  await form.getByRole("button", { name: "Get my tracker" }).click();
+  await expect(page.locator("#join-note")).toHaveText(LOADING);
+  release();
+  await expect(page.locator("#join-note")).toHaveText("That email address doesn't look right. Check it and try again.");
+  await expect(form.getByLabel("Email")).toBeFocused();
+  expect(sent).toEqual([]);
+});
+
+test("front page: if the app never arrives, or scripts are off, the form says so", async ({ page, browser }) => {
+  await page.route(APP, (route) => route.abort());
+  await page.goto("/");
+  const form = page.locator("#join-form");
+  await expect(page.locator("#join-note")).toHaveText(FAILED);
+  await form.getByLabel("Email").fill("kept@example.com");
+  await form.getByRole("button", { name: "Get my tracker" }).click();
+  await expect(page.locator("#join-note")).toHaveText(FAILED);
+  await expect(form.getByLabel("Email")).toHaveValue("kept@example.com");
+
+  const off = await browser.newContext({ javaScriptEnabled: false });
+  const plain = await off.newPage();
+  await plain.goto("/");
+  await expect(plain.locator(".hero-copy noscript p")).toHaveText("This form needs JavaScript, which is off in this browser. Turn it on, then reload the page.");
+  await expect(plain.locator(".hero-copy noscript p")).toBeVisible();
+  await off.close();
+});
+
+test("front page: opening a personal link while the app is slow shows the tracker, never the sign-up form", async ({ page, tokens }, testInfo) => {
+  const sent = asked(page);
+  const release = await holdScript(page, APP);
+  await page.goto(`/#t=${tokens[`firm-follow-${testInfo.project.name}`]}`, { waitUntil: "commit" });
+  await expect(page.locator("#join-form")).toBeAttached();
+  await expect(page.locator("#join-form")).toBeHidden();
+  release();
+  await expect(page.getByRole("tab", { name: /My applications/ })).toBeVisible();
+  await expect(page.locator("#join-form")).toHaveCount(0);
+  expect(sent).toEqual([]);
 });

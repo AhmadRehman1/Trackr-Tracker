@@ -1752,7 +1752,7 @@ html.scrolled .guest .top, html.scrolled .top { border-bottom-color: var(--borde
 .firm-tests .label { margin-right: 8px; font-size: 12px; font-weight: 700; color: var(--accent); }
 .firm-links { margin: 16px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
 .firm-apply .small { margin: 20px 0 0; font-size: 14px; color: var(--muted); max-width: 680px; }
-/* "Tell me when it opens": a quiet outlined button in the accent; once on, it reads as settled. */
+/* "Tell me when it opens", "Remind me before it closes": a quiet outlined button in the accent; once on, it reads as settled. */
 .follow-toggle {
   appearance: none; display: inline-flex; align-items: center; min-height: 24px; padding: 4px 10px;
   border: 1px solid var(--border); border-radius: var(--radius); background: none; cursor: pointer;
@@ -1762,6 +1762,8 @@ html.scrolled .guest .top, html.scrolled .top { border-bottom-color: var(--borde
 .follow-toggle:hover { border-color: var(--accent); }
 .follow-toggle[aria-pressed="true"] { color: var(--text); background: var(--surface); }
 .follow-toggle:active { scale: 0.97; }
+/* Drawn at its size, tapped at 44px, without reaching the status menu under it. */
+@media (pointer: coarse) { .follow-toggle { position: relative; } .follow-toggle::after { content: ""; position: absolute; inset: -9px 0 -7px; } }
 /* Share (a link to the listing on its firm's page) sits with Add note; the firm's name links to its page. */
 .share-toggle { appearance: none; border: 0; background: none; cursor: pointer; padding: 6px 4px; min-height: 24px; color: var(--muted); font: inherit; font-size: 13px; font-weight: 600; }
 .share-toggle:hover { color: var(--text); }

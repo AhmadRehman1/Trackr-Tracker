@@ -358,3 +358,61 @@ test("dropForPupils: a programme for school pupils goes on every site, and nothi
   assert.deepEqual(dropForPupils(shared).map((e) => e.key), ["a"]);
   assert.deepEqual(shared[0].entries.map((e) => e.key), ["b"]);
 });
+
+test("dropCrossSourceDuplicates: a copy goes with its own title, not the first one like it, and a firm's two jobs stay two", () => {
+  // Cambridge Consultants, 23 Dec 2026: The Trackr has the first three, the firm's board all four.
+  const titles = ["Cloud Software Engineering Internship (2027 start)", "Software Engineering Internship (2027 start)", "Software Test Engineering Internship (2027 start)"];
+  const healthcare = "Software Engineering Internship - Healthcare (2027 start)";
+  const row = (source, title, i, extra) => ({ key: `${source}:${i}`, company: "Cambridge Consultants", title, kind: "Summer internship", deadline: null, eventDate: null, url: `https://${source}.example/jobs/${1000 + i}`, details: null, ...extra });
+  const make = () => [
+    { source: { id: "trackr" }, entries: titles.map((t, i) => row("trackr", t, i)) },
+    { source: { id: "firm-boards" }, entries: [...titles, healthcare].map((t, i) => row("firm-boards", t, i, { direct: true })) },
+  ];
+  const results = make();
+  dropCrossSourceDuplicates(results);
+  assert.deepEqual(results[1].entries.map((e) => e.duplicateOf?.key ?? null), ["trackr:0", "trackr:1", "trackr:2", null]);
+  // The Trackr's rows go: each one's own copy takes its place.
+  dropListings(results, results[0].entries.slice());
+  assert.deepEqual(results[1].entries.map((e) => !!e.duplicate), [false, false, false, false]);
+  // Without the firm's own row for the shorter title, a title that's only alike is still a copy.
+  const [trackr, board] = make();
+  board.entries = board.entries.filter((e) => e.title === healthcare);
+  dropCrossSourceDuplicates([trackr, board]);
+  assert.equal(board.entries[0].duplicateOf.key, "trackr:1");
+  // And another site's rows (not the firm's own board) are matched as before.
+  const [first, other] = make();
+  for (const e of other.entries) delete e.direct;
+  dropCrossSourceDuplicates([first, other]);
+  assert.equal(other.entries[3].duplicateOf.key, "trackr:1");
+});
+
+test("dropCrossSourceDuplicates: the same Greenhouse or Oracle job number is one listing, whatever each site calls it", async () => {
+  const { jobPosting } = await import("../src/filters.js");
+  // Every way a Greenhouse job is linked to.
+  for (const url of [
+    "https://job-boards.greenhouse.io/figma/jobs/6152695004?gh_jid=6152695004",
+    "https://boards.greenhouse.io/figma/jobs/6152695004",
+    "https://boards.greenhouse.io/embed/job_app?for=figma&token=6152695004",
+    "https://www.figma.example/careers/job/?gh_jid=6152695004",
+  ]) assert.equal(jobPosting(url), "greenhouse 6152695004", url);
+  const cummins = "https://fa-espx-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites";
+  assert.equal(jobPosting(`${cummins}/CX/job/2442459`), jobPosting(`${cummins}/CX_1/job/2442459`));
+  assert.notEqual(jobPosting(`${cummins}/CX/job/2442459`), jobPosting("https://eeho.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/jobsearch/job/2442459"), "another firm's board");
+  // A board's front page or a search isn't one job.
+  assert.equal(jobPosting("https://job-boards.greenhouse.io/figma"), null);
+  assert.equal(jobPosting("https://eeho.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/jobsearch/jobs?keyword=intern"), null);
+
+  // Seen twice on the site, 23 Dec 2026.
+  const row = (key, company, title, url, extra) => ({ key, company, title, url, kind: "Summer internship", deadline: null, eventDate: null, details: null, ...extra });
+  const results = [
+    { source: { id: "trackr" }, entries: [row("trackr:1", "Figma", "Software Engineer Intern, (Summer 2027)", "https://job-boards.greenhouse.io/figma/jobs/6152695004?gh_jid=6152695004")] },
+    { source: { id: "firm-boards" }, entries: [
+      row("firm-boards:1", "Figma", "Software Engineer Intern (London, United Kingdom) (Summer 2027)", "https://boards.greenhouse.io/figma/jobs/6152695004?gh_jid=6152695004", { direct: true }),
+      row("firm-boards:2", "Cummins", "Placement Student -Finance: Warehousing & Transportation", `${cummins}/CX_1/job/2442459`, { direct: true }),
+      row("firm-boards:3", "Cummins", "Placement Student- Finance, Costing and Inventory", `${cummins}/CX_1/job/2442454`, { direct: true }),
+    ] },
+    { source: { id: "targetjobs" }, entries: [row("targetjobs:1", "KPIT", "Placement Student -Finance: Warehousing & Transportation", `${cummins}/CX/job/2442459`)] },
+  ];
+  dropCrossSourceDuplicates(results);
+  assert.deepEqual(results.flatMap((r) => r.entries).map((e) => e.duplicateOf?.key ?? null), [null, "trackr:1", null, null, "firm-boards:2"]);
+});

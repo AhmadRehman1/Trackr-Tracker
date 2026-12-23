@@ -20,7 +20,7 @@ const STEPS = [
 const DONE = {
   daily: "You’re all set. We’ll email you at 6am when something opens or is about to close.",
   weekly: "You’re all set. Your roundup comes on Mondays.",
-  follows: "You’re all set. Tap “Tell me when it opens” on anything not open yet.",
+  follows: "You’re all set. Tap “Tell me when it opens” or “Remind me before it closes” on a programme.",
   off: "You’re all set. Turn emails on any time in Settings.",
 };
 
@@ -28,7 +28,7 @@ const DONE = {
 const WHEN = {
   daily: "Every morning at 6am",
   weekly: "Once a week, on Mondays",
-  follows: "Only when something you follow opens",
+  follows: "Only when something you follow opens or closes soon",
   off: "No emails. It’s all in your tracker",
 };
 
