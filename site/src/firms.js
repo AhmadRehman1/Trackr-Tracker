@@ -231,12 +231,15 @@ function row(l, firm, now, { shared = false, dated = false, id = true } = {}) {
   const title = external(l.url) ? `<a class="title" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(titleOf(l))}<span class="visually-hidden"> (opens in a new tab)</span></a>` : `<span class="title">${esc(titleOf(l))}</span>`;
   const steps = open ? stepsOf(l) : [];
   const share = `/firms/${firm.slug}?l=${encodeURIComponent(l.key)}`;
-  // "Tell me when it opens": a link to sign up that follows it (nav.js adds
+  // "Tell me when it opens", or "Remind me before it closes" on what's open
+  // with two days or more left (the last reminder is at 6pm the evening
+  // before; site/app/src/lib/follow.js): a link to sign up that follows it (nav.js adds
   // where the visit came from); share.js makes it follow straight away for
   // someone with a tracker on this device.
-  const follow = !later
+  const closes = open && l.deadline && daysTo(l.deadline, now) >= 2;
+  const follow = !later && !closes
     ? ""
-    : `<p class="follow-line"><a class="follow-toggle" href="/signup?from=${encodeURIComponent(`/firms/${firm.slug}`)}&amp;follow=${encodeURIComponent(l.key)}" rel="nofollow" data-follow="${esc(l.key)}">Tell me when it opens<span class="visually-hidden">: ${esc(titleOf(l))}</span></a></p>`;
+    : `<p class="follow-line"><a class="follow-toggle" href="/signup?from=${encodeURIComponent(`/firms/${firm.slug}`)}&amp;follow=${encodeURIComponent(l.key)}${closes ? "&amp;closes=1" : ""}" rel="nofollow" data-follow="${esc(l.key)}"${closes ? " data-closes" : ""}>${closes ? "Remind me before it closes" : "Tell me when it opens"}<span class="visually-hidden">: ${esc(titleOf(l))}</span></a></p>`;
   return `<li class="firm-row ${LIGHT[lightOf(l, now)]}${shared ? " is-shared" : ""}"${id ? ` id="${anchor(l.key)}"` : ""} data-type="${typeOf(l)?.id ?? "other"}">
   <div class="firm-row-main">${title}${details.length ? `<p class="meta">${details.map(esc).join("\u00a0· ")}</p>` : ""}${steps.length ? `<ol class="apply-steps" aria-label="How you apply">${steps.map((t) => `<li>${esc(t)}</li>`).join("")}</ol>` : ""}</div>
   ${follow}

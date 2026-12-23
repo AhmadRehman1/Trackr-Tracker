@@ -636,7 +636,7 @@ function Firm({ firm, open, onToggle, showKind, data, listStatus, saveProgress, 
       {open && (
         <ol className="rows" id={id}>
           {firm.rows.map(({ item: l, leaving }, i) => (
-            <Card key={l.key} compact showKind={showKind === "notSpring" ? l.kind !== "Spring week" : showKind} listing={l} progress={data.progress[l.key]} firstUpload={data.firstUpload} listStatus={listStatus} saveProgress={saveProgress} showToast={showToast} index={i} leaving={leaving} demo={demo} onTag={onTag} />
+            <Card key={l.key} compact showKind={showKind === "notSpring" ? l.kind !== "Spring week" : showKind} listing={l} progress={data.progress[l.key]} firstUpload={data.firstUpload} listStatus={listStatus} saveProgress={saveProgress} showToast={showToast} index={i} leaving={leaving} demo={demo} emailsOff={data.me?.emailsOn === false} onTag={onTag} />
           ))}
         </ol>
       )}

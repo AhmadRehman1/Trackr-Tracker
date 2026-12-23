@@ -185,6 +185,61 @@ test("\"Tell me when it opens\" on something not open yet: on, saved, still on a
   await expect.poll(async () => (await savedTracker(request, token)).progress["higherin:4"]?.follow ?? false).toBe(false);
 });
 
+test("\"Remind me before it closes\" on something open: by keyboard, saved, gone once applied, and it can be turned off when it's too late to promise", async ({ page, request, tokens }, testInfo) => {
+  // The Settings test's person: it leaves their applications alone, so the two can run side by side.
+  const token = tokens[`settings-${testInfo.project.name}`];
+  const auth = { Authorization: `Bearer ${token}` };
+  await request.put("/api/progress/trackr%3A2", { headers: auth, data: { follow: false, status: "not_started" } });
+  const following = async () => (await savedTracker(request, token)).progress["trackr:2"]?.follow ?? false;
+  const all = () => page.getByRole("button", { name: /^All\b/ }).click();
+  await page.goto(`/opportunities#t=${token}`);
+  await all();
+  const row = card(page, "J.P. Morgan");
+  // An event with no closing date has nothing to remind them of; one closing in 2 days still does.
+  await expect(card(page, "KPMG").locator(".follow-toggle")).toHaveCount(0);
+  await expect(card(page, "Goldman Sachs").getByRole("button", { name: /^Remind me before it closes/ })).toBeVisible();
+
+  const button = row.getByRole("button", { name: /^Remind me before it closes ?: Markets Spring Insight$/ });
+  await expect(button).toHaveAttribute("aria-pressed", "false");
+  await button.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("We’ll remind you before J.P. Morgan closes. Mark it as applied and we’ll stop.")).toBeVisible();
+  const on = row.getByRole("button", { name: /^We’ll remind you before it closes/ });
+  await expect(on).toHaveAttribute("aria-pressed", "true");
+  await expect(on).toBeFocused();
+  await expect.poll(following).toBe(true);
+
+  // The day before, the last reminder may have gone: it says only that they follow it, and can be turned off.
+  await page.clock.setFixedTime(new Date(Date.now() + 24 * 86_400_000));
+  await page.reload();
+  await all();
+  const late = row.getByRole("button", { name: /^Following ?: Markets/ });
+  await expect(late).toHaveAttribute("aria-pressed", "true");
+  await late.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("You’ve stopped following J.P. Morgan.")).toBeVisible();
+  await expect(row.locator(".follow-toggle")).toHaveCount(0);
+  await expect(row.getByRole("combobox")).toBeFocused();
+  await expect.poll(following).toBe(false);
+
+  // Marked as applied: the reminders stop, so it isn't offered.
+  await page.clock.setFixedTime(new Date());
+  await request.put("/api/progress/trackr%3A2", { headers: auth, data: { follow: true, status: "applied" } });
+  await page.reload();
+  await page.getByRole("tab", { name: "Opportunities" }).click();
+  await all();
+  await expect(card(page, "Goldman Sachs")).toBeVisible();
+  await expect(page.getByRole("button", { name: /remind you before it closes/ })).toHaveCount(0);
+});
+
+test("the morning email's \"See everything closing within 7 days\" opens the tracker on just that, whatever the type", async ({ page, tokens }) => {
+  await page.goto(`/?soon=1#t=${tokens.reader}`);
+  // The seed's one listing closing this week, and none of the later ones, internships or events.
+  await expect(page.locator(".firm-group")).toHaveCount(1);
+  await expect(page.locator(".firm-group")).toContainText("Goldman Sachs");
+  await expect(page.getByRole("button", { name: /^All\b/ })).toHaveAttribute("aria-pressed", "true");
+});
+
 test("Settings says when there are changes to save, then saves them", async ({ page, request, tokens }, testInfo) => {
   const token = tokens[`settings-${testInfo.project.name}`];
   await page.goto(`/opportunities#t=${token}`);

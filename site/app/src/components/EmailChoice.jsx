@@ -3,9 +3,9 @@ import { useApp } from "../App.jsx";
 
 // What the panel says, by the emails someone gets now.
 const COPY = {
-  daily: "You can get one roundup on Mondays instead, or only hear when a programme you follow opens (tap “Tell me when it opens” on anything not open yet), or stop them. Your tracker stays as it is.",
-  weekly: "You can only hear when a programme you follow opens, or stop the Monday roundup too. Your tracker stays as it is.",
-  follows: "You only get an email when something you follow opens, or one of your own dates is near. This stops those too. Your tracker stays as it is.",
+  daily: "You can get one roundup on Mondays instead, or only hear when a programme you follow opens or is about to close (tap “Tell me when it opens” or “Remind me before it closes” on it), or stop them. Your tracker stays as it is.",
+  weekly: "You can only hear when a programme you follow opens or is about to close, or stop the Monday roundup too. Your tracker stays as it is.",
+  follows: "You only get an email when something you follow opens or is about to close, or one of your own dates is near. This stops those too. Your tracker stays as it is.",
 };
 
 /**
@@ -46,7 +46,7 @@ export default function EmailChoice() {
             </button>
           )}
           {now !== "follows" && (
-            <button type="button" className="button quiet lift" onClick={() => choose({ frequency: "follows", emailsOn: true }, "Only when something you follow opens, and your own dates.")}>
+            <button type="button" className="button quiet lift" onClick={() => choose({ frequency: "follows", emailsOn: true }, "Only when something you follow opens or is about to close, and your own dates.")}>
               Only what I follow
             </button>
           )}

@@ -179,6 +179,59 @@ test("on a firm page: a visitor's \"Tell me when it opens\" goes to sign-up; som
   await expect(page.getByRole("button", { name: /^We’ll email you when it opens/ })).toHaveAttribute("aria-pressed", "true");
 });
 
+test("a visitor taps \"Remind me before it closes\", signs up, and is told only what's true, with emails on and off", async ({ page, request }, testInfo) => {
+  const address = newAddress("reminded", testInfo);
+  // On the list, and on the firm's page (nav.js keeps where they came from).
+  await page.goto("/opportunities");
+  await page.getByRole("button", { name: /^All\b/ }).click();
+  await expect(card(page, "J.P. Morgan").getByRole("link", { name: /^Remind me before it closes/ })).toHaveAttribute("href", "/signup?from=%2Fopportunities&follow=trackr%3A2&closes=1");
+  await page.goto("/firms/jp-morgan?ref=society");
+  const link = page.getByRole("link", { name: /^Remind me before it closes/ });
+  await expect(link).toHaveAttribute("href", "/signup?from=%2Ffirms%2Fjp-morgan&ref=society&follow=trackr%3A2&closes=1");
+  await link.click();
+  await expect(page.locator("#signup-lede")).toHaveText("Enter your email and we’ll send your private link. Open it, and we’ll remind you before this programme closes.");
+  await page.getByLabel("Email address").fill(address);
+  await page.getByRole("button", { name: "Get my tracker" }).click();
+  await expect(page.getByRole("heading", { name: "Check your inbox" })).toBeVisible();
+
+  const emailed = (await emailTo(request, address)).text.match(/http:\/\/127\.0\.0\.1:\d+\/#t=[\w-]+&follow=trackr%3A2/)?.[0];
+  expect(emailed, "the emailed link carries the programme").toBeTruthy();
+  await page.goto(emailed);
+  await expect(page.getByText("We’ll remind you before J.P. Morgan closes. Mark it as applied and we’ll stop.")).toBeVisible();
+  const token = emailed.match(/#t=([\w-]+)/)[1];
+  await expect.poll(async () => (await savedTracker(request, token)).progress["trackr:2"]?.follow).toBe(true);
+  await skipSetup(page);
+
+  // The firm's page shows it's on, on both of its buttons when it's the one they were sent.
+  await page.goto("/firms/jp-morgan?l=trackr%3A2");
+  const on = page.getByRole("button", { name: /^We’ll remind you before it closes/ });
+  await expect(on).toHaveCount(2);
+  await on.first().click();
+  await expect(page.getByRole("button", { name: /^Remind me before it closes/ })).toHaveCount(2);
+  await expect.poll(async () => (await savedTracker(request, token)).progress["trackr:2"]?.follow ?? false).toBe(false);
+
+  // Emails off: it can still be followed, but nothing says a reminder will come.
+  await request.put("/api/me/emails", { headers: { Authorization: `Bearer ${token}` }, data: { on: false } });
+  await page.reload();
+  await page.getByRole("button", { name: /^Remind me before it closes/ }).first().click();
+  await expect(page.getByRole("button", { name: /^Following, but your emails are off/ })).toHaveCount(2);
+  await page.goto("/opportunities");
+  await page.getByRole("button", { name: /^All\b/ }).click();
+  const row = card(page, "J.P. Morgan").getByRole("button", { name: /^Following, but your emails are off/ });
+  await expect(row).toHaveAttribute("aria-pressed", "true");
+  await row.click();
+  await card(page, "J.P. Morgan").getByRole("button", { name: /^Remind me before it closes/ }).click();
+  await expect(page.getByText("You’re following J.P. Morgan, but your emails are off. Turn them on in Settings to hear from us.")).toBeVisible();
+  await expect(page.getByText(/We’ll remind you/)).toHaveCount(0);
+});
+
+test("the sign-up page's words change only for the values it knows", async ({ page }) => {
+  for (const closes of ["", "0", "true", "%3Cb%3Ehi%3C%2Fb%3E"]) {
+    await page.goto(`/signup?follow=trackr%3A2&closes=${closes}`);
+    await expect(page.locator("#signup-lede")).toHaveText("Enter your email and we’ll send your private link. Open it, and we’ll email you the morning this programme opens.");
+  }
+});
+
 test("the owner makes a friend's referral link, and someone who joins through it counts for that friend", async ({ page, browser, request, tokens }, testInfo) => {
   // The owner's Stats tab: a link for this friend (named per run, as the browsers share the owner).
   const friend = `Friend ${testInfo.project.name} ${Date.now()}`;

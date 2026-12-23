@@ -37,7 +37,8 @@ test("a firm's tower has a floor for each programme, lit as it is on the list, a
   // From the top down, it's the list's own order.
   const down = await page.evaluate(() => [...document.querySelectorAll(".firm-row[id]")].map((r) => document.querySelector(`a.floor[href="#${r.id}"]`).getBoundingClientRect().top));
   expect(down).toEqual([...down].sort((a, b) => a - b));
-  await expect(page.getByRole("link", { name: "Bonds Summer Analyst" })).toHaveCount(1);
+  // Its row's link, and no second one from the tower (its "Remind me before it closes" names it too).
+  await expect(page.getByRole("link", { name: "Bonds Summer Analyst" }).and(page.locator(":not(.follow-toggle)"))).toHaveCount(1);
   expect(await page.locator(".firm-tower a").evaluateAll((all) => all.every((a) => a.getAttribute("tabindex") === "-1" && a.closest("[aria-hidden=true]")))).toBe(true);
 });
 

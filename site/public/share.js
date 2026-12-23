@@ -24,7 +24,8 @@ for (const button of document.querySelectorAll("[data-share]")) {
   });
 }
 
-// "Tell me when it opens" on the firm pages. Without a tracker on this
+// "Tell me when it opens" and "Remind me before it closes" on the firm pages
+// (the words as in site/app/src/lib/follow.js). Without a tracker on this
 // device it's a link to sign up, which follows the programme once the
 // emailed link is opened. With one, it follows (or stops following) straight
 // away, with this device's private link, like the button in the tracker.
@@ -36,18 +37,28 @@ for (const button of document.querySelectorAll("[data-share]")) {
     // storage blocked: a visitor, as far as this page can tell
   }
   if (token) {
-    const buttons = new Map();
+    // The programme someone was sent is on its firm's page twice: both of its buttons change together.
+    const buttons = [];
+    // Whether they get emails at all: not known until the server says, and nothing's promised before then.
+    let emails = null;
+    const paint = ({ button, label, closes }, on) => {
+      button.setAttribute("aria-pressed", String(on));
+      if (!on) label.textContent = closes ? "Remind me before it closes" : "Tell me when it opens";
+      else if (emails === null) label.textContent = "Following";
+      else if (!emails) label.textContent = "Following, but your emails are off";
+      else label.textContent = closes ? "We’ll remind you before it closes" : "We’ll email you when it opens";
+    };
     for (const link of document.querySelectorAll("a[data-follow]")) {
       const key = link.dataset.follow;
       const button = document.createElement("button");
       button.type = "button";
       button.className = link.className;
-      button.setAttribute("aria-pressed", "false");
       const label = document.createElement("span");
-      label.textContent = "Tell me when it opens";
+      const it = { key, button, label, closes: "closes" in link.dataset };
+      paint(it, false);
       button.append(label, ...[...link.querySelectorAll(".visually-hidden")].map((n) => n.cloneNode(true)));
       link.replaceWith(button);
-      buttons.set(key, { button, label });
+      buttons.push(it);
       button.addEventListener("click", async () => {
         const on = button.getAttribute("aria-pressed") !== "true";
         try {
@@ -57,26 +68,21 @@ for (const button of document.querySelectorAll("[data-share]")) {
             body: JSON.stringify({ follow: on }),
           });
           // An old link on this device: sign in again, and it follows once the new link is opened.
-          if (res.status === 401) return location.assign(`/signin?follow=${encodeURIComponent(key)}`);
+          if (res.status === 401) return location.assign(`/signin?follow=${encodeURIComponent(key)}${it.closes ? "&closes=1" : ""}`);
           if (!res.ok) throw new Error(String(res.status));
-          button.setAttribute("aria-pressed", String(on));
-          label.textContent = on ? "We’ll email you when it opens" : "Tell me when it opens";
+          for (const b of buttons) if (b.key === key) paint(b, on);
         } catch {
           label.textContent = "Couldn’t save: try again";
         }
       });
     }
     // Show what's already followed (a short list of keys, not the whole tracker).
-    if (buttons.size > 0) {
+    if (buttons.length > 0) {
       fetch("/api/me/follows", { headers: { Authorization: `Bearer ${token}` } })
-        .then((res) => (res.ok ? res.json() : { follows: [] }))
-        .then(({ follows }) => {
-          for (const key of follows) {
-            const found = buttons.get(key);
-            if (!found) continue;
-            found.button.setAttribute("aria-pressed", "true");
-            found.label.textContent = "We’ll email you when it opens";
-          }
+        .then((res) => (res.ok ? res.json() : Promise.reject(res.status)))
+        .then(({ follows, emailsOff }) => {
+          emails = !emailsOff;
+          for (const it of buttons) if (follows.includes(it.key) || it.button.getAttribute("aria-pressed") === "true") paint(it, true);
         })
         .catch(() => {});
     }

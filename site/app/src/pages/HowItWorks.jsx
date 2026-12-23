@@ -64,7 +64,7 @@ export default function HowItWorks() {
           <h2 className="section-title" id="email-title">One short email, at 6am</h2>
           <ul className="email-points">
             <li><strong>What opened yesterday.</strong> New spring weeks, internships, placements and events, grouped by type.</li>
-            <li><strong>What’s about to close.</strong> Anything due in the next two weeks that you haven’t applied to.</li>
+            <li><strong>What’s about to close.</strong> Anything due in the next two weeks that you haven’t applied to, with the programmes you follow first.</li>
             <li><strong>Your own next steps.</strong> Tests and interviews due today or tomorrow, with practice links.</li>
           </ul>
           <p className="hint">Daily or weekly, or off. Change it any time in Settings.</p>
