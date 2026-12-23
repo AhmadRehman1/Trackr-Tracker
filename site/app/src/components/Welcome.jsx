@@ -6,6 +6,7 @@ import { firmDrills } from "../lib/firm-drills.js";
 import { matchingListings, resolveType } from "../lib/listings.js";
 import { liveNumbers } from "../lib/live.js";
 import { flash, reducedMotion, stagger } from "../lib/motion.jsx";
+import { isWide } from "./Finder.jsx";
 import StatsBar from "./StatsBar.jsx";
 
 // Today in London, where the listings are checked: "Thursday 17 December".
@@ -68,21 +69,27 @@ export default function Welcome({ tab }) {
   const line = parts.length ? `${parts.join(", and ")}.` : "Nothing’s due this week. New programmes arrive in your email at 6am.";
   const lede = line.charAt(0).toUpperCase() + line.slice(1);
 
-  const show = (el) => el?.scrollIntoView({ block: "center", behavior: reducedMotion() ? "auto" : "smooth" });
+  const show = (el, block = "center") => el.scrollIntoView({ block, behavior: reducedMotion() ? "auto" : "smooth" });
+  /** Once the other tab has drawn it: the board's own code can still be on its way (App.jsx, Part). */
+  const whenDrawn = (id, then, tries = 50) =>
+    setTimeout(() => {
+      const el = document.getElementById(id);
+      if (el) then(el);
+      else if (tries) whenDrawn(id, then, tries - 1);
+    }, 120);
+  /** To what the list now holds. Beside its search on wide screens; on phones the list is a screen below that, so to the list itself, its search held in the bar above. */
+  const showList = () => (isWide() ? whenDrawn("q", (el) => show(el)) : whenDrawn("cards", (el) => show(el, "start")));
   /** To a card on the board, or to the firm's programmes in the list (a search for it, which Clear undoes), switching tab first if it's on the other one. */
   const go = (row) => {
     if (row.tab === "browse") {
       updateView({ ...DEFAULT_VIEW, tab: "browse", q: row.l.company });
-      return setTimeout(() => show(document.getElementById("q")), 120);
+      return showList();
     }
-    const find = () => {
-      const el = document.getElementById(`card-${row.l.key}`);
+    if (tab !== "mine") updateView({ tab: "mine" });
+    whenDrawn(`card-${row.l.key}`, (el) => {
       show(el);
-      if (el) flash(el);
-    };
-    if (tab === "mine") return find();
-    updateView({ tab: "mine" });
-    setTimeout(find, 120);
+      flash(el);
+    });
   };
 
   return (
@@ -143,7 +150,7 @@ export default function Welcome({ tab }) {
                 className="link-button"
                 onClick={() => {
                   updateView({ ...DEFAULT_VIEW, tab: "browse", soon: true });
-                  setTimeout(() => show(document.getElementById("q")), 120);
+                  showList();
                 }}
               >
                 {moreClosing} more closing this week

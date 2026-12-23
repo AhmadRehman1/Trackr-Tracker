@@ -172,13 +172,17 @@ test("scrolling moves nothing but the page, and nothing you tab to is under the 
   await firm(page, "Fund 05").getByRole("button").first().focus();
   for (let i = 0; i < 12; i++) {
     await page.keyboard.press("Shift+Tab");
-    const covered = await page.evaluate(() => {
-      const el = document.activeElement;
-      const r = el.getBoundingClientRect();
-      const on = document.elementFromPoint(r.left + 24, r.top + 4);
-      return el.contains(on) ? null : `${el.textContent.trim()} under ${on?.className}`;
-    });
-    expect(covered).toBeNull();
+    // Asked until it's so: Safari scrolls to what has the focus a moment after giving it, not in the same step as Chrome does.
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const el = document.activeElement;
+          const r = el.getBoundingClientRect();
+          const on = document.elementFromPoint(r.left + 24, r.top + 4);
+          return el.contains(on) ? null : `${el.textContent.trim()} under ${on?.className}`;
+        }),
+      )
+      .toBeNull();
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
 });
