@@ -90,3 +90,36 @@ test("fromText spots rolling deadlines", () => {
 });
 
 
+
+const rollingIn = (text) => fromText(text)?.rolling ?? null;
+
+test("fromText: no deadline at all is rolling, in the firms' own words (22 Dec 2026)", () => {
+  for (const text of [
+    // Cambridge Consultants, TTP, Burns & McDonnell, PKF Smith Cooper, StepStone, Arbuthnot Latham
+    "There is no deadline for this role, as we recruit on a rolling basis. Once the position is filled, we will close the advert.",
+    "We recruit on a rolling basis, so although there is no application deadline, the advert will close once all spaces have been filled.",
+    "This job posting will remain open a minimum of 72 hours and on an ongoing basis until filled.",
+    "We don’t have set application windows for our work experience opportunities. You can apply at any time.",
+    "Applications will be reviewed on an ongoing basis.",
+    "Applications for this programme will be open until we receive enough applications.",
+  ]) assert.equal(rollingIn(text), true, text);
+});
+
+test("fromText: what isn't rolling", () => {
+  // Said outright (L.E.K.).
+  assert.equal(rollingIn("We do not review applications on a rolling basis, and aim to get back to applicants within four weeks."), false);
+  assert.equal(rollingIn("Applications are not reviewed on a rolling basis."), false);
+  for (const text of [
+    // May close early, but there's a closing date (Nationwide, Bosch).
+    "If we receive a high volume of relevant applications, we may close the advert earlier than the advertised date, so please apply as soon as you can.",
+    "Please note, we reserve the right to close this vacancy at any time so we encourage candidates to apply as soon as possible.",
+    // Another programme on the same page (Capula's graduate scheme, TikTok's MBA roles).
+    "On occasion, we consider direct applications for the programme and these are reviewed on a rolling basis.",
+    "Our MBA opportunities open from fall through the end of spring and are posted and filled on a rolling basis, so early engagement is encouraged.",
+    "Our graduate programme recruits on a rolling basis.",
+    // Not about applying.
+    "You will get feedback on an ongoing basis.",
+    "She talks about the support she has received from her colleagues.",
+    "No closing date has been set yet.",
+  ]) assert.equal(rollingIn(text), null, text);
+});
