@@ -4458,3 +4458,39 @@ html.on-list { --under: var(--head, 72px); scroll-padding-top: calc(var(--under)
 .owner-forms .rev-form, .owner-forms .ref-form { padding: 20px 24px 24px; border-radius: 10px; background: var(--surface); }
 .owner-forms :is(.rev-form, .ref-form) :is(input, textarea) { background: var(--bg); }
 .owner-forms #reviews { margin-top: 0; }
+
+/* ---- What's closing, day by day (/closing, site/src/closing.js) ----
+   A tower for each day, standing on the page's own line of figures. */
+.closing-top.page-top:has(> .head-figures) > .page-head { padding-bottom: 0; }
+.day-towers { position: relative; z-index: 1; display: flex; align-items: flex-end; min-height: 210px; padding-bottom: 28px; margin-bottom: calc(-1 * clamp(20px, 2vw, 32px)); }
+.day-towers > * { position: relative; flex: 1; min-width: 0; padding: 24px 1px 0; border-bottom: 1px solid rgb(226 242 244 / 0.22); }
+.day-towers svg { display: block; fill: var(--lit); }
+.day-towers .is-hot svg { fill: var(--hot); }
+.day-towers span { position: absolute; left: 1px; top: calc(100% + 7px); font-size: 12px; line-height: 1.4; font-style: normal; white-space: nowrap; color: var(--muted); }
+.day-towers a:hover { background: rgb(226 242 244 / 0.09); }
+.closing-top > .tower-key { grid-column: 1 / -1; padding: 0 0 24px; justify-self: start; max-width: none; }
+.closing-top.page-top > .head-figures { margin-top: 0; }
+/* Its own towers are the city here, so only the dawn is behind them. */
+.closing-top.page-top > .head-figures::after { height: 240px; background: radial-gradient(60% 100% at 72% 100%, rgb(255 160 84 / 0.34), transparent); -webkit-mask: none; mask: none; }
+.closing-layout.firm-layout { grid-template-columns: minmax(0, 920px); }
+.date-group[id] { scroll-margin-top: 88px; }
+.day-firms { padding: 0 20px; border-radius: calc(var(--radius) + 6px); background: var(--surface); box-shadow: 0 1px 2px rgb(6 40 52 / 0.08); }
+.day-firm { padding: 16px 0 8px; border-bottom: 1px solid var(--border); }
+.day-firm[hidden] { display: none; }
+.day-firm:last-child { border-bottom: 0; }
+.day-firm h4 { margin: 0; font-size: 17px; font-weight: 650; line-height: 1.35; letter-spacing: -0.01em; }
+.content-page main section .day-firm h4 a { color: var(--text); text-decoration: none; }
+.content-page main section .day-firm h4 a:hover { color: var(--accent); text-decoration: underline; }
+.day-firm ul { list-style: none; margin: 0; padding: 0; }
+.day-firm .firm-row { padding: 8px 0; border-bottom: 0; }
+.day-firm .firm-row::before { content: none; }
+.day-firm .firm-row .title { font-size: 16px; font-weight: 500; }
+.day-firm .firm-row a.title::after { inset: 0; }
+.day-firm .firm-row .meta { margin-top: 2px; }
+@media (max-width: 759px) {
+  .day-firms { padding: 0 16px; }
+  .day-firm .firm-row .follow-line { margin-top: 0; }
+}
+.closing-rest { margin: 72px 0 0; }
+.closing-rest p { max-width: 38em; margin: 12px 0 0; line-height: 1.6; color: var(--muted); }
+@media (forced-colors: active) { .day-towers { forced-color-adjust: none; } }

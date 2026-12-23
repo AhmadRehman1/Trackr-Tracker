@@ -16,6 +16,7 @@ import { canSend, send } from "./mail.js";
 import { bootText, isPast, renderPage, sitemap, today } from "./seo.js";
 import { reviewInput, reviewsBody } from "./reviews.js";
 import { cardKit, drawCard, H as CARD_H, png, W as CARD_W } from "./card.js";
+import { closingBody, closingMeta } from "./closing.js";
 import { breadcrumbs, firmBody, firmCard, firmMeta, firmsIndexBody, firmsOf, hasPage, indexedFirms, inTemplate } from "./firms.js";
 import { MAX_PICKS, askModel, asksAsFirstYear, isAllowanceError, kindsOf, pickInput, readPicks, readRequest, readSearch, searchInput, shortlist, wordsPlan } from "./suggest.js";
 import { YEARS } from "../app/src/lib/types.js";
@@ -121,6 +122,8 @@ async function pageResponse(request, env, url) {
   // A page for each firm, and an A to Z of them (see firms.js).
   const firmPath = /^\/firms(?:\/([a-z0-9-]{1,80}))?\/?$/.exec(url.pathname);
   if (firmPath && env.ASSETS && env.DB && (request.method === "GET" || request.method === "HEAD")) return edgeCached(request, env, () => firmPage(env, url, request, firmPath[1] ?? null));
+  // What closes in the next few weeks, whichever firm it is (see closing.js).
+  if (/^\/closing\/?$/.test(url.pathname) && env.ASSETS && env.DB && (request.method === "GET" || request.method === "HEAD")) return edgeCached(request, env, () => closingPage(env, url, request));
   // The picture a firm's page shows when it's shared (see card.js).
   const card = /^\/card\/([a-z0-9-]{1,80})\.png$/.exec(url.pathname);
   if (card && env.ASSETS && env.DB && request.method === "GET") return edgeCached(request, env, () => firmPicture(env, url, card[1]));
@@ -2047,6 +2050,21 @@ async function appPage(env, url, request, page) {
 }
 
 let kit = null; // the night and the letters the pictures are drawn from, kept while this Worker lives
+
+/** /closing: drawn inside faq.html's header and footer, like the firm pages. */
+async function closingPage(env, url, request) {
+  const asset = await env.ASSETS.fetch(new Request(new URL("/faq", url), request));
+  if (!asset.ok) return asset;
+  const html = await asset.text();
+  const { firms } = await firmsToday(env.DB);
+  const headers = new Headers(asset.headers);
+  headers.delete("Content-Length");
+  headers.delete("ETag");
+  headers.set("Content-Type", "text/html; charset=utf-8");
+  headers.set("Cache-Control", "public, max-age=0, must-revalidate");
+  const page = inTemplate(html, { ...closingMeta(firms), url: `${url.origin}/closing`, body: closingBody(firms), script: "/firms.js" });
+  return new Response(request.method === "HEAD" ? null : page, { status: 200, headers });
+}
 
 /** /card/<slug>.png: a firm's tower as it is today. If it can't be drawn, the site's own preview picture. */
 async function firmPicture(env, url, slug) {

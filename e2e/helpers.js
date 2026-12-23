@@ -6,7 +6,7 @@ export { expect };
 
 export const STATIC_PAGES = ["/how-it-works.html", "/whats-new.html", "/faq.html", "/signup.html", "/test-prep.html", "/privacy.html", "/terms.html", "/accessibility.html"];
 // Drawn by the Worker from the listings (site/src/firms.js).
-export const FIRM_PAGES = ["/firms", "/firms/goldman-sachs", "/firms/goldman-sachs?l=trackr%3A1"];
+export const FIRM_PAGES = ["/closing", "/firms", "/firms/goldman-sachs", "/firms/goldman-sachs?l=trackr%3A1"];
 
 export const test = base.extend({
   /** Personal-link tokens of the people e2e/seed.js added, by name. */

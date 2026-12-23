@@ -12,7 +12,7 @@ function unfold(row) {
 }
 
 {
-  // A long list, narrowed to one kind of programme.
+  // A long list, narrowed to one kind of programme (or, on /closing, what first years can apply for).
   const kinds = document.getElementById("firm-kinds");
   if (kinds) {
     kinds.hidden = false;
@@ -25,10 +25,10 @@ function unfold(row) {
       for (const c of chips) c.setAttribute("aria-pressed", String(c === chip));
       for (const section of sections) {
         const rows = [...section.querySelectorAll(".firm-row")];
-        for (const row of rows) row.hidden = !!kind && row.dataset.type !== kind;
+        for (const row of rows) row.hidden = !!kind && row.dataset.type !== kind && !(kind === "first" && "first" in row.dataset);
         // What's folded away shows while the list is narrowed, or a match could be out of sight.
         for (const more of section.querySelectorAll(".more-rows")) more.open = !!kind;
-        for (const part of [section, ...section.querySelectorAll(".date-group, .more-rows")]) part.hidden = !part.querySelector(".firm-row:not([hidden])");
+        for (const part of [section, ...section.querySelectorAll(".date-group, .day-firm, .more-rows")]) part.hidden = !part.querySelector(".firm-row:not([hidden])");
         section.querySelector(".count").textContent = rows.filter((r) => !r.hidden).length;
       }
     });

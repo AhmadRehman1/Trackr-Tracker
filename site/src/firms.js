@@ -80,6 +80,9 @@ const TYPES = [
 // The tabs' kinds as words for a headline: "spring weeks", "internships".
 const PLURAL = { spring: "spring weeks", insight: "insight days", internships: "internships", placements: "placements", work: "work experience", events: "events" };
 
+/** The same kinds with those words, for a page about more than one firm (closing.js). */
+export const KINDS = TYPES.map((t) => ({ ...t, plural: PLURAL[t.id] }));
+
 /** The recruiting year students search for: from August, next year's programmes. */
 export function cycleYear(now = new Date()) {
   return now.getUTCMonth() >= 7 ? now.getUTCFullYear() + 1 : now.getUTCFullYear();
@@ -171,8 +174,8 @@ function whatItHas(firm) {
 
 const soon = (iso, now) => (Date.parse(`${iso}T00:00:00Z`) - Date.parse(`${now}T00:00:00Z`)) / 86_400_000 <= 7;
 /** How a programme is lit, as everywhere on the site (Skyline.jsx lightOf): 2 in its last week, 1 taking applications, 0 not open (yet). */
-const lightOf = (l, now) => (!isOpen(l, now) ? 0 : l.deadline && soon(l.deadline, now) ? 2 : 1);
-const LIGHT = ["is-dim", "is-lit", "is-hot"];
+export const lightOf = (l, now) => (!isOpen(l, now) ? 0 : l.deadline && soon(l.deadline, now) ? 2 : 1);
+export const LIGHT = ["is-dim", "is-lit", "is-hot"];
 
 function whenOf(l, now) {
   if (l.deadline) return { text: `Closes ${day(l.deadline)}`, urgent: soon(l.deadline, now) };
@@ -193,12 +196,15 @@ const notYet = (l) => ["opening", "due"].includes(deadlineStatus({ ...l, active:
 
 const daysTo = (date, now) => Math.round((Date.parse(date) - Date.parse(now)) / 86_400_000);
 /** "15 January", with the year when it's most of a year away. */
-const longDay = (iso, now) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC", ...(Math.abs(daysTo(iso, now)) > 300 ? { year: "numeric" } : {}) });
-const inDays = (iso, now) => {
+export const longDay = (iso, now) => (Math.abs(daysTo(iso, now)) > 300 ? LONG_YEAR : LONG).format(new Date(`${iso}T00:00:00Z`));
+// Made once each: making one for every date is most of a page's CPU time (as DAY in seo.js).
+const LONG = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", timeZone: "UTC" });
+const LONG_YEAR = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+export const inDays = (iso, now) => {
   const n = daysTo(iso, now);
   return n <= 0 ? "today" : n === 1 ? "tomorrow" : `in ${n} days`;
 };
-const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+export const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const lowerFirst = (s) => (/^[A-Z][a-z]/.test(s) ? s[0].toLowerCase() + s.slice(1) : s);
 
 /** What applying takes, in order: "Send CV, cover letter", then "Online test", "Interview". From the listing's own steps, where it has any. */
@@ -209,14 +215,9 @@ function stepsOf(l) {
 
 const SHARE_ICON = '<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 12V3M6.5 6L10 2.5L13.5 6M5 9H4v8h12V9h-1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-/**
- * One programme. Its date is its group's heading, so it isn't said here
- * (`dated` says it: the listing someone was sent stands on its own).
- */
-function row(l, firm, now, { shared = false, dated = false, id = true } = {}) {
+/** What's said under a programme's name: its kind, whether first years can apply, where and when. `dated`: its closing date too. */
+function detailsOf(l, now, dated = false) {
   const when = whenOf(l, now);
-  const open = isOpen(l, now);
-  const later = notYet(l);
   // An internship or placement says whether first years can apply (src/years.js), when it's known; anything else, only if they can't.
   const years = { yes: WIDE_KINDS.includes(l.kind) ? "Open to first years" : null, no: "Not for first years" }[firstYearsOf(l)] ?? null;
   // Its other details, without what the page says elsewhere (and every one is in the UK).
@@ -227,25 +228,41 @@ function row(l, firm, now, { shared = false, dated = false, id = true } = {}) {
   // The day it's on, unless its heading or its own details say so ("London, 7–9 April 2027").
   const sayDay = l.eventDate && (l.deadline || l.kind !== "Event") && !said.some((part) => part.includes(longDay(l.eventDate, now).split(" ")[1]));
   const early = l.deadline && deadlineStatus(l).id === "closingEarly" ? "May close early" : null;
-  const details = [dated ? (when?.text ?? (later ? "Opening later" : null)) : null, sayDay ? `${l.kind} on ${longDay(l.eventDate, now)}` : l.kind, years, ...said, early].filter(Boolean);
-  const title = external(l.url) ? `<a class="title" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(titleOf(l))}<span class="visually-hidden"> (opens in a new tab)</span></a>` : `<span class="title">${esc(titleOf(l))}</span>`;
+  return [dated ? (when?.text ?? (notYet(l) ? "Opening later" : null)) : null, sayDay ? `${l.kind} on ${longDay(l.eventDate, now)}` : l.kind, years, ...said, early].filter(Boolean);
+}
+
+const titleHtml = (l) => (external(l.url) ? `<a class="title" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(titleOf(l))}<span class="visually-hidden"> (opens in a new tab)</span></a>` : `<span class="title">${esc(titleOf(l))}</span>`);
+const metaHtml = (details) => (details.length ? `<p class="meta">${details.map(esc).join("\u00a0· ")}</p>` : "");
+
+/**
+ * "Tell me when it opens", or "Remind me before it closes" on what's open
+ * with two days or more left (the last reminder is at 6pm the evening
+ * before; site/app/src/lib/follow.js), or "Remind me if it gets a closing
+ * date" on what gives none: a link to sign up that follows it (nav.js adds
+ * where the visit came from, `from`); share.js makes it follow straight away
+ * for someone with a tracker on this device.
+ */
+function followHtml(l, from, now) {
+  const later = notYet(l);
+  const closes = isOpen(l, now) && l.deadline && daysTo(l.deadline, now) >= 2;
+  const undated = !later && !closes && awaitsDate(l);
+  if (!later && !closes && !undated) return "";
+  return `<p class="follow-line"><a class="follow-toggle" href="/signup?from=${encodeURIComponent(from)}&amp;follow=${encodeURIComponent(l.key)}${closes ? "&amp;closes=1" : undated ? "&amp;closes=date" : ""}" rel="nofollow" data-follow="${esc(l.key)}"${closes ? " data-closes" : undated ? ' data-closes="date"' : ""}>${closes ? "Remind me before it closes" : undated ? "Remind me if it gets a closing date" : "Tell me when it opens"}<span class="visually-hidden">: ${esc(titleOf(l))}</span></a></p>`;
+}
+
+/**
+ * One programme. Its date is its group's heading, so it isn't said here
+ * (`dated` says it: the listing someone was sent stands on its own).
+ */
+function row(l, firm, now, { shared = false, dated = false, id = true } = {}) {
+  const when = whenOf(l, now);
+  const open = isOpen(l, now);
   const steps = open ? stepsOf(l) : [];
   const share = `/firms/${firm.slug}?l=${encodeURIComponent(l.key)}`;
-  // "Tell me when it opens", or "Remind me before it closes" on what's open
-  // with two days or more left (the last reminder is at 6pm the evening
-  // before; site/app/src/lib/follow.js), or "Remind me if it gets a closing
-  // date" on what gives none: a link to sign up that follows it (nav.js adds
-  // where the visit came from); share.js makes it follow straight away for
-  // someone with a tracker on this device.
-  const closes = open && l.deadline && daysTo(l.deadline, now) >= 2;
-  const undated = !later && !closes && awaitsDate(l);
-  const follow = !later && !closes && !undated
-    ? ""
-    : `<p class="follow-line"><a class="follow-toggle" href="/signup?from=${encodeURIComponent(`/firms/${firm.slug}`)}&amp;follow=${encodeURIComponent(l.key)}${closes ? "&amp;closes=1" : undated ? "&amp;closes=date" : ""}" rel="nofollow" data-follow="${esc(l.key)}"${closes ? " data-closes" : undated ? ' data-closes="date"' : ""}>${closes ? "Remind me before it closes" : undated ? "Remind me if it gets a closing date" : "Tell me when it opens"}<span class="visually-hidden">: ${esc(titleOf(l))}</span></a></p>`;
   return `<li class="firm-row ${LIGHT[lightOf(l, now)]}${shared ? " is-shared" : ""}"${id ? ` id="${anchor(l.key)}"` : ""} data-type="${typeOf(l)?.id ?? "other"}">
-  <div class="firm-row-main">${title}${details.length ? `<p class="meta">${details.map(esc).join("\u00a0· ")}</p>` : ""}${steps.length ? `<ol class="apply-steps" aria-label="How you apply">${steps.map((t) => `<li>${esc(t)}</li>`).join("")}</ol>` : ""}</div>
-  ${follow}
-  ${external(l.url) && (!later || isDue(l)) ? `<span class="firm-go" aria-hidden="true"><span>${open ? "Apply" : ""}</span></span>` : ""}
+  <div class="firm-row-main">${titleHtml(l)}${metaHtml(detailsOf(l, now, dated))}${steps.length ? `<ol class="apply-steps" aria-label="How you apply">${steps.map((t) => `<li>${esc(t)}</li>`).join("")}</ol>` : ""}</div>
+  ${followHtml(l, `/firms/${firm.slug}`, now)}
+  ${external(l.url) && (!notYet(l) || isDue(l)) ? `<span class="firm-go" aria-hidden="true"><span>${open ? "Apply" : ""}</span></span>` : ""}
   <button type="button" class="share-button" data-share="${esc(share)}" data-share-title="${esc(`${firm.name}: ${titleOf(l)}`)}"${when ? ` data-share-when="${esc(when.text)}"` : ""} hidden>${SHARE_ICON}<span class="share-said">Share</span><span class="visually-hidden"> ${esc(titleOf(l))}</span></button>
 </li>`;
 }
@@ -261,11 +278,26 @@ function grouped(rows, of) {
   return [...groups.values()];
 }
 
+const dateHead = (g) => `<h3 class="date-head${g.light ? ` ${g.light}` : ""}">${g.what ? `<span class="date-what">${esc(g.what)}</span> ` : ""}<span class="date-big">${esc(g.big)}</span>${g.small ? ` <span class="date-small">${esc(g.small)}</span>` : ""}</h3>`;
+
 const dateGroup = (g, firm, now, sharedKey) => `<div class="date-group">
-  <h3 class="date-head${g.light ? ` ${g.light}` : ""}">${g.what ? `<span class="date-what">${esc(g.what)}</span> ` : ""}<span class="date-big">${esc(g.big)}</span>${g.small ? ` <span class="date-small">${esc(g.small)}</span>` : ""}</h3>
+  ${dateHead(g)}
   <ul class="firm-rows">
 ${g.rows.map((l) => row(l, firm, now, { shared: l.key === sharedKey })).join("\n")}
   </ul>
+</div>`;
+
+/** What closes on one day, whichever firm it is (/closing): `firms` is [{ firm, rows }], each named once. */
+export const dayGroup = (g, firms, now) => `<div class="date-group" id="${g.id}">
+  ${dateHead(g)}
+  <div class="day-firms">
+${firms
+  .map(
+    ({ firm, rows }) => `<div class="day-firm"><h4><a href="/firms/${firm.slug}">${esc(firm.name)}</a></h4>
+<ul>${rows.map((l) => `<li class="firm-row" data-type="${typeOf(l)?.id ?? "other"}"${forFirstYears(l) ? " data-first" : ""}><div class="firm-row-main">${titleHtml(l)}${metaHtml(detailsOf(l, now))}</div>${followHtml(l, "/closing", now)}</li>`).join("\n")}</ul></div>`,
+  )
+  .join("\n")}
+  </div>
 </div>`;
 
 /*
@@ -448,7 +480,7 @@ function applySection(firm, replies) {
 }
 
 /** Live figures beside a page's heading: up to three [number, label, light] as large figures; the light is the City's, beside its label. */
-function headFigures(items) {
+export function headFigures(items) {
   const shown = items.filter(([n]) => Number.isFinite(n)).slice(0, 3);
   if (!shown.length) return "";
   return `<dl class="head-figures">${shown.map(([n, label, light]) => `<div><dt${light ? ` class="${light}"` : ""}>${esc(label)}</dt><dd>${n.toLocaleString("en-GB")}</dd></div>`).join("")}</dl>`;
@@ -516,12 +548,7 @@ export function firmBody(firm, { sharedKey = null, now = today(), year = cycleYe
     ? `${firm.listings.length} ${firm.listings.length === 1 ? "programme" : "programmes"} listed${open.length ? `, ${open.length} taking applications now` : ", none taking applications yet"}${unsure ? `, ${unsure} ${unsure === 1 ? "date" : "dates"} not confirmed` : ""}${next ? `. Next closing date: ${day(next.deadline)}` : ""}${!open.length && events.length ? `. Next event: ${day(events.map((l) => l.eventDate).sort()[0])}` : ""}.`
     : `Nothing from ${firm.name} is listed right now. Programmes usually open between September and January, and we check every morning.`;
   const sections = groups.map(({ html }) => html).join("\n");
-  // A long list can be narrowed to one kind of programme (firms.js).
-  const types = TYPES.map((t) => [t, firm.listings.filter((l) => typeOf(l) === t).length]).filter(([, count]) => count);
-  const chips =
-    firm.listings.length >= 8 && types.length > 1
-      ? `<div class="firm-kinds" id="firm-kinds" role="group" aria-label="Kind of programme" hidden><button type="button" class="chip" data-kind="" aria-pressed="true">All <span class="count">${firm.listings.length}</span></button>${types.map(([t, count]) => `<button type="button" class="chip" data-kind="${t.id}" aria-pressed="false">${esc(t.label)} <span class="count">${count}</span></button>`).join("")}</div>\n`
-      : "";
+  const chips = kindChips(firm.listings);
   const closing = firm.listings.filter((l) => lightOf(l, now) === 2).length;
   const h1 = `${firm.name} ${whatItHas(firm)} ${year}`;
   return `<nav class="crumbs" aria-label="Breadcrumb"><a href="/firms">Firms</a> <span aria-hidden="true">/</span> <span aria-current="page">${esc(firm.name)}</span></nav>
@@ -565,6 +592,16 @@ ${applySection(firm, replies)}
 </aside>
 </div>
 ${likeSection(firm, firms, now) || '<p class="firm-back"><a href="/firms">Every firm, A to Z</a></p>'}`;
+}
+
+const forFirstYears = (l) => firstYearsOf(l) === "yes";
+
+/** A long list can be narrowed to one kind of programme, or to what `firstYears` can apply for (site/public/firms.js). */
+export function kindChips(listings, { firstYears = false } = {}) {
+  const types = TYPES.map((t) => [t, listings.filter((l) => typeOf(l) === t).length]).filter(([, count]) => count);
+  if (listings.length < 8 || types.length < 2) return "";
+  const first = firstYears ? listings.filter(forFirstYears).length : 0;
+  return `<div class="firm-kinds" id="firm-kinds" role="group" aria-label="Kind of programme" hidden><button type="button" class="chip" data-kind="" aria-pressed="true">All <span class="count">${listings.length}</span></button>${first ? `<button type="button" class="chip" data-kind="first" aria-pressed="false">First years can apply <span class="count">${first}</span></button>` : ""}${types.map(([t, count]) => `<button type="button" class="chip" data-kind="${t.id}" aria-pressed="false">${esc(t.label)} <span class="count">${count}</span></button>`).join("")}</div>\n`;
 }
 
 /** A firm as a tiny tower, a floor for each programme (up to 8): red closes within a week, amber is open, dark isn't yet. The same as Floors in site/app/src/components/Skyline.jsx. */

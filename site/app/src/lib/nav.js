@@ -12,6 +12,7 @@ export const PRODUCT = [
 ];
 
 export const RESOURCES = [
+  ["/closing", "Closing soon", "What closes in the next few weeks, day by day."],
   ["/firms", "Firms A to Z", "Every firm’s programmes, closing dates and tests."],
   ["/how-it-works", "How it works", "Three steps, about a minute."],
   ["/faq", "Questions", "Cost, privacy, where listings come from."],
