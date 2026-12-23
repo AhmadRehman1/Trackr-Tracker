@@ -226,12 +226,10 @@ test("\"Remind me before it closes\" on something open: by keyboard, saved, gone
   // Marked as applied: the reminders stop, so it isn't offered.
   await page.clock.setFixedTime(new Date());
   await request.put("/api/progress/trackr%3A2", { headers: auth, data: { follow: true, status: "applied" } });
-  await page.reload();
-  await page.getByRole("tab", { name: "Opportunities" }).click();
-  await all();
-  await expect(page.getByRole("button", { name: /^Remind me before it closes ?: Spring Week 2027/ })).toBeVisible();
-  await expect(card(page, "J.P. Morgan").first()).toBeVisible();
-  await expect(page.getByRole("button", { name: /remind you before it closes/ })).toHaveCount(0);
+  await page.goto("/?type=all&status=applied");
+  await expect(row).toBeVisible();
+  await expect(page.locator(".firm-group")).toHaveCount(1);
+  await expect(page.locator(".follow-toggle")).toHaveCount(0);
 });
 
 test("the morning email's \"See everything closing within 7 days\" opens the tracker on just that, whatever the type", async ({ page, tokens }) => {
