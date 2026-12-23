@@ -1,0 +1,138 @@
+import { test, beforeEach, after } from "node:test";
+import assert from "node:assert/strict";
+
+// SmartRecruiters' job boards, read from its ordinary pages (src/smartrecruiters.js).
+// The pages below are cut down from real ones saved on 23 December 2026.
+delete process.env.HTTPS_PROXY;
+delete process.env.https_proxy;
+const { MockAgent, setGlobalDispatcher, getGlobalDispatcher } = await import("undici");
+const { LISTED_ELSEWHERE, SMARTRECRUITERS, advertText, isSmartRecruitersJob, jobGone, listedJobs, newRun, searchJobs, smartRecruitersPage } = await import("../src/smartrecruiters.js");
+const { listingText } = await import("../src/years.js");
+SMARTRECRUITERS.gapMs = 0;
+
+const original = getGlobalDispatcher();
+after(() => setGlobalDispatcher(original));
+
+let asked;
+/** `answers`: { address: html, or [status, html, headers] }. */
+function web(answers) {
+  asked = [];
+  const agent = new MockAgent();
+  agent.disableNetConnect();
+  setGlobalDispatcher(agent);
+  agent
+    .get(() => true)
+    .intercept({ path: () => true, method: () => true })
+    .reply((req) => {
+      const url = req.origin + req.path;
+      asked.push(url);
+      const [statusCode, data, headers = {}] = [answers[url] ?? [404, ""]].flat();
+      return typeof statusCode === "number"
+        ? { statusCode, data, responseOptions: { headers: { "content-type": "text/html", ...headers } } }
+        : { statusCode: 200, data: statusCode, responseOptions: { headers: { "content-type": "text/html" } } };
+    })
+    .persist();
+}
+beforeEach(() => newRun());
+
+const link = (firm, id, slug, title, own = '<p class="details-desc job-desc"><span class="spl-me-1">Full-time</span></p>') =>
+  `<li class="opening-job job"><a href="https://jobs.smartrecruiters.com/${firm}/${id}-${slug}" aria-label="${title} - REF1" class="link--block details js-job-ad-link"><h4 class="details-title job-title">${title}</h4>${own}</a></li>`;
+const group = (heading, qty, jobs) => `<section data-qty="${qty}" class="openings-section opening opening--grouped js-group"><header><h3 class="opening-title title">${heading}</h3></header><ul>${jobs}</ul></section>`;
+const NONE = '<p id="st-noOpeningsFound" class="apologiser-message">No jobs found matching your search criteria</p>';
+
+test("listedJobs: each job with the place it's under, as S&W's list shows them", () => {
+  const html = group("Birmingham, United Kingdom", 1, link("SWGroup", "744000159421197", "audit", "12-Month Placement Programme, Audit, Birmingham (July 2027")) + group("Bristol, United Kingdom", 1, link("SWGroup", "744000159421289", "audit", "12-Month Placement Programme, Audit - Bristol (July 2027)"));
+  assert.deepEqual(listedJobs(html), {
+    cut: false,
+    jobs: [
+      { id: "744000159421197", title: "12-Month Placement Programme, Audit, Birmingham (July 2027", location: "Birmingham, United Kingdom" },
+      { id: "744000159421289", title: "12-Month Placement Programme, Audit - Bristol (July 2027)", location: "Bristol, United Kingdom" },
+    ],
+  });
+});
+
+test("listedJobs: a list with no headings, and one under departments, give each job's own place", () => {
+  const flat = `<section class="openings-section opening opening--columned"><ul>${link("PAConsulting", "744000167143160", "placement", "2027 Industrial Placement - Consulting (People &amp; Change) - Belfast", '<ul class="job-list"><li class="job-desc">Belfast, United Kingdom</li><li class="job-desc">Early careers</li></ul>')}</ul></section>`;
+  assert.deepEqual(listedJobs(flat).jobs, [{ id: "744000167143160", title: "2027 Industrial Placement - Consulting (People & Change) - Belfast", location: "Belfast, United Kingdom" }]);
+  const byDepartment = `<span class="browse button button--clean is-active"><spl-icon src="M 1"></spl-icon>Department</span>${group("Finance", 1, link("RocketInternet", "744000008455545", "intern", "M&amp;A and Investments Intern (US)", '<p class="details-desc job-desc"><span class="spl-me-1">New York, NY</span></p>'))}`;
+  assert.deepEqual(listedJobs(byDepartment).jobs, [{ id: "744000008455545", title: "M&A and Investments Intern (US)", location: "New York, NY" }]);
+});
+
+test("listedJobs: says when UK jobs were left off the page, but not when only jobs abroad were", () => {
+  const one = link("RolandBerger", "1", "intern", "Internship");
+  assert.equal(listedJobs(group("London, United Kingdom", 11, one)).cut, true);
+  assert.equal(listedJobs(group("Munich, Germany", 10, one)).cut, false);
+  const flat = (n) => `<section class="opening--columned"><ul>${Array.from({ length: n }, (_, i) => link("PAConsulting", String(100 + i), "x", "Consultant", '<li class="job-desc">London, United Kingdom</li>')).join("")}</ul></section>`;
+  assert.equal(listedJobs(flat(49)).cut, true, "a full page: there may be more below it");
+  assert.equal(listedJobs(flat(6)).cut, false);
+});
+
+test("listedJobs: no jobs is an empty list; a page that isn't a list is null, never 'no jobs'", () => {
+  assert.deepEqual(listedJobs(NONE), { jobs: [], cut: false });
+  assert.equal(listedJobs("<h1>Something went wrong</h1>"), null);
+});
+
+test("searchJobs: asks the ordinary list page for each word, and never the API", async () => {
+  const list = "https://careers.smartrecruiters.com/TTP1?search=";
+  web({ [`${list}internship`]: group("Cambridge, United Kingdom", 1, link("TTP1", "7", "summer", "Summer Internship")), [`${list}open+day`]: NONE, [`${list}placement`]: group("Cambridge, United Kingdom", 1, link("TTP1", "7", "summer", "Summer Internship")) });
+  const { jobs, cut } = await searchJobs("TTP1", ["internship", "open day", "placement"]);
+  assert.deepEqual([jobs.map((j) => j.id), cut], [["7"], false]);
+  assert.deepEqual(asked, [`${list}internship`, `${list}open+day`, `${list}placement`]);
+});
+
+test("searchJobs: a list that can't be read is an error, so nothing on it is taken as closed", async () => {
+  const at = "https://careers.smartrecruiters.com/Acme?search=insight";
+  web({ [at]: [302, "", { location: "https://acme.example/careers" }], "https://acme.example/careers": "<h1>Careers</h1>" });
+  await assert.rejects(searchJobs("Acme", ["insight"]), /now sends you to https:\/\/acme\.example/);
+  newRun();
+  web({ [at]: "<h1>New look</h1>" });
+  await assert.rejects(searchJobs("Acme", ["insight"]), /no list of jobs/);
+  newRun();
+  web({});
+  await assert.rejects(searchJobs("Acme", ["insight"]), (err) => err.status === 404);
+});
+
+test("searchJobs: Bosch and the others with their own site aren't asked for at all", async () => {
+  web({});
+  for (const slug of ["BoschGroup", "PartnersGroupAG", "Wise", "IQEQ", "Shawbrook"]) {
+    assert.ok(LISTED_ELSEWHERE.has(slug.toLowerCase()));
+    await assert.rejects(searchJobs(slug, ["insight"]), (err) => err.skipped === true);
+  }
+  assert.deepEqual(asked, []);
+});
+
+test("smartRecruitersPage: one request for a job however it's linked, and none after it asks us to slow down", async () => {
+  web({ "https://jobs.smartrecruiters.com/TTP1/7-summer": "<p>A job</p>", "https://jobs.smartrecruiters.com/TTP1/8": [429, ""] });
+  assert.match((await smartRecruitersPage("https://jobs.smartrecruiters.com/TTP1/7-summer")).text, /A job/);
+  assert.match((await smartRecruitersPage("https://jobs.smartrecruiters.com/TTP1/7?utm_source=x")).text, /A job/);
+  assert.equal((await smartRecruitersPage("https://jobs.smartrecruiters.com/TTP1/8")).status, 429);
+  assert.equal((await smartRecruitersPage("https://jobs.smartrecruiters.com/TTP1/9")).status, 429);
+  assert.equal(asked.length, 2);
+});
+
+const advert = (words) => `<main><section class="job-section" id="st-companyDescription"><h2>Company Description</h2><p>We build things.</p></section><section class="job-section" id="st-jobDescription"><h2>Job Description</h2><p>${words}</p></section><section class="job-section"><h2>Job Location</h2></section></main>`;
+const APPLY = '<a class="button button--primary js-oneclick" id="st-apply">I\'m interested</a>';
+const EXPIRED = '<button class="button is-disabled" disabled id="st-apply">Sorry, this job has expired</button>';
+
+test("jobGone: an expired job's page still loads, with its advert, and says so (PA Consulting, 23 Dec 2026)", () => {
+  assert.equal(jobGone({ status: 200, text: advert("This role is currently due to close on Monday 16th November at 9:00am.") + EXPIRED }), true);
+  assert.equal(jobGone({ status: 404, text: "" }), true);
+  assert.equal(jobGone({ status: 200, text: advert("Apply now.") + APPLY }), false);
+  // Down, slow or turning us away: it says nothing about the job.
+  for (const status of [null, 403, 429, 500]) assert.equal(jobGone({ status, text: "" }), false);
+});
+
+test("the advert is what the firm wrote, and years.js reads it from the page too", async () => {
+  const words = advertText(advert("Penultimate-year students."));
+  assert.match(words, /We build things[\s\S]*Penultimate-year students/);
+  assert.doesNotMatch(words, /Job Location/);
+  assert.equal(advertText(EXPIRED), null);
+  web({ "https://jobs.smartrecruiters.com/PAConsulting/7-intern": advert("Penultimate-year students.") + APPLY });
+  assert.match(await listingText("https://jobs.smartrecruiters.com/PAConsulting/7-intern"), /Penultimate-year students/);
+  assert.deepEqual(asked, ["https://jobs.smartrecruiters.com/PAConsulting/7-intern"]);
+});
+
+test("isSmartRecruitersJob: a job's page only", () => {
+  assert.equal(isSmartRecruitersJob("https://jobs.smartrecruiters.com/PAConsulting/744000156257511-2027-placement"), true);
+  for (const url of ["https://jobs.smartrecruiters.com/PAConsulting", "https://careers.smartrecruiters.com/PAConsulting", "https://example.com/PAConsulting/7", "nope", null]) assert.equal(isSmartRecruitersJob(url), false);
+});
