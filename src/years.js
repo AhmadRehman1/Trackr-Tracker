@@ -13,6 +13,7 @@
 
 import { fetchJson, fetchText, mapWithConcurrency } from "./http.js";
 import { today as londonToday } from "./dates.js";
+import { isSmartRecruitersJob, jobAdvert } from "./smartrecruiters.js";
 import { readYears } from "./year-rules.js";
 
 // The rules themselves live in year-rules.js; read them from here as before.
@@ -210,10 +211,7 @@ export async function listingText(url) {
     const j = await fetchJson(`https://api.${u.hostname.includes(".eu.") ? "eu." : ""}lever.co/v0/postings/${parts[0]}/${parts[1]}`);
     return [j.descriptionPlain, ...(j.lists ?? []).map((l) => `${l.text}\n${l.content}`), j.additionalPlain].filter(Boolean).join("\n");
   }
-  if (/^jobs\.smartrecruiters\.com$/i.test(u.hostname) && parts.length >= 2) {
-    const sections = (await fetchJson(`https://api.smartrecruiters.com/v1/companies/${parts[0]}/postings/${parts[1].split("-")[0]}`)).jobAd?.sections ?? {};
-    return Object.values(sections).map((s) => s?.text ?? "").join("\n");
-  }
+  if (isSmartRecruitersJob(url)) return jobAdvert(url); // its page: its API asks to be left alone
   return pageWords(await fetchText(url));
 }
 

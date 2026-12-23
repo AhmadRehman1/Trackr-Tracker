@@ -55,7 +55,7 @@ test("each check says what was found, once per listing; closed means nothing els
       seen.add(key);
     }
   }
-  assert.equal(HAND_CHECKS[0], CHECKED_22_DEC[0], "the newest check first");
+  assert.deepEqual(HAND_CHECKS[0], { on: "2026-12-22", ...CHECKED_22_DEC[0] }, "the newest check first");
   // A listing is in one list only, so the order never hides a check.
   const keys = (list) => new Set(list.map((c) => `${c.title} ${c.url}`));
   const [l, m, n, a, b, c] = [[...CHECKED_22_DEC, ...FOR_SCHOOLS_22_DEC, ...YEARS_22_DEC, ...NOT_UK_22_DEC], CHECKED_20_DEC, CHECKED_18_DEC, FIXED_7_DEC, CHECKED_5_DEC, HAND_CHECKED].map(keys);
@@ -63,6 +63,23 @@ test("each check says what was found, once per listing; closed means nothing els
   for (const k of m) assert.ok(!n.has(k) && !a.has(k) && !b.has(k) && !c.has(k), `in two lists: ${k}`);
   for (const k of a) assert.ok(!b.has(k) && !c.has(k), `in two lists: ${k}`);
   for (const k of n) assert.ok(!a.has(k) && !b.has(k) && !c.has(k), `in two lists: ${k}`);
+});
+
+test("every hand check says which day it was made, and a card about who can apply shows it", () => {
+  for (const c of HAND_CHECKS) assert.match(c.on, /^2026-(?:11|12)-\d\d$/, c.title);
+  const day = (title) => HAND_CHECKS.find((c) => c.title === title)?.on;
+  assert.equal(day("Get Set for GS Spring Insight Programme"), "2026-12-20");
+  assert.equal(day("Quantitative Analyst Intern"), "2026-12-22");
+  assert.equal(day("Discover BA Programme 2027"), "2026-12-05");
+  // Two that moved lists: who they're for is from the 5 December check.
+  assert.equal(day("Women in Finance Insight Week"), "2026-12-05");
+  assert.equal(day("2027, Spring Insight, 1st Year Programme"), "2026-12-05");
+  assert.equal(day("Explore HRT"), "2026-12-12");
+  assert.equal(day("Black Heritage Insight Programme"), "2026-12-23", "its quote was copied out later than the rest of that check");
+  const talos = { company: "Talos", kind: "Summer internship", title: "Quantitative Analyst Intern", url: "https://jobs.ashbyhq.com/Talos-Trading/d6d0c99a-f281-4efe-89c4-026f7f5edc2b" };
+  applyHandChecks([{ entries: [talos] }], { now: NOW });
+  assert.equal(talos.years.on, "2026-12-22");
+  assert.match(firstYearsOf(talos).firstYearsWhy, /\(checked by hand, 22 Dec 2026\)/);
 });
 
 test("a hand check of who it's for wins over what the watcher read, and over the title", () => {

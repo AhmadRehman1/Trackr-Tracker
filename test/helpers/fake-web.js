@@ -11,8 +11,9 @@ import { MockAgent, setGlobalDispatcher } from "undici";
 // http.js would send everything through the proxy otherwise.
 delete process.env.HTTPS_PROXY;
 delete process.env.https_proxy;
-// No pause between Workday requests (src/sources/firm-boards.js): the fakes don't need it.
+// No pause between Workday's or SmartRecruiters' requests: the fakes don't need it.
 process.env.WORKDAY_GAP_MS = "0";
+process.env.SMARTRECRUITERS_GAP_MS = "0";
 
 const { trackr = {}, failing = [], pages = {} } = JSON.parse(process.env.FAKE_WEB ?? "{}");
 
@@ -46,7 +47,7 @@ function answer(origin, path) {
       if (origin.includes("greenhouse")) return json({ jobs: [] });
       if (origin.includes("lever")) return json([]);
       if (origin.includes("ashby")) return json({ jobs: [] });
-      if (origin.includes("smartrecruiters")) return json({ content: [] });
+      if (origin.includes("smartrecruiters")) return { statusCode: 200, data: '<p id="st-noOpeningsFound">No jobs found</p>', responseOptions: { headers: { "content-type": "text/html" } } };
       if (origin.includes("myworkdayjobs")) return json({ jobPostings: [] });
       if (origin.includes("gs.com")) return json({ data: { roleSearch: { items: [] } } });
       if (janeStreetFeed) return json([]);

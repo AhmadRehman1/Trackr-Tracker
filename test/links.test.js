@@ -296,7 +296,9 @@ test("postingCheck asks each job board's own API, and nothing for other sites", 
   assert.equal(postingCheck("https://job-boards.greenhouse.io/graphcore/jobs/8894868002?gh_jid=1").api, "https://boards-api.greenhouse.io/v1/boards/graphcore/jobs/8894868002");
   assert.equal(postingCheck("https://jobs.eu.lever.co/cirrus/8a27643f-35d8-44f2-b8f3-2318a3d26d4d").api, "https://api.eu.lever.co/v0/postings/cirrus/8a27643f-35d8-44f2-b8f3-2318a3d26d4d");
   assert.equal(postingCheck("https://jobs.lever.co/harrisonst/98f7e3e7-9145-43a2-bc26-ee7f9fa9de0c").api, "https://api.lever.co/v0/postings/harrisonst/98f7e3e7-9145-43a2-bc26-ee7f9fa9de0c");
-  assert.equal(postingCheck("https://jobs.smartrecruiters.com/PAConsulting/744000156257511-2027-placement").api, "https://api.smartrecruiters.com/v1/companies/PAConsulting/postings/744000156257511");
+  // SmartRecruiters' API asks to be left alone, so its page is read instead.
+  assert.equal(postingCheck("https://jobs.smartrecruiters.com/PAConsulting/744000156257511-2027-placement").text, "https://jobs.smartrecruiters.com/PAConsulting/744000156257511-2027-placement");
+  assert.equal(postingCheck("https://careers.smartrecruiters.com/PAConsulting"), null);
   assert.equal(postingCheck("https://apply.workable.com/focusrite/j/BFA6731604").api, "https://apply.workable.com/api/v2/accounts/focusrite/jobs/BFA6731604");
   assert.match(postingCheck("https://ekbq.fa.em2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_2/requisitions/preview/1953").api, /finder=ById;Id=%221953%22,siteNumber=CX_2$/);
   assert.equal(postingCheck("https://job-boards.eu.greenhouse.io/baringa/jobs/5028472101").page, "https://job-boards.eu.greenhouse.io/baringa/jobs/5028472101");
@@ -318,6 +320,8 @@ test("dropGonePostings drops what the job board says has gone, and only on a def
   const ghDown = entry("Graphcore", "https://job-boards.greenhouse.io/graphcore/jobs/3"); // the API is down today
   const ghWall = entry("Graphcore", "https://job-boards.greenhouse.io/graphcore/jobs/4"); // turned away
   const srOff = entry("PA Consulting", "https://jobs.smartrecruiters.com/PA/111-x");
+  const srUp = entry("PA Consulting", "https://jobs.smartrecruiters.com/PA/222-y");
+  const srWall = entry("PA Consulting", "https://jobs.smartrecruiters.com/PA/333-z");
   const ashbyGone = entry("BlockTech", "https://jobs.ashbyhq.com/blocktech/b170f716-113b-4e6e-a883-473f3cabf062");
   const oracleGone = entry("Schroders", "https://ekbq.fa.em2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_2/job/1940");
   const oracleUp = entry("J.P. Morgan", "https://jpmc.fa.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/job/210802421");
@@ -331,7 +335,6 @@ test("dropGonePostings drops what the job board says has gone, and only on a def
     "https://boards-api.greenhouse.io/v1/boards/graphcore/jobs/2": { status: 200, body: { title: "Intern" } },
     "https://boards-api.greenhouse.io/v1/boards/graphcore/jobs/3": { status: null },
     "https://boards-api.greenhouse.io/v1/boards/graphcore/jobs/4": { status: 429 },
-    "https://api.smartrecruiters.com/v1/companies/PA/postings/111": { status: 200, body: { active: false } },
     "https://api.ashbyhq.com/posting-api/job-board/blocktech": { status: 200, body: { jobs: [{ id: "other" }] } },
   };
   const asked = [];
@@ -341,7 +344,7 @@ test("dropGonePostings drops what the job board says has gone, and only on a def
     return answers[url] ?? { status: 500 };
   };
   const results = [
-    { entries: [gh404, ghUp, ghDown, ghWall, srOff, handGone, handWall, careers] },
+    { entries: [gh404, ghUp, ghDown, ghWall, srOff, srUp, srWall, handGone, handWall, careers] },
     { entries: [ashbyGone, oracleGone, oracleUp, euGone, copy] },
     { error: new Error("down"), entries: [] },
   ];
@@ -349,9 +352,10 @@ test("dropGonePostings drops what the job board says has gone, and only on a def
     ask,
     finalUrlOf: async (url) => (url.includes("baringa") ? "https://job-boards.eu.greenhouse.io/baringa?error=true" : url),
     statusOf: async (url) => (url.includes("gs.example") ? 404 : 403),
+    pageOf: async (url) => (url.includes("/333") ? { status: 429, text: "" } : { status: 200, text: url.includes("/111") ? "<button disabled>Sorry, this job has expired</button>" : "<a class='js-oneclick'>I'm interested</a>" }),
   });
   assert.deepEqual(new Set(gone.map((e) => e.company)), new Set(["Graphcore", "PA Consulting", "BlockTech", "Schroders", "Baringa", "Goldman Sachs"]));
-  assert.deepEqual(results[0].entries, [ghUp, ghDown, ghWall, handWall, careers]);
+  assert.deepEqual(results[0].entries, [ghUp, ghDown, ghWall, srUp, srWall, handWall, careers]);
   assert.deepEqual(results[1].entries, [oracleUp]);
   // The same API is asked once, however many listings share it.
   assert.equal(asked.filter((u) => u.endsWith("/jobs/1")).length, 1);
