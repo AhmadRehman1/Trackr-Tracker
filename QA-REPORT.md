@@ -947,3 +947,14 @@ The iPhone check that finished red just after #193 was merged.
 - **Nothing new on the server:** it's the same "follow" as the other two buttons, with no migration, no new email and nothing new collected. The FAQ has one more sentence.
 - **Tests:** following something undated sends nothing for daily, weekly and "only what I follow" people, and the reminders start the morning a date is found. The browser tests turn it on and off on the list and a firm page, and add the date in between.
 - npm test: 777 passing, counting the app-size check, which is run once the site is built. Browser tests, desktop and Android: 405 passed, 17 skipped.
+
+## What's new, as a page and an email (23 Dec 2026)
+
+- **Why.** Ahmad asked to email everyone about what's changed on the site. There was no way to send one email to everybody, and nowhere on the site that said what's new.
+- **Now** `/whats-new` lists the changes, and one email says the same: both come from `site/app/src/lib/whats-new.js`. It's in the footer, under Help.
+- **Sending is always by hand**, from Actions → "Email people what's new": count, "only me", or "everyone". Nothing sends it on a schedule, and merging doesn't send it.
+- **Nobody gets it twice.** The site records each person before they're sent it (migration 0027, `update_emails`), and takes that back if it couldn't be sent. If the site can't be asked, it stops. The record goes when someone deletes their tracker.
+- **Who doesn't get it:** anyone who turned emails off, hasn't opened the link we emailed them, or only wants what they follow. Brevo's misses go another way, as in the morning.
+- **Not marketing.** The privacy policy allows "important changes to the service" and rules marketing out, so it only says what changed, with the usual link to stop. No opens or clicks are tracked.
+- **Tests:** the whole script runs against a stand-in for the website and Brevo: counting sends nothing, a test goes to the owner only, and "everyone" run twice sends once each.
+- npm test: 791 passing. Browser tests, desktop and Android: 413 passed, 17 skipped.
