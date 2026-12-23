@@ -241,6 +241,14 @@ export function renderEmail({
 // the bottom: the footer, with the links to change or stop these emails.
 export const HTML_BUDGET = 95_000;
 
+/** For the run's log: how big the day's emails were, and any Gmail would cut short. */
+export function sizeLine(sizes) {
+  const kb = (bytes) => `${(bytes / 1000).toFixed(1)} KB`;
+  const over = sizes.filter((bytes) => bytes > HTML_BUDGET).length;
+  const line = `Biggest email: ${kb(Math.max(...sizes))} of the ${kb(HTML_BUDGET)} we allow.`;
+  return over ? `Warning: ${line} ${over} went over, so Gmail may have hidden the end of ${over === 1 ? "it" : "them"}.` : line;
+}
+
 /**
  * The HTML, shown in full if it fits; on a very big day, each group shows
  * fewer rows (the rest are "and N more on your tracker") until it does.

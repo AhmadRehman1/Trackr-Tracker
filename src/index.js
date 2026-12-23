@@ -24,7 +24,7 @@ import {
   trackerConfig,
   writeTrackerIssue,
 } from "./tracker.js";
-import { renderEmail, renderLinkEmail } from "./email.js";
+import { renderEmail, renderLinkEmail, sizeLine } from "./email.js";
 import { closeSmtp, friendAddresses, maskAddress, parseRecipients, sendEmail, unsubscribeHeaders } from "./notify.js";
 import { emailFor, whyNoEmail } from "./personal.js";
 import {
@@ -481,6 +481,8 @@ async function emailFromSite({ current, sections, freshKeys, warnings, done, sta
   const delivery = { due: 0, sent: 0 };
   // Who wasn't emailed today, and why, so "my emails stopped" can be answered from the run's log.
   const skipped = new Map();
+  // How big each email's HTML is, as Gmail hides the end of one past its limit.
+  const sizes = [];
   const skip = (person, why) => {
     if (!skipped.has(why)) skipped.set(why, []);
     skipped.get(why).push(maskAddress(person.email));
@@ -525,6 +527,7 @@ async function emailFromSite({ current, sections, freshKeys, warnings, done, sta
   if (claimed && delivery.due > 0 && delivery.sent === 0) {
     await releaseMorningEmails(site, today()).catch((err) => console.warn(`Warning: couldn't give today back for the next run to retry: ${err.message}`));
   }
+  if (sizes.length) console.log(sizeLine(sizes));
   if (!TEST_EMAIL && skipped.size) {
     console.log(`Not emailed today: ${[...skipped.values()].reduce((n, list) => n + list.length, 0)}.`);
     for (const [why, list] of skipped) console.log(`  ${why} (${list.length}): ${list.join(", ")}`);
@@ -578,6 +581,7 @@ async function emailFromSite({ current, sections, freshKeys, warnings, done, sta
     try {
       const sent = await sendWithRetry(email, person.email, around ? ["brevo"] : []);
       delivery.sent++;
+      sizes.push(Buffer.byteLength(email.html));
       console.log(`Emailed ${maskAddress(person.email)}: ${email.subject}${around ? ` (via ${sent?.via ?? "another provider"}: Brevo hasn't been reaching them)` : ""}`);
     } catch (err) {
       console.warn(`Warning: couldn't email ${maskAddress(person.email)}: ${err.message}`);
