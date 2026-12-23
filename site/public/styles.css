@@ -3391,7 +3391,7 @@ div.peg { cursor: default; }
 .signup-card .signup-form input:focus { border-color: var(--accent); background: var(--surface); }
 .signup-card .signup-form button { min-height: 52px; border-radius: calc(var(--radius) + 4px); }
 .signup-card .join-proof:empty { display: none; }
-.signup-card .join-note { margin-top: 14px; font-size: 13px; line-height: 1.5; color: var(--muted); }
+.signup-card .join-note { margin-top: 14px; font-size: 13px; line-height: 1.5; }
 .signup-card .signup-have { margin: 0 0 20px; background: var(--surface-2); border: 0; border-radius: calc(var(--radius) + 4px); }
 .signup-card .signup-sent { margin-top: 0; max-width: none; padding: 0; border: 0; background: none; }
 .signup-card .signup-switch { margin: 24px 0 0; padding-top: 16px; border-top: 1px solid var(--border); font-size: 14px; color: var(--muted); }

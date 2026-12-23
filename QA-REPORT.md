@@ -924,3 +924,10 @@ The iPhone check that finished red just after #193 was merged.
 - **Fixed:** they listen before they're on the screen. The same goes for the list's "jump to" panel.
 - **Tests:** a new one presses Esc in that instant. It failed 5 times in 5 before the fix and passes now, and the repeated check missed 0 of 240.
 - npm test: 734 passing. Browser tests, desktop and Android: 355 passed, 17 skipped.
+
+## Errors on the sign-up and sign-in pages (23 Dec 2026)
+
+- **What was wrong.** "Enter your email address." and other errors under the form showed in the same grey as the notes. A rule for the card's notes was overriding the red one. On the front page they were red already.
+- **Fixed** by taking the colour out of that rule. Checked by eye at phone size.
+- **Tests:** a new one checks the colour, and that it's easy to read, on both pages. It fails without the fix.
+- npm test: 778 passing. Browser tests, desktop and Android: 403 passed, 17 skipped.
