@@ -1,8 +1,9 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useApp } from "../App.jsx";
-import { FAMOUS } from "../lib/constants.js";
+import { FAMOUS, PAGE } from "../lib/constants.js";
 import { daysUntil, describeWhen, displayTitle, nextDateOf } from "../lib/dates.js";
-import { post } from "../lib/api.js";
+import { api, post } from "../lib/api.js";
+import { store } from "../lib/storage.js";
 import { campusOf } from "../lib/listings.js";
 import { firmPath } from "../lib/firms.js";
 import { InView, reducedMotion, stagger, Words } from "../lib/motion.jsx";
@@ -23,16 +24,19 @@ const fame = (name) => (FAMOUS.test(name) ? 1 : 0);
 // nothing in it fades or rises in. Keep the two in step.
 export default function Landing() {
   const { data } = useApp();
+  // On /city, someone with a tracker sees their own applications lit, and no sign-up form.
+  const token = PAGE === "city" ? store("tracker-token") : null;
+  const own = useOwn(token);
   const open = data ? data.listings.filter((l) => l.active) : null;
   const numbers = data ? liveNumbers(data.listings, data.firstUpload) : null;
   // Worked out once: a refresh of the list mid-visit doesn't rebuild the City under you.
   const city = useMemo(() => {
-    if (!data) return null;
+    if (!data || own === undefined) return null;
     const firms = firmsOf(data.listings);
-    const plan = flightPlan(firms);
+    const plan = flightPlan(firms, own);
     for (const { l, k } of plan.mine) firms.find((f) => f.name === l.company).floors[k].mine = true;
     return { firms, plan };
-  }, [!!data]);
+  }, [!!data, own === undefined]);
   const proof = numbers ? proofLine(numbers.listed, data.lastChecked) : null;
   return (
     <div className="landing" id="landing">
@@ -51,8 +55,16 @@ export default function Landing() {
           <p className="hero-intro">Track your applications and get a reminder before deadlines.</p>
         </div>
         <div className="hero-copy">
-          <JoinForm proof={proof} />
-          <PasteForm />
+          {token ? (
+            <a className="button city-back" href="/">
+              Open your tracker
+            </a>
+          ) : (
+            <>
+              <JoinForm proof={proof} />
+              <PasteForm />
+            </>
+          )}
           <a className="browse-open" href={numbers?.taking ? "/opportunities?type=all&open-now=1" : "/opportunities?type=all"}>
             {numbers?.taking ? `Browse open programmes (${numbers.taking.toLocaleString("en-GB")})` : "Browse programmes"}
           </a>
@@ -82,6 +94,19 @@ export default function Landing() {
       <ComingUp open={open} />
     </div>
   );
+}
+
+/** What the tracker on this device is going for, { listing key: status }: undefined while it's fetched, null without one (or if it can't be). */
+function useOwn(token) {
+  const [own, setOwn] = useState(token ? undefined : null);
+  useEffect(() => {
+    if (!token) return;
+    api(token, "GET", "/api/me").then(
+      (res) => setOwn(Object.fromEntries(Object.entries(res.progress ?? {}).map(([key, p]) => [key, p.status]))),
+      () => setOwn(null),
+    );
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  return own;
 }
 
 // How long each listing shows on the "New this week" card.

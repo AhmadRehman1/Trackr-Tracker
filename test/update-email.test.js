@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
+import { statSync } from "node:fs";
 import { createServer } from "node:http";
 import { UPDATES } from "../site/app/src/lib/whats-new.js";
 import { HTML_BUDGET } from "../src/email.js";
@@ -97,6 +98,17 @@ test("the email says what's new, whose tracker it opens, why they got it and how
   assert.ok(Buffer.byteLength(html) < HTML_BUDGET);
   // No name given: no "Hi undefined".
   assert.doesNotMatch(renderUpdate(PEOPLE[2], SITE).text, /^Hi/);
+});
+
+test("each picture is a file the site has, that Outlook can show, with words for when it's off", () => {
+  const { html } = renderUpdate(PEOPLE[1], SITE);
+  for (const { title, picture } of UPDATES.flatMap((u) => u.items).filter((i) => i.picture)) {
+    assert.match(picture.src, /^\/[\w/-]+\.(jpg|png)$/, title);
+    // A firm's own picture is drawn by the Worker (site/src/card.js).
+    if (!picture.src.startsWith("/card/")) assert.ok(statSync(new URL(`../site/public${picture.src}`, import.meta.url)).size < 150_000, title);
+    assert.ok(picture.alt.length > 20 && picture.width >= 800 && picture.height, title);
+    assert.ok(html.includes(`src="https://ahmadstrackr.me${picture.src}"`), title);
+  }
 });
 
 test("each update has an id of its own that the site accepts, newest first", () => {

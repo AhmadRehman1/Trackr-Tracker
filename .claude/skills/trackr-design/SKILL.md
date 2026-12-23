@@ -309,7 +309,9 @@ a place on the camera's route (even steps rest on a shot, odd ones travel);
 add a shot in `shots` in skyline.js and a `.leg` for it. Nothing is measured
 while scrolling. The camera glides after the scroll (130ms), the picture
 drops resolution when a device can't keep up, and only the part on screen is
-drawn. With reduced motion, or no graphics chip, the picture changes once per
+drawn. `/city` is the same page for people with a tracker (who get their
+tracker at `/`): their own applications are the lit floors, and "Open your
+tracker" stands where the sign-up form was. With reduced motion, or no graphics chip, the picture changes once per
 part and nothing flies; without WebGL the still picture stays.
 The tab icon is `/favicon.svg` (its own cut on a 16px grid, from brand.mjs)
 with `/favicon.ico`. Browsers keep a tab icon by its address, so a new

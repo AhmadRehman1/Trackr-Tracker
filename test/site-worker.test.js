@@ -1149,6 +1149,10 @@ test("/ and /opportunities come with their listings in the HTML, for search engi
   const boot = /<script type="application\/json" id="boot-data">([\s\S]*?)<\/script>/.exec(html);
   assert.equal(JSON.parse(boot[1]).listings.length, 4, "the app gets all the listings");
 
+  // /city: the same page, at an address people with a tracker can open. The front page stays the one search engines list.
+  const city = await get("/city");
+  assert.equal(city.status, 200);
+  assert.match(await city.text(), /<link rel="canonical" href="https?:\/\/[^/"]+\/">/);
   const all = await (await get("/opportunities")).text();
   assert.match(all, /<h1>3 listed opportunities<\/h1>/);
   assert.match(all, /<meta name="description" content="3 live UK spring weeks, internships/);
