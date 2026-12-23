@@ -614,7 +614,10 @@ async function readBoard(board) {
         return null;
       };
       const more = j.details ? await j.details().catch(() => unread() ?? {}) : null;
-      const description = more ? more.ExternalDescriptionStr : await j.description().catch(unread);
+      // Some firms (WTW, Cummins) write the closing date with the requirements, not in the description.
+      const description = more
+        ? [more.ExternalDescriptionStr, more.ExternalResponsibilitiesStr, more.ExternalQualificationsStr].filter(Boolean).join("\n") || null
+        : await j.description().catch(unread);
       return {
         id: `${board.ats}-${board.slug}-${j.id}`,
         company: board.company,

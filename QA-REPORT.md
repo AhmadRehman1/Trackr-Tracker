@@ -837,3 +837,15 @@ The iPhone check that finished red just after #193 was merged.
 ## A scheme for school pupils, left out (22 Dec 2026)
 
 - PKF Smith Cooper's "Work Experience 2027" is for "a motivated school or college student", in its own page's words. It came in on 22 December from the newly read job boards and would have been emailed as new on 23 December. It's left out by hand; the firm's summer internship stays. A general rule for schemes like this comes with the first-year labels work.
+
+## Closing dates we weren't reading (23 Dec 2026)
+
+- **What was looked at.** The pages behind all 321 listings that said "Closing date not confirmed" on 22 December, except 42 on Workday, which we don't open. 229 could be read. Only 7 gave a clear closing date still ahead, and 49 said rolling or no deadline; most of the rest say nothing.
+- **What was wrong.** All 7 dates, and most of the rolling notes, were in text the morning run already fetches. "There is no deadline, we recruit on a rolling basis" was being read as *not* rolling (Cambridge Consultants' 17, TTP's 2). Oracle job boards' dates were missed when written with the requirements (WTW, Cummins). "Closing date - 31st Jan", "will close at 12pm (noon) on" and others weren't recognised.
+- **Never a guess.** A date is left out when the text gives two, when figures can be read two ways (04/01/2027), or when the weekday doesn't fit a date with no year.
+- **The result**, from two practice runs on the same saved pages, before and after: 7 now have a date, 37 say rolling, 1 opens on 11 January (Knight Frank, closes 22 February), 9 are dropped (6 closed, 2 past their date, 1 in the US), 1 had already gone (PKF), and 266 still say "Closing date not confirmed", because that's the truth.
+- **Three dates corrected, with Ahmad's agreement**, where the firm's own page disagreed with the site we read: Five Rings QT Connect closes on 4 January (we had 18 January), and QinetiQ's two placements on 29 January (we had 21 January; they may close early).
+- **Also by hand:** Scotiabank's three internships have closed; PwC's five summer internships and Talos's are not for first years. PA Consulting's three undated programmes say rolling, from its early careers questions page.
+- **The expiry date hidden in job pages (validThrough) isn't used.** Of 25 pages that had one, 20 were a placeholder (1 January 2050) and 3 more looked automatic.
+- Closed pages: more wordings are recognised, and a page that closes a programme by name only closes that programme.
+- npm test: 721 passing, 1 skipped (the app-size check, which needs the site built). Browser tests not run here: the site loads none of these files.

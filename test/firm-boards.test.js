@@ -179,6 +179,17 @@ test("oracle: UK roles only, tidy place names, and the closing date from the job
   ]);
 });
 
+test("oracle: a closing date written with the requirements is read too (WTW, 22 Dec 2026)", async () => {
+  const api = "https://icbpjb.fa.ocs.oraclecloud.com/hcmRestApi/resources/latest";
+  const wrote = new Date(day(40)).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  fakeBoards([
+    [`${api}/recruitingCEJobRequisitions`, { items: [{ requisitionList: [{ Id: "9", Title: "Spring Insight Programme", PrimaryLocation: "LONDON, LONDON, United Kingdom", PrimaryLocationCountry: "GB" }] }] }],
+    [`${api}/recruitingCEJobRequisitionDetails`, { items: [{ ExternalDescriptionStr: "A week in London.", ExternalResponsibilitiesStr: null, ExternalQualificationsStr: `<p>A 2:1 degree</p><p><strong>Closing Date:&nbsp;</strong>${wrote}</p>`, ExternalPostedEndDate: null }] }],
+  ]);
+  const { entries } = await firmBoards.fetch();
+  assert.equal(entries.find((e) => e.id === "oracle-lazard-9").deadline, day(40));
+});
+
 test("lever, ashby, smartrecruiters and Goldman's site are read too", async () => {
   fakeBoards([
     ["https://api.lever.co/v0/postings/zopa", [{ id: "l1", text: "Spring Insight Week", categories: { location: "London" }, hostedUrl: "https://zopa.example/l1", descriptionPlain: "Two days." }]],
