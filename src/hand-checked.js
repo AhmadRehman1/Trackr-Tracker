@@ -227,7 +227,27 @@ export const FOR_SCHOOLS_22_DEC = [
   { firm: "PKF Smith Cooper", title: "Work Experience 2027", url: "https://pkfsmithcooper.teamtailor.com/jobs/8571164-work-experience-2027", closed: true },
 ];
 
-export const HAND_CHECKS = [...CHECKED_22_DEC, ...FOR_SCHOOLS_22_DEC, ...CHECKED_20_DEC, ...CHECKED_18_DEC, ...FIXED_7_DEC, ...CHECKED_5_DEC, ...HAND_CHECKED];
+// Checked 22 Dec 2026 on the firms' own pages: shown as open to first years, but the firm says otherwise.
+export const YEARS_22_DEC = [
+  // PwC's own job pages, the ones the 20 Dec check links to ("open to all undergraduates" there is about the subject studied).
+  // Advisory and Consulting links to a search: the quote is from its London page (jobs.pwc.co.uk, EC202641).
+  { firm: "PwC", title: "Summer Internship Programme 2027 - Audit & Assurance - Aberdeen", url: "https://jobs.pwc.co.uk/uk/en/job/EC202643/Summer-Internship-Audit-Accounting-Tax-and-Finance-Aberdeen", years: { first: false, quote: "You’ll need to be in your penultimate year of an undergraduate or postgraduate degree" } },
+  { firm: "PwC", title: "Summer Internship Programme 2027 - Audit & Assurance - Bristol", url: "https://jobs.pwc.co.uk/uk/en/job/EC202646/Summer-Internship-Audit-Accounting-Tax-and-Finance-Bristol", years: { first: false, quote: "You’ll need to be in your penultimate year of an undergraduate or postgraduate degree" } },
+  { firm: "PwC", title: "Summer Internship Programme 2027 - Audit & Assurance - Cardiff", url: "https://jobs.pwc.co.uk/uk/en/job/EC202648/Summer-Internship-Audit-Accounting-Tax-and-Finance-Cardiff", years: { first: false, quote: "You’ll need to be in your penultimate year of an undergraduate or postgraduate degree" } },
+  { firm: "PwC", title: "Summer Internship Programme 2027 - Audit & Assurance - Newcastle", url: "https://jobs.pwc.co.uk/uk/en/job/EC202655/Summer-Internship-Audit-Accounting-Tax-and-Finance-Newcastle", years: { first: false, quote: "You’ll need to be in your penultimate year of an undergraduate or postgraduate degree" } },
+  { firm: "PwC", title: "Summer Internship Programme 2027 - Advisory and Consulting", url: "https://jobs.pwc.co.uk/uk/en/search-results?keywords=Summer%20Internship", years: { first: false, quote: "You’ll need to be in your penultimate year of an undergraduate or postgraduate degree" } },
+  { firm: "Talos", title: "Quantitative Analyst Intern", url: "https://jobs.ashbyhq.com/Talos-Trading/d6d0c99a-f281-4efe-89c4-026f7f5edc2b", years: { first: false, quote: "Graduating class of 2028 and 2029 pursuing a Masters or Doctorate degree" } },
+  // Its programme page (gic.careers/programmes/gic-inspires-women-mentorship-programme).
+  { firm: "GIC", title: "GIC INSPIRES – Women Mentorship Programme", url: "https://gic.careers/", years: { first: false, quote: "Female students graduating with a Bachelor’s or Master’s degree programme from December 2027 – July 2028" }, details: "For women finishing a Bachelor's or Master's between December 2027 and July 2028" },
+];
+
+// Checked 22 Dec 2026, from its advert: a US job (Lenox), not one for the UK. "Candidates must have
+// permanent, unrestricted U.S. work authorization."
+export const NOT_UK_22_DEC = [
+  { firm: "Oliver Wyman", title: "Oliver Wyman Actuarial - Internship - Summer 2027", url: "https://mmc.wd1.myworkdayjobs.com/careers/job/New-York---1166/Oliver-Wyman-Actuarial---Internship---Summer-2027_R_356561-1", closed: true },
+];
+
+export const HAND_CHECKS = [...CHECKED_22_DEC, ...FOR_SCHOOLS_22_DEC, ...YEARS_22_DEC, ...NOT_UK_22_DEC, ...CHECKED_20_DEC, ...CHECKED_18_DEC, ...FIXED_7_DEC, ...CHECKED_5_DEC, ...HAND_CHECKED];
 
 const page = (url) => (url ?? "").split(/[?#]/)[0].replace(/\/$/, "").toLowerCase();
 const words = (title) => (title ?? "").toLowerCase().replace(/\s+/g, " ").trim();

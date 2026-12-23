@@ -82,8 +82,63 @@ export const CHECKED_22_DEC_DATES = CDR_PAGES.map((url) => ({
   notRolling: true,
 }));
 
+const ON_22_DEC = { on: "2026-12-22", by: "firm" };
+// Read in the firm's own words, but in its advert on a job site, not on its own page.
+const IN_ADVERT_22_DEC = { on: "2026-12-22", by: "aggregator" };
+
+// Checked 22 Dec 2026 on the pages of listings with "Closing date not confirmed", in the firms' own words.
+export const CHECKED_22_DEC_CLOSING = [
+  // "Applications for the Analyst position (September 2027 start) will close by 11:59pm GMT 31st December 2026."
+  { firm: "Coppett Hill", title: "Analyst - Industrial Placement Scheme, September 2027", url: "https://apply.workable.com/coppett-hill/j/F57DD46557/", deadline: "2026-12-31", verified: ON_22_DEC },
+  // Its own site: "5 January 2027: Deadline for the following: Applications close for Bristol Spring Vacation Scheme …
+  // Bristol Summer 1 Vacation Scheme and Bristol Summer 2 Vacation Scheme." (The advert once says "Monday 5 January": it's a Tuesday.)
+  { firm: "Burges Salmon", title: "Bristol Spring/Summer Vacation Scheme 2027", url: "https://www.efinancialcareers.co.uk/jobs-UK-Bristol-Bristol_SpringSummer_Vacation_Scheme_2027.id24928587", deadline: "2027-01-05", verified: ON_22_DEC },
+  // "This role will be closing on Monday 25th January at 9:00am." And its early careers questions page: "We recruit on
+  // a rolling basis, and some roles can close quickly due to their popularity." The other three give no date at all.
+  { firm: "PA Consulting", title: "2027 Industrial Placement - Consulting (People & Change) - Belfast", url: "https://jobs.smartrecruiters.com/PAConsulting/744000167143160", deadline: "2027-01-25", mayCloseEarly: true, verified: ON_22_DEC },
+  { firm: "PA Consulting", title: "2027 Industrial Placement - Consulting (Delivery) - Belfast", url: "https://jobs.smartrecruiters.com/PAConsulting/744000157052508", rolling: true, verified: ON_22_DEC },
+  { firm: "PA Consulting", title: "2027 Summer Internship - Communication Networks - London", url: "https://jobs.smartrecruiters.com/PAConsulting/744000156558702", rolling: true, verified: ON_22_DEC },
+  { firm: "PA Consulting", title: "2027 Summer Internship - Intellectual Property Analyst - Cambridge", url: "https://jobs.smartrecruiters.com/PAConsulting/744000156514630", rolling: true, verified: ON_22_DEC },
+  // "Applications will close at 12pm (noon) on Friday 29th January 2027."
+  { firm: "Deloitte", title: "2027 Audit & Assurance Summer Internship Programme - NI", url: "https://www.efinancialcareers.co.uk/jobs-UK-Belfast-2027_Audit__Assurance_Summer_Internship_Programme_-_NI.id25058637", deadline: "2027-01-29", verified: IN_ADVERT_22_DEC },
+  // "Closing date - 31st January 2027"
+  { firm: "TC Group", title: "Tax Assistant (Placement Year)", url: "https://www.efinancialcareers.co.uk/jobs-UK-Lewes-Tax_Assistant_Placement_Year.id24862838", deadline: "2027-01-31", verified: IN_ADVERT_22_DEC },
+  // "Closing Date: 1st February 2027"
+  { firm: "WTW", title: "2027 Retirement Actuarial Trainee Consultant Internship Programme, Reigate", url: "https://eedu.fa.em3.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1003/job/202605262", deadline: "2027-02-01", verified: ON_22_DEC },
+  { firm: "WTW", title: "2027 Employee Experience Internship Consulting Programme, London", url: "https://eedu.fa.em3.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1003/job/202607816", deadline: "2027-02-01", verified: ON_22_DEC },
+  // "Applications open: Monday 11th January 2027. Applications close: 11:59pm on Monday 22nd February 2027."
+  { firm: "Knight Frank", title: "4-Week Internship – London - Register your interest", url: "https://targetjobs.co.uk/jobs/4-week-internship-london-register-your-interest-258769", opens: "2027-01-11", deadline: "2027-02-22", verified: IN_ADVERT_22_DEC },
+  // "CLOSING DATE: 18th December" and "CLOSING DATE: 13th of November 2026": both past.
+  { firm: "Cummins", title: "Placement Student- Product Support", url: "https://fa-espx-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/2441495", deadline: "2026-12-18", verified: ON_22_DEC },
+  { firm: "Cummins", title: "Placement Student - Advanced Manufacturing Engineer", url: "https://fa-espx-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/2438973", deadline: "2026-11-13", verified: ON_22_DEC },
+
+  // The firm's own page gave a different date from the site's (Ahmad agreed to these three on 22 Dec).
+  // "Application Deadline: January 4th, 2027" (the site had 18 January).
+  { firm: "Five Rings", title: "QT Connect 2027", url: "https://job-boards.greenhouse.io/fiveringsllc/jobs/5473153008", deadline: "2027-01-04", verified: ON_22_DEC },
+  // "Closing Date: 29th Jan 2027. Please note that we reserve the right to close this vacancy early" (the site had 21 January).
+  { firm: "QinetiQ", title: "Data Scientist Year in Industry Placement 2027", url: "https://careers.qinetiq.com/job/Malvern-Data-Scientist-Year-in-Industry-Placement-Malvern-UKI-2027-Engl/1466766633/", deadline: "2027-01-29", mayCloseEarly: true, verified: ON_22_DEC },
+  { firm: "QinetiQ", title: "Cyber Year in Industry Placement 2027", url: "https://careers.qinetiq.com/job/Malvern-Cyber-Year-in-Industry-Placement-UKI-2027-Engl/1466777733/", deadline: "2027-01-29", mayCloseEarly: true, verified: ON_22_DEC },
+
+  // Closed. "This program is no longer active."
+  { firm: "Morgan Stanley", title: "2027 Off-cycle Internship - Liquidity", url: "https://morganstanley.tal.net/vx/lang-en-GB/mobile-0/brand-2/user-5764832/candidate/so/pm/1/pl/1/opp/22345-2027-Investment-Management-Off-cycle-Internship-Liquidity-London/en-GB", closed: true },
+  // "Applications for 2027 GIC Internship Programme are now closed."
+  { firm: "GIC", title: "GIC Internship Programme 2027", url: "https://gic.careers/programmes/gic-internship-programme/", closed: true },
+  // "This competition has now closed"
+  { firm: "GSA Capital", title: "GSA SPARK", url: "https://gsa-spark.com/register", closed: true },
+  // "Sorry, we couldn't find the vacancy you are looking for. If you bookmarked this page, this vacancy may have expired."
+  { firm: "Arbuthnot Latham", title: "Change and Platform Enablement", url: "https://careers.arbuthnotlatham.co.uk/vacancies/2895/change-and-platform-enablement-one-year-industrial-placement-2027.html", closed: true },
+  { firm: "Arbuthnot Latham", title: "Renaissance Asset Finance, Sales Support (One Year Industrial Placement, 2027)", url: "https://careers.arbuthnotlatham.co.uk/vacancies/2894/renaissance-asset-finance-sales-support-one-year-industrial-placement-2027.html", closed: true },
+  // Greenhouse has no such job any more ("Job not found"), and sends its link to Tower's error page.
+  { firm: "Tower Research Capital", title: "Quantitative Research Internship - 6 Months, Central Execution Research", url: "https://job-boards.greenhouse.io/embed/job_app?for=towerresearchcapital&token=8113986", closed: true },
+  // "We are currently not accepting any further applicants for this role."
+  { firm: "Scotiabank", title: "2027 UK Finance Summer Internship", url: "https://jobs.scotiabank.com/job/London-(UK)-2027-UK-Finance-Summer-Internship-ENG/607843717/", closed: true },
+  { firm: "Scotiabank", title: "2027 UK Treasury Summer Internship", url: "https://jobs.scotiabank.com/job/London-(UK)-2027-UK-Treasury-Summer-Internship-ENG/607844217/", closed: true },
+  { firm: "Scotiabank", title: "2027 UK Business Risk Management Summer Internship", url: "https://jobs.scotiabank.com/job/London-(UK)-2027-UK-Business-Risk-Management-Summer-Internship-ENG/607844117/", closed: true },
+];
+
 export const CHECKED_DATES = [
   ...CHECKED_22_DEC_DATES,
+  ...CHECKED_22_DEC_CLOSING,
   // TD Securities' Workday job (R_1518241): opened 23 Nov, ends 13 Dec 2026.
   { firm: "TD Securities", title: "2027 Summer Internship - Technology", url: "https://td.wd3.myworkdayjobs.com/TD_Bank_Careers/job/Belfast-United-Kingdom/XMLNAME-2027-Summer-Internship---Technology_R_1518241", deadline: "2026-12-13", opened: "2026-11-23", verified: ON_7_DEC },
   { firm: "TD Bank Group", title: "2027 Summer Internship - Technology", url: "https://www.efinancialcareers.co.uk/jobs-UK-Belfast-2027_Summer_Internship_-_Technology.id25028428", deadline: "2026-12-13", opened: "2026-11-23", verified: ON_7_DEC },
