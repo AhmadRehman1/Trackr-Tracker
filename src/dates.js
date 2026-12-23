@@ -98,63 +98,72 @@ export function formatDate(iso, now = new Date()) {
   });
 }
 
-const MONTH_NAME = "(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\.?";
+const MONTH_NAME = "(?<month>jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\.?";
+// "12pm (noon)", "11:59pm GMT", "midnight", "23:59"
+const TIME = "(?:midnight|noon|midday|(?:\\d{1,2}(?:[:.]\\d{2})?\\s*(?:am|pm)|\\d{2}:\\d{2})(?:\\s*\\((?:noon|midday|midnight)\\))?)(?:\\s*(?:gmt|bst|uk time))?";
 const DEADLINE_LEAD =
-  "(?:apply by|apply before|applications? (?:will )?(?:close|closes|closing|are due)(?: on| at)?|closing date(?: for applications)?(?: is)?:?|" +
-  "deadline(?: for applications)?(?: is)?:?|submit (?:your application |applications )?by)\\s*" +
-  "(?:midnight |23:59 |\\d{1,2}(?::\\d{2})?\\s*(?:am|pm) )?(?:on )?(?:(?:mon|tues|wednes|thurs|fri|satur|sun)day,?\\s+)?(?:the\\s+)?";
+  "(?:apply by|apply before|" +
+  // "applications close", "Applications for the Analyst position (September 2027 start) will close by"
+  "applications?(?: for [^.!?;:]{1,80}?)? (?:(?:will|is|are) )?(?:be )?(?:close|closes|closing|due)\\b|" +
+  // "This role will be closing on". Only what's applied for: an office can close too.
+  "(?:this|the) (?:role|position|vacancy|advert|job|posting|programme|internship|placement|scheme|opportunity|application window) (?:will )?(?:be )?(?:close|closes|closing)\\b|" +
+  "closing date(?: for applications)?|deadline(?: for applications)?|submit (?:your application |applications )?(?:by|before))" +
+  "(?:\\s|[:–—-]|\\b(?:is|on|at|by|before|the)\\b|\\b" + TIME + "(?=[\\s,]),?|\\b(?:mon|tues|wednes|thurs|fri|satur|sun)day\\b,?){1,14}";
 // "5 October 2026", "3rd of November"
-const DAY_FIRST = new RegExp(DEADLINE_LEAD + "(\\d{1,2})(?!\\d)(?:st|nd|rd|th)?(?:\\s+of)?\\s+" + MONTH_NAME + "(?:,?\\s*(20\\d\\d))?", "i");
+const DAY_FIRST = DEADLINE_LEAD + "(?<day>\\d{1,2})(?!\\d)(?:st|nd|rd|th)?(?:\\s+of)?\\s+" + MONTH_NAME + "(?:,?\\s*(?<year>20\\d\\d))?";
 // "October 5, 2026" (US style, as on Workday postings)
-const MONTH_FIRST = new RegExp(DEADLINE_LEAD + MONTH_NAME + "\\s+(\\d{1,2})(?!\\d)(?:st|nd|rd|th)?(?:,?\\s*(20\\d\\d))?", "i");
+const MONTH_FIRST = DEADLINE_LEAD + MONTH_NAME + "\\s+(?<day>\\d{1,2})(?!\\d)(?:st|nd|rd|th)?(?:,?\\s*(?<year>20\\d\\d))?";
 // "15/01/2027", "15.01.27", or "2027-01-15"
-const NUMERIC = new RegExp(DEADLINE_LEAD + "(?:(\\d{1,2})[/.-](\\d{1,2})[/.-](20\\d\\d|\\d\\d)(?![\\d/.-]\\d)|(20\\d\\d)-(\\d{2})-(\\d{2})(?!\\d))", "i");
+const NUMERIC = DEADLINE_LEAD + "(?:(?<a>\\d{1,2})[/.-](?<b>\\d{1,2})[/.-](?<short>20\\d\\d|\\d\\d)(?![\\d/.-]\\d)|(?<iso>20\\d\\d-\\d{2}-\\d{2})(?!\\d))";
+const WEEKDAYS = ["sun", "mon", "tues", "wednes", "thurs", "fri", "satur"];
 
 /**
  * A date written in figures, when it can only be read one way: "2027-01-15",
  * or "15/01/2027" (15 can't be a month). "03/04/2027" is 3 April in the UK
  * and 4 March in the US, so it's null.
  */
-function numericDate(m) {
-  if (m[4]) return validDate(Number(m[4]), Number(m[5]), Number(m[6]));
-  const a = Number(m[1]);
-  const b = Number(m[2]);
-  const year = m[3].length === 2 ? 2000 + Number(m[3]) : Number(m[3]);
-  if (a > 12 && b <= 12) return validDate(year, b, a);
-  if (b > 12 && a <= 12) return validDate(year, a, b);
-  if (a === b) return validDate(year, a, a);
-  return null;
+function numericDate({ iso, a, b, short }) {
+  if (iso) return toIsoDate(iso);
+  const year = short.length === 2 ? 2000 + Number(short) : Number(short);
+  const [x, y] = [Number(a), Number(b)];
+  if (x > 12 && y <= 12) return validDate(year, y, x);
+  if (y > 12 && x <= 12) return validDate(year, x, y);
+  return x === y ? validDate(year, x, x) : null;
+}
+
+/** A date with its month in words. Without a year, one up to two months ago is this year's; earlier ones are next year's. */
+function writtenDate({ day, month: name, year: yearText }, now) {
+  const month = MONTHS.indexOf(name.toLowerCase()) / 3;
+  let year = yearText ? Number(yearText) : now.getUTCFullYear();
+  if (!yearText) {
+    const months = month - now.getUTCMonth();
+    if (months < -2) year += 1;
+    else if (months > 9) year -= 1;
+  }
+  return validDate(year, month + 1, Number(day));
 }
 
 /**
  * A closing date written in a listing's description: "apply by 5 October",
- * "applications close on Monday 3rd November 2026", "Closing date: 5 Oct",
- * "Submit your application by October 5, 2026". Without a year, a date up to
- * two months ago is this year's (just passed); earlier ones are next year's.
+ * "applications close on Monday 3rd November 2026", "Closing date - 5 Oct",
+ * "This role will be closing on Monday 25th January at 9:00am", "Submit your
+ * application by October 5, 2026". Never a guess: null when the text gives
+ * two different closing dates, a day that month doesn't have, a weekday that
+ * doesn't match its date, or figures that can be read two ways.
  * Returns "YYYY-MM-DD" or null.
  */
 export function deadlineFromText(text, now = new Date()) {
-  const plain = String(text ?? "").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ");
-  let day, monthName, yearText;
-  const d = DAY_FIRST.exec(plain);
-  const m = MONTH_FIRST.exec(plain);
-  const n = NUMERIC.exec(plain);
-  // In figures, and before any written with the month's name: that one (null if it could be read two ways).
-  if (n && (!d || n.index < d.index) && (!m || n.index < m.index)) return numericDate(n);
-  if (d && (!m || d.index <= m.index)) [, day, monthName, yearText] = d;
-  else if (m) [, monthName, day, yearText] = m;
-  else return null;
-  day = Number(day);
-  const month = MONTHS.indexOf(monthName.slice(0, 3).toLowerCase()) / 3;
-  if (day < 1 || day > 31 || !Number.isInteger(month)) return null;
-  let year = yearText ? Number(yearText) : now.getUTCFullYear();
-  if (!yearText) {
-    const months = (year - now.getUTCFullYear()) * 12 + month - now.getUTCMonth();
-    // A date up to two months ago has just passed; anything earlier means next year.
-    if (months < -2) year += 1;
-    else if (months > 9) year -= 1;
+  const plain = String(text ?? "").replace(/<[^>]+>/g, " ").replace(/&nbsp;|&#160;/g, " ").replace(/&[nm]dash;|&#821[12];/g, "-").replace(/\s+/g, " ");
+  const found = new Set();
+  for (const pattern of [DAY_FIRST, MONTH_FIRST, NUMERIC]) {
+    for (const { 0: words, groups: g } of plain.matchAll(new RegExp(pattern, "gi"))) {
+      const date = g.month ? writtenDate(g, now) : numericDate(g);
+      const weekday = [...words.matchAll(/\b(mon|tues|wednes|thurs|fri|satur|sun)day\b/gi)].at(-1)?.[1].toLowerCase();
+      const wrongDay = date && weekday && new Date(date).getUTCDay() !== WEEKDAYS.indexOf(weekday);
+      found.add(wrongDay ? null : date);
+    }
   }
-  return validDate(year, month + 1, day);
+  return found.size === 1 ? [...found][0] : null;
 }
 
 /** True when a month and two-digit year like "Oct 26" has fully passed. */
