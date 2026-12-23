@@ -868,3 +868,13 @@ The iPhone check that finished red just after #193 was merged.
 - **Repeated under heavy load:** the old li-dec test failed 6 times in 80, and the whole file 2 in 96. The fixed tests failed 0 in 80 and 0 in 96. The original failure's own message is lost, so it can't be proved to be the same one, but this is the only cause that made it fail.
 - npm test: 712 passing. Browser tests, desktop and Android: 354 passing, 16 skipped.
 - **Still open, a fault on the site:** on the sign-up page, pressing "Get my tracker" before the page's script has loaded does nothing and shows no message. Seen with the script slowed on purpose; not tried on a real slow connection. The sign-in page uses the same form.
+
+## Reminders before a programme closes (23 Dec 2026)
+
+- **What was wrong.** Someone who followed a programme was only told by name at 6pm the evening before it closed. Following was only possible before it opened, so of the 229 programmes closing by 31 January, one could be followed.
+- **What changed.** Open programmes with a closing date have a "Remind me before it closes" button, on the list and on firm pages. Daily emails start with "Yours, closing soon" from 7 days to 2 days before, and the subject names it at 3 days. Weekly emails show it on Monday if it closes in the next 9 days. "Only what I follow" gets one short email 3 days before. The 6pm email the day before stays as it was. Marking a programme as anything stops the reminders. When more closes this week than the email can list, its last line is a link: "See everything closing within 7 days".
+- **Only true promises.** The button isn't offered once the last reminder can't be sent. Someone with emails off is told so. Signing up from the button says the right thing.
+- **Privacy page, one sentence.** Before: "the programmes you've asked us to tell you about when they open". After: "the programmes you follow, so we can email you when they open and before they close". Nothing new is collected. People who already tapped "Tell me when it opens" get the closing reminders too.
+- **Checked.** Emails made from real listings for every day to 31 January, for every email setting, stayed under the 95,000-byte limit (the largest was 94,966), with their stop links and nothing listed twice. The button was looked at on phone and computer sizes, in light and dark. The app is 59,761 bytes against its cap of 62,269. No emails were sent.
+- **Not checked:** a real iPhone, real mail apps, and a screen reader by ear.
+- **Known.** "Coming up" counts one more day than the towers picture.
