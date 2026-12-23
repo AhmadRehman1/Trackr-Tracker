@@ -75,7 +75,7 @@ test("internships say whether first years can apply, and the list narrows by tha
 
   // A search finds tags by their other names.
   await page.locator("#q").fill("M&A");
-  await expect(page.getByRole("link", { name: /2027 Summer Analyst Programme/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /^2027 Summer Analyst Programme/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /Insight Evening/ })).toHaveCount(0);
 });
 
