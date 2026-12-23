@@ -666,7 +666,7 @@ re-emailed. The run then exits non-zero, so GitHub shows it as failed.
    environment's network policy must allow `api.the-trackr.com`, `higherin.com`,
    `targetjobs.co.uk`, `job-search-api.efinancialcareers.com`,
    `boards-api.greenhouse.io`, `api.lever.co`, `api.ashbyhq.com`,
-   `api.smartrecruiters.com`, `*.myworkdayjobs.com`, `*.oraclecloud.com` and
+   `careers.smartrecruiters.com`, `jobs.smartrecruiters.com`, `*.myworkdayjobs.com`, `*.oraclecloud.com` and
    the firms' careers sites (for the link check) (plus `api.cloudflare.com`
    and your `workers.dev` address for the tracker website). GitHub Actions
    runners need no setup.

@@ -6,6 +6,7 @@ import { fromText } from "../application.js";
 import { CDR_SPRING_INSIGHT } from "../hand-checked.js";
 import { readYears } from "../years.js";
 import { deadlineFromText, today as londonToday, toIsoDate } from "../dates.js";
+import { jobAdvert, newRun, searchJobs } from "../smartrecruiters.js";
 import { readFileSync } from "node:fs";
 
 // Smaller trading firms, hedge funds and boutiques often post spring/insight
@@ -68,10 +69,8 @@ const BOARDS = [
   { ats: "ashby", slug: "trading212", company: "Trading 212" },
   { ats: "ashby", slug: "clearbank", company: "ClearBank" },
   { ats: "ashby", slug: "oaknorth", company: "OakNorth" },
-  { ats: "smartrecruiters", slug: "Wise", company: "Wise" },
   { ats: "smartrecruiters", slug: "Experian", company: "Experian" },
-  { ats: "smartrecruiters", slug: "IQEQ", company: "IQ-EQ" },
-  { ats: "smartrecruiters", slug: "Shawbrook", company: "Shawbrook" },
+  // Wise, IQ-EQ and Shawbrook list theirs on their own sites (LISTED_ELSEWHERE in src/smartrecruiters.js).
   // Banks, asset managers, insurers and others on Workday: <tenant>.wd<N>.myworkdayjobs.com/<site>.
   ...workday([
     ["mmc", 1, "Careers", "Marsh McLennan"],
@@ -407,19 +406,12 @@ const ADAPTERS = {
     }));
   },
   async smartrecruiters({ slug }) {
-    const api = `https://api.smartrecruiters.com/v1/companies/${slug}/postings`;
-    const jobs = await searchAll(async (q) => (await fetchJson(`${api}?${new URLSearchParams({ q, country: "gb", limit: "100" })}`)).content ?? []);
-    return jobs.map((j) => ({
-      id: j.id,
-      title: j.name,
-      // Searched for in the UK (country=gb); with no place given, none is made up.
-      location: j.location?.fullLocation?.replace(/(?:,\s*)+/g, ", ") ?? j.location?.city ?? null, // "London, , United Kingdom" when it has no region
-      url: `https://jobs.smartrecruiters.com/${slug}/${j.id}`,
-      description: async () => {
-        const sections = (await fetchJson(`${api}/${j.id}`)).jobAd?.sections ?? {};
-        return Object.values(sections).map((section) => section?.text ?? "").join("\n");
-      },
-    }));
+    const { jobs, cut } = await searchJobs(slug, SEARCHES);
+    if (cut) partlyRead.add(`smartrecruiters-${slug}-`);
+    return jobs.map((j) => {
+      const url = `https://jobs.smartrecruiters.com/${slug}/${j.id}`;
+      return { ...j, url, description: () => jobAdvert(url) };
+    });
   },
   async workable({ slug }) {
     const data = await workableJson(`https://apply.workable.com/api/v1/widget/accounts/${encodeURIComponent(slug)}?details=true`);
@@ -596,6 +588,8 @@ async function oracleUk(api, site) {
 
 // Job descriptions that couldn't be read this run (reset by fetch).
 let unreadDescriptions = 0;
+// Boards whose list showed only some of their jobs this run: "smartrecruiters-<slug>-" (reset by fetch).
+const partlyRead = new Set();
 
 /** One board's listings: its student roles in the UK, each with its kind, closing date and what its description says. */
 async function readBoard(board) {
@@ -704,6 +698,8 @@ export default {
     workdayRefusals = 0;
     workableBusy = false;
     unreadDescriptions = 0;
+    partlyRead.clear();
+    newRun();
     const fromSnapshot = (board) => (board.ats === "workday" ? snapshot?.boards?.[boardKey(board)]?.entries : null);
     let notAsked = 0;
     const perBoard = await mapWithConcurrency([...inTurn(BOARDS, now), ...foundToRead(found, now)], 8, async (board) => {
@@ -763,7 +759,7 @@ export default {
     const entries = [...new Map([...perBoard.flat(), ...programmePages(now)].map((e) => [e.id, e])).values()];
     const asked = perBoard.length - notAsked;
     const read = asked - failures.length - outcomes.filter((o) => !o.ok).length;
-    return { entries, warnings, partial: failedPrefixes, outcomes, note: `${read} of ${asked} careers boards read` };
+    return { entries, warnings, partial: [...failedPrefixes, ...partlyRead], outcomes, note: `${read} of ${asked} careers boards read` };
   },
 };
 
