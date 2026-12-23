@@ -868,3 +868,13 @@ The iPhone check that finished red just after #193 was merged.
 - **Repeated under heavy load:** the old li-dec test failed 6 times in 80, and the whole file 2 in 96. The fixed tests failed 0 in 80 and 0 in 96. The original failure's own message is lost, so it can't be proved to be the same one, but this is the only cause that made it fail.
 - npm test: 712 passing. Browser tests, desktop and Android: 354 passing, 16 skipped.
 - **Still open, a fault on the site:** on the sign-up page, pressing "Get my tracker" before the page's script has loaded does nothing and shows no message. Seen with the script slowed on purpose; not tried on a real slow connection. The sign-in page uses the same form.
+
+## The morning email of 23 December, and what it showed (23 Dec 2026)
+
+- **What was looked at.** The log of the 05:45 run, which finished at 05:51, and the live list against the day before's. 88 emails went out, with 1 to 12 new listings each (4 to 38 the day before). Everything merged overnight did what it should: the corrected dates, the first-year labels, the closed listings, and CD&R once.
+- **Open internships dropped as "filled".** Cambridge Consultants' adverts say "Once the position is filled, we will close the advert", and that was read as "position is filled". "Once", "when", "until", "if" and the like straight before such words now mean it hasn't happened yet.
+- **Copies paired with the wrong listing.** A firm's own advert was matched to the first title like it, not to its own: "Software Engineering Internship" was filed under "Cloud Software Engineering Internship", so it vanished. Its own title now comes first, and two jobs on a firm's own board stay two. This is stricter matching, not looser.
+- **The same job listed twice.** Eight programmes were on the site twice under different titles, with the same job number: Figma, GSA Capital, Hudson River Trading, Squarepoint, Qube (three) and Cummins (which TargetJobs lists under KPIT). Greenhouse and Oracle job numbers are now matched, as Workday's already were.
+- **Measured** on the morning's 1,447 listings, before and after: 27 matches change. Three listings hidden as copies come back (Palantir's Infrastructure internship, G-Research's Machine Learning Engineer, M&G's Risk & Compliance in Stirling), as well as Cambridge Consultants' two.
+- **Couldn't be seen:** the log doesn't record how big each email was. Natixis's "Intern - SPG Sales" is probably also there under its parent, Groupe BPCE, but neither page could be opened to be sure, so both stay.
+- npm test: 737 passing. The new tests fail on the old code.

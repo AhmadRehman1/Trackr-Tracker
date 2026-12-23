@@ -241,6 +241,19 @@ test("closedReason reads what a closed job's page says, not code, and never 'exp
   assert.equal(closedReason("<p>Applications are open now</p>"), null);
 });
 
+test("closedReason: what a page will do once a job is filled doesn't mean it's filled", () => {
+  // Cambridge Consultants' adverts, 23 Dec 2026.
+  assert.equal(closedReason("<p>There is no deadline for this role, as we recruit on a rolling basis. Once the position is filled, we will close the advert.</p>"), null);
+  assert.equal(closedReason("<p>We take the advert down when applications have closed.</p>"), null);
+  assert.equal(closedReason("<p>If this job is no longer available, search our other roles.</p>"), null);
+  assert.equal(closedReason("<p>Once applications for our 2027 Summer Internship have closed, we will be in touch.</p>"), null);
+  // Said for later, then said for now: closed.
+  assert.equal(closedReason("<p>Once the position is filled, we will close the advert.</p><p>This position has been filled.</p>").quote, "this position has been filled");
+  assert.equal(closedReason("<p>Sorry, the position is filled.</p>").quote, "position is filled");
+  // "If ..., the position has been filled" is about now.
+  assert.equal(closedReason("<p>If you can read this, the position has been filled.</p>").quote, "the position has been filled");
+});
+
 test("settleLinks: a link to search results gives way to the firm's own page, but not to another aggregator", () => {
   const search = "https://jpmc.example/jobs?keyword=%22spring+insights%22";
   const a = { key: "trackr:1", url: search, opening: null, details: "" };
