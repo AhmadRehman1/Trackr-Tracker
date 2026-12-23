@@ -28,6 +28,20 @@ whole site: lit means open. Decoration has to say something true about the list.
 - `site/public/sky/*.webp` are stills from the same code (`node
   scripts/skyline.mjs`): before the live one is ready, without WebGL, and
   along mastheads and the closing band.
+- **Winter**, 1 December to 6 January by the date in London (`src/season.js`,
+  the one rule; `vt.js` carries its text and a test keeps them the same): snow
+  on the roofs and the river's bank, and a colder sky. `vt.js` puts
+  `is-winter` on `<html>` before the page draws; the stills are swapped by the
+  `--sky-*` properties in styles.css (name a picture through those, never by
+  its address), the live City is told by `Skyline.jsx`, and emails pick
+  theirs by the date they're made. Nothing needs deploying, and the rest of
+  the year the City is drawn exactly as before.
+  - Snow lies on roofs, steps, streets and the bank, never over a floor: amber,
+    red and dark read the same as in July. Lit floors have none on their ledges.
+  - It's winter, not Christmas: snow and cold light only. No hats, baubles,
+    fairy lights, or red and green (red means "closes within a week").
+  - Any change to how the City looks needs both sets of stills:
+    `node scripts/skyline.mjs`, then the same with `--winter`.
 - `Floors` is a firm as a tiny tower, beside its name in the list and the
   directory. `Closings` is the next six weeks as columns of floors.
 
@@ -202,6 +216,13 @@ not new values or a library. There's no count-up: live numbers are shown as
 they are.
 Motion should be noticeable (people should see the page come alive) but calm:
 no bounce, no overshoot, nothing that loops on its own.
+The one exception, asked for by the owner, is falling snow in winter (above),
+and it doesn't loop for long: it falls when the page opens and while you
+scroll or move the pointer over the City, then thins out and has stopped
+within five seconds (`snowfall` in skyline.js). That's what WCAG 2.2.2 asks
+of anything moving by itself without a pause button, so don't lengthen it.
+With reduced motion or no graphics chip, snow lies but none falls. It falls
+behind the page's words, thinly there and not at all behind the menu.
 - Durations: 200ms (presses, small fades, menus), 300ms (panels opening: How to apply, Details, Settings), 550ms (entrances), 700ms (the hero screenshot, scroll reveals). Exits are 20% shorter than their entrance (panels close in 240ms, menus in 160ms).
 - Easing: only three curves, the same in CSS and motion.jsx. Ease-out `cubic-bezier(0.25, 1, 0.5, 1)` (`--ease-out`, `EASE`; `--ease` is an alias) for anything arriving, leaving, settling or tied to the scroll; emphasis `cubic-bezier(0.32, 0.72, 0, 1)` (`--ease-emph`, `EMPH`) for the bigger moves; ease-in-out `cubic-bezier(0.65, 0, 0.35, 1)` (`--ease-move`, `MOVE`) for things travelling across the screen (cards gliding, the tab underline). No ease-in on screen, no bounce, overshoot or scale above 1.
 - Rises: 24px for things arriving after load (never the hero, which is there at first paint), 32px for sections scrolling into view, 16px for cards. List rows are staggered 30ms apart. Firm names pop in (scale 0.9 to 1).
@@ -356,7 +377,8 @@ and dark mode; everything below it carries a `t-*` class for dark mode.
   than 14. The red towers must add up to "closing within 7 days".
 - It has to read with styles stripped, pictures off and in Outlook, and stay
   under `HTML_BUDGET`, or Gmail cuts off the links to stop the emails.
-- Redraw the picture with `node scripts/skyline.mjs <address> email`.
+- Redraw the picture with `node scripts/skyline.mjs <address> email`, and the
+  snowy one with `--winter` after it.
 
 ## Product screenshots
 `node scripts/screenshots.mjs` rebuilds `site/public/shots/` (app on desktop
