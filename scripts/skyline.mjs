@@ -3,7 +3,10 @@
 // serves today. They show before the live one is ready, where there's no
 // WebGL, and along the mastheads and the closing band of every page.
 //
-//   node scripts/skyline.mjs [the site's address, https://ahmadstrackr.me by default] [one picture's name]
+//   node scripts/skyline.mjs [the site's address, https://ahmadstrackr.me by default] [one picture's name] [--winter]
+//
+// --winter takes the snowy ones (site/public/sky/winter/), shown from 1
+// December to 6 January (src/season.js), of the same places at the same sizes.
 //
 // Needs Playwright with Chromium (or set PLAYWRIGHT_PATH; CHROMIUM_PATH picks a browser).
 import { createServer } from "node:http";
@@ -12,7 +15,9 @@ import { createRequire } from "node:module";
 import { daysUntil, isOpenNow } from "../site/app/src/lib/dates.js";
 import { unpack } from "../site/app/src/lib/pack.js";
 
-const site = process.argv[2] ?? "https://ahmadstrackr.me";
+const winter = process.argv.includes("--winter");
+const [site = "https://ahmadstrackr.me", only] = process.argv.slice(2).filter((a) => a !== "--winter");
+const folder = winter ? "sky/winter/" : "sky/";
 const PUBLIC = new URL("../site/public/", import.meta.url);
 
 const answer = await (await fetch(`${site}/api/demo`)).json();
@@ -37,7 +42,7 @@ const PICTURES = [
   // Under the masthead of the emails: a JPEG, as Outlook shows no WebP, out of
   // the masthead's own night at the top and into its river at the foot.
   ["email", 1280, 480, { shore: 452, top: 10, core: 0.54, quiet: 0 }, 0.84],
-].filter(([name]) => !process.argv[3] || name === process.argv[3]);
+].filter(([name]) => !only || name === only);
 
 const page = `<!doctype html><style>html,body{margin:0}canvas{display:block;width:100vw;height:100vh}</style><canvas></canvas>`;
 const server = createServer(async (req, res) => {
@@ -48,17 +53,17 @@ const server = createServer(async (req, res) => {
 await new Promise((done) => server.listen(0, "127.0.0.1", done));
 const playwright = await loadPlaywright();
 const browser = await playwright.chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
-await mkdir(new URL("sky/", PUBLIC), { recursive: true });
+await mkdir(new URL(folder, PUBLIC), { recursive: true });
 try {
   for (const [name, width, height, frame, quality] of PICTURES) {
     const p = await browser.newPage({ viewport: { width, height } });
     await p.goto(`http://127.0.0.1:${server.address().port}/`);
     const data = await p.evaluate(
-      async ([firms, frame, quality, name]) => {
+      async ([firms, frame, quality, name, winter]) => {
         const canvas = document.querySelector("canvas");
         const { skyline } = await import("/skyline.js");
         const shot = await new Promise((done) => {
-          const s = skyline(canvas, firms, { frame: () => frame, still: true, onReady: () => done(createImageBitmap(canvas)) });
+          const s = skyline(canvas, firms, { frame: () => frame, still: true, winter, onReady: () => done(createImageBitmap(canvas)) });
           if (!s) throw new Error("No WebGL 2 in this browser");
         });
         const out = Object.assign(document.createElement("canvas"), { width: shot.width, height: shot.height });
@@ -82,10 +87,10 @@ try {
         }
         return out.toDataURL(name === "email" ? "image/jpeg" : "image/webp", quality);
       },
-      [name === "quay" ? city.filter((f) => f.floors.length < 3) : city, frame, quality, name],
+      [name === "quay" ? city.filter((f) => f.floors.length < 3) : city, frame, winter ? quality - 0.1 : quality, name, winter], // snow has more to it than dark roofs: squeezed a little harder, so it weighs about the same
     );
     const bytes = Buffer.from(data.split(",")[1], "base64");
-    const file = `sky/${name}.${name === "email" ? "jpg" : "webp"}`;
+    const file = `${folder}${name}.${name === "email" ? "jpg" : "webp"}`;
     await writeFile(new URL(file, PUBLIC), bytes);
     console.log(`${file} ${Math.round(bytes.length / 1024)} KB`);
     await p.close();
