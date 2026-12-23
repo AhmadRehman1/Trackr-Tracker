@@ -917,3 +917,10 @@ The iPhone check that finished red just after #193 was merged.
 - **Measured** on the morning's 1,447 listings, before and after: 27 matches change. Three listings hidden as copies come back (Palantir's Infrastructure internship, G-Research's Machine Learning Engineer, M&G's Risk & Compliance in Stirling), as well as Cambridge Consultants' two.
 - **Couldn't be seen:** the log doesn't record how big each email was. Natixis's "Intern - SPG Sales" is probably also there under its parent, Groupe BPCE, but neither page could be opened to be sure, so both stay.
 - npm test: 737 passing. The new tests fail on the old code.
+
+## Esc straight after opening the filters on a phone (23 Dec 2026)
+
+- **Found by** a browser test that failed once. The filters were on the screen a moment before they listened for Esc, so a press in that instant was missed: 1 time in 60 when repeated by a test. A person is very unlikely to manage it. It was on the site already.
+- **Fixed:** they listen before they're on the screen. The same goes for the list's "jump to" panel.
+- **Tests:** a new one presses Esc in that instant. It failed 5 times in 5 before the fix and passes now, and the repeated check missed 0 of 240.
+- npm test: 734 passing. Browser tests, desktop and Android: 355 passed, 17 skipped.

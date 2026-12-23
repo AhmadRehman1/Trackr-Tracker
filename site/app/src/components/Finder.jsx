@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { TYPES } from "../lib/constants.js";
 import { nextDateOf, formatDate } from "../lib/dates.js";
 import { marksOf } from "../lib/listings.js";
@@ -97,7 +97,8 @@ export default function Finder({ list, firms, drawn, sort, view, type, counts, t
   }, [narrowing]);
 
   // A panel opened from the bar (Filters, or the rail): closed by Esc, or a tap or focus anywhere else.
-  useEffect(() => {
+  // Listening before it's on the screen, or an Esc straight after opening it is missed.
+  useLayoutEffect(() => {
     if (!panel) return;
     const el = panel === "filters" ? document.getElementById("filter-body") : rail.current;
     el.querySelector("button, input, select")?.focus({ preventScroll: true });

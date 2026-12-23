@@ -199,3 +199,26 @@ test("a search with no results says so and clears; so does a stage with nothing 
   await page.getByRole("button", { name: "Show programmes to do" }).click();
   await expect(page.locator("li.firm-group").first()).toBeVisible();
 });
+
+test("on a phone, Esc closes the filters even when it's pressed the moment they open", async ({ page, viewport }) => {
+  test.skip(viewport.width >= 1024, "the filters stay beside the list on wide screens");
+  await openList(page);
+  await scrollTo(page, firm(page, "Bank 10"), 200);
+  await expect(page.locator(".list-bar")).toBeVisible();
+  // As soon as the page says they're open, before anything else can run.
+  await page.evaluate(
+    () =>
+      new Promise((done) => {
+        const button = document.getElementById("bar-filters");
+        new MutationObserver((_, watch) => {
+          watch.disconnect();
+          document.activeElement.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+          done();
+        }).observe(button, { attributeFilter: ["aria-expanded"] });
+        button.focus();
+        button.click();
+      }),
+  );
+  await expect(page.locator("#bar-filters")).toHaveAttribute("aria-expanded", "false");
+  await expect(page.locator("#bar-filters")).toBeFocused();
+});
