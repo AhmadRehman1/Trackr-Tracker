@@ -981,6 +981,13 @@ The iPhone check that finished red just after #193 was merged.
   - **A test in too much of a hurry.** Setting up by keyboard looked for "Good morning, Kai.", which the sample email in the last question also says, so it could check the server before the answers were saved. It now waits for the tracker's own greeting.
   - After both fixes: 437 passed, 17 skipped, none failed.
 
+## How the site looks in Google's results (23 Dec 2026)
+
+- **Why.** Ahmad sent a picture of the front page's result: the old blue logo, the bare address instead of the site's name, and "Ahmad's Trackr" as the whole title.
+- **The logo and the name** are already right here. The new logo has been at `/favicon.ico` and `/favicon.svg` since 22 December, and the name is in the page's structured data. Google is showing its older copy, and changes when it next reads the front page.
+- **The title** said nothing about what the site is. It's now "Ahmad's Trackr: UK spring weeks, internships and placements", and the description says it's a free list, checked through the day, with reminders. Both fit without being cut off, and a test keeps them that way. Someone's own tracker still has just the name on its tab.
+- npm test: 801 passing. Browser tests, desktop and Android: 430 passed, 17 skipped, 1 failed: the keyboard set-up test that checked too early, which the City email's pull request (#212) fixes.
+
 ## Merry Christmas in the What's new email (23 Dec 2026)
 
 - **Why.** Ahmad asked for it. The email opens with "Merry Christmas from Ahmad's Trackr" and ends with "Merry Christmas, and good luck with your applications in the new year."
