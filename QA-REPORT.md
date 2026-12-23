@@ -860,3 +860,11 @@ The iPhone check that finished red just after #193 was merged.
 - **Measured** with two practice runs on the same saved pages, before and after: 3 listings dropped and 8 labels changed, out of 1,130. The number whose advert says first years can apply goes from 26 to 19.
 - **Known, not fixed here:** six spring weeks and insight programmes still count as for first years although their adverts or notes say otherwise (G-Research, SIG, CD&R, GP Bullhound's two, AlphaSights). That fix also changes the cards and emails, so it comes after the deadline-reminder work.
 - npm test: 722 passing. Browser tests, desktop and Android: 354 passing, 16 skipped (the ones that only apply to one of the two).
+
+## Referral tests that failed now and then (23 Dec 2026)
+
+- **Two causes, both in the tests, not the site.** (1) To check where a sign-up came from, the tests opened the local test database with a second program while the site was using it, and each could lock the other out: the read failed, or the site answered with an error. They now ask the running site for the same row. (2) The links on a firm's page were counted as soon as the address changed, before the page had arrived, so the count could be 0.
+- The tests now also wait for the sign-up form's script, and for a campaign visit to be counted. Nothing was loosened, skipped or retried.
+- **Repeated under heavy load:** the old li-dec test failed 6 times in 80, and the whole file 2 in 96. The fixed tests failed 0 in 80 and 0 in 96. The original failure's own message is lost, so it can't be proved to be the same one, but this is the only cause that made it fail.
+- npm test: 712 passing. Browser tests, desktop and Android: 354 passing, 16 skipped.
+- **Still open, a fault on the site:** on the sign-up page, pressing "Get my tracker" before the page's script has loaded does nothing and shows no message. Seen with the script slowed on purpose; not tried on a real slow connection. The sign-in page uses the same form.
