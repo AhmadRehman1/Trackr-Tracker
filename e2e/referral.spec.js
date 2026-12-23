@@ -1,5 +1,3 @@
-import { execFileSync } from "node:child_process";
-import { fileURLToPath } from "node:url";
 import { test, expect, card } from "./helpers.js";
 
 // Where a visitor came from (?ref=, from a society's post, an ad or a
@@ -11,20 +9,27 @@ import { test, expect, card } from "./helpers.js";
 test.use({ viewport: { width: 375, height: 812 } });
 
 const MAIL = `http://127.0.0.1:${process.env.E2E_MAIL_PORT ?? 8790}`;
-const SITE = fileURLToPath(new URL("../site/", import.meta.url));
+// The local site's own way into its database (part of the tool that runs it, not of the site).
+const DATABASES = "/cdn-cgi/local/explorer/api/d1/database";
 
 /** A new address each run, so a retry or a second run is someone new too. */
 const newAddress = (who, testInfo) => `${who}-${testInfo.project.name}-${Date.now()}-${testInfo.retry}@example.com`;
 
-/** What the database recorded about where a sign-up came from (people.signup_from). */
-function signupFrom(email) {
-  const out = execFileSync(
-    "npx",
-    ["--yes", "wrangler@4.140.0", "d1", "execute", "first-year-tracker", "--local", "--persist-to", process.env.E2E_PERSIST ?? ".wrangler/e2e", "--json", "--command", `SELECT signup_from FROM people WHERE email = '${email.replace(/'/g, "''")}'`],
-    { cwd: SITE, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] },
-  );
-  const row = JSON.parse(out)[0].results[0];
-  return row ? JSON.parse(row.signup_from) : null;
+/**
+ * What the database recorded about where a sign-up came from
+ * (people.signup_from), asked through the running site. Never open the
+ * database file from a second program (such as `d1 execute`) while the site
+ * is running: each locks the other out for a moment, so either the read
+ * fails or the site answers 500 to whichever test is asking it something.
+ */
+async function signupFrom(request, email) {
+  const databases = await request.get(DATABASES);
+  expect(databases.ok(), `${DATABASES} answered ${databases.status()}`).toBe(true);
+  const { uuid } = (await databases.json()).result.find((d) => d.name === "DB");
+  const res = await request.post(`${DATABASES}/${uuid}/raw`, { data: { sql: "SELECT signup_from FROM people WHERE email = ?1", params: [email] } });
+  expect(res.ok(), await res.text()).toBe(true);
+  const [row] = (await res.json()).result[0].results.rows;
+  return row ? JSON.parse(row[0]) : null;
 }
 
 /**
@@ -53,8 +58,21 @@ async function emailTo(request, to) {
   return res.json();
 }
 
-/** The page's links: ours (internal pages) and other sites'. */
+/**
+ * Signs up on /signup, once the page and its script are there: arriving by
+ * a link, the form can be on the screen before the script that sends it.
+ */
+async function signUp(page, address) {
+  await expect(page).toHaveURL(/\/signup(\?|$)/);
+  await page.waitForLoadState("domcontentloaded");
+  await page.getByLabel("Email address").fill(address);
+  await page.getByRole("button", { name: "Get my tracker" }).click();
+  await expect(page.getByRole("heading", { name: "Check your inbox" })).toBeVisible();
+}
+
+/** The page's links: ours (internal pages) and other sites', once all of it has arrived (the address changes before that). */
 async function linksOn(page) {
+  await page.waitForLoadState("domcontentloaded");
   const hrefs = await page.locator("a[href]").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
   const ours = hrefs.filter((h) => h.startsWith("/") && !h.startsWith("//") && !/^\/(api|cal)\//.test(h));
   expect(ours.length).toBeGreaterThan(3);
@@ -83,6 +101,7 @@ test("from /?ref=test: See all, a firm, the menu and sign-up all keep the label,
   // A listing: its employer link doesn't carry the label; its firm's page does.
   const gs = card(page, "Goldman Sachs").first();
   await expect(gs).toBeVisible();
+  await expect(gs.locator("a[href^='http']").first()).toBeAttached();
   for (const href of await gs.locator("a[href^='http']").evaluateAll((as) => as.map((a) => a.href))) expect(href).not.toContain("ref=");
   await gs.getByRole("link", { name: /^Goldman Sachs: tests, dates/ }).click();
   await expect(page).toHaveURL(/\/firms\/goldman-sachs\?ref=test$/);
@@ -101,13 +120,11 @@ test("from /?ref=test: See all, a firm, the menu and sign-up all keep the label,
   await expect(page).toHaveURL(/\/signup\?.*ref=test/);
   await expect(page.locator("#signup-proof")).toHaveText(/listed programmes, checked at .* today/);
   const address = newAddress("ref-test", testInfo);
-  await page.getByLabel("Email address").fill(address);
-  await page.getByRole("button", { name: "Get my tracker" }).click();
-  await expect(page.getByRole("heading", { name: "Check your inbox" })).toBeVisible();
+  await signUp(page, address);
   await expect(page.locator("#signup-sent")).toContainText("noreply@ahmadstrackr.me");
   await expect(page.locator("#signup-sent")).toContainText("Check your spam folder if it’s not there in a minute");
 
-  expect(signupFrom(address)).toMatchObject({ ref: "test", page: "/opportunities" });
+  expect(await signupFrom(request, address)).toMatchObject({ ref: "test", page: "/opportunities" });
   const { sources } = await stats(request, tokens);
   expect(sources.map(([label]) => label)).toContain("Link marked “test”");
 });
@@ -115,10 +132,8 @@ test("from /?ref=test: See all, a firm, the menu and sign-up all keep the label,
 test("/signup?ref=li-dec opened directly records li-dec", async ({ page, request, tokens }, testInfo) => {
   await page.goto("/signup?ref=li-dec");
   const address = newAddress("li-dec", testInfo);
-  await page.getByLabel("Email address").fill(address);
-  await page.getByRole("button", { name: "Get my tracker" }).click();
-  await expect(page.getByRole("heading", { name: "Check your inbox" })).toBeVisible();
-  expect(signupFrom(address)).toMatchObject({ ref: "li-dec" });
+  await signUp(page, address);
+  expect(await signupFrom(request, address)).toMatchObject({ ref: "li-dec" });
   const { sources } = await stats(request, tokens);
   expect(sources.map(([label]) => label)).toContain("Link marked “li-dec”");
 });
@@ -137,9 +152,7 @@ test("a friend's referral link counts a sign-up made after looking around a few 
   await page.getByRole("link", { name: "Email me before they close" }).click();
   await expect(page).toHaveURL(new RegExp(`/signup\\?.*ref=${code}`));
   const address = newAddress("friend", testInfo);
-  await page.getByLabel("Email address").fill(address);
-  await page.getByRole("button", { name: "Get my tracker" }).click();
-  await expect(page.getByRole("heading", { name: "Check your inbox" })).toBeVisible();
+  await signUp(page, address);
 
   // Joined counts once they open the link we emailed them.
   const token = /#t=([\w-]+)/.exec((await emailTo(request, address)).text)[1];
@@ -148,7 +161,7 @@ test("a friend's referral link counts a sign-up made after looking around a few 
   expect(links.find((l) => l.code === code)).toMatchObject({ joined: 1, waiting: 0 });
 });
 
-test("the first label wins: a later link with another ?ref= (or a share link) doesn't replace it", async ({ page }, testInfo) => {
+test("the first label wins: a later link with another ?ref= (or a share link) doesn't replace it", async ({ page, request }, testInfo) => {
   await page.goto("/?ref=first");
   // A link on our site that carries a label of its own.
   await page.evaluate(() => {
@@ -159,10 +172,8 @@ test("the first label wins: a later link with another ?ref= (or a share link) do
   await expect(page).toHaveURL(/\/firms\/goldman-sachs\?l=trackr%3A1&ref=first$/);
   await page.getByRole("link", { name: "Email me before they close" }).click();
   const address = newAddress("first", testInfo);
-  await page.getByLabel("Email address").fill(address);
-  await page.getByRole("button", { name: "Get my tracker" }).click();
-  await expect(page.getByRole("heading", { name: "Check your inbox" })).toBeVisible();
-  expect(signupFrom(address)).toMatchObject({ ref: "first" });
+  await signUp(page, address);
+  expect(await signupFrom(request, address)).toMatchObject({ ref: "first" });
 });
 
 test("pages with a label have no errors or blocked files", async ({ page }) => {
@@ -177,19 +188,19 @@ test("the owner's Stats tab counts a campaign link's visit and sign-up, and list
   // A visitor in their own browser: lands on the company page post's link, looks around, signs up.
   const visitor = await browser.newContext();
   const theirs = await visitor.newPage();
+  const arrived = theirs.waitForResponse((r) => new URL(r.url()).pathname === "/api/ref-visit");
   await theirs.goto("/?ref=RCYPDAG");
+  expect((await arrived).ok(), "the visit is counted").toBe(true);
   await theirs.goto("/faq");
   await theirs.goto("/signup");
-  await theirs.getByLabel("Email address").fill(newAddress("campaign", testInfo));
-  await theirs.getByRole("button", { name: "Get my tracker" }).click();
-  await expect(theirs.getByRole("heading", { name: "Check your inbox" })).toBeVisible();
+  await signUp(theirs, newAddress("campaign", testInfo));
   // And a code nobody has put in trackr_ref_codes.json yet.
   const mystery = `zz-${testInfo.project.name}-${testInfo.retry}`;
   const other = await browser.newContext();
   const second = await other.newPage();
   const counted = second.waitForResponse((r) => new URL(r.url()).pathname === "/api/ref-visit");
   await second.goto(`/?ref=${mystery}`);
-  await counted;
+  expect((await counted).ok(), "the visit is counted").toBe(true);
   await visitor.close();
   await other.close();
 

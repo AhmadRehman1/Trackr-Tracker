@@ -509,6 +509,36 @@ test("targetjobs: internships abroad and agencies selling them are left out", as
   assert.deepEqual(entries.map((e) => e.id), ["job-33"]);
 });
 
+test("targetjobs: a US job filed under a place we don't know is left out; one in the UK stays", async () => {
+  const needs = "<p>Candidates must have permanent, unrestricted U.S. work authorization.</p>";
+  const role = (nid, over) => ({ nid, title: "Actuarial - Internship - Summer 2027", path: `/o/${nid}`, sourceOrganisationName: "Oliver Wyman", opportunityType: ["Internship"], ...over });
+  fakeTargetjobs({
+    roles: [
+      role(40, { location: "Lenox", body: needs }),
+      role(41, { location: "London", body: needs, title: "Consulting Internship 2027" }),
+      role(42, { location: "Sandwich", body: "<p>You'll work with our U.S. team.</p>", title: "Data Internship 2027" }),
+    ],
+    opportunities: [{ nid: 43, title: "Spring Insight", path: "/o/43", sourceOrganisationName: "Firm", opportunityType: ["Insight programme"], location: "Lenox", body: needs }],
+  });
+  const { entries } = await targetjobs.fetch();
+  assert.deepEqual(entries.map((e) => e.id).sort(), ["job-41", "job-42"]);
+});
+
+test("targetjobs: insight programmes and work experience say who they're for too", async () => {
+  fakeTargetjobs({
+    opportunities: [
+      { nid: 44, title: "Women in Business Programme 2027", path: "/o/44", sourceOrganisationName: "PwC", opportunityType: ["Insight programme"], body: "<p>You'll need to be a first year undergraduate university student on a three-year degree course.</p>" },
+      { nid: 45, title: "Work Experience Programme", path: "/o/45", sourceOrganisationName: "Rothschild & Co", opportunityType: ["Work experience"], body: "<p>This programme is aimed at female students in year 13</p>" },
+      { nid: 46, title: "Insight Day", path: "/o/46", sourceOrganisationName: "Firm", opportunityType: ["Insight programme"], body: "<p>Meet our people.</p>" },
+    ],
+  });
+  const { entries } = await targetjobs.fetch();
+  const years = Object.fromEntries(entries.map((e) => [e.id, e.years]));
+  assert.equal(years["job-44"].first, true);
+  assert.equal(years["job-45"].pupils, true);
+  assert.equal(years["job-46"], null);
+});
+
 test("targetjobs: reads its fields by either name, and timestamps as dates", async () => {
   const soon = Math.floor(Date.now() / 1000) + 20 * 86_400;
   fakeTargetjobs({

@@ -253,3 +253,120 @@ test("readYears: a master's first year, 'not' after a list, events, and four-yea
   assert.equal(says("First years are welcome to apply, though places are not guaranteed."), true);
   assert.equal(says("Be an undergraduate: first-year applications are welcome"), true);
 });
+
+// Each of these reads one more way of saying who can apply (22 Dec 2026), with
+// wording close to it that has to stay as it was.
+const DEC = new Date("2026-12-22T12:00:00Z");
+const reads = (text) => readYears(text, DEC)?.first ?? null;
+
+test("readYears: open to every subject isn't open to every year", () => {
+  // PwC's summer internships, which are for penultimate years.
+  const pwc = "Most opportunities are open to all undergraduates, no matter the degree discipline or subject you are studying.";
+  assert.equal(reads(pwc), null);
+  assert.equal(readYears(`${pwc} To apply for one our Summer Internships, you’ll need to be in the penultimate year of a degree.`, DEC).first, false);
+  assert.equal(reads("Open to all students regardless of background."), null);
+  assert.equal(reads("Open to all students of any degree discipline."), null);
+  for (const text of [
+    "Open to all undergraduates.",
+    "Open to students from any year of any course.",
+    "Open to all students from any year of any course.",
+    "Open to all students, regardless of their year or degree subject.",
+    "Open to all undergraduates, no matter your year or subject.",
+    "Open to all students of any degree discipline and any year of study.",
+    "Open to all undergraduates, and we welcome any degree subject.",
+  ]) {
+    assert.equal(reads(text), true, text);
+  }
+});
+
+test("readYears: a master's or doctorate finishing in 2029 isn't today's first years", () => {
+  // Talos's Quantitative Analyst Intern.
+  assert.equal(reads("Graduating class of 2028 and 2029 pursuing a Masters or Doctorate degree in Computer Science or related field"), false);
+  assert.equal(reads("Studying for an MSc and graduating in 2029."), false);
+  assert.equal(reads("Pursuing a Bachelor’s or Master’s degree and graduating in 2029."), true);
+  assert.equal(reads("Undergraduates or those pursuing a Master's degree, graduating in 2029 or 2030."), true);
+  assert.equal(reads("Currently enrolled on an integrated master's degree, graduating in 2030."), true);
+  assert.equal(reads("Pursuing a Master's degree in finance."), null, "no date: nothing new is read into it");
+});
+
+test("readYears: a degree expected, completed or obtained by a date is a graduation date", () => {
+  // Point72, Citi's HR analysts in Belfast.
+  assert.equal(reads("Bachelor’s degree in Economics or related discipline expected between Autumn 2027 and Spring 2028;"), false);
+  assert.equal(reads("You will obtain a Bachelor's degree in Summer 2028"), false);
+  // Bank of America: the end of the range is what a first year needs.
+  assert.equal(reads("Pursuing a Bachelor’s or Master’s degree with a completion time frame between September 2028 and July 2029."), true);
+  assert.equal(reads("You will obtain a degree in Economics in Summer 2029"), true);
+  for (const text of [
+    "A good degree is expected and the internship runs in June 2027.",
+    "A degree is expected. You start in June 2027.",
+    "Completion date for applications: January 2027.",
+    "You will complete a project in Summer 2027.",
+    // Nationwide's: today's first years on a four-year course go on placement in September 2028, so it isn't a no.
+    "Be starting your final university year in September 2027 or have an undergraduate placement year starting in September 2028.",
+  ]) {
+    assert.equal(reads(text), null, text);
+  }
+});
+
+test("readYears: a programme for pupils still at school says so, and one that only mentions school doesn't", () => {
+  for (const text of [
+    // Rothschild's two, PKF Smith Cooper's and MUFG's.
+    "Eligibility: This programme is aimed at female students in year 13",
+    "Rothschild & Co's Pioneer Work Experience Programme is aimed at year 13 students who are considering a career in financial advisory.",
+    "Are you a motivated school or college student eager to gain a week of hands-on experience in the world of accounting and advisory services?",
+    "The programme is tailored for individuals in Year 12 and 13, with a keen interest in financial services.",
+    "This work experience is for sixth form students.",
+  ]) {
+    assert.deepEqual([readYears(text, DEC)?.first, readYears(text, DEC)?.pupils], [false, true], text);
+  }
+  for (const text of [
+    // CFC's internship and BDO's insight programme take both.
+    "This is a paid internship scheme, and is suitable for students in year 13 through to those in their final year of university.",
+    "We’re looking for Year 13 students and university students from their second through to final year.",
+    "To apply, you’ll need to be a Year 12 or Year 13 student, or a university student who attended a UK state school.",
+    "Open to school or university students.",
+    "Three A-levels at grade B or above, or 112 UCAS points.",
+    "You must have completed Year 13.",
+    "Our interns help with schools outreach, running workshops designed for Year 12 students.",
+    "We also run work experience open to Year 12 and 13 students.",
+    "Holding a degree from a business school or university.",
+    "Are you a business school or college student?",
+    "Are you a high school or college student?",
+    "This is not open to Year 13 students.",
+    "Outstanding achievement throughout school and university.",
+    // Said about another programme, in an advert for university students.
+    "Spring week for first-year undergraduates. Our work experience week is for sixth form students.",
+    "Insight day for undergraduates. Our work experience week is for sixth form students.",
+  ]) {
+    assert.ok(!readYears(text, DEC)?.pupils, text);
+  }
+});
+
+test("firstYearsOf: a hand check shows the advert's words only when it has them, and the day only when it's given", () => {
+  const intern = (years) => firstYearsOf({ kind: "Summer internship", title: "2027 Summer Internship", years: { from: "hand", ...years } }, DEC).firstYearsWhy;
+  assert.equal(intern({ first: true, quote: "all years are welcome to apply" }), "The firm’s advert says (checked by hand): “all years are welcome to apply”");
+  assert.equal(intern({ first: true, quote: "all years are welcome to apply", on: "2026-12-05" }), "The firm’s advert says (checked by hand, 5 Dec 2026): “all years are welcome to apply”");
+  // The 5 December check's own note, not the firm's words (24 listings).
+  assert.equal(intern({ first: true, quote: "open to first-year students" }), "Checked by hand on the firm’s advert: first years can apply.");
+  assert.equal(intern({ first: true, on: "2026-12-05" }), "Checked by hand on the firm’s advert, 5 Dec 2026: first years can apply.");
+  assert.equal(intern({ first: false }), "Checked by hand on the firm’s advert: first years can’t apply.");
+  // Any other source's words are quoted as they are.
+  assert.match(firstYearsOf({ kind: "Summer internship", title: "2027 Summer Internship", years: { first: true, quote: "open to first-year students", from: "listing" } }, DEC).firstYearsWhy, /says: “open to first-year students”$/);
+});
+
+test("readYears: a long sentence is quoted where it says it, not where it starts", () => {
+  // Addepar's and TD Securities' adverts, each run together as one sentence.
+  const addepar = readYears("Currently pursuing a Bachelor's or Master's degree in Data Science, Computer Science, Finance, Mathematics, or a related field (penultimate or final year ideal, though all years are welcome to apply)", DEC);
+  assert.equal(addepar.first, true);
+  assert.match(addepar.quote, /^….*all years are welcome to apply\)$/);
+  const td = readYears(`How you will contribute: ${"Research and analyse clients' financial situations, industry and market data ".repeat(4)}Who we are looking for: Pursuing a bachelor's degree with an anticipated graduation date between December 2027 and June 2028.`, DEC);
+  assert.equal(td.first, false);
+  assert.match(td.quote, /between December 2027 and June 2028\.$/);
+  for (const y of [addepar, td]) {
+    assert.ok(y.quote.length <= 181, y.quote);
+    assert.equal(readYears(y.quote, DEC).first, y.first, "the quote says the same on its own");
+  }
+  // One that says it early on is still quoted from its start.
+  const early = readYears(`Open to first-year students who enjoy ${"solving hard problems with other people and ".repeat(6)}learning.`, DEC);
+  assert.match(early.quote, /^Open to first-year students .*…$/);
+});

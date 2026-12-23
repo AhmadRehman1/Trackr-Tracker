@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { applyHandChecks, CDR_SPRING_INSIGHT, CHECKED_18_DEC, CHECKED_20_DEC, CHECKED_22_DEC, FIXED_7_DEC, FOR_SCHOOLS_22_DEC, HAND_CHECKED, HAND_CHECKED_UNTIL, HAND_CHECKS } from "../src/hand-checked.js";
+import { applyHandChecks, CDR_SPRING_INSIGHT, CHECKED_18_DEC, CHECKED_20_DEC, CHECKED_22_DEC, FIXED_7_DEC, FOR_SCHOOLS_22_DEC, HAND_CHECKED, HAND_CHECKED_UNTIL, HAND_CHECKS, NOT_UK_22_DEC, YEARS_22_DEC } from "../src/hand-checked.js";
 import { CHECKED_5_DEC } from "../src/hand-checked-dec.js";
 import { firstYearsOf } from "../src/years.js";
 
@@ -41,7 +41,7 @@ test("applyHandChecks: checks go stale, so nothing applies after HAND_CHECKED_UN
 
 test("each check says what was found, once per listing; closed means nothing else", () => {
   assert.ok(NOW.toISOString().slice(0, 10) <= HAND_CHECKED_UNTIL);
-  for (const list of [HAND_CHECKED, CHECKED_5_DEC, FIXED_7_DEC, CHECKED_18_DEC, CHECKED_20_DEC, CHECKED_22_DEC, FOR_SCHOOLS_22_DEC]) {
+  for (const list of [HAND_CHECKED, CHECKED_5_DEC, FIXED_7_DEC, CHECKED_18_DEC, CHECKED_20_DEC, CHECKED_22_DEC, FOR_SCHOOLS_22_DEC, YEARS_22_DEC, NOT_UK_22_DEC]) {
     const seen = new Set();
     for (const c of list) {
       assert.ok(c.title && /^https?:\/\//.test(c.url), JSON.stringify(c));
@@ -58,7 +58,7 @@ test("each check says what was found, once per listing; closed means nothing els
   assert.equal(HAND_CHECKS[0], CHECKED_22_DEC[0], "the newest check first");
   // A listing is in one list only, so the order never hides a check.
   const keys = (list) => new Set(list.map((c) => `${c.title} ${c.url}`));
-  const [l, m, n, a, b, c] = [CHECKED_22_DEC, CHECKED_20_DEC, CHECKED_18_DEC, FIXED_7_DEC, CHECKED_5_DEC, HAND_CHECKED].map(keys);
+  const [l, m, n, a, b, c] = [[...CHECKED_22_DEC, ...FOR_SCHOOLS_22_DEC, ...YEARS_22_DEC, ...NOT_UK_22_DEC], CHECKED_20_DEC, CHECKED_18_DEC, FIXED_7_DEC, CHECKED_5_DEC, HAND_CHECKED].map(keys);
   for (const k of l) assert.ok(!m.has(k) && !n.has(k) && !a.has(k) && !b.has(k) && !c.has(k), `in two lists: ${k}`);
   for (const k of m) assert.ok(!n.has(k) && !a.has(k) && !b.has(k) && !c.has(k), `in two lists: ${k}`);
   for (const k of a) assert.ok(!b.has(k) && !c.has(k), `in two lists: ${k}`);
@@ -75,7 +75,7 @@ test("a hand check of who it's for wins over what the watcher read, and over the
   const two = { company: "Firm", kind: "Summer internship", title: "First Year Summer Internship", url: "https://firm.example/jobs/2" };
   const three = { company: "Firm", kind: "Off-cycle internship", title: "Analyst Intern", url: "https://firm.example/jobs/3" };
   applyHandChecks([{ entries: [one, two, three] }], { checks, now: NOW });
-  assert.deepEqual(firstYearsOf(one), { firstYears: "no", firstYearsWhy: "The firm’s advert says (checked by hand, 5 Dec 2026): “open to students graduating in 2028”" });
+  assert.deepEqual(firstYearsOf(one), { firstYears: "no", firstYearsWhy: "The firm’s advert says (checked by hand): “open to students graduating in 2028”" });
   assert.equal(firstYearsOf(two).firstYears, "no", "the hand check beats a title that says first year");
   assert.equal(two.url, "https://firm.example/careers/jobs/2");
   assert.equal(firstYearsOf(three).firstYears, "yes");
@@ -287,4 +287,68 @@ test("applyHandChecks: PKF Smith Cooper's work experience is for school pupils, 
   const results = [{ entries: [pupils, internship] }];
   assert.deepEqual(applyHandChecks(results, { now: NOW }), [pupils]);
   assert.deepEqual(results[0].entries, [internship]);
+});
+
+// ---------------------------------------------- closing dates and closed pages, 22 Dec
+
+const DEC_23 = new Date("2026-12-23T05:45:00Z");
+/** One listing as a site has it, after the run's two passes; null if it was dropped. */
+function checked22(entry) {
+  const results = [{ entries: [entry] }];
+  applyHandChecks(results, { now: DEC_23 });
+  applyHandChecks(results, { now: DEC_23 });
+  return results[0].entries[0] ?? null;
+}
+
+test("the 22 Dec check: closing dates read on the firms' pages, and the three where the site's date was wrong", async () => {
+  const { CHECKED_22_DEC_CLOSING } = await import("../src/checked-dates.js");
+  const dates = (firm) => CHECKED_22_DEC_CLOSING.filter((d) => d.firm === firm).map((d) => {
+    const e = checked22({ company: firm, title: d.title, url: `${d.url}?src=x`, deadline: firm === "Five Rings" ? "2027-01-18" : firm === "QinetiQ" ? "2027-01-21" : null, application: { rolling: null } });
+    return [e.deadline, !!e.mayCloseEarly, e.verified.by];
+  });
+  assert.deepEqual(dates("Coppett Hill"), [["2026-12-31", false, "firm"]]);
+  assert.deepEqual(dates("Burges Salmon"), [["2027-01-05", false, "firm"]]);
+  assert.deepEqual(dates("PA Consulting"), [["2027-01-25", true, "firm"], [null, true, "firm"], [null, true, "firm"], [null, true, "firm"]]);
+  // Read in the firm's advert on a job site, so it doesn't say "checked on the firm's page".
+  assert.deepEqual(dates("Deloitte"), [["2027-01-29", false, "aggregator"]]);
+  assert.deepEqual(dates("TC Group"), [["2027-01-31", false, "aggregator"]]);
+  assert.deepEqual(dates("WTW"), [["2027-02-01", false, "firm"], ["2027-02-01", false, "firm"]]);
+  assert.deepEqual(dates("Five Rings"), [["2027-01-04", false, "firm"]]);
+  assert.deepEqual(dates("QinetiQ"), [["2027-01-29", true, "firm"], ["2027-01-29", true, "firm"]]);
+});
+
+test("the 22 Dec check: Knight Frank's internship opens on 11 January and closes on 22 February", async () => {
+  const { settleLinks } = await import("../src/links.js");
+  const at = (now) => {
+    const e = { key: "targetjobs:job-258769", company: "Knight Frank", title: "4-Week Internship – London - Register your interest", url: "https://targetjobs.co.uk/jobs/4-week-internship-london-register-your-interest-258769", deadline: null, details: "London" };
+    applyHandChecks([{ entries: [e] }], { now });
+    const notOpen = settleLinks([e], now);
+    applyHandChecks([{ entries: [e] }], { now });
+    return [e.details, e.deadline, notOpen.has(e.key)];
+  };
+  assert.deepEqual(at(DEC_23).slice(0, 2), ["Opens 11 Jan · London", "2027-02-22"]);
+  assert.deepEqual(at(new Date("2027-01-11T06:00:00Z")).slice(0, 2), ["London", "2027-02-22"], "open from the day");
+});
+
+test("the 22 Dec check: closed listings go, and so does the one in the US", async () => {
+  const { CHECKED_22_DEC_CLOSING } = await import("../src/checked-dates.js");
+  const closed = [...CHECKED_22_DEC_CLOSING.filter((d) => d.closed), ...NOT_UK_22_DEC];
+  assert.deepEqual(closed.map((d) => d.firm), ["Morgan Stanley", "GIC", "GSA Capital", "Arbuthnot Latham", "Arbuthnot Latham", "Tower Research Capital", "Scotiabank", "Scotiabank", "Scotiabank", "Oliver Wyman"]);
+  for (const d of closed) assert.equal(checked22({ company: d.firm, title: d.title, url: d.url }), null, d.title);
+  // Morgan Stanley's other off-cycle internships are still there.
+  assert.ok(checked22({ company: "Morgan Stanley", title: "2027 Off-cycle Internship - Sales & Distribution", url: "https://morganstanley.tal.net/opp/1" }));
+});
+
+test("the 22 Dec check: PwC's summer internships and Talos's aren't for first years, whatever the advert's other words", () => {
+  // As TargetJobs has it: PwC's short link, which the 20 Dec check swaps for the job's own page.
+  const pwc = checked22({ company: "PwC", kind: "Summer internship", title: "Summer Internship Programme 2027 - Audit & Assurance - Bristol", url: "https://pwc.to/4z906sX", years: { first: true, quote: "Most opportunities are open to all undergraduates", from: "listing" } });
+  assert.equal(firstYearsOf(pwc).firstYears, "no");
+  assert.match(firstYearsOf(pwc).firstYearsWhy, /penultimate year of an undergraduate or postgraduate degree/);
+  const search = checked22({ company: "PwC", kind: "Summer internship", title: "Summer Internship Programme 2027 - Advisory and Consulting", url: "https://pwc.to/4z906sX" });
+  assert.equal(firstYearsOf(search).firstYears, "no");
+  const talos = YEARS_22_DEC.find((c) => c.firm === "Talos");
+  assert.equal(firstYearsOf(checked22({ company: "Talos", kind: "Summer internship", title: talos.title, url: talos.url })).firstYears, "no");
+  const gic = checked22({ company: "GIC", kind: "Spring week", title: "GIC INSPIRES – Women Mentorship Programme", url: "https://gic.careers/", details: "Singapore" });
+  assert.equal(gic.years.first, false);
+  assert.equal(gic.details, "Singapore · For women finishing a Bachelor's or Master's between December 2027 and July 2028");
 });

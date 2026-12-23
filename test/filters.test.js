@@ -373,3 +373,30 @@ test("CD&R's Spring Insight is listed from its own page, open, and not for first
   assert.equal(programmePages(new Date("2027-01-22T06:00:00Z")).some((p) => p.company === "CD&R"), true);
   assert.equal(programmePages(new Date("2027-01-23T06:00:00Z")).some((p) => p.company === "CD&R"), false);
 });
+
+test("needsUsWorkPermit: only an advert that asks everyone for one", async () => {
+  const { needsUsWorkPermit } = await import("../src/filters.js");
+  for (const text of [
+    "Candidates must have permanent, unrestricted U.S. work authorization",
+    "<p>You must be authorized to work in the U.S. without sponsorship.</p>",
+    "Applicants must be legally authorised to work in the United States.",
+    "U.S. work authorization is required.",
+    "Must be able to work legally in the US.",
+  ]) {
+    assert.ok(needsUsWorkPermit(text), text);
+  }
+  for (const text of [
+    "",
+    null,
+    "You will work with colleagues in the U.S. and must be able to travel.",
+    "You must be able to work closely with teams in the US.",
+    "For our US offices, candidates must have U.S. work authorization.",
+    "If you apply to New York you must be authorised to work in the US.",
+    "Applicants to US roles must have US work authorization.",
+    "You must have the right to work in the UK or the US.",
+    "You must have the right to work in the UK.",
+    "U.S. work authorization is not required.",
+  ]) {
+    assert.ok(!needsUsWorkPermit(text), String(text));
+  }
+});

@@ -32,8 +32,23 @@ const FROM = {
   listing: "The listing says",
   page: "The listing says",
   trackr: "The Trackr’s note says",
-  hand: "The firm’s advert says (checked by hand, 5 Dec 2026)",
 };
+
+// What the hand checks of 5 December wrote for "first years can apply" when
+// they didn't copy out the advert's own sentence (src/hand-checked-dec.js):
+// a note of ours, so never shown in quote marks as the firm's words.
+const OUR_NOTES = new Set(["open to first-year students"]);
+
+/**
+ * How we know, for a listing checked by hand (src/hand-checked.js): the
+ * advert's own words in quote marks, if the check has them. `on`: the day it
+ * was checked (YYYY-MM-DD), said only when the check gives it.
+ */
+function handWhy({ first, quote, on }) {
+  const when = on ? `, ${new Date(`${on}T00:00:00Z`).toLocaleDateString("en-GB", { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" })}` : "";
+  if (quote && !OUR_NOTES.has(quote)) return `The firm’s advert says (checked by hand${when}): “${quote}”`;
+  return `Checked by hand on the firm’s advert${when}: first years ${first ? "can" : "can’t"} apply.`;
+}
 
 /**
  * { firstYears, firstYearsWhy } for a listing, from what was found
@@ -55,7 +70,9 @@ export function firstYearsOf(e, now = new Date()) {
         ? `Higherin, where the firm lists it: “${found.says}”.`
         : found.from === "title"
           ? `Its title says “${e.title}”.`
-          : `${FROM[found.from] ?? FROM.listing}: “${found.quote}”`;
+          : found.from === "hand"
+            ? handWhy(found)
+            : `${FROM[found.from] ?? FROM.listing}: “${found.quote}”`;
     return { firstYears: found.first ? "yes" : "no", firstYearsWhy: how };
   }
   return {
@@ -99,9 +116,11 @@ export const PAGES_PER_RUN = 150;
 const RECHECK_DAYS = 30;
 // Which version of the rules above an answer was read with. When the rules
 // change (2: December 2026, a master's first year, "not" after a list of
-// years, sentences about events, four-year degrees), older answers are read
+// years, sentences about events, four-year degrees; 3: later that month,
+// "open to all undergraduates, no matter the subject", master's and doctorate
+// students, more ways of giving a graduation date), older answers are read
 // again from their page, and judged again from their quote meanwhile.
-export const YEARS_RULES = 2;
+export const YEARS_RULES = 3;
 
 /**
  * The internships and placements that no site described (The Trackr's,
