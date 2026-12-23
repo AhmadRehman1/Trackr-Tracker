@@ -47,6 +47,7 @@ test("the list filters by area, kind of firm and whether first years can apply, 
     l("ib-yes", "Summer Analyst", "Summer internship", { tags: ["Investment banking", "Boutique bank"], firstYears: "yes", firstYearsWhy: "The listing says: “Any year.”" }),
     l("ib-no", "Summer Analyst (penultimate)", "Summer internship", { tags: ["Investment banking", "Bank"], firstYears: "no", firstYearsWhy: "Its title says so." }),
     l("tech", "Software Intern", "Summer internship", { tags: ["Technology"], firstYears: "unclear", firstYearsWhy: "Not stated." }),
+    l("week-no", "Spring into Quant Finance", "Spring week", { tags: ["Quant"], firstYears: "no", firstYearsWhy: "Graduating in 2028." }),
     // Uploaded before the daily run said: counted by its kind.
     l("old", "Placement Year", "Placement"),
   ];

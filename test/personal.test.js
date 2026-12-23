@@ -275,3 +275,32 @@ test("closing soon: following something that's already open brings no \"opened\"
     for (let n = 0; n <= 10; n++) assert.ok(!keysIn(emailFor(follower(frequency), { ...rush, now: onDay(n) })).some(([id]) => id === "followed"));
   }
 });
+
+test("a spring week that isn't for first years doesn't go to someone who says they're one, unless they follow it", () => {
+  const week = L("trackr:quant", "Spring week", { deadline: "2026-12-05", firstYears: "no", firstYearsWhy: "Graduating in 2028." });
+  const all = [...current, week];
+  const input = { ...base, current: all, listings: new Map(all.map((e) => [e.key, e])), sections: [{ ...sections[0], entries: [spring, week] }], freshKeys: new Set(["trackr:s", "trackr:quant"]), now: TUESDAY };
+  const got = (extra) => emailFor(person(extra), input).sections.flatMap((s) => s.entries.map((e) => e.key));
+  assert.deepEqual(got({ year: "first" }), ["trackr:s"]);
+  assert.deepEqual(got({ year: "school" }), ["trackr:s"]);
+  // A second year, and someone who hasn't said: sent, marked "Not for first years" (src/email.js).
+  assert.deepEqual(got({ year: "second", types: ["spring"] }), ["trackr:s", "trackr:quant"]);
+  assert.deepEqual(got({}), ["trackr:s", "trackr:quant"]);
+  // Not among what's left to do either.
+  assert.ok(!emailFor(person({ year: "first" }), { ...input, sections: [], freshKeys: new Set() }).outstanding.some((e) => e.key === "trackr:quant"));
+  // Followed, it's what they asked for.
+  const opened = { ...input, sections: [{ name: "Just opened", sourceId: "opened", firstScan: false, entries: [week] }] };
+  assert.deepEqual(emailFor(person({ year: "first", progress: { "trackr:quant": { status: "not_started", follow: true } } }), opened).sections.map((s) => s.sourceId), ["followed"]);
+});
+
+test("closing soon: a first year who follows a spring week that isn't for first years still gets its reminder", () => {
+  const week = { ...bcg, kind: "Spring week", firstYears: "no", firstYearsWhy: "Graduating in 2028." };
+  const input = { ...rush, current: [week, later], listings: new Map([week, later].map((e) => [e.key, e])) };
+  for (const frequency of ["daily", "weekly", "follows"]) {
+    const first = { ...follower(frequency), year: "first" };
+    assert.deepEqual(said(first, input), said(follower(frequency)), frequency);
+    // Not followed: it isn't sent, here or anywhere else in the email.
+    const plan = emailFor({ ...first, progress: {} }, { ...input, now: onDay(7) });
+    assert.ok(![...plan.closing, ...plan.outstanding, ...plan.sections.flatMap((s) => s.entries)].some((e) => e.key === week.key), frequency);
+  }
+});

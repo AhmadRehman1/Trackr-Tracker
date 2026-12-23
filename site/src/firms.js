@@ -217,8 +217,8 @@ function row(l, firm, now, { shared = false, dated = false, id = true } = {}) {
   const when = whenOf(l, now);
   const open = isOpen(l, now);
   const later = notYet(l);
-  // An internship or placement says whether first years can apply (src/years.js), when it's known.
-  const years = WIDE_KINDS.includes(l.kind) ? { yes: "Open to first years", no: "Not for first years" }[firstYearsOf(l)] : null;
+  // An internship or placement says whether first years can apply (src/years.js), when it's known; anything else, only if they can't.
+  const years = { yes: WIDE_KINDS.includes(l.kind) ? "Open to first years" : null, no: "Not for first years" }[firstYearsOf(l)] ?? null;
   // Its other details, without what the page says elsewhere (and every one is in the UK).
   const said = (l.details ?? "")
     .split("·")

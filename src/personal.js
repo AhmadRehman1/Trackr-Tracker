@@ -5,6 +5,7 @@ import { found } from "../site/app/src/lib/saved.js";
 import { nameOf } from "../site/app/src/lib/saved-query.js";
 import { campusAllowed } from "../site/app/src/lib/universities.js";
 import { expectedOpening } from "./links.js";
+import { WIDE_KINDS } from "../site/app/src/lib/tags.js";
 
 // Programmes someone follows that close soon ("Yours, closing soon", at the
 // top of their email): from this many days before, down to two. The day
@@ -52,7 +53,11 @@ export function emailFor(person, { sections, current, freshKeys, listings, first
   const types = person.types ?? DEFAULT_TYPES;
   const firstYear = types.some((t) => DEFAULT_TYPES.includes(t));
   const forFirstYears = (e) => firstYear && e.firstYears === "yes" && !!e.firstYearsWhy;
-  const ofType = (e) => types.includes(typeGroupOf(e).id) || forFirstYears(e);
+  // A spring week or insight day that says it isn't for first years: not sent to
+  // someone who's told us they're one. Anyone else gets it, marked (src/email.js).
+  const inFirstYear = ["first", "school"].includes(person.year);
+  const notForThem = (e) => inFirstYear && e.firstYears === "no" && !WIDE_KINDS.includes(e.kind);
+  const ofType = (e) => (types.includes(typeGroupOf(e).id) && !notForThem(e)) || forFirstYears(e);
   const wanted = (e) => ofType(e) && campusAllowed(e, person.university);
   const done = doneKeys(person);
   const keep = (e) => wanted(e) && !done.has(e.key);
