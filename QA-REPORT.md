@@ -868,3 +868,10 @@ The iPhone check that finished red just after #193 was merged.
 - **Repeated under heavy load:** the old li-dec test failed 6 times in 80, and the whole file 2 in 96. The fixed tests failed 0 in 80 and 0 in 96. The original failure's own message is lost, so it can't be proved to be the same one, but this is the only cause that made it fail.
 - npm test: 712 passing. Browser tests, desktop and Android: 354 passing, 16 skipped.
 - **Still open, a fault on the site:** on the sign-up page, pressing "Get my tracker" before the page's script has loaded does nothing and shows no message. Seen with the script slowed on purpose; not tried on a real slow connection. The sign-in page uses the same form.
+
+## Esc straight after opening the filters on a phone (23 Dec 2026)
+
+- **Found by** a browser test that failed once. The filters were on the screen a moment before they listened for Esc, so a press in that instant was missed: 1 time in 60 when repeated by a test. A person is very unlikely to manage it. It was on the site already.
+- **Fixed:** they listen before they're on the screen. The same goes for the list's "jump to" panel.
+- **Tests:** a new one presses Esc in that instant. It failed 5 times in 5 before the fix and passes now, and the repeated check missed 0 of 240.
+- npm test: 734 passing. Browser tests, desktop and Android: 355 passed, 17 skipped.
