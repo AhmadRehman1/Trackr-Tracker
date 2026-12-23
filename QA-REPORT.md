@@ -849,3 +849,14 @@ The iPhone check that finished red just after #193 was merged.
 - **The expiry date hidden in job pages (validThrough) isn't used.** Of 25 pages that had one, 20 were a placeholder (1 January 2050) and 3 more looked automatic.
 - Closed pages: more wordings are recognised, and a page that closes a programme by name only closes that programme.
 - npm test: 721 passing, 1 skipped (the app-size check, which needs the site built). Browser tests not run here: the site loads none of these files.
+
+## Who can apply: first years, school pupils and US jobs (23 Dec 2026)
+
+- **What was looked at.** The 133 programmes counted as open to first years on 22 December. 58 were checked against their adverts: 12 right, 8 wrong, 21 where the page doesn't say, and 17 that couldn't be read. The other 75 weren't checked.
+- **Labels put right (8).** PwC's five summer internships and one at Talos no longer say first years can apply: PwC's "open to all undergraduates, no matter the subject" is about the subject, not the year. Citi's HR internship in Belfast and Point72's Macro Data Analyst now say first years can't, where the site said "not stated".
+- **School pupils' programmes are left out**, as Ahmad decided. Rothschild's UK Pioneer and UK Horizon Women's go. University adverts that only mention A-levels, a business school or outreach to schools stay, with tests for each.
+- **A US job is gone:** Oliver Wyman's actuarial internship, listed under "Lenox", asks everyone for permission to work in the US.
+- **No invented quotes.** Some cards showed our own note, "open to first-year students", in quote marks as if the firm had written it, with one fixed date for every hand check. They now say "Checked by hand on the firm's advert: first years can apply". Six long quotes were cut off before the part that mattered, and now show it.
+- **Measured** with two practice runs on the same saved pages, before and after: 3 listings dropped and 8 labels changed, out of 1,130. The number whose advert says first years can apply goes from 26 to 19.
+- **Known, not fixed here:** six spring weeks and insight programmes still count as for first years although their adverts or notes say otherwise (G-Research, SIG, CD&R, GP Bullhound's two, AlphaSights). That fix also changes the cards and emails, so it comes after the deadline-reminder work.
+- npm test: 722 passing. Browser tests, desktop and Android: 354 passing, 16 skipped (the ones that only apply to one of the two).
