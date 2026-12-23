@@ -90,6 +90,41 @@ const PROGRAMME_CONTENT = /session|workshop|equip|tips|learn (about|how)|prepare
 const NEGATION = /\b(no|not|n't|without|never|nor)\b|\bisn't|\baren't|\bdon't|\bdoesn't/;
 const OPTIONAL = /optional|if you wish|you may (also )?(include|attach|add|submit)|not (mandatory|compulsory|essential)/;
 
+// No closing date at all: "There is no deadline for this role", "we don't have
+// set application windows". Not "no deadline has been set yet".
+const NO_DEADLINE = /(?:\bno|n't have|\bnot have|\bwithout)(?: an?| any)?(?: fixed| set| specific| application| closing)* (?:deadlines?|closing dates?|application windows?)\b(?! (?:has|have|is|are|was|yet|given|listed|confirmed|announced|extensions?|pressure))/g;
+const ROLLING = [
+  /\brolling basis|\bon a rolling|\bas (?:they are |they're )?received\b|\bapply early\b/,
+  NO_DEADLINE,
+  // "This job posting will remain open … on an ongoing basis until filled". Said of the advert or the
+  // applications: "you'll get feedback on an ongoing basis" is about the job.
+  /\b(?:applications?|postings?|adverts?|vacancy) (?:will |are |is )?(?:be )?(?:remain|open|reviewed|considered|accepted|assessed)\b[^.]{0,60}\bon an ongoing basis\b/,
+  /\bopen until (?:filled|we (?:have )?receive[d]? enough|(?:the|all) (?:role|position|vacancy|places|spaces)[^.]{0,20} filled)/,
+];
+// "Not reviewed on a rolling basis", "no need to apply early".
+const ROLLING_DENIED = /\b(?:not|n't|never|no)\b[^,;]{0,60}(?:\brolling|\bas (?:they are |they're )?received|\bapply early)/;
+// Another programme's rule on the same page: the firm's MBA or graduate roles.
+const OTHER_ROLES = /\bon occasion|\bmbas?\b|\bph\.?d\b|\b(?:graduate|full[- ]time) (?:programmes?|schemes?|roles?|positions?)/;
+const THIS_ROLE = /\bintern|\bplacement|\bthis (?:role|programme|position|vacancy)/;
+
+/**
+ * Whether applications are read as they arrive, with no fixed closing date:
+ * true, false when the text says they aren't, or null. "We may close the
+ * advert early" isn't rolling: there's a closing date, just not a firm one.
+ */
+function rollingFrom(sentences) {
+  let rolling = null;
+  for (const said of sentences) {
+    const s = said.replace(/’/g, "'");
+    if (OTHER_ROLES.test(s) && !THIS_ROLE.test(s)) continue;
+    if (!ROLLING.some((p) => s.search(p) >= 0)) continue;
+    // "There is no deadline, as we recruit on a rolling basis": that "no" is about the deadline.
+    if (!ROLLING_DENIED.test(s.replace(NO_DEADLINE, "open"))) return true;
+    rolling = false;
+  }
+  return rolling;
+}
+
 /**
  * Scans a job description for what applying involves. Returns null when
  * nothing is mentioned. Sentences that negate a requirement ("no cover
@@ -121,9 +156,7 @@ export function fromText(text) {
     if (scope.some((s) => pattern.test(s) && !NEGATION.test(s))) stages.push(name);
   }
 
-  const rollingSentences = sentences.filter((s) => /rolling basis|on a rolling|as (they are )?received|apply early/.test(s));
-  const rolling =
-    rollingSentences.length === 0 ? null : rollingSentences.some((s) => !/\bnot\b|\bno\b/.test(s));
+  const rolling = rollingFrom(sentences);
 
   const application = {
     basis: "listing",
