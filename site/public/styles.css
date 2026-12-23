@@ -1810,7 +1810,8 @@ a.firm:hover { text-decoration: underline; }
        back if you scroll up again. The play-once versions are switched off. */
     .landing :is(.a-view, .a-view.in), .landing-end :is(.a-view, .a-view.in) { opacity: 1; translate: none; transition: none; }
     .landing :is(.a-view-list, .a-view-list.in, .a-view-list.pop.in) > li { opacity: 1; animation: none; }
-    .landing .firms h2, .landing .upcoming-copy > p, .landing .preview-more { animation: sd-rise var(--ease-out) both; animation-timeline: view(); animation-range: entry 10% cover 30%; }
+    /* Never on a link or button: pressed while it rises, it can move out from under the pointer, and the press is lost. */
+    .landing .firms h2 { animation: sd-rise var(--ease-out) both; animation-timeline: view(); animation-range: entry 10% cover 30%; }
     /* The firm names pop in one after another (the first five staggered). */
     .landing #firm-list { view-timeline: --firm-names block; }
     .landing #firm-list.a-view-list > li {
@@ -1823,7 +1824,6 @@ a.firm:hover { text-decoration: underline; }
 
     /* The closing band: its headline's words rise in (below), then the button. */
     .landing-end .cta { view-timeline: --band block; }
-    .landing-end .cta :is(.button, .cta-more) { animation: sd-rise var(--ease-out) both; animation-timeline: --band; animation-range: entry 20% cover 35%; }
   }
 }
 

@@ -50,7 +50,8 @@ test("setting up with the keyboard alone", async ({ page, request }, testInfo) =
   await page.keyboard.press("ArrowUp");
   await expect(page.getByRole("radio", { name: /^Every morning/ })).toBeChecked();
   await page.keyboard.press("Enter");
-  await expect(page.getByText(/Good (morning|afternoon|evening), Kai\./)).toBeVisible();
+  // The tracker's own greeting, there once it's saved: the sample email in the last question says "Good morning, Kai." too.
+  await expect(page.locator("#hello")).toHaveText(/^Good (morning|afternoon|evening), Kai\.$/);
   expect((await savedTracker(request, token)).me).toMatchObject({ year: "second", frequency: "daily", chosen: true });
   expect((await savedTracker(request, token)).me.types).toContain("spring");
 });
