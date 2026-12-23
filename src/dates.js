@@ -148,8 +148,10 @@ function writtenDate({ day, month: name, year: yearText }, now) {
  * "applications close on Monday 3rd November 2026", "Closing date - 5 Oct",
  * "This role will be closing on Monday 25th January at 9:00am", "Submit your
  * application by October 5, 2026". Never a guess: null when the text gives
- * two different closing dates, a day that month doesn't have, a weekday that
- * doesn't match its date, or figures that can be read two ways.
+ * two different closing dates, a day that month doesn't have, figures that can
+ * be read two ways, or a weekday that doesn't fit a date with no year. (With
+ * the year written out, the weekday is the slip: Burges Salmon's advert has
+ * "Monday 5 January 2027", a Tuesday, and its own site has 5 January 2027.)
  * Returns "YYYY-MM-DD" or null.
  */
 export function deadlineFromText(text, now = new Date()) {
@@ -159,7 +161,7 @@ export function deadlineFromText(text, now = new Date()) {
     for (const { 0: words, groups: g } of plain.matchAll(new RegExp(pattern, "gi"))) {
       const date = g.month ? writtenDate(g, now) : numericDate(g);
       const weekday = [...words.matchAll(/\b(mon|tues|wednes|thurs|fri|satur|sun)day\b/gi)].at(-1)?.[1].toLowerCase();
-      const wrongDay = date && weekday && new Date(date).getUTCDay() !== WEEKDAYS.indexOf(weekday);
+      const wrongDay = date && !g.year && !g.iso && !g.short && weekday && new Date(date).getUTCDay() !== WEEKDAYS.indexOf(weekday);
       found.add(wrongDay ? null : date);
     }
   }

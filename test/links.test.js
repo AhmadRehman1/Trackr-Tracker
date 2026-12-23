@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { TRACKR_PAGE, checkLinks, cleanUrl, closedReason, deadLinkWarnings, dropGonePostings, genericLanding, isCareersPage, isSearchPage, justOpened, openingNote, postingCheck, settleLinks } from "../src/links.js";
+import { TRACKR_PAGE, checkLinks, cleanUrl, closedReason, deadLinkWarnings, dropGonePostings, genericLanding, isCareersPage, isSearchPage, justOpened, namesProgramme, openingNote, postingCheck, settleLinks } from "../src/links.js";
 
 const NOW = new Date("2026-10-13T06:00:00Z");
 
@@ -445,4 +445,41 @@ test("checkLinks: an ad link becomes the firm's page it lands on, without the ad
   assert.equal(untracked, 1);
   assert.equal(ey.url, "https://ukstudents.ey.com/?jobs=%26program%5B%5D%3D41");
   assert.equal(plain.url, "https://firm.example/jobs/1", "a firm's own link is left as it is");
+});
+
+test("closedReason: more ways a page says it has closed (all seen 22 Dec 2026)", () => {
+  for (const text of [
+    "This program is no longer active.",
+    "This competition has now closed",
+    "Thank you for your interest. We are currently not accepting any further applicants for this role.",
+    "Sorry, we couldn&rsquo;t find the vacancy you are looking for. If you bookmarked this page, this vacancy may have expired.",
+  ]) assert.equal(closedReason(`<p>${text}</p>`)?.alsoOpen, false, text);
+  for (const text of ["The programme closes with a final presentation.", "We're not accepting new applications from agencies.", "The internship has closed-door sessions with partners."]) assert.equal(closedReason(`<p>${text}</p>`), null, text);
+});
+
+test("namesProgramme: a named programme that has closed is this listing only when the words and year fit", () => {
+  const gic = { company: "GIC", title: "GIC Internship Programme 2027" };
+  assert.ok(namesProgramme("2027 gic internship programme", gic));
+  assert.ok(namesProgramme("our internship", gic));
+  assert.ok(!namesProgramme("2026 gic internship programme", gic), "last year's round");
+  assert.ok(!namesProgramme("gic professionals programme", gic), "another programme");
+  assert.ok(!namesProgramme("all programmes", gic), "too vague to say");
+  assert.ok(!namesProgramme("2026 summer internships", { company: "Firm", title: "Summer Internship" }), "a year the listing doesn't have");
+});
+
+test("checkLinks: a page closing a programme by name drops that one only, and never one the page also invites applications for", async () => {
+  const L = (title, url) => ({ company: "GIC", title, url });
+  const closed = L("GIC Internship Programme 2027", "https://gic.example/programme");
+  const other = L("GIC Professionals Programme 2027", "https://gic.example/programme");
+  const next = L("Summer Internship 2027", "https://firm.example/summer");
+  const both = L("Spring Internship 2027", "https://firm.example/spring");
+  const pages = {
+    "https://gic.example/programme": "<p>Applications for 2027 GIC Internship Programme are now closed.</p>",
+    "https://firm.example/summer": "<p>Applications for our 2026 summer internship are now closed.</p>",
+    "https://firm.example/spring": "<p>Applications for our spring internship are now closed. Applications for our summer internship are now open.</p>",
+  };
+  const pageOf = async (url) => ({ status: 200, finalUrl: url, text: pages[url], failure: null });
+  const { dead, unsure } = await checkLinks([closed, other, next, both], { pageOf, hostExists: async () => true, retryDelayMs: 0 });
+  assert.deepEqual(dead.map((d) => [d.entry, d.reason]), [[closed, 'the page says "applications for 2027 gic internship programme are now closed"']]);
+  assert.deepEqual(unsure.map((u) => u.entry), [both]);
 });
