@@ -390,3 +390,33 @@ test("the run's log says how big the day's biggest email was", async (t) => {
   assert.ok(out.includes(`Biggest email: ${(biggest / 1000).toFixed(1)} KB of the 95.0 KB we allow.`), out);
   assert.equal(out.match(/Biggest email/g).length, 1);
 });
+
+test("the owner's email isn't a list of chores, and whoever marked an email as spam isn't emailed again", async (t) => {
+  const person = (id, extra) => ({ id, email: `p${id}@example.com`, token: `t${id}`, active: true, confirmed: true, frequency: "daily", welcomedAt: day(-9), progress: {}, ...extra });
+  const env = await fakeSite(t, [person(1, { owner: true }), person(2), person(3)]);
+  // Brevo, which says the second marked one as spam, and takes the emails it's given.
+  const sent = [];
+  const brevo = createServer((req, res) => {
+    let raw = "";
+    req.on("data", (c) => (raw += c));
+    req.on("end", () => {
+      if (req.method === "POST") sent.push(JSON.parse(raw));
+      const answer = req.method === "POST" ? { messageId: "x" } : /blockedContacts/.test(req.url) ? { contacts: [{ email: "P2@example.com", reason: { code: "contactFlaggedAsSpam" }, blockedAt: `${day(-3)}T10:00:00Z` }] } : /domains/.test(req.url) ? { domains: [{ domain_name: "ahmadstrackr.me", authenticated: true, verified: true }] } : { events: [] };
+      res.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify(answer));
+    });
+  });
+  await new Promise((r) => brevo.listen(0, "127.0.0.1", r));
+  t.after(() => new Promise((r) => brevo.close(r)));
+  // A page that says closed and open at once, as EY's did: kept, and something to check when there's time.
+  const web = { ...withTrackr(GS, JPM), pages: { [GS.url]: "<p>Applications for this role are closed.</p><p>Apply now</p>" } };
+  const dir = await project({ lastDailyRun: day(-1), entries: [] });
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const { code, out } = await run(dir, { web, env: { ...env, BREVO_API_URL: `http://127.0.0.1:${brevo.address().port}`, MORNING_EMAIL_VIA: "brevo" } });
+
+  assert.equal(code, 0, out);
+  assert.deepEqual(sent.map((e) => e.to[0].email), ["p1@example.com", "p3@example.com"], out);
+  assert.match(out, /marked an email as spam, or stopped them in Brevo \(1\): p\*\*\*@example\.com/);
+  assert.match(out, /To check when there's time \(not in anyone's email\):\n(?: {2}.*\n)*? {2}Check: 1 listing's page says applications have closed/);
+  const owner = JSON.stringify(sent[0]);
+  assert.doesNotMatch(owner, /Check: |have closed but|Brevo|blocked/, "not in the owner's email");
+});

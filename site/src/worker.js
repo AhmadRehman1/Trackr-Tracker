@@ -15,8 +15,8 @@ import { calendarFeed } from "./calendar.js";
 import { canSend, send } from "./mail.js";
 import { bootText, isPast, renderPage, sitemap, today } from "./seo.js";
 import { reviewInput, reviewsBody } from "./reviews.js";
-import { cardKit, drawCard, H as CARD_H, png, W as CARD_W } from "./card.js";
-import { closingBody, closingMeta } from "./closing.js";
+import { cardKit, drawCard, drawDays, H as CARD_H, png, W as CARD_W } from "./card.js";
+import { closingBody, closingCard, closingMeta } from "./closing.js";
 import { breadcrumbs, firmBody, firmCard, firmMeta, firmsIndexBody, firmsOf, hasPage, indexedFirms, inTemplate } from "./firms.js";
 import { MAX_PICKS, askModel, asksAsFirstYear, isAllowanceError, kindsOf, pickInput, readPicks, readRequest, readSearch, searchInput, shortlist, wordsPlan } from "./suggest.js";
 import { YEARS } from "../app/src/lib/types.js";
@@ -2174,15 +2174,19 @@ async function closingPage(env, url, request) {
   headers.delete("ETag");
   headers.set("Content-Type", "text/html; charset=utf-8");
   headers.set("Cache-Control", "public, max-age=0, must-revalidate");
-  const page = inTemplate(html, { ...closingMeta(firms), url: `${url.origin}/closing`, body: closingBody(firms), script: "/firms.js" });
+  const picture = closingCard(firms);
+  const image = { url: `${url.origin}/card/closing.png?v=${londonDay().replace(/-/g, "")}`, width: CARD_W, height: CARD_H, alt: `${picture.name}: a tower for each day, a floor for each programme that closes on it.` };
+  const page = inTemplate(html, { ...closingMeta(firms), url: `${url.origin}/closing`, body: closingBody(firms), script: "/firms.js", image });
   return new Response(request.method === "HEAD" ? null : page, { status: 200, headers });
 }
 
 /** /card/<slug>.png: a firm's tower as it is today. If it can't be drawn, the site's own preview picture. */
 async function firmPicture(env, url, slug) {
   const { firms } = await firmsToday(env.DB);
+  // /card/closing.png: the days' towers, for /closing. (No firm is called that; one would still have its page.)
+  const closing = slug === "closing";
   const firm = firms.get(slug);
-  if (!hasPage(firm)) return new Response("Not found", { status: 404 });
+  if (!closing && !hasPage(firm)) return new Response("Not found", { status: 404 });
   try {
     kit ??= Promise.all(["base", "type"].map(async (name) => {
       const res = await env.ASSETS.fetch(new Request(new URL(`/card/${name}.bin`, url)));
@@ -2190,7 +2194,7 @@ async function firmPicture(env, url, slug) {
       return res.arrayBuffer();
     })).then(([base, type]) => cardKit(base, type));
     const { palette, ...rest } = await kit;
-    const body = png(drawCard(rest, firmCard(firm)), palette);
+    const body = png(closing ? drawDays(rest, closingCard(firms)) : drawCard(rest, firmCard(firm)), palette);
     return new Response(body, { headers: { "Content-Type": "image/png", "Cache-Control": "public, max-age=3600" } });
   } catch (err) {
     kit = null;

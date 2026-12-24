@@ -47,7 +47,13 @@ test("everyone with regular emails on gets it, once, however often it's run", as
 });
 
 test("not to anyone who turned emails off, hasn't opened their link, was removed, or only wants what they follow", () => {
-  assert.deepEqual(PEOPLE.map(whyNotSent), [null, null, null, "turned emails off", "haven't opened the link we emailed them", "only want what they follow", "removed"]);
+  assert.deepEqual(PEOPLE.map((p) => whyNotSent(p)), [null, null, null, "turned emails off", "haven't opened the link we emailed them", "only want what they follow", "removed"]);
+});
+
+test("someone who marked an email as spam isn't sent it, by any provider", async () => {
+  const { sent, lines } = await run({ saidStop: new Set(["p2@example.com"]), avoid: new Set(["p2@example.com"]) });
+  assert.deepEqual(sent.map((e) => e.to), ["p1@example.com", "p3@example.com"]);
+  assert.match(lines.join("\n"), /Not sent to 1: marked an email as spam/);
 });
 
 test("one that can't be sent is tried again next time, and the rest still go", async () => {

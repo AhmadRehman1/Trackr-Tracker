@@ -1014,6 +1014,25 @@ The iPhone check that finished red just after #193 was merged.
 - npm test: 810 passing. Browser tests, desktop and Android: 445 passed, 17 skipped. The speed check's search budget (150 ms) failed on this busy machine with and without this change (150 to 171 ms with it, 162 to 182 without), so GitHub's run decides.
 - **Not checked by hand:** a real phone or graphics chip.
 
+## The owner's email isn't a to-do list (24 Dec 2026)
+
+- **Why.** Ahmad's morning email ended with six paragraphs of things to look at, most of which needed nothing from them, and asked not to see them again.
+- **Now** that box only has what needs the owner: a whole source down or suddenly flooded, the 6am start or the website failing, sign-in emails failing, our domain not set up for email, or many of a day's emails lost at once (at least five, and a tenth of them). Everything else is in the run's log, under "To check when there's time".
+- **People who mark an email as spam aren't emailed again,** in the morning or by the What's new email. They were still being sent to Brevo, which dropped them.
+- **What the six were, checked today.** J.P. Morgan's careers site was showing "Unplanned Outage". EY's page lists closed and open roles together, and the ones we list are open. Energia's trading placement has closed, so it's gone; its treasury one is open until 29 December. The ten dead links were already left out of the list. Workday turning the checker away can't be helped from here.
+- **Four closing dates we were missing:** Energia (29 December), Broadstone (7 January) and Lidl's two placements (15 January), from the details their own adverts publish. Looked for on 516 pages; only 16 give one, and it agreed with every date we already had. Four were just 180 days or a year or so after posting, so those weren't used.
+- **Tests:** a whole morning with a spam complaint and a chore in it, when lost emails are and aren't worth telling the owner, and the new checks.
+- npm test: 818 passing. Browser tests, desktop and Android: 447 passed, 17 skipped.
+
+## A picture for the closing page's link (24 Dec 2026)
+
+- **Why.** Ahmad's LinkedIn page and group chats link to `/closing`, and it showed the site's general picture.
+- **Now** it shows the day's own towers and figures: how many close within a week, how many by the end of the page, a tower for each day, red within a week. It's `/card/closing.png`, drawn like the firms' pictures and remade each day.
+- **Cheap:** about 7 ms on this machine and 73 KB, with no extra database reads: it uses the list the page already has.
+- **LinkedIn and WhatsApp keep a link's old picture** for a while. LinkedIn's Post Inspector fetches it again.
+- **Tests:** towers to scale, days with none, a day with hundreds, an empty list, that it says what the page says, and that the page points to it.
+- npm test: 816 passing. Browser tests, desktop and Android: 448 passed, 17 skipped, 1 failed: "deleting a tracker leaves nothing of it on the device", while other work ran beside it. The press on Delete did nothing. It then passed 28 times in a row, and nothing here touches it. One to watch: Settings' buttons move while the panel opens.
+
 ## An alarm when the site is down (24 Dec 2026)
 
 - **Why.** On 23 December the database allowance ran out just before 9:03pm, and nothing said so. Ahmad found out from their own tracker.
