@@ -153,12 +153,19 @@ export function brevoMisses({ history = [], blocked = [] } = {}) {
   return { missed, optedOut };
 }
 
+// A few that don't arrive are one person's full or fussy mailbox, and go
+// another way next morning. This many, and this share of the day's, is
+// something wrong with our sending.
+const MANY_LOST = 5;
+const SHARE_LOST = 0.1;
+
 /**
- * The report: { lines } for the run log (addresses masked with `mask`) and
- * { warning } for the owner's email, or null when every email arrived and
- * nothing is blocked.
+ * The report: { lines } for the run log (addresses masked with `mask`), with
+ * everyone who missed one, and { warning } for the owner's email: only when
+ * something needs them (many emails lost at once, or the domain not set up
+ * right), else null.
  */
-export function describeBrevo({ events, blocked, domain }, mask, { domainName = "the domain", now = new Date() } = {}) {
+export function describeBrevo({ events, blocked, domain }, mask, { domainName = "the domain" } = {}) {
   const byAddress = new Map();
   for (const e of events) {
     const to = String(e.email ?? "").toLowerCase();
@@ -178,7 +185,6 @@ export function describeBrevo({ events, blocked, domain }, mask, { domainName = 
     if (!["delivered", "sent"].includes(id)) trouble.push(`${mask(to)} ${words}`);
   }
   const n = (id) => counts.get(id) ?? 0;
-  const recentBlocks = blocked.filter((b) => !b.blockedAt || Date.parse(b.blockedAt) >= now.getTime() - 30 * DAY_MS);
   const lines = [
     `Brevo, last day: ${byAddress.size} addresses emailed, ${n("delivered")} delivered, ${n("deferred")} deferred, ${n("softBounced")} soft-bounced, ${n("bounced")} bounced, ${n("blocked")} blocked by Brevo, ${n("spam")} marked as spam, ${n("unsubscribed")} unsubscribed${n("invalid") ? `, ${n("invalid")} refused` : ""}${n("sent") ? `, ${n("sent")} not heard back from yet` : ""}.`,
     ...trouble.map((t) => `  ${t}`),
@@ -195,15 +201,7 @@ export function describeBrevo({ events, blocked, domain }, mask, { domainName = 
   ].filter(Boolean);
   const problems = [];
   const lost = n("bounced") + n("blocked") + n("spam") + n("invalid") + n("softBounced");
-  if (lost) problems.push(`${lost} of the last day's emails didn't arrive (${trouble.slice(0, 8).join(", ")}${trouble.length > 8 ? ", ..." : ""})`);
-  if (recentBlocks.length) {
-    problems.push(
-      `Brevo has stopped delivering to ${recentBlocks.length} address${recentBlocks.length === 1 ? "" : "es"} in the last 30 days, though the daily run still "emails" them: ${recentBlocks
-        .slice(0, 8)
-        .map((b) => `${mask(b.email)} (${BLOCK_REASONS[b.reason?.code] ?? b.reason?.code ?? "no reason given"})`)
-        .join(", ")}. Brevo's dashboard (Transactional, Blocked contacts) can unblock one that shouldn't be`,
-    );
-  }
+  if (lost >= MANY_LOST && lost >= byAddress.size * SHARE_LOST) problems.push(`${lost} of the last day's emails didn't arrive (${trouble.slice(0, 8).join(", ")}${trouble.length > 8 ? ", ..." : ""})`);
   if (domain && (domain.missing || !domain.authenticated)) {
     problems.push(`Brevo isn't authenticated for ${domainName}, so its emails can't be signed as ours and are more likely to go to junk. In Brevo: Senders, Domains, authenticate ${domainName} and add the DNS records it shows`);
   }

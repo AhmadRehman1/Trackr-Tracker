@@ -1014,6 +1014,16 @@ The iPhone check that finished red just after #193 was merged.
 - npm test: 810 passing. Browser tests, desktop and Android: 445 passed, 17 skipped. The speed check's search budget (150 ms) failed on this busy machine with and without this change (150 to 171 ms with it, 162 to 182 without), so GitHub's run decides.
 - **Not checked by hand:** a real phone or graphics chip.
 
+## The owner's email isn't a to-do list (24 Dec 2026)
+
+- **Why.** Ahmad's morning email ended with six paragraphs of things to look at, most of which needed nothing from them, and asked not to see them again.
+- **Now** that box only has what needs the owner: a whole source down or suddenly flooded, the 6am start or the website failing, sign-in emails failing, our domain not set up for email, or many of a day's emails lost at once (at least five, and a tenth of them). Everything else is in the run's log, under "To check when there's time".
+- **People who mark an email as spam aren't emailed again,** in the morning or by the What's new email. They were still being sent to Brevo, which dropped them.
+- **What the six were, checked today.** J.P. Morgan's careers site was showing "Unplanned Outage". EY's page lists closed and open roles together, and the ones we list are open. Energia's trading placement has closed, so it's gone; its treasury one is open until 29 December. The ten dead links were already left out of the list. Workday turning the checker away can't be helped from here.
+- **Four closing dates we were missing:** Energia (29 December), Broadstone (7 January) and Lidl's two placements (15 January), from the details their own adverts publish. Looked for on 516 pages; only 16 give one, and it agreed with every date we already had. Four were just 180 days or a year or so after posting, so those weren't used.
+- **Tests:** a whole morning with a spam complaint and a chore in it, when lost emails are and aren't worth telling the owner, and the new checks.
+- npm test: 818 passing. Browser tests, desktop and Android: 447 passed, 17 skipped.
+
 ## A picture for the closing page's link (24 Dec 2026)
 
 - **Why.** Ahmad's LinkedIn page and group chats link to `/closing`, and it showed the site's general picture.

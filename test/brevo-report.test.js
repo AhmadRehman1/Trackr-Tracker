@@ -48,23 +48,36 @@ test("the report: each address's worst outcome, who Brevo won't deliver to and w
     { email: "drop@kcl.ac.uk", reason: { code: "contactFlaggedAsSpam" }, blockedAt: "2026-12-05T10:00:00Z" },
     { email: "bad@ic.ac.uk", reason: { code: "hardBounce" }, blockedAt: "2026-10-01T10:00:00Z" },
   ];
-  const { lines, warning } = describeBrevo({ events, blocked, domain: { authenticated: false, verified: true } }, mask, { domainName: "ahmadstrackr.me", now: NOW });
+  const { lines, warning } = describeBrevo({ events, blocked, domain: { authenticated: false, verified: true } }, mask, { domainName: "ahmadstrackr.me" });
   assert.equal(lines[0], "Brevo, last day: 6 addresses emailed, 2 delivered, 1 deferred, 0 soft-bounced, 1 bounced, 1 blocked by Brevo, 1 marked as spam, 0 unsubscribed.");
   assert.deepEqual(lines.slice(1, 5).sort(), ["  d***@kcl.ac.uk blocked by Brevo", "  g***@exeter.ac.uk bounced", "  j***@gmail.com marked as spam", "  w***@warwick.ac.uk deferred"]);
   assert.match(lines.join("\n"), /Brevo won't deliver to 2 addresses \(it accepts the emails and drops them\): d\*\*\*@kcl\.ac\.uk \(they marked an email as spam, since 2026-12-05\), b\*\*\*@ic\.ac\.uk \(the address bounced/);
   assert.match(lines.at(-1), /ahmadstrackr\.me is NOT authenticated, verified/);
-  // The owner hears about it: lost emails, recent blocks (not ones older than 30 days), and the domain.
-  assert.match(warning, /^Morning emails: 3 of the last day's emails didn't arrive/);
-  assert.match(warning, /Brevo has stopped delivering to 1 address in the last 30 days, though the daily run still "emails" them: d\*\*\*@kcl\.ac\.uk/);
+  // The owner hears about the domain, which they can fix; one person's bounce or spam report is only in the log.
+  assert.doesNotMatch(warning, /arrive|stopped delivering|\*\*\*/);
   assert.match(warning, /Brevo isn't authenticated for ahmadstrackr\.me/);
   assert.ok(Object.keys(BLOCK_REASONS).includes("unsubscribedViaEmail"));
+});
+
+test("the owner hears when many emails are lost at once, not when a few are", () => {
+  const day = (lost, fine) => ({
+    events: [...Array.from({ length: lost }, (_, i) => ev(`gone${i}@x.test`, "hardBounces")), ...Array.from({ length: fine }, (_, i) => ev(`ok${i}@x.test`, "delivered"))],
+    blocked: [{ email: "drop@kcl.ac.uk", reason: { code: "contactFlaggedAsSpam" }, blockedAt: "2026-12-05T10:00:00Z" }],
+    domain: { authenticated: true, verified: true },
+  });
+  const warned = (...counts) => describeBrevo(day(...counts), mask).warning;
+  assert.equal(warned(0, 88), null, "someone blocked for a spam report isn't news every morning");
+  assert.equal(warned(1, 88), null);
+  assert.equal(warned(3, 2), null, "a handful, however few were sent");
+  assert.equal(warned(6, 94), null, "under a tenth of them");
+  assert.match(warned(12, 76), /^Morning emails: 12 of the last day's emails didn't arrive/);
 });
 
 test("all delivered, nothing blocked and the domain authenticated: nothing for the owner", () => {
   const { lines, warning } = describeBrevo(
     { events: [ev("ok@gmail.com", "delivered")], blocked: [], domain: { authenticated: true, verified: true } },
     mask,
-    { domainName: "ahmadstrackr.me", now: NOW },
+    { domainName: "ahmadstrackr.me" },
   );
   assert.equal(warning, null);
   assert.ok(lines.includes("Brevo isn't blocking any address."));

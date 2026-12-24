@@ -54,7 +54,7 @@ function answer(origin, path) {
       return json({ items: [{ requisitionList: [] }] });
     default:
       // A listing's own page, checked by the link repair and read for who can apply.
-      return { statusCode: 200, data: pages[`${origin}${path}`] ?? "<html><body>Apply now</body></html>", responseOptions: {} };
+      return { statusCode: 200, data: pages[`${origin}${path}`] ?? "<html><body>Apply now</body></html>", responseOptions: { headers: { "content-type": "text/html" } } };
   }
 }
 

@@ -248,7 +248,15 @@ export const NOT_UK_22_DEC = [
   { firm: "Oliver Wyman", title: "Oliver Wyman Actuarial - Internship - Summer 2027", url: "https://mmc.wd1.myworkdayjobs.com/careers/job/New-York---1166/Oliver-Wyman-Actuarial---Internship---Summer-2027_R_356561-1", closed: true },
 ];
 
+// Checked 24 Dec 2026 on the firm's own page, as a visitor sees it: "Sorry - this vacancy is no longer
+// available", and that it closed at 23:59 the day before. (Its pages carry those words hidden while a
+// job is open too, so the watcher can't tell.)
+export const CHECKED_24_DEC = [
+  { firm: "Energia", title: "Trading Placement", url: "https://energiagroup.current-vacancies.com/Jobs/Advert/4377746", closed: true },
+];
+
 export const HAND_CHECKS = [
+  ["2026-12-24", CHECKED_24_DEC],
   ["2026-12-22", [...CHECKED_22_DEC, ...FOR_SCHOOLS_22_DEC, ...YEARS_22_DEC, ...NOT_UK_22_DEC]],
   ["2026-12-20", CHECKED_20_DEC],
   ["2026-12-18", CHECKED_18_DEC],
