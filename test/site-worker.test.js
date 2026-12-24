@@ -2097,9 +2097,57 @@ test("at 18:00 London, anyone with a test or interview tomorrow gets one reminde
   }
 });
 
+test("when the site can't read its database, twice, the owner is emailed once that day and GitHub's live checks are run", async () => {
+  const sent = [];
+  const asked = [];
+  const api = createServer((req, res) => {
+    let raw = "";
+    req.on("data", (c) => (raw += c));
+    req.on("end", () => {
+      if (/dispatches/.test(req.url)) asked.push(req.url);
+      else sent.push(JSON.parse(raw));
+      res.writeHead(/dispatches/.test(req.url) ? 204 : 200, { "Content-Type": "application/json" }).end(/dispatches/.test(req.url) ? undefined : '{"messageId":"x"}');
+    });
+  });
+  await new Promise((r) => api.listen(0, r));
+  const store = new Map();
+  globalThis.caches = { default: { match: async (req) => store.get(req.url)?.clone(), put: async (req, res) => void store.set(req.url, res) } };
+  try {
+    const { checkSite, onSchedule } = await import("../site/src/worker.js");
+    const base = `http://127.0.0.1:${api.address().port}`;
+    const good = fakeD1();
+    let failures = Infinity;
+    const DB = { ...good, prepare: (sql) => (failures-- > 0 ? { first: () => Promise.reject(new Error("Your account has exceeded D1's free tier daily row read limit")) } : good.prepare(sql)) };
+    const env = { DB, OWNER_EMAIL: "owner@example.com", MAIL_DOMAIN: "ahmadstrackr.me", BREVO_API_KEY: "x", BREVO_API_URL: base, DISPATCH_TOKEN: "x", GITHUB_REPO: "o/r", GITHUB_API_URL: base };
+    const nine = new Date("2026-12-23T21:15:00Z");
+    assert.deepEqual(await checkSite(env, nine, { retryMs: 0 }).then(({ told, checks }) => [told, checks]), [true, true]);
+    assert.equal(sent.length, 1);
+    assert.deepEqual(sent[0].to.map((t) => t.email), ["owner@example.com"]);
+    assert.equal(sent[0].subject, "Trackr: the site is down");
+    assert.match(sent[0].textContent, /free allowance for the day has run out\. It comes back at midnight UTC/);
+    assert.deepEqual(asked, ["/repos/o/r/actions/workflows/smoke.yml/dispatches"]);
+    // Still down an hour later: said already. The next day: said again.
+    assert.equal((await checkSite(env, new Date("2026-12-23T22:15:00Z"), { retryMs: 0 })).told, false);
+    assert.equal(sent.length, 1);
+    await checkSite(env, new Date("2026-12-24T08:15:00Z"), { retryMs: 0 });
+    assert.equal(sent.length, 2);
+    // One bad read, then a good one, isn't down.
+    failures = 1;
+    assert.equal(await checkSite(env, new Date("2026-12-25T08:15:00Z"), { retryMs: 0 }), null);
+    // Up: nothing sent, nothing recorded, one row read.
+    failures = 0;
+    assert.equal(await onSchedule(env, new Date("2026-12-25T09:15:00Z")), null);
+    assert.equal((await good.prepare("SELECT COUNT(*) AS n FROM cron_runs").first()).n, 0);
+    assert.equal(sent.length, 2);
+  } finally {
+    delete globalThis.caches;
+    api.close();
+  }
+});
+
 test("the scheduler's cron lines start each job exactly once a day, in summer and winter time", async () => {
   const { readFileSync } = await import("node:fs");
-  const { isLondonRunTime, isLondonRetryTime, isLondonAlarmTime } = await import("../site/src/worker.js");
+  const { isLondonRunTime, isLondonRetryTime, isLondonAlarmTime, isRefreshTime, isWatchTime } = await import("../site/src/worker.js");
   const { isLondonEveningTime } = await import("../site/src/reminders.js");
   const script = readFileSync(new URL("../site/deploy.sh", import.meta.url), "utf8");
   const crons = JSON.parse(/\nSCHEDULES='(\[[^\]]*\])'\n/.exec(script)[1]);
@@ -2107,11 +2155,18 @@ test("the scheduler's cron lines start each job exactly once a day, in summer an
   // Every UTC time the crons fire ("45 4,5 * * *" is 04:45 and 05:45).
   const times = crons.flatMap((c) => {
     const [minute, hours] = c.split(" ");
-    return hours.split(",").map((h) => [Number(h), Number(minute)]);
+    const all = hours.split(",").flatMap((h) => {
+      const [from, to = from] = h.split("-").map(Number);
+      return Array.from({ length: to - from + 1 }, (_, i) => from + i);
+    });
+    return all.map((h) => [h, Number(minute)]);
   });
   for (const day of ["2026-07-01", "2026-12-01"]) {
     const firings = times.map(([h, m]) => new Date(`${day}T${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:00Z`));
-    const count = (is) => firings.filter(is).length;
+    // onSchedule only checks the site at a watch time, so no job starts then.
+    const count = (is) => firings.filter((at) => !isWatchTime(at) && is(at)).length;
+    assert.equal(firings.filter(isWatchTime).length, 13, `${day}: most hours only check the site is up`);
+    assert.equal(count(isRefreshTime), 3, `${day}: the listings three times`);
     assert.equal(count(isLondonRunTime), 1, `${day}: the run starts once`);
     assert.equal(count(isLondonRetryTime), 1, `${day}: the retry check once`);
     assert.equal(count(isLondonAlarmTime), 1, `${day}: the alarm once`);

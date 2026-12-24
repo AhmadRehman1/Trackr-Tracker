@@ -1013,3 +1013,14 @@ The iPhone check that finished red just after #193 was merged.
 - **Tests:** the first and last days, every hour of a year against London's date, the picture in the emails, and that each page picks the right pictures on four dates.
 - npm test: 810 passing. Browser tests, desktop and Android: 445 passed, 17 skipped. The speed check's search budget (150 ms) failed on this busy machine with and without this change (150 to 171 ms with it, 162 to 182 without), so GitHub's run decides.
 - **Not checked by hand:** a real phone or graphics chip.
+
+## An alarm when the site is down (24 Dec 2026)
+
+- **Why.** On 23 December the database allowance ran out just before 9:03pm, and nothing said so. Ahmad found out from their own tracker.
+- **Now** the site checks itself at quarter past every hour, 05:15 to 23:15 UTC, and at its other scheduled times. If it can't read its database twice, 20 seconds apart, it emails the owner once that day, saying why in plain words, and has GitHub run the live site checks. Those open an issue, and close it when the site is back.
+- **The owner's address is kept outside the database,** as that's what's down: a Worker secret set from `NOTIFY_EMAIL_TO` on each deploy, and never in a log.
+- **No new schedule line.** The free plan allows five and we use three: the quarter-past line has more hours. The listings are still refreshed three times each weekday and each job still starts once a day, in summer and winter, which the test checks.
+- **Cost:** one small row an hour.
+- **It can't notice** a problem that stops the whole site running, at Cloudflare or with the domain. GitHub's own check each morning covers that.
+- **Tests:** down twice, down once, still down an hour later, down the next day, back up, and the secret set from the first address.
+- npm test: 816 passing. Browser tests, desktop and Android: 447 passed, 17 skipped.

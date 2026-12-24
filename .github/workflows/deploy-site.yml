@@ -105,6 +105,8 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           TRACKER_DOMAIN: ${{ vars.TRACKER_DOMAIN }}
           DISPATCH_TOKEN: ${{ secrets.DISPATCH_TOKEN }}
+          # Where the site says it's down (checkSite in site/src/worker.js).
+          NOTIFY_EMAIL_TO: ${{ secrets.NOTIFY_EMAIL_TO }}
           # Email providers (site/src/mail.js), stored as Worker secrets.
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}

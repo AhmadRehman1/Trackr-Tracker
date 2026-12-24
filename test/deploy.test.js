@@ -270,11 +270,25 @@ test("6am emails: with a dispatch token, the scheduler and repo are set up", asy
     const r = await run(cf, { TRACKER_DOMAIN: "ahmadstrackr.me", DISPATCH_TOKEN: "github_pat_x\n", GITHUB_REPOSITORY: "o/r" });
     assert.equal(r.code, 0, r.out);
     assert.ok(r.wrangler.includes("secret put DISPATCH_TOKEN <<< github_pat_x"), r.wrangler.join("\n"));
-    assert.match(r.toml, /\n\[triggers\]\ncrons = \["45 4,5 \* \* \*", "15 5,6,7,10,13,16 \* \* \*", "0 17,18 \* \* \*"\]\n/);
+    assert.match(r.toml, /\n\[triggers\]\ncrons = \["45 4,5 \* \* \*", "15 5-23 \* \* \*", "0 17,18 \* \* \*"\]\n/);
     assert.match(r.toml, /\n\[vars\]\nMAIL_DOMAIN = "ahmadstrackr\.me"\nSES_ENABLED = "false"\nGITHUB_REPO = "o\/r"\n/);
     const off = await run(cf, { GITHUB_REPOSITORY: "o/r" });
     assert.ok(!off.toml.includes("[triggers]"));
     assert.match(off.out, /6am scheduler is off/);
+  } finally {
+    await cf.close();
+  }
+});
+
+test("where to say the site is down is kept outside the database: the first address the morning run is given", async () => {
+  const cf = await fakeCloudflare();
+  try {
+    const r = await run(cf, { NOTIFY_EMAIL_TO: " owner@example.com , second@example.com\n" });
+    assert.equal(r.code, 0, r.out);
+    assert.ok(r.wrangler.includes("secret put OWNER_EMAIL <<< owner@example.com"), r.wrangler.join("\n"));
+    assert.doesNotMatch(r.out, /owner@example/, "not in the log");
+    const without = await run(cf, {});
+    assert.ok(!without.wrangler.some((w) => w.includes("OWNER_EMAIL")));
   } finally {
     await cf.close();
   }
@@ -285,7 +299,7 @@ test("6am emails: a deploy that leaves a schedule missing fails, saying so", asy
   try {
     const r = await run(cf, { DISPATCH_TOKEN: "github_pat_x", GITHUB_REPOSITORY: "o/r" });
     assert.notEqual(r.code, 0);
-    assert.match(r.out, /doesn't have the "15 5,6,7,10,13,16 \* \* \*" schedule \(it has: 45 4,5 \* \* \*\)/);
+    assert.match(r.out, /doesn't have the "15 5-23 \* \* \*" schedule \(it has: 45 4,5 \* \* \*\)/);
   } finally {
     await cf.close();
   }
@@ -295,7 +309,7 @@ test("6am emails: a deploy that leaves a schedule missing fails, saying so", asy
     assert.equal(good.code, 0, good.out);
     // Checked against the schedules it deployed, not an old list (the
     // 19 Dec deploy went live with the right ones and still failed here).
-    assert.match(good.out, /Scheduler: 45 4,5 \* \* \*, 15 5,6,7,10,13,16 \* \* \*, 0 17,18 \* \* \*\n/);
+    assert.match(good.out, /Scheduler: 45 4,5 \* \* \*, 15 5-23 \* \* \*, 0 17,18 \* \* \*\n/);
     assert.deepEqual(JSON.parse(/\ncrons = (\[.*\])\n/.exec(good.toml)[1]), SCHEDULES);
   } finally {
     await cf2.close();

@@ -1178,6 +1178,8 @@ export async function alertIfNotStarted(env, result) {
  * listings read again (refreshListings).
  */
 export async function onSchedule(env, date) {
+  await checkSite(env, date);
+  if (isWatchTime(date)) return null;
   if (isLondonAlarmTime(date)) return alarmIfNoEmails(env, date);
   if (isLondonEveningTime(date)) return remindForTomorrow(env, date);
   if (isRefreshTime(date)) return refreshListings(env, date);
@@ -1301,11 +1303,65 @@ export function isLondonRunTime(date) {
   return londonHour(date) === 5 && londonMinute(date) >= 30;
 }
 
-/** True at 10:00-17:29 in London on a weekday, at a quarter past (the 10:15, 13:15 and 16:15 UTC crons; an hour later in summer). */
+/** The hourly cron (quarter past, 05:15 to 23:15 UTC), at the hours that have a job of their own besides checkSite. */
+const JOB_HOURS = [5, 6, 7];
+const REFRESH_HOURS = [10, 13, 16];
+const isQuarterPast = (date) => date.getUTCMinutes() >= 10 && date.getUTCMinutes() < 30;
+
+/** True at 10:15, 13:15 and 16:15 UTC on a weekday (an hour later in London in summer). */
 export function isRefreshTime(date) {
-  const hour = londonHour(date);
-  const minute = londonMinute(date);
-  return hour >= 10 && hour <= 17 && minute >= 10 && minute < 30 && ![0, 6].includes(date.getUTCDay());
+  return REFRESH_HOURS.includes(date.getUTCHours()) && isQuarterPast(date) && ![0, 6].includes(date.getUTCDay());
+}
+
+/** True when the hourly cron has nothing to do but check the site. */
+export function isWatchTime(date) {
+  return isQuarterPast(date) && ![...JOB_HOURS, ...REFRESH_HOURS].includes(date.getUTCHours());
+}
+
+const DOWN_RETRY_MS = 20_000;
+/**
+ * At every firing: can the site read its database? On 23 December 2026 the
+ * day's free allowance ran out at 9pm, and nobody knew until the owner opened
+ * their tracker. If it can't, twice, 20 seconds apart, the owner is emailed
+ * once that day, at an address kept outside the database, and GitHub runs the
+ * live site checks, which open an issue and close it when the site is back.
+ * One small row is read. Never throws: the firing's own job goes on.
+ */
+export async function checkSite(env, date, { retryMs = DOWN_RETRY_MS } = {}) {
+  if (!env.DB) return null;
+  const trouble = () => env.DB.prepare("SELECT data FROM snapshot WHERE part = 0").first().then(() => null, (err) => String(err?.message ?? err));
+  let why = await trouble();
+  if (!why) return null;
+  await new Promise((resolve) => setTimeout(resolve, retryMs));
+  why = await trouble();
+  if (!why) return null;
+  console.error("The site can't read its database:", why);
+  // Said once a day. If the note can't be kept, it's said again next hour: better than not at all.
+  const cache = typeof caches !== "undefined" ? caches.default : null;
+  const note = new Request(`https://${env.MAIL_DOMAIN || "ahmadstrackr.me"}/_down?day=${londonDate(date)}`);
+  if (cache && (await cache.match(note).catch(() => null))) return { why, told: false };
+  const checks = await startWorkflow(env, "smoke.yml").catch((err) => ({ started: false, reason: err.message }));
+  let told = false;
+  if (env.OWNER_EMAIL && canSend(env, "owner")) {
+    const allowance = /limit/i.test(why);
+    await send(env, "owner", {
+      to: env.OWNER_EMAIL,
+      subject: "Trackr: the site is down",
+      text: `The site can't read its database, so trackers, sign-ups and some pages aren't working. Most pages show their last good copy.
+
+${allowance ? "Cloudflare's free allowance for the day has run out. It comes back at midnight UTC (1am in summer), and the site with it. To get it back sooner, upgrade to the paid Workers plan in Cloudflare's dashboard." : "It may come back by itself. If it doesn't, check Cloudflare's status page and the database (D1) in its dashboard."}
+
+What Cloudflare said: ${why}
+
+You'll get this once today.
+`,
+    }).then(
+      () => (told = true),
+      (err) => console.error("down alarm", err),
+    );
+  }
+  if (cache && (told || checks.started)) await cache.put(note, new Response("told", { headers: { "Cache-Control": "public, max-age=86400" } })).catch(() => {});
+  return { why, told, checks: checks.started };
 }
 
 /**
