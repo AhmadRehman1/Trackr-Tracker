@@ -1031,7 +1031,7 @@ The iPhone check that finished red just after #193 was merged.
 - **Cheap:** about 7 ms on this machine and 73 KB, with no extra database reads: it uses the list the page already has.
 - **LinkedIn and WhatsApp keep a link's old picture** for a while. LinkedIn's Post Inspector fetches it again.
 - **Tests:** towers to scale, days with none, a day with hundreds, an empty list, that it says what the page says, and that the page points to it.
-- npm test: 816 passing. Browser tests, desktop and Android: 448 passed, 17 skipped, 1 failed: "deleting a tracker leaves nothing of it on the device", while other work ran beside it. The press on Delete did nothing. It then passed 28 times in a row, and nothing here touches it. One to watch: Settings' buttons move while the panel opens.
+- npm test: 816 passing. Browser tests, desktop and Android: 448 passed, 17 skipped, 1 failed: "deleting a tracker leaves nothing of it on the device", while other work ran beside it. The "has been deleted" message didn't show within 5 seconds. It then passed 28 times in a row, and nothing here touches it. Cause not found: slowing the delete and the reload in turn, the message still showed. If it happens again, look at the failure's screenshot before re-running, as that replaces it.
 
 ## An alarm when the site is down (24 Dec 2026)
 
