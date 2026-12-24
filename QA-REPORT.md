@@ -1023,3 +1023,12 @@ The iPhone check that finished red just after #193 was merged.
 - **Four closing dates we were missing:** Energia (29 December), Broadstone (7 January) and Lidl's two placements (15 January), from the details their own adverts publish. Looked for on 516 pages; only 16 give one, and it agreed with every date we already had. Four were just 180 days or a year or so after posting, so those weren't used.
 - **Tests:** a whole morning with a spam complaint and a chore in it, when lost emails are and aren't worth telling the owner, and the new checks.
 - npm test: 818 passing. Browser tests, desktop and Android: 447 passed, 17 skipped.
+
+## A picture for the closing page's link (24 Dec 2026)
+
+- **Why.** Ahmad's LinkedIn page and group chats link to `/closing`, and it showed the site's general picture.
+- **Now** it shows the day's own towers and figures: how many close within a week, how many by the end of the page, a tower for each day, red within a week. It's `/card/closing.png`, drawn like the firms' pictures and remade each day.
+- **Cheap:** about 7 ms on this machine and 73 KB, with no extra database reads: it uses the list the page already has.
+- **LinkedIn and WhatsApp keep a link's old picture** for a while. LinkedIn's Post Inspector fetches it again.
+- **Tests:** towers to scale, days with none, a day with hundreds, an empty list, that it says what the page says, and that the page points to it.
+- npm test: 816 passing. Browser tests, desktop and Android: 448 passed, 17 skipped, 1 failed: "deleting a tracker leaves nothing of it on the device", while other work ran beside it. The press on Delete did nothing. It then passed 28 times in a row, and nothing here touches it. One to watch: Settings' buttons move while the panel opens.

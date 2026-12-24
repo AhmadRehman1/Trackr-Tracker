@@ -73,6 +73,25 @@ function kindsOf(rows) {
   return words.length > 1 ? `${words.slice(0, -1).join(", ")} and ${words.at(-1)}` : (words[0] ?? "programmes");
 }
 
+/** What the link's picture is drawn from (card.js drawDays): the day's towers as at the top of the page, with the figures. */
+export function closingCard(firms, now = today()) {
+  const { rows } = closingSoon(firms, now);
+  const n = new Map();
+  for (const { l } of rows) n.set(l.deadline, (n.get(l.deadline) ?? 0) + 1);
+  const week = rows.filter(({ l }) => lightOf(l, now) === 2).length;
+  const by = longDay(until(now), now);
+  const days = [];
+  for (let date = now; date <= until(now); date = add(date, 1)) {
+    days.push({ n: n.get(date) ?? 0, hot: (Date.parse(date) - Date.parse(now)) / DAY_MS <= 7, ...(date === monday(date) ? { label: day(date).replace(/ \d{4}$/, "") } : {}) });
+  }
+  const closes = (count) => `${count} ${count === 1 ? "closes" : "close"}`;
+  return {
+    name: week ? `${closes(week)} within a week` : rows.length ? `${closes(rows.length)} by ${by}` : "What’s closing, day by day",
+    line: !rows.length ? "UK spring weeks, internships and placements" : week === rows.length ? "A tower for each day, a floor for each programme" : week ? `${rows.length} by ${by}. A tower a day, a floor a programme.` : "A tower for each day, a floor for each programme",
+    days,
+  };
+}
+
 export function closingMeta(firms, { now = today() } = {}) {
   const { rows } = closingSoon(firms, now);
   const months = [...new Set([now, until(now)].map((d) => MONTH.format(Date.parse(d))))];
