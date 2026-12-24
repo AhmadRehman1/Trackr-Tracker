@@ -389,3 +389,17 @@ test("24 Dec: Energia's trading placement has closed and its treasury one hasn't
     ["Broadstone Corporate Benefits", "2027-01-07", true, "firm"],
   ]);
 });
+
+test("24 Dec: Optiver's FutureFocus is closed to UK students, and PwC's Women in Business says there are two dates", () => {
+  const entry = (firm, title, url, deadline) => ({ key: title, company: firm, title, url, deadline, details: "Women" });
+  const wib = (role) => entry("PwC", `Women in Business Programme 2027 - ${role}`, "https://pwc.to/4AIUuaw", "2027-01-15");
+  const roles = ["Advisory and Consulting", "Audit, Accounting, Tax and Finance", "Risk and Compliance", "Management Consulting", "Technology Consulting", "Audit and Assurance", "Tax Services", "Actuarial Services"];
+  const results = [{ entries: [entry("Optiver", "FutureFocus: Quants 2027", "https://grnh.se/z8d26oow2us", "2027-02-01"), entry("Optiver", "Software Engineer Internship (2027 Start)", "https://grnh.se/1r2jbe1d2us", null), ...roles.map(wib)] }];
+  assert.deepEqual(applyHandChecks(results, { now: new Date("2026-12-25T06:00:00Z") }).map((e) => e.title), ["FutureFocus: Quants 2027"]);
+  const pwc = results[0].entries.filter((e) => e.company === "PwC");
+  assert.equal(pwc.length, 8);
+  for (const e of pwc) {
+    assert.equal(e.deadline, "2027-01-15", "the date itself is left as it was found");
+    assert.equal(e.details, "Women · Another job site gives 31 December, so apply by then if you can", e.title);
+  }
+});

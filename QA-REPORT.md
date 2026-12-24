@@ -1061,3 +1061,10 @@ The iPhone check that finished red just after #193 was merged.
 - **Privacy policy** 7.1 now says there's one reminder, and its date is today's.
 - **Tests:** who gets each, once each, the day-old limit, what the email says, and the script from end to end.
 - npm test: 825 passing. Browser tests, desktop and Android: 451 passed, 17 skipped. Looked at in a browser.
+
+## Optiver and PwC, from Ahmad's check (24 Dec 2026)
+
+- **Optiver, FutureFocus: Quants 2027:** taken down. Optiver's page says "Applications for UK and Republic of Ireland university applicants are now closed." The 1 February deadline on it is for everyone else, which is why it still looked open.
+- **PwC, Women in Business (8 listings):** the date stays 15 January. PwC's adverts and programme page say they're open and give no closing date. TargetJobs says 15 January and Higherin 31 December. Each listing now says another job site gives 31 December, so students can play it safe. If PwC confirms a date, put it in src/checked-dates.js and take the note out.
+- **Test:** both, with every PwC listing's date left as found.
+- npm test: 826 passing. Browser tests, desktop and Android: 451 passed, 17 skipped.

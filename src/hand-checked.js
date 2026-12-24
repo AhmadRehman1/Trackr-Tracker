@@ -253,6 +253,9 @@ export const NOT_UK_22_DEC = [
 // job is open too, so the watcher can't tell.)
 export const CHECKED_24_DEC = [
   { firm: "Energia", title: "Trading Placement", url: "https://energiagroup.current-vacancies.com/Jobs/Advert/4377746", closed: true },
+  // Its page (optiver.com, FutureFocus: Quants 2027): "Applications for UK and Republic of Ireland university
+  // applicants are now closed." The deadline it shows, 1 February, is for everyone else.
+  { firm: "Optiver", title: "FutureFocus: Quants 2027", url: "https://grnh.se/z8d26oow2us", closed: true },
 ];
 
 export const HAND_CHECKS = [
