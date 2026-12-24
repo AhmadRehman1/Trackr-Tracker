@@ -996,3 +996,9 @@ The iPhone check that finished red just after #193 was merged.
 - **If it ever happens again,** visitors get the last good copy of a page instead of an error. Someone's tracker shows the last copy on their device, says the site is having trouble, and keeps their changes to send later.
 - **Not known:** Cloudflare's own count by page, which needs its dashboard. These two are the only big readers found, and both are measured, not guessed.
 - **Tests:** every public page and the tracker are opened by a Worker that has just started, and the test fails if any of them reads the whole list. Others cover the last good copies, firms keeping their pages, and the tracker's own copy.
+
+## Merry Christmas in the What's new email (23 Dec 2026)
+
+- **Why.** Ahmad asked for it. The email opens with "Merry Christmas from Ahmad's Trackr" and ends with "Merry Christmas, and good luck with your applications in the new year."
+- **Only when it's true:** it leaves itself out of anything sent after 26 December, London time, and it isn't on `/whats-new`, which stays up for months.
+- npm test: 801 passing, 1 skipped (the app-size check, which needs the app built). Browser tests, desktop and Android: 437 passed, 17 skipped. The email was looked at on a phone and a computer, light and dark.
