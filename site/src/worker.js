@@ -411,11 +411,13 @@ async function myTracker(db, me) {
     searchesOf(db, me.id),
     timings(db),
     // The open listings (as text, from memory or the snapshot), plus closed ones you're tracking.
+    // "+active" keeps SQLite off the index on it, which would read every closed listing there
+    // has ever been each time a tracker opens: it looks up the few you track by key instead.
     openListingsText(db),
     db
       .prepare(
         `SELECT key, data, first_seen, last_seen, active FROM listings
-         WHERE active = 0 AND key IN (SELECT key FROM progress WHERE person_id = ?1 AND (status != 'not_started' OR note != '' OR next_step IS NOT NULL))`,
+         WHERE +active = 0 AND key IN (SELECT key FROM progress WHERE person_id = ?1 AND (status != 'not_started' OR note != '' OR next_step IS NOT NULL))`,
       )
       .bind(me.id)
       .all(),
@@ -1455,7 +1457,8 @@ async function turnEmailsOff(db, id, via, on = false) {
 //
 // 1. Saved ready-made in the snapshot table whenever they change (the daily
 //    upload, merges, retirements): row 0 holds { v, made (a stamp new each
-//    time), statuses, firstUpload }, the rest the listings' JSON text, up to 400,000 characters a row (D1
+//    time), statuses, firstUpload, lastChecked, companies (every company
+//    ever listed) }, the rest the listings' JSON text, up to 400,000 characters a row (D1
 //    allows 2MB a row). Reading them is a handful of rows.
 // 2. Held in each Worker's memory, as text (pasted into responses as it
 //    is) and, only when a page needs it, parsed, along with what's been made
@@ -1466,7 +1469,8 @@ async function turnEmailsOff(db, id, via, on = false) {
 //    and a new snapshot is never hidden behind an old page.
 const SNAPSHOT_PART = 400_000;
 // 4: row 0 also has lastChecked, when the listings were last uploaded (the morning update).
-const SNAPSHOT_VERSION = 4;
+// 5: and companies, so a firm page never reads every listing there has ever been to find them.
+const SNAPSHOT_VERSION = 5;
 const MEMO_MS = 5 * 60_000;
 const memos = new WeakMap();
 // The latest stamp each Worker has seen, for a Worker that has no listings in memory.
@@ -1479,12 +1483,28 @@ export function listingText(row) {
   return data === "{}" ? `{${extra}}` : `${data.slice(0, -1)},${extra}}`;
 }
 
+/** Every company listed before now: carried on from the last snapshot, and read from the listings themselves only when it hasn't got them. */
+async function companiesBefore(db, row0) {
+  try {
+    const { v, companies } = JSON.parse(row0);
+    if (v === SNAPSHOT_VERSION && Array.isArray(companies)) return companies;
+  } catch {
+    // None yet, or an older one.
+  }
+  const { results } = await db.prepare("SELECT DISTINCT json_extract(data, '$.company') AS company FROM listings WHERE json_valid(data)").all();
+  return results.map((row) => row.company);
+}
+
 async function writeSnapshot(db) {
-  const [rows, first] = await Promise.all([
-    db.prepare("SELECT key, data, first_seen, last_seen, active FROM listings WHERE active = 1").all(),
-    db.prepare("SELECT MIN(first_seen) AS at, MAX(last_seen) AS checked FROM listings").first(),
+  // The first and last dates, asked for apart, are one row each of their indexes; together they'd read the whole table.
+  const [rows, first, last, before] = await Promise.all([
+    db.prepare("SELECT key, data, first_seen, last_seen, active, CASE WHEN json_valid(data) THEN json_extract(data, '$.company') END AS company FROM listings WHERE active = 1").all(),
+    db.prepare("SELECT MIN(first_seen) AS at FROM listings").first(),
+    db.prepare("SELECT MAX(last_seen) AS checked FROM listings").first(),
+    db.prepare("SELECT data FROM snapshot WHERE part = 0").first(),
   ]);
-  const meta = { v: SNAPSHOT_VERSION, made: crypto.randomUUID(), statuses: STATUSES, firstUpload: first?.at ?? null, lastChecked: first?.checked ?? null };
+  const companies = [...new Set([...(await companiesBefore(db, before?.data)), ...rows.results.map((row) => row.company)])].filter((c) => typeof c === "string");
+  const meta = { v: SNAPSHOT_VERSION, made: crypto.randomUUID(), statuses: STATUSES, firstUpload: first?.at ?? null, lastChecked: last?.checked ?? null, companies };
   const text = `[${rows.results.map(listingText).join(",")}]`;
   const parts = [];
   for (let at = 0; at < text.length; ) {
@@ -1579,23 +1599,52 @@ async function forgetting(url, db, change) {
  * own lifetime and given back with the page's). A page marked no-store (made
  * without its listings) isn't kept. No cache (tests, workers.dev): made each
  * time.
+ *
+ * The last good copy of each is kept as well, for two days. If the database
+ * can't be read (it's down, or the day's free allowance is used up), a visitor
+ * gets that rather than an error: an earlier list beats none. It's filed
+ * under the deployed version too, so its scripts are still there. Not for
+ * calendar feeds, which are someone's own.
  */
 const EDGE_TTL = 3600;
+const LAST_GOOD_TTL = 2 * 86_400;
 // A calendar feed also shows someone's own progress, which changes any time.
 const CALENDAR_TTL = 600;
 async function edgeCached(request, env, make, ttl = EDGE_TTL) {
   const cache = typeof caches !== "undefined" ? caches.default : null;
   if (!cache || request.method !== "GET" || !env.DB) return make();
+  const keyUrl = new URL(request.url);
+  // One copy whatever ?ref= a visit carries: it's added to the links afterwards (withCarry).
+  for (const name of CARRIED) keyUrl.searchParams.delete(name);
+  const lastUrl = new URL(keyUrl);
+  lastUrl.searchParams.set("_edge", `${env.VERSION?.id ?? "dev"}.last`);
+  const lastKey = ttl === EDGE_TTL ? new Request(lastUrl, { method: "GET" }) : null;
+  /** The page as it is now, or its last good copy if it can't be made (an error, or made without its listings). */
+  const madeOrLast = async () => {
+    let res = null;
+    let failed = null;
+    try {
+      res = await make();
+      if (res.status < 500 && !isDegraded(res)) return res;
+    } catch (err) {
+      failed = err;
+    }
+    const last = lastKey && (await cache.match(lastKey).catch(() => null));
+    if (!last && failed) throw failed;
+    if (!last) return res;
+    if (failed) console.error(failed);
+    const old = new Response(last.body, last);
+    old.headers.set("Cache-Control", "no-store"); // the next visit may find the database back
+    old.headers.delete("X-Browser-Cache");
+    return old;
+  };
   let stamp;
   try {
     stamp = await snapshotStamp(env.DB);
   } catch (err) {
     console.error(err);
-    return make();
+    return madeOrLast();
   }
-  const keyUrl = new URL(request.url);
-  // One copy whatever ?ref= a visit carries: it's added to the links afterwards (withCarry).
-  for (const name of CARRIED) keyUrl.searchParams.delete(name);
   // The day in London too: the proof under the sign-up button says "today".
   keyUrl.searchParams.set("_edge", `${env.VERSION?.id ?? "dev"}.${stamp ?? "none"}.${today()}.${londonDay()}`);
   const key = new Request(keyUrl, { method: "GET" });
@@ -1606,15 +1655,21 @@ async function edgeCached(request, env, make, ttl = EDGE_TTL) {
     res.headers.delete("X-Browser-Cache");
     return res;
   }
-  const res = await make();
-  if (res.status === 200 && !/no-store/.test(res.headers.get("Cache-Control") ?? "")) {
-    const keep = new Response(res.clone().body, res);
-    keep.headers.set("X-Browser-Cache", res.headers.get("Cache-Control") ?? "public, max-age=0, must-revalidate");
-    keep.headers.set("Cache-Control", `public, max-age=${ttl}`);
-    await cache.put(key, keep).catch(() => {});
+  const res = await madeOrLast();
+  if (res.status === 200 && !isDegraded(res)) {
+    const keep = (at, seconds) => {
+      const copy = new Response(res.clone().body, res);
+      copy.headers.set("X-Browser-Cache", res.headers.get("Cache-Control") ?? "public, max-age=0, must-revalidate");
+      copy.headers.set("Cache-Control", `public, max-age=${seconds}`);
+      return cache.put(at, copy).catch(() => {});
+    };
+    await Promise.all([keep(key, ttl), lastKey && keep(lastKey, LAST_GOOD_TTL)]);
   }
   return res;
 }
+
+/** Made without its listings because the database couldn't be read: the page says so by asking not to be kept. */
+const isDegraded = (res) => /no-store/.test(res.headers.get("Cache-Control") ?? "");
 
 /**
  * { email, trap } - emails that address its personal link, creating a
@@ -2179,14 +2234,7 @@ async function firmsToday(db) {
   const memo = await openListingsText(db);
   const day = today();
   if (memo.firmsDay !== day) {
-    // If this fails, today's firms are used for now and it's tried again next time.
-    const past = await db
-      .prepare("SELECT DISTINCT json_extract(data, '$.company') AS company FROM listings WHERE json_valid(data)")
-      .all()
-      .then(({ results }) => results.map((r) => r.company).filter((c) => typeof c === "string"))
-      .catch((err) => (console.error(err), null));
-    if (!past) return firmsOf(listings);
-    memo.firms = firmsOf(listings, past);
+    memo.firms = firmsOf(listings, memo.meta.companies);
     memo.firmsDay = day;
   }
   return memo.firms;

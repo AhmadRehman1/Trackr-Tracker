@@ -33,6 +33,28 @@ test.describe("offline", () => {
   });
 });
 
+// What happened on 23 December 2026: the day's free database allowance ran out.
+test.describe("when the database can't be read", () => {
+  // Safari's requests go round the stand-in for /api/me once the service worker is in charge, and it plays no part here.
+  test.use({ serviceWorkers: "block" });
+  test("when the site can't read its database, your tracker shows your last copy; a device without one is told it's the site", async ({ page, tokens }) => {
+    await page.goto(`/#t=${tokens.reader}`);
+    await expect(page.getByText(/^Good (morning|afternoon|evening), Tester/)).toBeVisible();
+    await expect.poll(() => page.evaluate(() => !!localStorage.getItem("tracker-copy"))).toBe(true);
+    await page.route("**/api/me", (route) => route.fulfill({ status: 500, json: { error: "Something went wrong" } }));
+    await page.reload();
+    await expect(page.getByText("The site is having trouble: showing your last copy")).toBeVisible();
+    await expect(page.getByRole("button", { name: /Goldman Sachs/ }).first()).toBeVisible();
+
+    await page.evaluate(() => localStorage.removeItem("tracker-copy"));
+    await page.goto("/faq");
+    await page.evaluate(() => localStorage.removeItem("tracker-copy"));
+    await page.goto("/");
+    await expect(page.getByText("The site is having trouble. Your applications are safe, so try again later.")).toBeVisible();
+    expect(await page.evaluate(() => !!localStorage.getItem("tracker-token")), "still signed in").toBe(true);
+  });
+});
+
 // Someone with a tracker who opens the list is sent on to it at "/". The
 // page they're leaving shouldn't start setting up offline mode: the browser
 // cancels it as the page goes (Safari reports that as an error), and "/"
