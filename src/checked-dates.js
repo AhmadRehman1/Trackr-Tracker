@@ -136,7 +136,22 @@ export const CHECKED_22_DEC_CLOSING = [
   { firm: "Scotiabank", title: "2027 UK Business Risk Management Summer Internship", url: "https://jobs.scotiabank.com/job/London-(UK)-2027-UK-Business-Risk-Management-Summer-Internship-ENG/607844117/", closed: true },
 ];
 
+const ON_24_DEC = { on: "2026-12-24", by: "firm" };
+
+// Checked 24 Dec 2026 on the firms' own adverts, which give the closing date in the details they
+// publish for search engines (JobPosting's validThrough), though not in the words on the page.
+export const CHECKED_24_DEC_CLOSING = [
+  // "2026-12-29T23:59", and the page says it "will close in 6 days at 23:59".
+  { firm: "Energia", title: "Treasury Placement Student", url: "https://energiagroup.current-vacancies.com/Jobs/Advert/4409042", deadline: "2026-12-29", verified: ON_24_DEC },
+  // "2027-01-15T23:59:59+00:00" on both. "We reserve the right to close a vacancy earlier than the advertised date."
+  { firm: "Lidl", title: "Corporate Social Responsibility Placement Programme", url: "https://careers.lidl.co.uk/jobs/corporate-social-responsibility-placement-programme-london-780769", deadline: "2027-01-15", mayCloseEarly: true, verified: ON_24_DEC },
+  { firm: "Lidl", title: "Real Estate Placement Programme", url: "https://careers.lidl.co.uk/jobs/real-estate-placement-programme-london-780773", deadline: "2027-01-15", mayCloseEarly: true, verified: ON_24_DEC },
+  // "2027-01-07". "Broadstone reserves the right to close our vacancies early".
+  { firm: "Broadstone Corporate Benefits", title: "Summer Internship Programme (Actuarial)", url: "https://broadstonepeople.my.salesforce-sites.com/recruit/fRecruit__ApplyJob", deadline: "2027-01-07", mayCloseEarly: true, verified: ON_24_DEC },
+];
+
 export const CHECKED_DATES = [
+  ...CHECKED_24_DEC_CLOSING,
   ...CHECKED_22_DEC_DATES,
   ...CHECKED_22_DEC_CLOSING,
   // TD Securities' Workday job (R_1518241): opened 23 Nov, ends 13 Dec 2026.
