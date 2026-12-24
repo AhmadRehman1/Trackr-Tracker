@@ -238,10 +238,16 @@ async function main() {
     sections.unshift({ name: "Just opened", sourceId: "opened", firstScan: false, entries: opened });
   }
 
+  // `warnings` go in the owner's email as well as the log, so they're only what
+  // needs them: a whole source down, or something wrong with the emails. What
+  // the run dealt with by itself, or that will sort itself out (a page that's
+  // gone, one firm's site having a bad morning), stays in the log.
   const warnings = [
     ...floods,
     ...failed.map((r) => `${r.source.name}: ${r.error.message}`),
     ...empty.map((r) => `${r.source.name}: found no listings today, so yesterday's were kept. Its site may have changed (or it's out of season): check it still lists programmes.`),
+  ];
+  const toCheck = [
     ...results.flatMap((r) => (r.warnings ?? []).map((w) => `${r.source.name}: ${w}`)),
     ...checks.warnings,
     ...deadLinkWarnings(links.dead, links.unsure, links.moved),
@@ -253,6 +259,7 @@ async function main() {
     warnings.push("The 6am start didn't happen today, so GitHub's backup schedule sent these. Check /api/admin/cron-runs on the website.");
   }
   for (const w of warnings) console.warn(`Warning: ${w}`);
+  if (toCheck.length) console.log(`To check when there's time (not in anyone's email):\n${toCheck.map((w) => `  ${w}`).join("\n")}`);
 
   // Everything currently listed (once each), and what's still to do: open,
   // not new this run, and not ticked off in the tracker issue.
@@ -437,6 +444,8 @@ async function emailFromSite({ current, sections, freshKeys, warnings, done, sta
   // marked as spam...): a run's "Emailed" only means Brevo took them.
   // Who Brevo has stopped reaching: their emails go another way today.
   let notReached = new Set();
+  // Who marked an email as spam, or stopped them in Brevo: not emailed again.
+  let saidStop = new Set();
   const brevoKey = process.env.BREVO_API_KEY?.trim();
   if (brevoKey) {
     const domainName = process.env.TRACKER_DOMAIN?.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/\/.*$/, "") || undefined;
@@ -446,7 +455,7 @@ async function emailFromSite({ current, sections, freshKeys, warnings, done, sta
         const { lines, warning } = describeBrevo(seen, maskAddress, { domainName });
         for (const line of lines) console.log(line);
         if (warning) warnings.push(warning);
-        notReached = brevoMisses(seen).missed;
+        ({ missed: notReached, optedOut: saidStop } = brevoMisses(seen));
       },
       (err) => console.log(`Brevo: couldn't read what became of the emails (${err.message})`),
     );
@@ -487,14 +496,10 @@ async function emailFromSite({ current, sections, freshKeys, warnings, done, sta
     if (!skipped.has(why)) skipped.set(why, []);
     skipped.get(why).push(maskAddress(person.email));
   };
-  // Said before anyone is emailed, so it's in the owner's email too.
   const goingAround = people.filter((p) => p.active && p.emailsOn !== false && notReached.has(p.email.toLowerCase()));
   if (!TEST_EMAIL && goingAround.length) {
     const who = goingAround.map((p) => maskAddress(p.email));
     console.log(`Brevo hasn't been reaching ${who.length} (their last email bounced, was blocked or deferred), so their emails go another way: ${who.join(", ")}`);
-    warnings.push(
-      `Morning emails: Brevo hasn't been reaching ${who.length} ${who.length === 1 ? "person" : "people"} (their last email bounced, was blocked or deferred), so their emails go through SES or the iCloud mailbox instead: ${who.slice(0, 8).join(", ")}${who.length > 8 ? ", ..." : ""}`,
-    );
   }
 
   // One morning's emails a day, whatever happens to the saved state: a
@@ -538,6 +543,7 @@ async function emailFromSite({ current, sections, freshKeys, warnings, done, sta
     // Switched off, or turned off daily emails (the test email always reaches you).
     if (!person.active || (TEST_EMAIL && !person.owner)) return;
     if (person.emailsOn === false && !TEST_EMAIL) return skip(person, "turned emails off");
+    if (saidStop.has(person.email.toLowerCase()) && !person.owner) return skip(person, "marked an email as spam, or stopped them in Brevo");
     // Signed up on the website but hasn't opened their link yet: it may not be their address.
     if (person.source === "signup" && person.confirmed === false) return skip(person, "haven't opened the link we emailed them");
     // No first-seen dates today: a weekly roundup would be wrong, so it waits.

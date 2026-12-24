@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { applyHandChecks, CDR_SPRING_INSIGHT, CHECKED_18_DEC, CHECKED_20_DEC, CHECKED_22_DEC, FIXED_7_DEC, FOR_SCHOOLS_22_DEC, HAND_CHECKED, HAND_CHECKED_UNTIL, HAND_CHECKS, NOT_UK_22_DEC, YEARS_22_DEC } from "../src/hand-checked.js";
+import { applyHandChecks, CDR_SPRING_INSIGHT, CHECKED_18_DEC, CHECKED_20_DEC, CHECKED_22_DEC, CHECKED_24_DEC, FIXED_7_DEC, FOR_SCHOOLS_22_DEC, HAND_CHECKED, HAND_CHECKED_UNTIL, HAND_CHECKS, NOT_UK_22_DEC, YEARS_22_DEC } from "../src/hand-checked.js";
 import { CHECKED_5_DEC } from "../src/hand-checked-dec.js";
 import { firstYearsOf } from "../src/years.js";
 
@@ -41,7 +41,7 @@ test("applyHandChecks: checks go stale, so nothing applies after HAND_CHECKED_UN
 
 test("each check says what was found, once per listing; closed means nothing else", () => {
   assert.ok(NOW.toISOString().slice(0, 10) <= HAND_CHECKED_UNTIL);
-  for (const list of [HAND_CHECKED, CHECKED_5_DEC, FIXED_7_DEC, CHECKED_18_DEC, CHECKED_20_DEC, CHECKED_22_DEC, FOR_SCHOOLS_22_DEC, YEARS_22_DEC, NOT_UK_22_DEC]) {
+  for (const list of [HAND_CHECKED, CHECKED_5_DEC, FIXED_7_DEC, CHECKED_18_DEC, CHECKED_20_DEC, CHECKED_22_DEC, FOR_SCHOOLS_22_DEC, YEARS_22_DEC, NOT_UK_22_DEC, CHECKED_24_DEC]) {
     const seen = new Set();
     for (const c of list) {
       assert.ok(c.title && /^https?:\/\//.test(c.url), JSON.stringify(c));
@@ -55,10 +55,10 @@ test("each check says what was found, once per listing; closed means nothing els
       seen.add(key);
     }
   }
-  assert.deepEqual(HAND_CHECKS[0], { on: "2026-12-22", ...CHECKED_22_DEC[0] }, "the newest check first");
+  assert.deepEqual(HAND_CHECKS[0], { on: "2026-12-24", ...CHECKED_24_DEC[0] }, "the newest check first");
   // A listing is in one list only, so the order never hides a check.
   const keys = (list) => new Set(list.map((c) => `${c.title} ${c.url}`));
-  const [l, m, n, a, b, c] = [[...CHECKED_22_DEC, ...FOR_SCHOOLS_22_DEC, ...YEARS_22_DEC, ...NOT_UK_22_DEC], CHECKED_20_DEC, CHECKED_18_DEC, FIXED_7_DEC, CHECKED_5_DEC, HAND_CHECKED].map(keys);
+  const [l, m, n, a, b, c] = [[...CHECKED_24_DEC, ...CHECKED_22_DEC, ...FOR_SCHOOLS_22_DEC, ...YEARS_22_DEC, ...NOT_UK_22_DEC], CHECKED_20_DEC, CHECKED_18_DEC, FIXED_7_DEC, CHECKED_5_DEC, HAND_CHECKED].map(keys);
   for (const k of l) assert.ok(!m.has(k) && !n.has(k) && !a.has(k) && !b.has(k) && !c.has(k), `in two lists: ${k}`);
   for (const k of m) assert.ok(!n.has(k) && !a.has(k) && !b.has(k) && !c.has(k), `in two lists: ${k}`);
   for (const k of a) assert.ok(!b.has(k) && !c.has(k), `in two lists: ${k}`);
@@ -368,4 +368,24 @@ test("the 22 Dec check: PwC's summer internships and Talos's aren't for first ye
   const gic = checked22({ company: "GIC", kind: "Spring week", title: "GIC INSPIRES – Women Mentorship Programme", url: "https://gic.careers/", details: "Singapore" });
   assert.equal(gic.years.first, false);
   assert.equal(gic.details, "Singapore · For women finishing a Bachelor's or Master's between December 2027 and July 2028");
+});
+
+test("24 Dec: Energia's trading placement has closed and its treasury one hasn't, and four closing dates were in the firms' own adverts", async () => {
+  const { CHECKED_24_DEC_CLOSING } = await import("../src/checked-dates.js");
+  const entry = (firm, title, url) => ({ key: title, company: firm, title, url, deadline: null, details: null });
+  const energia = "https://energiagroup.current-vacancies.com/Jobs/Advert";
+  // As the sites link to them, with what comes after the page's own address.
+  const entries = [
+    entry("Energia", "Trading Placement", `${energia}/4377746?cid=1964&t=Trading-Placement`),
+    entry("Energia", "Treasury Placement Student", `${energia}/4409042?cid=1964&t=Treasury-Placement-Student`),
+    ...CHECKED_24_DEC_CLOSING.slice(1).map((d) => entry(d.firm, d.title, `${d.url}?vacancyNo=VN370`)),
+  ];
+  const results = [{ entries }];
+  assert.deepEqual(applyHandChecks(results, { now: new Date("2026-12-24T12:00:00Z") }).map((e) => e.title), ["Trading Placement"]);
+  assert.deepEqual(results[0].entries.map((e) => [e.company, e.deadline, !!e.mayCloseEarly, e.verified.by]), [
+    ["Energia", "2026-12-29", false, "firm"],
+    ["Lidl", "2027-01-15", true, "firm"],
+    ["Lidl", "2027-01-15", true, "firm"],
+    ["Broadstone Corporate Benefits", "2027-01-07", true, "firm"],
+  ]);
 });

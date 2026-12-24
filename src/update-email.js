@@ -11,10 +11,11 @@ import { C, FONT, card, cardRow, esc, layout, link } from "./email-kit.js";
 import { maskAddress, sendWithRetry, unsubscribeHeaders } from "./notify.js";
 import { personLink } from "./site.js";
 
-/** Why someone isn't sent it, or null if they are. */
-export function whyNotSent(person) {
+/** Why someone isn't sent it, or null if they are. `saidStop`: addresses that marked an email as spam or stopped them in Brevo. */
+export function whyNotSent(person, saidStop = new Set()) {
   if (!person.active) return "removed";
   if (person.emailsOn === false) return "turned emails off";
+  if (saidStop.has(person.email.toLowerCase())) return "marked an email as spam, or stopped them in Brevo";
   if (person.source === "signup" && person.confirmed === false) return "haven't opened the link we emailed them";
   if (person.frequency === "follows") return "only want what they follow";
   return null;
@@ -94,7 +95,7 @@ export function renderUpdate(person, site, update = UPDATES[0], now = new Date()
  * `release(person)` takes that back if it couldn't be sent. If a claim can't
  * be made nobody is emailed on a guess: a second copy is worse than none.
  */
-export async function sendUpdate({ people, site, onlyOwner = false, claim, release, avoid = new Set(), send = sendWithRetry, log = console.log, update = UPDATES[0] }) {
+export async function sendUpdate({ people, site, onlyOwner = false, claim, release, avoid = new Set(), saidStop = new Set(), send = sendWithRetry, log = console.log, update = UPDATES[0] }) {
   const result = { sent: 0, already: 0, failed: 0 };
   if (onlyOwner) {
     const owner = people.find((p) => p.owner);
@@ -106,7 +107,7 @@ export async function sendUpdate({ people, site, onlyOwner = false, claim, relea
   }
   const left = new Map();
   for (const person of people) {
-    const why = whyNotSent(person);
+    const why = whyNotSent(person, saidStop);
     if (why) {
       left.set(why, (left.get(why) ?? 0) + 1);
       continue;

@@ -24,16 +24,21 @@ if (!test && !everyone) {
 } else {
   // Whoever Brevo has stopped reaching gets it another way, as in the morning.
   let avoid = new Set();
+  let saidStop = new Set();
   const apiKey = process.env.BREVO_API_KEY?.trim();
   if (everyone && apiKey) {
     const base = `${process.env.BREVO_API_URL?.trim().replace(/\/+$/, "") || "https://api.brevo.com"}/v3`;
-    avoid = await readBrevo({ apiKey, base }).then((seen) => brevoMisses(seen).missed, (err) => (console.log(`Brevo: couldn't read who it isn't reaching (${err.message})`), new Set()));
+    await readBrevo({ apiKey, base }).then(
+      (seen) => ({ missed: avoid, optedOut: saidStop } = brevoMisses(seen)),
+      (err) => console.log(`Brevo: couldn't read who it isn't reaching (${err.message})`),
+    );
   }
   const { failed } = await sendUpdate({
     people,
     site,
     update,
     avoid,
+    saidStop,
     onlyOwner: test,
     claim: (person) => claimUpdateEmail(site, update.id, person),
     release: (person) => releaseUpdateEmail(site, update.id, person),
