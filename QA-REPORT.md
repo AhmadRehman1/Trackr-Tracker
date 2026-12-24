@@ -1013,3 +1013,12 @@ The iPhone check that finished red just after #193 was merged.
 - **Tests:** the first and last days, every hour of a year against London's date, the picture in the emails, and that each page picks the right pictures on four dates.
 - npm test: 810 passing. Browser tests, desktop and Android: 445 passed, 17 skipped. The speed check's search budget (150 ms) failed on this busy machine with and without this change (150 to 171 ms with it, 162 to 182 without), so GitHub's run decides.
 - **Not checked by hand:** a real phone or graphics chip.
+
+## A picture for the closing page's link (24 Dec 2026)
+
+- **Why.** Ahmad's LinkedIn page and group chats link to `/closing`, and it showed the site's general picture.
+- **Now** it shows the day's own towers and figures: how many close within a week, how many by the end of the page, a tower for each day, red within a week. It's `/card/closing.png`, drawn like the firms' pictures and remade each day.
+- **Cheap:** about 7 ms on this machine and 73 KB, with no extra database reads: it uses the list the page already has.
+- **LinkedIn and WhatsApp keep a link's old picture** for a while. LinkedIn's Post Inspector fetches it again.
+- **Tests:** towers to scale, days with none, a day with hundreds, an empty list, that it says what the page says, and that the page points to it.
+- npm test: 816 passing. Browser tests, desktop and Android: 448 passed, 17 skipped, 1 failed: "deleting a tracker leaves nothing of it on the device", while other work ran beside it. The press on Delete did nothing. It then passed 28 times in a row, and nothing here touches it. One to watch: Settings' buttons move while the panel opens.

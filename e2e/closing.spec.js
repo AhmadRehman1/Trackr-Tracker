@@ -76,3 +76,13 @@ test("the front page links to it", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("link", { name: "See what’s closing, day by day" })).toHaveAttribute("href", "/closing");
 });
+
+test("its link shows today's towers when it's shared", async ({ page, request }) => {
+  await page.goto("/closing");
+  const image = await page.locator('meta[property="og:image"]').getAttribute("content");
+  expect(new URL(image).pathname).toBe("/card/closing.png");
+  const res = await request.get("/card/closing.png");
+  expect(res.status()).toBe(200);
+  expect(res.headers()["content-type"]).toBe("image/png");
+  expect((await res.body()).subarray(1, 4).toString()).toBe("PNG");
+});

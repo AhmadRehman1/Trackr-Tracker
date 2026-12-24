@@ -1,6 +1,7 @@
 import { mock, test } from "node:test";
 import assert from "node:assert/strict";
-import { closingBody, closingMeta, closingSoon, until } from "../site/src/closing.js";
+import { closingBody, closingCard, closingMeta, closingSoon, until } from "../site/src/closing.js";
+import { CHARS } from "../site/src/card.js";
 import { firmsOf } from "../site/src/firms.js";
 import worker from "../site/src/worker.js";
 import { fakeD1 } from "./helpers/fake-d1.js";
@@ -95,6 +96,20 @@ test("what a search or a shared link says is worked out from the list", () => {
   assert.doesNotMatch(JSON.stringify(empty), /undefined|NaN|null/);
 });
 
+test("the picture its link shows says the same as the page, and counts every day on it", () => {
+  const card = closingCard(firms(), NOW);
+  assert.equal(card.name, "1 closes within a week");
+  assert.match(card.line, /^5 by 31 January\./);
+  assert.equal(card.days.length, 40);
+  assert.equal(card.days.reduce((n, d) => n + d.n, 0), 5);
+  assert.deepEqual(card.days.map((d) => d.hot).lastIndexOf(true), 7, "red for the next seven days");
+  assert.deepEqual(card.days.map((d) => d.label).filter(Boolean), ["28 Dec", "4 Jan", "11 Jan", "18 Jan", "25 Jan"]);
+  assert.equal(closingCard(firms([L("UBS", "Spring Week", "2027-01-20")]), NOW).name, "1 closes by 31 January", "none this week");
+  assert.equal(closingCard(firms([]), NOW).name, "What’s closing, day by day");
+  // Every letter it writes is one the picture has.
+  for (const c of `${card.name}${card.line}What’s closing, day by day`) assert.ok(CHARS.includes(c), c);
+});
+
 test("with nothing closing it says so, and where else to look", () => {
   const html = body([]);
   assert.match(text(html), /Nothing we list has a closing date before 31 January/);
@@ -103,7 +118,7 @@ test("with nothing closing it says so, and where else to look", () => {
 });
 
 test("the site serves it, in the static pages' frame, and it's in the sitemap", async () => {
-  const faq = '<head><title>Q</title><meta name="description" content="x"><link rel="canonical" href="x"><meta property="og:url" content="x"><meta property="og:title" content="x"><meta property="og:description" content="x"></head><body class="guest content-page"><main class="wrap" id="content">old<section class="cta night"></section></main></body>';
+  const faq = '<head><title>Q</title><meta name="description" content="x"><link rel="canonical" href="x"><meta property="og:url" content="x"><meta property="og:title" content="x"><meta property="og:description" content="x"><meta property="og:image" content="x"></head><body class="guest content-page"><main class="wrap" id="content">old<section class="cta night"></section></main></body>';
   const env = { DB: fakeD1(), ADMIN_TOKEN: "admin", ASSETS: { fetch: async () => new Response(faq, { headers: { "Content-Type": "text/html", ETag: "x" } }) } };
   const get = (path, method = "GET") => worker.fetch(new Request(`https://ahmadstrackr.me${path}`, { method }), env, { waitUntil() {} });
   const res = await get("/closing");
@@ -113,6 +128,7 @@ test("the site serves it, in the static pages' frame, and it's in the sitemap", 
   assert.match(html, /<h1 id="page-title">What’s closing, day by day\.<\/h1>/);
   assert.match(html, /<link rel="canonical" href="https:\/\/ahmadstrackr\.me\/closing">/);
   assert.match(html, /<script src="\/firms\.js" defer>/);
+  assert.match(html, /<meta property="og:image" content="https:\/\/ahmadstrackr\.me\/card\/closing\.png\?v=\d{8}">/);
   assert.equal((await get("/closing/")).status, 200);
   assert.equal(await (await get("/closing", "HEAD")).text(), "");
   assert.match(await (await get("/sitemap.xml")).text(), /<loc>https:\/\/ahmadstrackr\.me\/closing<\/loc>/);

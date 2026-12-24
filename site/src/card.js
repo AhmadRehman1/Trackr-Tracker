@@ -158,6 +158,43 @@ export function drawCard(kit, { name, line, blocks, seed = name }) {
   return px;
 }
 
+const DAYS = { left: 40, right: 760, top: 176 }; // where the days' towers stand, clear of the words above
+const PAPER = 250; // the site's name is on the water to the left of this
+/**
+ * What's closing (/closing), as a picture: a tower for each day, a floor for
+ * each programme that closes on it, red within a week. `days` are { n, hot,
+ * label? } in order; `name` and `line` go above.
+ */
+export function drawDays(kit, { name, line, days }) {
+  const px = kit.night.slice();
+  const fill = (x, y, w, h, c) => {
+    for (let r = Math.max(0, y); r < Math.min(H, y + h); r++) px.fill(c, r * W + x, r * W + Math.min(W, x + w));
+  };
+  const most = Math.max(1, ...days.map((d) => d.n));
+  const wide = (DAYS.right - DAYS.left) / Math.max(1, days.length);
+  // A floor is a whole number of pixels with a gap over it; on a day with more than fit, some floors share a row.
+  const floor = Math.max(2, Math.min(12, Math.floor((SHORE - DAYS.top) / most)));
+  const fits = Math.floor((SHORE - DAYS.top) / floor);
+  fill(DAYS.left, SHORE, DAYS.right - DAYS.left, 1, C.cap);
+  days.forEach((d, i) => {
+    const x = DAYS.left + Math.round(i * wide);
+    const w = Math.max(2, DAYS.left + Math.round((i + 1) * wide) - x - 3);
+    const rows = most > fits ? Math.max(d.n ? 1 : 0, Math.round((d.n * fits) / most)) : d.n;
+    const [bright, , , wet] = LIGHTS[d.hot ? 2 : 1];
+    for (let k = 0; k < rows; k++) {
+      fill(x, SHORE - (k + 1) * floor, w, floor - 1, bright);
+      if (k < 4 && k * 3 < rows) fill(x, SHORE + 3 + k * 3, w, 1, wet); // its light on the water, clear of the words there
+    }
+    if (d.label && x >= PAPER && x + widthOf(kit, d.label, 2) <= DAYS.right) write(px, kit, d.label, x, SHORE + 42, 2, MUTED);
+  });
+  const said = known(name);
+  const room = DAYS.right - DAYS.left;
+  const size = widthOf(kit, said, 0) <= room ? 0 : 1;
+  write(px, kit, fit(kit, said, size, room), 40 - (size ? 1 : 3), 88, size, WHITE);
+  write(px, kit, fit(kit, known(line), 2, room), 40, 132, 2, MUTED);
+  return px;
+}
+
 let table = null;
 function crc(...parts) {
   table ??= Uint32Array.from({ length: 256 }, (_, n) => {
