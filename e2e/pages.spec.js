@@ -214,8 +214,30 @@ test("without WebGL the still City stays behind the words", async ({ page }) => 
   await scrollLeg(page, "dawn", 0.5);
   await expect(page.locator(".leg-dawn h2")).toBeInViewport();
   await expect(page.locator(".sky-pin canvas.is-on")).toHaveCount(0);
-  expect(await page.locator(".sky-pin").evaluate((el) => getComputedStyle(el).backgroundImage)).toContain("/sky/city");
+  expect(await page.locator(".sky-pin").evaluate((el) => getComputedStyle(el).backgroundImage)).toMatch(/\/sky\/(winter\/)?city(-phone)?\.webp/);
 });
+
+// Snow lies on the City from 1 December to 6 January (src/season.js), by the
+// reader's own clock: set here, so these say the same whatever day they run.
+const YEAR = new Date().getUTCFullYear();
+for (const [day, date, snowy] of [["the last day of November", `${YEAR}-11-30T23:59:00Z`, false], ["Christmas week", `${YEAR}-12-23T09:00:00Z`, true], ["6 January", `${YEAR}-01-06T23:59:00Z`, true], ["7 January", `${YEAR}-01-07T00:00:00Z`, false]]) {
+  test(`the City ${snowy ? "is under snow" : "has no snow"} on ${day}`, async ({ page }) => {
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    const pictures = [];
+    page.on("request", (r) => /\/sky\//.test(r.url()) && pictures.push(new URL(r.url()).pathname));
+    await page.clock.setFixedTime(new Date(date));
+    // A page with no app on it, a firm's page and the live City: the same answer on each.
+    for (const path of ["/faq", "/firms/goldman-sachs", "/"]) {
+      await page.goto(path);
+      expect(await page.evaluate(() => document.documentElement.classList.contains("is-winter")), path).toBe(snowy);
+    }
+    await expect(page.locator(".sky-pin canvas.is-on")).toHaveCount(1); // drawn: its shaders work both ways
+    expect(pictures.length).toBeGreaterThan(2);
+    expect(pictures.filter((p) => p.startsWith("/sky/winter/") !== snowy)).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+}
 
 test("the rest of the front page moves with the scroll, both ways, and stays still with reduced motion", async ({ page }) => {
   await page.goto("/");

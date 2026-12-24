@@ -28,6 +28,9 @@ test.describe("offline", () => {
     // An information page it kept opens too.
     await page.goto("/faq");
     await expect(page.locator("h1:visible")).toHaveCount(1);
+    // A snowy picture of the City it never loaded gives the same one without the snow.
+    const size = (path) => page.evaluate(async (path) => (await (await fetch(path)).blob()).size, path);
+    expect(await size("/sky/winter/city-phone.webp")).toBe(await size("/sky/city-phone.webp"));
     await context.setOffline(false);
     expect(consoleErrors.filter((e) => !/Failed to load resource|net::ERR_INTERNET_DISCONNECTED/.test(e)), "errors while offline").toEqual([]);
   });

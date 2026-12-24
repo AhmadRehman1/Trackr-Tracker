@@ -91,6 +91,8 @@ try {
       });
       await page.goto(`${base}/#t=${TOKEN}`, { waitUntil: "networkidle" });
       await page.waitForSelector("#pipeline .card");
+      // These stay up all year: no snow on them, whenever this runs.
+      await page.evaluate(() => document.documentElement.classList.remove("is-winter"));
       await page.evaluate(() => document.fonts.ready);
       // Headless Chromium shows date fields in US order whatever the locale;
       // show them as UK students see them on their own devices.
@@ -137,7 +139,7 @@ try {
     },
   });
   const page = await browser.newPage({ viewport: { width: 640, height: 1130 }, deviceScaleFactor: 2 });
-  await page.route(`${base}/email`, (route) => route.fulfill({ contentType: "text/html", body: email.html }));
+  await page.route(`${base}/email`, (route) => route.fulfill({ contentType: "text/html", body: email.html.replace("/sky/winter/", "/sky/") }));
   await page.goto(`${base}/email`, { waitUntil: "networkidle" });
   await save(page, "email", await page.screenshot());
 } finally {

@@ -21,6 +21,15 @@ const CELL = 5.7;
 const DIST = 104; // from the camera to the middle of the city
 const SHORE = 7; // where the river starts
 
+/**
+ * How thick the snow is falling, 0 to 1, `dt` ms after it was `falling` that
+ * thick and `since` ms after the reader last scrolled or leaned the camera. It
+ * holds for a moment, thins out, and has stopped inside five seconds: nothing
+ * on the page keeps moving by itself for longer (WCAG 2.2.2).
+ */
+export const snowfall = (falling, dt, since) => Math.max(0, Math.min(1, falling + dt / 900, 1 - (since - 1700) / 2800));
+
+
 const CITY_VS = `#version 300 es
 precision highp float;
 layout(location=0) in vec3 p; layout(location=1) in vec3 n;
@@ -31,6 +40,12 @@ void main(){
   vec3 q = p*size; 
   float t = clamp(rise*1.9 - info.w*0.9, 0., 1.);
   vOn = t;
+#ifdef WINTER
+  if (info.x < -3.5) {
+    q.xz -= sign(p.xz)*min(vec2(.26),size.xz*.2)*p.y; // lying snow slopes in from its edge
+    q.y *= smoothstep(6.5,10.,distance(off,eye)); // none on a roof right under the camera, where it would be cut open
+  }
+#endif
   vec3 w = off + q;
   vN = n; vW = w; vI = info; vS = size; vMine = mine;
   vUV = abs(n.x)>.5 ? vec2(p.z*size.z, p.y*size.y) : abs(n.z)>.5 ? vec2(p.x*size.x, p.y*size.y) : p.xz*size.xz;
@@ -39,11 +54,27 @@ void main(){
 
 const CITY_FS = `#version 300 es
 precision highp float;
+#ifdef WINTER
+#define DEEP vec3(.085,.180,.245)
+#else
+#define DEEP vec3(.060,.150,.170)
+#endif
 in vec3 vN; in vec2 vUV; in vec3 vW; flat in vec4 vI; flat in vec3 vS; flat in float vMine; in float vOn;
 uniform vec3 eye; uniform float pick; uniform float pickFloor; uniform float dawn;
 uniform vec3 power; uniform vec3 star; uniform float own; uniform float day; // how bright dark, open and last-week floors are; the featured tower, its floor, how much; yours; daylight
 out vec4 o;
 float h(vec3 p){ p = fract(p*vec3(.1031,.1030,.0973)); p += dot(p,p.yxz+33.33); return fract((p.x+p.y)*p.z); }
+#ifdef WINTER
+float drift(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(vec3(i,3.)),h(vec3(i+vec2(1,0),3.)),f.x),mix(h(vec3(i+vec2(0,1),3.)),h(vec3(i+vec2(1,1),3.)),f.x),f.y); }
+// Snow before dawn: blue where only the sky reaches it, warm where it faces the sun; more light the flatter it lies (up, 0 to 1).
+vec3 snow(float up, float sun){
+  float soft = drift(vW.xz*.9);
+  float east = smoothstep(-55.,70.,vW.x);
+  vec3 c = mix(vec3(.085,.160,.235), vec3(.460,.640,.800), up)*(.80+.36*soft);
+  c += vec3(.62,.330,.190)*(sun*.62+up*east*.13)*(.62+dawn*.8);
+  return mix(c, mix(vec3(.66,.76,.84), vec3(.95,.965,.97), up)*(.93+.1*soft)+sun*vec3(.10,.03,-.05), day);
+}
+#endif
 void main(){
   float state = vI.x, seed = vI.y;
   bool here = abs(vI.z-pick)<.5;
@@ -52,12 +83,35 @@ void main(){
   vec3 body = mix(vec3(.012,.040,.052), vec3(.030,.082,.100), fract(seed*7.3));
   body = mix(body, vec3(.33,.45,.50)+.16*fract(seed*5.1), day);
   vec3 c;
+#ifdef WINTER
+  float dim = mix(1., mix(.78,1.,power.y), 1.-day); // where the other lights go down, so does the snow
+  if (state < -3.5) {
+    // Rounded by its shading: no hard line where the top meets the sides.
+    vec2 rim = vS.xz*.5-vUV;
+    bool flatTop = vN.y > .5;
+    float y = vUV.y/vS.y, up = flatTop ? mix(.66,1.,smoothstep(0.,.8,min(min(rim.x,rim.y),min(vS.x-rim.x,vS.z-rim.y)))) : mix(.24,.72,y);
+    c = snow(up, flatTop ? .45*smoothstep(1.1,0.,rim.x) : max(vN.x,0.)*(.5+.5*y))*dim;
+    // It hangs over the edge unevenly, never as far down as the windows.
+    if (!flatTop) c = mix(body*.8, c, smoothstep(-.02,.02,vUV.y-vI.w*(1.-drift(vec2(vUV.x*1.6,vI.y*50.+vN.x*9.))*1.1)));
+  } else
+#endif
   if (state < -2.5) {
     // Streets: dark, with the lamps' light pooling between the blocks.
     vec2 q = abs(fract(vW.xz/vec2(11.4,17.))-.5);
     c = vec3(.012,.034,.042) + day*vec3(.40,.50,.52) + (1.-day)*vec3(.40,.215,.085)*(exp(-min(q.x*11.4,q.y*17.)*.9)*.55+.05)*smoothstep(7.1,2.,vW.z);
+#ifdef WINTER
+    // The roads are cleared to wet tarmac; the pavements and the river's bank are white.
+    float road = min(q.x*11.4,q.y*17.), lie = drift(vW.xz*.9)*.6+drift(vW.xz*3.1)*.4;
+    float white = max(smoothstep(.9,1.9,road+lie*.9-.4), smoothstep(4.4,5.2,vW.z))*(1.-smoothstep(6.1,6.9,vW.z+lie*.9));
+    float lamps = exp(-road*.55)*smoothstep(7.4,3.,vW.z)*(1.-day);
+    c = mix(c, snow(.72,0.)*dim*(.62+.38*smoothstep(3.6,5.6,vW.z)) + vec3(.62,.34,.14)*lamps*.42, white);
+#endif
   } else if (vN.y > .5) {
     c = body*1.5 + vec3(.10,.085,.070)*(.5+dawn);
+#ifdef WINTER
+    // Ledges between floors: next to none over a lit floor, whose windows melt it, so its light stays clear.
+    c = mix(c, snow(.85,0.)*dim, (state > .5 ? .12 : 1.)*(.30+.62*smoothstep(.30,.62,drift(vW.xz*1.3+vW.y)))*smoothstep(4.5,9.,d));
+#endif
   } else {
     float side = vN.x > .5 ? 1. : 0.;
     c = body*(side>.5 ? 1.7 : vN.x<-.5 ? .65 : 1.) + side*vec3(.115,.066,.036)*(.55+dawn);
@@ -87,11 +141,12 @@ void main(){
     } else if (vI.x < -1.5) { c = vec3(1.,.20,.12)*1.1; } // the light on a mast
   }
   // Street light at the foot of everything, then haze with distance.
-  if (state > -2.5) c += vec3(.36,.20,.085)*exp(-vW.y*.62)*.42*(1.-day);
+  bool land = abs(state+3.) < .5;
+  if (!land) c += vec3(.36,.20,.085)*exp(-vW.y*.62)*.42*(1.-day);
   float haze = (1.-exp(-max(d-92.,0.)*.0165))*mix(1., .5, smoothstep(0.,40.,vW.y));
-  c = mix(c, mix(vec3(.060,.150,.170), vec3(.50,.300,.180), smoothstep(-60.,50.,vW.x)*.72+dawn*.25)*(1.-day)+vec3(.80,.85,.83)*day, haze*.86);
+  c = mix(c, mix(DEEP, vec3(.50,.300,.180), smoothstep(-60.,50.,vW.x)*.72+dawn*.25)*(1.-day)+vec3(.80,.85,.83)*day, haze*.86);
   // The ground runs out into the haze rather than ending in a line.
-  float a = state < -2.5 ? 1.-smoothstep(105.,205.,d) : 1.;
+  float a = land ? 1.-smoothstep(105.,205.,d) : 1.;
   o = vec4(c*a,a);
 }`;
 
@@ -101,6 +156,10 @@ void main(){ vec2 p = vec2((gl_VertexID<<1)&2, gl_VertexID&2); gl_Position = vec
 const SKY_FS = `#version 300 es
 precision highp float;
 uniform sampler2D city; uniform vec2 res; uniform float shore; uniform float hor; uniform float sun; uniform float time; uniform float dawn; uniform float fadeL; uniform float slope; uniform float day; uniform vec3 ground; uniform float high;
+#ifdef WINTER
+uniform vec4 fall; uniform vec3 size; // how thick it's falling, how far the camera has turned, slid and risen (px); the canvas, and the horizon in it (CSS px)
+uniform vec2 words; // on a phone, where the hero's words end (CSS px from the top), and how far they're on screen still (1 to 0)
+#endif
 out vec4 o;
 float hash(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
 float noise(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y); }
@@ -110,17 +169,31 @@ vec3 sky(vec2 uv){
   float y = max(uv.y-hor,0.)/(1.-hor);
   float x = (uv.x-sun)*asp;
   vec3 top = vec3(.016,.066,.086), mid = vec3(.040,.180,.212), low = vec3(.330,.355,.320), fire = vec3(1.,.600,.300);
+#ifdef WINTER
+  // Colder and clearer: a deeper blue, and a paler, pinker light under it.
+  top = vec3(.013,.062,.098); mid = vec3(.040,.170,.245); low = vec3(.330,.385,.420); fire = vec3(1.,.625,.390);
+#endif
   top = mix(top, vec3(.42,.63,.70), day); mid = mix(mid, vec3(.70,.82,.83), day); low = mix(low, vec3(.99,.90,.76), day); fire = mix(fire, vec3(1.,.80,.55), day);
   vec3 c = mix(mid, top, smoothstep(.10,.85,y));
   float near = exp(-x*x*(1.15-.5*dawn));
   c = mix(c, low, exp(-y*4.6)*(.50+.45*near));
   c = mix(c, fire, exp(-y*7.5)*near*(.74+.2*dawn));
   // From high up, what lies past the last streets is dark land, not sky.
+#ifdef WINTER
+  c = mix(c, vec3(.090,.150,.190), high*smoothstep(.0,.16,hor-uv.y)*(1.-day));
+#else
   c = mix(c, vec3(.075,.105,.110), high*smoothstep(.0,.16,hor-uv.y)*(1.-day));
+#endif
   // Long thin cloud, lit from underneath.
   float cl = smoothstep(.50,.86, fbm(vec2(uv.x*asp*1.5+time*.004, uv.y*15.)))*smoothstep(.02,.20,y)*(1.-smoothstep(.45,.95,y));
+#ifdef WINTER
+  cl *= .45;
+#endif
   c += cl*mix(vec3(.018,.050,.056), vec3(.42,.205,.10), near*exp(-y*2.6))*1.05*(1.-.7*day);
   vec2 g = uv*res/2.6; float s = hash(floor(g));
+#ifdef WINTER
+  s = min(1., s+.0009);
+#endif
   c += step(.9986,s)*vec3(.75,.88,.92)*smoothstep(.35,.9,y)*.55*fract(s*917.)*(1.-dawn)*(1.-day);
   return c;
 }
@@ -128,9 +201,30 @@ vec3 view(vec2 uv, float lod){ vec4 t = textureLod(city, uv, lod); return mix(sk
 vec3 glow(vec2 uv){
   vec3 b = vec3(0.);
   float j = hash(gl_FragCoord.xy+fract(time))-.5;
-  for (int i=2;i<7;i++){ float l=float(i); vec2 q = uv + j*exp2(l)*.28/res; vec3 t = textureLod(city,q,l).rgb; b += max(t-.085,0.)*(i<4?.30:.42); }
+  for (int i=2;i<7;i++){ float l=float(i); vec2 q = uv + j*exp2(l)*.28/res; vec3 t = textureLod(city,q,l).rgb;
+#ifdef WINTER
+    t *= smoothstep(-.06,.14,t.r-t.b); t.gb = min(t.gb, t.r*vec2(.8,.42)); // only lamps glow, never the snow
+#endif
+    b += max(t-.085,0.)*(i<4?.30:.42); }
   return b*(1.-.94*day);
 }
+#ifdef WINTER
+// Four sheets of falling snow, one flake to a square: the furthest falls behind the
+// towers, small and slow, the nearest is a few large soft ones. As it stops, the
+// flakes still in the air land one by one.
+float flakes(vec2 uv, float open){
+  vec2 p = uv*size.xy + vec2(fall.y,size.z); float s = 0.;
+  for (int i=0;i<4;i++){
+    float k = float(i), away = i==0 ? 90. : i==1 ? 52. : i==2 ? 27. : 13., cell = 1500./away;
+    vec2 q = (p + fall.zw/away + vec2(sin(time*.21+k)*9.+time*(5.+k*4.), time*(17.+k*k*7.+k*9.)))/cell + k*7.3;
+    vec2 id = floor(q); float r = hash(id+k*31.);
+    vec2 at = .5+(fract(r*vec2(93.7,417.3))-.5)*(i<2 ? .84 : .6) + vec2(sin(time*(.5+r)+r*40.)*.13,0.);
+    float wide = (i==0 ? .85 : i==1 ? 1.15 : i==2 ? 1.9 : 3.7)*(.7+.6*fract(r*57.)), d = length(fract(q)-at)*cell;
+    s += (1.-smoothstep(wide*.35,wide*1.35,d))*smoothstep(r,r+.1,fall.x*.82)*(i==0 ? .55*open : i==1 ? .62 : i==2 ? .60 : .34);
+  }
+  return min(s,1.);
+}
+#endif
 void main(){
   vec2 uv = gl_FragCoord.xy/res; vec3 c;
   // The river's edge leans as the camera turns.
@@ -157,6 +251,14 @@ void main(){
   c = c/(1.+max(max(c.r,c.g),c.b)*.16)*1.12;
   // By day the water takes the colour of the page it runs into.
   if (uv.y < edge) c = mix(c, ground, day*smoothstep(0.,.9,(edge-uv.y)/max(edge,.001)));
+#ifdef WINTER
+  if (fall.x > 0. && uv.y > edge-.05) {
+    // Thin behind the words, none behind the menu, and gone at the water.
+    float below = (1.-uv.y)*size.y;
+    float clear = smoothstep(edge-.05,edge+.01,uv.y)*(1.-fadeL*left*.7)*smoothstep(40.,130.,below)*(1.-words.y*.8*(1.-smoothstep(-40.,20.,below-words.x)));
+    c = mix(c, mix(vec3(.80,.88,.94), vec3(1.), day), flakes(uv, 1.-textureLod(city,uv,0.).a)*clear);
+  }
+#endif
   c += (hash(gl_FragCoord.xy+fract(time)*61.)-.5)*.016;
   o = vec4(c,1.);
 }`;
@@ -199,21 +301,30 @@ function plan(firms) {
   return { towers, floorH };
 }
 
-/** Every box to draw: [offset 3, size 3, state, seed, tower, order, yours]. */
-function boxes({ towers, floorH }) {
+/** Every box to draw: [offset 3, size 3, state, seed, tower, order, yours]. In winter, snow lies on the roofs and on each step in a tower. */
+function boxes({ towers, floorH }, winter) {
   const out = [];
+  const hang = floorH * 0.1; // how far it may hang over an edge: the windows stop a little lower
+  const lay = (t, x, y, w, deep, d) => winter && out.push(x, y - hang, t.z, w, deep + hang, d, -4, t.seed, -9, hang, 0);
   for (const t of towers) {
     const cut = [0.62 + t.seed * 0.12, 0.86];
+    const wide = (k) => (t.n < 9 ? 1 : k / t.n > cut[1] ? 0.66 : k / t.n > cut[0] ? 0.84 : 1);
     t.firm.floors.forEach((f, k) => {
       const up = k / t.n;
-      const s = t.n < 9 ? 1 : up > cut[1] ? 0.66 : up > cut[0] ? 0.84 : 1;
+      const s = wide(k);
       out.push(t.x, k * floorH, t.z, t.w * s, floorH * 0.94, t.d * s, f.state, (t.seed + k * 0.137) % 1, t.i, Math.min(1, t.order * 0.7 + up * 0.3), f.mine ? 1 : t.firm.floors.some((o) => o.mine) ? 0.4 : 0);
       out.push(t.x, (k + 0.94) * floorH, t.z, t.w * s * 0.93, floorH * 0.06, t.d * s * 0.93, -1, t.seed, -9, 0, 0);
+      // Clear of the windows above it: they start a tenth of the way up a floor.
+      if (k + 1 < t.n && wide(k + 1) < s) lay(t, t.x, (k + 0.94) * floorH, t.w * s + 0.14, floorH * 0.15, t.d * s + 0.14);
     });
+    lay(t, t.x, t.h, t.w * wide(t.n - 1) + 0.14, 0.6 + t.seed * 0.35, t.d * wide(t.n - 1) + 0.14);
     if (t.n >= 11) {
       out.push(t.x, t.h, t.z, 0.24, 5 + t.seed * 4, 0.24, -1, t.seed, -9, 0, 0);
       out.push(t.x, t.h + 5 + t.seed * 4, t.z, 0.46, 0.46, 0.46, -2, t.seed, -9, 0, 0);
-    } else if (t.n < 6 && t.seed > 0.45) out.push(t.x + (t.seed - 0.7) * 2, t.h, t.z, 1.1, 0.7, 1.2, -1, t.seed, -9, 0, 0);
+    } else if (t.n < 6 && t.seed > 0.45) {
+      out.push(t.x + (t.seed - 0.7) * 2, t.h, t.z, 1.1, 0.7, 1.2, -1, t.seed, -9, 0, 0);
+      lay(t, t.x + (t.seed - 0.7) * 2, t.h + (winter ? 0.7 : 0), 1.2, 0.34, 1.3);
+    }
   }
   // The ground, back from the river's edge.
   out.push(0, -0.6, SHORE - 170, 900, 0.6, 340, -3, 0.2, -9, 0, 0);
@@ -281,11 +392,11 @@ function cube() {
   return new Float32Array(v);
 }
 
-function program(gl, vs, fs) {
+function program(gl, vs, fs, winter) {
   const p = gl.createProgram();
   for (const [type, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
     const s = gl.createShader(type);
-    gl.shaderSource(s, src);
+    gl.shaderSource(s, winter ? src.replace("\n", "\n#define WINTER\n") : src);
     gl.compileShader(s);
     gl.attachShader(p, s);
   }
@@ -312,9 +423,11 @@ function program(gl, vs, fs) {
  * - onDraw({ stop, q, moving, where(firm, floor) }): after each frame, for labels that stay on a floor
  * - onPick({ firm, floor, x, y } | null): the floor under the pointer
  * - still: one picture, redrawn only when something changes
+ * - winter: snow on the roofs and the bank, a colder sky and, unless it's still, snow falling while
+ *   the reader moves the camera. Without it nothing here differs from the rest of the year
  * Returns { still, pick(x, y), lean(x, y), redraw(), stop() }, or null when it can't.
  */
-export function skyline(canvas, firms, { frame, onPick, onReady, onDraw, star, climb: climbed = [0], ground = () => [0.94, 0.957, 0.957], still = false } = {}) {
+export function skyline(canvas, firms, { frame, onPick, onReady, onDraw, star, climb: climbed = [0], ground = () => [0.94, 0.957, 0.957], still = false, winter = false } = {}) {
   const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, powerPreference: "low-power" });
   if (!gl || !firms.length) return null;
   // Drawn by the processor, not a graphics chip: one picture, so it never slows the page.
@@ -322,7 +435,7 @@ export function skyline(canvas, firms, { frame, onPick, onReady, onDraw, star, c
   if (info && /swiftshader|llvmpipe|software|basic render/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL))) still = true;
 
   const city = plan(firms);
-  const data = boxes(city);
+  const data = boxes(city, winter);
   const count = data.length / 11;
   const top = Math.max(...city.towers.map((t) => t.h)) + 9;
   const towerOf = new Map(city.towers.map((t) => [t.firm.name, t]));
@@ -331,8 +444,8 @@ export function skyline(canvas, firms, { frame, onPick, onReady, onDraw, star, c
   const climb = starred && climbed.filter((k) => k < starred.n);
   const side = starred && clearest(city, starred, climb);
   const middle = [28, 0, -30];
-  const A = program(gl, CITY_VS, CITY_FS);
-  const B = program(gl, SKY_VS, SKY_FS);
+  const A = program(gl, CITY_VS, CITY_FS, winter);
+  const B = program(gl, SKY_VS, SKY_FS, winter);
   const vao = gl.createVertexArray();
   gl.bindVertexArray(vao);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
@@ -361,6 +474,8 @@ export function skyline(canvas, firms, { frame, onPick, onReady, onDraw, star, c
   const look = { x: 0, tx: 0, y: 0, ty: 0 };
   let picked = null;
   let route = 0, slow = 0; // how far along the flight
+  // Falling snow: how thick, when the reader last moved the camera, and how far it has slid sideways.
+  let falling = 0, stirred = 0, slid = 0, was = null, scrolled = 0;
   let raf = 0, begun = 0, last = 0, seen = true, stopped = false;
 
   // Fewer pixels when the device can't keep up (see tick).
@@ -516,6 +631,13 @@ export function skyline(canvas, firms, { frame, onPick, onReady, onDraw, star, c
     gl.uniform1f(B.u.time, time);
     gl.uniform1f(B.u.dawn, dawn);
     gl.uniform1f(B.u.fadeL, f.quiet ?? 0);
+    if (winter) {
+      if (was) slid += (eye[0] - was[0]) * c + (eye[2] - was[2]) * s;
+      was = eye;
+      gl.uniform4f(B.u.fall, falling, yaw * focal, slid * focal, eye[1] * focal);
+      gl.uniform3f(B.u.size, cssW, cssH, horizon);
+      gl.uniform2f(B.u.words, f.top ?? 0, f.quiet ? 0 : Math.min(1, Math.max(0, 2 - route)));
+    }
     gl.bindVertexArray(blank);
     // Only the part that's on screen: on a phone the canvas is taller than that. A still
     // picture is drawn whole, as it isn't drawn again for every scroll.
@@ -541,7 +663,7 @@ export function skyline(canvas, firms, { frame, onPick, onReady, onDraw, star, c
   function tick(now) {
     raf = 0;
     if (stopped || !seen) return;
-    if (!begun) begun = now;
+    if (!begun) begun = stirred = now;
     const dt = Math.min(60, now - (last || now));
     last = now;
     const ease = 1 - Math.exp(-dt / 420);
@@ -551,6 +673,11 @@ export function skyline(canvas, firms, { frame, onPick, onReady, onDraw, star, c
     const goal = frame?.().at ?? 0;
     if (still || Math.abs(goal - route) < 0.0005) route = goal;
     else route += (goal - route) * (1 - Math.exp(-dt / 130));
+    if (winter && !still) {
+      if (goal !== scrolled) stirred = now;
+      scrolled = goal;
+      falling = snowfall(falling, dt, now - stirred);
+    }
     // Struggling (under about 40 frames a second for a while): draw fewer pixels.
     if (!still && dt > 0) {
       slow = dt > 25 ? slow + 1 : Math.max(0, slow - 0.5);
@@ -627,7 +754,10 @@ export function skyline(canvas, firms, { frame, onPick, onReady, onDraw, star, c
     still,
     pick,
     /** The pointer's place, -1 to 1 each way: the camera leans a little with it. */
-    lean: (x, y) => ([look.tx, look.ty] = [x, y]),
+    lean: (x, y) => {
+      [look.tx, look.ty] = [x, y];
+      stirred = performance.now();
+    },
     redraw: () => still && wake(),
     stop,
   };

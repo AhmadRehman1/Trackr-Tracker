@@ -1002,3 +1002,14 @@ The iPhone check that finished red just after #193 was merged.
 - **Why.** Ahmad asked for it. The email opens with "Merry Christmas from Ahmad's Trackr" and ends with "Merry Christmas, and good luck with your applications in the new year."
 - **Only when it's true:** it leaves itself out of anything sent after 26 December, London time, and it isn't on `/whats-new`, which stays up for months.
 - npm test: 801 passing, 1 skipped (the app-size check, which needs the app built). Browser tests, desktop and Android: 437 passed, 17 skipped. The email was looked at on a phone and a computer, light and dark.
+
+## Snow on the City (23 Dec 2026)
+
+- **Why.** Ahmad asked for the City to be snowy for Christmas.
+- **Now** there's snow on the roofs, the pavements and the riverbank, under a colder sky, on every page and in the emails. It comes on by itself on 1 December and goes after 6 January, every year, by the date in London. The rest of the year the live City is drawn exactly as before: 14 frames matched the old code byte for byte.
+- **The lights still say the same.** Snow never lies on a floor, so amber, red and dark mean what they did. It's winter only: no Christmas decorations, and no red and green.
+- **Falling snow stops.** It falls as the page opens and while someone scrolls or moves the pointer over the City, then stops within five seconds, so nothing keeps moving beside what they're reading. With reduced motion it lies but doesn't fall.
+- **Order matters once:** the emails use `/sky/winter/email.jpg`, so this has to be deployed, not just merged, before the next morning email.
+- **Tests:** the first and last days, every hour of a year against London's date, the picture in the emails, and that each page picks the right pictures on four dates.
+- npm test: 810 passing. Browser tests, desktop and Android: 445 passed, 17 skipped. The speed check's search budget (150 ms) failed on this busy machine with and without this change (150 to 171 ms with it, 162 to 182 without), so GitHub's run decides.
+- **Not checked by hand:** a real phone or graphics chip.

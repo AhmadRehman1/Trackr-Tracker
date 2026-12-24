@@ -86,6 +86,18 @@ export function towerSvg(blocks, { seed = "", at = 0 } = {}) {
   const roof = (b, y) => (y < EYE ? `<path class="tw-roof" d="${shape(b.front(0, y), b.front(1, y), b.side(1, y), b.back(y))}"/>` : "");
   const plain = (b, y0, y1) => `<path class="tw-front" d="${wall(b.front, y0, y1)}"/><path class="tw-side" d="${wall(b.side, y0, y1)}"/>${roof(b, y1)}`;
 
+  // Snow lying on a roof at `y`: `deep` thick, hanging a little and unevenly over the edge (`hang` at most, so
+  // it stops short of the windows). Always written, shown only in winter (styles.css: .is-winter).
+  const flake = lamps(`${seed} snow`);
+  const snow = (b, y, deep, hang) =>
+    [["tw-snow", b.front, b.w], ["tw-snow is-east", b.side, b.d]]
+      .map(([name, face, length]) => {
+        const n = Math.max(3, Math.round(length / 9));
+        const edge = Array.from({ length: n + 1 }, (_, i) => face(1 - i / n, y - hang * (0.15 + 0.85 * flake())));
+        return `<path class="${name}" d="${shape(face(0, y + deep * 0.8), face(0.04, y + deep), face(0.96, y + deep), face(1, y + deep * 0.8), ...edge)}"/>`;
+      })
+      .join("");
+
   // Tall windows have a pane above the bar: one floor still reads as one.
   const panes = h > 22 ? [[0.14, 0.62], [0.665, 0.85]] : [[0.18, 0.83]];
   const glow = [];
@@ -140,13 +152,13 @@ export function towerSvg(blocks, { seed = "", at = 0 } = {}) {
     const rim = Math.min(5, h * 0.3);
     drawn += plain(b, y, y + rim);
     y += rim;
-    drawn += `<path class="tw-edge" d="M${b.front(1, start).map(r1)}L${b.front(1, y).map(r1)}"/><path class="tw-rim" d="M${b.front(0, y).map(r1)}L${b.front(1, y).map(r1)}L${b.side(1, y).map(r1)}"/>`;
+    drawn += `<path class="tw-edge" d="M${b.front(1, start).map(r1)}L${b.front(1, y).map(r1)}"/><path class="tw-rim" d="M${b.front(0, y).map(r1)}L${b.front(1, y).map(r1)}L${b.side(1, y).map(r1)}"/>${snow(b, y, Math.min(4, h * 0.13), rim * 0.85)}`;
     parts.push([y, drawn]);
   });
   // The plant room on the roof, and a mast where the tower is tall enough to need its light.
   const top = box(0.34 * ([1, 0.85, 0.72, 0.61][blocks.length - 1] ?? 0.55) + 0.12);
   const plant = Math.max(6, Math.min(12, h * 0.55));
-  parts.push([y + plant, plain(top, y, y + plant)]);
+  parts.push([y + plant, plain(top, y, y + plant) + snow(top, y + plant, 3, 2)]);
   let mast = "";
   if (n > 5) {
     const [mx, my] = top.front(0.86, y + plant);

@@ -170,7 +170,7 @@ export default function Skyline({ firms, plan }) {
     import(/* @vite-ignore */ file)
       .then(({ skyline }) => {
         if (gone) return;
-        city = skyline(canvas, firms, { frame, onPick: setAt, onDraw, star: plan.firm?.name, climb: plan.firm?.floors.map((f) => f.k), ground: () => ground, onReady: () => canvas.classList.add("is-on"), still: reducedMotion() });
+        city = skyline(canvas, firms, { frame, onPick: setAt, onDraw, star: plan.firm?.name, climb: plan.firm?.floors.map((f) => f.k), ground: () => ground, onReady: () => canvas.classList.add("is-on"), still: reducedMotion(), winter: document.documentElement.classList.contains("is-winter") });
         if (!city) return;
         if (mouse) {
           canvas.addEventListener("pointermove", move);

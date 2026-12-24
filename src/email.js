@@ -676,6 +676,7 @@ function renderHtml({ edition, groups, closings, closing, closingNote, comingUp,
   // The first email: what the tracker is, with its button and a word on keeping the link private.
   const lede = welcome ? esc(welcome) : intro ? esc(intro) : null;
   return layout({
+    now,
     title: headline,
     preheader,
     brandImage,

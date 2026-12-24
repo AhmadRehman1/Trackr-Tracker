@@ -6,6 +6,9 @@ const CACHE = "trackr-v11";
 // Every file these pages load (e2e/offline.spec.js checks), else it's missing offline.
 const SHELL = ["/", "/opportunities", "/how-it-works", "/faq", "/signup", "/styles.css", "/nav.js", "/carry.js", "/vt.js", "/signup.js", "/icon.svg", "/favicon.svg", "/favicon.ico", "/fonts/mona-sans.woff2", "/skyline.js", "/sky/city.webp", "/sky/city-phone.webp", "/sky/horizon.webp", "/manifest.webmanifest"];
 
+// The snowy pictures (1 December to 6 January) aren't fetched ahead: they're kept as they're seen.
+const WINTER = "/sky/winter/";
+
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
@@ -40,7 +43,7 @@ self.addEventListener("fetch", (event) => {
         // A page opened with a ?ref= or utm_source has that label in its links:
         // it isn't kept, so a later visit offline doesn't carry someone else's label.
         const labelled = url.searchParams.has("ref") || url.searchParams.has("utm_source");
-        if (res.ok && !labelled && (SHELL.includes(url.pathname) || url.pathname.startsWith("/assets/"))) {
+        if (res.ok && !labelled && (SHELL.includes(url.pathname) || url.pathname.startsWith("/assets/") || url.pathname.startsWith(WINTER))) {
           const copy = res.clone();
           caches.open(CACHE).then(async (cache) => {
             await cache.put(url.pathname, copy.clone());
@@ -58,7 +61,8 @@ self.addEventListener("fetch", (event) => {
       })
       // Offline: the kept copy. A page that wasn't kept opens the front page;
       // a file that wasn't kept fails as it would, rather than getting the
-      // front page's HTML (a script or image can't use it).
-      .catch(() => caches.match(url.pathname).then((hit) => hit ?? (event.request.mode === "navigate" ? caches.match("/") : Response.error()))),
+      // front page's HTML (a script or image can't use it). A snowy picture
+      // that wasn't kept falls back to the same one without the snow.
+      .catch(() => caches.match(url.pathname).then((hit) => hit ?? caches.match(url.pathname.replace(WINTER, "/sky/"))).then((hit) => hit ?? (event.request.mode === "navigate" ? caches.match("/") : Response.error()))),
   );
 });
