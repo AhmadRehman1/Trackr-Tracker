@@ -4039,6 +4039,9 @@ body:has(.landing) .landing { margin-top: -70px; }
 .is-mine .sky-label.is-named { opacity: 1; }
 /* Night turns into the page: the river runs out into its colour. */
 .flight { position: relative; }
+/* The shading at the hero's foot goes on fading here, or its end is a line across the sky as you scroll. */
+.flight::before { content: ""; position: absolute; z-index: -1; top: 0; left: 50%; width: 100vw; height: 220px; translate: -50% 0; pointer-events: none; background: linear-gradient(rgb(5 22 28 / 0.72), transparent); }
+@media (max-width: 959px) { .flight::before { background: linear-gradient(#05161c, transparent); } }
 .flight::after { content: ""; position: absolute; z-index: -1; bottom: 0; left: 50%; width: 100vw; height: 30vh; translate: -50% 0; background: linear-gradient(transparent, var(--day-bg)); pointer-events: none; }
 @media (max-width: 959px) {
   .leg-copy { top: 92px; max-width: 560px; }
