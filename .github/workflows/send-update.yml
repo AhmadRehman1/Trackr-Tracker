@@ -2,16 +2,22 @@
 # site/app/src/lib/whats-new.js. Run it from the Actions tab: "Email people
 # what's new" → Run workflow. Send it to yourself first. Nobody is sent the
 # same one twice, however often this runs, and it leaves out anyone who
-# turned emails off. See scripts/send-update.mjs.
+# turned emails off. It also sends the one reminder to people who signed up
+# and never opened their link. See scripts/send-update.mjs.
 name: Email people what's new
 
 on:
   workflow_dispatch:
     inputs:
+      email:
+        description: "Which email"
+        type: choice
+        options: ["what's new", "reminder to finish signing up"]
+        default: "what's new"
       who:
         description: "Who to send it to"
         type: choice
-        options: ["nobody: just count", "only me", "everyone"]
+        options: ["nobody: just count", "only me", "everyone", "only those who just follow programmes"]
         default: "nobody: just count"
 
 concurrency:
@@ -49,4 +55,4 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           TRACKER_DOMAIN: ${{ vars.TRACKER_DOMAIN }}
-        run: node scripts/send-update.mjs ${{ inputs.who == 'everyone' && '--everyone' || inputs.who == 'only me' && '--test' || '' }}
+        run: node scripts/send-update.mjs ${{ inputs.email == 'reminder to finish signing up' && '--finish' || '' }} ${{ inputs.who == 'everyone' && '--everyone' || inputs.who == 'only me' && '--test' || inputs.who == 'only those who just follow programmes' && '--follows' || '' }}

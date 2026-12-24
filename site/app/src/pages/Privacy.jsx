@@ -13,7 +13,7 @@ export default function Privacy() {
       <div className="doc-cols">
       <div className="doc-intro">
       <h1>Privacy policy</h1>
-      <p className="updated">Last updated 22 December 2026. This version takes effect on that date.</p>
+      <p className="updated">Last updated 24 December 2026. This version takes effect on that date.</p>
       <div className="doc-summary">
         <h2 id="summary">The short version</h2>
         <ul>
@@ -270,7 +270,7 @@ export default function Privacy() {
       <h2 id="emails">7. Emails we send</h2>
       <p>7.1 We only send emails that are part of the service:</p>
       <ul>
-        <li>your sign-in link, when you ask for it;</li>
+        <li>your sign-in link, when you ask for it, and one reminder if you don’t open it;</li>
         <li>the daily or weekly emails, if you have them switched on; and</li>
         <li>occasional notices about important changes to the service, this policy or the terms.</li>
       </ul>

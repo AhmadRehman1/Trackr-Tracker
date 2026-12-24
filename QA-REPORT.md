@@ -1050,3 +1050,14 @@ The iPhone check that finished red just after #193 was merged.
 - **Fixed:** the flight carries the same shade on and fades it out. It's part of the flight, so a front page without one doesn't get it.
 - **Test:** the shade the hero ends on is the one the flight starts with, with no gap between them, and it ends clear.
 - npm test: 822 passing. Browser tests, desktop and Android: 451 passed, 17 skipped. Looked at on the live page with this stylesheet, at 1440 and 390 wide.
+
+## One reminder to finish signing up (24 Dec 2026)
+
+- **Why.** 34 people signed up and never opened their link. Nothing ever reminded them.
+- **Now** the owner can send each of them one short email with their link and the day they signed up, from "Email people what's new". It's once ever: the site records it, as with the update. It never runs by itself.
+- **Left out:** anyone who signed up in the last day, turned emails off, marked one as spam, or whose address turned an email away.
+- **It loads nothing**, like the sign-in email, as the address may not be theirs. It says to ignore it if they didn't sign up.
+- **Also:** the What's new email can be sent, by name, to people who only hear about programmes they follow. "Everyone" still leaves them out.
+- **Privacy policy** 7.1 now says there's one reminder, and its date is today's.
+- **Tests:** who gets each, once each, the day-old limit, what the email says, and the script from end to end.
+- npm test: 825 passing. Browser tests, desktop and Android: 451 passed, 17 skipped. Looked at in a browser.
