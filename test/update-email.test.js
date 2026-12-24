@@ -7,7 +7,7 @@ import { UPDATES } from "../site/app/src/lib/whats-new.js";
 import { HTML_BUDGET } from "../src/email.js";
 import worker from "../site/src/worker.js";
 import { fakeD1 } from "./helpers/fake-d1.js";
-import { renderUpdate, sendUpdate, whyNotSent } from "../src/update-email.js";
+import { FINISH_ID, renderFinish, renderUpdate, sendUpdate, whyNotFinish, whyNotFollower, whyNotSent } from "../src/update-email.js";
 
 const SITE = { url: "https://ahmadstrackr.me" };
 const person = (id, extra = {}) => ({ id, email: `p${id}@example.com`, token: `t${id}`, active: true, source: "signup", confirmed: true, emailsOn: true, frequency: "daily", unsubscribeKey: `u${id}`, ...extra });
@@ -54,6 +54,48 @@ test("someone who marked an email as spam isn't sent it, by any provider", async
   const { sent, lines } = await run({ saidStop: new Set(["p2@example.com"]), avoid: new Set(["p2@example.com"]) });
   assert.deepEqual(sent.map((e) => e.to), ["p1@example.com", "p3@example.com"]);
   assert.match(lines.join("\n"), /Not sent to 1: marked an email as spam/);
+});
+
+test("those who only follow programmes can be sent it by name, and nobody else is", async () => {
+  const { sent } = await run({ whyNot: (p) => whyNotFollower(p, new Set()) });
+  assert.deepEqual(sent.map((e) => e.to), ["p6@example.com"]);
+  const follower = PEOPLE.find((p) => p.frequency === "follows");
+  assert.equal(whyNotFollower({ ...follower, emailsOn: false }, new Set()), "turned emails off");
+  assert.match(whyNotFollower(follower, new Set([follower.email])), /spam/);
+  assert.match(whyNotFollower({ ...follower, confirmed: false }, new Set()), /haven't opened/);
+});
+
+test("the reminder goes only to people who signed up and never opened their link, once ever", async () => {
+  const now = Date.parse("2026-12-24T16:00:00Z");
+  const waiting = person(8, { confirmed: false, name: "Priya", welcomedAt: "2026-12-12T10:00:00Z" });
+  const why = (extra, lists = {}) => whyNotFinish({ ...waiting, ...extra }, { now, ...lists });
+  assert.equal(why({}), null);
+  assert.equal(why({ confirmed: true }), "have opened their link");
+  assert.equal(why({ source: "admin" }), "have opened their link");
+  assert.equal(why({ emailsOn: false }), "turned emails off");
+  assert.equal(why({ active: false }), "removed");
+  assert.equal(why({ welcomedAt: "2026-12-24T09:00:00Z" }), "signed up in the last day");
+  assert.match(why({}, { saidStop: new Set(["p8@example.com"]) }), /spam/);
+  assert.match(why({}, { missed: new Set(["p8@example.com"]) }), /turned an email away/);
+  assert.match(FINISH_ID, /^\d{4}-\d{2}-[a-z0-9-]{1,40}$/, "an id the site accepts");
+  const options = { people: [...PEOPLE.filter((p) => p.confirmed), waiting], whyNot: (p) => whyNotFinish(p, { now }), render: (p) => renderFinish(p, SITE) };
+  const first = await run(options);
+  assert.deepEqual(first.sent.map((e) => e.to), ["p8@example.com"]);
+  assert.deepEqual((await run(options, first.had)).sent, []);
+});
+
+test("the reminder has their link, when they signed up and what to do if they didn't, and loads nothing", () => {
+  const { subject, html, text, headers } = renderFinish(person(8, { name: "Priya", welcomedAt: "2026-12-12T23:30:00Z" }), SITE);
+  assert.equal(subject, "Your tracker is ready: here’s your link");
+  for (const part of [html, text]) {
+    assert.match(part, /https:\/\/ahmadstrackr\.me\/#t=t8/);
+    assert.match(part, /You signed up on 12 December but/);
+    assert.match(part, /Ignore this email\. It’s the only reminder we’ll send\./);
+    assert.doesNotMatch(part, /undefined|null|Invalid/);
+  }
+  assert.doesNotMatch(html, /<img|url\(/, "opening it tells no server anything");
+  assert.match(headers["List-Unsubscribe"], /api\/unsubscribe\/u8/);
+  assert.match(renderFinish(person(9), SITE).text, /^Hi,\n\nYou signed up but/);
 });
 
 test("one that can't be sent is tried again next time, and the rest still go", async () => {
@@ -189,4 +231,17 @@ test("the script sends nothing unless it's told who to, and never twice", async 
   assert.match(all.out, /Sent to 3\./);
   assert.match((await script("--everyone")).out, /Sent to 0\. 3 had it already/);
   assert.deepEqual(mailed, []);
+  assert.equal((await script("--follows")).code, 0);
+  assert.deepEqual(mailed.splice(0), ["p6@example.com"]);
+  // The other email, to the one who hasn't opened their link.
+  had.clear();
+  assert.match((await script("--finish")).out, /reminder to finish.*\nWould go to 1 of 7.*Nothing sent/);
+  assert.deepEqual(mailed, []);
+  assert.equal((await script("--finish", "--test")).code, 0);
+  assert.deepEqual(mailed.splice(0), ["p1@example.com"]);
+  assert.match((await script("--finish", "--everyone")).out, /Sent to 1\./);
+  assert.match((await script("--finish", "--everyone")).out, /Sent to 0\. 1 had it already/);
+  assert.deepEqual(mailed.splice(0), ["p5@example.com"]);
+  assert.notEqual((await script("--finish", "--follows")).code, 0);
+  assert.notEqual((await script("--test", "--everyone")).code, 0);
 });

@@ -620,6 +620,13 @@ regular emails are on, and the site records each one before it's sent, so
 running it again never sends anyone a second copy. It never runs by itself.
 Keep clear of the 05:45 and 18:00 emails, and keep it to changes in the
 service: the privacy policy says we don't send marketing.
+"Only those who just follow programmes" sends it to people "everyone" leaves
+out, as they asked to hear only about what they follow: use it sparingly.
+
+**Someone signed up and never opened their link?** The same workflow, with
+**Which email** set to "reminder to finish signing up", sends each of them one
+short email with their link, once ever. It leaves out anyone who signed up in
+the last day, turned emails off, or whose address turned an email away.
 
 **Lost link?** Run the workflow from the Actions tab with **"Email someone a
 new tracker link"** set to their address. Their old link stops working; their

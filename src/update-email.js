@@ -8,6 +8,7 @@
 // address), or who asked to hear only about programmes they follow.
 import { UPDATES } from "../site/app/src/lib/whats-new.js";
 import { C, FONT, card, cardRow, esc, layout, link } from "./email-kit.js";
+import { finishEmail } from "./link-email.js";
 import { maskAddress, sendWithRetry, unsubscribeHeaders } from "./notify.js";
 import { personLink } from "./site.js";
 
@@ -19,6 +20,32 @@ export function whyNotSent(person, saidStop = new Set()) {
   if (person.source === "signup" && person.confirmed === false) return "haven't opened the link we emailed them";
   if (person.frequency === "follows") return "only want what they follow";
   return null;
+}
+
+/**
+ * The same email, only for those who chose to hear just about programmes
+ * they follow. The owner has to ask for this one by name: it's never part of "everyone".
+ */
+export const whyNotFollower = (person, saidStop) => (person.frequency === "follows" ? whyNotSent({ ...person, frequency: "weekly" }, saidStop) : "not only following programmes");
+
+/** The one reminder to someone who signed up and never opened their link: what it's recorded as, so nobody ever gets a second. */
+export const FINISH_ID = "2026-12-finish-signup";
+const DAY_MS = 86_400_000;
+
+/** Why someone isn't sent that reminder, or null. `missed`: addresses that turned an email away, so probably mistyped. */
+export function whyNotFinish(person, { saidStop = new Set(), missed = new Set(), now = Date.now() } = {}) {
+  if (!person.active) return "removed";
+  if (person.source !== "signup" || person.confirmed !== false) return "have opened their link";
+  if (person.emailsOn === false) return "turned emails off";
+  const address = person.email.toLowerCase();
+  if (saidStop.has(address)) return "marked an email as spam, or stopped them in Brevo";
+  if (missed.has(address)) return "their address turned an email away";
+  if (now - Date.parse(person.welcomedAt ?? 0) < DAY_MS) return "signed up in the last day";
+  return null;
+}
+
+export function renderFinish(person, site) {
+  return { ...finishEmail(personLink(site, person), person.name, person.welcomedAt), ...(person.unsubscribeKey ? { headers: unsubscribeHeaders(`${site.url}/api/unsubscribe/${person.unsubscribeKey}`) } : {}) };
 }
 
 const LIGHTS = { lit: "#FFC061", hot: "#F0452B", dim: "#7E99A2" };
@@ -90,24 +117,25 @@ export function renderUpdate(person, site, update = UPDATES[0], now = new Date()
 
 /**
  * Sends it to `people`: everyone who should have it, or with `onlyOwner`
- * just the owner, as a test that doesn't count. `claim(person)` says
+ * just the owner, as a test that doesn't count. `whyNot` and `render` are for
+ * the reminder and the followers above; the rest is the same for all three. `claim(person)` says
  * whether they're still to be sent it, and records that they have been;
  * `release(person)` takes that back if it couldn't be sent. If a claim can't
  * be made nobody is emailed on a guess: a second copy is worse than none.
  */
-export async function sendUpdate({ people, site, onlyOwner = false, claim, release, avoid = new Set(), saidStop = new Set(), send = sendWithRetry, log = console.log, update = UPDATES[0] }) {
+export async function sendUpdate({ people, site, onlyOwner = false, claim, release, avoid = new Set(), saidStop = new Set(), send = sendWithRetry, log = console.log, update = UPDATES[0], whyNot = (p) => whyNotSent(p, saidStop), render = (p) => renderUpdate(p, site, update) }) {
   const result = { sent: 0, already: 0, failed: 0 };
   if (onlyOwner) {
     const owner = people.find((p) => p.owner);
     if (!owner) throw new Error("There's no owner to send the test to");
-    const email = renderUpdate(owner, site, update);
+    const email = render(owner);
     await send({ ...email, subject: `[Test] ${email.subject}` }, owner.email);
     log(`Sent the test to ${maskAddress(owner.email)}.`);
     return { ...result, sent: 1 };
   }
   const left = new Map();
   for (const person of people) {
-    const why = whyNotSent(person, saidStop);
+    const why = whyNot(person);
     if (why) {
       left.set(why, (left.get(why) ?? 0) + 1);
       continue;
@@ -117,7 +145,7 @@ export async function sendUpdate({ people, site, onlyOwner = false, claim, relea
       continue;
     }
     try {
-      await send(renderUpdate(person, site, update), person.email, avoid.has(person.email.toLowerCase()) ? ["brevo"] : []);
+      await send(render(person), person.email, avoid.has(person.email.toLowerCase()) ? ["brevo"] : []);
       result.sent++;
     } catch (err) {
       result.failed++;
