@@ -104,12 +104,14 @@ fi
 # not (05:15 and 06:15 UTC). At 07:15 (06:15 and 07:15 UTC) it emails the
 # owner if there are still none. At 18:00 (17:00 and 18:00 UTC) it sends the
 # evening reminders for tomorrow's tests and interviews. At 10:15, 13:15 and
-# 16:15 UTC on weekdays it has the listings read again. Cloudflare's free
+# 16:15 UTC on weekdays it has the listings read again. At quarter past every
+# hour from 05:15 to 23:15 UTC it checks the site can read its database, and
+# tells the owner if it can't (checkSite). Cloudflare's free
 # plan allows 5 cron triggers per account, so the times share three
 # triggers, one per job's hours; the Worker works out from London time what
 # each firing is for (onSchedule). Written once here: the same list goes in
 # wrangler.toml and is checked against Cloudflare after the deploy.
-SCHEDULES='["45 4,5 * * *", "15 5,6,7,10,13,16 * * *", "0 17,18 * * *"]'
+SCHEDULES='["45 4,5 * * *", "15 5-23 * * *", "0 17,18 * * *"]'
 DISPATCH="$(printf '%s' "${DISPATCH_TOKEN:-}" | tr -d '[:space:]')"
 REPO="${GITHUB_REPOSITORY:-}"
 if [ -n "$DISPATCH" ] && [ -n "$REPO" ]; then
@@ -236,6 +238,14 @@ if [ -n "$SMTP_H" ] && [ -n "$SMTP_U" ] && [ -n "$SMTP_P" ]; then
   printf '%s' "$SMTP_P" | $WRANGLER secret put SMTP_PASS
   SMTP_PT="$(trim "${SMTP_PORT:-}")"
   if [ -n "$SMTP_PT" ]; then printf '%s' "$SMTP_PT" | $WRANGLER secret put SMTP_PORT; fi
+fi
+# Where to say the site is down: the owner's address is in the database, which
+# is what's down. The first of NOTIFY_EMAIL_TO, as the morning run's own.
+OWNER="$(trim "${NOTIFY_EMAIL_TO:-}")"
+OWNER="$(trim "${OWNER%%[,;]*}")"
+if [ -n "$OWNER" ]; then
+  echo "Setting where to say the site is down..."
+  printf '%s' "$OWNER" | $WRANGLER secret put OWNER_EMAIL
 fi
 ORDER=""
 [ -n "$RESEND_KEY" ] && ORDER="Resend"

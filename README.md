@@ -605,6 +605,12 @@ The daily run uploads the listings and reads everyone's progress
 Without the Cloudflare secrets, everything works as before (GitHub checklist,
 plus the friends' version of the email).
 
+**If the site goes down:** it checks itself every hour (05:15 to 23:15 UTC). If
+it can't read its database, it emails the first address in `NOTIFY_EMAIL_TO`,
+once that day, and starts **Live site checks**, which opens an issue until the
+site is back. The usual cause is Cloudflare's free daily allowance, which comes
+back at midnight UTC; the dashboard's **D1 → Metrics** shows what used it.
+
 **Telling everyone what's new:** add an entry at the top of
 `site/app/src/lib/whats-new.js` (with pictures, if it has any, in
 `site/public/news/`). It shows on `/whats-new` once merged. To email

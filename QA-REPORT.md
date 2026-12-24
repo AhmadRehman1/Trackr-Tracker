@@ -1031,4 +1031,15 @@ The iPhone check that finished red just after #193 was merged.
 - **Cheap:** about 7 ms on this machine and 73 KB, with no extra database reads: it uses the list the page already has.
 - **LinkedIn and WhatsApp keep a link's old picture** for a while. LinkedIn's Post Inspector fetches it again.
 - **Tests:** towers to scale, days with none, a day with hundreds, an empty list, that it says what the page says, and that the page points to it.
-- npm test: 816 passing. Browser tests, desktop and Android: 448 passed, 17 skipped, 1 failed: "deleting a tracker leaves nothing of it on the device", while other work ran beside it. The press on Delete did nothing. It then passed 28 times in a row, and nothing here touches it. One to watch: Settings' buttons move while the panel opens.
+- npm test: 816 passing. Browser tests, desktop and Android: 448 passed, 17 skipped, 1 failed: "deleting a tracker leaves nothing of it on the device", while other work ran beside it. The "has been deleted" message didn't show within 5 seconds. It then passed 28 times in a row, and nothing here touches it. Cause not found: slowing the delete and the reload in turn, the message still showed. If it happens again, look at the failure's screenshot before re-running, as that replaces it.
+
+## An alarm when the site is down (24 Dec 2026)
+
+- **Why.** On 23 December the database allowance ran out just before 9:03pm, and nothing said so. Ahmad found out from their own tracker.
+- **Now** the site checks itself at quarter past every hour, 05:15 to 23:15 UTC, and at its other scheduled times. If it can't read its database twice, 20 seconds apart, it emails the owner once that day, saying why in plain words, and has GitHub run the live site checks. Those open an issue, and close it when the site is back.
+- **The owner's address is kept outside the database,** as that's what's down: a Worker secret set from `NOTIFY_EMAIL_TO` on each deploy, and never in a log.
+- **No new schedule line.** The free plan allows five and we use three: the quarter-past line has more hours. The listings are still refreshed three times each weekday and each job still starts once a day, in summer and winter, which the test checks.
+- **Cost:** one small row an hour.
+- **It can't notice** a problem that stops the whole site running, at Cloudflare or with the domain. GitHub's own check each morning covers that.
+- **Tests:** down twice, down once, still down an hour later, down the next day, back up, and the secret set from the first address.
+- npm test: 816 passing. Browser tests, desktop and Android: 447 passed, 17 skipped.
