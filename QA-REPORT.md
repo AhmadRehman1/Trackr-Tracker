@@ -1043,3 +1043,10 @@ The iPhone check that finished red just after #193 was merged.
 - **It can't notice** a problem that stops the whole site running, at Cloudflare or with the domain. GitHub's own check each morning covers that.
 - **Tests:** down twice, down once, still down an hour later, down the next day, back up, and the secret set from the first address.
 - npm test: 816 passing. Browser tests, desktop and Android: 447 passed, 17 skipped.
+
+## No line across the front page's sky (24 Dec 2026)
+
+- **Found** while recording the scroll for LinkedIn, on the live site: the shading at the foot of the hero stopped dead, so a hard line crossed the sky as the first part of the flight scrolled up, on computers and phones.
+- **Fixed:** the flight carries the same shade on and fades it out. It's part of the flight, so a front page without one doesn't get it.
+- **Test:** the shade the hero ends on is the one the flight starts with, with no gap between them, and it ends clear.
+- npm test: 822 passing. Browser tests, desktop and Android: 451 passed, 17 skipped. Looked at on the live page with this stylesheet, at 1440 and 390 wide.

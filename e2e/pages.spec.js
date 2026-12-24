@@ -194,6 +194,23 @@ for (const reducedMotion of ["no-preference", "reduce"]) {
   });
 }
 
+test("the shading at the hero's foot fades away over the flight, so there's no line across the sky", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".flight")).toBeAttached();
+  const { gap, above, below, tall } = await page.evaluate(() => {
+    const hero = document.querySelector(".hero");
+    const flight = document.querySelector(".flight");
+    const first = (el, pseudo, at) => getComputedStyle(el, pseudo).backgroundImage.match(/rgba?\([^)]*\)/g).at(at);
+    const fade = getComputedStyle(flight, "::before");
+    // What the hero ends on: a computer's shading, or a phone's band behind the figures.
+    const above = innerWidth >= 960 ? first(hero, "::before", -2) : first(hero.querySelector(".hero-river"), "::before", -1);
+    return { gap: flight.getBoundingClientRect().top - hero.getBoundingClientRect().bottom, above, below: [first(flight, "::before", 0), first(flight, "::before", -1)], tall: parseFloat(fade.height) };
+  });
+  expect(Math.abs(gap)).toBeLessThan(1);
+  expect(below).toEqual([above, "rgba(0, 0, 0, 0)"]);
+  expect(tall).toBeGreaterThan(150);
+});
+
 test("nothing you press on the front page moves as it scrolls into view, so a press is never lost", async ({ page }) => {
   await page.goto("/");
   const links = page.locator("#preview-more, .upcoming-copy a, .landing-end .cta :is(.button, .cta-more)");
