@@ -97,7 +97,8 @@ test("when the site can't be reached, the person is told and can try again", asy
   await expect(panel.getByText("Couldn’t reach the site. Check your connection and try again.")).toBeVisible();
   // Back online: asking again works.
   await panel.getByRole("button", { name: "Try again" }).click();
-  await expect(panel.getByRole("heading", { name: /^1 pick for “Goldman”/ })).toBeVisible();
+  // The answer's heading takes the focus just after it shows: clearing the box before then can miss it.
+  await expect(panel.getByRole("heading", { name: /^1 pick for “Goldman”/ })).toBeFocused();
   // Asking with nothing written says what to write.
   await panel.getByLabel("What are you looking for?").fill("");
   await panel.getByRole("button", { name: "Suggest programmes" }).click();

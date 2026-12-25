@@ -30,6 +30,13 @@ async function stubLogin(page) {
 
 const saved = (page) => page.evaluate(() => JSON.parse(localStorage.getItem("trackr-arrival") ?? "null"));
 
+/**
+ * Waits for the footer's one question to the server (is there a review to
+ * show?), asked on a visit's first page. Leaving while it's on its way is
+ * harmless, but WebKit reports it as an error in the page.
+ */
+const footerAsked = (page) => expect.poll(() => page.evaluate(() => sessionStorage.getItem("reviews-any"))).not.toBeNull();
+
 async function signUpOn(page, bodies) {
   await page.getByLabel("Email address").fill("someone@example.com");
   await page.getByRole("button", { name: "Get my tracker" }).click();
@@ -64,6 +71,7 @@ test("the outside site is kept too: a LinkedIn visitor who clicks around is stil
   const bodies = await stubLogin(page);
   await page.goto("/?ref=li-ad", { referer: "https://www.linkedin.com/feed/" });
   await expect.poll(() => saved(page)).toMatchObject({ ref: { v: "li-ad" }, site: { v: "linkedin.com" } });
+  await footerAsked(page);
   await page.goto("/faq");
   await page.goto("/signup");
   const body = await signUpOn(page, bodies);
@@ -73,6 +81,7 @@ test("the outside site is kept too: a LinkedIn visitor who clicks around is stil
 test("the first code wins: a later link's ref in the address doesn't replace the saved one", async ({ page }) => {
   const bodies = await stubLogin(page);
   await page.goto("/?ref=older");
+  await footerAsked(page);
   await page.goto("/signup?ref=inurl");
   expect((await signUpOn(page, bodies)).from.ref).toBe("older");
 });
@@ -97,6 +106,7 @@ test("the front page's own sign-up form uses the saved code too", async ({ page 
   const bodies = await stubLogin(page);
   await page.goto("/?ref=testabc");
   await expect.poll(() => saved(page)).toMatchObject({ ref: { v: "testabc" } });
+  await footerAsked(page);
   await page.goto("/");
   await page.locator("#join-email").fill("someone@example.com");
   await page.locator("#join-button").click();
@@ -120,6 +130,7 @@ test("an expired code (31 days old) isn't sent", async ({ page }) => {
   const bodies = await stubLogin(page);
   await page.goto("/faq");
   await page.evaluate(() => localStorage.setItem("trackr-arrival", JSON.stringify({ ref: { v: "stale", at: Date.now() - 31 * 864e5 } })));
+  await footerAsked(page);
   await page.goto("/signup");
   expect((await signUpOn(page, bodies)).from.ref).toBe("");
 });
@@ -143,6 +154,7 @@ test("/r/testabc: raw HTML has its own og:url and canonical, then it saves the c
   await page.goto("/r/testabc");
   await expect(page).toHaveURL(`${origin}/`);
   expect(await saved(page)).toMatchObject({ ref: { v: "testabc" } });
+  await footerAsked(page);
   // Back doesn't return to /r/ (location.replace).
   await page.goto("/signup");
   expect((await signUpOn(page, bodies)).from.ref).toBe("testabc");
