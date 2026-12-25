@@ -9,7 +9,7 @@ import { brevoMisses, describeBrevo, readBrevo } from "./brevo-report.js";
 import { applyCorrections } from "./corrections.js";
 import { checkLinks, cleanUrl, deadLinkWarnings, dropGonePostings, justOpened, recheckOverdue, settleLinks } from "./links.js";
 import { companyKey, isKnownCompany } from "./filters.js";
-import { checkListings, dropClosed, dropCrossSourceDuplicates, dropListings, dropPastRounds, dropRemovedOnRequest, fullyLoaded, partlyLoaded, runHealth, tidyEntry } from "./pipeline.js";
+import { checkListings, dropClosed, dropCrossSourceDuplicates, dropListings, dropPastRounds, dropRemovedOnRequest, fullyLoaded, noteOtherDates, partlyLoaded, runHealth, tidyEntry } from "./pipeline.js";
 import { withFirmTests } from "./firm-tests.js";
 import { tagsFor } from "./tags.js";
 import { firstYearsOf, firstYearsSince, isWide, readYearsFromPages, shareYears } from "./years.js";
@@ -199,6 +199,12 @@ async function main() {
   if (checks.fixed.past.length) {
     console.log("Past their date but still listed (left out):");
     for (const e of checks.fixed.past) console.log(`  ${e.company} (${e.title}) ${e.url}: ${e.deadline ? `closed ${e.deadline}` : `event ${e.eventDate}`}`);
+  }
+  // Another site gives an earlier closing date, or the only one: the listing says so.
+  const twoDates = noteOtherDates(results);
+  if (twoDates.length) {
+    console.log("Sites that disagree on a closing date (the listing says so; the firm's own page settles it, in src/checked-dates.js):");
+    for (const { entry: e, date } of twoDates) console.log(`  ${e.company} (${e.title}) ${e.url}: ${e.deadline ?? "no date"} here, ${date} elsewhere`);
   }
 
   const sections = [];

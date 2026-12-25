@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { decodeEntities, dropClosed, dropCrossSourceDuplicates, dropForPupils, dropListings, dropRemovedOnRequest, fullyLoaded, partlyLoaded, runHealth, tidyEntry } from "../src/pipeline.js";
+import { decodeEntities, dropClosed, dropCrossSourceDuplicates, dropForPupils, dropListings, dropRemovedOnRequest, fullyLoaded, noteOtherDates, partlyLoaded, runHealth, tidyEntry } from "../src/pipeline.js";
 
 const NOW = new Date("2026-10-14T05:00:00Z");
 const L = (key, company, title, extra = {}) => ({ key, company, title, url: `https://x.example/${key}`, deadline: null, eventDate: null, ...extra });
@@ -415,4 +415,54 @@ test("dropCrossSourceDuplicates: the same Greenhouse or Oracle job number is one
   ];
   dropCrossSourceDuplicates(results);
   assert.deepEqual(results.flatMap((r) => r.entries).map((e) => e.duplicateOf?.key ?? null), [null, "trackr:1", null, null, "firm-boards:2"]);
+});
+
+test("where another site gives an earlier closing date, or the only one, the listing says so and keeps its own", () => {
+  const now = new Date("2026-12-25T06:00:00Z");
+  const kept = (key, title, extra) => L(key, "PwC", title, extra);
+  const copy = (of, title, deadline, extra = {}) => L(`higherin:${of.key}-${deadline}`, "PwC", title, { deadline, duplicate: true, duplicateOf: of, ...extra });
+  const women = kept("trackr:1", "Women in Business Programme 2027", { deadline: "2027-01-15", details: "Women" });
+  const none = kept("trackr:2", "Data Science Internship");
+  const later = kept("trackr:3", "Tax Internship", { deadline: "2027-01-10" });
+  const settled = kept("trackr:4", "Audit Internship", { verified: { on: "2026-12-20", by: "firm" }, details: "Rolling" });
+  const board = kept("firm-boards:5", "Legal Internship", { direct: true, deadline: "2027-01-31" });
+  const undated = kept("firm-boards:6", "Deals Placement", { direct: true });
+  const notOpen = kept("trackr:7", "Spring Week", { opening: { from: "2027-01-20" } });
+  const stream = kept("trackr:8", "Technology Summer Internship", { deadline: "2027-01-31" });
+  const written = kept("trackr:9", "Strategy Internship", { deadline: "2027-01-31", details: "Another job site gives 31 December, so apply by then if you can" });
+  const gone = kept("trackr:10", "Risk Internship", { deadline: "2027-01-31" });
+  const far = kept("trackr:11", "Architecture Internship");
+  const mid = copy(none, "Data Science Internship 2027", "2027-01-31");
+  const results = [
+    { source: { id: "trackr" }, entries: [women, none, later, settled, board, undated, notOpen, stream, written, far] },
+    {
+      source: { id: "higherin" },
+      entries: [
+        copy(women, "Women in Business 2027", "2026-12-31"),
+        copy(women, "Women in Business Programme", "2027-01-08"),
+        mid,
+        copy(mid, "Data Science Internship", "2027-02-10"),
+        copy(later, "Tax Internship", "2027-01-20"),
+        copy(settled, "Audit Internship", "2026-12-31"),
+        copy(board, "Legal Internship", "2027-01-05"),
+        copy(undated, "Deals Placement", "2027-01-22"),
+        copy(notOpen, "Spring Week", "2027-01-05"),
+        // Another stream's date, and one that has passed.
+        copy(stream, "Technology Summer Internship - Cyber Security", "2027-01-10"),
+        copy(stream, "Technology Summer Internship", "2026-12-20"),
+        // Months away.
+        copy(far, "Architecture Internship", "2027-09-17"),
+        copy(written, "Strategy Internship", "2026-12-31"),
+        copy(gone, "Risk Internship", "2026-12-31"),
+      ],
+    },
+    { source: { id: "targetjobs" }, error: new Error("down") },
+  ];
+  assert.deepEqual(noteOtherDates(results, now).map(({ entry, date }) => [entry.key, date]), [["trackr:1", "2026-12-31"], ["trackr:2", "2027-01-31"], ["firm-boards:6", "2027-01-22"]]);
+  assert.equal(women.details, "Women · Another job site gives 31 December, so apply by then if you can");
+  assert.equal(women.deadline, "2027-01-15");
+  assert.equal(none.details, "Another job site gives 31 January, so apply by then if you can");
+  assert.deepEqual([later.details, settled.details, stream.details, gone.details, far.details], [undefined, "Rolling", undefined, undefined, undefined]);
+  // Said once, however often it's looked at.
+  assert.deepEqual(noteOtherDates(results, now), []);
 });
