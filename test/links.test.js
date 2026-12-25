@@ -500,3 +500,27 @@ test("checkLinks: a page closing a programme by name drops that one only, and ne
   assert.deepEqual(dead.map((d) => [d.entry, d.reason]), [[closed, 'the page says "applications for 2027 gic internship programme are now closed"']]);
   assert.deepEqual(unsure.map((u) => u.entry), [both]);
 });
+
+test("closed to UK applicants is closed, even on a page inviting everyone else", async () => {
+  const optiver = "<p>Application deadline: Feb 1, 2027</p><a>Apply now</a><p>Applications for UK and Republic of Ireland university applicants are now closed. Only EU university applicants are eligible for this programme.</p>";
+  assert.deepEqual(closedReason(optiver), { quote: "applications for uk and republic of ireland university applicants are now closed", alsoOpen: false, here: true });
+  for (const said of ["This programme is closed to UK students.", "UK applications are now closed.", "Applications from UK-based candidates have closed."]) assert.equal(closedReason(said)?.here, true, said);
+  for (const said of [
+    "Once applications for UK students are closed we will be in touch.",
+    "Applications are open to UK students. Our US programme has a later start.",
+    "Our UK office is closed on bank holidays, so students should call in January.",
+    "Applications for non-UK students are handled by our global team.",
+  ]) assert.equal(closedReason(said), null, said);
+  assert.equal(closedReason("Applications for UK Spring Week are now closed").here, undefined, "a programme's name, compared with the listing's");
+
+  const pages = {
+    "https://firm.example/jobs/quants-2027-12345": optiver,
+    // A page about all its programmes, and one talking of last year's.
+    "https://firm.example/careers/students": "<p>UK applications are now closed.</p>",
+    "https://firm.example/jobs/insight-2027-67890": "<p>Applications for UK students for 2026 are now closed.</p>",
+  };
+  const entries = Object.keys(pages).map((url, i) => ({ key: `trackr:${i}`, company: "Optiver", title: "FutureFocus: Quants 2027", url }));
+  const { dead, unsure } = await checkLinks(entries, { pageOf: async (url) => ({ status: 200, text: pages[url], finalUrl: url }), ...quick });
+  assert.deepEqual(dead.map((d) => [d.entry.key, d.reason]), [["trackr:0", 'the page says "applications for uk and republic of ireland university applicants are now closed"']]);
+  assert.deepEqual(unsure.map((u) => u.entry.key).sort(), ["trackr:1", "trackr:2"]);
+});

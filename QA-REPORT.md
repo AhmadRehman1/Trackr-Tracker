@@ -1077,3 +1077,13 @@ The iPhone check that finished red just after #193 was merged.
 - **Vite 8.3.4 to 8.4.6,** for a critical fix to its development server. The live site never runs that. The app's scripts now come as one file instead of three, about 3% smaller gzipped (60,680 to 58,823 bytes).
 - **Left:** six npm audit warnings (2 high, 4 moderate) under @preact/preset-vite, used only to build. npm's only fix is an older version of it.
 - npm test: 826 passing. Browser tests, desktop and Android: 451 passed, 17 skipped. The changed tests: 12 times each on both, all passing. Speed: first listing 1,461 ms, search 80 ms.
+
+## The two mistakes Ahmad found by hand, caught by the morning run (25 Dec 2026)
+
+- **Closed to UK applicants.** Optiver's page said so, and still invited everyone else, so the check didn't take it as closed. It does now: "Applications for UK ... applicants are now closed", "closed to UK students", "UK applications are closed". On a general careers page, or about another year, it's listed for a person instead.
+- **Tried on the live list:** 647 of the pages it links to (no Workday). None was wrongly taken as closed, and no other listing had Optiver's problem.
+- **Two closing dates.** Where another job site gives an earlier date than ours, or the only one, the listing now says "Another job site gives 31 December, so apply by then if you can". Our date isn't changed. It's left alone where the firm has settled it (a date or "rolling" from its own page or board), where the copy is about another stream, where it isn't open yet, and where the date is over 60 days off.
+- **Today that's five:** AlphaSights' placement (31 December), BDO's Explore Insight (14 January), and three at G-Research. RSM's 13 tax internships are left alone: a site gives 31 December, and RSM's own pages say they're read "on a rolling basis" (read again today).
+- **The log** lists them, for the Monday check to settle on the firms' own pages.
+- **Tests:** each wording, the ones that mustn't count, and every reason a date is left alone.
+- npm test: 828 passing. Browser tests, desktop and Android: 451 passed, 17 skipped.

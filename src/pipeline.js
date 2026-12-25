@@ -492,6 +492,46 @@ export function noteCopies(results) {
   }
 }
 
+// A date further off than this is nobody's reason to hurry (days).
+const SOON_ENOUGH = 60;
+const DAY_MONTH = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", timeZone: "UTC" });
+
+/**
+ * Sites don't always agree on a closing date (PwC's Women in Business, 24 Dec
+ * 2026: 15 January on one, 31 December on another). The date a listing has
+ * stays, but where another site's copy gives an earlier one, or the only one,
+ * the listing says so, and a student can play it safe. Not where the firm has
+ * settled it: a date (or "rolling") read on its own page, or from its own job
+ * board. A copy counts when it's about this programme: every word of its
+ * title is in the listing's ("Summer Internship" covers "Summer Internship -
+ * Consulting", never the other way round). Returns [{ entry, date }].
+ */
+export function noteOtherDates(results, now = new Date()) {
+  const all = results.flatMap((r) => (r.error ? [] : r.entries));
+  const listed = new Set(all.filter((e) => !e.duplicate));
+  const earliest = new Map();
+  for (const e of all) {
+    if (!e.duplicateOf || !e.deadline || daysUntil(e.deadline, now) < 0 || daysUntil(e.deadline, now) > SOON_ENOUGH) continue;
+    let root = e.duplicateOf;
+    for (let hops = 0; root.duplicateOf && hops < 10; hops++) root = root.duplicateOf;
+    // Dropped since: a dead link, or found closed by hand.
+    if (!listed.has(root)) continue;
+    if (root.opening || root.verified?.by === "firm" || (root.direct && root.deadline)) continue;
+    if (root.deadline && root.deadline <= e.deadline) continue;
+    const own = titleWords(`${root.title} ${root.details ?? ""}`);
+    if (![...titleWords(e.title)].every((w) => own.has(w))) continue;
+    if (!earliest.has(root) || e.deadline < earliest.get(root)) earliest.set(root, e.deadline);
+  }
+  const noted = [];
+  for (const [entry, date] of earliest) {
+    // A person has written it in already.
+    if (/Another job site gives/.test(entry.details ?? "")) continue;
+    entry.details = [entry.details, `Another job site gives ${DAY_MONTH.format(new Date(`${date}T00:00:00Z`))}, so apply by then if you can`].filter(Boolean).join(" · ");
+    noted.push({ entry, date });
+  }
+  return noted;
+}
+
 /**
  * The morning's checks on everything about to go live, after every other
  * step. What's safe to fix is fixed here: a closing date (or, with none, an

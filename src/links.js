@@ -443,7 +443,7 @@ export async function checkLinks(entries, { pageOf = pageAt, hostExists = dnsHas
           if (!scan) return { state: "ok", finalUrl: landed };
           const closed = closedReason(page.text);
           if (!closed) return { state: "ok", finalUrl: landed };
-          return { state: closed.alsoOpen ? "unsure" : "dead", reason: closed.alsoOpen ? closed.quote : `the page says "${closed.quote}"`, named: closed.named, finalUrl: landed };
+          return { state: closed.alsoOpen ? "unsure" : "dead", reason: closed.alsoOpen ? closed.quote : `the page says "${closed.quote}"`, named: closed.named, here: closed.here, finalUrl: landed };
         })().catch((err) => ({ state: "unknown", reason: err?.message ?? String(err) })),
       );
     }
@@ -464,6 +464,8 @@ export async function checkLinks(entries, { pageOf = pageAt, hostExists = dnsHas
       const own = verdict.named.find((n) => namesProgramme(n.name, e));
       verdict = own ? { ...verdict, reason: verdict.state === "dead" ? `the page says "${own.quote}"` : own.quote } : { state: "ok", finalUrl: verdict.finalUrl };
     }
+    // Closed to UK applicants, on a page about more than this one programme, or about another year's: a person looks.
+    if (verdict.here && (isCareersPage(e.url) || !aboutThisYear(verdict.reason, e.title))) verdict = { ...verdict, state: "unsure" };
     // An ad link (EY's on TargetJobs go through doubleclick.net): the firm's page it lands on, without the ad tags.
     if (verdict.state !== "dead" && verdict.finalUrl && AD_TRACKER.test(hostOf(e.url) ?? "")) {
       const real = withoutAdTags(verdict.finalUrl);
@@ -497,6 +499,9 @@ export async function checkLinks(entries, { pageOf = pageAt, hostExists = dnsHas
   for (const e of entries) delete e.fallbacks;
   return { dead, unsure, moved, swapped, untracked };
 }
+
+/** Whether what a page says names no year, or one the listing's title has too ("UK applications for 2026 are closed" isn't the 2027 one). */
+const aboutThisYear = (said, title) => (String(said).match(/\b20\d\d\b/g) ?? []).every((y) => String(title).includes(y));
 
 /**
  * Whether a listing's page is read for "applications have closed": only an
@@ -598,6 +603,15 @@ const CLOSED = [
 // listing only when it's the programme named (`namesProgramme`), as a page can
 // say it of last year's round or of another programme.
 const CLOSED_NAMED = /applications? for (?!(?:this|the) (?:role|position|job|vacancy|programme|program|opportunity|internship|placement) )([^.!?;:]{3,80}?) (?:have|has|are|is) (?:now )?closed/g;
+// Closed to students here, and still open to others: "Applications for UK and Republic of Ireland
+// university applicants are now closed. Only EU university applicants are eligible" (Optiver, 24 Dec 2026).
+const HERE = "(?:uk|u\\.k\\.|united kingdom|british|great britain)\\b";
+const PEOPLE = "(?:applicants?|students?|candidates?|undergraduates?|graduates?|universit(?:y|ies)|residents?)\\b";
+const CLOSED_HERE = [
+  new RegExp(`applications? (?:for|from|to) (?:all |our )?${HERE}[^.!?;:]{0,60}?\\b${PEOPLE}[^.!?;:]{0,30}? (?:have|has|are|is) (?:now )?closed`),
+  new RegExp(`(?:closed|no longer (?:open|available)) (?:to|for) (?:all |our )?${HERE}[^.!?;:]{0,60}?\\b${PEOPLE}`),
+  new RegExp(`(?<!outside |outside the |non-|non )${HERE} applications? (?:have|has|are|is) (?:now )?closed`),
+];
 // "Once the position is filled, we will close the advert": what will happen
 // later, not that it has (Cambridge Consultants' pages, 23 Dec 2026).
 const NOT_YET = /\b(?:once|when|until|till|if|after|before|unless|as soon as) (?:(?:the|this|that|your|our|a|an|any|all) )?$/;
@@ -611,10 +625,16 @@ const OPEN = /\bapply now\b|\bapply (?:for|to) this (?:job|role|position|program
  * the words it used), else null. Scripts, styles and tags are left out first,
  * so code and hidden data don't count. When it's a named programme that has
  * closed, `named` lists them ([{ quote, name }]) for the caller to compare.
+ * `here` when it's closed to UK applicants only.
  */
 export function closedReason(html) {
   const text = visibleText(html);
   const alsoOpen = OPEN.test(text);
+  for (const pattern of CLOSED_HERE) {
+    const [m] = saidNow(text, pattern);
+    // Its invitation to apply is to everyone else, so it isn't a page that says both.
+    if (m) return { quote: m[0], alsoOpen: false, here: true };
+  }
   for (const pattern of CLOSED) {
     const [m] = saidNow(text, pattern);
     if (m) return { quote: m[0], alsoOpen };
