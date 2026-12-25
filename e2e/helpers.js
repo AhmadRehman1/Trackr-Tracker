@@ -67,6 +67,30 @@ export async function skipSetup(page) {
   await expect(page.getByRole("tab", { name: /My applications/ })).toBeVisible();
 }
 
+/**
+ * Waits until something has stopped moving on the screen (a panel unfolding,
+ * a smooth scroll): in the same place for a quarter of a second, and at least
+ * 10 frames. A click while it's moving can land on whatever slides under it.
+ */
+export async function settled(locator) {
+  await locator.evaluate(
+    (el) =>
+      new Promise((done) => {
+        let last;
+        let since;
+        let frames;
+        const look = (now) => {
+          const { left, top } = el.getBoundingClientRect();
+          const at = `${left},${top}`;
+          if (at !== last) [last, since, frames] = [at, now, 0];
+          else if (++frames >= 10 && now - since >= 250) return done();
+          requestAnimationFrame(look);
+        };
+        requestAnimationFrame(look);
+      }),
+  );
+}
+
 /** The tracker the server has saved for someone, as /api/me returns it. */
 export async function savedTracker(request, token) {
   const res = await request.get("/api/me", { headers: { Authorization: `Bearer ${token}` } });
