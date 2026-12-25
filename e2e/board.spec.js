@@ -1,4 +1,4 @@
-import { test, expect, savedTracker } from "./helpers.js";
+import { test, expect, savedTracker, settled } from "./helpers.js";
 import { LISTINGS, day } from "./seed.js";
 
 // My applications (site/app/src/components/Pipeline.jsx, BoardCard.jsx):
@@ -310,7 +310,10 @@ test("deleting a tracker leaves nothing of it on the device", async ({ page, req
   }, token);
   await page.getByRole("button", { name: "Settings" }).click();
   page.on("dialog", (d) => d.accept());
-  await page.getByRole("button", { name: "Delete my tracker" }).click();
+  // Settings unfolds as the page scrolls to it: a click before that's done can miss.
+  const remove = page.getByRole("button", { name: "Delete my tracker" });
+  await settled(remove);
+  await remove.click();
   await expect(page.getByText("Your tracker has been deleted.")).toBeVisible();
   const kept = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("tracker-") && k !== "tracker-view"));
   expect(kept).toEqual([]);

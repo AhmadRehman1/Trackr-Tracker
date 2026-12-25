@@ -1069,6 +1069,15 @@ The iPhone check that finished red just after #193 was merged.
 - **Test:** both, with every PwC listing's date left as found.
 - npm test: 826 passing. Browser tests, desktop and Android: 451 passed, 17 skipped.
 
+## Three tests that failed now and then, and Vite's security fix (25 Dec 2026)
+
+- **"Deleting a tracker leaves nothing of it on the device"**, noted above with no cause found, failed again on 24 December and the screenshot was kept. Settings was still open, with no error, and the Delete button was off the screen. Pressing Settings unfolds it while the page scrolls to it, and the test clicked Delete before that finished: in 4 of 114 more tries a click first landed on something else. The whole failure didn't come back in those tries, so this is the likely cause, not a proven one. The test now waits until the button has stopped moving.
+- **"When the site can't be reached…"** (Find programmes for you): the answer's heading takes the focus 4 to 39 ms after it shows, and the test was clearing the box just then, so the old words stayed. Forcing that order failed the same way 15 times out of 15. It now waits for the heading to have the focus.
+- **"The first code wins…"** failed on CI's iPhone: the test left the page while the footer was still asking whether there are reviews to show, which WebKit reports as an error. The tests in that file that leave the first page straight away now wait for the answer. WebKit isn't on this machine, so only CI can check it.
+- **Vite 8.3.4 to 8.4.6,** for a critical fix to its development server. The live site never runs that. The app's scripts now come as one file instead of three, about 3% smaller gzipped (60,680 to 58,823 bytes).
+- **Left:** six npm audit warnings (2 high, 4 moderate) under @preact/preset-vite, used only to build. npm's only fix is an older version of it.
+- npm test: 826 passing. Browser tests, desktop and Android: 451 passed, 17 skipped. The changed tests: 12 times each on both, all passing. Speed: first listing 1,461 ms, search 80 ms.
+
 ## The two mistakes Ahmad found by hand, caught by the morning run (25 Dec 2026)
 
 - **Closed to UK applicants.** Optiver's page said so, and still invited everyone else, so the check didn't take it as closed. It does now: "Applications for UK ... applicants are now closed", "closed to UK students", "UK applications are closed". On a general careers page, or about another year, it's listed for a person instead.
