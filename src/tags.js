@@ -32,7 +32,7 @@ const AREA = [
   ],
   ["Research and economics", /(?<!user |market |ux |customer |clinical )\bresearch\b|econom|\bmacro\b|\bstrategist\b/],
   ["Risk and compliance", /\brisks?\b|compliance|financial crime|\baml\b|\bkyc\b|fraud|regulat|\bconduct\b|anti[\s-]*money/],
-  ["Audit and accounting", /\baudit|forensic|assurance|accounting|accountan|\bacca\b|\baca\b|\bcima\b|(?<!corporate |structured |leveraged |acquisition |trade |project |sustainable |quantitative |asset |real estate |infrastructure )\bfinance (?:function|team|department|graduate|placement|intern|analyst|summer)|financial (?:control|accounting|reporting|analyst)|product control|\btreasury\b|\bfp\s?&\s?a\b|controller|^finance\b|\bcorporate finance and accounting\b/],
+  ["Audit and accounting", /\baudit|forensic|(?<!quality |marine |product )assurance|accounting|accountan|\bacca\b|\baca\b|\bcima\b|(?<!corporate |structured |leveraged |acquisition |trade |project |sustainable |quantitative |asset |real estate |infrastructure )\bfinance (?:function|team|department|graduate|placement|intern|analyst|summer)|financial (?:control|accounting|reporting|analyst)|product control|\btreasury\b|\bfp\s?&\s?a\b|controller|^finance\b|\bcorporate finance and accounting\b/],
   ["Tax", /\btax/],
   ["Deals", /\bdeals?\b|transaction services|valuations?|due diligence|deal advisory|\bstrategy and transactions\b|\bturnaround\b/],
   ["Consulting", /consult|(?<!investment |trading |portfolio |quant )\bstrategy\b|transformation|management advis|\bparthenon\b/],
@@ -70,7 +70,7 @@ const FIRM_TYPES = [
   ],
   [
     "Hedge fund",
-    /\bcitadel\b(?! securities)|millennium|point72|man group|marshall wace|balyasny|brevan howard|bridgewater|two sigma|d\.?\s?e\.?\s?shaw|squarepoint|\bqube\b|qube research|g-research|capula|rokos|winton|lansdowne|egerton|arrowstreet|\baqr\b|schonfeld|exodus ?point|eisler|verition|quadrature|gsa capital|graham capital|aspect capital|systematica|caxton|tudor|elliott|sculptor|\bpolar capital\b|hutchin hill|cfm\b|capital fund management|tci fund|bluecrest|\bhedge\b|\boxford asset\b|\bcantab\b|\bkinetic partners\b|\bfolger\b|\bdymon\b|\bgarda\b|\bparallax\b/,
+    /\bcitadel\b(?! securities)|millennium|point72|\bman group|marshall wace|balyasny|brevan howard|bridgewater|two sigma|d\.?\s?e\.?\s?shaw|squarepoint|\bqube\b|qube research|g-research|capula|rokos|winton|lansdowne|egerton|arrowstreet|\baqr\b|schonfeld|exodus ?point|eisler|verition|quadrature|gsa capital|graham capital|aspect capital|systematica|caxton|tudor|elliott|sculptor|\bpolar capital\b|hutchin hill|cfm\b|capital fund management|tci fund|bluecrest|\bhedge\b|\boxford asset\b|\bcantab\b|\bkinetic partners\b|\bfolger\b|\bdymon\b|\bgarda\b|\bparallax\b/,
   ],
   [
     "Asset manager",
@@ -95,7 +95,7 @@ const FIRM_TYPES = [
   ],
   [
     "Insurer",
-    /\baviva\b(?! investors)|\baxa\b|allianz|zurich|\bprudential\b|phoenix group|hiscox|beazley|lloyd['’]?s(?! banking)|\bchubb\b|\baig\b|swiss re|munich re|hannover re|admiral|direct line|\brsa\b|\bqbe\b|markel|\bbrit\b|canopius|lancashire|\barch (?:capital|insurance)|liberty (?:mutual|specialty)|tokio marine|sompo|ms amlin|\baon\b|\bmarsh\b|\bwtw\b|willis|gallagher|howden|lockton|insurance|assurance|\bconvex\b|allstate|\benstar\b|\bcovea\b|\bnfu mutual\b|\bageas\b|\bsimplyhealth\b|\bbupa\b|\bl&g\b|\bascot\b|\bfidelis\b|\bhdi\b|\bgen re\b|\bpartnerre\b|\brenaissancere\b|\beverest\b|\bocean re\b|\bmcgill\b/,
+    /\baviva\b(?! investors)|\baxa\b|allianz|zurich|\bprudential\b|phoenix group|hiscox|beazley|lloyd['’]?s(?! banking|['’]? register)|\bchubb\b|\baig\b|swiss re|munich re|hannover re|admiral|direct line|\brsa\b|\bqbe\b|markel|\bbrit\b|canopius|lancashire|\barch (?:capital|insurance)|liberty (?:mutual|specialty)|tokio marine|sompo|ms amlin|\baon\b|\bmarsh\b|\bwtw\b|willis|gallagher|howden|lockton|insurance|assurance|\bconvex\b|allstate|\benstar\b|\bcovea\b|\bnfu mutual\b|\bageas\b|\bsimplyhealth\b|\bbupa\b|\bl&g\b|\bascot\b|\bfidelis\b|\bhdi\b|\bgen re\b|\bpartnerre\b|\brenaissancere\b|\beverest\b|\bocean re\b|\bmcgill\b/,
   ],
   [
     "Fintech",
@@ -167,15 +167,17 @@ function areasOfSectors(found, { title, sectors, kind, types }) {
   const only = (id) => sectors.length === 1 && sectors[0] === id;
   if (sectors.includes("engineering")) {
     // "Engineering Intern" at Thales isn't software, as it would be at a bank.
-    if (only("engineering") && found.has("Technology") && !SOFTWARE.test(title)) found.delete("Technology");
+    if ((only("engineering") || (!/technolog/.test(title) && !types.some((t) => TECH_SIDE.has(t)))) && !SOFTWARE.test(title)) found.delete("Technology");
     const science = SCIENCE.test(title) || (!sectors.includes("finance") && RESEARCH.test(title) && !SOFTWARE.test(title));
     if (science) {
       found.add("Science and research");
       if (!sectors.includes("finance")) found.delete("Research and economics");
     }
     if (/engineer/.test(title) && !SOFTWARE.test(title) && !types.some((t) => TECH_SIDE.has(t))) found.add("Engineering");
-    // Nothing else says what it is: a "Placement Scheme 2027" from the engineering list.
-    if (only("engineering") && !AREA.some(([tag]) => found.has(tag)) && !science) found.add("Engineering");
+    // A water firm's asset management is pipes, not funds.
+    if (only("engineering")) found.delete("Asset management");
+    // Nothing else says what it is: a "Placement Scheme 2027" from the engineering list, or an engineering consultancy's.
+    if (only("engineering") && !AREA.some(([tag]) => tag !== "Consulting" && found.has(tag)) && !science) found.add("Engineering");
   }
   if (sectors.includes("law") && (only("law") || /\blaw\b|\blegal\b|vacation scheme|solicitor/.test(title))) {
     found.add("Law");

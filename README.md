@@ -829,7 +829,7 @@ blocks.
 
 Three more checks, each with its own config:
 
-- **Speed** (`playwright.perf.config.js`): 1,500 listings
+- **Speed** (`playwright.perf.config.js`): 2,200 listings
   (`e2e/seed-large.js`) in their own database, on an emulated Pixel 7 with
   its CPU slowed 4 times. The first listing and a search must stay within
   the budgets in `e2e/perf.spec.js`; the full list must not scroll sideways

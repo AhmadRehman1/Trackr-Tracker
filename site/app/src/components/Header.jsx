@@ -14,7 +14,7 @@ export default function Header() {
   const { guest, demo, data, save, settingsOpen, setSettingsOpen, onboarding } = useApp();
   // Visitors get the same header as every other page (no line under the name).
   // Signed in, the greeting is the tracker's heading (Welcome.jsx); the header keeps it only while setting up.
-  const hello = guest || !onboarding ? null : data?.me?.name ? `Hi ${data.me.name}` : "Your spring weeks, insights and events";
+  const hello = guest || !onboarding ? null : data?.me?.name ? `Hi ${data.me.name}` : "Your spring weeks, internships and placements";
   const [sheet, setSheet] = useState(false);
   // Signed in, on phones: the site's links behind a Menu button (the header row has no room for them).
   const [appSheet, setAppSheet] = useState(false);

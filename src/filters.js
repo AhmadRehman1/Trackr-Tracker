@@ -364,6 +364,15 @@ const SAME_FIRM = {
   "agilent technologies lda uk": "agilent technologies",
   "surbana jurong private": "robert bird",
   "wartsila oyj abp": "wartsila",
+  "semtech semtechcareers": "semtech",
+  "takeda pharmaceuticals": "takeda",
+  "palantir technologies": "palantir",
+  "keysight technologies": "keysight",
+  "severn trent water": "severn trent",
+  "westinghouse electric": "westinghouse",
+  "exl service": "exl",
+  analog: "analog devices",
+  "farrans recruitment team": "farrans construction",
 };
 
 // The one name a firm is shown under, whichever spelling a site used, by its
@@ -398,6 +407,15 @@ const FIRM_NAMES = {
   "agilent technologies": "Agilent Technologies",
   "robert bird": "Robert Bird Group",
   wartsila: "Wärtsilä",
+  semtech: "Semtech",
+  takeda: "Takeda",
+  palantir: "Palantir",
+  keysight: "Keysight",
+  "severn trent": "Severn Trent",
+  westinghouse: "Westinghouse",
+  exl: "EXL",
+  "analog devices": "Analog Devices",
+  "farrans construction": "Farrans Construction",
   "mccain foods": "McCain Foods",
 };
 

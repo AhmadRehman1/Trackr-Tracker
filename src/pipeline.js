@@ -13,7 +13,7 @@ export function tidyEntry(e) {
 // Careers sites some job sites name as the firm ("Candidate Experience Site",
 // Oracle's default title), and whose they are.
 const SITE_TITLE = /^(?:candidate experience(?: site)?|career site|careers site|careers)$/i;
-const SITE_FIRMS = { "ecnf.fa.us2.oraclecloud.com": "Tradeweb" };
+const SITE_FIRMS = { "ecnf.fa.us2.oraclecloud.com": "Tradeweb", "hdhe.fa.em3.oraclecloud.com": "Sainsbury’s" };
 
 /** The firm, where a site gave its careers site's title instead. */
 export function firmName(company, url) {

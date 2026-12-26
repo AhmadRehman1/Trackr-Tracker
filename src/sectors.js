@@ -88,6 +88,8 @@ export function sectorsFromTags(e) {
     else if (!e.financeList && !tags.some((t) => FINANCE_AREAS.includes(t))) e.sectors = e.sectors.filter((s) => s !== "finance");
   }
   if (tags.includes("Engineering") || tags.includes("Science and research")) addSectors(e, ["engineering"]);
+  // A finance firm's or a finance role a job site also ticked as engineering ("Risk & Compliance" at M&G).
+  else if (e.sectors?.includes("finance") && (inFinance(e) || tags.some((t) => [...FINANCE_AREAS, "Risk and compliance", "Research and economics"].includes(t)))) e.sectors = e.sectors.filter((s) => s !== "engineering");
   if (LAW_TITLE.test(e.title ?? "")) addSectors(e, ["law"]);
   return e;
 }

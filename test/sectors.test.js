@@ -65,6 +65,22 @@ test("a tech firm's tech roles are only in UK Tech; a finance firm's are in both
   assert.ok(of("Google", "Business Internship", { financeList: true }).includes("finance"));
 });
 
+test("a finance role isn't engineering because a job site ticked it, and names inside names don't tag a firm", () => {
+  const of = (company, title, sectors) => {
+    const e = { company, title, kind: "Placement", sectors };
+    e.tags = tagsFor(e);
+    return sectorsFromTags(e);
+  };
+  assert.deepEqual(of("M&G", "Risk & Compliance Internship", ["finance", "engineering"]).sectors, ["finance"]);
+  assert.deepEqual(of("Barclays", "Summer Internships 2027", ["finance", "engineering"]).sectors, ["finance"]);
+  assert.deepEqual(of("Shell", "Mechanical Engineering Placement", ["finance", "engineering"]).sectors, ["finance", "engineering"]);
+  // "Waterman Group" has "man Group" in it.
+  assert.deepEqual(of("Waterman Group", "2027 Intern Engineer", ["engineering"]).tags, ["Engineering"]);
+  assert.ok(of("Man Group", "Quant Internship", ["finance"]).tags.includes("Hedge fund"));
+  assert.ok(!of("Immunocore", "Quality Assurance", ["engineering"]).tags.includes("Audit and accounting"));
+  assert.deepEqual(of("Lloyd's Register", "Intern Programme 2027", ["engineering"]).tags, ["Engineering"]);
+});
+
 test("law and clinical titles are only read for the lists that want them", () => {
   assert.equal(studentRoleKind("Legal Internship"), null);
   assert.equal(studentRoleKind("Legal Internship", new Date(), { sectors: ["law"] }), "Summer internship");
