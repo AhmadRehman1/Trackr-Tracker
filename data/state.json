@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-25T05:52:31.336Z",
+  "updatedAt": "2026-12-26T05:53:33.982Z",
   "trackerIssue": null,
   "siteImported": true,
-  "lastDailyRun": "2026-12-25",
+  "lastDailyRun": "2026-12-26",
   "widened": [
     "efinancialcareers",
     "firm-boards",
@@ -519,6 +519,10 @@
       "label": "NCR Voyix Corporation — Software Engineer Intern"
     },
     {
+      "id": "efinancialcareers:8mUABlEm3hAWZpaa",
+      "label": "Nationwide — Customer Experience Summer Internship 2027"
+    },
+    {
       "id": "efinancialcareers:9MEX1KIcT5IpIPrY",
       "label": "LegalAndGeneral — Intern - Finance - Cardiff - 2027"
     },
@@ -543,6 +547,10 @@
       "label": "Citi — Technology - Application Development, Placement Analyst, Belfast 2027"
     },
     {
+      "id": "efinancialcareers:BQlpjQ6qX7rn2GQb",
+      "label": "Burns & McDonnell — Project Controls Intern, Summer 2027 - T&D Construction (Multiple Locations, UK)"
+    },
+    {
       "id": "efinancialcareers:btqc04fEUVukNAze",
       "label": "Addepar — Software Engineering Intern - Summer 2027"
     },
@@ -551,16 +559,16 @@
       "label": "MHA — Audit Junior (Industrial Placement) - Colchester-September 2027"
     },
     {
+      "id": "efinancialcareers:CCSxxQnKQQNoGskd",
+      "label": "Nationwide — Business Change Summer Internship 2027"
+    },
+    {
       "id": "efinancialcareers:CEkHIUvZRLriIOuk",
       "label": "Sumer — Early Careers Trainee (Placement - 12 months)"
     },
     {
       "id": "efinancialcareers:cG3SFB7hDaH7ZD9s",
       "label": "Centrica — Commercial Analyst Summer Intern"
-    },
-    {
-      "id": "efinancialcareers:cVLrXOp0hVawTYR8",
-      "label": "Blackstone — 2027 Blackstone Real Estate Asset Management Summer Analyst (London)"
     },
     {
       "id": "efinancialcareers:cZJqCwwKqz7nIeVN",
@@ -615,14 +623,6 @@
       "label": "Centrica — Business Management Summer Intern"
     },
     {
-      "id": "efinancialcareers:g1sk2el7ZMI3AO1T",
-      "label": "Burns & McDonnell — Project Controls Intern, Summer 2027 - T&D Construction (Multiple Locations, UK)"
-    },
-    {
-      "id": "efinancialcareers:g2LFflabkPkNaOko",
-      "label": "Credit Agricole CIB — 12 Month Internship - Leveraged Finance H/F"
-    },
-    {
       "id": "efinancialcareers:gQMczIFHKg7M1XN8",
       "label": "Balyasny Asset Management — Quantitative Researcher - Risk (Summer Internship)"
     },
@@ -633,6 +633,10 @@
     {
       "id": "efinancialcareers:h9vwJgNuAVF3m7qF",
       "label": "Rothschild & Co. — 2027 Five Arrows Private Equity Long Term Internship - London"
+    },
+    {
+      "id": "efinancialcareers:Han4L3d7C9wL09tm",
+      "label": "Nationwide — Human Resources Summer Internship 2027"
     },
     {
       "id": "efinancialcareers:hf8a5UrGICyKxyBO",
@@ -651,6 +655,10 @@
       "label": "Citi — Banking, Investment Banking, Real Estate, Summer Analyst, London, United Kingdom 2027"
     },
     {
+      "id": "efinancialcareers:hlfd5sKXMyVtyYvW",
+      "label": "Totem — Summer Intern - Client Analytics and Insights (via S&P Global)"
+    },
+    {
       "id": "efinancialcareers:htslqT7xvUfV7M4b",
       "label": "Rothschild & Co. — 2027 UK Global Advisory Off-Cycle Internship"
     },
@@ -663,8 +671,8 @@
       "label": "Burns & McDonnell — Quantity Surveying Intern, Summer 2027 - T&D Construction (Birmingham, UK)"
     },
     {
-      "id": "efinancialcareers:ij9ZpVwpFCU3OCrN",
-      "label": "Azets — Public Sector External Audit 12-Month Placement, Birmingham, September 2027"
+      "id": "efinancialcareers:ihckAxgZaOsA6cSP",
+      "label": "S&P Global — Summer Intern - Equity Research, EMEA Dividend Forecasting"
     },
     {
       "id": "efinancialcareers:IQrJEfkGlSIwhOtR",
@@ -681,6 +689,10 @@
     {
       "id": "efinancialcareers:j8caefS69W1iClF8",
       "label": "Financial Conduct Authority — 2027 Data, Digital & Technology Summer Internship - London"
+    },
+    {
+      "id": "efinancialcareers:jN6RXTBn8dpN7P6D",
+      "label": "TC Group — Tax Assistant (Placement Year)"
     },
     {
       "id": "efinancialcareers:JtOqlcvCQeuaonoX",
@@ -715,10 +727,6 @@
       "label": "Centrica — Engineering Coordinator - Military and Athlete Placement"
     },
     {
-      "id": "efinancialcareers:LUuWOLRyPaoRlrov",
-      "label": "Credit Agricole CIB — 12 Month Internship - Support Function Accountant H/F"
-    },
-    {
       "id": "efinancialcareers:m8l1OBjOdGg5hG1x",
       "label": "Azets — Audit 12-Month Placement, Newcastle, September 2027"
     },
@@ -751,10 +759,6 @@
       "label": "Baringa — Intern to Analyst"
     },
     {
-      "id": "efinancialcareers:PxxyFmn7jfLeaG8f",
-      "label": "Blackstone — 2027 Blackstone Strategic Partners Off Cycle Intern (London)"
-    },
-    {
       "id": "efinancialcareers:Q0dEqAsFmzZPoWML",
       "label": "Azets — Audit 12-Month Placement, York, September 2027"
     },
@@ -779,10 +783,6 @@
       "label": "Burns & McDonnell — Quantity Surveying Intern, Summer 2027 - T&D Construction (Glasgow, UK)"
     },
     {
-      "id": "efinancialcareers:QY8LncNVuLord72o",
-      "label": "UBS — 2027 Off-Cycle Internship - Global Banking PFG - London"
-    },
-    {
       "id": "efinancialcareers:RHZ4JbX22AJv5J2O",
       "label": "Rothschild & Co. — Long Term Internship - Dutch Coverage Team - 2027"
     },
@@ -803,8 +803,8 @@
       "label": "Citi — Banking, Financing, Summer Analyst, London - United Kingdom 2027"
     },
     {
-      "id": "efinancialcareers:SsIvOMaVW89pkgU6",
-      "label": "TC Group — Tax Assistant (Placement Year)"
+      "id": "efinancialcareers:swptOU87yrqxNXyO",
+      "label": "Nationwide — Risk Summer Internship 2027"
     },
     {
       "id": "efinancialcareers:t8TvHbPx8TwHk7oy",
@@ -893,10 +893,6 @@
     {
       "id": "efinancialcareers:XShj2006Izv7uOEJ",
       "label": "Deloitte — Internship, 2028, US Business Tax"
-    },
-    {
-      "id": "efinancialcareers:xTSCDi2e6VCrY6hK",
-      "label": "Grant Thornton — Private Capital Audit 12 Month Placement Programme (Summer 2027) - Reading"
     },
     {
       "id": "efinancialcareers:YB1ywzQnDfM44NgR",
@@ -2855,16 +2851,8 @@
       "label": "Mbdacareers — Finance - Undergraduate Programme 2027"
     },
     {
-      "id": "targetjobs:job-259187",
-      "label": "M&G — Finance Internship"
-    },
-    {
       "id": "targetjobs:job-259229",
       "label": "M&G — Risk & Compliance Internship"
-    },
-    {
-      "id": "targetjobs:job-259503",
-      "label": "Nomura — Portfolio Risk and Risk Governance Internship"
     },
     {
       "id": "targetjobs:job-259605",
@@ -6347,6 +6335,11 @@
     },
     "trackr:1sfmysgly0": {
       "at": "2026-12-24",
+      "first": null,
+      "v": 3
+    },
+    "trackr:1y4bca53gi": {
+      "at": "2026-12-26",
       "first": null,
       "v": 3
     },
