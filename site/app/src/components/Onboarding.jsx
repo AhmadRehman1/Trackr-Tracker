@@ -2,15 +2,17 @@ import { useEffect, useRef, useState } from "react";
 import { useApp } from "../App.jsx";
 import { DEFAULT_TYPES, EMAIL_TYPES, FREQUENCY_OPTIONS, YEARS, pickType, typePicked } from "../lib/constants.js";
 import { describeWhen, displayTitle, isOpenNow, notOpenYet } from "../lib/dates.js";
+import { inSectors, SECTORS } from "../lib/sectors.js";
 import { campusOf, kindsFor, SORTS } from "../lib/listings.js";
 
 // Setting up, the first time someone opens their link. Signing up only asks
-// for an email; once they're in, three short questions, one at a time: the
-// year they're in, what to email them about (ticked for that year), and how
-// often. Then their tracker. Asked until they finish or skip it, which
+// for an email; once they're in, four short questions, one at a time: which
+// lists they want (UK Finance, UK Law...), the year they're in, what to email
+// them about (ticked for that year), and how often. Then their tracker. Asked until they finish or skip it, which
 // saves what to email them about (`chosen` in /api/me).
 
 const STEPS = [
+  { title: "What are you looking for?", next: "Choose your year" },
   { title: "What year are you in?", next: "Choose topics" },
   { title: "What do you want emails about?", next: "Choose how often" },
   { title: "How often should we email you?", next: "Open my tracker" },
@@ -33,9 +35,9 @@ const WHEN = {
 };
 
 /** The email these answers bring, from today's list, over the City. Wide screens only, and only a picture of the answers, so screen readers skip it. */
-function Morning({ listings, name, types, frequency }) {
+function Morning({ listings, name, types, sectors, frequency }) {
   const kinds = kindsFor(types);
-  const mine = listings.filter((l) => l.active && kinds.has(l.kind) && !campusOf(l)).sort(SORTS.open);
+  const mine = listings.filter((l) => l.active && kinds.has(l.kind) && inSectors(l, sectors) && !campusOf(l)).sort(SORTS.open);
   const open = mine.filter(isOpenNow);
   const follows = frequency === "follows";
   // One programme a firm, so one busy firm doesn't fill it.
@@ -72,6 +74,8 @@ export default function Onboarding({ onDone }) {
   const [step, setStep] = useState(0);
   // Which way the last move went, so the next question slides in from that side.
   const [back, setBack] = useState(false);
+  // Which lists: nothing's ticked for them, so nobody's put on one by accident.
+  const [sectors, setSectors] = useState([]);
   const [year, setYear] = useState(me.year ?? "");
   const [name, setName] = useState(me.name ?? "");
   // What to email them about: ticked for their year until they change it.
@@ -85,7 +89,9 @@ export default function Onboarding({ onDone }) {
   useEffect(() => heading.current?.focus({ preventScroll: true }), [step]);
 
   const chosenYear = YEARS.find((y) => y.id === year);
-  const types = picked ?? chosenYear?.types ?? DEFAULT_TYPES;
+  // Law and engineering firms hardly run spring weeks: whatever the year, their internships and vacation schemes are ticked too.
+  const usual = chosenYear?.types ?? DEFAULT_TYPES;
+  const types = picked ?? (sectors.some((s) => ["law", "engineering"].includes(s)) ? pickType(usual, { id: "internships" }, true) : usual);
 
   const go = (to) => {
     setError(null);
@@ -96,7 +102,7 @@ export default function Onboarding({ onDone }) {
 
   /** Saves the answers (all of them, or as far as they got when skipping) and opens the tracker. */
   const finish = async (skipped) => {
-    const body = { name: name.trim(), types, ...(year ? { year } : {}) };
+    const body = { name: name.trim(), types, ...(sectors.length ? { sectors } : {}), ...(year ? { year } : {}) };
     if (!skipped) {
       body.emailsOn = frequency !== "off";
       if (frequency !== "off") body.frequency = frequency;
@@ -120,8 +126,9 @@ export default function Onboarding({ onDone }) {
 
   const onSubmit = (e) => {
     e.preventDefault();
-    if (step === 0 && !year) return setError("Pick the year you’re in.");
-    if (step === 1 && types.length === 0) return setError("Pick at least one.");
+    if (step === 0 && sectors.length === 0) return setError("Pick at least one list.");
+    if (step === 1 && !year) return setError("Pick the year you’re in.");
+    if (step === 2 && types.length === 0) return setError("Pick at least one.");
     if (step < STEPS.length - 1) return go(step + 1);
     finish(false);
   };
@@ -154,6 +161,33 @@ export default function Onboarding({ onDone }) {
 
         {step === 0 && (
           <>
+            <p className="onb-lede">Pick as many as you like. Your tracker and your emails only cover these.</p>
+            <div className="onb-options two" role="group" aria-labelledby="onb-title">
+              {SECTORS.map((s) => (
+                <label className="onb-option" key={s.id}>
+                  <input
+                    type="checkbox"
+                    name="sectors"
+                    value={s.id}
+                    checked={sectors.includes(s.id)}
+                    onChange={(e) => {
+                      const on = e.currentTarget.checked;
+                      setSectors((now) => SECTORS.map((x) => x.id).filter((id) => (id === s.id ? on : now.includes(id))));
+                      setError(null);
+                    }}
+                  />
+                  <span className="onb-text">
+                    <strong>{s.label}</strong>
+                    <span>{s.note}</span>
+                  </span>
+                </label>
+              ))}
+            </div>
+          </>
+        )}
+
+        {step === 1 && (
+          <>
             <p className="onb-lede">We’ll start you on what people in your year apply for.</p>
             <div className="onb-options two" role="radiogroup" aria-labelledby="onb-title">
               {YEARS.map((y) => (
@@ -184,7 +218,7 @@ export default function Onboarding({ onDone }) {
           </>
         )}
 
-        {step === 1 && (
+        {step === 2 && (
           <>
             <p className="onb-lede">
               {chosenYear ? `We’ve ticked what ${chosenYear.who} usually apply for. ` : ""}
@@ -204,7 +238,7 @@ export default function Onboarding({ onDone }) {
           </>
         )}
 
-        {step === 2 && (
+        {step === 3 && (
           <>
             <p className="onb-lede">You can change this any time in Settings.</p>
             <div className="onb-options" role="radiogroup" aria-labelledby="onb-title">
@@ -241,7 +275,7 @@ export default function Onboarding({ onDone }) {
         </div>
       </form>
       </div>
-      <Morning listings={data.listings} name={name.trim()} types={types} frequency={frequency} />
+      <Morning listings={data.listings} name={name.trim()} types={types} sectors={sectors.length ? sectors : null} frequency={frequency} />
     </section>
   );
 }

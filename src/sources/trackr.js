@@ -14,6 +14,7 @@ import { monthRangeIsOver, monthYearIsOver, parseDayMonthYear, singleDate, spell
 import { fromTrackr } from "../application.js";
 import { readYears } from "../years.js";
 import { cleanUrl, isTrackrLink } from "../links.js";
+import { addSectors } from "../sectors.js";
 
 const API_URL = "https://api.the-trackr.com/programmes";
 
@@ -27,6 +28,11 @@ const API_URL = "https://api.the-trackr.com/programmes";
 // that kind: summer and off-cycle internships and placement years, which are
 // mostly for penultimate-year students. An `optional` feed that can't be
 // read is a warning, not a failed check.
+//
+// `sectors`: which of the site's lists its programmes are in (UK Finance
+// unless it says). The Tech list's are in UK Tech; the ones at banks, trading
+// firms and the like are in UK Finance as well (src/sectors.js sectorsFromTags).
+const TECH = ["tech"];
 const FEEDS = [
   { type: "spring-weeks", kind: "Spring week", keep: () => true },
   {
@@ -38,15 +44,20 @@ const FEEDS = [
   { type: "off-cycle-internships", kind: "Spring week", keep: (p) => isFirstYearTitle(p.name), wide: "Off-cycle internship" },
   { type: "industrial-placements", keep: () => false, wide: "Placement" },
   // Its tech list has the banks' and trading firms' technology spring weeks.
-  { industry: "Tech", type: "spring-weeks", kind: "Spring week", keep: (p) => isFirstYearTitle(p.name) },
-  { industry: "Tech", type: "events", kind: "Event", keep: (p) => isFirstYearTitle(p.name) && !eligibilityExcludesFirstYears(p.eligibility) },
+  { industry: "Tech", sectors: TECH, type: "spring-weeks", kind: "Spring week", keep: (p) => isFirstYearTitle(p.name) },
+  { industry: "Tech", sectors: TECH, type: "events", kind: "Event", keep: (p) => isFirstYearTitle(p.name) && !eligibilityExcludesFirstYears(p.eligibility) },
   // Fetched only to learn which firms The Trackr covers at all, for the
   // "not on The Trackr" flag on other sources' listings.
   { type: "graduate-programmes", keep: () => false },
   // The tech list's internships and placements (banks' technology divisions, trading firms, tech firms).
-  { industry: "Tech", type: "summer-internships", keep: () => false, wide: "Summer internship", optional: true },
-  { industry: "Tech", type: "off-cycle-internships", keep: () => false, wide: "Off-cycle internship", optional: true },
-  { industry: "Tech", type: "industrial-placements", keep: () => false, wide: "Placement", optional: true },
+  { industry: "Tech", sectors: TECH, type: "summer-internships", keep: () => false, wide: "Summer internship", optional: true },
+  { industry: "Tech", sectors: TECH, type: "off-cycle-internships", keep: () => false, wide: "Off-cycle internship", optional: true },
+  { industry: "Tech", sectors: TECH, type: "industrial-placements", keep: () => false, wide: "Placement", optional: true },
+  // Law firms' vacation schemes. Its training contracts are left out, as graduate schemes are.
+  { industry: "Law", sectors: ["law"], type: "vacation-schemes", keep: () => false, wide: "Vacation scheme", optional: true },
+  // Engineering, and the science placements it files there.
+  { industry: "Engineering", sectors: ["engineering"], type: "summer-internships", keep: () => false, wide: "Summer internship", optional: true },
+  { industry: "Engineering", sectors: ["engineering"], type: "industrial-placements", keep: () => false, wide: "Placement", optional: true },
 ];
 
 /** Trackr's season is the year the programmes run in, which rolls over in August. */
@@ -64,7 +75,7 @@ export default {
     const entries = new Map();
     const companies = new Set();
     // Some programmes are listed under two types with different ids.
-    const seenNames = new Set();
+    const seenNames = new Map();
     const warnings = [];
     // Set when an optional feed couldn't be read: then none of The Trackr's
     // listings count as closed for being missing today (see fullyLoaded).
@@ -93,13 +104,23 @@ export default {
         const company = p.company?.name ?? p.companyId ?? "Unknown company";
         companies.add(company);
         const name = `${company}|${p.name.trim().toLowerCase()}`;
-        if (isOver(p, today) || entries.has(p.id) || seenNames.has(name)) continue;
+        if (isOver(p, today)) continue;
+        const sectors = feed.sectors ?? ["finance"];
+        // Listed already, from another of its lists: it's in both.
+        const listed = entries.get(p.id) ?? seenNames.get(name);
+        if (listed) {
+          if (feed.wide || feed.kind) {
+            addSectors(listed, sectors);
+            if (sectors.includes("finance")) listed.financeList = true;
+          }
+          continue;
+        }
         // For first years (a spring week, an insight day...), or else, on a
         // wide feed, an internship or placement for other years.
         let kind = firstYearKind(feed, p, season);
         let wide = false;
         if (!kind && feed.wide) {
-          if (isUnwantedForAnyYear(p.name, new Date(), { season }) || notForStudents(p.name)) continue;
+          if (isUnwantedForAnyYear(p.name, new Date(), { season, sectors }) || notForStudents(p.name)) continue;
           // Filed with the internships, but called a spring week ("Trading Spring Week 2027"): it's one.
           if (/\bspring\s*weeks?\b/i.test(p.name)) kind = "Spring week";
           else {
@@ -113,10 +134,9 @@ export default {
         const ownUrl = firmLink(p.url);
         const url = ownUrl || firmLink(p.company?.careersSite);
         if (!url) continue;
-        seenNames.add(name);
         // "20 Oct 26", or "25 Mar" without a year.
         const eventDate = singleDate(p.eventDate);
-        entries.set(p.id, {
+        const entry = {
           id: p.id,
           company,
           title: p.name,
@@ -126,6 +146,8 @@ export default {
           // page: `url` is then the firm's careers page, since a Trackr page is never shown.
           opening: (ownUrl || cleanUrl(p.url)) ? null : { opens: day(p.openingDate), lastYear: recentDay(p.lastYearOpening, today) },
           kind,
+          sectors: [...sectors],
+          ...(sectors.includes("finance") && { financeList: true }),
           // An internship or placement from a wide feed (see FEEDS).
           ...(wide && { wide: true }),
           deadline: toIsoDate(p.closingDate),
@@ -135,7 +157,9 @@ export default {
           application: fromTrackr(p),
           // Who can apply, when its eligibility or notes say ("Class of 2028", "Open to first-year students").
           years: readYears([p.eligibility, p.notes].filter(Boolean).join(". "), new Date(), "trackr"),
-        });
+        };
+        entries.set(p.id, entry);
+        seenNames.set(name, entry);
       }
     }
 

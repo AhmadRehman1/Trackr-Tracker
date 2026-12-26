@@ -8,7 +8,7 @@ export const TYPES = [
   // Kept for what people chose to hear about (emails, setting up) and for
   // "Find programmes for you", but not a tab of its own: the list shows these under Spring weeks.
   { id: "insight", label: "Insight", kinds: ["Insight day", "Insight programme", "Programme"], tab: false },
-  { id: "internships", label: "Internships", kinds: ["Summer internship", "Off-cycle internship", "Internship"] },
+  { id: "internships", label: "Internships", kinds: ["Summer internship", "Off-cycle internship", "Internship", "Vacation scheme"] },
   { id: "placements", label: "Placements", kinds: ["Placement"] },
   { id: "work", label: "Work experience", kinds: ["Work experience"] },
   { id: "events", label: "Events", kinds: ["Event"] },

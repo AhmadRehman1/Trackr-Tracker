@@ -58,11 +58,11 @@ export function card(page, company) {
 }
 
 /**
- * Someone new, opening their link for the first time: setting up asks their
- * year first; this skips it, onto their tracker.
+ * Someone new, opening their link for the first time: setting up asks which
+ * lists they want first; this skips it, onto their tracker.
  */
 export async function skipSetup(page) {
-  await expect(page.getByRole("heading", { name: /What year are you in\?/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /What are you looking for\?/ })).toBeVisible();
   await page.getByRole("button", { name: "Skip for now" }).click();
   await expect(page.getByRole("tab", { name: /My applications/ })).toBeVisible();
 }

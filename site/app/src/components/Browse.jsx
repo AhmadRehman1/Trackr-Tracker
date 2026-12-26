@@ -3,7 +3,8 @@ import { useApp } from "../App.jsx";
 import { DEFAULT_VIEW, FIRM_BATCH, PREVIEW_COUNT, TOGGLES, TYPES } from "../lib/constants.js";
 import { describeWhen, OPEN_SECTIONS } from "../lib/dates.js";
 import { firmPath } from "../lib/firms.js";
-import { byFirm, campusOf, cityCounts, soonestOf, filtersOn, isNew, matchingListings, openingLabel, openRank, resolveType, tagCounts, typeCounts } from "../lib/listings.js";
+import { byFirm, campusOf, cityCounts, soonestOf, filtersOn, isNew, matchingListings, openingLabel, openingType, openRank, tagCounts, typeCounts } from "../lib/listings.js";
+import { inSectors, resolveSectors, SECTORS, sectorsOf } from "../lib/sectors.js";
 import { TAG_GROUPS, TAGS } from "../lib/tags.js";
 import { Launcher } from "./Assistant.jsx";
 import { useGlide, useLinger } from "../lib/motion.jsx";
@@ -24,25 +25,34 @@ import StatsBar from "./StatsBar.jsx";
 export default function Browse() {
   const { data, view, updateView, demo, guest, saveProgress, showToast } = useApp();
   const [showAll, setShowAll] = useState(false);
-  const type = resolveType(view, data?.me);
+  const counts = useMemo(() => (data ? typeCounts(data, view) : null), [data, view]);
+  const type = openingType(view, data?.me, counts);
   const shownView = useMemo(() => ({ ...view, type }), [view, type]);
   // A long list is drawn a batch of firms at a time, the next as you scroll towards its end.
   const [limit, setLimit] = useState(FIRM_BATCH);
-  const narrowing = [view.q, type, view.status, view.sort, view.firstYears, view.area, view.firm, view.group, view.city, view.early, view.opening, view.openNow, view.soon, view.fresh, view.allCampuses, view.myCampus].join("|");
+  const narrowing = [view.q, view.sector, type, view.status, view.sort, view.firstYears, view.area, view.firm, view.group, view.city, view.early, view.opening, view.openNow, view.soon, view.fresh, view.allCampuses, view.myCampus].join("|");
   // On phones the filters fold away behind one button, so listings start near the top.
   const [filtersOpen, setFiltersOpen] = useState(false);
   // The bar that stays with you further down (Finder.jsx) opens them where you are.
   const [panel, setPanel] = useState(null);
   const matches = useMemo(() => (data ? matchingListings(data, shownView) : null), [data, shownView]);
-  const counts = useMemo(() => (data ? typeCounts(data, view) : null), [data, view]);
   const filtered = filtersOn(view);
   // Blame the search when it's the reason nothing shows (the filters alone would show something).
   const q = view.q.trim();
   const searchIsWhy = useMemo(() => !!(q && data && matches?.length === 0 && matchingListings(data, { ...shownView, q: "" }).length > 0), [q, data, shownView, matches]);
   const elsewhere = counts && matches?.length === 0 ? TYPES.filter((t) => t.kinds && t.tab !== false && counts[t.id] > 0) : [];
+  // Nothing in this list, but another of the four has some.
+  const otherLists = useMemo(
+    () => (data && matches?.length === 0 && resolveSectors(view, data.me) ? matchingListings(data, { ...view, sector: "all", type: "all" }).length : 0),
+    [data, matches, view],
+  );
   const filterCount = [!!view.allCampuses, !!view.myCampus, view.firstYears, !!view.area, !!view.firm, !!view.group, !!view.city, view.early, view.opening, view.openNow, view.soon, view.fresh, view.status !== "todo"].filter(Boolean).length;
   // The tags on today's list, with how many listings have each, for the Area and Firm type menus.
-  const tags = useMemo(() => (data ? tagCounts(data.listings.filter((l) => l.active)) : new Map()), [data]);
+  const here = useMemo(() => {
+    const sectors = resolveSectors(view, data?.me);
+    return data ? data.listings.filter((l) => l.active && inSectors(l, sectors)) : [];
+  }, [data, view.sector]);
+  const tags = useMemo(() => tagCounts(here), [here]);
   // A tag on a card narrows the list to it.
   const onTag = useCallback(
     (tag) => {
@@ -51,8 +61,8 @@ export default function Browse() {
     },
     [updateView],
   );
-  const campusCount = useMemo(() => (data ? data.listings.filter((l) => l.active && campusOf(l)).length : 0), [data]);
-  const places = useMemo(() => (data ? cityCounts(data.listings.filter((l) => l.active)) : new Map()), [data]);
+  const campusCount = useMemo(() => here.filter((l) => campusOf(l)).length, [here]);
+  const places = useMemo(() => cityCounts(here), [here]);
   const clear = () => updateView({ q: "", allCampuses: false, myCampus: false, firstYears: false, area: "", firm: "", group: "", city: "", early: false, opening: false, openNow: false, soon: false, fresh: false, status: "todo" });
   // A listing that has just left (marked applied, say) fades out where it was.
   const lingering = useLinger(matches, (l) => l.key);
@@ -387,6 +397,7 @@ export default function Browse() {
         at={at}
       >
       <div className="browse-main">
+      <SectorTabs />
       <div className="type-tabs" id="type-chips" role="group" aria-label="Type">
         {TYPES.filter((t) => t.tab !== false).filter((t) => t.id === type || t.id === "all" || !counts || counts[t.id] > 0).map((t) => (
           <button key={t.id} type="button" className="type-tab press" aria-pressed={type === t.id} data-type={t.id} onClick={() => updateView({ type: t.id })}>
@@ -434,6 +445,14 @@ export default function Browse() {
                       </span>
                     ))}
                     .
+                  </span>
+                )}
+                {otherLists > 0 && (
+                  <span className="empty-more">
+                    {" "}
+                    <button type="button" className="link-button" onClick={() => updateView({ sector: "all", type: "all" })}>
+                      Look in all four lists ({otherLists.toLocaleString("en-GB")})
+                    </button>
                   </span>
                 )}
               </li>
@@ -507,6 +526,32 @@ const OPEN_ALL_UP_TO = 8;
 
 /** "1,137 listings", "1 firm". */
 const total = (n, one) => `${n.toLocaleString("en-GB")} ${one}${n === 1 ? "" : "s"}`;
+
+/**
+ * UK Finance, UK Tech, UK Law, UK Engineering, above the types: whose list
+ * this is. It opens on yours (all four for a visitor); picking another only
+ * looks at it, and Settings changes what's yours.
+ */
+function SectorTabs() {
+  const { data, view, updateView, guest } = useApp();
+  // Until the daily run has read more than one list, there's nothing to choose between.
+  const some = useMemo(() => new Set(data?.listings.filter((l) => l.active).flatMap(sectorsOf)), [data?.listings]);
+  if (some.size < 2) return null;
+  const mine = guest ? [] : data.me?.sectors ?? [];
+  const own = mine.length === 1 ? mine[0] : "";
+  const now = view.sector || own;
+  const tabs = [...(own ? [] : [{ id: "", label: guest ? "Every list" : "Your lists" }]), ...SECTORS.filter((s) => some.has(s.id))];
+  const pick = (id) => updateView({ sector: id === own ? "" : id, type: "auto" });
+  return (
+    <div className="sector-tabs" id="sector-tabs" role="group" aria-label="List">
+      {tabs.map((s) => (
+        <button key={s.id} type="button" className="sector-tab" aria-pressed={now === s.id || (!s.id && now === "all")} data-sector={s.id || "mine"} onClick={() => pick(s.id)}>
+          {s.label}
+        </button>
+      ))}
+    </div>
+  );
+}
 
 /** Nothing to show: what's empty, one line on what to do about it, and the button that does it. */
 /** "Save this search": kept with your tracker, and in your morning email when something new matches. */

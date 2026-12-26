@@ -644,7 +644,7 @@ test("daily emails can be switched off and on from the page", async () => {
 test("settings: name, how often, which types, university and year, saved per person", async () => {
   const { call, admin, sam } = await setUp();
   const me = (await call("GET", "/api/me", { token: sam.token })).data.me;
-  assert.deepEqual(me, { name: "Sam", emailsOn: true, frequency: "daily", types: ["spring", "insight", "work", "events"], chosen: false, university: null, year: null, shareTimings: false, owner: false });
+  assert.deepEqual(me, { name: "Sam", emailsOn: true, frequency: "daily", types: ["spring", "insight", "work", "events"], chosen: false, university: null, year: null, sectors: ["finance"], shareTimings: false, owner: false });
 
   const put = (body) => call("PUT", "/api/me/settings", { token: sam.token, body });
   assert.equal((await put({ frequency: "hourly" })).status, 400);
@@ -656,7 +656,7 @@ test("settings: name, how often, which types, university and year, saved per per
   assert.equal((await put({ year: 1 })).status, 400);
 
   const saved = await put({ name: "  Samira ", frequency: "weekly", types: ["events", "spring"], university: "University of Exeter", year: "second" });
-  assert.deepEqual(saved.data, { name: "Samira", emailsOn: true, frequency: "weekly", types: ["spring", "events"], chosen: true, university: "University of Exeter", year: "second", shareTimings: false, owner: false });
+  assert.deepEqual(saved.data, { name: "Samira", emailsOn: true, frequency: "weekly", types: ["spring", "events"], chosen: true, university: "University of Exeter", year: "second", sectors: ["finance"], shareTimings: false, owner: false });
   const row = (await admin("GET", "/api/admin/people")).data.people[1];
   assert.deepEqual([row.name, row.frequency, row.types, row.university, row.year], ["Samira", "weekly", ["spring", "events"], "University of Exeter", "second"]);
   // Cleared with an empty value.
@@ -668,6 +668,28 @@ test("settings: name, how often, which types, university and year, saved per per
   assert.deepEqual((await admin("GET", "/api/admin/people")).data.people[1].types, ["spring", "insight", "work", "events", "internships", "placements"]);
   // Only what's sent changes.
   assert.equal((await put({ emailsOn: false })).data.name, "Samira");
+});
+
+test("the lists someone's on: UK Finance until they say, and only the four there are", async () => {
+  const { call, admin, sam } = await setUp();
+  const put = (body) => call("PUT", "/api/me/settings", { token: sam.token, body });
+  const stored = async () => (await admin("GET", "/api/admin/people")).data.people[1].sectors;
+  assert.equal(await stored(), null);
+  for (const bad of [[], ["science"], "law", ["law", "retail"]]) assert.equal((await put({ sectors: bad })).status, 400);
+  assert.deepEqual((await put({ sectors: ["engineering", "law"] })).data.sectors, ["law", "engineering"]);
+  assert.deepEqual(await stored(), ["law", "engineering"]);
+  // Saving something else leaves them alone.
+  assert.deepEqual((await put({ name: "Sam" })).data.sectors, ["law", "engineering"]);
+});
+
+test("a new list's first upload isn't called new this week, but its next listings are", async () => {
+  const { admin } = await setUp();
+  const law = (key) => ({ key, company: "Forsters", title: "Vacation Scheme", url: "https://x.test/law", kind: "Vacation scheme", sectors: ["law"] });
+  await admin("POST", "/api/admin/listings", { listings: [law("trackr:law1")], seenAt: "2026-12-27T06:00:00Z", quietly: true });
+  await admin("POST", "/api/admin/listings", { listings: [law("trackr:law2")], seenAt: "2026-12-28T06:00:00Z" });
+  const { firstUpload, firstSeen } = (await admin("GET", "/api/admin/listings/first-seen")).data;
+  assert.equal(firstSeen["trackr:law1"], firstUpload);
+  assert.equal(firstSeen["trackr:law2"], "2026-12-28T06:00:00Z");
 });
 
 test("stats are for the owner only", async () => {
@@ -2172,4 +2194,10 @@ test("the scheduler's cron lines start each job exactly once a day, in summer an
     assert.equal(count(isLondonAlarmTime), 1, `${day}: the alarm once`);
     assert.equal(count(isLondonEveningTime), 1, `${day}: the evening reminders once`);
   }
+});
+
+test("a listing with a date that isn't one doesn't take the listings off the visitors' page", async () => {
+  const { day } = await import("../site/src/seo.js");
+  assert.equal(day("206-11-18"), "");
+  assert.equal(day("2027-01-04"), "4 Jan 2027");
 });

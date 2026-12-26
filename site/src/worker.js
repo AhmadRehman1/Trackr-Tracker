@@ -20,6 +20,7 @@ import { closingBody, closingCard, closingMeta } from "./closing.js";
 import { breadcrumbs, firmBody, firmCard, firmMeta, firmsIndexBody, firmsOf, hasPage, indexedFirms, inTemplate } from "./firms.js";
 import { MAX_PICKS, askModel, asksAsFirstYear, isAllowanceError, kindsOf, pickInput, readPicks, readRequest, readSearch, searchInput, shortlist, wordsPlan } from "./suggest.js";
 import { YEARS } from "../app/src/lib/types.js";
+import { DEFAULT_SECTORS, SECTOR_IDS } from "../app/src/lib/sectors.js";
 import { CARRIED, carriedFrom, carryLinks } from "../app/src/lib/carry.js";
 import { liveNumbers, londonDay, proofLine } from "../app/src/lib/live.js";
 import { deadlineStatus } from "../app/src/lib/dates.js";
@@ -395,7 +396,7 @@ async function authenticate(request, db) {
   if (!token) throw new HttpError(401, "Missing link token");
   const person = await db
     .prepare(
-      "SELECT id, name, email, emails_off, email_frequency, email_types, is_owner, source, confirmed_at, university, year_of_study, share_timings FROM people WHERE token = ?1 AND active = 1",
+      "SELECT id, name, email, emails_off, email_frequency, email_types, is_owner, source, confirmed_at, university, year_of_study, share_timings, sectors FROM people WHERE token = ?1 AND active = 1",
     )
     .bind(token)
     .first();
@@ -525,19 +526,22 @@ function settingsOf(p) {
     chosen: !!p.email_types,
     university: p.university ?? null,
     year: p.year_of_study ?? null,
+    // Which lists they're on: UK Finance until they say.
+    sectors: p.sectors ? JSON.parse(p.sectors) : DEFAULT_SECTORS,
     shareTimings: p.share_timings === 1,
     owner: p.is_owner === 1,
   };
 }
 
 /**
- * { name?, emailsOn?, frequency?, types?, university?, year? } - any of them.
+ * { name?, emailsOn?, frequency?, types?, university?, year?, sectors? } - any of them.
+ * `sectors` is the lists they're on (UK Finance, UK Law...); never given means UK Finance.
  * `types` is the list of type ids to hear about (and what the list opens
  * on); never given means the first-year types. `university` is a name, or null/"" to clear it.
  * `year` is one of YEAR_IDS, or null/"" to clear it.
  */
 async function saveSettings(db, me, input) {
-  const { name, emailsOn, frequency, types, university, year, via, shareTimings } = input;
+  const { name, emailsOn, frequency, types, university, year, via, shareTimings, sectors } = input;
   if (shareTimings !== undefined && typeof shareTimings !== "boolean") throw new HttpError(400, "shareTimings must be true or false");
   if (university !== undefined && university !== null && (typeof university !== "string" || university.trim().length > MAX_UNIVERSITY)) {
     throw new HttpError(400, `University names can be up to ${MAX_UNIVERSITY} characters`);
@@ -552,6 +556,9 @@ async function saveSettings(db, me, input) {
     throw new HttpError(400, "Pick at least one type");
   }
   if (year !== undefined && year !== null && year !== "" && !YEAR_IDS.includes(year)) throw new HttpError(400, "Pick a year from the list");
+  if (sectors !== undefined && (!Array.isArray(sectors) || sectors.length === 0 || !sectors.every((s) => SECTOR_IDS.includes(s)))) {
+    throw new HttpError(400, "Pick at least one list");
+  }
   await db
     .prepare(
       `UPDATE people SET
@@ -563,7 +570,8 @@ async function saveSettings(db, me, input) {
          email_types = CASE WHEN ?6 = 1 THEN ?7 ELSE email_types END,
          university = CASE WHEN ?8 = 1 THEN ?9 ELSE university END,
          year_of_study = CASE WHEN ?12 = 1 THEN ?13 ELSE year_of_study END,
-         share_timings = COALESCE(?14, share_timings)
+         share_timings = COALESCE(?14, share_timings),
+         sectors = COALESCE(?15, sectors)
        WHERE id = ?1`,
     )
     .bind(
@@ -581,12 +589,13 @@ async function saveSettings(db, me, input) {
       year === undefined ? 0 : 1,
       year || null,
       shareTimings === undefined ? null : shareTimings ? 1 : 0,
+      sectors === undefined ? null : JSON.stringify(SECTOR_IDS.filter((s) => sectors.includes(s))),
     )
     .run();
   // Turned off: what they'd shared goes too.
   if (shareTimings === false) await db.prepare("DELETE FROM stage_dates WHERE person_id = ?1").bind(me.id).run();
   const fresh = await db
-    .prepare("SELECT name, emails_off, email_frequency, email_types, is_owner, university, year_of_study, share_timings FROM people WHERE id = ?1")
+    .prepare("SELECT name, emails_off, email_frequency, email_types, is_owner, university, year_of_study, share_timings, sectors FROM people WHERE id = ?1")
     .bind(me.id)
     .first();
   return settingsOf(fresh);
@@ -1001,7 +1010,7 @@ async function suggest(request, env, input) {
   const me = token ? await db.prepare("SELECT id, university FROM people WHERE token = ?1 AND active = 1").bind(token).first() : null;
   const request_ = { ...ask, university: me?.university ?? ask.university };
   const day = today();
-  const list = await firmNames(db, ask.types, day);
+  const list = await firmNames(db, ask.types, day, ask.sectors);
   if (list.count === 0) return { picks: [], note: "There’s nothing of those kinds on today’s list.", looked: 0, how: "words" };
 
   // 1. The search: the model's, or else from their words.
@@ -1020,7 +1029,7 @@ async function suggest(request, env, input) {
   const plan = search ?? wordsPlan(ask.ask, list.firms);
 
   // The database finds the candidates, so the Worker only reads a few hundred listings.
-  const short = shortlist(await candidates(db, ask.types, day, plan), plan, { university: request_.university, today: day, firstYear: asksAsFirstYear(ask.ask) });
+  const short = shortlist(await candidates(db, ask.types, day, plan, ask.sectors), plan, { university: request_.university, today: day, firstYear: asksAsFirstYear(ask.ask) });
   let picks = short.slice(0, MAX_PICKS).map((s) => ({ key: s.listing.key, why: s.why }));
   let note = search ? "" : why;
 
@@ -1043,7 +1052,7 @@ async function suggest(request, env, input) {
  * the database does the looking. At most 250 come back, the named firms'
  * first, so a broad word ("banking") can't crowd them out.
  */
-async function candidates(db, types, day, plan) {
+async function candidates(db, types, day, plan, sectors = null) {
   const like = plan.words.map((w) => w.toLowerCase().replace(/[\\%_]/g, "\\$&")).filter(Boolean);
   if (plan.firms.length === 0 && like.length === 0) return [];
   const { results } = await db
@@ -1051,13 +1060,14 @@ async function candidates(db, types, day, plan) {
       `SELECT key, data, first_seen, last_seen, active FROM listings
        WHERE active = 1 AND json_extract(data, '$.kind') IN (SELECT value FROM json_each(?1))
          AND COALESCE(json_extract(data, '$.deadline'), json_extract(data, '$.eventDate'), '9999') >= ?2
+         AND (?5 IS NULL OR EXISTS (SELECT 1 FROM json_each(COALESCE(json_extract(data, '$.sectors'), '["finance"]')) AS s WHERE s.value IN (SELECT value FROM json_each(?5))))
          AND (json_extract(data, '$.company') IN (SELECT value FROM json_each(?3))
            OR EXISTS (SELECT 1 FROM json_each(?4) AS w
              WHERE lower(COALESCE(json_extract(data, '$.title'), '') || ' ' || COALESCE(json_extract(data, '$.details'), '') || ' ' || COALESCE(json_extract(data, '$.tags'), '')) LIKE '%' || w.value || '%' ESCAPE '\\'))
        ORDER BY json_extract(data, '$.company') IN (SELECT value FROM json_each(?3)) DESC
        LIMIT 250`,
     )
-    .bind(JSON.stringify(kindsOf(types)), day, JSON.stringify(plan.firms.map((f) => f.name)), JSON.stringify(like))
+    .bind(JSON.stringify(kindsOf(types)), day, JSON.stringify(plan.firms.map((f) => f.name)), JSON.stringify(like), sectors ? JSON.stringify(sectors) : null)
     .all();
   return results.map(listingRow);
 }
@@ -1070,8 +1080,8 @@ async function candidates(db, types, day, plan) {
  * 10ms of CPU), and it's kept until the listings or the day change.
  */
 const firmLists = new WeakMap();
-async function firmNames(db, types, day) {
-  const key = `${await snapshotStamp(db)}:${types.join(",")}:${day}`;
+async function firmNames(db, types, day, sectors = null) {
+  const key = `${await snapshotStamp(db)}:${types.join(",")}:${sectors?.join(",") ?? "all"}:${day}`;
   let lists = firmLists.get(db);
   if (!lists?.has(key)) {
     const { results } = await db
@@ -1079,9 +1089,10 @@ async function firmNames(db, types, day) {
         `SELECT json_extract(data, '$.company') AS company, COUNT(*) AS n FROM listings
          WHERE active = 1 AND json_extract(data, '$.kind') IN (SELECT value FROM json_each(?1))
            AND COALESCE(json_extract(data, '$.deadline'), json_extract(data, '$.eventDate'), '9999') >= ?2
+           AND (?3 IS NULL OR EXISTS (SELECT 1 FROM json_each(COALESCE(json_extract(data, '$.sectors'), '["finance"]')) AS s WHERE s.value IN (SELECT value FROM json_each(?3))))
          GROUP BY company`,
       )
-      .bind(JSON.stringify(kindsOf(types)), day)
+      .bind(JSON.stringify(kindsOf(types)), day, sectors ? JSON.stringify(sectors) : null)
       .all();
     const names = [...new Set(results.map((r) => String(r.company ?? "").replace(/[;\n]+/g, " ").trim()).filter(Boolean))];
     // Plain code-point order: the same every time, and cheap.
@@ -1929,7 +1940,7 @@ function requireAdmin(request, env) {
 }
 
 /** { listings: [{ key, ... }], seenAt } - adds or refreshes listings, in one statement. */
-async function upsertListings(db, { listings, seenAt }) {
+async function upsertListings(db, { listings, seenAt, quietly = false }) {
   if (!Array.isArray(listings) || typeof seenAt !== "string") throw new HttpError(400, "Expected { listings, seenAt }");
   for (const l of listings) {
     if (typeof l?.key !== "string" || !l.key) throw new HttpError(400, "Every listing needs a key");
@@ -1938,10 +1949,10 @@ async function upsertListings(db, { listings, seenAt }) {
   await db
     .prepare(
       `INSERT INTO listings (key, data, first_seen, last_seen, active)
-       SELECT json_extract(value, '$.key'), json(value), ?1, ?1, 1 FROM json_each(?2) WHERE true
+       SELECT json_extract(value, '$.key'), json(value), CASE WHEN ?3 = 1 THEN COALESCE((SELECT MIN(first_seen) FROM listings), ?1) ELSE ?1 END, ?1, 1 FROM json_each(?2) WHERE true
        ON CONFLICT (key) DO UPDATE SET data = excluded.data, last_seen = excluded.last_seen, active = 1`,
     )
-    .bind(seenAt, JSON.stringify(listings))
+    .bind(seenAt, JSON.stringify(listings), quietly === true ? 1 : 0)
     .run();
   return { upserted: listings.length };
 }
@@ -2323,7 +2334,7 @@ async function allPeople(db) {
     db.prepare("SELECT person_id, query FROM saved_searches ORDER BY id").all(),
     db
       .prepare(
-        "SELECT id, email, name, token, unsubscribe_key, is_owner, active, welcomed_at, source, emails_off, email_frequency, email_types, confirmed_at, university, year_of_study FROM people ORDER BY id",
+        "SELECT id, email, name, token, unsubscribe_key, is_owner, active, welcomed_at, source, emails_off, email_frequency, email_types, confirmed_at, university, year_of_study, sectors FROM people ORDER BY id",
       )
       .all(),
     db.prepare("SELECT person_id, key, status, note, next_step, follow FROM progress").all(),
@@ -2345,6 +2356,7 @@ async function allPeople(db) {
       types: p.email_types ? JSON.parse(p.email_types) : null,
       university: p.university ?? null,
       year: p.year_of_study ?? null,
+      sectors: p.sectors ? JSON.parse(p.sectors) : null,
       searches: searches.results.filter((s) => s.person_id === p.id).map((s) => s.query),
       progress: Object.fromEntries(
         progress.results.filter((r) => r.person_id === p.id).map((r) => [r.key, { status: r.status, note: r.note, nextStep: r.next_step, ...(r.follow === 1 ? { follow: true } : {}) }]),

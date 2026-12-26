@@ -128,7 +128,7 @@ export function isOverdue(opening, now = new Date()) {
 export async function recheckOverdue(entries, { pageOf = fetchText, now = new Date() } = {}) {
   const due = entries.filter((e) => !e.duplicate && e.url && isOverdue(e.opening, now));
   let found = 0;
-  await mapWithConcurrency(due, 6, async (e) => {
+  await mapWithConcurrency(due, 14, async (e) => {
     let html;
     try {
       html = await pageOf(e.url);
@@ -398,7 +398,7 @@ const pageAt = (url) => (isSmartRecruitersJob(url) ? smartRecruitersPage(url) : 
  * moved: [{ entry, from, reason }], swapped }: `unsure` are pages that say the job has closed but also invite
  * applications, kept for the owner to check by hand.
  */
-export async function checkLinks(entries, { pageOf = pageAt, hostExists = dnsHasHost, concurrency = 10, retryDelayMs = 2000 } = {}) {
+export async function checkLinks(entries, { pageOf = pageAt, hostExists = dnsHasHost, concurrency = 20, retryDelayMs = 2000 } = {}) {
   const verdicts = new Map();
   const hosts = new Map();
   const siteExists = (url) => {

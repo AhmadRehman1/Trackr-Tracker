@@ -71,7 +71,7 @@ export function firmName(company) {
 const TYPES = [
   { id: "spring", label: "Spring weeks", kinds: ["Spring week"] },
   { id: "insight", label: "Insight", kinds: ["Insight day", "Insight programme", "Programme"] },
-  { id: "internships", label: "Internships", kinds: ["Summer internship", "Off-cycle internship", "Internship"] },
+  { id: "internships", label: "Internships", kinds: ["Summer internship", "Off-cycle internship", "Internship", "Vacation scheme"] },
   { id: "placements", label: "Placements", kinds: ["Placement"] },
   { id: "work", label: "Work experience", kinds: ["Work experience"] },
   { id: "events", label: "Events", kinds: ["Event"] },

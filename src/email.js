@@ -53,7 +53,7 @@ export const TYPE_GROUPS = [
   { id: "work", title: "Work experience & internships", kinds: ["Work experience", "Internship"] },
   { id: "events", title: "Events", kinds: ["Event"] },
   // Mostly for penultimate-year students: each person chooses whether to hear about them.
-  { id: "internships", title: "Summer & off-cycle internships", kinds: ["Summer internship", "Off-cycle internship"] },
+  { id: "internships", title: "Summer & off-cycle internships", kinds: ["Summer internship", "Off-cycle internship", "Vacation scheme"] },
   { id: "placements", title: "Placement years", kinds: ["Placement"] },
 ];
 

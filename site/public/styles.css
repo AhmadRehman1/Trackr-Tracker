@@ -1286,7 +1286,7 @@ html { overflow-x: clip; }
    question at a time under a three-part rail, like the front page's story. */
 .onboarding { max-width: 760px; padding: 64px 0 32px; }
 .onb-count { margin: 0 0 12px; font-size: 12px; font-weight: 700; color: var(--muted); }
-.onb-rail { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; max-width: 360px; }
+.onb-rail { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; max-width: 360px; }
 .onb-rail li { height: 2px; background: var(--border); overflow: hidden; }
 .onb-rail span { display: block; height: 100%; background: var(--ink); transform-origin: 0 50%; scale: 0 1; transition: scale 300ms var(--ease-out); }
 .onb-rail .is-on span { scale: 1 1; }
@@ -2501,6 +2501,15 @@ html.is-dragging, html.is-dragging * { cursor: grabbing !important; user-select:
 @media (prefers-reduced-motion: reduce) { .drop-tray { animation: none; } }
 
 /* --------------------------------------------- The list, redrawn */
+
+/* Which list: UK Finance, UK Tech, UK Law, UK Engineering. Names on a hairline, the one you're in underlined. */
+.sector-tabs { display: flex; gap: 24px; margin: 0 0 16px; border-bottom: 1px solid var(--border); overflow-x: auto; scrollbar-width: none; }
+.sector-tabs::-webkit-scrollbar { display: none; }
+.sector-tab { flex: none; min-height: 44px; margin: 0; padding: 8px 0; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; color: var(--muted); font: inherit; font-size: 17px; font-weight: 600; line-height: 1.5; cursor: pointer; transition: color 200ms var(--ease-out), border-color 200ms var(--ease-out); }
+.sector-tab:hover { color: var(--text); }
+.sector-tab[aria-pressed="true"] { border-bottom-color: var(--ink); color: var(--text); }
+.sector-tab:focus-visible { outline-offset: -2px; }
+@media (max-width: 640px) { .sector-tabs { gap: 20px; padding-inline-end: 24px; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); } .sector-tab { font-size: 16px; } }
 
 /* Type: one segmented control, the chosen type raised on a white face. */
 .browse .type-tabs {

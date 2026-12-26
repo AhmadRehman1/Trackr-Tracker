@@ -1,5 +1,6 @@
 import { useApp } from "../App.jsx";
 import { DEFAULT_VIEW, STAT_LABELS } from "../lib/constants.js";
+import { inSectors, resolveSectors } from "../lib/sectors.js";
 import { kindsFor, matchingListings, resolveType } from "../lib/listings.js";
 
 /** With `full` (the top of your tracker) every stage shows, at 0 too. With `band`, large figures over their labels under an ink rule. "154 to do · 1 closing this week · 2 applied …": counts that tick when they change. */
@@ -10,10 +11,11 @@ export default function StatsBar({ band = false, full = false }) {
   const statusOf = (key) => data.progress[key]?.status ?? "not_started";
   // "To do" counts what you're applying for, not every internship on the site.
   const mine = kindsFor(data.me?.types);
+  const sectors = resolveSectors(DEFAULT_VIEW, data.me);
   const counts = {};
   for (const l of data.listings) {
     const s = statusOf(l.key);
-    if (s === "not_started" && (!l.active || !mine.has(l.kind))) continue;
+    if (s === "not_started" && (!l.active || !mine.has(l.kind) || !inSectors(l, sectors))) continue;
     counts[s] = (counts[s] ?? 0) + 1;
   }
   // "Closing this week" is what the "Closing within 7 days" filter shows, still

@@ -84,3 +84,10 @@ test("deadlineFromText says nothing when the text isn't clear", async () => {
   // With the year written, the weekday is the slip (Burges Salmon's site has 5 January 2027, a Tuesday).
   assert.equal(deadlineFromText("submit your application before midnight on Monday 5 January 2027 to be considered", now), "2027-01-05");
 });
+
+test("a mistyped year isn't a date", async () => {
+  const { toIsoDate } = await import("../src/dates.js");
+  assert.equal(toIsoDate("0206-11-18T00:00:00.000Z"), null);
+  assert.equal(toIsoDate("1025-09-22"), null);
+  assert.equal(toIsoDate("2026-11-18"), "2026-11-18");
+});

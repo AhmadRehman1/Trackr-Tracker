@@ -27,7 +27,7 @@ export function fromRelevantFor(relevantFor) {
 
 // ------------------------------------------------------------ the decision
 
-const WIDE_KINDS = new Set(["Summer internship", "Off-cycle internship", "Placement"]);
+const WIDE_KINDS = new Set(["Summer internship", "Off-cycle internship", "Placement", "Vacation scheme"]);
 /** Internships and placements: the kinds where first years being able to apply isn't the usual thing. */
 export const isWide = (e) => WIDE_KINDS.has(e.kind);
 const PLACEMENT_WHY = "Placement years are taken after second year, so first years apply for them next year.";
@@ -82,6 +82,12 @@ export function firstYearsOf(e, now = new Date()) {
   const found = fromTitle ? { ...fromTitle, from: "title" } : e.years;
   if (found && typeof found.first === "boolean") {
     return { firstYears: found.first ? "yes" : "no", firstYearsWhy: whyOf(found, e) };
+  }
+  if (e.kind === "Vacation scheme") {
+    return {
+      firstYears: "unclear",
+      firstYearsWhy: "The listing doesn’t say which years can apply. Most vacation schemes are for penultimate-year law students and final-year students of other subjects, so check with the firm.",
+    };
   }
   return {
     firstYears: "unclear",

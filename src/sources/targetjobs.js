@@ -4,6 +4,7 @@ import { isUkLocation, isUnwantedTitle, locationCountry, needsUsWorkPermit, stud
 import { today, toIsoDate } from "../dates.js";
 import { fromText } from "../application.js";
 import { readYears } from "../years.js";
+import { sectorsThatFit } from "../sectors.js";
 import { companyAtLink } from "./firm-boards.js";
 import { namesAFirm } from "../../site/app/src/lib/firms.js";
 
@@ -36,8 +37,32 @@ const SECTORS = [
   "Tax",
 ];
 
+// And for the other lists (src/sectors.js). Science is part of UK Engineering.
+const OTHER_SECTORS = {
+  tech: ["Technology", "Software engineering", "Software testing", "Data science", "Web development", "Network engineering", "Business & systems analysis", "Communications & telecoms"],
+  law: ["Law", "Law solicitors", "Law barristers", "Law, legal services & patents", "Commercial law", "Corporate law", "Banking law", "Tax law", "Private equity law", "Capital markets law", "Construction law", "IT & communications law", "Energy, transport & infrastructure law"],
+  engineering: [
+    ...["Engineering", "Aerospace", "Automotive", "Building services", "Chemical", "Civil & structural", "Electronic & electrical", "Mechanical", "Materials & metals", "Manufacturing/production/process", "Manufacturing & processing", "Energy, natural resources & utilities", "Utilities"],
+    ...["Science, R&D, food industry", "Biotechnology", "Pharmaceutical", "Product R&D", "Academic research", "Environmental", "Food", "Agriculture"],
+  ],
+};
+const ALL_SECTORS = [...SECTORS, ...Object.values(OTHER_SECTORS).flat()];
+
+/** The site's lists a result is in, from TargetJobs' sectors and its title. None: it isn't for any of them. */
+function listsOf(doc) {
+  const theirs = [doc.sectors ?? []].flat();
+  // The search only answers with these sectors, so one that doesn't say which is taken as finance, as it always was.
+  if (theirs.length === 0) return ["finance"];
+  const ids = Object.keys(OTHER_SECTORS).filter((id) => theirs.some((s) => OTHER_SECTORS[id].includes(s)));
+  if (theirs.some((s) => SECTORS.includes(s))) ids.push("finance");
+  return sectorsThatFit(ids, doc.title);
+}
+
+// Agencies that charge for internships, mostly abroad, and a clinic whose unpaid placement is for master’s projects.
+const SELLS_INTERNSHIPS = /intern group|beyond academy|go abroad china|crcc|capital placement|natucate|hashir international/i;
+
 const PAGE_SIZE = 100;
-const MAX_RESULTS = 1000;
+const MAX_RESULTS = 3000;
 
 export default {
   id: "targetjobs",
@@ -65,6 +90,7 @@ export default {
       [
         "nid",
         "title",
+        "sectors",
         "url",
         "application_url",
         "location",
@@ -82,13 +108,15 @@ export default {
       warnings.push(`none of its ${opportunities.documents.length} insight programmes had a closing date we could read: its search may have renamed the field`);
     }
     for (const doc of opportunities.documents) {
-      if (isUnwantedTitle(doc.title) || isUsJob(doc)) continue;
+      const sectors = listsOf(doc);
+      if (sectors.length === 0 || isUnwantedTitle(doc.title, new Date(), { sectors }) || isUsJob(doc)) continue;
       entries.push({
         id: `job-${doc.nid}`,
         company: companyOf(doc),
         title: doc.title.trim(),
         ...linkOf(doc),
         kind: doc.opportunityType?.[0] ?? "Insight programme",
+        sectors,
         application: fromText(doc.body),
         years: readYears(doc.body),
         deadline: toIsoDate(doc.applicationDeadline),
@@ -105,15 +133,17 @@ export default {
           anyOf("opportunity_type", ["Internship", "Placement", "Summer internship", "Industrial placement"]),
           { conjunction: "OR", conditions: [{ name: "application_deadline_date", value: ["0", "NOW"], operator: "NOT BETWEEN" }] },
         ],
-        ["nid", "title", "url", "application_url", "location", "opportunity_type", "application_deadline_date", "body", "source_organisation_name", "parent_organisation_title"],
+        ["nid", "title", "sectors", "url", "application_url", "location", "opportunity_type", "application_deadline_date", "body", "source_organisation_name", "parent_organisation_title"],
       );
       note("internships and placements", roles);
       for (const doc of roles.documents) {
         const type = doc.opportunityType?.[0] ?? "";
         // UK only, and not agencies selling internships abroad.
-        if ((doc.location && !isUkLocation(doc.location)) || /intern group|beyond academy/i.test(companyOf(doc)) || isUsJob(doc)) continue;
+        if ((doc.location && !isUkLocation(doc.location)) || SELLS_INTERNSHIPS.test(companyOf(doc)) || isUsJob(doc)) continue;
         // By its title, else by TargetJobs' own type (still ruling out graduate and experienced roles).
-        const kind = studentRoleKind(doc.title) ?? studentRoleKind(`${doc.title} ${/placement/i.test(type) ? "placement" : "internship"}`);
+        const sectors = listsOf(doc);
+        if (sectors.length === 0) continue;
+        const kind = studentRoleKind(doc.title, new Date(), { sectors }) ?? studentRoleKind(`${doc.title} ${/placement/i.test(type) ? "placement" : "internship"}`, new Date(), { sectors });
         if (!kind) continue;
         entries.push({
           id: `job-${doc.nid}`,
@@ -121,6 +151,7 @@ export default {
           title: doc.title.trim(),
           ...linkOf(doc),
           kind,
+          sectors,
           wide: true,
           application: fromText(doc.body),
           years: readYears(doc.body),
@@ -137,11 +168,12 @@ export default {
     // Employer events (insight evenings, webinars, networking) that haven't happened yet.
     const events = await search(
       [anyOf("type", ["event"]), anyOf("exclude_from_search", ["0"])],
-      ["nid", "title", "url", "application_url", "location", "event_start_date", "parent_organisation_title", "source_organisation_name", "body"],
+      ["nid", "title", "sectors", "url", "application_url", "location", "event_start_date", "parent_organisation_title", "source_organisation_name", "body"],
     );
     note("events", events);
     for (const doc of events.documents) {
-      if (isUnwantedTitle(doc.title)) continue;
+      const sectors = listsOf(doc);
+      if (sectors.length === 0 || isUnwantedTitle(doc.title, new Date(), { sectors })) continue;
       const eventDate = toIsoDate(doc.startDate);
       if (eventDate && eventDate < today()) continue;
       entries.push({
@@ -150,6 +182,7 @@ export default {
         title: doc.title.trim(),
         ...linkOf(doc),
         kind: "Event",
+        sectors,
         eventDate,
         application: fromText(doc.body),
         // Event locations are full postal addresses; the first part is the venue.
@@ -182,7 +215,7 @@ async function search(groups, fields) {
         fields,
         keys: [""],
         groupBy: null,
-        conditionGroup: { conjunction: "AND", groups: [...groups, anyOf("sectors", SECTORS)] },
+        conditionGroup: { conjunction: "AND", groups: [...groups, anyOf("sectors", ALL_SECTORS)] },
         facets: [],
         sort: null,
         conditions: [],

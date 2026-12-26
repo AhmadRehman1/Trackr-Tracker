@@ -44,11 +44,13 @@ test("someone from a LinkedIn post signs up on the front page, sets up their ema
   expect(link, "the email has their personal link").toBeTruthy();
   expect(email.html).toContain(link);
 
-  // Their link opens setting up: one question at a time, starting with their year.
+  // Their link opens setting up: one question at a time, starting with which lists they want.
   await page.goto(link);
-  await expect(page.getByRole("heading", { name: "Step 1 of 3: What year are you in?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Step 1 of 4: What are you looking for?" })).toBeVisible();
   await expect(page.getByRole("tab", { name: /My applications/ })).toHaveCount(0);
   await expectAccessible();
+  await page.getByRole("checkbox", { name: /^UK Finance/ }).check();
+  await page.getByRole("button", { name: "Choose your year" }).click();
   await page.getByRole("button", { name: "Choose topics" }).click();
   await expect(page.getByRole("alert")).toHaveText("Pick the year you’re in.");
   await page.getByRole("radio", { name: "Second year" }).check();

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useApp } from "../App.jsx";
 import { DEFAULT_TYPES } from "../lib/constants.js";
 import { post } from "../lib/api.js";
+import { resolveSectors } from "../lib/sectors.js";
 import { reducedMotion } from "../lib/motion.jsx";
 import Card, { SkeletonCard } from "./Card.jsx";
 
@@ -36,7 +37,7 @@ const EXAMPLES = ["Quant trading, I’m a second year", "M&A at a boutique bank 
  * and one on its way, are kept.
  */
 export default function Suggest({ onStatus = () => {}, open = true }) {
-  const { data, demo, token, saveProgress, showToast } = useApp();
+  const { data, demo, token, view, saveProgress, showToast } = useApp();
   const [ask, setAsk] = useState("");
   // Starts on what you're applying for.
   const [groups, setGroups] = useState(() => GROUPS.filter((g) => g.types.some((t) => (data?.me?.types ?? DEFAULT_TYPES).includes(t))).map((g) => g.id));
@@ -83,7 +84,8 @@ export default function Suggest({ onStatus = () => {}, open = true }) {
     if (document.activeElement === field.current) e?.currentTarget?.querySelector?.("button[type=submit]")?.focus();
     setResult({ busy: true });
     try {
-      const res = await post("/api/suggest", { ask: text, types, ...(data.me?.university ? { university: data.me.university } : {}) }, demo ? null : token);
+      const sectors = resolveSectors(view, data.me);
+      const res = await post("/api/suggest", { ask: text, types, ...(sectors ? { sectors } : {}), ...(data.me?.university ? { university: data.me.university } : {}) }, demo ? null : token);
       if (!res.ok || !Array.isArray(res.data.picks)) return setResult({ error: res.data.error ?? "Couldn’t get suggestions just now. Try again in a minute.", retry: true });
       // Leaving out what's already on your tracker, here, once: marking a pick afterwards doesn't take it off the list.
       const tracked = (key) => (data.progress[key]?.status ?? "not_started") !== "not_started";

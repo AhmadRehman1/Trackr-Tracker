@@ -35,7 +35,9 @@ export const TAG_GROUPS = [
       { tag: "Real estate", also: "property" },
       { tag: "Sustainability", also: "esg climate" },
       { tag: "Marketing" },
-      { tag: "Engineering" },
+      { tag: "Engineering", also: "engineer mechanical electrical civil" },
+      { tag: "Science and research", also: "scientist lab laboratory biology chemistry physics r&d" },
+      { tag: "Law", also: "legal solicitor lawyer" },
     ],
   },
   {
@@ -53,6 +55,7 @@ export const TAG_GROUPS = [
       { tag: "Big Four", also: "big 4" },
       { tag: "Consultancy", also: "consulting" },
       { tag: "Insurer", also: "insurance broker" },
+      { tag: "Law firm", also: "solicitors" },
       { tag: "Fintech" },
       { tag: "Exchange or data firm", also: "ratings" },
       { tag: "Public sector", also: "central bank regulator" },
@@ -85,7 +88,7 @@ export function tagWords(tags) {
 // Internships and placements: whether first years can apply is worked out
 // for each (src/years.js). Everything else on the list is for first years,
 // unless its own words say it isn't.
-export const WIDE_KINDS = ["Summer internship", "Off-cycle internship", "Placement"];
+export const WIDE_KINDS = ["Summer internship", "Off-cycle internship", "Placement", "Vacation scheme"];
 
 /**
  * Whether first years can apply: "yes", "no" or "unclear". Listings
