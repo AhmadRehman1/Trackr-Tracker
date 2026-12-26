@@ -12,6 +12,7 @@ import { companyKey, isKnownCompany } from "./filters.js";
 import { checkListings, dropClosed, dropCrossSourceDuplicates, dropListings, dropPastRounds, dropRemovedOnRequest, fullyLoaded, noteOtherDates, partlyLoaded, runHealth, tidyEntry } from "./pipeline.js";
 import { withFirmTests } from "./firm-tests.js";
 import { tagsFor } from "./tags.js";
+import { applyAudit, applyAuditedCopies, auditedSectors } from "./audited.js";
 import { sectorsFromFirms, sectorsFromTags, shareSectors } from "./sectors.js";
 import { DEFAULT_SECTORS, inSectors } from "../site/app/src/lib/sectors.js";
 import { firstYearsOf, firstYearsSince, isWide, readYearsFromPages, shareYears } from "./years.js";
@@ -134,6 +135,8 @@ async function main() {
   dropRemovedOnRequest(results);
   // Checked by hand in a browser (src/hand-checked.js): again after the links are tidied below.
   const handClosed = checkByHand(results);
+  // What the audit of every listing found (src/audited.js), again below like the hand checks.
+  applyAudit(results);
   // Dates checked on the firm's own page, where a site had them wrong (src/corrections.js).
   const corrected = applyCorrections(results);
   if (corrected.dropped.length || corrected.redated.length) {
@@ -145,6 +148,7 @@ async function main() {
   if (pastRound.length) console.log(`Dropped ${pastRound.length} listing${pastRound.length === 1 ? "" : "s"} named for a past round: ${pastRound.map((e) => `${e.company} (${e.title})`).join(", ")}.`);
   flagFirmsNotOnTrackr(results);
   dropCrossSourceDuplicates(results);
+  applyAuditedCopies(results);
   // What each firm usually asks you to sit, with its own preparation pages.
   for (const r of results) for (const e of r.error ? [] : r.entries) e.application = withFirmTests(e.application, e.company);
   // Past last year's opening date but still "not open": looked for on the firm's page every run.
@@ -182,7 +186,7 @@ async function main() {
   // Retired on the website even when their source was only read in part (which keeps its other listings).
   const retireKeys = [...deadLinks, ...gone].map((e) => e.key);
   for (const key of retireKeys) notOpen.delete(key);
-  handClosed.push(...checkByHand(results));
+  handClosed.push(...checkByHand(results), ...applyAudit(results, { last: true }));
   if (handClosed.length > 0) console.log(`Dropped ${handClosed.length} listing${handClosed.length === 1 ? "" : "s"} found closed by hand (src/hand-checked.js).`);
   // Whether first years can apply to each internship and placement: from
   // what the sites said, another site's copy, or the listing's own page
@@ -197,6 +201,7 @@ async function main() {
     Object.assign(e, firstYearsOf(e));
     e.tags = tagsFor(e);
     sectorsFromTags(e);
+    auditedSectors(e);
   }
   logFirstYears(everything, yearsRead);
   // Before anything goes live: past dates, HTML codes, one firm under several names, duplicates.

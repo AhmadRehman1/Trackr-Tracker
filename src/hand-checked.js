@@ -314,7 +314,7 @@ export function applyHandChecks(results, { checks = HAND_CHECKS, dates = CHECKED
 }
 
 /** A date checked on the firm's own page, onto its listing (see src/checked-dates.js). */
-function applyDate(e, d) {
+export function applyDate(e, d) {
   // No closing date any more ("reviewed on a rolling basis"): a site's old date would hide it.
   if (d.rolling) {
     e.deadline = null;
