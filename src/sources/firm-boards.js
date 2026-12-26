@@ -1,7 +1,7 @@
 import { fetchJson as plainFetchJson, fetchText, mapWithConcurrency } from "../http.js";
 import { decodeEntities } from "../pipeline.js";
 import { boardId, boardsToRead, readFoundBoards, TOO_MANY } from "../boards.js";
-import { isFirstYearTitle, isUkLocation, kindFromTitle, locationCountry, studentRoleKind } from "../filters.js";
+import { forPostgraduatesOnly, isFirstYearTitle, isUkLocation, kindByLength, kindFromTitle, locationCountry, studentRoleKind } from "../filters.js";
 import { fromText } from "../application.js";
 import { CDR_SPRING_INSIGHT } from "../hand-checked.js";
 import { SCIENCE_SCHEMES } from "../science-schemes.js";
@@ -244,6 +244,35 @@ export const PROGRAMMES = [
     // The form is set to stop taking applications after this day. The page doesn't tell
     // students so, so it isn't shown as a closing date; it's only how long this entry is kept.
     until: "2027-01-22",
+  },
+  // Found by the audit of 26 Dec 2026, on the firms' own pages; no site we read has them.
+  {
+    id: "kirkland-accelerate-2027",
+    company: "Kirkland & Ellis",
+    title: "ACCELERATE Early Access Programme 2027",
+    url: "https://ukgraduate.kirkland.com/your-application/",
+    kind: "Insight programme",
+    sectors: ["law"],
+    // "Applications will open on 1 January 2027 and close on 14 February 2027."
+    details: "London · For first-year law students, second years on four-year law degrees, and penultimate-year students of other subjects",
+    years: { first: true, quote: "First-year students of a three-year law degree, second-year students of a four-year law degree, and penultimate-year students of a non-law degree will be eligible to apply", from: "hand" },
+    opening: { opens: "2027-01-01", lastYear: null },
+    deadline: "2027-02-14",
+    verified: { on: "2026-12-26", by: "firm" },
+    until: "2027-02-14",
+  },
+  {
+    id: "jll-quantity-surveying-intern-2027",
+    company: "JLL",
+    title: "Quantity Surveying Intern - London (July 2027 Start)",
+    url: "https://jll.wd1.myworkdayjobs.com/en-US/jllcareers/job/London-GBR/Quantity-Surveying-Intern---London--July-2027-Start-_REQ535029",
+    kind: "Summer internship",
+    wide: true,
+    sectors: ["finance", "engineering"],
+    details: "London · 6 weeks from 5 July · £15.45 an hour",
+    deadline: "2027-01-12",
+    verified: { on: "2026-12-26", by: "firm" },
+    until: "2027-01-12",
   },
 ];
 
@@ -625,7 +654,8 @@ async function readBoard(board) {
           ? { kind: kindFromTitle(j.title, "Insight programme") }
           : isFirstYearTitle(j.title)
             ? { kind: kindFromTitle(j.title) }
-            : { kind: studentRoleKind(j.title), wide: true }),
+            : { kind: kindByLength(studentRoleKind(j.title), j.title, description), wide: true }),
+        ...(!isFirstYearTitle(j.title) && forPostgraduatesOnly(description) && { postgrad: true }),
         // The posting's own closing date, else one written in its description.
         deadline: j.deadline ?? plausibleDeadline(more?.ExternalPostedEndDate) ?? deadlineFromText(description),
         details: [j.location, j.note].filter(Boolean).join(" · "),

@@ -125,7 +125,7 @@ test("the first run emails everything listed, then saves what it saw and the rep
   assert.equal(emails.length, 1);
   assert.deepEqual(emails[0].to, ["me@example.com"]);
   // Without the website everyone gets UK Finance, so not the science schemes (src/science-schemes.js).
-  const count = 2 + programmePages().filter((p) => !p.sectors).length;
+  const count = 2 + programmePages().filter((p) => !p.sectors || p.sectors.includes("finance")).length;
   assert.match(emails[0].subject, new RegExp(`^${count} new opportunities`));
   assert.match(emails[0].text, /Goldman Sachs/);
   assert.match(emails[0].text, /J\.P\. Morgan/);

@@ -654,3 +654,12 @@ test("higherin: a role that's gone (it answers with the whole section) is skippe
   assert.equal(entries.length, 0);
   assert.match(warnings.join("\n"), /commercial-law role isn't there any more/);
 });
+
+test("trackr: a last opening date in this round isn't last year's", async () => {
+  const later = (id, lastYearOpening) => ({ ...programme({ id, name: `Placement ${id}`, company: { name: "Arup", careersSite: "https://arup.example/careers" } }), url: null, closingDate: null, lastYearOpening });
+  fakeTrackr({ "spring-weeks": [programme({ id: "a" })], "engineering:industrial-placements": [later("x", "2026-09-04T00:00:00.000Z"), later("y", "2025-10-28T00:00:00.000Z")] });
+  const { entries } = await trackr.fetch();
+  const of = (id) => entries.find((e) => e.id === id).opening;
+  assert.equal(of("y").lastYear, "2025-10-28");
+  assert.equal(of("x").lastYear, null);
+});

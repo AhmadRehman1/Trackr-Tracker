@@ -40,7 +40,11 @@ export function sectorsFromFirms(entries) {
     const key = companyKey(e.company);
     byFirm.set(key, inOrder([...(byFirm.get(key) ?? []), ...e.sectors]));
   }
-  for (const e of entries) if (!e.sectors?.length) e.sectors = byFirm.get(companyKey(e.company)) ?? ["finance"];
+  for (const e of entries) {
+    if (e.sectors?.length) continue;
+    e.sectors = byFirm.get(companyKey(e.company)) ?? ["finance"];
+    e.fromFirm = true;
+  }
 }
 
 // Jobs in an engineering, science or tech firm that aren't engineering,
@@ -61,7 +65,6 @@ export function sectorsThatFit(ids, title) {
   return inOrder(ids.filter((id) => id === "finance" || { law: fitsLaw, tech: fitsTech, engineering: fitsEngineering }[id](title)));
 }
 
-const TECH_TAGS = ["Technology", "Data and AI", "Tech company"];
 const LAW_TITLE = /\blaw\b|\blegal\b(?!\s*(?:&|and)\s*general)|solicitor|vacation\s*schemes?\b.*\blaw|paralegal/i;
 
 // Firms in finance, whose software internships are finance as well as tech.
@@ -70,7 +73,7 @@ const FINANCE_FIRMS = ["Bank", "Boutique bank", "Trading firm", "Hedge fund", "A
 const FINANCE_NAME =
   /\b(?:capital|securities|trading|insurance|investments?|asset management|financial|bank|reinsurance|life re)\b|^bgc\b|stonex|\btalos\b|clearwater analytics|addepar|cambridge associates|\bripple\b|blockchain\.com|xantium|trayport|national wealth fund|^cfc\b|aventum|arctic lake|glencore|acturis/i;
 // Consultancies of engineers, not of business.
-const ENGINEERS = /cambridge consultants|frazer-nash/i;
+const ENGINEERS = /cambridge consultants|frazer-nash|^ttp\b/i;
 const inFinance = (e) => !ENGINEERS.test(e.company ?? "") && (FINANCE_NAME.test(e.company ?? "") || (e.tags ?? []).some((t) => FINANCE_FIRMS.includes(t)));
 // Areas that make a role finance wherever it is (Amazon's finance internship).
 const FINANCE_AREAS = ["Investment banking", "Markets and trading", "Quant", "Asset management", "Hedge funds", "Private equity", "Venture capital", "Wealth management", "Corporate banking", "Audit and accounting", "Tax", "Deals", "Actuarial", "Insurance"];
@@ -82,7 +85,16 @@ const FINANCE_AREAS = ["Investment banking", "Markets and trading", "Quant", "As
  */
 export function sectorsFromTags(e) {
   const tags = e.tags ?? [];
-  if (tags.some((t) => TECH_TAGS.includes(t))) addSectors(e, ["tech"]);
+  const has = (list) => tags.some((t) => list.includes(t));
+  // Only the firm said which lists: what the role is says better. Goldman has
+  // tech roles, but its private equity one isn't; Oxford Nanopore's lab roles are science.
+  if (e.fromFirm) {
+    const role = [has(FINANCE_AREAS) && "finance", has(["Technology", "Data and AI"]) && "tech", has(["Engineering", "Science and research"]) && "engineering"].filter(Boolean);
+    if (role.length) e.sectors = inOrder([...role, ...(e.sectors.includes("finance") && inFinance(e) ? ["finance"] : [])]);
+    else if (e.sectors.includes("finance") && inFinance(e)) e.sectors = ["finance"];
+  }
+  // A finance role at a tech firm isn't a tech role.
+  if (has(["Technology", "Data and AI"]) || (has(["Tech company"]) && !has(FINANCE_AREAS))) addSectors(e, ["tech"]);
   if (e.sectors?.includes("tech")) {
     if (inFinance(e)) addSectors(e, ["finance"]);
     else if (!e.financeList && !tags.some((t) => FINANCE_AREAS.includes(t))) e.sectors = e.sectors.filter((s) => s !== "finance");
