@@ -135,13 +135,13 @@ async function main() {
   dropRemovedOnRequest(results);
   // Checked by hand in a browser (src/hand-checked.js): again after the links are tidied below.
   const handClosed = checkByHand(results);
-  // What the audit of every listing found (src/audited.js), again below like the hand checks.
-  applyAudit(results);
   // Dates checked on the firm's own page, where a site had them wrong (src/corrections.js).
   const corrected = applyCorrections(results);
   if (corrected.dropped.length || corrected.redated.length) {
     console.log(`Corrections (src/corrections.js): ${corrected.dropped.length} dropped as closed, ${corrected.redated.length} given the firm's own closing date.`);
   }
+  // What the audit of every listing found (src/audited.js): newer than the corrections, so after them, and again below.
+  applyAudit(results);
   dropClosed(results);
   // Named for a recruiting round that's over ("London Open House 2026" in December 2026).
   const pastRound = dropPastRounds(results);
