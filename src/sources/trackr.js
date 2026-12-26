@@ -30,9 +30,9 @@ const API_URL = "https://api.the-trackr.com/programmes";
 // read is a warning, not a failed check.
 //
 // `sectors`: which of the site's lists its programmes are in (UK Finance
-// unless it says). The Tech lists' have been in UK Finance since before there
-// were four lists, and people are tracking them there, so they're in both.
-const TECH = ["finance", "tech"];
+// unless it says). The Tech list's are in UK Tech; the ones at banks, trading
+// firms and the like are in UK Finance as well (src/sectors.js sectorsFromTags).
+const TECH = ["tech"];
 const FEEDS = [
   { type: "spring-weeks", kind: "Spring week", keep: () => true },
   {
@@ -109,7 +109,10 @@ export default {
         // Listed already, from another of its lists: it's in both.
         const listed = entries.get(p.id) ?? seenNames.get(name);
         if (listed) {
-          if (feed.wide || feed.kind) addSectors(listed, sectors);
+          if (feed.wide || feed.kind) {
+            addSectors(listed, sectors);
+            if (sectors.includes("finance")) listed.financeList = true;
+          }
           continue;
         }
         // For first years (a spring week, an insight day...), or else, on a
@@ -144,6 +147,7 @@ export default {
           opening: (ownUrl || cleanUrl(p.url)) ? null : { opens: day(p.openingDate), lastYear: recentDay(p.lastYearOpening, today) },
           kind,
           sectors: [...sectors],
+          ...(sectors.includes("finance") && { financeList: true }),
           // An internship or placement from a wide feed (see FEEDS).
           ...(wide && { wide: true }),
           deadline: toIsoDate(p.closingDate),

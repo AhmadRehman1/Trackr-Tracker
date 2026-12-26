@@ -289,7 +289,7 @@ export function matchingListings(data, view) {
   const sectors = resolveSectors(view, data.me);
   let words = searchWords(view.q);
   const keep = (l) => {
-    if (statusOf(l.key) === "not_started" && (!l.active || !inSectors(l, sectors))) return false;
+    if (statusOf(l.key) === "not_started" && (!l.active || !(inSectors(l, sectors) || data.progress[l.key]?.follow || data.progress[l.key]?.note))) return false;
     if (type.kinds && !type.kinds.includes(l.kind)) return false;
     if (view.firstYears && firstYearsOf(l) !== "yes") return false;
     if (view.area && !l.tags?.includes(view.area)) return false;

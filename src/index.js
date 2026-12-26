@@ -224,7 +224,7 @@ async function main() {
     // The same for a careers board read for the first time.
     // And the first run that lists UK Law and UK Engineering: `quietly` also
     // keeps them out of "New this week" on the site (src/site.js).
-    for (const e of r.entries) if (state.widened !== null && !state.widened.has(sectorsMark(r)) && !inSectors(e, DEFAULT_SECTORS)) e.quietly = true;
+    for (const e of r.entries) if (state.widened !== null && !state.widened.has(sectorsMark(r)) && !inSectors(e, DEFAULT_SECTORS) && !previous?.has(e.key)) e.quietly = true;
     const quiet = (e) => e.quietly || (e.wide && ((state.widened !== null && !state.widened.has(r.source.id)) || e.firstRead));
     let fresh = r.entries.filter((e) => !e.duplicate && !previous?.has(e.key) && !quiet(e));
     // A source that suddenly has a flood of new listings has almost certainly

@@ -52,6 +52,19 @@ test("tags: science, engineering and law, and a bank's software role is in UK Te
   assert.deepEqual(sectorsFromTags(bank).sectors, ["finance", "tech"]);
 });
 
+test("a tech firm's tech roles are only in UK Tech; a finance firm's are in both", () => {
+  const of = (company, title, extra = {}) => {
+    const e = { company, title, kind: "Summer internship", sectors: ["finance", "tech"], ...extra };
+    e.tags = tagsFor(e);
+    return sectorsFromTags(e).sectors;
+  };
+  for (const firm of ["Amazon", "Spotify", "AVEVA", "Meta", "Cambridge Consultants"]) assert.deepEqual(of(firm, "Software Engineer Internship"), ["tech"], firm);
+  for (const firm of ["Barclays", "Citadel", "Deloitte", "Monzo", "StoneX", "DV Trading", "Financial Conduct Authority"]) assert.deepEqual(of(firm, "Software Engineer Internship", { sectors: ["tech"] }), ["finance", "tech"], firm);
+  // A finance role at a tech firm, and anything on The Trackr's own Finance list, stays.
+  assert.ok(of("Amazon", "Finance Internship").includes("finance"));
+  assert.ok(of("Google", "Business Internship", { financeList: true }).includes("finance"));
+});
+
 test("law and clinical titles are only read for the lists that want them", () => {
   assert.equal(studentRoleKind("Legal Internship"), null);
   assert.equal(studentRoleKind("Legal Internship", new Date(), { sectors: ["law"] }), "Summer internship");
@@ -85,6 +98,8 @@ test("the list opens on your lists, and shows another when it's picked", () => {
   assert.equal(resolveSectors(DEFAULT_VIEW, null), null);
   // What you're tracking shows, whichever list it's in.
   assert.deepEqual(keys(data(me, { d: { status: "applied" } }), { status: "all" }), ["a", "c", "d"]);
+  // And so does what you follow or have a note on.
+  assert.deepEqual(keys(data(me, { d: { status: "not_started", follow: true }, b: { status: "not_started", note: "ask Sam" } })), ["a", "b", "c", "d"]);
 });
 
 test("a list with no spring weeks opens on something it has", () => {

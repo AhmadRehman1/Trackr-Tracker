@@ -64,10 +64,29 @@ export function sectorsThatFit(ids, title) {
 const TECH_TAGS = ["Technology", "Data and AI", "Tech company"];
 const LAW_TITLE = /\blaw\b|\blegal\b(?!\s*(?:&|and)\s*general)|solicitor|vacation\s*schemes?\b.*\blaw|paralegal/i;
 
-/** What a listing's tags and title add: a bank's software internship is in UK Tech as well as UK Finance. */
+// Firms in finance, whose software internships are finance as well as tech.
+const FINANCE_FIRMS = ["Bank", "Boutique bank", "Trading firm", "Hedge fund", "Asset manager", "Private equity or VC", "Accountancy firm", "Big Four", "Consultancy", "Insurer", "Fintech", "Exchange or data firm"];
+// Finance firms with no type of their own in the tags, by name.
+const FINANCE_NAME =
+  /\b(?:capital|securities|trading|insurance|investments?|asset management|financial|bank|reinsurance|life re)\b|^bgc\b|stonex|\btalos\b|clearwater analytics|addepar|cambridge associates|\bripple\b|blockchain\.com|xantium|trayport|national wealth fund|^cfc\b|aventum|arctic lake|glencore|acturis/i;
+// Consultancies of engineers, not of business.
+const ENGINEERS = /cambridge consultants|frazer-nash/i;
+const inFinance = (e) => !ENGINEERS.test(e.company ?? "") && (FINANCE_NAME.test(e.company ?? "") || (e.tags ?? []).some((t) => FINANCE_FIRMS.includes(t)));
+// Areas that make a role finance wherever it is (Amazon's finance internship).
+const FINANCE_AREAS = ["Investment banking", "Markets and trading", "Quant", "Asset management", "Hedge funds", "Private equity", "Venture capital", "Wealth management", "Corporate banking", "Audit and accounting", "Tax", "Deals", "Actuarial", "Insurance"];
+
+/**
+ * What a listing's tags and title add, and take away. A bank's software
+ * internship is in UK Finance and UK Tech; the same at a tech firm is only
+ * in UK Tech, unless The Trackr's own Finance list has it (`financeList`).
+ */
 export function sectorsFromTags(e) {
   const tags = e.tags ?? [];
   if (tags.some((t) => TECH_TAGS.includes(t))) addSectors(e, ["tech"]);
+  if (e.sectors?.includes("tech")) {
+    if (inFinance(e)) addSectors(e, ["finance"]);
+    else if (!e.financeList && !tags.some((t) => FINANCE_AREAS.includes(t))) e.sectors = e.sectors.filter((s) => s !== "finance");
+  }
   if (tags.includes("Engineering") || tags.includes("Science and research")) addSectors(e, ["engineering"]);
   if (LAW_TITLE.test(e.title ?? "")) addSectors(e, ["law"]);
   return e;
