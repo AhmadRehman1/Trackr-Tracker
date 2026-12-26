@@ -87,6 +87,48 @@ export function studentRoleKind(title, now = new Date(), opts = {}) {
   return null;
 }
 
+const N = String.raw`(?:9|1[0-5]|nine|ten|eleven|twelve|thirteen|fourteen|fifteen)`;
+// About a year, said of the role itself: "12-month placement", "Intern (12 months)", "a 13 month fixed term contract".
+const YEAR_LONG = new RegExp(
+  String.raw`\b${N}[\s-]*months?(?:['’]|\b)[\s-]*(?:(?:paid|long|fixed[\s-]*term|full[\s-]*time|industrial|university|undergraduate|student|contract)[\s-]*){0,3}(?:placement|internship|industrial|programme|program|contract|role|ftc)|\b(?:placement|internship|intern)s?\b[^.;]{0,25}\b${N}[\s-]*months?\b|\b(?:sandwich|placement) (?:year|course)|\byear[\s-]*(?:long|out)\b|\byear in industry\b`,
+  "i",
+);
+const SUMMER_ROLE = /\bsummer\s*(?:20\d\d\s*)?(?:placements?|intern(?:ship)?s?|vacation)|\b(?:[6-9]|1[0-3]|six|seven|eight|nine|ten|eleven|twelve)[\s-]*weeks?\b/i;
+const MONTHS_LONG = /\b(?:[3-6]|three|four|five|six)\s*(?:-|–|to|or)\s*(?:[5-7]|five|six|seven)[\s-]*months?\b|\b(?:[4-7]|four|five|six|seven)[\s-]*months?[\s-]*(?:paid |long )?(?:placement|internship)\b/i;
+const HALF_YEAR = /\blong[\s-]*term internship|\b[4-7]\s*(?:-|–|to|or)?\s*[5-7]?[\s-]*months?\b/i;
+
+/**
+ * An internship's or placement's kind by how long it lasts, where its title
+ * or advert says: firms call a year's placement an "Intern (12 months)", and
+ * nine weeks of summer a "Summer Placement". The title counts first; the
+ * advert only when it says one thing. Otherwise the kind it had.
+ */
+export function kindByLength(kind, title, advert = "") {
+  if (!["Summer internship", "Placement"].includes(kind)) return kind;
+  const t = String(title ?? "");
+  if (/\bsummer\s*(?:20\d\d\s*)?(?:placements?|intern(?:ship)?s?)\b/i.test(t) && !/\bindustrial\b/i.test(t)) return "Summer internship";
+  if (YEAR_LONG.test(t)) return "Placement";
+  if (kind === "Summer internship" && HALF_YEAR.test(t) && !/\bsummer\b/i.test(t)) return "Off-cycle internship";
+  if (kind === "Summer internship" && !/\bsummer\b/i.test(t)) {
+    const text = String(advert ?? "").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ");
+    if (SUMMER_ROLE.test(text)) return kind;
+    if (YEAR_LONG.test(text)) return "Placement";
+    if (MONTHS_LONG.test(text)) return "Off-cycle internship";
+  }
+  return kind;
+}
+
+/**
+ * Only for people doing a master's or PhD: the advert asks for one and has
+ * nothing for undergraduates.
+ */
+export function forPostgraduatesOnly(advert) {
+  const text = String(advert ?? "").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ");
+  // "Interested in pursuing a PhD", or a page about someone who did one, isn't who it's for.
+  if (/interested in (?:pursuing|studying)|\b(?:his|her) (?:master|ph)|undergrad|bachelor|penultimate|\bb\.?sc\b|\bb\.?eng\b|\bm\.?eng\b|\bmsci\b|integrated master|first[\s-]*degree|any degree|\b(?:bs|ba)\b\s*[,/]/i.test(text)) return false;
+  return /\b(?:pursuing|enrolled (?:in|on)|studying(?: for| towards)?|working towards|completing|complet(?:ed|e)|hold(?:ing)?|have|designed for|for|expecting to attain|from those studying)\b[^.;]{0,60}\b(?:ph\.?\s?d|doctora(?:l|te)|master['’]?s?(?: degree)?|post[\s-]*graduate (?:students?|degree|qualification))\b/i.test(text);
+}
+
 /**
  * Dated to a year that's over ("London Open House 2025"), or to this year's
  * spring once spring is over ("2026 STEM into Spring" in October 2026).
@@ -238,7 +280,7 @@ const UK_PLACE = new RegExp(
 const ABROAD_PLACE = new RegExp(
   [
     String.raw`\b(?:united states|usa|u\.s\.a?\.?|america|canada|(?<!northern )ireland|france|germany|deutschland|netherlands|holland|belgium|luxembourg|switzerland|spain|italy|portugal|poland|sweden|norway|denmark|finland|austria|czech(?:ia| republic)?|slovakia|hungary|romania|bulgaria|greece|cyprus|malta|turkey|estonia|latvia|lithuania|ukraine|india|china|hong kong|singapore|japan|korea|taiwan|malaysia|indonesia|thailand|vietnam|philippines|australia|new zealand|south africa|nigeria|kenya|egypt|morocco|uae|united arab emirates|saudi arabia|qatar|bahrain|kuwait|israel|brazil|mexico|argentina|chile|colombia|peru)\b`,
-    String.raw`\b(?:new york|nyc|boston|chicago|san francisco|los angeles|seattle|houston|dallas|austin|miami|atlanta|denver|philadelphia|charlotte|washington,? d\.?c\.?|toronto|montreal|vancouver|calgary|dublin|cork|galway|paris|lyon|frankfurt|munich|berlin|hamburg|düsseldorf|dusseldorf|cologne|stuttgart|amsterdam|rotterdam|the hague|brussels|zurich|zürich|geneva|basel|lausanne|madrid|barcelona|milan|rome|lisbon|porto|warsaw|krakow|kraków|wroclaw|prague|budapest|bucharest|vienna|stockholm|oslo|copenhagen|helsinki|athens|istanbul|tallinn|mumbai|bangalore|bengaluru|hyderabad|pune|chennai|delhi|gurgaon|gurugram|noida|kolkata|shanghai|beijing|shenzhen|tokyo|seoul|taipei|kuala lumpur|jakarta|bangkok|manila|sydney|melbourne|brisbane|auckland|johannesburg|cape town|dubai|abu dhabi|riyadh|doha|tel aviv|sao paulo|são paulo|mexico city|buenos aires)\b`,
+    String.raw`\b(?:new york|nyc|boston|chicago|san francisco|los angeles|seattle|houston|dallas|austin|miami|atlanta|denver|philadelphia|charlotte|washington,? d\.?c\.?|toronto|montreal|vancouver|calgary|dublin|cork|galway|paris|lyon|frankfurt|munich|berlin|hamburg|düsseldorf|dusseldorf|cologne|stuttgart|amsterdam|rotterdam|the hague|brussels|zurich|zürich|geneva|basel|lausanne|madrid|barcelona|milan|rome|lisbon|porto|warsaw|krakow|kraków|wroclaw|prague|budapest|bucharest|vienna|stockholm|oslo|copenhagen|helsinki|athens|istanbul|tallinn|mumbai|bangalore|bengaluru|hyderabad|pune|chennai|delhi|gurgaon|gurugram|gandhinagar|gift city|noida|kolkata|shanghai|beijing|shenzhen|tokyo|seoul|taipei|kuala lumpur|jakarta|bangkok|manila|sydney|melbourne|brisbane|auckland|johannesburg|cape town|dubai|abu dhabi|sofia|bratislava|la jolla|san diego|cleveland|baltimore|pittsburgh|detroit|minneapolis|salt lake city|greenwich,? ct|palo alto|menlo park|mountain view|cupertino|riyadh|doha|tel aviv|sao paulo|são paulo|mexico city|buenos aires)\b`,
   ].join("|"),
   "i",
 );
@@ -373,6 +415,15 @@ const SAME_FIRM = {
   "exl service": "exl",
   analog: "analog devices",
   "farrans recruitment team": "farrans construction",
+  legalandgeneral: "legal general",
+  "fritz egger og": "egger",
+  "fritz egger gmbh og": "egger",
+  "pg global": "p g",
+  "pg 1000": "p g",
+  "procter gamble": "p g",
+  stemtech: "semtech",
+  "allianz technology se": "allianz insurance",
+  "hitachi capital": "hitachi europe",
 };
 
 // The one name a firm is shown under, whichever spelling a site used, by its
@@ -414,6 +465,10 @@ const FIRM_NAMES = {
   "severn trent": "Severn Trent",
   westinghouse: "Westinghouse",
   exl: "EXL",
+  "legal general": "Legal & General",
+  "p g": "P&G",
+  "allianz insurance": "Allianz Insurance",
+  "hitachi europe": "Hitachi Europe",
   "analog devices": "Analog Devices",
   "farrans construction": "Farrans Construction",
   "mccain foods": "McCain Foods",

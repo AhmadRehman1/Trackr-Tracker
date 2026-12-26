@@ -11,20 +11,20 @@ import { TAGS } from "../site/app/src/lib/tags.js";
 const AREA = [
   [
     "Investment banking",
-    /investment[\s-]*bank|\bibd?\b|\bm\s?&\s?a\b|\bm and a\b|mergers|acquisitions|corporate finance|(?<!private )capital markets|\b[ed]cm\b|leveraged finance|acquisition finance|\blev ?fin\b|(?:financial|strategic|m&a|global|investment banking|corporate) advisory|restructuring|coverage banking|global banking|\bgcib\b|\bcib\b|corporate (?:and|&) investment bank|(?<!corporate |commercial |retail |business |transaction |private |consumer |personal |digital )\bbanking (?:analyst|summer|off|intern|division|programme)|^banking\b|\bnatural resources\b|\bfig\b|\btmt\b|syndicate/,
+    /investment[\s-]*bank|\bibd?\b|\bm\s?&\s?a\b|\bm and a\b|mergers|acquisitions|corporate finance|(?<!private )capital markets|\b[ed]cm\b|leveraged finance|acquisition finance|\blev ?fin\b|(?:financial|strategic|m&a|global|investment banking|corporate) advisory|restructuring|coverage banking|global banking|\bgcib\b|\bcib\b|corporate (?:and|&) investment bank|(?<!corporate |commercial |retail |business |transaction |private |consumer |personal |digital |customer )\bbanking (?:analyst|summer|off|intern|division|programme)|^banking\b|\bnatural resources\b|\bfig\b|\btmt\b|syndicate/,
   ],
   [
     "Markets and trading",
     /(?<!private |public |capital |money |digital |energy markets? |go[\s-]to[\s-])\bmarkets?\b(?! research| intelligence| access)|sales\s*(?:and|&)?\s*trading|\bs\s?&\s?t\b|\btrad(?:ing|er|ers)\b|fixed income|\bequities\b|\bficc\b|commodit|\bcurrenc|\bfx\b|derivatives|structuring|\bstructured (?:products|trading|credit)|\brates\b|credit (?:trading|sales)|market[\s-]*mak|\bsales trader|\bxva\b|\bdelta one\b|\bprime (?:services|brokerage)\b/,
   ],
-  ["Quant", /\bquant|quantitative|\bstrats?\b|systematic|algorithmic|\balgo\b|\bmathematic/],
+  ["Quant", /\bquant(?!um|ity|ities)|\bstrats?\b|systematic|algorithmic|\balgo\b|\bmathematic(?!s, physics)/],
   [
     "Asset management",
     /asset manag|investment manag|fund manag|portfolio (?:manag|analy|construct)|multi[\s-]*asset|public markets|investment (?:office|team|analyst|specialist|solutions|stewardship|research)|stewardship|\binvesting\b|responsible investment|fund (?:selection|research)|\bequity investment|fixed income investment|client portfolio/,
   ],
   ["Hedge funds", /hedge fund/],
   ["Private equity", /private equity|\bpe\b|buy[\s-]*out|growth equity|private (?:markets|capital|credit|investments?|debt)|infrastructure invest|secondaries|\bfund of funds\b/],
-  ["Venture capital", /venture|\bvc\b/],
+  ["Venture capital", /\bventures?\b|\bvc\b/],
   ["Wealth management", /wealth|private bank|private client|financial planning|financial advi[sc]|family office|paraplann/],
   [
     "Corporate banking",
@@ -40,14 +40,14 @@ const AREA = [
   ["Insurance", /insur|underwrit|reinsur|\bclaims\b|\bbrok(?:ing|er|ers|erage)\b(?<!prime brok\w*)|lloyd['’]?s market|\bspecialty\b/],
   [
     "Technology",
-    /technolog|\btech\b|software|engineer(?:ing)? (?:intern|placement|summer)|software engineer|developer|\bdev ?ops\b|\bsre\b|cyber|cloud|infrastructure(?! invest)|full[\s-]*stack|front[\s-]*end|back[\s-]*end|platform engineer|systems? (?:engineer|developer)|\bprogramm(?:er|ing)\b|information security|\bsecurity engineer|digital(?! marketing)|\bqa\b|\btest(?:ing)? engineer/,
+    /technolog|\btech\b|software|engineer(?:ing)? (?:intern|placement|summer)|software engineer|developer|\bdev ?ops\b|\bsre\b|cyber|cloud|(?:it|cloud|technology|network|digital|software) infrastructure|infrastructure (?:engineer|architect|developer|support)|full[\s-]*stack|front[\s-]*end|back[\s-]*end|platform engineer|systems? (?:engineer|developer)|\bprogramm(?:er|ing)\b|information security|\bsecurity engineer|digital(?! marketing)|\bqa\b|\btest(?:ing)? engineer/,
   ],
-  ["Data and AI", /\bdata\b|analytics|machine learning|\bml\b|\bai\b|artificial intelligence|\bnlp\b|\bllm/],
+  ["Data and AI", /\bdata\b(?! cent(?:er|re))|analytics|machine learning|\bml\b|\bai\b|artificial intelligence|\bnlp\b|\bllm/],
   ["Operations", /operations|\bops\b|middle office|back office|settlements|client services|fund services|custody/],
-  ["Real estate", /real estate|property|\breit\b|real assets/],
+  ["Real estate", /real estate|(?<!intellectual )\bpropert(?:y|ies)\b|\breit\b|real assets/],
   // "Impact" only as in impact investing ("Global Impact", KKR's fund), not "Impact Week" or "make an impact".
   ["Sustainability", /\besg\b|sustainab|climate|net zero|\bgreen\b|\bimpact (?:invest\w*|funds?|capital|equity|partners|ventures)\b|\b(?:global|social|environmental|positive) impact\b|energy transition/],
-  ["Marketing", /marketing|(?<!tele)communications|\bbrand (?:management|marketing|strategy|innovation)|\bpr\b|\bsocial media\b/],
+  ["Marketing", /marketing|(?<!tele|wireless |satellite |optical |data )communications(?! (?:engineer|system|network))|\bbrand (?:management|marketing|strategy|innovation)|\bpr\b|\bsocial media\b/],
   [
     "Engineering",
     /mechanical|electrical|electronic engineer|chemical engineer|civil engineer|manufactur|structural engineer|process engineer|materials (?:science|engineer)|mechatronic|production engineer|design engineer|project engineer|engineering (?:placement|intern|summer|year|industrial|undergraduate)|(?<!software |data |machine learning |ml |platform |systems |site reliability |security |devops |cloud |front[\s-]*end |back[\s-]*end |full[\s-]*stack |test |qa )\bengineer(?:ing)?\b/,
@@ -74,7 +74,7 @@ const FIRM_TYPES = [
   ],
   [
     "Asset manager",
-    /blackrock|fidelity|schroders|\bm\s?&\s?g\b|\bpimco\b|vanguard|legal (?:&|and) general|\blgim\b|aberdeen|abrdn|jupiter|ninety one|janus henderson|baillie gifford|invesco|columbia threadneedle|royal london|aviva investors|insight investment|newton investment|t\.? ?rowe|wellington management|capital group|amundi|alliancebernstein|federated hermes|liontrust|artemis|ruffer|nuveen|pgim|neuberger|state street global|ssga|generation investment|asset management|investment management|investment managers|\binvestors\b|\bpartners capital\b|rathbones|st\.? james['’]?s place|brewin|quilter|evelyn partners|\bwealth\b|\bimpax\b|\bterra firma\b|\bfundsmith\b|\bpictet\b|\bjulius baer\b|\bmorningstar investment\b|\bmarathon asset\b|\bstonehage\b|barings|franklin templeton|blackfinch|\bgic\b|australiansuper|\b7im\b|\bpension fund\b|\buss\b|railpen|\bborder to coast\b|\bdimensional\b|\bsarasin\b|\bwaverton\b|\btroy asset\b/,
+    /blackrock|fidelity|schroders|\bm\s?&\s?g\b|\bpimco\b|vanguard|legal (?:&|and) general|\blgim\b|aberdeen|abrdn|jupiter|ninety one|janus henderson|baillie gifford|invesco|columbia threadneedle|royal london|aviva investors|insight investment|newton investment|\bt\.? ?rowe\b|wellington management|capital group|amundi|alliancebernstein|federated hermes|liontrust|artemis|ruffer|nuveen|pgim|neuberger|state street global|ssga|generation investment|asset management|investment management|investment managers|\binvestors\b|\bpartners capital\b|rathbones|st\.? james['’]?s place|brewin|quilter|evelyn partners|\bwealth\b|\bimpax\b|\bterra firma\b|\bfundsmith\b|\bpictet\b|\bjulius baer\b|\bmorningstar investment\b|\bmarathon asset\b|\bstonehage\b|barings|franklin templeton|blackfinch|\bgic\b|australiansuper|\b7im\b|\bpension fund\b|\buss\b|railpen|\bborder to coast\b|\bdimensional\b|\bsarasin\b|\bwaverton\b|\btroy asset\b/,
   ],
   [
     "Private equity or VC",
@@ -95,7 +95,7 @@ const FIRM_TYPES = [
   ],
   [
     "Insurer",
-    /\baviva\b(?! investors)|\baxa\b|allianz|zurich|\bprudential\b|phoenix group|hiscox|beazley|lloyd['’]?s(?! banking|['’]? register)|\bchubb\b|\baig\b|swiss re|munich re|hannover re|admiral|direct line|\brsa\b|\bqbe\b|markel|\bbrit\b|canopius|lancashire|\barch (?:capital|insurance)|liberty (?:mutual|specialty)|tokio marine|sompo|ms amlin|\baon\b|\bmarsh\b|\bwtw\b|willis|gallagher|howden|lockton|insurance|assurance|\bconvex\b|allstate|\benstar\b|\bcovea\b|\bnfu mutual\b|\bageas\b|\bsimplyhealth\b|\bbupa\b|\bl&g\b|\bascot\b|\bfidelis\b|\bhdi\b|\bgen re\b|\bpartnerre\b|\brenaissancere\b|\beverest\b|\bocean re\b|\bmcgill\b/,
+    /\baviva\b(?! investors)|\baxa\b|allianz|zurich|\bprudential\b|phoenix group|hiscox|beazley|lloyd['’]?s(?! banking|['’]? register)|\bchubb\b|\baig\b|swiss re|munich re|hannover re|admiral|direct line|\brsa\b|\bqbe\b|markel|\bbrit\b|canopius|lancashire|\barch (?:capital|insurance)|liberty (?:mutual|specialty)|tokio marine|sompo|ms amlin|\baon\b|\bmarsh\b|\bwtw\b|willis|gallagher|howden(?! \(a chart)|lockton|insurance|assurance|\bconvex\b|allstate|\benstar\b|\bcovea\b|\bnfu mutual\b|\bageas\b|\bsimplyhealth\b|\bbupa\b|\bl&g\b|\bascot\b|\bfidelis\b|\bhdi\b|\bgen re\b|\bpartnerre\b|\brenaissancere\b|\beverest\b|\bocean re\b|\bmcgill\b/,
   ],
   [
     "Fintech",
@@ -241,7 +241,9 @@ export function tagsFor(e) {
   // A hedge fund's programme is about hedge funds, whatever it's called.
   if (types.includes("Hedge fund")) found.add("Hedge funds");
 
-  areasOfSectors(found, { title, sectors: e.sectors ?? [], kind: e.kind, types });
+  // A firm's own board says nothing about lists, so a tech firm's lab role is read as engineering's would be.
+  const sectors = e.sectors ?? [];
+  areasOfSectors(found, { title, sectors: e.fromFirm && !sectors.includes("finance") ? [...sectors, "engineering"] : sectors, kind: e.kind, types });
 
   const who = `${title} ${details}`;
   for (const [tag, pattern] of GROUPS) if (pattern.test(who)) found.add(tag);

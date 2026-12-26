@@ -77,6 +77,8 @@ const GRAD_EXPECTED = new RegExp(
 // school pupils an intern would work with, or pupils as well as students.
 const FOR_PUPILS =
   /\b(?:(?:aimed (?:at|towards)|designed for|tailored (?:for|to)|open (?:only )?to|suitable for|intended for|exclusively for|exclusive to|only for|(?:programme|program|scheme|experience|placement|internship|week|opportunity|event|day)s? (?:is|are) for)(?! all)|are you|you (?:are|must be|should be|need to be|['’]re)(?: currently)?|(?:applicants|candidates|students) must be(?: currently)?)\s(?:[\w'’-]+\s){0,6}?(?:years?\s*1[0-3]\b|(?:sixth|6th)[\s-]*form(?:ers?)?\b|(?<!high )(?<!business )school (?:or|and|\/) college (?:students?|leavers?)\b|(?:secondary )?school (?:pupils|students|leavers)\b)/;
+// "Open to young people aged 14-17" (Dains' work experience).
+const SCHOOL_AGE = /\b(?:young people|students|anyone|pupils|those)?\s*aged\s*1[3-7]\s*(?:-|–|to|and|or)\s*1[5-9]\b/;
 const AT_UNIVERSITY = /\buniversit|\bundergrad|\bdegree\b|\bfreshers?\b|\bgraduates?\b|\bstudents? of any age\b|\bbusiness school\b/;
 const FOR_STUDENTS_TOO = /universit|undergrad|penultimate|\bdegrees?\b|\bfreshers?\b/i;
 const OTHER_PUPILS = /\b(?:also|separate(?:ly)?|other|another|instead|outreach|mentor\w*|volunteer\w*|ambassadors?|you['’]ll|you will|your role|helping|supporting|running|delivering|previously|completed|was|apprentice\w*)\b/;
@@ -99,6 +101,7 @@ function graduationYears(sentence) {
 
 /** True for a sentence saying the programme is for pupils still at school (sixth form, year 12 or 13), not university students. */
 function forPupils(s) {
+  if (SCHOOL_AGE.test(s) && !AT_UNIVERSITY.test(s)) return true;
   return said(FOR_PUPILS, s) && !AT_UNIVERSITY.test(s) && !OTHER_PUPILS.test(s);
 }
 

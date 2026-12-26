@@ -1,5 +1,5 @@
 import { fetchJson } from "../http.js";
-import { isFirstYearTitle, isUkLocation, kindFromTitle, studentRoleKind } from "../filters.js";
+import { forPostgraduatesOnly, kindByLength, isFirstYearTitle, isUkLocation, kindFromTitle, studentRoleKind } from "../filters.js";
 import { deadlineFromText, formatDate } from "../dates.js";
 import { fromText } from "../application.js";
 import { readYears } from "../years.js";
@@ -105,7 +105,7 @@ function addJob(entries, reposts, job) {
     id: job.id,
     ...companyAndTitle(job),
     url: SITE + job.detailsPageUrl,
-    ...(firstYear ? { kind: kindFromTitle(job.title) } : { kind: wideKind, wide: true }),
+    ...(firstYear ? { kind: kindFromTitle(job.title) } : { kind: kindByLength(wideKind, job.title, job.description), wide: true, ...(forPostgraduatesOnly(job.description) && { postgrad: true }) }),
     application: fromText(job.description),
     years: readYears(job.description),
     described: !!job.description,

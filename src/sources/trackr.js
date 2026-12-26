@@ -8,6 +8,7 @@ import {
   isUnwantedForAnyYear,
   notForStudents,
   isUnwantedTitle,
+  kindByLength,
   kindFromTitle,
 } from "../filters.js";
 import { monthRangeIsOver, monthYearIsOver, parseDayMonthYear, singleDate, spellMonthYear, today as londonToday, toIsoDate } from "../dates.js";
@@ -124,7 +125,7 @@ export default {
           // Filed with the internships, but called a spring week ("Trading Spring Week 2027"): it's one.
           if (/\bspring\s*weeks?\b/i.test(p.name)) kind = "Spring week";
           else {
-            kind = feed.wide;
+            kind = kindByLength(feed.wide, p.name, p.notes);
             wide = true;
           }
         }
@@ -144,7 +145,7 @@ export default {
           url,
           // Open once The Trackr has an application link, even one to its own
           // page: `url` is then the firm's careers page, since a Trackr page is never shown.
-          opening: (ownUrl || cleanUrl(p.url)) ? null : { opens: day(p.openingDate), lastYear: recentDay(p.lastYearOpening, today) },
+          opening: (ownUrl || cleanUrl(p.url)) ? null : { opens: day(p.openingDate), lastYear: lastRound(p.lastYearOpening, today) },
           kind,
           sectors: [...sectors],
           ...(sectors.includes("finance") && { financeList: true }),
@@ -203,6 +204,16 @@ function day(value) {
 function recentDay(value, today) {
   const iso = day(value);
   return iso && Math.abs(Number(iso.slice(0, 4)) - Number(today.slice(0, 4))) <= 2 ? iso : null;
+}
+
+/**
+ * The day it opened last year, for "last year it opened 28 Oct". A day in
+ * this round isn't last year's: 384 of the engineering list's all say 4
+ * September 2026, the day they were added.
+ */
+function lastRound(value, today) {
+  const iso = recentDay(value, today);
+  return iso && iso < `${academicStartYear(new Date(`${today}T12:00:00Z`))}-08-01` ? iso : null;
 }
 
 /** Applications closed, or (for events) the event date has passed. */

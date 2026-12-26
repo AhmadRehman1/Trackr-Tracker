@@ -1,7 +1,7 @@
 import { fetchJson as plainFetchJson, fetchText, mapWithConcurrency } from "../http.js";
 import { decodeEntities } from "../pipeline.js";
 import { boardId, boardsToRead, readFoundBoards, TOO_MANY } from "../boards.js";
-import { isFirstYearTitle, isUkLocation, kindFromTitle, locationCountry, studentRoleKind } from "../filters.js";
+import { forPostgraduatesOnly, isFirstYearTitle, isUkLocation, kindByLength, kindFromTitle, locationCountry, studentRoleKind } from "../filters.js";
 import { fromText } from "../application.js";
 import { CDR_SPRING_INSIGHT } from "../hand-checked.js";
 import { SCIENCE_SCHEMES } from "../science-schemes.js";
@@ -625,7 +625,8 @@ async function readBoard(board) {
           ? { kind: kindFromTitle(j.title, "Insight programme") }
           : isFirstYearTitle(j.title)
             ? { kind: kindFromTitle(j.title) }
-            : { kind: studentRoleKind(j.title), wide: true }),
+            : { kind: kindByLength(studentRoleKind(j.title), j.title, description), wide: true }),
+        ...(!isFirstYearTitle(j.title) && forPostgraduatesOnly(description) && { postgrad: true }),
         // The posting's own closing date, else one written in its description.
         deadline: j.deadline ?? plausibleDeadline(more?.ExternalPostedEndDate) ?? deadlineFromText(description),
         details: [j.location, j.note].filter(Boolean).join(" · "),

@@ -159,6 +159,13 @@ export function dropClosed(results, now = new Date()) {
   }
 }
 
+/** Leaves out internships only for people doing a master's or PhD, by their own advert (forPostgraduatesOnly in filters.js). */
+export function dropForPostgraduates(results) {
+  const dropped = results.flatMap((r) => (r.error ? [] : r.entries.filter((e) => e.postgrad)));
+  dropListings(results, dropped);
+  return dropped;
+}
+
 /**
  * Leaves out programmes for pupils still at school ("aimed at students in
  * year 13"): the site is for university students. Only when the advert says
@@ -416,6 +423,8 @@ export function dropCrossSourceDuplicates(results) {
   // Before copies are paired up, so a pupils' programme can't stay on under another site's row.
   const forPupils = dropForPupils(results);
   if (forPupils.length > 0) console.log(`Dropped ${forPupils.length} listing${forPupils.length === 1 ? "" : "s"} for school pupils: ${forPupils.map((e) => `${e.company} (${e.title})`).join(", ")}.`);
+  const postgrads = dropForPostgraduates(results);
+  if (postgrads.length > 0) console.log(`Dropped ${postgrads.length} listing${postgrads.length === 1 ? "" : "s"} only for master's or PhD students: ${postgrads.map((e) => `${e.company} (${e.title})`).join(", ")}.`);
   const seen = [];
   for (const r of results) {
     if (r.error) continue;

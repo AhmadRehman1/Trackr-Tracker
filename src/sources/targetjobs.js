@@ -1,6 +1,6 @@
 import { fetchJson } from "../http.js";
 import { cleanUrl } from "../links.js";
-import { isUkLocation, isUnwantedTitle, locationCountry, needsUsWorkPermit, studentRoleKind } from "../filters.js";
+import { forPostgraduatesOnly, isUkLocation, isUnwantedTitle, kindByLength, locationCountry, needsUsWorkPermit, studentRoleKind } from "../filters.js";
 import { today, toIsoDate } from "../dates.js";
 import { fromText } from "../application.js";
 import { readYears } from "../years.js";
@@ -150,9 +150,10 @@ export default {
           company: companyOf(doc),
           title: doc.title.trim(),
           ...linkOf(doc),
-          kind,
+          kind: kindByLength(kind, doc.title, doc.body),
           sectors,
           wide: true,
+          ...(forPostgraduatesOnly(doc.body) && { postgrad: true }),
           application: fromText(doc.body),
           years: readYears(doc.body),
           described: !!doc.body,
@@ -269,7 +270,8 @@ function siteUrl(path) {
 // The firm's own application page when TargetJobs has it, else the listing.
 // The listing is the backup if the firm's page goes (see checkLinks).
 function linkOf(doc) {
-  const direct = cleanUrl(doc.applicationUrl);
+  // On GTI's sites "/apply" is a blank sign-up form; "/viewdetails" is the job (FCC Environment's).
+  const direct = cleanUrl(doc.applicationUrl)?.replace(/^(https:\/\/[^/]*groupgti\.com\/.+)\/apply\/?$/i, "$1/viewdetails");
   return direct ? { url: direct, direct: true, fallbacks: [siteUrl(doc.path)] } : { url: siteUrl(doc.path) };
 }
 

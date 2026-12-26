@@ -1,5 +1,5 @@
 import { fetchJson, fetchText, mapWithConcurrency } from "../http.js";
-import { isFirstYearTitle, isUnwantedTitle, kindFromTitle, studentRoleKind } from "../filters.js";
+import { forPostgraduatesOnly, isFirstYearTitle, isUnwantedTitle, kindByLength, kindFromTitle, studentRoleKind } from "../filters.js";
 import { parseDayMonthYear } from "../dates.js";
 import { fromText } from "../application.js";
 import { fromRelevantFor, readYears } from "../years.js";
@@ -132,6 +132,10 @@ export default {
         const said = readYears(description);
         if (said) entry.years = said;
         entry.described = !!description;
+        if (entry.wide) {
+          entry.kind = kindByLength(entry.kind, entry.title, description);
+          if (forPostgraduatesOnly(description)) entry.postgrad = true;
+        }
       } catch {
         entry.application = null;
         unread++;
