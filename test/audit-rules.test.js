@@ -32,6 +32,9 @@ test("only for a master's or PhD: left out, unless undergraduates can apply too"
   assert.ok(!forPostgraduatesOnly("Penultimate year of a degree, or studying for a master's"));
   assert.ok(!forPostgraduatesOnly("For students interested in pursuing PhD study after their current degree"));
   assert.ok(!forPostgraduatesOnly("Miguel worked at Siemens while working towards his master's degree"));
+  // HM Land Registry's says the opposite, and Acteon's is an engineer's MEng.
+  assert.ok(!forPostgraduatesOnly("Please note this post is not available for those that have or are studying for a Master's degree."));
+  assert.ok(!forPostgraduatesOnly("Currently enrolled in an accredited master’s degree in engineering, with a predicted 2:1"));
   assert.ok(!forPostgraduatesOnly(""));
 });
 

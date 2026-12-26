@@ -5,6 +5,7 @@
 // closed, verified, newUrl, company, kind, years, details), and:
 //   sectors      the lists it belongs in, instead of the ones worked out
 //   duplicateOf  the key of the listing it repeats: people tracking it move there
+//   newTitle     what the firm calls it, where a site had last year's name or another role's
 //   why          what the page said, for whoever checks it next
 // They stop applying after AUDITED_UNTIL, as the next round reuses titles.
 import { applyDate } from "./hand-checked.js";
@@ -18,7 +19,7 @@ export const AUDITED_UNTIL = "2027-03-31";
 const same = (a, b) => [...titleWords(registerInterestTitle(a) ?? a ?? "")].sort().join(" ") === [...titleWords(registerInterestTitle(b) ?? b ?? "")].sort().join(" ");
 const found = (e, audited, now) => {
   const a = today(now) <= AUDITED_UNTIL ? audited[e.key] : null;
-  return a && same(a.title, e.title) ? a : null;
+  return a && (same(a.title, e.title) || (a.newTitle && same(a.newTitle, e.title))) ? a : null;
 };
 const dayBefore = (now) => new Date(now.getTime() - 86_400_000).toISOString().slice(0, 10);
 

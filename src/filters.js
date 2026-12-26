@@ -125,7 +125,7 @@ export function kindByLength(kind, title, advert = "") {
 export function forPostgraduatesOnly(advert) {
   const text = String(advert ?? "").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ");
   // "Interested in pursuing a PhD", or a page about someone who did one, isn't who it's for.
-  if (/interested in (?:pursuing|studying)|\b(?:his|her) (?:master|ph)|undergrad|bachelor|penultimate|\bb\.?sc\b|\bb\.?eng\b|\bm\.?eng\b|\bmsci\b|integrated master|first[\s-]*degree|any degree|\b(?:bs|ba)\b\s*[,/]/i.test(text)) return false;
+  if (/interested in (?:pursuing|studying)|\b(?:his|her) (?:master|ph)|undergrad|bachelor|penultimate|\bb\.?sc\b|\bb\.?eng\b|\bm\.?eng\b|\bmsci\b|integrated master|first[\s-]*degree|any degree|degree programme|(?:finish\w*|complet\w*) your degree|(?:first|second|third) year|(?:placement|sandwich) year|year in industry|accredited master|\bnot\b[^.;]{0,60}\b(?:master|ph\.?\s?d|post[\s-]*grad)|\b(?:bs|ba)\b\s*[,/]/i.test(text)) return false;
   return /\b(?:pursuing|enrolled (?:in|on)|studying(?: for| towards)?|working towards|completing|complet(?:ed|e)|hold(?:ing)?|have|designed for|for|expecting to attain|from those studying)\b[^.;]{0,60}\b(?:ph\.?\s?d|doctora(?:l|te)|master['’]?s?(?: degree)?|post[\s-]*graduate (?:students?|degree|qualification))\b/i.test(text);
 }
 
