@@ -314,3 +314,17 @@ test("closing soon: a first year who follows a spring week that isn't for first 
     assert.ok(![...plan.closing, ...plan.outstanding, ...plan.sections.flatMap((s) => s.entries)].some((e) => e.key === week.key), frequency);
   }
 });
+
+test("only the lists someone's on: UK Finance until they say, and a listing in two lists reaches both", () => {
+  const vac = L("trackr:v", "Vacation scheme", { sectors: ["law"] });
+  const lab = L("targetjobs:l", "Placement", { sectors: ["engineering"] });
+  const both = L("trackr:b", "Placement", { sectors: ["finance", "tech"] });
+  const old = L("trackr:o", "Placement");
+  const all = [vac, lab, both, old];
+  const day = { ...base, now: TUESDAY, current: all, sections: [{ name: "x", sourceId: "trackr", firstScan: false, entries: all }], freshKeys: new Set(all.map((e) => e.key)), listings: new Map(all.map((e) => [e.key, e])) };
+  const got = (extra) => emailFor(person({ types: ["internships", "placements"], ...extra }), day).sections.flatMap((s) => s.entries.map((e) => e.key));
+  assert.deepEqual(got({}), ["trackr:b", "trackr:o"]);
+  assert.deepEqual(got({ sectors: null }), ["trackr:b", "trackr:o"]);
+  assert.deepEqual(got({ sectors: ["law"] }), ["trackr:v"]);
+  assert.deepEqual(got({ sectors: ["tech", "engineering"] }), ["targetjobs:l", "trackr:b"]);
+});

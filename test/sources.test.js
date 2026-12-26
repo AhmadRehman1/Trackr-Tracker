@@ -40,7 +40,7 @@ function fakeTrackr(byType) {
     .reply(200, ({ path }) => {
       const q = new URLSearchParams(path.split("?")[1]);
       requests.push(Object.fromEntries(q));
-      const key = q.get("industry") === "Tech" ? `tech:${q.get("type")}` : q.get("type");
+      const key = q.get("industry") === "Finance" ? q.get("type") : `${q.get("industry").toLowerCase()}:${q.get("type")}`;
       return { programmes: byType[key] ?? [] };
     })
     .persist();
@@ -605,4 +605,52 @@ test("efc: the same job posted again under a new id is listed once, the newer po
   ]);
   const { entries } = await efc.fetch();
   assert.deepEqual(entries.map((e) => e.id).sort(), ["new", "other"]);
+});
+
+test("trackr: law's vacation schemes and engineering's placements go in their own lists, and one in two feeds is in both", async () => {
+  fakeTrackr({
+    "spring-weeks": [programme({ id: "a" })],
+    "industrial-placements": [programme({ id: "p", name: "Placement 2027", company: { name: "Arup" } })],
+    "law:vacation-schemes": [programme({ id: "v", name: "Summer Vacation Scheme 2027", company: { name: "Forsters" } }), programme({ id: "w", name: "Winter Vacation Scheme", company: { name: "Forsters" }, closingDate: `${day(-3)}T00:00:00Z` })],
+    "engineering:industrial-placements": [programme({ id: "e", name: "Placement 2027", company: { name: "Arup" } }), programme({ id: "f", name: "Civil Engineering Placement", company: { name: "Mott" } })],
+  });
+  const { entries } = await trackr.fetch();
+  const of = Object.fromEntries(entries.map((e) => [e.id, [e.kind, e.sectors]]));
+  assert.deepEqual(of, {
+    a: ["Spring week", ["finance"]],
+    p: ["Placement", ["finance", "engineering"]],
+    v: ["Vacation scheme", ["law"]],
+    f: ["Placement", ["engineering"]],
+  });
+});
+
+test("targetjobs: its sectors decide the list, and a title that doesn't fit is left out", async () => {
+  const docs = [
+    { nid: 1, title: "Research Chemist Placement", sectors: ["Chemical", "Technology"] },
+    { nid: 2, title: "Marketing Placement", sectors: ["Biotechnology"] },
+    { nid: 3, title: "Audit Placement", sectors: ["Accounting"] },
+    { nid: 4, title: "Legal Placement", sectors: ["Law"] },
+  ];
+  agent
+    .get("https://targetjobs.co.uk")
+    .intercept({ path: (p) => p.includes("/search"), method: "POST" })
+    .reply(200, ({ body }) => {
+      const documents = body.includes("Industrial placement") ? docs.map((d) => ({ ...d, path: `/o/${d.nid}`, opportunityType: ["Placement"], organisation: { title: `Firm ${d.nid}x` } })) : [];
+      return { search: { documents, result_count: documents.length } };
+    })
+    .persist();
+  const { entries } = await targetjobs.fetch();
+  assert.deepEqual(entries.map((e) => [e.id, e.sectors]), [["job-1", ["engineering"]], ["job-3", ["finance"]], ["job-4", ["law"]]]);
+});
+
+test("higherin: a role that's gone (it answers with the whole section) is skipped, not listed under UK Law", async () => {
+  const job = { id: 1, companyName: "Acme", jobTitle: "Legal Placement", url: "https://higherin.com/job/1", deadline: null, relevantFor: null };
+  agent
+    .get("https://higherin.com")
+    .intercept({ path: (p) => p.startsWith("/search-jobs/"), method: "GET" })
+    .reply(200, ({ path }) => (/commercial-law|no-such-role/.test(path) ? { data: [job], meta: { pagination: { lastPage: 9, hasMorePages: false } } } : { data: [], meta: { pagination: { lastPage: 1 } } }))
+    .persist();
+  const { entries, warnings } = await higherin.fetch();
+  assert.equal(entries.length, 0);
+  assert.match(warnings.join("\n"), /commercial-law role isn't there any more/);
 });

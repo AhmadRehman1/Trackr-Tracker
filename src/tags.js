@@ -154,6 +154,36 @@ const GROUPS = [
   ["LGBTQ+", /lgbt|\bqueer\b|\bpride (?:network|insight|programme|in (?:finance|business|banking|tech|the city))\b|\btransgender\b|\bnon[\s-]*binary\b|\btrans (?:and|&) non/],
 ];
 
+// UK Engineering's listings (src/sectors.js) say more than their titles do. Science
+// there is a lab, a field or a named subject; "Research" on its own is science
+// too (at a bank it's equity research, which only UK Finance has).
+const SCIENCE =
+  /\bscien(?:ce|ces|tist|tists|tific)\b(?<!data scien\w+|computer science|actuarial science|decision science)|\b(?:bio(?:logy|logical|logics|chem\w*|medical|informatics|technology|tech|science\w*|physic\w*|stat\w*)|chemi(?:st|sts|stry|cal(?! engineer\w*))|physic(?:s|ist)|pharma\w*|genetic\w*|genomic\w*|neuro(?:science|logy)\w*|immun\w+|microbio\w*|toxicolog\w*|ecolog\w*|geolog\w*|geoscien\w*|metrolog\w*|agricultur\w*|agronom\w*|horticult\w*|clinical|formulation|assay|dmpk|vaccines?|oncolog\w*|protein\w*|laborator(?:y|ies)|r\s?&\s?d|environmental (?:sampling|monitoring|scien\w*)|food (?:tech\w*|scien\w*)|material(?:s)? scien\w*|translational medicine|diagnostics?|(?:infectious )?diseases?|qc|cmc|food technical)\b/;
+const RESEARCH = /\bresearch\b(?! operations)/;
+const SOFTWARE = /software|developer|\bdev ?ops\b|cyber|cloud|\bdata\b|machine learning|\bai\b|\bit\b(?= )|full[\s-]*stack|front[\s-]*end|back[\s-]*end|firmware|\bdigital\b|information security|programmer/;
+
+/** What UK Engineering and UK Law add to a listing's areas. `found` is changed. */
+function areasOfSectors(found, { title, sectors, kind, types }) {
+  const only = (id) => sectors.length === 1 && sectors[0] === id;
+  if (sectors.includes("engineering")) {
+    // "Engineering Intern" at Thales isn't software, as it would be at a bank.
+    if (only("engineering") && found.has("Technology") && !SOFTWARE.test(title)) found.delete("Technology");
+    const science = SCIENCE.test(title) || (!sectors.includes("finance") && RESEARCH.test(title) && !SOFTWARE.test(title));
+    if (science) {
+      found.add("Science and research");
+      if (!sectors.includes("finance")) found.delete("Research and economics");
+    }
+    if (/engineer/.test(title) && !SOFTWARE.test(title) && !types.some((t) => TECH_SIDE.has(t))) found.add("Engineering");
+    // Nothing else says what it is: a "Placement Scheme 2027" from the engineering list.
+    if (only("engineering") && !AREA.some(([tag]) => found.has(tag)) && !science) found.add("Engineering");
+  }
+  if (sectors.includes("law") && (only("law") || /\blaw\b|\blegal\b|vacation scheme|solicitor/.test(title))) {
+    found.add("Law");
+    // A vacation scheme from the law list is at a law firm, unless it's the Big Four's or a bank's.
+    if (only("law") && kind === "Vacation scheme" && types.length === 0) found.add("Law firm");
+  }
+}
+
 // Firms whose "engineers" write software.
 const TECH_SIDE = new Set(["Bank", "Trading firm", "Hedge fund", "Asset manager", "Fintech", "Exchange or data firm", "Tech company", "Insurer", "Consultancy", "Big Four", "Accountancy firm"]);
 
@@ -208,6 +238,8 @@ export function tagsFor(e) {
   if (areas.length === 0 && /\bfinance\b|\bfinancial analyst\b/.test(title) && !/corporate finance|structured finance|leveraged finance|trade finance|project finance|sustainable finance|quantitative finance|asset finance/.test(title)) found.add("Audit and accounting");
   // A hedge fund's programme is about hedge funds, whatever it's called.
   if (types.includes("Hedge fund")) found.add("Hedge funds");
+
+  areasOfSectors(found, { title, sectors: e.sectors ?? [], kind: e.kind, types });
 
   const who = `${title} ${details}`;
   for (const [tag, pattern] of GROUPS) if (pattern.test(who)) found.add(tag);

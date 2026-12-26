@@ -5,6 +5,7 @@ import { daysUntil, displayTitle, dueLabel, relativeDay } from "../lib/dates.js"
 import { firmDrills } from "../lib/firm-drills.js";
 import { matchingListings, resolveType } from "../lib/listings.js";
 import { liveNumbers } from "../lib/live.js";
+import { inSectors, resolveSectors } from "../lib/sectors.js";
 import { flash, reducedMotion, stagger } from "../lib/motion.jsx";
 import { isWide } from "./Finder.jsx";
 import StatsBar from "./StatsBar.jsx";
@@ -41,7 +42,8 @@ export default function Welcome({ tab }) {
   const closing = matchingListings(data, { ...DEFAULT_VIEW, type: resolveType(DEFAULT_VIEW, data.me), soon: true })
     .filter((l) => l.deadline)
     .sort((a, b) => a.deadline.localeCompare(b.deadline));
-  const { fresh } = liveNumbers(data.listings, data.firstUpload);
+  const sectors = resolveSectors(DEFAULT_VIEW, data.me);
+  const { fresh } = liveNumbers(data.listings.filter((l) => inSectors(l, sectors)), data.firstUpload);
 
   const mine = steps.slice(0, STEPS_SHOWN);
   const firms = byFirm(closing).slice(0, Math.max(1, ROWS - mine.length));

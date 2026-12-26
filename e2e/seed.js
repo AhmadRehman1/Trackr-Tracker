@@ -34,6 +34,9 @@ export const LISTINGS = [
     firstYears: "no",
     firstYearsWhy: "The Trackr’s note says: “Open to penultimate-year students.”",
   },
+  // One in each of the other lists (site/app/src/lib/sectors.js).
+  { key: "trackr:7", company: "Forsters", title: "Summer Vacation Scheme 2027", url: "https://example.com/forsters", kind: "Vacation scheme", sectors: ["law"], deadline: day(15), tags: ["Law", "Law firm"], firstYears: "unclear", firstYearsWhy: "The listing doesn’t say which years can apply." },
+  { key: "targetjobs:8", company: "Lubrizol", title: "Research Chemist Student Placement", url: "https://example.com/lubrizol", kind: "Placement", sectors: ["engineering"], deadline: day(35), details: "Blackley", tags: ["Science and research"], firstYears: "no", firstYearsWhy: "Placement years are taken after second year, so first years apply for them next year." },
 ];
 
 // The browser projects in playwright.config.js.
@@ -42,7 +45,7 @@ export const PROJECTS = ["desktop", "android", "iphone"];
 // One person per test that changes someone's tracker, and per browser
 // project, so tests running in parallel don't see each other's changes. The
 // first is the site's owner.
-const ROLES = ["status", "note", "emails", "follow", "firm-follow", "settings", "practice", "city", ...Array.from({ length: 16 }, (_, i) => `board${i + 1}`), "invite1", "invite2", "invite3", "invite4", "plan1", "plan2", "saved1", "share1"];
+const ROLES = ["status", "note", "emails", "follow", "firm-follow", "settings", "practice", "city", ...Array.from({ length: 16 }, (_, i) => `board${i + 1}`), "invite1", "invite2", "invite3", "invite4", "plan1", "plan2", "saved1", "share1", "sectors", "sectors-set"];
 export const PEOPLE = [...ROLES.flatMap((role) => PROJECTS.map((p) => `${role}-${p}`)), "reader"];
 
 export async function admin(method, path, body) {

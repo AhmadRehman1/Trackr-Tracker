@@ -1,6 +1,7 @@
 import { DEFAULT_TYPES, FINISHED, IN_PROGRESS, NEW_DAYS, OPENING_DAYS, SOON_DAYS, TYPES } from "./constants.js";
 import { citiesOf, closesWithin, dateOf, daysUntil, expectedOpening, formatDate, isOpenNow, isOver, isRolling, nextDateOf, openState, opensWithin } from "./dates.js";
 import { campusAllowed, campusOf, sameUniversity } from "./universities.js";
+import { inSectors, resolveSectors } from "./sectors.js";
 import { firstYearsOf, tagWords } from "./tags.js";
 
 export { campusOf };
@@ -67,6 +68,7 @@ const KIND_WORDS = {
   "Summer internship": "summer internship internships",
   "Off-cycle internship": "off cycle internship internships",
   Internship: "internship internships",
+  "Vacation scheme": "vacation scheme vacation schemes vac scheme",
   Placement: "placement placements placement year industrial placement",
   "Work experience": "work experience",
   Event: "event events",
@@ -159,6 +161,18 @@ export function resolveType(view, me) {
   if (view.q.trim()) return "all";
   const mine = (me?.types ?? DEFAULT_TYPES).map((id) => (id === "insight" ? "spring" : id));
   return TYPES.find((t) => t.tab !== false && mine.includes(t.id))?.id ?? "spring";
+}
+
+/**
+ * The tab to open on when you haven't picked one: resolveType's, unless this
+ * list has nothing under it (UK Law has no spring weeks): then the first of
+ * your others that has something, else the first tab that does.
+ */
+export function openingType(view, me, counts) {
+  const type = resolveType(view, me);
+  if (view.type !== "auto" || !counts || counts[type] || filtersOn(view)) return type;
+  const tabs = TYPES.filter((t) => t.kinds && t.tab !== false && counts[t.id] > 0);
+  return (tabs.find((t) => (me?.types ?? DEFAULT_TYPES).includes(t.id)) ?? tabs[0])?.id ?? type;
 }
 
 /** The kinds of listing someone is applying for (from their types), as the tabs group them. */
@@ -271,9 +285,11 @@ export function marksOf(firms, sort, lightOf) {
 export function matchingListings(data, view) {
   const statusOf = (key) => data.progress[key]?.status ?? "not_started";
   const type = TYPES.find((t) => t.id === view.type) ?? TYPES.at(-1);
+  // UK Finance, UK Law...: the one picked, else your own. What you're tracking shows whichever list it's in.
+  const sectors = resolveSectors(view, data.me);
   let words = searchWords(view.q);
   const keep = (l) => {
-    if (!l.active && statusOf(l.key) === "not_started") return false;
+    if (statusOf(l.key) === "not_started" && (!l.active || !inSectors(l, sectors))) return false;
     if (type.kinds && !type.kinds.includes(l.kind)) return false;
     if (view.firstYears && firstYearsOf(l) !== "yes") return false;
     if (view.area && !l.tags?.includes(view.area)) return false;

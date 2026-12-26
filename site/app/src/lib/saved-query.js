@@ -1,4 +1,5 @@
 import { DEFAULT_VIEW, TOGGLES, TYPES } from "./constants.js";
+import { SECTORS } from "./sectors.js";
 import { searchWithView, viewFromSearch } from "./viewUrl.js";
 
 // Saved searches: shared by the list (Browse.jsx), the Worker, which keeps
@@ -20,7 +21,8 @@ export const worthSaving = (query) => !["", "?type=all"].includes(query);
 export function nameOf(query) {
   const v = { ...DEFAULT_VIEW, ...viewFromSearch(query) };
   const type = TYPES.find((t) => t.id === v.type && t.id !== "all");
-  const parts = [v.q && `“${v.q}”`, type?.label, v.area, v.firm, v.group && `for ${v.group}`, v.city, ...TOGGLES.filter((t) => v[t.id]).map((t) => t.label), v.allCampuses && "every campus’s events"].filter(Boolean);
+  const sector = SECTORS.find((s) => s.id === v.sector)?.label;
+  const parts = [v.q && `“${v.q}”`, sector, type?.label, v.area, v.firm, v.group && `for ${v.group}`, v.city, ...TOGGLES.filter((t) => v[t.id]).map((t) => t.label), v.allCampuses && "every campus’s events"].filter(Boolean);
   const name = parts.map((p, i) => (i && !/^(?:[A-Z]{2}|“)/.test(p) && ![v.area, v.firm, v.city].includes(p) && !p.startsWith("for ") ? p.charAt(0).toLowerCase() + p.slice(1) : p)).join(", ");
   return name || "Everything";
 }

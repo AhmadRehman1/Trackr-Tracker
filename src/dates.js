@@ -40,6 +40,8 @@ export function toIsoDate(value) {
   const text = String(value).trim();
   const m = /^(\d{4})-(\d{2})-(\d{2})(T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?)?$/i.exec(text);
   if (!m) return null;
+  // A mistyped year ("0206-11-18", a real one on The Trackr) isn't a date to go by.
+  if (Number(m[1]) < 2000) return null;
   const date = validDate(Number(m[1]), Number(m[2]), Number(m[3]));
   if (!date || !m[4]) return date;
   // Without an offset, a time is London's own.

@@ -4,6 +4,7 @@
 // address (?ref=, utm_source) is left as it is.
 import { DEFAULT_VIEW, TYPES } from "./constants.js";
 import { CITIES } from "./dates.js";
+import { SECTOR_IDS } from "./sectors.js";
 import { TAGS } from "./tags.js";
 
 // Switches: the view's name -> the address's.
@@ -22,7 +23,7 @@ const SORTS = ["open", "date", "new", "firm"];
 // Menus: the view's name -> the address's, and the tag group it picks from.
 const MENUS = { area: ["area", "area"], firm: ["firm", "firm"], group: ["for", "group"] };
 
-const PARAMS = ["q", "type", "status", "sort", "city", ...Object.values(MENUS).map(([p]) => p), ...Object.values(SWITCHES)];
+const PARAMS = ["q", "sector", "type", "status", "sort", "city", ...Object.values(MENUS).map(([p]) => p), ...Object.values(SWITCHES)];
 
 const same = (a, b) => a.toLowerCase() === String(b ?? "").toLowerCase();
 
@@ -32,6 +33,8 @@ export function viewFromSearch(search) {
   const view = {};
   const q = params.get("q")?.slice(0, 80);
   if (q) view.q = q;
+  const sector = [...SECTOR_IDS, "all"].find((s) => same(s, params.get("sector")));
+  if (sector) view.sector = sector;
   const type = TYPES.find((t) => same(t.id, params.get("type")))?.id;
   if (type) view.type = type;
   const status = STATUSES.find((s) => same(s, params.get("status")));
@@ -53,6 +56,7 @@ export function searchWithView(search, view) {
   const params = new URLSearchParams(search);
   for (const p of PARAMS) params.delete(p);
   if (view.q?.trim()) params.set("q", view.q.trim());
+  if (view.sector) params.set("sector", view.sector);
   if (view.type && view.type !== DEFAULT_VIEW.type) params.set("type", view.type);
   if (view.status && view.status !== DEFAULT_VIEW.status) params.set("status", view.status);
   if (view.sort && view.sort !== DEFAULT_VIEW.sort) params.set("sort", view.sort);

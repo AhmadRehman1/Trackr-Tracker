@@ -3,6 +3,7 @@ import { useApp } from "../App.jsx";
 import { store } from "../lib/storage.js";
 import { daysUntil } from "../lib/dates.js";
 import { EMAIL_TYPES, FREQUENCY_OPTIONS, YEARS, pickType, typePicked } from "../lib/constants.js";
+import { SECTORS } from "../lib/sectors.js";
 import UniversitySelect from "./UniversitySelect.jsx";
 
 /** Settings: your name, university, year and emails, the app, your calendar, a new link, and deleting your tracker. */
@@ -18,7 +19,7 @@ export default function Settings() {
   const [version, setVersion] = useState(0);
   const savedHere = useRef(false);
   const frequency = me?.emailsOn === false ? "off" : me?.frequency;
-  const shape = `${me?.shareTimings}|${me?.name}|${frequency}|${(me?.types ?? []).join()}|${me?.university}|${me?.year}`;
+  const shape = `${me?.shareTimings}|${me?.name}|${frequency}|${(me?.types ?? []).join()}|${me?.university}|${me?.year}|${(me?.sectors ?? []).join()}`;
   useEffect(() => {
     if (savedHere.current) savedHere.current = false;
     else {
@@ -37,7 +38,12 @@ export default function Settings() {
       setNote({ text: "Pick at least one type.", error: true });
       return;
     }
-    const body = { name: form.name.value.trim(), types, emailsOn: chosen !== "off", university: form.university.value || null, year: form.year.value || null, shareTimings: form.shareTimings.checked };
+    const sectors = SECTORS.map((s) => s.id).filter((id) => form.querySelector(`input[name="sectors"][value="${id}"]:checked`));
+    if (sectors.length === 0) {
+      setNote({ text: "Pick at least one list.", error: true });
+      return;
+    }
+    const body = { name: form.name.value.trim(), types, sectors, emailsOn: chosen !== "off", university: form.university.value || null, year: form.year.value || null, shareTimings: form.shareTimings.checked };
     if (chosen !== "off") body.frequency = chosen;
     try {
       const updated = await call("PUT", "/api/me/settings", body);
@@ -118,6 +124,23 @@ export default function Settings() {
                   <span className="onb-text">
                     <strong>{o.label}</strong>
                     <span>{o.note}</span>
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <fieldset className="set-group" id="set-sectors">
+            <div className="set-group-head">
+              <legend>Your lists</legend>
+              <p>Your tracker and your emails only cover these. What you’re already tracking stays, whichever you pick.</p>
+            </div>
+            <div className="set-group-body onb-options two">
+              {SECTORS.map((s) => (
+                <label className="onb-option" key={s.id}>
+                  <input type="checkbox" name="sectors" value={s.id} defaultChecked={(me.sectors ?? []).includes(s.id)} />
+                  <span className="onb-text">
+                    <strong>{s.label}</strong>
+                    <span>{s.note}</span>
                   </span>
                 </label>
               ))}

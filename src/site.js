@@ -71,9 +71,13 @@ function admin(cfg, method, path, body) {
  */
 export async function uploadListings(cfg, entries, sourceNames = {}, sources = undefined, merges = [], retire = [], partly = {}) {
   const seenAt = new Date().toISOString();
-  const listings = entries.map((e) => toListing(e, sourceNames));
-  for (let i = 0; i < listings.length; i += CHUNK) {
-    await admin(cfg, "POST", "/api/admin/listings", { listings: listings.slice(i, i + CHUNK), seenAt });
+  // The first run of a new list adds hundreds that have been open for months:
+  // `quietly` says so, so the site doesn't call them "New this week".
+  for (const quietly of [false, true]) {
+    const listings = entries.filter((e) => !!e.quietly === quietly).map((e) => toListing(e, sourceNames));
+    for (let i = 0; i < listings.length; i += CHUNK) {
+      await admin(cfg, "POST", "/api/admin/listings", { listings: listings.slice(i, i + CHUNK), seenAt, ...(quietly && { quietly }) });
+    }
   }
   // Before retiring: people tracking a listing that's now shown under another
   // site's copy keep their progress, on that copy.
@@ -81,7 +85,7 @@ export async function uploadListings(cfg, entries, sourceNames = {}, sources = u
     await admin(cfg, "POST", "/api/admin/listings/merge", { pairs: merges.slice(i, i + CHUNK) });
   }
   const { retired } = await admin(cfg, "POST", "/api/admin/listings/retire", { seenAt, sources, ...(retire.length && { keys: retire }), ...(Object.keys(partly).length && { partly }) });
-  return { uploaded: listings.length, retired };
+  return { uploaded: entries.length, retired };
 }
 
 /** How each source fared today, for the owner's Stats tab: [{ name, status, listed, note? }]. */
@@ -97,6 +101,8 @@ export function toListing(e, sourceNames = {}) {
     title: e.title,
     url: e.url,
     kind: e.kind ?? null,
+    // Which of the site's lists it's in (src/sectors.js); UK Finance alone goes without saying.
+    ...(e.sectors?.length && e.sectors.join() !== "finance" ? { sectors: e.sectors } : {}),
     deadline: e.deadline ?? null,
     eventDate: e.eventDate ?? null,
     // When applications opened, whether the firm may close early, and who

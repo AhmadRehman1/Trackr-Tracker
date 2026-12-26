@@ -16,7 +16,8 @@ const LEGACY_SOURCE_ID = "trackr";
  *   lastDailyRun: the date (YYYY-MM-DD, UTC) of the last full run
  *   notOpen: Set<key> of listings that weren't open for applications yet
  *   widened: Set of source ids whose internships and placements have been
- *            through one run (until then they're added without announcing them)
+ *            through one run (until then they're added without announcing them);
+ *            "<id>/sectors" once its UK Law and UK Engineering have been too
  *   years: { [key]: { at, first, quote } }: what each internship's or
  *          placement's own page said about first years (src/years.js), so
  *          each page is read once

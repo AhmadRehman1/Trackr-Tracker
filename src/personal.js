@@ -5,6 +5,7 @@ import { found } from "../site/app/src/lib/saved.js";
 import { nameOf } from "../site/app/src/lib/saved-query.js";
 import { campusAllowed } from "../site/app/src/lib/universities.js";
 import { expectedOpening } from "./links.js";
+import { DEFAULT_SECTORS, inSectors } from "../site/app/src/lib/sectors.js";
 import { WIDE_KINDS } from "../site/app/src/lib/tags.js";
 
 // Programmes someone follows that close soon ("Yours, closing soon", at the
@@ -29,7 +30,7 @@ const WEEK_MS = 7 * 86_400_000;
 const DEFAULT_TYPES = ["spring", "insight", "work", "events"];
 
 /**
- * person: { types (ids, or null = not chosen yet: the first-year types), frequency, progress, welcomedAt, university }.
+ * person: { types (ids, or null = not chosen yet: the first-year types), sectors (their lists, or null: UK Finance), frequency, progress, welcomedAt, university }.
  * Campus events only come at the person's own university, as on the site.
  * sections: today's new listings [{ name, sourceId, firstScan, entries }].
  * firstSeen: { firstUpload, firstSeen: { key: ISO } } for weekly roundups.
@@ -58,7 +59,9 @@ export function emailFor(person, { sections, current, freshKeys, listings, first
   const inFirstYear = ["first", "school"].includes(person.year);
   const notForThem = (e) => inFirstYear && e.firstYears === "no" && !WIDE_KINDS.includes(e.kind);
   const ofType = (e) => (types.includes(typeGroupOf(e).id) && !notForThem(e)) || forFirstYears(e);
-  const wanted = (e) => ofType(e) && campusAllowed(e, person.university);
+  // Only the lists they're on (UK Finance, UK Law...): UK Finance until they say.
+  const sectors = person.sectors ?? DEFAULT_SECTORS;
+  const wanted = (e) => ofType(e) && inSectors(e, sectors) && campusAllowed(e, person.university);
   const done = doneKeys(person);
   const keep = (e) => wanted(e) && !done.has(e.key);
   const weekly = person.frequency === "weekly";
@@ -96,7 +99,7 @@ export function emailFor(person, { sections, current, freshKeys, listings, first
   const matched = new Map();
   for (const query of person.searches ?? []) {
     const listings = pool.filter((e) => !done.has(e.key) && notAlert(e)).map((e) => ({ ...toListing(e), active: true }));
-    for (const l of found(query, { listings, me: { university: person.university } })) if (!matched.has(l.key)) matched.set(l.key, nameOf(query));
+    for (const l of found(query, { listings, me: { university: person.university, sectors } })) if (!matched.has(l.key)) matched.set(l.key, nameOf(query));
   }
   const saved = pool.filter((e) => matched.has(e.key)).map((e) => ({ ...e, savedSearch: matched.get(e.key) }));
   const savedSection = saved.length > 0 ? [{ name: "New for your saved searches", sourceId: "saved", firstScan: false, entries: saved }] : [];

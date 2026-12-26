@@ -22,6 +22,7 @@
 
 import { TYPES } from "../app/src/lib/types.js";
 import { campusOf, sameUniversity } from "../app/src/lib/universities.js";
+import { SECTOR_IDS } from "../app/src/lib/sectors.js";
 import { firstYearsOf, tagWords, WIDE_KINDS } from "../app/src/lib/tags.js";
 import { isOpen } from "./seo.js";
 import { isRolling } from "../app/src/lib/dates.js";
@@ -46,7 +47,7 @@ const MAX_WORDS = 8;
 const MAX_UNIVERSITY = 80;
 const TIMEOUT_MS = 20_000;
 
-const ABOUT = `You help UK university students find programmes to apply to on a listings site: spring weeks, insight days, work experience, events, internships and placement years, mostly in finance (investment banking, markets, trading, asset management, insurance, accountancy), and also consulting and technology.`;
+const ABOUT = `You help UK university students find programmes to apply to on a listings site: spring weeks, insight days, work experience, events, internships and placement years, in finance (investment banking, markets, trading, asset management, insurance, accountancy, consulting), technology, law (vacation schemes) and engineering, which includes science and research.`;
 
 export const SEARCH_RULES = `${ABOUT}
 
@@ -104,7 +105,9 @@ export function readRequest(input) {
     throw new SuggestError(400, "Pick at least one kind of programme");
   }
   const university = typeof input.university === "string" ? input.university.trim().slice(0, MAX_UNIVERSITY) || null : null;
-  return { ask, types: SUGGEST_TYPE_IDS.filter((t) => types.includes(t)), university };
+  // Which lists to look in (UK Finance, UK Law...): all four when it doesn't say.
+  const sectors = Array.isArray(input.sectors) ? SECTOR_IDS.filter((s) => input.sectors.includes(s)) : [];
+  return { ask, types: SUGGEST_TYPE_IDS.filter((t) => types.includes(t)), university, sectors: sectors.length ? sectors : null };
 }
 
 /** The listing kinds of these types ("Spring week", "Insight day"...). */

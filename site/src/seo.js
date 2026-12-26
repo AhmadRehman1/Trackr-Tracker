@@ -44,7 +44,11 @@ export const esc = (text) =>
 // One formatter, made once: toLocaleDateString makes a new one for every date,
 // which over ~1,500 listings is most of a page's CPU time.
 const DAY = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
-export const day = (iso) => DAY.format(new Date(`${iso}T00:00:00Z`));
+/** "4 Jan 2027", or "" for a date that isn't one: one bad listing mustn't take down the page every visitor sees. */
+export const day = (iso) => {
+  const at = new Date(`${iso}T00:00:00Z`);
+  return Number.isNaN(at.getTime()) ? "" : DAY.format(at);
+};
 
 /**
  * Taking applications: a closing date still ahead, or rolling. The app's own
@@ -65,7 +69,7 @@ export const nextDate = (l) => l.deadline ?? l.eventDate ?? "9999";
 
 function item(l) {
   const title = displayTitle(l);
-  const when = l.deadline ? `Closes ${day(l.deadline)}` : l.eventDate ? day(l.eventDate) : null;
+  const when = l.deadline && day(l.deadline) ? `Closes ${day(l.deadline)}` : l.eventDate ? day(l.eventDate) : null;
   const meta = [l.kind, when, l.details].filter(Boolean).map(esc).join(" · ");
   const link = /^https?:\/\//i.test(l.url ?? "") ? `<a href="${esc(l.url)}" rel="noopener">${esc(title)}</a>` : esc(title);
   const firm = namesAFirm(l.company) && slugOf(firmName(l.company));

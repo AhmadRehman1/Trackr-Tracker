@@ -3,6 +3,7 @@ import { isFirstYearTitle, isUnwantedTitle, kindFromTitle, studentRoleKind } fro
 import { parseDayMonthYear } from "../dates.js";
 import { fromText } from "../application.js";
 import { fromRelevantFor, readYears } from "../years.js";
+import { addSectors, sectorsThatFit } from "../sectors.js";
 
 // Higherin (formerly RateMyPlacement). Its search pages return JSON when
 // requested as XHR, which is what the site's own Vue frontend does.
@@ -19,8 +20,17 @@ const SECTIONS = [
   { path: "placements", wide: "placement", optional: true, roles: ["banking-parent", "financial", "accountancy-tax"] },
 ];
 
-// Higherin job-role filters to search within; law, engineering etc. are left out.
+// Higherin job-role filters to search within for UK Finance.
 const ROLE_SLUGS = ["banking-parent", "financial", "accountancy-tax", "business"];
+
+// The roles read for the other lists (src/sectors.js). Employers tick roles
+// loosely (a car-hire firm's management scheme is under law, IT and science),
+// so each listing's title has to fit the list as well.
+const OTHER_ROLES = [
+  ...["computer-science", "software-engineering", "information-technology", "cyber-security", "artificial-intelligence", "data-analysis"].map((role) => ({ role, sector: "tech" })),
+  ...["commercial-law", "corporate-law", "legal-law", "intellectual-property-law"].map((role) => ({ role, sector: "law" })),
+  ...["engineering-manufacturing", "science", "sciences", "chemistry", "pharmaceutical", "environmental-science", "research"].map((role) => ({ role, sector: "engineering" })),
+];
 
 const MAX_PAGES = 20;
 
@@ -36,7 +46,10 @@ export default {
     let partial = false;
 
     for (const section of SECTIONS) {
-      roles: for (const role of section.roles ?? ROLE_SLUGS) {
+      const roles = [...(section.roles ?? ROLE_SLUGS).map((role) => ({ role, sector: "finance" })), ...OTHER_ROLES];
+      // A role Higherin has renamed answers with the whole section, not an error: how many pages that is.
+      let wholeSection = null;
+      roles: for (const { role, sector } of roles) {
         for (let page = 1; page <= MAX_PAGES; page++) {
           let data;
           try {
@@ -44,20 +57,32 @@ export default {
               headers: { "X-Requested-With": "XMLHttpRequest" },
             });
           } catch (err) {
-            if (!section.optional) throw err;
+            if (!section.optional && sector === "finance") throw err;
             warnings.push(`couldn't read its ${section.path} (${err.message})`);
             partial = true;
             break roles;
           }
+          if (sector !== "finance" && page === 1 && data.meta?.pagination?.lastPage > 1) {
+            wholeSection ??= await pagesOf(section.path);
+            if (data.meta.pagination.lastPage >= wholeSection) {
+              warnings.push(`its ${role} role isn't there any more (it answers with every ${section.path} listing), so it was skipped`);
+              break;
+            }
+          }
 
           for (const job of data.data ?? []) {
-            if (entries.has(job.id)) continue;
+            if (sector !== "finance" && sectorsThatFit([sector], job.jobTitle).length === 0) continue;
+            if (entries.has(job.id)) {
+              addSectors(entries.get(job.id), [sector]);
+              continue;
+            }
+            const read = { sectors: [sector] };
             // In the internships and placements sections, a listing open to first
           // years is still an internship unless its title says it's a spring week
           // or the like (relevantFor marks most of them "1st-year" too).
-          const firstYear = isForFirstYears(job) && (!section.wide || isFirstYearTitle(job.jobTitle));
+          const firstYear = isForFirstYears(job, read) && (!section.wide || isFirstYearTitle(job.jobTitle));
             // An internship or placement: by its title, else by the section it's in.
-            const wideKind = !firstYear && section.wide ? studentRoleKind(job.jobTitle) ?? studentRoleKind(`${job.jobTitle} ${section.wide}`) : null;
+            const wideKind = !firstYear && section.wide ? studentRoleKind(job.jobTitle, new Date(), read) ?? studentRoleKind(`${job.jobTitle} ${section.wide}`, new Date(), read) : null;
             if (firstYear || wideKind) {
               // `deadline` is text: "31st January 2027", "Ongoing", or null.
               const deadline = parseDayMonthYear(job.deadline);
@@ -67,6 +92,7 @@ export default {
                 // "Register Your Interest - ..." is handled for every source in src/index.js.
                 title: job.jobTitle,
                 url: job.url,
+                sectors: [sector],
                 ...(firstYear ? { kind: kindFromTitle(job.jobTitle, "Insight programme") } : { kind: wideKind, wide: true }),
                 deadline,
                 details: [
@@ -117,6 +143,12 @@ export default {
   },
 };
 
+/** How many pages a whole section has: what a role that doesn't exist answers with. */
+async function pagesOf(path) {
+  const data = await fetchJson(`${BASE_URL}/${path}/no-such-role?page=1`, { headers: { "X-Requested-With": "XMLHttpRequest" } });
+  return data.meta?.pagination?.lastPage ?? Infinity;
+}
+
 function jobPostingDescription(html) {
   for (const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
     try {
@@ -131,8 +163,8 @@ function jobPostingDescription(html) {
 
 // `relevantFor` is e.g. "1st-year and 2nd-year"; when an employer fills it in
 // it's authoritative, otherwise fall back to the title.
-function isForFirstYears(job) {
-  if (isUnwantedTitle(job.jobTitle)) return false;
+function isForFirstYears(job, read) {
+  if (isUnwantedTitle(job.jobTitle, new Date(), read)) return false;
   if (job.relevantFor) return /1st-year/.test(job.relevantFor);
   return isFirstYearTitle(job.jobTitle);
 }

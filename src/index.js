@@ -12,6 +12,8 @@ import { companyKey, isKnownCompany } from "./filters.js";
 import { checkListings, dropClosed, dropCrossSourceDuplicates, dropListings, dropPastRounds, dropRemovedOnRequest, fullyLoaded, noteOtherDates, partlyLoaded, runHealth, tidyEntry } from "./pipeline.js";
 import { withFirmTests } from "./firm-tests.js";
 import { tagsFor } from "./tags.js";
+import { sectorsFromFirms, sectorsFromTags, shareSectors } from "./sectors.js";
+import { DEFAULT_SECTORS, inSectors } from "../site/app/src/lib/sectors.js";
 import { firstYearsOf, firstYearsSince, isWide, readYearsFromPages, shareYears } from "./years.js";
 import { writeFile } from "node:fs/promises";
 import { loadState, saveState } from "./state.js";
@@ -188,9 +190,13 @@ async function main() {
   const everything = results.flatMap((r) => r.entries ?? []);
   shareYears(everything);
   const yearsRead = await readYearsFromPages(everything, state.years);
+  // Which of the site's lists each is in: what its source said, the firm's other listings, then its tags.
+  shareSectors(everything);
+  sectorsFromFirms(everything);
   for (const e of everything) {
     Object.assign(e, firstYearsOf(e));
     e.tags = tagsFor(e);
+    sectorsFromTags(e);
   }
   logFirstYears(everything, yearsRead);
   // Before anything goes live: past dates, HTML codes, one firm under several names, duplicates.
@@ -216,7 +222,10 @@ async function main() {
     // announcing them: hundreds at once isn't news, and nobody asked for it.
     // Per source, since each one starts listing them on a different day.
     // The same for a careers board read for the first time.
-    const quiet = (e) => e.wide && ((state.widened !== null && !state.widened.has(r.source.id)) || e.firstRead);
+    // And the first run that lists UK Law and UK Engineering: `quietly` also
+    // keeps them out of "New this week" on the site (src/site.js).
+    for (const e of r.entries) if (state.widened !== null && !state.widened.has(sectorsMark(r)) && !inSectors(e, DEFAULT_SECTORS)) e.quietly = true;
+    const quiet = (e) => e.quietly || (e.wide && ((state.widened !== null && !state.widened.has(r.source.id)) || e.firstRead));
     let fresh = r.entries.filter((e) => !e.duplicate && !previous?.has(e.key) && !quiet(e));
     // A source that suddenly has a flood of new listings has almost certainly
     // changed (or been read wrongly), not had a busy day: they're added to the
@@ -351,7 +360,10 @@ async function main() {
       console.warn(`Warning: couldn't close the old checklist issue: ${err.message}`);
     }
   }
-  if (!sentViaSite && !REFRESH_ONLY) await emailWithoutSite({ current, sections: plain.sections, freshKeys: plain.freshKeys, warnings, done, tracker });
+  // Without the website nobody's lists are known, so it's UK Finance, as everyone's was to begin with.
+  const forEveryone = (entries) => entries.filter((e) => inSectors(e, DEFAULT_SECTORS));
+  const plainSections = plain.sections.map((s) => ({ ...s, entries: forEveryone(s.entries) })).filter((s) => s.entries.length > 0);
+  if (!sentViaSite && !REFRESH_ONLY) await emailWithoutSite({ current: forEveryone(current), sections: plainSections, freshKeys: plain.freshKeys, warnings, done, tracker });
   if (!siteConfigured() && process.env.SEND_LINK_TO?.trim()) {
     console.warn("Warning: new tracker links need the website set up first (see the README's Morning setup).");
   }
@@ -376,7 +388,8 @@ async function main() {
     siteImported,
     lastDailyRun: today(),
     // Every source checked today has now been through a run that lists internships and placements.
-    widened: [...new Set([...(state.widened ?? []), ...results.filter((r) => !r.error).map((r) => r.source.id)])],
+    // (and, as "trackr/sectors", one that lists UK Law and UK Engineering).
+    widened: [...new Set([...(state.widened ?? []), ...results.filter((r) => !r.error).flatMap((r) => (r.partial?.includes(`${r.source.id}:`) ? [r.source.id] : [r.source.id, sectorsMark(r)]))])],
     // Not open yet, kept for a source that failed this run.
     notOpen: [...notOpen, ...[...state.notOpen].filter((key) => failedIds.has(key.split(":")[0]) || partial.some((p) => key.startsWith(p)))],
     // What listings' pages said about first years, kept the same way.
@@ -394,6 +407,9 @@ async function main() {
     results.map((r) => ({ ...r, entries: (r.entries ?? []).filter((e) => !e.duplicate) })),
   );
 }
+
+/** How data/state.json says a source has been through a run that lists UK Law and UK Engineering. */
+const sectorsMark = (r) => `${r.source.id}/sectors`;
 
 /**
  * With the tracker website: uploads the listings, syncs the people

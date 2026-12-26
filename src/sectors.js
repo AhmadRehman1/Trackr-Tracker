@@ -1,0 +1,74 @@
+// Which of the site's four lists each listing is in (site/app/src/lib/sectors.js):
+// UK Finance, UK Tech, UK Law and UK Engineering (with science). A source says
+// what it can ("sectors" on its entries); this adds what the title, firm and
+// tags say, and works out the rest.
+import { companyKey } from "./filters.js";
+import { SECTOR_IDS } from "../site/app/src/lib/sectors.js";
+
+/** The ids in the site's order, without repeats. */
+export const inOrder = (ids) => SECTOR_IDS.filter((id) => ids.includes(id));
+
+/** Adds `more` to the lists an entry is in. */
+export function addSectors(e, more = []) {
+  e.sectors = inOrder([...(e.sectors ?? []), ...more]);
+  return e;
+}
+
+/**
+ * A programme two sites list, or one site lists twice, is in every list
+ * either copy is in: found under Engineering on one and Finance on another,
+ * it's in both.
+ */
+export function shareSectors(entries) {
+  for (const e of entries) {
+    let root = e.duplicateOf;
+    for (let hops = 0; root?.duplicateOf && hops < 10; hops++) root = root.duplicateOf;
+    if (root && root !== e && e.sectors?.length) addSectors(root, e.sectors);
+  }
+}
+
+/**
+ * A firm's own careers board doesn't say which list its programmes are for,
+ * so they go where the other sites put that firm (Lubrizol's: Engineering).
+ * A firm no other site has is in UK Finance, which the boards were first
+ * chosen for. Run after shareSectors, before the tags.
+ */
+export function sectorsFromFirms(entries) {
+  const byFirm = new Map();
+  for (const e of entries) {
+    if (!e.sectors?.length) continue;
+    const key = companyKey(e.company);
+    byFirm.set(key, inOrder([...(byFirm.get(key) ?? []), ...e.sectors]));
+  }
+  for (const e of entries) if (!e.sectors?.length) e.sectors = byFirm.get(companyKey(e.company)) ?? ["finance"];
+}
+
+// Jobs in an engineering, science or tech firm that aren't engineering,
+// science or tech, which job sites file under every sector the firm ticks.
+const OFFICE_JOB =
+  /\b(?:marketing|brand|sales|retail|store|hr|human resources|people|talent|recruitment|communications?|pr|events?|customer|business support|procurement|buying|merchandis\w+|branding|apparel|press|membership|bids?|collections|project associate|business (?:capture|development)|government affairs|public affairs|content|pre-launch|management placement|area manager|finance|financial|accounting|accountan\w+|legal|law|market access|commercial|portfolio management|programme management|teaching|graphic|fashion|veterinary|vet|salesforce)\b/i;
+const TECH_TITLE =
+  /technolog|\btech\b|software|developer|\bdev ?ops\b|\bsre\b|cyber|cloud|\bdata\b|analytics|machine learning|\bml\b|\bai\b|artificial intelligence|comput(?:er|ing)|digital|\bit\b (?:\w+ ){0,2}(?:support|project|placement|intern|internship|risk|relationship|operat\w+|business|service\w*|summer|industrial)|information (?:security|systems|technology)|network(?:ing)? (?:engineer|security)|programmer|full[\s-]*stack|front[\s-]*end|back[\s-]*end|firmware|\bux\b|technical support/i;
+/** Whether a title belongs under UK Engineering (and science) when a job site's own sector is all there is to go on. */
+export const fitsEngineering = (title) => !OFFICE_JOB.test(title ?? "");
+/** The same for UK Tech, which job sites file almost anything under ("Supply Chain Placement"): the title has to say so. */
+export const fitsTech = (title) => TECH_TITLE.test(title ?? "") && !OFFICE_JOB.test(title ?? "");
+/** The same for UK Law. */
+export const fitsLaw = (title) => /\blaw\b|\blegal\b(?!\s*(?:&|and)\s*general)|solicitor|vacation\s*(?:scheme|placement)|paralegal|barrister|intellectual property|patent/i.test(title ?? "");
+
+/** The lists a job site's sectors come to, once each is checked against the title. UK Finance is taken as it says. */
+export function sectorsThatFit(ids, title) {
+  return inOrder(ids.filter((id) => id === "finance" || { law: fitsLaw, tech: fitsTech, engineering: fitsEngineering }[id](title)));
+}
+
+const TECH_TAGS = ["Technology", "Data and AI", "Tech company"];
+const LAW_TITLE = /\blaw\b|\blegal\b(?!\s*(?:&|and)\s*general)|solicitor|vacation\s*schemes?\b.*\blaw|paralegal/i;
+
+/** What a listing's tags and title add: a bank's software internship is in UK Tech as well as UK Finance. */
+export function sectorsFromTags(e) {
+  const tags = e.tags ?? [];
+  if (tags.some((t) => TECH_TAGS.includes(t))) addSectors(e, ["tech"]);
+  if (tags.includes("Engineering") || tags.includes("Science and research")) addSectors(e, ["engineering"]);
+  if (LAW_TITLE.test(e.title ?? "")) addSectors(e, ["law"]);
+  return e;
+}

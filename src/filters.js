@@ -16,8 +16,16 @@ const FIRST_YEAR_TITLE =
 const NOT_FIRST_YEAR =
   /penultimate|final[\s-]*year|\bgraduate\b|apprentice|school[\s-]*leaver|sixth[\s-]*form|\byear\s*1[23]\b|first[\s-]*year\s+(associate|analyst|trainee)|\b(manager|director|head of|senior|vice president)\b/i;
 
-// The aggregators mix in law, teaching etc.; this watcher is finance-focused.
-const OFF_TOPIC = /\btrackr academy\b|\blaw\b|\blegal\b(?!\s*(?:&|and)\s*general)|solicitor|training contract|pupillage|teaching|nursing|clinical/i;
+// The aggregators mix in teaching, nursing etc.: never listed. Law is only for
+// UK Law and clinical research only for UK Engineering (which has science), so
+// they're off topic unless the source is reading for that list (`sectors`).
+const OFF_TOPIC = /\btrackr academy\b|training contract|pupillage|teaching|nursing/i;
+const LAW = /\blaw\b|\blegal\b(?!\s*(?:&|and)\s*general)|solicitor/i;
+const CLINICAL = /clinical/i;
+
+function isOffTopic(title, sectors = []) {
+  return OFF_TOPIC.test(title) || (LAW.test(title) && !sectors.includes("law")) || (CLINICAL.test(title) && !sectors.includes("engineering"));
+}
 
 /** True for a spring week / insight / first-year style title that isn't ruled out. */
 export function isFirstYearTitle(title, now = new Date()) {
@@ -29,10 +37,10 @@ export function isFirstYearTitle(title, now = new Date()) {
  * off-topic, or dated to a month that's already over ("... July 2026").
  * `season` is the year a site says the programme runs in (The Trackr's
  * season 2027): then a stale year in the name ("2026 STEM into Spring")
- * doesn't count against it.
+ * doesn't count against it. `sectors`: the lists it's being read for.
  */
-export function isUnwantedTitle(title, now = new Date(), { season = null } = {}) {
-  return NOT_FIRST_YEAR.test(title) || OFF_TOPIC.test(title) || mentionsPastMonth(title, now) || (!season && mentionsPastYear(title, now));
+export function isUnwantedTitle(title, now = new Date(), { season = null, sectors = [] } = {}) {
+  return NOT_FIRST_YEAR.test(title) || isOffTopic(title, sectors) || mentionsPastMonth(title, now) || (!season && mentionsPastYear(title, now));
 }
 
 // Not for someone at university at all, whatever their year.
@@ -43,11 +51,12 @@ const NOT_A_STUDENT_ROLE = /apprentice|school[\s-]*leaver|sixth[\s-]*form|\byear
  * penultimate-year students (and sometimes other years): "penultimate" in a
  * title is expected there, not a reason to drop it.
  */
-export function isUnwantedForAnyYear(title, now = new Date(), { season = null } = {}) {
-  return NOT_A_STUDENT_ROLE.test(title) || OFF_TOPIC.test(title) || mentionsPastMonth(title, now) || (!season && mentionsPastYear(title, now));
+export function isUnwantedForAnyYear(title, now = new Date(), { season = null, sectors = [] } = {}) {
+  return NOT_A_STUDENT_ROLE.test(title) || isOffTopic(title, sectors) || mentionsPastMonth(title, now) || (!season && mentionsPastYear(title, now));
 }
 
 // Internships and placements meant for students, by the words in the title.
+const VACATION_SCHEME = /vacation\s*(?:schemes?|placements?)/i;
 const OFF_CYCLE = /off[\s-]*cycle/i;
 const PLACEMENT = /placement|year\s*in\s*industry|sandwich\s*year|industrial\s*(?:training|year)/i;
 const SUMMER = /\bintern(?:ship)?s?\b|summer\s*(?:analyst|programme|program|scheme|vacation)|vacation\s*scheme/i;
@@ -70,6 +79,8 @@ export function notForStudents(title) {
 
 export function studentRoleKind(title, now = new Date(), opts = {}) {
   if (!title || NOT_A_STUDENT.test(title) || ABROAD.test(title) || isUnwantedForAnyYear(title, now, opts)) return null;
+  // Law firms' week or two inside the firm (Deloitte and EY call some summer internships this too).
+  if (opts.sectors?.includes("law") && VACATION_SCHEME.test(title)) return "Vacation scheme";
   if (OFF_CYCLE.test(title)) return "Off-cycle internship";
   if (PLACEMENT.test(title)) return "Placement";
   if (SUMMER.test(title)) return "Summer internship";
@@ -343,6 +354,16 @@ const SAME_FIRM = {
   "national energy system operator": "neso",
   "national energy system operator neso": "neso",
   "lane clark peacock": "lcp",
+  // Found 26 Dec 2026, reading for UK Tech, Law and Engineering: names TargetJobs makes from a firm's board.
+  mbdacareers: "mbda",
+  "american honda motor": "honda motor europe",
+  lockheedmartin: "lockheed martin",
+  "ncratleos ext intern emea": "ncr atleos",
+  "amey information services": "amey",
+  "abbott newark pressure vessels": "abbott",
+  "agilent technologies lda uk": "agilent technologies",
+  "surbana jurong private": "robert bird",
+  "wartsila oyj abp": "wartsila",
 };
 
 // The one name a firm is shown under, whichever spelling a site used, by its
@@ -368,6 +389,16 @@ const FIRM_NAMES = {
   crowdstrike: "CrowdStrike",
   bp: "BP",
   hubspot: "HubSpot",
+  mbda: "MBDA",
+  "honda motor europe": "Honda Motor Europe",
+  "lockheed martin": "Lockheed Martin",
+  "ncr atleos": "NCR Atleos",
+  amey: "Amey",
+  abbott: "Abbott",
+  "agilent technologies": "Agilent Technologies",
+  "robert bird": "Robert Bird Group",
+  wartsila: "Wärtsilä",
+  "mccain foods": "McCain Foods",
 };
 
 // Legal endings ("Ltd.", ", Inc", "(UK Branch)") that aren't how a firm is known.

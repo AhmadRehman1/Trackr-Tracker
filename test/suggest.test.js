@@ -55,8 +55,10 @@ test("what the page may ask, and what's refused", () => {
     ask: "M&A at a boutique",
     types: ["spring", "insight", "internships", "placements", "work", "events"],
     university: null,
+    sectors: null,
   });
-  assert.deepEqual(readRequest({ ask: "quant", types: ["internships", "spring"], university: " LSE " }), { ask: "quant", types: ["spring", "internships"], university: "LSE" });
+  assert.deepEqual(readRequest({ ask: "vac schemes", sectors: ["law", "nonsense"] }).sectors, ["law"]);
+  assert.deepEqual(readRequest({ ask: "quant", types: ["internships", "spring"], university: " LSE " }), { ask: "quant", types: ["spring", "internships"], university: "LSE", sectors: null });
   for (const [input, message] of [
     [{}, /Say what you’re looking for/],
     [{ ask: "ab" }, /Say what you’re looking for/],

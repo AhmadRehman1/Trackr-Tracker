@@ -48,7 +48,7 @@ test("the list opens on spring weeks, with a tab for each type and its count, an
 
 test("internships say whether first years can apply, and the list narrows by that, area and kind of firm", async ({ page, viewport }) => {
   await page.goto("/opportunities");
-  await page.locator("#type-chips").getByRole("button", { name: /^Internships 2$/ }).click();
+  await page.locator("#type-chips").getByRole("button", { name: /^Internships 3$/ }).click();
   await expect(page.locator("li.card").filter({ hasText: "2027 Summer Analyst Programme" }).getByText("Open to first years")).toBeVisible();
   await expect(page.locator("li.card").filter({ hasText: "2027 Summer Internship" }).getByText("Open to first years")).toHaveCount(0);
   // Details say how we know, and show the tags.

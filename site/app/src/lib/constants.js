@@ -35,7 +35,7 @@ export const EMAIL_TYPES = [
   { id: "spring", ids: ["spring", "insight"], label: "Spring weeks and insight days", note: "A week, or a day or two, inside a firm. Mostly for first years" },
   { id: "work", label: "Work experience and first-year internships", note: "Paid or unpaid, a few weeks" },
   { id: "events", label: "Events", note: "Talks, networking and campus visits" },
-  { id: "internships", label: "Summer and off-cycle internships", note: "Mostly for penultimate years" },
+  { id: "internships", label: "Summer and off-cycle internships", note: "And law firms’ vacation schemes. Mostly for penultimate years" },
   { id: "placements", label: "Placement years", note: "A year in industry" },
 ];
 const TYPE_ORDER = ["spring", "insight", "work", "events", "internships", "placements"];
@@ -92,7 +92,8 @@ export const ADD_DATE_LABELS = { applied: "Add next step", online_test: "Add tes
 
 // type "auto": the tab for what you're applying for (see resolveType).
 // area and firm: a tag from TAG_GROUPS (lib/tags.js), or "" for any.
-export const DEFAULT_VIEW = { tab: "browse", q: "", type: "auto", firstYears: false, area: "", firm: "", group: "", city: "", early: false, opening: false, openNow: false, soon: false, fresh: false, status: "todo", sort: "open", allCampuses: false, myCampus: false };
+// sector: one of the site's lists (lib/sectors.js), "all", or "" for your own.
+export const DEFAULT_VIEW = { tab: "browse", q: "", sector: "", type: "auto", firstYears: false, area: "", firm: "", group: "", city: "", early: false, opening: false, openNow: false, soon: false, fresh: false, status: "todo", sort: "open", allCampuses: false, myCampus: false };
 
 // Visitors: "/" is the front page, "/opportunities" the live list. With a personal link, "/" is your tracker.
 // "/city" is the front page for anyone, so people with a tracker can see the City too.

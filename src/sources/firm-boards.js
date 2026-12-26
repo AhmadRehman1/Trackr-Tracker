@@ -4,6 +4,7 @@ import { boardId, boardsToRead, readFoundBoards, TOO_MANY } from "../boards.js";
 import { isFirstYearTitle, isUkLocation, kindFromTitle, locationCountry, studentRoleKind } from "../filters.js";
 import { fromText } from "../application.js";
 import { CDR_SPRING_INSIGHT } from "../hand-checked.js";
+import { SCIENCE_SCHEMES } from "../science-schemes.js";
 import { readYears } from "../years.js";
 import { deadlineFromText, today as londonToday, toIsoDate } from "../dates.js";
 import { jobAdvert, newRun, searchJobs } from "../smartrecruiters.js";
@@ -253,7 +254,7 @@ export const PROGRAMMES = [
  */
 export function programmePages(now = new Date()) {
   const today = londonToday(now);
-  return PROGRAMMES.filter((p) => today <= p.until).map(({ until, ...p }) => ({ ...p, direct: true, handKept: true, deadline: p.deadline ?? null }));
+  return [...PROGRAMMES, ...SCIENCE_SCHEMES].filter((p) => today <= p.until).map(({ until, ...p }) => ({ ...p, direct: true, handKept: true, deadline: p.deadline ?? null }));
 }
 
 // Every firm's Workday site is served by Workday itself, which turns away a
