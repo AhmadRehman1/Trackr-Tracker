@@ -126,7 +126,7 @@ jobs:
           path: playwright-report/
           retention-days: 14
 
-  # How fast the list is with a full-size list (1,500 listings) on a slowed
+  # How fast the list is with a full-size list (2,200 listings) on a slowed
   # Android phone, against budgets (e2e/perf.spec.js). Its own job and its
   # own database, so it can't slow down or mix with the tests above.
   speed:

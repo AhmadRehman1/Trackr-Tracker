@@ -1,6 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 
-// Speed checks with a full-size list (e2e/perf.spec.js): 1,500 listings
+// Speed checks with a full-size list (e2e/perf.spec.js): 2,200 listings
 // (e2e/seed-large.js) on an emulated mid-range Android phone with its CPU
 // slowed down. Its own port and database (site/.wrangler/perf), so it never
 // mixes with the main tests' four sample listings.

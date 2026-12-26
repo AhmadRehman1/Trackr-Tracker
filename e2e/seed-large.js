@@ -1,4 +1,4 @@
-// A full-size list for the speed checks (playwright.perf.config.js): 1,500
+// A full-size list for the speed checks (playwright.perf.config.js): 2,200
 // listings from about 600 firms, close to what the live site carries
 // (about 1,460 from 680 firms in November 2026). Made up, but the same every
 // run: the same mix of types, closing dates, details and application notes,
@@ -7,7 +7,7 @@
 import { FIRMS } from "../src/firm-tests.js";
 import { tagsFor } from "../src/tags.js";
 
-export const COUNT = 1500;
+export const COUNT = 2200;
 const port = Number(process.env.PERF_PORT ?? 8798);
 const base = `http://127.0.0.1:${port}`;
 
@@ -50,7 +50,7 @@ function pick(rand, weighted) {
   return weighted.at(-1)[0];
 }
 
-/** The 1,500 listings, as the daily run uploads them (src/site.js toListing). */
+/** The 2,200 listings, as the daily run uploads them (src/site.js toListing). */
 export function largeListings() {
   const rand = random(2027);
   const any = (list) => list[Math.floor(rand() * list.length)];
