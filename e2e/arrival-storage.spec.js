@@ -161,6 +161,14 @@ test("/r/testabc: raw HTML has its own og:url and canonical, then it saves the c
   expect(errors).toEqual([]);
 });
 
+test("/r/<code> for a post about the closing page lands there, with that page's preview", async ({ page, request }) => {
+  const raw = await (await request.get("/r/snmnmht")).text();
+  expect(raw).toContain("/card/closing.png");
+  await page.goto("/r/snmnmht");
+  await expect(page).toHaveURL(/\/closing$/);
+  await expect(page.locator("h1")).toBeVisible();
+});
+
 test("/r/ with an invalid code is the 404 page", async ({ request }) => {
   for (const path of ["/r/HPUYABM", "/r/%3Cscript%3E", `/r/${"a".repeat(33)}`]) expect((await request.get(path)).status(), path).toBe(404);
 });

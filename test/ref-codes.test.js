@@ -6,7 +6,22 @@ import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { fakeD1 } from "./helpers/fake-d1.js";
 import worker from "../site/src/worker.js";
-import { CODES, refFor, refReport } from "../site/src/refs.js";
+import { CODES, refFor, refReport, shortLinkTo } from "../site/src/refs.js";
+
+test("an ignored code isn't listed for its visits, but is once someone signs up with it", () => {
+  const visits = [{ code: "wfonzew", created_at: "2026-12-20T10:00:00Z" }];
+  const now = new Date("2026-12-27T12:00:00Z");
+  const quiet = refReport({ visits, now });
+  assert.deepEqual([quiet.unknown, quiet.total.visits], [[], 0]);
+  const joined = refReport({ visits, signups: [{ ref_code: "wfonzew", created_at: "2026-12-21T10:00:00Z", signup_from: null, confirmed_at: null }], now });
+  assert.deepEqual(joined.unknown.map((u) => [u.code, u.visits, u.signups]), [["wfonzew", 1, 1]]);
+});
+
+test("a short link goes to the page its code is for, only ever one of ours", () => {
+  const codes = { refs: { a: { to: "/closing" }, b: {}, c: { to: "https://evil.test/" }, d: { to: "//evil.test" } } };
+  assert.deepEqual(["a", "b", "c", "d", "nope"].map((c) => shortLinkTo(c, codes).to), ["/closing", "/", "/", "/", "/"]);
+  for (const [code, ref] of Object.entries(CODES.refs)) if (ref.to) assert.equal(shortLinkTo(code).to, ref.to, code);
+});
 
 test("the codes file parses, and every code has a label and a channel", () => {
   const file = JSON.parse(readFileSync(new URL("../trackr_ref_codes.json", import.meta.url), "utf8"));

@@ -1,7 +1,8 @@
 {
-  "_about": "Maps each ?ref= code on ahmadstrackr.me sign-up links to the LinkedIn post or placement it came from. Source: Trackr LinkedIn Campaign Roadmap (1 Dec 2026). All links point to https://ahmadstrackr.me/signup?ref=<code>. A boosted post keeps its own link, so sign-ups from a boost arrive under that post's code; use the boost dates to tell paid from organic. Codes for society messages and other channels live in the separate 'Trackr LinkedIn Messages and Links' doc and are not included here.",
+  "_about": "Maps each ?ref= code on ahmadstrackr.me sign-up links to the LinkedIn post or placement it came from. Source: Trackr LinkedIn Campaign Roadmap (1 Dec 2026). All links point to https://ahmadstrackr.me/signup?ref=<code>. A boosted post keeps its own link, so sign-ups from a boost arrive under that post's code; use the boost dates to tell paid from organic. Codes for society messages and other channels live in the separate 'Trackr LinkedIn Messages and Links' doc and are not included here. 'to' is the page a short link (https://ahmadstrackr.me/r/<code>) goes to, when it isn't the front page, and its preview is that page's ('card' gives it another title and description). 'ignore' lists codes whose visits aren't shown while nobody has signed up with them.",
   "campaign": "linkedin-launch-dec-2026",
   "base_url": "https://ahmadstrackr.me/signup?ref=",
+  "ignore": ["wfonzew"],
   "refs": {
     "hpuyabm": {
       "label": "Profile Featured link",
@@ -152,6 +153,56 @@
       "placement": null,
       "date": null,
       "status": "unknown"
+    },
+    "amfcukx": {
+      "label": "Four lists: finance, tech, law and engineering",
+      "channel": "linkedin_profile",
+      "placement": "Post on Ahmad Rehman's profile",
+      "date": "2026-12-28",
+      "status": "planned"
+    },
+    "snmnmht": {
+      "label": "88 programmes close on 31 December",
+      "channel": "linkedin_page",
+      "placement": "Ahmad's Trackr company page",
+      "date": "2026-12-29",
+      "status": "planned",
+      "to": "/closing"
+    },
+    "bkqqrym": {
+      "label": "I had every listing checked",
+      "channel": "linkedin_profile",
+      "placement": "Post on Ahmad Rehman's profile",
+      "date": "2026-12-30",
+      "status": "planned"
+    },
+    "rmhrdyj": {
+      "label": "4 January deadline day",
+      "channel": "linkedin_page",
+      "placement": "Ahmad's Trackr company page",
+      "date": "2027-01-02",
+      "status": "planned",
+      "to": "/closing"
+    },
+    "bkrunvg": {
+      "label": "Science placements still open",
+      "channel": "linkedin_profile",
+      "placement": "Post on Ahmad Rehman's profile",
+      "date": "2027-01-05",
+      "status": "planned",
+      "to": "/opportunities?sector=engineering&area=Science+and+research",
+      "card": {
+        "title": "UK science and research placements, with closing dates",
+        "description": "Lab placement years and summer research schemes for undergraduates, in one free list."
+      }
+    },
+    "cdpsycz": {
+      "label": "Closing 8 to 15 January",
+      "channel": "linkedin_page",
+      "placement": "Ahmad's Trackr company page",
+      "date": "2027-01-07",
+      "status": "planned",
+      "to": "/closing"
     },
     "test": {
       "label": "Ref-tracking test, exclude from reports",
