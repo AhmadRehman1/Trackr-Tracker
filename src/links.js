@@ -214,6 +214,8 @@ export function settleLinks(entries, now = new Date()) {
     if (!s || !e.url || e.url === TRACKR_PAGE) continue;
     // A link to search results is improved on by the firm's own page for it.
     if (!s.opening && !(isSearchPage(s.url) && e.direct && !isSearchPage(e.url))) continue;
+    // A copy that isn't open itself ("Register your interest" on Higherin, or not open there either) doesn't open it.
+    if (s.opening && e.opening) continue;
     if (!s.takenFrom || (e.direct && !s.takenFrom.direct)) {
       s.url = e.url;
       s.takenFrom = e;
