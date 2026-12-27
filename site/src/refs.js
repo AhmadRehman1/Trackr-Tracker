@@ -41,6 +41,12 @@ export function refFor(raw, codes = CODES) {
 
 const unknownLabel = (code) => `Unknown (${code})`;
 
+/** Where a code's short link (/r/<code>) goes: { to, card }, a page of ours ("/" unless the file says). */
+export function shortLinkTo(code, codes = CODES) {
+  const ref = Object.hasOwn(codes.refs, code) ? codes.refs[code] : null;
+  return { to: /^\/(?![/\\])/.test(ref?.to ?? "") ? ref.to : "/", card: ref?.card ?? null };
+}
+
 /** The boost a sign-up from `code` at `at` came in during (its London day within the boost's dates, inclusive), or null. */
 export function boostAt(code, at, codes = CODES) {
   const boost = Object.hasOwn(codes.refs, code) ? codes.refs[code].boost : null;
@@ -119,7 +125,10 @@ export function refReport({ signups = [], visits = [], invites = new Map(), site
   const S = all.filter((r) => r.code && !tagOf(r.code));
   const O = all.filter((r) => !r.code || tagOf(r.code)).map((r) => ({ ...r, source: r.code ? tagOf(r.code) : siteLabel(r.from) }));
   const allV = visits.map((r) => ({ code: normCode(r.code), at: r.created_at })).filter((r) => r.code && !isTest(r.code));
-  const V = allV.filter((r) => !tagOf(r.code));
+  // A visit or two on a code nobody has signed up with, that the owner doesn't want listed (`ignore` in the file).
+  const signedUp = new Set(all.map((r) => r.code));
+  const ignored = (code) => !signedUp.has(code) && (codes.ignore ?? []).includes(code);
+  const V = allV.filter((r) => !tagOf(r.code) && !ignored(r.code));
   const OV = allV.filter((r) => tagOf(r.code)).map((r) => ({ ...r, source: tagOf(r.code) }));
   const tally = (s, v) => {
     const paid = s.filter((r) => r.code && boostAt(r.code, r.at, codes)).length;

@@ -4,11 +4,13 @@
 // along in the address instead, as on any other link.
 {
   const code = document.currentScript?.dataset.code ?? "";
+  // The page this link is for: the front page unless trackr_ref_codes.json says another of ours.
+  const to = document.currentScript?.dataset.to ?? "/";
   let saved = false;
   try {
     saved = globalThis.trackrCapture?.(code) === true;
   } catch {
     // storage blocked
   }
-  location.replace(saved ? "/" : `/?ref=${encodeURIComponent(code)}`);
+  location.replace(saved ? to : `${to}${to.includes("?") ? "&" : "?"}ref=${encodeURIComponent(code)}`);
 }

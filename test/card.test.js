@@ -49,12 +49,12 @@ test("the same firm draws the same card, and a floor opening changes it", () => 
 
 test("firmCard: what the card says, from the firm's listings", () => {
   const l = (deadline, extra = {}) => ({ key: Math.random().toString(), company: "X", title: "Spring Week", kind: "Spring week", deadline, active: true, details: "", ...extra });
-  const say = (...listings) => firmCard({ name: "X", slug: "x", listings }, "2026-12-22").line;
+  const say = (...listings) => firmCard({ name: "X", slug: "x", listings }, "2098-12-22").line;
   assert.equal(say(), "Nothing listed yet");
-  assert.equal(say(l("2027-01-08"), l("2026-12-26")), "2 open now, next closes 26 Dec");
+  assert.equal(say(l("2099-01-08"), l("2098-12-26")), "2 open now, next closes 26 Dec");
   assert.equal(say(l(null, { details: "Not open yet" })), "1 programme opening later");
   assert.equal(say(l(null), l(null)), "2 programmes listed", "no date found isn't the same as not open");
-  assert.deepEqual(firmCard({ name: "X", slug: "x", listings: [l("2026-12-26"), l("2027-02-01")] }, "2026-12-22").blocks, [[2, 1]]);
+  assert.deepEqual(firmCard({ name: "X", slug: "x", listings: [l("2098-12-26"), l("2099-02-01")] }, "2098-12-22").blocks, [[2, 1]]);
 });
 
 test("the preview's tower is the page's own, floor for floor", () => {

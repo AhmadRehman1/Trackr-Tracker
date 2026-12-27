@@ -269,7 +269,11 @@ only shown to you.
   canonical `https://ahmadstrackr.me/`. `/r/<code>` is a page of its own
   (canonical and og:url are itself, the front page's title, text and image,
   `noindex`) that saves the code and goes on to the front page by script, not
-  by a redirect LinkedIn would follow.
+  by a redirect LinkedIn would follow. For a post about another page, give its
+  code a `to` in `trackr_ref_codes.json` (such as `/closing`): the short link
+  goes there, with that page's own preview.
+- `ignore` in the same file lists codes that aren't shown in Stats while nobody
+  has signed up with them, such as someone who only clicked.
 - They **count once they've opened the link we email them**, so made-up
   addresses don't. People who signed up but haven't opened it yet are shown
   underneath. Someone who already had a tracker and signs in again doesn't

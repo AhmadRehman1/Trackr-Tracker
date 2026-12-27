@@ -26,7 +26,7 @@ import { liveNumbers, londonDay, proofLine } from "../app/src/lib/live.js";
 import { deadlineStatus } from "../app/src/lib/dates.js";
 import { KEEP_DAYS, noteStage, timingsFrom } from "./timings.js";
 import { MAX_SAVED, tidySearch, worthSaving } from "../app/src/lib/saved-query.js";
-import { CODE, normCode, refFor, refReport } from "./refs.js";
+import { CODE, normCode, refFor, refReport, shortLinkTo } from "./refs.js";
 import { eveningReminders, isLondonEveningTime } from "./reminders.js";
 
 export const STATUSES = ["not_started", "applied", "online_test", "interview", "offer", "rejected", "not_interested"];
@@ -212,6 +212,8 @@ async function staticPage(request, env, url, name) {
 // /r/<code>: a 1 to 32 character code (a-z, 0-9, _ and -), the same rule /carry.js saves by.
 export const SHORT_LINK = /^\/r\/([a-z0-9_-]{1,32})\/?$/;
 
+const withRef = (to, code) => `${to}${to.includes("?") ? "&" : "?"}ref=${code}`;
+
 /**
  * /r/<code>, for links whose preview is drawn from the page's canonical
  * address, such as LinkedIn's Featured section: a link to /?ref=<code>
@@ -221,18 +223,28 @@ export const SHORT_LINK = /^\/r\/([a-z0-9_-]{1,32})\/?$/;
  * results (noindex). /carry.js saves the code on the device, then /r.js sends
  * the visitor to the front page. Not a 301 or 302: a preview tool would
  * follow that and read the front page's canonical again. Without JavaScript,
- * a link to /?ref=<code>.
+ * a link to /?ref=<code>. A code can go to another of our pages (`to` in
+ * trackr_ref_codes.json: the closing page, a filtered list), and its
+ * preview is then that page's.
  */
 export async function shortLinkPage(request, env, url, code) {
   const self = `${url.origin}/r/${code}`;
+  const { to, card } = shortLinkTo(code);
   const home = await env.ASSETS.fetch(new Request(new URL("/", url), { method: "GET" }));
-  const homeHtml = home.ok ? await home.text() : "";
-  // The front page's preview tags, copied as they are, so the two never disagree.
-  const preview = ["og:type", "og:site_name", "og:locale", "og:title", "og:description", "og:image", "og:image:width", "og:image:height", "twitter:card"]
+  // A page of its own, drawn as visitors get it; the front page's preview if it can't be.
+  const target = new URL(to, url);
+  const other = to === "/" ? null : await pageResponse(new Request(target), env, target).catch((err) => (console.error(err), null));
+  const homeHtml = other?.ok ? await other.text() : home.ok ? await home.text() : "";
+  // The page's preview tags, copied as they are, so the two never disagree.
+  const preview = ["og:type", "og:site_name", "og:locale", "og:title", "og:description", "og:image", "og:image:width", "og:image:height", "og:image:alt", "twitter:card"]
     .map((name) => new RegExp(`<meta (?:property|name)="${name.replace(/[.:]/g, "\\$&")}" content="[^"]*">`).exec(homeHtml)?.[0])
     .filter(Boolean)
+    .map((tag) => {
+      const own = card && { "og:title": card.title, "og:description": card.description }[/property="([^"]+)"/.exec(tag)?.[1]];
+      return own ? tag.replace(/content="[^"]*"/, () => `content="${esc(own)}"`) : tag;
+    })
     .join("\n");
-  const title = /<meta property="og:title" content="([^"]*)">/.exec(homeHtml)?.[1] ?? "Ahmad&#39;s Trackr";
+  const title = card ? esc(card.title) : /<meta property="og:title" content="([^"]*)">/.exec(homeHtml)?.[1] ?? "Ahmad&#39;s Trackr";
   const html = `<!doctype html>
 <html lang="en">
 <head>
@@ -247,11 +259,11 @@ ${preview}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/styles.css">
 <script src="/carry.js" defer></script>
-<script src="/r.js" defer data-code="${code}"></script>
+<script src="/r.js" defer data-code="${code}"${to === "/" ? "" : ` data-to="${esc(to)}"`}></script>
 </head>
 <body class="guest content-page">
 <main class="wrap" id="content">
-<noscript><p><a href="/?ref=${code}">Continue to Ahmad’s Trackr</a></p></noscript>
+<noscript><p><a href="${esc(withRef(to, code))}">Continue to Ahmad’s Trackr</a></p></noscript>
 </main>
 </body>
 </html>
@@ -278,7 +290,7 @@ async function proofNow(db) {
   return memo.proof;
 }
 
-const esc = (text) => String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const esc = (text) => String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 /** The https://, no-www address for this page, or null if it's already there (or on this computer). */
 export function preferredUrl(url) {

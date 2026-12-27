@@ -184,6 +184,14 @@ test("/r/<code> is a 200 page whose canonical and og:url are itself, with the fr
   assert.doesNotMatch(html, /<script>|http-equiv="refresh"/i, "no inline script (CSP) and no meta refresh");
 });
 
+test("/r/<code> for a post about another page goes there, with the words the file gives its preview", async () => {
+  const html = await (await worker.fetch(new Request("https://ahmadstrackr.me/r/bkrunvg"), env)).text();
+  assert.match(html, /<meta property="og:title" content="UK science and research placements, with closing dates">/);
+  assert.match(html, /<meta property="og:image" content="https:\/\/ahmadstrackr\.me\/og\.png">/);
+  assert.match(html, /data-code="bkrunvg" data-to="\/opportunities\?sector=engineering&amp;area=Science\+and\+research">/);
+  assert.match(html, /<a href="\/opportunities\?sector=engineering&amp;area=Science\+and\+research&amp;ref=bkrunvg">/);
+});
+
 test("/r/ takes only valid codes; anything else is the 404 page", async () => {
   assert.ok(SHORT_LINK.test("/r/a") && SHORT_LINK.test("/r/hpuyabm/") && SHORT_LINK.test(`/r/${"a".repeat(32)}`));
   for (const path of ["/r/", "/r/HPUYABM", `/r/${"a".repeat(33)}`, "/r/%3Cscript%3E", "/r/a.b", "/r/a/b"]) {
