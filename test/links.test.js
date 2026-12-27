@@ -60,6 +60,20 @@ test("settleLinks: a not-yet-open listing takes another site's page, preferring 
   assert.deepEqual([...notOpen], ["trackr:2"]);
 });
 
+test("settleLinks: a copy that isn't open itself doesn't open the listing it repeats", () => {
+  // Forvis Mazars, 27 Dec 2026: Higherin's "Register your interest" page made The Trackr's listing look open, and it was emailed as "just opened".
+  const spring = { key: "trackr:1", company: "Forvis Mazars", title: "Spring Insight Programme", url: "https://careers-uk.forvismazars.com/undergrads/", opening: { opens: null, lastYear: "2026-02-16" }, details: null };
+  const register = { key: "higherin:1", company: "Forvis Mazars", title: "Insight Programmes 2027", url: "https://higherin.com/jobs/43790/forvis-mazars/register-your-interest-insight-programmes-2027", opening: { register: true }, duplicate: true, duplicateOf: spring };
+  // IMC's second listing for the same programme isn't open on The Trackr either.
+  const imc = { key: "trackr:2", company: "IMC Trading", title: "Women in Trading", url: "https://www.imc.com/eu", opening: { opens: null, lastYear: "2026-01-16" }, details: null };
+  const twin = { key: "trackr:3", company: "IMC Trading", title: "Women in Technology", url: "https://www.imc.com/eu/careers", opening: { opens: null, lastYear: "2026-01-16" }, duplicate: true, duplicateOf: imc };
+  const notOpen = settleLinks([spring, register, imc, twin], NOW);
+  assert.deepEqual([...notOpen].sort(), ["trackr:1", "trackr:2"]);
+  assert.equal(spring.url, "https://careers-uk.forvismazars.com/undergrads/", "keeps the firm's own page");
+  assert.match(spring.details, /^Not open yet/);
+  assert.deepEqual(justOpened([spring, register, imc, twin], { wasNotOpen: new Set(["trackr:1", "trackr:2"]), notOpen, previous: new Set(["trackr:1", "trackr:2"]) }), [], "nothing to email");
+});
+
 test("settleLinks ignores another site's copy with no real link", () => {
   const a = { key: "trackr:1", url: "https://x.com/careers", opening: { opens: null, lastYear: null }, details: "" };
   const b = { key: "targetjobs:1", url: TRACKR_PAGE, duplicate: true, duplicateOf: a };
