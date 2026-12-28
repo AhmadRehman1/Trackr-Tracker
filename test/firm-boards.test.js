@@ -10,7 +10,7 @@ delete process.env.HTTPS_PROXY;
 delete process.env.https_proxy;
 
 const { MockAgent, setGlobalDispatcher, getGlobalDispatcher } = await import("undici");
-const { default: firmBoards, programmePages, summarise, WORKDAY, WORKDAY_SNAPSHOT, WORKABLE, inTurn, readWorkdayBoards, readWorkdaySnapshot } = await import("../src/sources/firm-boards.js");
+const { default: firmBoards, programmePages, summarise, tryBoard, WORKDAY, WORKDAY_SNAPSHOT, WORKABLE, inTurn, readWorkdayBoards, readWorkdaySnapshot } = await import("../src/sources/firm-boards.js");
 const { mkdtemp, writeFile } = await import("node:fs/promises");
 const { tmpdir } = await import("node:os");
 const { join } = await import("node:path");
@@ -404,6 +404,35 @@ const readFound = (found, routes) => {
   WORKABLE.gapMs = 0;
   return firmBoards.fetch({ found, snapshot: null });
 };
+
+test("trying a board shows what the tracker would list, and says whether it's read already", async () => {
+  const gh = "https://boards-api.greenhouse.io/v1/boards/acmelaw/jobs";
+  const job = (id, title, name = "London") => ({ id, title, location: { name }, absolute_url: `https://acme.example/${id}` });
+  fakeBoards([
+    [`${gh}/`, { content: "<p>Open to first-year students. Applications close on 5 March 2027.</p>" }],
+    [gh, { jobs: [job(1, "Law Insight Day 2027"), job(2, "Summer Vacation Scheme 2027"), job(3, "Solicitor, Real Estate"), job(4, "Law Insight Day 2027", "New York")] }],
+  ]);
+  const link = "https://job-boards.greenhouse.io/acmelaw/jobs/1?utm_source=x";
+  const law = await tryBoard(link, { company: "Acme Law", sectors: ["law"] });
+  assert.deepEqual([law.id, law.known, law.jobs], ["greenhouse/acmelaw", false, 4]);
+  assert.deepEqual(law.row, { ats: "greenhouse", slug: "acmelaw", company: "Acme Law", sectors: ["law"] });
+  assert.deepEqual(law.entries.map((e) => [e.title, e.kind, !!e.wide, e.deadline, e.years?.first]), [
+    ["Law Insight Day 2027", "Insight day", false, "2027-03-05", true],
+    ["Summer Vacation Scheme 2027", "Vacation scheme", true, "2027-03-05", true],
+  ]);
+  // Its listings go in UK Law, though no other site has the firm.
+  const { sectorsFromFirms } = await import("../src/sectors.js");
+  sectorsFromFirms(law.entries);
+  assert.deepEqual(law.entries.map((e) => e.sectors), [["law"], ["law"]]);
+  // A board nobody has said is for law is read as before: "law" in a title rules it out.
+  assert.deepEqual((await tryBoard(link)).entries.map((e) => e.title), ["Summer Vacation Scheme 2027"]);
+  assert.equal((await tryBoard("https://boards.greenhouse.io/imc")).known, true);
+  assert.equal(await tryBoard("https://www.acme.example/careers"), null);
+  // Workday is never asked.
+  requests = [];
+  const wd = await tryBoard("https://acme.wd3.myworkdayjobs.com/en-US/Careers", { sectors: ["law"] });
+  assert.deepEqual([wd.id, wd.known, wd.entries, requests.length], ["workday/acme/careers", false, null, 0]);
+});
 
 test("found boards: each kind of applicant system is read for its UK student roles, with their closing dates", async () => {
   const uk = { title: "Summer Internship 2027", city: "London", country: "United Kingdom" };
