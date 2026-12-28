@@ -95,7 +95,7 @@ const FIRM_TYPES = [
   ],
   [
     "Insurer",
-    /\baviva\b(?! investors)|\baxa\b|allianz|zurich|\bprudential\b|phoenix group|hiscox|beazley|lloyd['’]?s(?! banking|['’]? register)|\bchubb\b|\baig\b|swiss re|munich re|hannover re|admiral|direct line|\brsa\b|\bqbe\b|markel|\bbrit\b|canopius|lancashire|\barch (?:capital|insurance)|liberty (?:mutual|specialty)|tokio marine|sompo|ms amlin|\baon\b|\bmarsh\b|\bwtw\b|willis|gallagher|howden(?! \(a chart)|lockton|insurance|assurance|\bconvex\b|allstate|\benstar\b|\bcovea\b|\bnfu mutual\b|\bageas\b|\bsimplyhealth\b|\bbupa\b|\bl&g\b|\bascot\b|\bfidelis\b|\bhdi\b|\bgen re\b|\bpartnerre\b|\brenaissancere\b|\beverest\b|\bocean re\b|\bmcgill\b/,
+    /\baviva\b(?! investors)|\baxa\b|allianz|zurich|\bprudential\b|phoenix group|hiscox|beazley|lloyd['’]?s(?! banking|['’]? register)|\bchubb\b|\baig\b|swiss re|munich re|hannover re|admiral|direct line|\brsa\b|\bqbe\b|markel|\bbrit\b|canopius|lancashire|\barch (?:capital|insurance)|liberty (?:mutual|specialty)|tokio marine|sompo|ms amlin|\baon\b|\bmarsh\b|\bwtw\b|willis|(?<!farr (?:&|and) )gallagher|howden(?! \(a chart)|lockton|insurance|assurance|\bconvex\b|allstate|\benstar\b|\bcovea\b|\bnfu mutual\b|\bageas\b|\bsimplyhealth\b|\bbupa\b|\bl&g\b|\bascot\b|\bfidelis\b|\bhdi\b|\bgen re\b|\bpartnerre\b|\brenaissancere\b|\beverest\b|\bocean re\b|\bmcgill\b/,
   ],
   [
     "Fintech",
@@ -162,6 +162,9 @@ const SCIENCE =
 const RESEARCH = /\bresearch\b(?! operations)/;
 const SOFTWARE = /software|developer|\bdev ?ops\b|cyber|cloud|\bdata\b|machine learning|\bai\b|\bit\b(?= )|full[\s-]*stack|front[\s-]*end|back[\s-]*end|firmware|\bdigital\b|information security|programmer/;
 
+// Not placements and internships: those can be in any company's legal team.
+const AT_LAW_FIRMS = new Set(["Vacation scheme", "Spring week", "Insight day", "Insight programme", "Event", "Work experience"]);
+
 /** What UK Engineering and UK Law add to a listing's areas. `found` is changed. */
 function areasOfSectors(found, { title, sectors, kind, types }) {
   const only = (id) => sectors.length === 1 && sectors[0] === id;
@@ -181,8 +184,8 @@ function areasOfSectors(found, { title, sectors, kind, types }) {
   }
   if (sectors.includes("law") && (only("law") || /\blaw\b|\blegal\b|vacation scheme|solicitor/.test(title))) {
     found.add("Law");
-    // A vacation scheme from the law list is at a law firm, unless it's the Big Four's or a bank's.
-    if (only("law") && kind === "Vacation scheme" && types.length === 0) found.add("Law firm");
+    // A vacation scheme or an insight day from the law list is at a law firm, unless it's the Big Four's or a bank's.
+    if (only("law") && AT_LAW_FIRMS.has(kind) && types.length === 0) found.add("Law firm");
   }
 }
 
