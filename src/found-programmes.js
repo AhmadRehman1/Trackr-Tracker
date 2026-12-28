@@ -14,6 +14,8 @@
 //   says        the firm's own words for each date above: never a date without them
 //               (`node scripts/firm-search.mjs check` looks for every quote on the page)
 //   page        where those words are, when that isn't `url`
+//   checkedOpen true when the page says something else on it has closed, which would
+//               otherwise make the daily run drop this too (src/links.js)
 import { isWide } from "./years.js";
 
 const found = (p) => ({ ...(isWide(p) && { wide: true }), until: p.deadline, ...p });
