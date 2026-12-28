@@ -258,7 +258,28 @@ export const CHECKED_24_DEC = [
   { firm: "Optiver", title: "FutureFocus: Quants 2027", url: "https://grnh.se/z8d26oow2us", closed: true },
 ];
 
+// Checked 28 Dec 2026 on the firms' own pages, from the morning run's "dead link" list.
+const AG_SCHEMES = "https://earlycareers.addleshawgoddard.com/careers/placement-schemes-internships/";
+// In England; Scotland's are for "third or fourth year LLB students", or graduates.
+const AG_YEARS = { first: false, quote: "Candidates who are within their penultimate year of a law degree or final year of a non-law degree, or beyond" };
+export const CHECKED_28_DEC = [
+  // Addleshaw Goddard's careers page became a site of its own, so both were dropped while open (dates in src/checked-dates.js).
+  { firm: "Addleshaw Goddard", title: "Easter Work Placement 2027", url: "https://www.addleshawgoddard.com/en/careers/", newUrl: AG_SCHEMES, years: AG_YEARS, details: "London and Edinburgh/Glasgow, 5–9 April 2027 · Closes at midday" },
+  { firm: "Addleshaw Goddard", title: "Legal Summer Vacation Scheme 2027", url: "https://www.addleshawgoddard.com/en/careers/", newUrl: AG_SCHEMES, years: AG_YEARS, details: "Leeds, London, Manchester and Edinburgh/Glasgow, two weeks in June or July 2027 · Closes at midday" },
+  // Moved, and not open yet: each page describes the programme, and none was advertised on 28 December.
+  { firm: "Aston Martin", title: "Manufacturing Operations Intern 2027", url: "https://www.astonmartin.com/en/corporate/careers/early-careers", newUrl: "https://astonmartincareers.com/industrial-placements" },
+  { firm: "Pell Frischmann", title: "Placement Engineer 2027", url: "https://www.pellfrischmann.com/careers/", newUrl: "https://pellfrischmann.com/our-careers/work-placements/" },
+  // The same move as its finance programme (18 Dec, below).
+  { firm: "Baker Hughes", title: "Baker Hughes Intern Programme 2027", url: "https://careers.bakerhughes.com/global/en/early-careers-bh", newUrl: "https://careers.bakerhughes.com/global/en/Early-Careers-BakerHughes" },
+  // "Applications for our September 2027 cohort are open from 28 September to 18 October 2026." (careers.mclaren.com/early-careers)
+  { firm: "McLaren Automotive", title: "Engineering Intern Scheme 2027", url: "https://cars.mclaren.com/uk_en/careers/early-careers", closed: true },
+  // Its London summer vacation scheme: "Applications close: Monday 9th November 2026" (careers.aoshearman.com/en/london-vacation-schemes).
+  // Belfast's: "Not currently accepting applications."
+  { firm: "A&O Shearman", title: "Summer Internship 2027", url: "https://www.aoshearman.com/en/careers", closed: true },
+];
+
 export const HAND_CHECKS = [
+  ["2026-12-28", CHECKED_28_DEC],
   ["2026-12-24", CHECKED_24_DEC],
   ["2026-12-22", [...CHECKED_22_DEC, ...FOR_SCHOOLS_22_DEC, ...YEARS_22_DEC, ...NOT_UK_22_DEC]],
   ["2026-12-20", CHECKED_20_DEC],

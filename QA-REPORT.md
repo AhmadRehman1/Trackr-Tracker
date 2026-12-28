@@ -1110,3 +1110,14 @@ The iPhone check that finished red just after #193 was merged.
 - **A new firm's board** can say which list it's for. Before, one no other site has always went in UK Finance.
 - **Tests:** whose turn it is, who's looked at and who's skipped, the record, robots.txt, quotes, dates in every spelling, and law titles on a law firm's board.
 - npm test: 877 passing, 1 skipped (the app-size check, which needs the app built). No page of the site changes, so the browser tests are left to GitHub.
+
+## Monday's dead links and dates (28 Dec 2026)
+
+- **From that morning's run,** read on the firms' own pages in the evening, as the morning's check couldn't reach the project.
+- **Two open schemes were missing:** Addleshaw Goddard's Easter and summer placement schemes. The page The Trackr links to now goes to a home page, so they were dropped. Its new early careers site says applications "close 12pm midday 5th January 2027". Both are back, with the date, who can apply and when they run.
+- **Energia's Positive Energy Hub placement** closes on 31 January 2027, from the details in its own advert. It may close early.
+- **Moved, and back as "Not open yet":** Aston Martin's manufacturing placement, Pell Frischmann's placement and Baker Hughes' intern programme.
+- **Closed, in the firms' own words:** McLaren Automotive's placements and A&O Shearman's summer vacation scheme.
+- **Left:** the nine dates job sites disagree on, as the firms' own pages gave none that morning, and the links to single jobs that have been taken down.
+- **Tests:** all eight listings, taken through the checks as the run does it.
+- npm test: 877 passing, 2 skipped (they need the app's own packages installed). No page of the site changes, so the browser tests are left to GitHub.
