@@ -17,6 +17,7 @@ import { bootText, isPast, renderPage, sitemap, today } from "./seo.js";
 import { reviewInput, reviewsBody } from "./reviews.js";
 import { cardKit, drawCard, drawDays, H as CARD_H, png, W as CARD_W } from "./card.js";
 import { closingBody, closingCard, closingMeta } from "./closing.js";
+import { listAt, listBody, listCrumbs, listMeta, LISTS, narrowed } from "./lists.js";
 import { breadcrumbs, firmBody, firmCard, firmMeta, firmsIndexBody, firmsOf, hasPage, indexedFirms, inTemplate } from "./firms.js";
 import { MAX_PICKS, askModel, asksAsFirstYear, isAllowanceError, kindsOf, pickInput, readPicks, readRequest, readSearch, searchInput, shortlist, wordsPlan } from "./suggest.js";
 import { YEARS } from "../app/src/lib/types.js";
@@ -126,6 +127,9 @@ async function pageResponse(request, env, url) {
   if (firmPath && env.ASSETS && env.DB && (request.method === "GET" || request.method === "HEAD")) return edgeCached(request, env, () => firmPage(env, url, request, firmPath[1] ?? null));
   // What closes in the next few weeks, whichever firm it is (see closing.js).
   if (/^\/closing\/?$/.test(url.pathname) && env.ASSETS && env.DB && (request.method === "GET" || request.method === "HEAD")) return edgeCached(request, env, () => closingPage(env, url, request));
+  // "Spring weeks 2027", "Law vacation schemes 2027": a page for what students search for (see lists.js).
+  const list = listAt(url.pathname);
+  if (list && env.ASSETS && env.DB && (request.method === "GET" || request.method === "HEAD")) return edgeCached(request, env, () => listPage(env, url, request, list));
   // The picture a firm's page shows when it's shared (see card.js).
   const card = /^\/card\/([a-z0-9-]{1,80})\.png$/.exec(url.pathname);
   if (card && env.ASSETS && env.DB && request.method === "GET") return edgeCached(request, env, () => firmPicture(env, url, card[1]));
@@ -2186,8 +2190,8 @@ async function appPage(env, url, request, page) {
 
 let kit = null; // the night and the letters the pictures are drawn from, kept while this Worker lives
 
-/** /closing: drawn inside faq.html's header and footer, like the firm pages. */
-async function closingPage(env, url, request) {
+/** A page drawn inside faq.html's header and footer, like the firm pages: `draw(firms)` gives what inTemplate needs. */
+async function framedPage(env, url, request, draw) {
   const asset = await env.ASSETS.fetch(new Request(new URL("/faq", url), request));
   if (!asset.ok) return asset;
   const html = await asset.text();
@@ -2197,19 +2201,35 @@ async function closingPage(env, url, request) {
   headers.delete("ETag");
   headers.set("Content-Type", "text/html; charset=utf-8");
   headers.set("Cache-Control", "public, max-age=0, must-revalidate");
-  const picture = closingCard(firms);
-  const image = { url: `${url.origin}/card/closing.png?v=${londonDay().replace(/-/g, "")}`, width: CARD_W, height: CARD_H, alt: `${picture.name}: a tower for each day, a floor for each programme that closes on it.` };
-  const page = inTemplate(html, { ...closingMeta(firms), url: `${url.origin}/closing`, body: closingBody(firms), script: "/firms.js", image });
+  const page = inTemplate(html, { script: "/firms.js", ...draw(firms) });
   return new Response(request.method === "HEAD" ? null : page, { status: 200, headers });
 }
+
+/** The link's picture for a page of days (card.js drawDays): the day's own, so a new address each day. */
+const daysPicture = (url, slug, name) => ({ url: `${url.origin}/card/${slug}.png?v=${londonDay().replace(/-/g, "")}`, width: CARD_W, height: CARD_H, alt: `${name}: a tower for each day, a floor for each programme that closes on it.` });
+
+/** /closing: what closes in the next few weeks. */
+const closingPage = (env, url, request) =>
+  framedPage(env, url, request, (firms) => ({ ...closingMeta(firms), url: `${url.origin}/closing`, body: closingBody(firms), image: daysPicture(url, "closing", closingCard(firms).name) }));
+
+/** /spring-weeks and the others in lists.js. */
+const listPage = (env, url, request, list) =>
+  framedPage(env, url, request, (firms) => ({
+    ...listMeta(list, firms),
+    url: `${url.origin}/${list.slug}`,
+    body: listBody(list, firms),
+    ld: listCrumbs(list, url.origin),
+    image: daysPicture(url, list.slug, `${list.name}, ${closingCard(narrowed(list, firms)).name}`),
+  }));
 
 /** /card/<slug>.png: a firm's tower as it is today. If it can't be drawn, the site's own preview picture. */
 async function firmPicture(env, url, slug) {
   const { firms } = await firmsToday(env.DB);
   // /card/closing.png: the days' towers, for /closing. (No firm is called that; one would still have its page.)
-  const closing = slug === "closing";
+  const list = listAt(`/${slug}`);
+  const days = slug === "closing" ? firms : list ? narrowed(list, firms) : null;
   const firm = firms.get(slug);
-  if (!closing && !hasPage(firm)) return new Response("Not found", { status: 404 });
+  if (!days && !hasPage(firm)) return new Response("Not found", { status: 404 });
   try {
     kit ??= Promise.all(["base", "type"].map(async (name) => {
       const res = await env.ASSETS.fetch(new Request(new URL(`/card/${name}.bin`, url)));
@@ -2217,7 +2237,7 @@ async function firmPicture(env, url, slug) {
       return res.arrayBuffer();
     })).then(([base, type]) => cardKit(base, type));
     const { palette, ...rest } = await kit;
-    const body = png(closing ? drawDays(rest, closingCard(firms)) : drawCard(rest, firmCard(firm)), palette);
+    const body = png(days ? drawDays(rest, list ? { ...closingCard(days), name: list.name, line: closingCard(days).name } : closingCard(days)) : drawCard(rest, firmCard(firm)), palette);
     return new Response(body, { headers: { "Content-Type": "image/png", "Cache-Control": "public, max-age=3600" } });
   } catch (err) {
     kit = null;
@@ -2330,7 +2350,7 @@ async function sitemapResponse(db, url) {
     db.prepare("SELECT COUNT(*) AS n FROM reviews WHERE status = 'shown'").first().catch(() => null),
   ]);
   const slugs = firms ? indexedFirms(firms.firms).map((f) => f.slug) : [];
-  return new Response(sitemap(url.origin, row?.at ?? null, slugs, { reviews: (reviews?.n ?? 0) > 0 }), {
+  return new Response(sitemap(url.origin, row?.at ?? null, slugs, { reviews: (reviews?.n ?? 0) > 0, lists: firms ? LISTS.filter((x) => !listMeta(x, firms.firms).noindex).map((x) => `/${x.slug}`) : [] }), {
     // Without the listings (the database failing) it's the bare pages, so not kept anywhere.
     headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": firms ? "public, max-age=3600" : "no-store" },
   });

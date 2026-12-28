@@ -3,6 +3,19 @@
 
 const COLUMNS = [
   [
+    "Programmes",
+    [
+      ["/spring-weeks", "Spring weeks"],
+      ["/summer-internships", "Summer internships"],
+      ["/industrial-placements", "Industrial placements"],
+      ["/law-vacation-schemes", "Law vacation schemes"],
+      ["/finance-internships", "Finance internships"],
+      ["/tech-internships", "Tech internships"],
+      ["/engineering-placements", "Engineering placements"],
+      ["/first-year-internships", "For first years"],
+    ],
+  ],
+  [
     "Product",
     [
       ["/opportunities", "Opportunities"],
@@ -35,7 +48,7 @@ const COLUMNS = [
   ],
 ];
 
-/** Wordmark and one line on the left; Product, Help and Legal columns on the right. */
+/** Wordmark and one line on the left; Programmes, Product, Help and Legal columns on the right. */
 export function FootMain() {
   return (
     <div className="foot-main">

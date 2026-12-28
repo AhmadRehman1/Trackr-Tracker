@@ -25,7 +25,7 @@ const PAGES = {
       "Free list of UK spring weeks, internships, placements and insight days, checked through the day. Track your applications and get reminders before they close.",
   },
   opportunities: {
-    title: "Spring weeks and insight days open now: Ahmad's Trackr",
+    title: "UK internships, placements and spring weeks open now: Ahmad's Trackr",
     description: (n) =>
       `${n} live UK spring weeks, internships, placements and insight days with closing dates, how to apply and each firm's own page. Updated every morning.`,
   },
@@ -237,11 +237,11 @@ export function bootText(data) {
 }
 
 /** /sitemap.xml: the site's pages, with the listing pages dated by the last daily update. */
-export function sitemap(origin, listingsUpdated, firmSlugs = [], { reviews = false } = {}) {
+export function sitemap(origin, listingsUpdated, firmSlugs = [], { reviews = false, lists = [] } = {}) {
   const lastmod = listingsUpdated ? `<lastmod>${listingsUpdated.slice(0, 10)}</lastmod>` : "";
-  const live = (path) => path === "/" || path === "/opportunities" || path === "/closing" || path.startsWith("/firms");
+  const live = (path) => path === "/" || path === "/opportunities" || path === "/closing" || path.startsWith("/firms") || lists.includes(path);
   // /reviews only once there's a review on it.
-  const urls = [...SITEMAP.filter((path) => reviews || path !== "/reviews"), ...firmSlugs.map((slug) => `/firms/${slug}`)].map(
+  const urls = [...SITEMAP.filter((path) => reviews || path !== "/reviews"), ...lists, ...firmSlugs.map((slug) => `/firms/${slug}`)].map(
     (path) => `  <url><loc>${esc(origin + path)}</loc>${live(path) ? `${lastmod}<changefreq>daily</changefreq>` : ""}</url>`,
   );
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`;

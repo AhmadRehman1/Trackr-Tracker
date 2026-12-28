@@ -287,14 +287,14 @@ ${g.rows.map((l) => row(l, firm, now, { shared: l.key === sharedKey })).join("\n
   </ul>
 </div>`;
 
-/** What closes on one day, whichever firm it is (/closing): `firms` is [{ firm, rows }], each named once. */
-export const dayGroup = (g, firms, now) => `<div class="date-group" id="${g.id}">
+/** What closes on one day, whichever firm it is (/closing, and lists.js): `firms` is [{ firm, rows }], each named once; `from` is the page it's on. */
+export const dayGroup = (g, firms, now, from = "/closing") => `<div class="date-group" id="${g.id}">
   ${dateHead(g)}
   <div class="day-firms">
 ${firms
   .map(
     ({ firm, rows }) => `<div class="day-firm"><h4><a href="/firms/${firm.slug}">${esc(firm.name)}</a></h4>
-<ul>${rows.map((l) => `<li class="firm-row" data-type="${typeOf(l)?.id ?? "other"}"${forFirstYears(l) ? " data-first" : ""}><div class="firm-row-main">${titleHtml(l)}${metaHtml(detailsOf(l, now))}</div>${followHtml(l, "/closing", now)}</li>`).join("\n")}</ul></div>`,
+<ul>${rows.map((l) => `<li class="firm-row" data-type="${typeOf(l)?.id ?? "other"}"${forFirstYears(l) ? " data-first" : ""}><div class="firm-row-main">${titleHtml(l)}${metaHtml(detailsOf(l, now))}</div>${followHtml(l, from, now)}</li>`).join("\n")}</ul></div>`,
   )
   .join("\n")}
   </div>
