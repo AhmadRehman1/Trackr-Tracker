@@ -30,8 +30,9 @@ export function shareSectors(entries) {
 /**
  * A firm's own careers board doesn't say which list its programmes are for,
  * so they go where the other sites put that firm (Lubrizol's: Engineering).
- * A firm no other site has is in UK Finance, which the boards were first
- * chosen for. Run after shareSectors, before the tags.
+ * A firm no other site has goes where its board was put (`sectors` in BOARDS,
+ * src/sources/firm-boards.js), else in UK Finance, which the boards were
+ * first chosen for. Run after shareSectors, before the tags.
  */
 export function sectorsFromFirms(entries) {
   const byFirm = new Map();
@@ -42,7 +43,7 @@ export function sectorsFromFirms(entries) {
   }
   for (const e of entries) {
     if (e.sectors?.length) continue;
-    e.sectors = byFirm.get(companyKey(e.company)) ?? ["finance"];
+    e.sectors = byFirm.get(companyKey(e.company)) ?? inOrder(e.boardSectors ?? ["finance"]);
     e.fromFirm = true;
   }
 }

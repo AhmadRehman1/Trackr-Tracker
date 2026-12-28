@@ -1,10 +1,11 @@
 import { fetchJson as plainFetchJson, fetchText, mapWithConcurrency } from "../http.js";
 import { decodeEntities } from "../pipeline.js";
-import { boardId, boardsToRead, readFoundBoards, TOO_MANY } from "../boards.js";
+import { boardId, boardOf, boardsToRead, readFoundBoards, TOO_MANY } from "../boards.js";
 import { forPostgraduatesOnly, isFirstYearTitle, isUkLocation, kindByLength, kindFromTitle, locationCountry, studentRoleKind } from "../filters.js";
 import { fromText } from "../application.js";
 import { CDR_SPRING_INSIGHT } from "../hand-checked.js";
 import { SCIENCE_SCHEMES } from "../science-schemes.js";
+import { FOUND_PROGRAMMES } from "../found-programmes.js";
 import { readYears } from "../years.js";
 import { deadlineFromText, today as londonToday, toIsoDate } from "../dates.js";
 import { jobAdvert, newRun, searchJobs } from "../smartrecruiters.js";
@@ -18,7 +19,9 @@ import { readFileSync } from "node:fs";
 // jobs.ashbyhq.com/<slug>, jobs.smartrecruiters.com/<slug>,
 // <tenant>.wd<N>.myworkdayjobs.com/<site>, or <host>/hcmUI/CandidateExperience/en/sites/<site>
 // (Oracle). There's no need to add one that a listing already links to:
-// those are found and read by themselves (src/boards.js).
+// those are found and read by themselves (src/boards.js). `sectors` says which
+// of the site's lists a firm is for when no other site has it (["law"]);
+// without it, that's UK Finance.
 const BOARDS = [
   { ats: "greenhouse", slug: "akunacapital", company: "Akuna Capital" },
   { ats: "greenhouse", slug: "capstoneinvestmentadvisors", company: "Capstone Investment Advisors" },
@@ -283,7 +286,9 @@ export const PROGRAMMES = [
  */
 export function programmePages(now = new Date()) {
   const today = londonToday(now);
-  return [...PROGRAMMES, ...SCIENCE_SCHEMES].filter((p) => today <= p.until).map(({ until, ...p }) => ({ ...p, direct: true, handKept: true, deadline: p.deadline ?? null }));
+  return [...PROGRAMMES, ...SCIENCE_SCHEMES, ...FOUND_PROGRAMMES]
+    .filter((p) => today <= p.until)
+    .map(({ until, says, page, ...p }) => ({ ...p, direct: true, handKept: true, deadline: p.deadline ?? null }));
 }
 
 // Every firm's Workday site is served by Workday itself, which turns away a
@@ -369,9 +374,12 @@ function workday(rows) {
 // these words, and only titles for students are looked at closely.
 const SEARCHES = ["insight", "spring", "discovery", "open day", "internship", "summer analyst", "off-cycle", "placement"];
 
+// Law and clinical titles only count on a board that's for UK Law or UK Engineering.
+const reading = (board) => ({ sectors: board.sectors ?? [] });
+
 /** True for a first-year programme, or a student internship or placement. */
-function forStudents(title) {
-  return isFirstYearTitle(title) || !!studentRoleKind(title);
+function forStudents(title, board) {
+  return isFirstYearTitle(title, undefined, reading(board)) || !!studentRoleKind(title, undefined, reading(board));
 }
 
 /**
@@ -510,7 +518,7 @@ const ADAPTERS = {
       description: async () => (await fetchJson(`https://${slug}.bamboohr.com/careers/${j.id}/detail`)).result?.jobOpening?.description,
     }));
   },
-  async workday({ slug: tenant, wd, site }) {
+  async workday({ slug: tenant, wd, site, sectors }) {
     const base = `https://${tenant}.wd${wd}.myworkdayjobs.com`;
     const api = `${base}/wday/cxs/${tenant}/${site}`;
     const found = await searchAll(async (searchText) => {
@@ -520,7 +528,7 @@ const ADAPTERS = {
     // The list only says "2 Locations" for some jobs; each job's own page
     // has its places and country, and the description.
     const jobs = [];
-    for (const j of found.filter((j) => forStudents(j.title))) {
+    for (const j of found.filter((j) => forStudents(j.title, { sectors }))) {
       const info = (await workdayJson(`${api}${j.externalPath}`)).jobPostingInfo ?? {};
       jobs.push({
         id: info.jobReqId ?? j.bulletFields?.[0] ?? j.externalPath,
@@ -622,12 +630,12 @@ let unreadDescriptions = 0;
 const partlyRead = new Set();
 
 /** One board's listings: its student roles in the UK, each with its kind, closing date and what its description says. */
-async function readBoard(board) {
-  const jobs = await ADAPTERS[board.ats](board);
+async function readBoard(board, jobs) {
+  jobs ??= await ADAPTERS[board.ats](board);
   // A programmes feed lists only student programmes, under their own names ("FTTP 2027").
   // A found board can be anyone's, anywhere, so its jobs have to say they're in the UK.
   const here = (j) => (board.found ? locationCountry(`${j.location ?? ""} ${j.title}`) === "uk" && locationCountry(j.title) !== "abroad" : isUkLocation(j.location));
-  const matching = jobs.filter((j) => (board.programmes || forStudents(j.title)) && here(j));
+  const matching = jobs.filter((j) => (board.programmes || forStudents(j.title, board)) && here(j));
   return Promise.all(
     matching.map(async (j) => {
       // Oracle has the description and closing date on the job's own record.
@@ -642,9 +650,11 @@ async function readBoard(board) {
       const description = more
         ? [more.ExternalDescriptionStr, more.ExternalResponsibilitiesStr, more.ExternalQualificationsStr].filter(Boolean).join("\n") || null
         : await j.description().catch(unread);
+      const firstYear = isFirstYearTitle(j.title, undefined, reading(board));
       return {
         id: `${board.ats}-${board.slug}-${j.id}`,
         company: board.company,
+        ...(board.sectors && { boardSectors: board.sectors }),
         title: j.title.trim(),
         url: j.url,
         direct: true,
@@ -652,10 +662,10 @@ async function readBoard(board) {
         // A first-year programme, or else an internship or placement (`wide`, see src/index.js).
         ...(board.programmes
           ? { kind: kindFromTitle(j.title, "Insight programme") }
-          : isFirstYearTitle(j.title)
+          : firstYear
             ? { kind: kindFromTitle(j.title) }
-            : { kind: kindByLength(studentRoleKind(j.title), j.title, description), wide: true }),
-        ...(!isFirstYearTitle(j.title) && forPostgraduatesOnly(description) && { postgrad: true }),
+            : { kind: kindByLength(studentRoleKind(j.title, undefined, reading(board)), j.title, description), wide: true }),
+        ...(!firstYear && forPostgraduatesOnly(description) && { postgrad: true }),
         // The posting's own closing date, else one written in its description.
         deadline: j.deadline ?? plausibleDeadline(more?.ExternalPostedEndDate) ?? deadlineFromText(description),
         details: [j.location, j.note].filter(Boolean).join(" · "),
@@ -667,6 +677,23 @@ async function readBoard(board) {
       };
     }),
   );
+}
+
+/**
+ * What the daily run would list from the job board a link is on, for the firm
+ * search to try one before it's added (scripts/firm-search.mjs): { id, row,
+ * known, jobs, entries }. `known`: it's read already. No entries for a Workday
+ * board, which isn't asked from here. Null for a link that isn't a board's.
+ */
+export async function tryBoard(link, { company, sectors } = {}) {
+  const board = boardOf(link);
+  if (!board) return null;
+  const id = boardId(board);
+  const row = { ...board, company: company ?? board.slug, ...(sectors?.length && { sectors }) };
+  const known = KNOWN_BOARDS.has(id) || id in readFoundBoards();
+  if (board.ats === "workday") return { id, row, known, jobs: null, entries: null };
+  const jobs = await ADAPTERS[board.ats](row);
+  return { id, row, known, jobs: jobs.length, entries: await readBoard(row, jobs) };
 }
 
 // Workday turns away cloud servers (GitHub's, every morning since mid-November

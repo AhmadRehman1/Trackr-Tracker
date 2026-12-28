@@ -197,9 +197,10 @@ test("each internship's own page is read for whether first years can apply, once
   assert.equal(code, 0, out);
   // The hand-kept programme pages (src/sources/firm-boards.js PROGRAMMES) that are internships (not spring weeks, like CD&R's) say they're not for first years.
   const handNo = programmePages().filter((p) => p.wide && p.years?.first === false).length;
+  const handYes = programmePages().filter((p) => p.wide && p.years?.first === true).length;
   // The science schemes that don't say have their pages read too (nothing there, here).
   const handQuiet = programmePages().filter((p) => p.wide && typeof p.years?.first !== "boolean");
-  assert.match(out, new RegExp(`First years: 1 internships and placements say first years can apply, ${1 + handNo} say or imply they can't, ${1 + handQuiet.length} don't say \\(\\d+ listing pages read today\\)`));
+  assert.match(out, new RegExp(`First years: ${1 + handYes} internships and placements say first years can apply, ${1 + handNo} say or imply they can't, ${1 + handQuiet.length} don't say \\(\\d+ listing pages read today\\)`));
   assert.deepEqual(Object.fromEntries(Object.entries(state.years).filter(([key]) => key.startsWith("trackr:"))), {
     "trackr:open": { at: day(0), first: true, quote: "We welcome applications from first and second year students.", v: YEARS_RULES },
     "trackr:quiet": { at: day(0), first: null, v: YEARS_RULES },

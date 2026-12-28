@@ -1098,3 +1098,15 @@ The iPhone check that finished red just after #193 was merged.
 - **The list's own title** said "Spring weeks and insight days open now", from before the four lists. It names all three kinds now.
 - **Tests:** what each page takes, the order, the sentences against the figures, nothing open, nothing at all, lengths that fit a search result, that each opens the same list in the app, and that the site serves them.
 - npm test: 869 passing. Browser tests, desktop and Android: 473 passed, 17 skipped, two of the new pages among those checked for accessibility.
+
+## The twice-weekly firm search works again (28 Dec 2026)
+
+- **Why.** Ahmad asked for it to be fixed and improved. It hadn't searched since 30 November: the chat its schedule woke had no access to this project, so all ten runs since then stopped within seconds (one of them at a usage limit). Its instructions had also gone with a deleted chat. The Monday dead-link check had the same fault this morning, and the Workday refresh would have had it on 30 December.
+- **Now** each schedule wakes one chat that has the project, and that opens a fresh chat with the project attached for each run (`docs/scheduled-checks.md`). The instructions are in the project: `docs/firm-search.md` and `docs/dead-link-check.md`.
+- **All four lists,** in turn. It was only ever told about finance. On the live site today, firms with anything for first years: 67 of 403 in UK Finance, 20 of 300 in UK Tech, 8 of 402 in UK Engineering and 5 of 90 in UK Law.
+- **A memory** (branch `claude/firm-search-log`, never merged): who's been looked at, what each firm's page said, the day to look again, and about 670 names still to look at.
+- **`scripts/firm-search.mjs`** says who's next, whether the site has a firm, what a page says about who and when, and what a job board would give. It won't open a Workday page, or one robots.txt or a security check says no to.
+- **No guessed dates:** a found programme (`src/found-programmes.js`) needs the firm's own words for every date and for who can apply, or the tests fail. `check` looks for each quote on the firm's page. Last year's date doesn't count as this year's.
+- **A new firm's board** can say which list it's for. Before, one no other site has always went in UK Finance.
+- **Tests:** whose turn it is, who's looked at and who's skipped, the record, robots.txt, quotes, dates in every spelling, and law titles on a law firm's board.
+- npm test: 877 passing, 1 skipped (the app-size check, which needs the app built). No page of the site changes, so the browser tests are left to GitHub.

@@ -27,9 +27,9 @@ function isOffTopic(title, sectors = []) {
   return OFF_TOPIC.test(title) || (LAW.test(title) && !sectors.includes("law")) || (CLINICAL.test(title) && !sectors.includes("engineering"));
 }
 
-/** True for a spring week / insight / first-year style title that isn't ruled out. */
-export function isFirstYearTitle(title, now = new Date()) {
-  return FIRST_YEAR_TITLE.test(title) && !isUnwantedTitle(title, now);
+/** True for a spring week / insight / first-year style title that isn't ruled out. `opts`: as isUnwantedTitle's. */
+export function isFirstYearTitle(title, now = new Date(), opts = {}) {
+  return FIRST_YEAR_TITLE.test(title) && !isUnwantedTitle(title, now, opts);
 }
 
 /**
