@@ -5,7 +5,8 @@
 //   node scripts/firm-search.mjs have "<firm>" ...    whether the site has each, and who's been looked at
 //   node scripts/firm-search.mjs page <url>           what a page says, read politely (--all of it, or in a --browser)
 //   node scripts/firm-search.mjs board <url> [list]   what the tracker would list from a firm's job board
-//   node scripts/firm-search.mjs check [--all]        every quote in src/found-programmes.js, looked for on its page
+//   node scripts/firm-search.mjs check [--all]        every quote in src/found-programmes.js, looked for on its page,
+//                                                     and whether the daily run would keep it
 //   node scripts/firm-search.mjs save <run.json>      adds a run to the record (--sign "<last lines of the commit>")
 //
 // `have` also takes names one to a line on stdin. The record of who's been
@@ -473,6 +474,13 @@ const COMMANDS = {
         console.log(`  ${there ? "ok" : page.refused ? `CAN'T READ (${page.refused})` : "NOT THERE"}: "${quote}" ${there ? "" : at}`);
       }
     }
+    // The daily run's own check of each link: a right one can still be dropped, for words on its page about another scheme.
+    const { checkLinks } = await import("../src/links.js");
+    const { programmePages } = await import("../src/sources/firm-boards.js");
+    const { dead, unsure, moved } = await checkLinks(programmePages().filter((e) => due.some((p) => p.id === e.id)));
+    for (const { entry: e, reason } of dead) console.log(`WOULD BE DROPPED by the daily run: ${e.company}, ${e.title}: ${reason}`);
+    for (const { entry: e, reason } of [...unsure, ...moved]) console.log(`Look again at ${e.company}, ${e.title}: ${reason}`);
+    missing += dead.length;
     console.log(missing ? `\n${plural(missing, "thing")} to put right: correct it from the page, or take the programme out.` : `\nAll ${due.length} are as the firms' pages say.`);
     if (missing) process.exitCode = 1;
   },
