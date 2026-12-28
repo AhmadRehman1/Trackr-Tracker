@@ -1731,13 +1731,13 @@ html.scrolled .guest .top, html.scrolled .top { border-bottom-color: var(--borde
   .content-page .faq-layout > .faq { margin-top: 0; padding-top: 112px; max-width: none; }
 }
 
-/* The footer: the wordmark and a line about the site, three columns of links,
+/* The footer: the wordmark and a line about the site, four columns of links,
    then the disclaimer and copyright on a hairline. */
 .foot { display: block; margin-top: 96px; padding-top: 40px; border-top: 1px solid var(--border); font-size: 14px; }
 .foot-main { display: grid; gap: 32px; grid-template-columns: 1fr; }
 .foot-brand .wordmark { font-size: 26px; }
 .foot-brand p:not(.wordmark) { margin: 10px 0 0; color: var(--muted); max-width: 22em; line-height: 1.5; }
-.foot-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.foot-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
 .foot .foot-title { margin: 0 0 10px; font-size: 12px; font-weight: 700; color: var(--text); }
 /* Each link is at least 24px tall (WCAG 2.5.8): its whole line plus 2px above and below, with the gap cut to match, so the column looks the same. */
 .foot-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; }
@@ -1746,8 +1746,9 @@ html.scrolled .guest .top, html.scrolled .top { border-bottom-color: var(--borde
 .foot-base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 32px; margin-top: 40px; padding: 16px 0 8px; border-top: 1px solid var(--border); color: var(--muted); font-size: 13px; }
 .foot-base p { margin: 0; }
 .foot-base .disclaimer { max-width: 60em; }
-@media (min-width: 760px) { .foot-main { grid-template-columns: minmax(0, 1.2fr) minmax(0, 2fr); gap: 48px; } }
-@media (max-width: 560px) { .foot-cols { grid-template-columns: 1fr 1fr; } .foot { margin-top: 64px; } }
+@media (min-width: 760px) { .foot-main { grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr); gap: 48px; } }
+@media (max-width: 640px) { .foot-cols { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) { .foot { margin-top: 64px; } }
 /* After the closing ink band the footer has no rule of its own. */
 .cta + .foot, .landing-end + .foot, .landing-end > .foot { border-top: 0; }
 /* Your email setting and the feedback form sit above the columns, apart from them. */
@@ -4525,6 +4526,12 @@ html.on-list { --under: var(--head, 72px); scroll-padding-top: calc(var(--under)
 }
 .closing-rest { margin: 72px 0 0; }
 .closing-rest p { max-width: 38em; margin: 12px 0 0; line-height: 1.6; color: var(--muted); }
+/* The search pages (site/src/lists.js): firms with nothing open yet, and the other lists, as lines of links. */
+.list-firms { display: flex; flex-wrap: wrap; gap: 4px 24px; max-width: 60em; margin: 16px 0 0; padding: 0; list-style: none; line-height: 1.5; }
+.list-firms a { display: inline-block; padding-block: 3px; }
+.list-answers h2 { margin: 48px 0 0; font-size: 20px; line-height: 1.25; }
+.list-answers h2:first-child { margin-top: 0; }
+.list-answers h2 + p { margin-top: 8px; }
 @media (forced-colors: active) { .day-towers { forced-color-adjust: none; } }
 
 /* ---- What's new (/whats-new) ---- */

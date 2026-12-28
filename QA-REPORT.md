@@ -1087,3 +1087,14 @@ The iPhone check that finished red just after #193 was merged.
 - **The log** lists them, for the Monday check to settle on the firms' own pages.
 - **Tests:** each wording, the ones that mustn't count, and every reason a date is left alone.
 - npm test: 828 passing. Browser tests, desktop and Android: 451 passed, 17 skipped.
+
+## Pages for what students search for (28 Dec 2026)
+
+- **Why.** Ahmad's LinkedIn post was shown 20 times in five hours. The site had 1,023 pages for search engines, but none for "spring weeks 2027" or "law vacation schemes 2027", which is what students type. Another tracker's page of that kind came up for it.
+- **Eleven pages:** spring weeks, summer internships, industrial placements, law vacation schemes, first-year internships, and internships and placements in finance, tech and engineering. `site/src/lists.js`, drawn by the Worker like `/closing`.
+- **Each has** the day towers, what's open by the day it closes, what gives no date, the firms that aren't open yet (a link to each one's page), three short answers, and links to the others. Every figure is worked out from the day's list. Eight are in the footer of every page, and all are in the sitemap unless there's nothing on them.
+- **Shared links** show that page's own towers.
+- **Size and speed:** 29 to 271 KB before compression, 2 to 13 ms to draw here, then kept at the edge. No extra database reads.
+- **The list's own title** said "Spring weeks and insight days open now", from before the four lists. It names all three kinds now.
+- **Tests:** what each page takes, the order, the sentences against the figures, nothing open, nothing at all, lengths that fit a search result, that each opens the same list in the app, and that the site serves them.
+- npm test: 869 passing. Browser tests, desktop and Android: 473 passed, 17 skipped, two of the new pages among those checked for accessibility.

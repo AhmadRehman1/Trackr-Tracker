@@ -48,7 +48,7 @@ function weekName(start, now) {
  * picture of the list below, which says the same in words, so it's hidden from
  * screen readers and skipped by Tab; pressing a day goes to it.
  */
-function dayTowers(rows, now) {
+export function dayTowers(rows, now) {
   const n = new Map();
   for (const { l } of rows) n.set(l.deadline, (n.get(l.deadline) ?? 0) + 1);
   const most = Math.max(...n.values());

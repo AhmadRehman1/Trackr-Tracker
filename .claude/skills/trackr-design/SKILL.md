@@ -261,6 +261,11 @@ app's (`FooterLinks.jsx`), and both headers draw their menus from
 `site/app/src/lib/nav.js`. They load `/nav.js` for the menus. A rendered page
 can't carry `style` props (the CSP); `npm run pages` fails if one does.
 `test/pages.test.js` fails if a page is out of date with its JSX.
+Pages for what students search for (`/spring-weeks`, `/law-vacation-schemes` and the
+others in `site/src/lists.js`) are drawn by the Worker like `/closing`: the day towers,
+then what's open by the day it closes, then short answers. Their figures and sentences
+come from the day's list. Add one only for a search people really make, with enough
+open to be worth landing on.
 Firm pages (`/firms/<slug>`) and the A to Z (`/firms`) are drawn by the
 Worker (site/src/firms.js) inside faq.html's header, closing band and footer,
 so they never drift from the static pages. The A to Z leads with the firms
