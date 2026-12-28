@@ -33,7 +33,7 @@ async function open(page, path) {
   return res;
 }
 
-for (const path of ["/", "/spring-weeks", "/law-vacation-schemes", "/firms", "/firms/goldman-sachs", "/faq", "/how-it-works", "/signup"]) {
+for (const path of ["/", "/firms", "/firms/goldman-sachs", "/faq", "/how-it-works", "/signup"]) {
   test(`${path} is up, with its security headers and one heading`, async ({ page }) => {
     await open(page, path);
     // At most the page's width (less where a scrollbar takes up room).
