@@ -241,6 +241,8 @@ export const FOUND_PROGRAMMES = [
     years: { first: true, quote: "A first-year student on a three-year law degree", from: "hand" },
     deadline: "2027-02-08",
     eventDate: "2027-05-05",
+    // "Applications are now closed" on its page is about the London Insight Day of 10 November, not SPARK.
+    checkedOpen: true,
     verified: { on: "2026-12-28", by: "firm" },
     says: ["Applications close: 8 February 2027", "5 May 2027 – Programme Launch", "Participants will receive £110 per day for attending the programme."],
   },
