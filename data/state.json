@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-27T05:54:31.242Z",
+  "updatedAt": "2026-12-28T05:54:50.205Z",
   "trackerIssue": null,
   "siteImported": true,
-  "lastDailyRun": "2026-12-27",
+  "lastDailyRun": "2026-12-28",
   "widened": [
     "efinancialcareers",
     "efinancialcareers/sectors",
@@ -24,6 +24,7 @@
     "firm-boards:manchester-mrc-research-placements-2027",
     "firm-boards:sainsbury-laboratory-cambridge-summer-2027",
     "higherin:42885",
+    "higherin:42916",
     "higherin:42928",
     "higherin:42929",
     "higherin:42932",
@@ -240,6 +241,7 @@
     "trackr:csqsjifohc",
     "trackr:ctemynfedu",
     "trackr:cvekikg99d",
+    "trackr:cy7vjr24s4",
     "trackr:czmqf6ashz",
     "trackr:cznlv86gxb",
     "trackr:d022yjnyz5",
@@ -361,6 +363,7 @@
     "trackr:h3y84fxei5",
     "trackr:h4jw92wib1",
     "trackr:h58mgfya3l",
+    "trackr:hc9ymksbkm",
     "trackr:hdg6u6fiw5",
     "trackr:hgeino7uqy",
     "trackr:hhn53i0160",
@@ -442,6 +445,7 @@
     "trackr:km3fck0tq1",
     "trackr:km5u0yio7b",
     "trackr:kmgvblsyus",
+    "trackr:kn50p7xii1",
     "trackr:kt2mc52a2q",
     "trackr:kttxjrgxnc",
     "trackr:kv6jb52gb3",
@@ -550,6 +554,7 @@
     "trackr:pk1awao1ro",
     "trackr:pkd8satjw1",
     "trackr:plf9ptj35g",
+    "trackr:pn586pn3nm",
     "trackr:pncgdx4qep",
     "trackr:pnp0luiiqh",
     "trackr:ps8wl9jc27",
@@ -584,6 +589,7 @@
     "trackr:qwqa5thlta",
     "trackr:qy03wvc0ro",
     "trackr:qzbods765y",
+    "trackr:qzljtoegcb",
     "trackr:r0bf3kw2u7",
     "trackr:r0h792qegg",
     "trackr:r13ijes05m",
@@ -728,6 +734,7 @@
     "trackr:w3rvwjxd2o",
     "trackr:w4e3ujpqkb",
     "trackr:w4o396r99j",
+    "trackr:w4yy2dzzx5",
     "trackr:w5c84j02qs",
     "trackr:w9bscliaks",
     "trackr:w9q1exa2zf",
@@ -793,6 +800,7 @@
     "trackr:ydwv0yqrrl",
     "trackr:ye2myllwy5",
     "trackr:yfy1p5nt06",
+    "trackr:yi8k8k7xf7",
     "trackr:yjsf8q5dqp",
     "trackr:yk4dvmndo6",
     "trackr:ykfeg7b707",
@@ -810,6 +818,7 @@
     "trackr:yxtfxs3j3i",
     "trackr:z0jzxtzhry",
     "trackr:z1b0yawg67",
+    "trackr:z2ebhtzs9s",
     "trackr:z2xq5smbbo",
     "trackr:z66dwr9xpi",
     "trackr:z673exsxmg",
@@ -952,6 +961,10 @@
       "label": "Centrica — Commercial Analyst Summer Intern"
     },
     {
+      "id": "efinancialcareers:CpJ8luI0WaGIB4Nt",
+      "label": "Credit Agricole CIB — 12 Month Internship - Compliance Surveillance H/F"
+    },
+    {
       "id": "efinancialcareers:cZJqCwwKqz7nIeVN",
       "label": "Goldman Sachs — 2027 | EMEA | Birmingham | Engineering | Summer Analyst"
     },
@@ -1008,10 +1021,6 @@
       "label": "Credit Agricole CIB — 12 Month Internship - Leveraged Finance H/F"
     },
     {
-      "id": "efinancialcareers:gQMczIFHKg7M1XN8",
-      "label": "Balyasny Asset Management — Quantitative Researcher - Risk (Summer Internship)"
-    },
-    {
       "id": "efinancialcareers:guzj0OVUw2iO2oXY",
       "label": "Burns & McDonnell — Civil Engineering Intern, Summer 2027 - Transmission & Distribution (Glasgow, UK)"
     },
@@ -1022,10 +1031,6 @@
     {
       "id": "efinancialcareers:Han4L3d7C9wL09tm",
       "label": "Nationwide — Human Resources Summer Internship 2027"
-    },
-    {
-      "id": "efinancialcareers:hf8a5UrGICyKxyBO",
-      "label": "Balyasny Asset Management — Quantitative Researcher - Quantitative Strategies (Summer Internship)"
     },
     {
       "id": "efinancialcareers:hFE2jLR17w5damMQ",
@@ -1086,10 +1091,6 @@
     {
       "id": "efinancialcareers:jwuoAtG6NNDqExy6",
       "label": "Azets — Audit 12-Month Placement, Leeds, September 2027"
-    },
-    {
-      "id": "efinancialcareers:Kn0SwwCL1Xrdutua",
-      "label": "Balyasny Asset Management — Seasonal Associate - Business Development (Part-Time Internship)"
     },
     {
       "id": "efinancialcareers:ksUzewISMiBSSxoH",
@@ -1172,6 +1173,10 @@
       "label": "Rothschild & Co. — Long Term Internship - Dutch Coverage Team - 2027"
     },
     {
+      "id": "efinancialcareers:rLs3ASVB5gUr10CQ",
+      "label": "Franklin Templeton — Intern, Investor Relations"
+    },
+    {
       "id": "efinancialcareers:rVnbldBuZcCyU3JY",
       "label": "PA Consulting — 2027 Industrial Placement - Consulting (People & Change) - Belfast"
     },
@@ -1202,6 +1207,10 @@
     {
       "id": "efinancialcareers:tv4cpf7qG20cp4nr",
       "label": "Centrica — Marketing Summer Intern"
+    },
+    {
+      "id": "efinancialcareers:UJ0WftFNL5RXvrVJ",
+      "label": "Shell — Shell Assessed Internship Programme 2027 - United Kingdom"
     },
     {
       "id": "efinancialcareers:UlTRd7Ev8qZh7Czj",
@@ -1312,12 +1321,36 @@
       "label": "Perplexity — Internship - Search Machine Learning Engineer"
     },
     {
+      "id": "firm-boards:ashby-spaice-tech-e3f67cc8-c383-478a-89dc-bd535605cd9b",
+      "label": "SPAICE — Computer Vision Intern (Summer 2027)"
+    },
+    {
       "id": "firm-boards:ashby-Talos-Trading-42cad756-c312-4142-a9b7-18ed76f61c5d",
       "label": "Talos — Software Engineer Intern, Trading"
     },
     {
       "id": "firm-boards:ashby-Talos-Trading-f2a0aaa2-af88-4715-9f2d-8f61bd5e2935",
       "label": "Talos — Software Engineer Intern, Infrastructure"
+    },
+    {
+      "id": "firm-boards:bamboohr-ashtonfire-78",
+      "label": "Ashton Fire — Intern Fire Engineer (Summer 2027, Ashton Fire)"
+    },
+    {
+      "id": "firm-boards:bamboohr-ofrconsultants-29",
+      "label": "Ofr Consultants — Summer Internship 2027"
+    },
+    {
+      "id": "firm-boards:bamboohr-whitbywood-60",
+      "label": "Whitby Wood — Summer Placement 2027 – Structural Engineering - London"
+    },
+    {
+      "id": "firm-boards:bamboohr-whitbywood-62",
+      "label": "Whitby Wood — Summer Placement 2027 – Civil Engineering - London"
+    },
+    {
+      "id": "firm-boards:bamboohr-whitbywood-63",
+      "label": "Whitby Wood — Summer Placement 2027 – Geotechnical  Engineering - London"
     },
     {
       "id": "firm-boards:bcg-london-summer-internship-2027",
@@ -1744,6 +1777,10 @@
       "label": "L.E.K. Consulting — London Office - Summer Associate 2027"
     },
     {
+      "id": "firm-boards:lever-hypersonica-prod-87887653-5a73-44c0-8cdc-7b68ad784a59",
+      "label": "Hypersonica — Internships at Hypersonica"
+    },
+    {
       "id": "firm-boards:lever-palantir-26e23f5d-083b-45aa-b223-1a6e43d960bf",
       "label": "Palantir — Forward Deployed Software Engineer, Internship - UK Government"
     },
@@ -1766,6 +1803,10 @@
     {
       "id": "firm-boards:lever-palantir-fd3603a9-7016-45c6-9c8d-04c9279ab85e",
       "label": "Palantir — Software Engineer, Internship - Infrastructure"
+    },
+    {
+      "id": "firm-boards:lever-parallelwireless-d30be600-d1cd-4579-9875-ac70c72a4426",
+      "label": "Parallel Wireless — PHY SW Engineer - 12 Month Internship (July 2027)"
     },
     {
       "id": "firm-boards:manchester-mrc-research-placements-2027",
@@ -1792,16 +1833,32 @@
       "label": "Nationwide — Business Change Summer Internship 2027"
     },
     {
+      "id": "firm-boards:oracle-ebcs-43707",
+      "label": "Arcadis — 12-Month Work Placement - Flood Risk & Hydrology Engineer"
+    },
+    {
+      "id": "firm-boards:oracle-ebcs-43806",
+      "label": "Arcadis — 12-Month Work Placement - Civil Engineer"
+    },
+    {
+      "id": "firm-boards:oracle-ebcs-43808",
+      "label": "Arcadis — Summer Intern - Civil Engineer"
+    },
+    {
+      "id": "firm-boards:oracle-ebcs-43809",
+      "label": "Arcadis — Summer Intern - Geotechnical Engineer"
+    },
+    {
+      "id": "firm-boards:oracle-ebcs-45347",
+      "label": "Arcadis — Summer Intern - Soil Specialist"
+    },
+    {
       "id": "firm-boards:oracle-eedu-202605262",
       "label": "WTW — 2027 Retirement Actuarial Trainee Consultant Internship Programme, Reigate"
     },
     {
       "id": "firm-boards:oracle-eedu-202607816",
       "label": "WTW — 2027 Employee Experience Internship Consulting Programme, London"
-    },
-    {
-      "id": "firm-boards:oracle-eeho-354928",
-      "label": "Oracle — Business Operations Analyst Intern"
     },
     {
       "id": "firm-boards:oracle-eeho-354932",
@@ -1852,16 +1909,20 @@
       "label": "Oracle — Oracle Health Business Support Intern"
     },
     {
-      "id": "firm-boards:oracle-eeho-354953",
-      "label": "Oracle — Oracle Health Business Support Intern"
-    },
-    {
       "id": "firm-boards:oracle-eeho-354954",
       "label": "Oracle — Cloud Service Centre Site Reliability Developer Intern"
     },
     {
       "id": "firm-boards:oracle-eeho-354955",
       "label": "Oracle — Cloud Service Centre Site Reliability Developer Intern"
+    },
+    {
+      "id": "firm-boards:oracle-ejgo-391",
+      "label": "Farrans Construction — Placement Building Services Coordinator"
+    },
+    {
+      "id": "firm-boards:oracle-ejgo-392",
+      "label": "Farrans Construction — Placement MEICA Coordinator"
     },
     {
       "id": "firm-boards:oracle-ejnh-3360",
@@ -1896,6 +1957,38 @@
       "label": "Oxford Nanopore Technologies — Medical Affairs Intern (3-months)"
     },
     {
+      "id": "firm-boards:oracle-ejov-28887",
+      "label": "GHD Group — Consulting Intern"
+    },
+    {
+      "id": "firm-boards:oracle-ejov-28894",
+      "label": "GHD Group — Consulting Intern"
+    },
+    {
+      "id": "firm-boards:oracle-ejov-28898",
+      "label": "GHD Group — Intern Advisor"
+    },
+    {
+      "id": "firm-boards:oracle-ejov-28953",
+      "label": "GHD Group — Engineering Intern - Civil/Structural"
+    },
+    {
+      "id": "firm-boards:oracle-ejov-28954",
+      "label": "GHD Group — Engineering Intern - Civil/Structural"
+    },
+    {
+      "id": "firm-boards:oracle-ejov-28955",
+      "label": "GHD Group — Engineering Intern - Civil/Structural"
+    },
+    {
+      "id": "firm-boards:oracle-ejov-28956",
+      "label": "GHD Group — Engineering Intern - Mechanical"
+    },
+    {
+      "id": "firm-boards:oracle-ejov-28957",
+      "label": "GHD Group — Engineering Intern - Process"
+    },
+    {
       "id": "firm-boards:oracle-ejzg-2807",
       "label": "Travelport — Cloud Platform Intern"
     },
@@ -1926,6 +2019,14 @@
     {
       "id": "firm-boards:oracle-ejzg-2816",
       "label": "Travelport — Financial Planning& Reporting Intern"
+    },
+    {
+      "id": "firm-boards:oracle-emit-96778",
+      "label": "WSP — 2027 Summer Placements UK & IE"
+    },
+    {
+      "id": "firm-boards:oracle-emit-96789",
+      "label": "WSP — 2027 Year in Industry Placements (UK)"
     },
     {
       "id": "firm-boards:oracle-fa-espx-saasfaprod1-2438556",
@@ -1990,6 +2091,14 @@
     {
       "id": "firm-boards:oracle-hdow-250937",
       "label": "BGC Group — BGC & Cantor 2027 UK Technology Summer Internship Programme - FMX"
+    },
+    {
+      "id": "firm-boards:oracle-iagtme-10382",
+      "label": "RBTG — Student Placement PU Mechanical Development"
+    },
+    {
+      "id": "firm-boards:oracle-iagtme-10393",
+      "label": "RBTG — IT Student Placement"
     },
     {
       "id": "firm-boards:oracle-jpmc-210817824",
@@ -2062,6 +2171,10 @@
     {
       "id": "firm-boards:smartrecruiters-RolandBerger-744000154944720",
       "label": "Roland Berger — Junior Consultant Summer Internship 2027"
+    },
+    {
+      "id": "firm-boards:smartrecruiters-SOCOTECUKIreland-744000165009689",
+      "label": "SOCOTEC UK & Ireland — Part Time AI Internship"
     },
     {
       "id": "firm-boards:smartrecruiters-SWGroup-744000159420989",
@@ -2138,6 +2251,10 @@
     {
       "id": "firm-boards:workable-holiday-extras-229405F2FA",
       "label": "Holiday Extras — Software Engineer Industrial Placement 2027"
+    },
+    {
+      "id": "firm-boards:workable-winthrop-technologies-AF785F4768",
+      "label": "Winthrop Technologies — Winthrop Technologies: Engineering Internship Programme 2027"
     },
     {
       "id": "firm-boards:workday-barclays-JR-0000124685",
@@ -3344,10 +3461,6 @@
       "label": "BAE Systems — Undergraduate Hardware Engineer"
     },
     {
-      "id": "targetjobs:job-243089",
-      "label": "Goldman Sachs — 2027 | EMEA | Birmingham | Internal Audit | Summer Analyst"
-    },
-    {
       "id": "targetjobs:job-244507",
       "label": "MBDA — Test, Calibration & Maintenance Engineer - Undergraduate Placement"
     },
@@ -4154,10 +4267,6 @@
     {
       "id": "targetjobs:job-258491",
       "label": "M&G — Finance Internship"
-    },
-    {
-      "id": "targetjobs:job-258527",
-      "label": "Scotiabank — 2027 UK Technology Summer Internship"
     },
     {
       "id": "targetjobs:job-258645",
@@ -5290,10 +5399,6 @@
     {
       "id": "targetjobs:job-266219",
       "label": "Cummins — Placement Student - Operations support"
-    },
-    {
-      "id": "targetjobs:job-266227",
-      "label": "Arbuthnot Latham — Junior Fraud Analyst"
     },
     {
       "id": "targetjobs:job-266263",
@@ -7430,10 +7535,6 @@
     {
       "id": "trackr:h58mgfya3l",
       "label": "Petroineos — 2027 Engineering Intern Scheme"
-    },
-    {
-      "id": "trackr:h597a7yxw5",
-      "label": "LSE AIC — AIC Startup Competition"
     },
     {
       "id": "trackr:h8f69ersb1",
@@ -10613,6 +10714,18 @@
     }
   ],
   "years": {
+    "firm-boards:crick-summer-students-2027": {
+      "at": "2026-12-28",
+      "first": false,
+      "quote": "Be in the second year of study for an undergraduate bachelor’s or integrated master’s degree in England, Northern Ireland or Wales",
+      "v": 3
+    },
+    "firm-boards:cruk-cambridge-summer-research-2027": {
+      "at": "2026-12-28",
+      "first": false,
+      "quote": "A current Master’s student completing your studies no earlier than October 2026",
+      "v": 3
+    },
     "firm-boards:goldman-gs-165357_GS_CAMPUS": {
       "at": "2026-12-01",
       "first": null
@@ -10653,6 +10766,35 @@
       "at": "2026-12-01",
       "first": null
     },
+    "firm-boards:jll-quantity-surveying-intern-2027": {
+      "at": "2026-12-28",
+      "first": false,
+      "quote": "To apply for this role, you need to be in your penultimate year of university",
+      "v": 3
+    },
+    "firm-boards:oxford-statistics-summer-research-2027": {
+      "at": "2026-12-28",
+      "first": false,
+      "quote": "…Mathematics, Statistics, Computer Science or a closely related subject, and be in at least the second year of a course at a UK or Irish university",
+      "v": 3
+    },
+    "firm-boards:sainsbury-laboratory-cambridge-summer-2027": {
+      "at": "2026-12-28",
+      "first": false,
+      "quote": "Be enrolled in a science undergraduate degree at the time of the research project, and not in your final year if your degree finishes during summer 2027*",
+      "v": 3
+    },
+    "higherin:45999": {
+      "at": "2026-12-28",
+      "first": false,
+      "quote": "You must be working toward an undergrad or postgrad degree from an accredited university or college, with graduation between September 2027 and June 2028.",
+      "v": 3
+    },
+    "higherin:47749": {
+      "at": "2026-12-28",
+      "first": null,
+      "v": 3
+    },
     "higherin:47751": {
       "at": "2026-12-09",
       "first": null
@@ -10662,13 +10804,43 @@
       "first": null,
       "v": 3
     },
+    "higherin:47885": {
+      "at": "2026-12-28",
+      "first": null,
+      "v": 3
+    },
     "higherin:47886": {
       "at": "2026-12-23",
       "first": null,
       "v": 3
     },
+    "higherin:47887": {
+      "at": "2026-12-28",
+      "first": null,
+      "v": 3
+    },
     "higherin:47888": {
       "at": "2026-12-23",
+      "first": null,
+      "v": 3
+    },
+    "higherin:47890": {
+      "at": "2026-12-28",
+      "first": null,
+      "v": 3
+    },
+    "higherin:47891": {
+      "at": "2026-12-28",
+      "first": null,
+      "v": 3
+    },
+    "higherin:48016": {
+      "at": "2026-12-28",
+      "first": null,
+      "v": 3
+    },
+    "higherin:48039": {
+      "at": "2026-12-28",
       "first": null,
       "v": 3
     },
@@ -10776,12 +10948,6 @@
       "quote": "As well as our Graduate Apprenticeship scheme we are committed to hiring a number of graduates across our business every year.",
       "v": 3
     },
-    "trackr:41q5tkpywr": {
-      "at": "2026-12-27",
-      "first": false,
-      "quote": "As this role is part of our FY28 hiring intake, we’re looking for candidates graduating after May 2027.",
-      "v": 3
-    },
     "trackr:45m2n92ufw": {
       "at": "2026-12-27",
       "first": null,
@@ -10805,6 +10971,11 @@
     "trackr:4sqpbsmz71": {
       "at": "2026-11-30",
       "first": null
+    },
+    "trackr:5eiqcw0azf": {
+      "at": "2026-12-28",
+      "first": null,
+      "v": 3
     },
     "trackr:5jmo1a8t4i": {
       "at": "2026-12-27",
@@ -10863,12 +11034,6 @@
       "first": null,
       "v": 3
     },
-    "trackr:76jcnn0jph": {
-      "at": "2026-12-27",
-      "first": false,
-      "quote": "…Bachelors/Master’s degree, and upon joining you will be in your penultimate year of studies or earlier, in a relevant subject for the role you are applying for.",
-      "v": 3
-    },
     "trackr:7flu2gds5q": {
       "at": "2026-12-27",
       "first": null,
@@ -10916,6 +11081,16 @@
       "quote": "Every year, SUEZ recruits graduates across our UK business in various roles, disciplines and departments.We recognise the benefits of harnessing and developing new talent.",
       "v": 3
     },
+    "trackr:9h6aox3wd0": {
+      "at": "2026-12-28",
+      "first": null,
+      "v": 3
+    },
+    "trackr:9te3wnlvn2": {
+      "at": "2026-12-28",
+      "first": null,
+      "v": 3
+    },
     "trackr:9u3jetig5r": {
       "at": "2026-12-27",
       "first": false,
@@ -10942,12 +11117,22 @@
       "at": "2026-11-30",
       "first": null
     },
+    "trackr:adj8x2zxw8": {
+      "at": "2026-12-28",
+      "first": null,
+      "v": 3
+    },
     "trackr:asqixbxhe9": {
       "at": "2026-11-30",
       "first": null
     },
     "trackr:atfhek2mxd": {
       "at": "2026-12-27",
+      "first": null,
+      "v": 3
+    },
+    "trackr:aydt92v0uy": {
+      "at": "2026-12-28",
       "first": null,
       "v": 3
     },
@@ -10983,6 +11168,11 @@
       "at": "2026-11-30",
       "first": null
     },
+    "trackr:d2c1yd7mwy": {
+      "at": "2026-12-28",
+      "first": null,
+      "v": 3
+    },
     "trackr:d5fnk02a2m": {
       "at": "2026-12-23",
       "first": null,
@@ -10995,6 +11185,12 @@
     "trackr:daqwrk66g1": {
       "at": "2026-11-30",
       "first": null
+    },
+    "trackr:dgeh78wccy": {
+      "at": "2026-12-28",
+      "first": false,
+      "quote": "For this opportunity, we are seeking the following qualifications, skills and attributes: You must be in your final or penultimate year studying...",
+      "v": 3
     },
     "trackr:dlhbfnejrk": {
       "at": "2026-11-30",
@@ -11009,6 +11205,16 @@
       "at": "2026-11-30",
       "first": null
     },
+    "trackr:dp9a4ewi52": {
+      "at": "2026-12-28",
+      "first": null,
+      "v": 3
+    },
+    "trackr:dyqnzrdg0f": {
+      "at": "2026-12-28",
+      "first": null,
+      "v": 3
+    },
     "trackr:e05p21cfi8": {
       "at": "2026-12-27",
       "first": null,
@@ -11016,6 +11222,16 @@
     },
     "trackr:e9bsr7miss": {
       "at": "2026-12-24",
+      "first": null,
+      "v": 3
+    },
+    "trackr:eegcjbz1ln": {
+      "at": "2026-12-28",
+      "first": null,
+      "v": 3
+    },
+    "trackr:emtqvwv80c": {
+      "at": "2026-12-28",
       "first": null,
       "v": 3
     },
@@ -11032,6 +11248,11 @@
       "at": "2026-12-22",
       "first": null,
       "v": 2
+    },
+    "trackr:f3pwbuuqmz": {
+      "at": "2026-12-28",
+      "first": null,
+      "v": 3
     },
     "trackr:f5eoqbqeyo": {
       "at": "2026-12-04",
@@ -11081,6 +11302,11 @@
       "at": "2026-12-01",
       "first": null
     },
+    "trackr:gbarvsv1dr": {
+      "at": "2026-12-28",
+      "first": null,
+      "v": 3
+    },
     "trackr:gbic6599ce": {
       "at": "2026-12-01",
       "first": null
@@ -11088,6 +11314,12 @@
     "trackr:goup9w3u5a": {
       "at": "2026-12-01",
       "first": null
+    },
+    "trackr:gqj1jnhkyl": {
+      "at": "2026-12-28",
+      "first": true,
+      "quote": "In France, we are awarded the HappyTrainees label every year, which measures the recommendation rate given by our interns and apprentices.",
+      "v": 3
     },
     "trackr:h8f69ersb1": {
       "at": "2026-12-12",
@@ -11140,6 +11372,11 @@
       "quote": "Students in their second year (or above) of any undergraduate degree",
       "v": 3
     },
+    "trackr:id85j021ab": {
+      "at": "2026-12-28",
+      "first": null,
+      "v": 3
+    },
     "trackr:ifa4g777x0": {
       "at": "2026-12-22",
       "first": null,
@@ -11153,6 +11390,21 @@
       "at": "2026-12-22",
       "first": null,
       "v": 2
+    },
+    "trackr:ilkiroquyy": {
+      "at": "2026-12-28",
+      "first": null,
+      "v": 3
+    },
+    "trackr:iuc9f38emx": {
+      "at": "2026-12-28",
+      "first": null,
+      "v": 3
+    },
+    "trackr:j4dq4xxikz": {
+      "at": "2026-12-28",
+      "first": null,
+      "v": 3
     },
     "trackr:j9bml0081h": {
       "at": "2026-11-30",
@@ -11168,9 +11420,34 @@
       "quote": "freshmen, sophomores, and seniors will not be considered.",
       "v": 3
     },
+    "trackr:jx0dc38vdj": {
+      "at": "2026-12-28",
+      "first": null,
+      "v": 3
+    },
+    "trackr:k91e4r2ie2": {
+      "at": "2026-12-28",
+      "first": null,
+      "v": 3
+    },
+    "trackr:k9wdv5jzha": {
+      "at": "2026-12-28",
+      "first": null,
+      "v": 3
+    },
+    "trackr:kcra24neft": {
+      "at": "2026-12-28",
+      "first": null,
+      "v": 3
+    },
     "trackr:kioih9k2qe": {
       "at": "2026-11-30",
       "first": null
+    },
+    "trackr:kk4d7ucseu": {
+      "at": "2026-12-28",
+      "first": null,
+      "v": 3
     },
     "trackr:kk9nw6su0f": {
       "at": "2026-12-12",
@@ -11185,6 +11462,11 @@
     "trackr:km5u0yio7b": {
       "at": "2026-11-30",
       "first": null
+    },
+    "trackr:kqunipdn13": {
+      "at": "2026-12-28",
+      "first": null,
+      "v": 3
     },
     "trackr:ktx4eyyhvw": {
       "at": "2026-12-27",
@@ -11210,6 +11492,12 @@
       "at": "2026-12-27",
       "first": false,
       "quote": "Must either be in the final year of study or a recent graduate available to work on a full-time basis",
+      "v": 3
+    },
+    "trackr:l3sj04nmio": {
+      "at": "2026-12-28",
+      "first": false,
+      "quote": "Anticipated graduation date: Summer 2028",
       "v": 3
     },
     "trackr:l6nqffz4u4": {
@@ -11276,6 +11564,11 @@
       "at": "2026-11-30",
       "first": null
     },
+    "trackr:lqf7umgi4m": {
+      "at": "2026-12-28",
+      "first": null,
+      "v": 3
+    },
     "trackr:lr7dxieic7": {
       "at": "2026-12-27",
       "first": null,
@@ -11294,6 +11587,16 @@
       "first": null,
       "v": 2
     },
+    "trackr:mdrgv7rztw": {
+      "at": "2026-12-28",
+      "first": null,
+      "v": 3
+    },
+    "trackr:mi85d1027p": {
+      "at": "2026-12-28",
+      "first": null,
+      "v": 3
+    },
     "trackr:ml0iziptvy": {
       "at": "2026-12-24",
       "first": null,
@@ -11307,10 +11610,20 @@
       "at": "2026-11-30",
       "first": null
     },
+    "trackr:n1lt3xwmb5": {
+      "at": "2026-12-28",
+      "first": null,
+      "v": 3
+    },
     "trackr:n4cb9j5uff": {
       "at": "2026-12-22",
       "first": null,
       "v": 2
+    },
+    "trackr:n9wlpjjz7g": {
+      "at": "2026-12-28",
+      "first": null,
+      "v": 3
     },
     "trackr:niup2m52fp": {
       "at": "2026-12-27",
@@ -11365,6 +11678,16 @@
       "first": null,
       "v": 2
     },
+    "trackr:pdotsicxow": {
+      "at": "2026-12-28",
+      "first": null,
+      "v": 3
+    },
+    "trackr:pgu2036qj4": {
+      "at": "2026-12-28",
+      "first": null,
+      "v": 3
+    },
     "trackr:phagqm50eh": {
       "at": "2026-12-12",
       "first": null,
@@ -11383,6 +11706,11 @@
     "trackr:pqi68hrixa": {
       "at": "2026-12-01",
       "first": null
+    },
+    "trackr:ps8wl9jc27": {
+      "at": "2026-12-28",
+      "first": null,
+      "v": 3
     },
     "trackr:pvnklmfup0": {
       "at": "2026-12-27",
@@ -11417,10 +11745,21 @@
       "at": "2026-12-01",
       "first": null
     },
+    "trackr:qkb7d8k1jh": {
+      "at": "2026-12-28",
+      "first": true,
+      "quote": "Every year, we welcome 100+ graduates to our graduate trainee programs.",
+      "v": 3
+    },
     "trackr:qoa0y1pvfz": {
       "at": "2026-12-12",
       "first": null,
       "v": 2
+    },
+    "trackr:qpfjm4qv0n": {
+      "at": "2026-12-28",
+      "first": null,
+      "v": 3
     },
     "trackr:qtbxaaaqhm": {
       "at": "2026-12-02",
@@ -11430,6 +11769,11 @@
       "at": "2026-12-22",
       "first": null,
       "v": 2
+    },
+    "trackr:qy03wvc0ro": {
+      "at": "2026-12-28",
+      "first": null,
+      "v": 3
     },
     "trackr:r3ex4eby8v": {
       "at": "2026-12-04",
@@ -11480,6 +11824,11 @@
       "at": "2026-11-30",
       "first": null
     },
+    "trackr:rwmwyynhgo": {
+      "at": "2026-12-28",
+      "first": null,
+      "v": 3
+    },
     "trackr:s038xgp6uf": {
       "at": "2026-12-27",
       "first": null,
@@ -11489,9 +11838,29 @@
       "at": "2026-12-07",
       "first": null
     },
+    "trackr:s0ndstm88r": {
+      "at": "2026-12-28",
+      "first": null,
+      "v": 3
+    },
+    "trackr:s0nx10jlg2": {
+      "at": "2026-12-28",
+      "first": null,
+      "v": 3
+    },
     "trackr:s8jl2hcb66": {
       "at": "2026-12-04",
       "first": null
+    },
+    "trackr:sb9rvyvqxd": {
+      "at": "2026-12-28",
+      "first": null,
+      "v": 3
+    },
+    "trackr:sckqfkw964": {
+      "at": "2026-12-28",
+      "first": null,
+      "v": 3
     },
     "trackr:so07mqe3xb": {
       "at": "2026-12-22",
@@ -11517,6 +11886,11 @@
     "trackr:sy6ujhpmmm": {
       "at": "2026-11-30",
       "first": null
+    },
+    "trackr:sywjs8suf4": {
+      "at": "2026-12-28",
+      "first": null,
+      "v": 3
     },
     "trackr:t1pqcm4j5j": {
       "at": "2026-12-10",
@@ -11546,6 +11920,16 @@
       "at": "2026-12-07",
       "first": null
     },
+    "trackr:twhek6visb": {
+      "at": "2026-12-28",
+      "first": null,
+      "v": 3
+    },
+    "trackr:u2xjeetatg": {
+      "at": "2026-12-28",
+      "first": null,
+      "v": 3
+    },
     "trackr:u90ffc8sht": {
       "at": "2026-12-09",
       "first": null
@@ -11564,6 +11948,11 @@
       "at": "2026-12-17",
       "first": null,
       "v": 2
+    },
+    "trackr:uhipbzvvfr": {
+      "at": "2026-12-28",
+      "first": null,
+      "v": 3
     },
     "trackr:ukd40zxt9d": {
       "at": "2026-12-01",
@@ -11590,6 +11979,11 @@
     "trackr:v3dfnyrvp9": {
       "at": "2026-12-07",
       "first": null
+    },
+    "trackr:v43z609wcf": {
+      "at": "2026-12-28",
+      "first": null,
+      "v": 3
     },
     "trackr:v54vheoze8": {
       "at": "2026-12-27",
@@ -11630,8 +12024,18 @@
       "at": "2026-11-30",
       "first": null
     },
+    "trackr:vrn29h20d4": {
+      "at": "2026-12-28",
+      "first": null,
+      "v": 3
+    },
     "trackr:vv0bq8fn4l": {
       "at": "2026-12-27",
+      "first": null,
+      "v": 3
+    },
+    "trackr:vzthninny6": {
+      "at": "2026-12-28",
       "first": null,
       "v": 3
     },
@@ -11653,6 +12057,11 @@
       "first": null,
       "v": 2
     },
+    "trackr:xczlayl3yv": {
+      "at": "2026-12-28",
+      "first": null,
+      "v": 3
+    },
     "trackr:xetcazb7wg": {
       "at": "2026-12-23",
       "first": false,
@@ -11667,6 +12076,12 @@
       "at": "2026-12-12",
       "first": null,
       "v": 2
+    },
+    "trackr:xfmxgo00wh": {
+      "at": "2026-12-28",
+      "first": true,
+      "quote": "The duration of our internships typically ranges from six to twelve weeks and are available to all undergraduate students, in any year of study, with a relevant degree.",
+      "v": 3
     },
     "trackr:xltd0kmvdr": {
       "at": "2026-12-27",
@@ -11683,6 +12098,17 @@
       "at": "2026-12-09",
       "first": null
     },
+    "trackr:xuh5d3g6ie": {
+      "at": "2026-12-28",
+      "first": null,
+      "v": 3
+    },
+    "trackr:y39xq36bht": {
+      "at": "2026-12-28",
+      "first": false,
+      "quote": "In your penultimate year of an Engineering, Economics or Computer Science / Engineering degree (placement dependant)",
+      "v": 3
+    },
     "trackr:y3j1tl8p6b": {
       "at": "2026-12-24",
       "first": false,
@@ -11693,13 +12119,28 @@
       "at": "2026-11-30",
       "first": null
     },
+    "trackr:y6pp3at7zp": {
+      "at": "2026-12-28",
+      "first": null,
+      "v": 3
+    },
     "trackr:y9cgdmhgee": {
       "at": "2026-12-22",
       "first": null,
       "v": 2
     },
+    "trackr:ybhnupamku": {
+      "at": "2026-12-28",
+      "first": null,
+      "v": 3
+    },
     "trackr:ycc89b6ia3": {
       "at": "2026-12-27",
+      "first": null,
+      "v": 3
+    },
+    "trackr:yk4dvmndo6": {
+      "at": "2026-12-28",
       "first": null,
       "v": 3
     },
@@ -11758,6 +12199,11 @@
       "at": "2026-12-12",
       "first": null,
       "v": 2
+    },
+    "trackr:zs9hlh9s5o": {
+      "at": "2026-12-28",
+      "first": null,
+      "v": 3
     },
     "trackr:zsfqz0pmix": {
       "at": "2026-12-27",
