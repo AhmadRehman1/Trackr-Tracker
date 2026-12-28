@@ -47,6 +47,13 @@ test("tags: science, engineering and law, and a bank's software role is in UK Te
   assert.ok(!tags("Engineering Summer Analyst", "Goldman Sachs", ["finance"], "Summer internship").includes("Engineering"));
   assert.deepEqual(tags("Engineering Intern 2027", "Thales", ["engineering"]), ["Engineering"]);
   assert.deepEqual(tags("Vacation Scheme 2027", "Forsters", ["law"], "Vacation scheme"), ["Law", "Law firm"]);
+  // A law firm's first-year days too, but not the Big Four's, nor a placement in a company's legal team.
+  assert.deepEqual(tags("First Year Insight Scheme 2027", "Freshfields", ["law"], "Insight programme"), ["Law", "Law firm"]);
+  assert.ok(!tags("Black Talent in Business Programme 2027 - Legal Services", "PwC", ["law"], "Insight programme").includes("Law firm"));
+  assert.ok(!tags("Legal Placement 2027", "Unilever", ["law"]).includes("Law firm"));
+  // Willkie Farr & Gallagher is a law firm; Gallagher is an insurance broker.
+  assert.deepEqual(tags("First Year Insight Day 2027", "Willkie Farr & Gallagher", ["law"], "Insight day"), ["Law", "Law firm"]);
+  assert.ok(tags("Summer Internship 2027", "Gallagher", ["finance"], "Summer internship").includes("Insurer"));
   const bank = { company: "Barclays", title: "Technology Summer Analyst", sectors: ["finance"], kind: "Summer internship" };
   bank.tags = tagsFor(bank);
   assert.deepEqual(sectorsFromTags(bank).sectors, ["finance", "tech"]);
