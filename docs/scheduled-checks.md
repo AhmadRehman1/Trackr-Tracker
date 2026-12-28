@@ -1,11 +1,12 @@
 # The checks that run by themselves
 
-Two jobs need judgement rather than code, so Claude does them on a schedule (the "Scheduled" list in the Claude app):
+Some jobs need judgement rather than code, so Claude does them on a schedule (the "Scheduled" list in the Claude app):
 
 | When (London) | What | Its instructions |
 |---|---|---|
 | Monday and Thursday, 11:13 | Looks for programmes the job sites don't have | [firm-search.md](firm-search.md) |
 | Monday, 08:37 | Settles dead links and closing dates that sites disagree on | [dead-link-check.md](dead-link-check.md) |
+| Once at a time, every few weeks | Reminds Ahmad to read the Workday boards in Chrome, then adds what they found | [workday-refresh.md](workday-refresh.md) |
 
 Everything else (the emails, the listings, the site-down alarm) runs on GitHub and Cloudflare, with no chat involved.
 
@@ -21,7 +22,7 @@ When a schedule is made from a chat, as these were, the chats it opens don't hav
 ## Setting them up again
 
 1. `create_session` with this repository as `source_url`, titled as above, and told: "You only start other chats. When a schedule wakes you, do exactly what its message says, and never the check itself."
-2. `create_trigger` for each line of the table, with that chat as `persistent_session_id` and this message (the names and page from the table):
+2. `create_trigger` for each line of the table (the Workday one with `run_once_at`), with that chat as `persistent_session_id` and this message (the names and page from the table):
 
    > Start today's firm search. Call create_session once, with source_url https://github.com/AhmadRehman1/Trackr-Tracker, title "Trackr firm search, <day and month>", tags trackr and routine, and the prompt "Do today's firm search for Ahmad's Trackr. Follow docs/firm-search.md in the Trackr-Tracker folder from start to finish. You may push to claude/firm-search-<date> and claude/firm-search-log." Then check with get_session that the new chat has the repository. If it couldn't be made or has none, tell Ahmad by push notification that the search couldn't start, and why. Otherwise say what you started, and stop.
 3. Run each once with `fire_trigger`, and read what the new chat did: a schedule only says whether its message was delivered, not whether the work got done.
