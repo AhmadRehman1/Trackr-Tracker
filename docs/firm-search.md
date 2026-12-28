@@ -36,7 +36,7 @@ Other job sites and trackers are only good for names. Never take a date, or who 
 4. **Is it on the site already?** `have "<firm>"` lists the firm's titles. The same programme under another name doesn't go in twice.
 5. **Copy the firm's exact words** for who can apply, when it opens, when it closes and when it runs. Check the year: many pages still show last year's round. If the page only has last year's dates, the firm's result is `later`, with the day to look again.
 
-If `page` says NOT READ, that's the answer: put the firm down as `refused` or `workday`. Never open a Workday page (`*.myworkdayjobs.com`), and never try to get round a security check, a sign-in or robots.txt.
+If `page` says NOT READ, that's the answer: put the firm down as `refused` or `workday`. When the site only didn't answer, give it `again`, a week ahead. Never open a Workday page (`*.myworkdayjobs.com`), and never try to get round a security check, a sign-in or robots.txt.
 
 ## 4. Add what checks out
 

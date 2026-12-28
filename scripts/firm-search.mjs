@@ -222,8 +222,9 @@ async function mayRead(url) {
   const { origin, pathname, search } = new URL(url);
   if (!robots.has(origin)) robots.set(origin, fetchPage(`${origin}/robots.txt`));
   const { status, text } = await robots.get(origin);
-  // Not answering counts as a no, for now; having no rules (404) as a yes.
-  if (status === null || status >= 500) return "its robots.txt didn't load, so try another day";
+  // Having no rules (404) counts as a yes; an error as a no, for now.
+  if (status === null) return "the site didn't answer. Check the address; if it's right, try again in a week";
+  if (status >= 500) return `its robots.txt gave an error (${status}), which counts as a no for now. Try again in a week`;
   return robotsAllow(status < 300 ? text : "", pathname + search) ? null : "its robots.txt asks visitors like us not to read this page";
 }
 
