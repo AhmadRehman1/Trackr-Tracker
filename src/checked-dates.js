@@ -150,7 +150,21 @@ export const CHECKED_24_DEC_CLOSING = [
   { firm: "Broadstone Corporate Benefits", title: "Summer Internship Programme (Actuarial)", url: "https://broadstonepeople.my.salesforce-sites.com/recruit/fRecruit__ApplyJob", deadline: "2027-01-07", mayCloseEarly: true, verified: ON_24_DEC },
 ];
 
+const ON_28_DEC = { on: "2026-12-28", by: "firm" };
+
+// Checked 28 Dec 2026 on the firms' own pages.
+export const CHECKED_28_DEC_CLOSING = [
+  // The date is in the details its advert publishes for search engines ("2027-01-31T23:59"), and the page says it "will close
+  // in a month at 23:59 GMT". "We reserve the right to close posts at any time, once we have received sufficient applications."
+  { firm: "Energia Group", title: "Positive Energy Hub - Placement Student", url: "https://energiagroup.current-vacancies.com/Jobs/Advert/4379816", deadline: "2027-01-31", mayCloseEarly: true, verified: ON_28_DEC },
+  // "Applications for our 2027 Placement Schemes open on 1st October 2026 and close 12pm midday 5th January 2027", in England and in
+  // Scotland. The Trackr has both as not open yet, on a page that's gone: src/hand-checked.js swaps the link, and runs after this.
+  { firm: "Addleshaw Goddard", title: "Easter Work Placement 2027", url: "https://www.addleshawgoddard.com/en/careers/", open: true, opened: "2026-10-01", deadline: "2027-01-05", eventDate: "2027-04-05", verified: ON_28_DEC },
+  { firm: "Addleshaw Goddard", title: "Legal Summer Vacation Scheme 2027", url: "https://www.addleshawgoddard.com/en/careers/", open: true, opened: "2026-10-01", deadline: "2027-01-05", verified: ON_28_DEC },
+];
+
 export const CHECKED_DATES = [
+  ...CHECKED_28_DEC_CLOSING,
   ...CHECKED_24_DEC_CLOSING,
   ...CHECKED_22_DEC_DATES,
   ...CHECKED_22_DEC_CLOSING,

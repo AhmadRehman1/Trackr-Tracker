@@ -117,7 +117,7 @@ In the chat, in short plain English: what was found, soonest closing date first;
 
 Push notification, one or two lines: what was found and that it needs a yes. If nothing was found, don't send one.
 
-**When Ahmad says yes:** check the pull request is still green and up to date with main, merge that exact commit, and wait for "Deploy tracker website" to say success before saying it's live. Not within half an hour of 05:45 or 18:00 London, when the emails go.
+**When Ahmad says yes:** check the pull request is still green and up to date with main, merge that exact commit, and wait for "Deploy tracker website" to say success. New programmes aren't on the site yet at that point: they show after the next 05:45 run, or sooner if Ahmad asks for a refresh. Not within half an hour of 05:45 or 18:00 London, when the emails go.
 
 ## Always
 

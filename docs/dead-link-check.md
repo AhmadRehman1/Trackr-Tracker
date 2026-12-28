@@ -38,11 +38,19 @@ Then read `CLAUDE.md`, the last sections of `QA-REPORT.md`, and the notes at the
 - **StoneX** can't be checked: its site turns automated visitors away. It's in the Chrome check (`docs/chrome-workday-check-prompt.md`).
 - **Bosch's four listings** can't be seen closing, because the job site's robots.txt asks automated visitors not to read Bosch's pages. Don't open them. While any is still on the site (https://ahmadstrackr.me/api/demo), remind Ahmad to look by hand: https://jobs.smartrecruiters.com/BoschGroup/744000166426639 (its advert said "04/01/2027", which could be 4 January or 1 April), https://jobs.smartrecruiters.com/BoschGroup/744000167624239, https://jobs.smartrecruiters.com/BoschGroup/743999836682599 and https://jobs.smartrecruiters.com/BoschGroup/744000165047429.
 - **EY's** audit and assurance internships are open even though the page also shows "closed" text. EY's main Audit Industrial Placement is closed by hand; the Belfast one stays.
-- **Energia:** the Trading Placement closed on 23 December and is taken down by hand. The Treasury one closes on 29 December, and is off the site because TargetJobs, its only source, closed its copy on the 25th. Its Positive Energy Hub placement gives 31 January in its own advert. "No longer available" is template text on Energia's pages, hidden while a job is open, so look at what a visitor sees.
+- **Energia:** the Trading Placement closed on 23 December and is taken down by hand. The Treasury one closes on 29 December, and is off the site because TargetJobs, its only source, closed its copy on the 25th. Its Positive Energy Hub placement closes on 31 January, from its own advert (recorded 28 December). "No longer available" is template text on Energia's pages, hidden while a job is open, so look at what a visitor sees.
 - **PwC's Women in Business:** PwC's own pages give no closing date. TargetJobs says 15 January, Higherin 31 December, and each listing says so. If Ahmad has had an answer from PwC, use it; only then remove the note (`PWC_TWO_DATES` in `src/hand-checked-dec.js`).
 - **No closing date on the firms' own pages either** (read 28 December): G-Research's five, AlphaSights' two and Cummins' two.
 - **RSM's** tax internships are rolling, in RSM's own words. A job site's 31 December isn't RSM's.
 - **PIMCO Prep, Barings' See the Possibilities, Alpha FMC, BTG Pactual and Enstar** had nothing for 2027 when they could last be read. Look again, but expect them to stay dropped.
+
+- **Addleshaw Goddard:** its early careers pages have a site of their own now (earlycareers.addleshawgoddard.com). Both 2027 schemes close at midday on 5 January.
+- **Put on the firm's new page, not open yet** (28 December): Aston Martin's and Pell Frischmann's placements, and Baker Hughes' intern programme.
+- **Closed for 2027, in the firms' own words:** McLaren Automotive's placements (18 October) and A&O Shearman's summer vacation scheme (9 November).
+- **Kingsley Napley's work experience** is closed, and its page says applications "will reopen for Summer 2027 in the New Year". Look again in January.
+- **Arm** says "Job applications are temporarily unavailable", until 4 January. The three dropped on 28 December are gone from its site.
+- **Prodrive's placements are open.** Its job board's 24 January is 90 days to the day after posting, so it isn't used.
+- **UK National Nuclear Laboratory, Persimmon, Galliford Try, Tyréns AKT (was AKT II) and Rotork** showed no placement or internship page on 28 December.
 
 ## Always
 
