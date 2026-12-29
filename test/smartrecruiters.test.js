@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 delete process.env.HTTPS_PROXY;
 delete process.env.https_proxy;
 const { MockAgent, setGlobalDispatcher, getGlobalDispatcher } = await import("undici");
-const { LISTED_ELSEWHERE, SMARTRECRUITERS, advertText, isSmartRecruitersJob, jobGone, listedJobs, newRun, searchJobs, smartRecruitersPage } = await import("../src/smartrecruiters.js");
+const { LISTED_ELSEWHERE, SMARTRECRUITERS, advertText, isSmartRecruitersJob, jobGone, listedJobs, newRun, onlyByHand, searchJobs, smartRecruitersPage } = await import("../src/smartrecruiters.js");
 const { listingText } = await import("../src/years.js");
 SMARTRECRUITERS.gapMs = 0;
 
@@ -120,6 +120,27 @@ test("searchJobs: Bosch and the others with their own site aren't asked for at a
     await assert.rejects(searchJobs(slug, ["insight"]), (err) => err.skipped === true);
   }
   assert.deepEqual(asked, []);
+});
+
+test("Bosch's adverts are never opened, whichever site links to one, and a listing of one is kept", async () => {
+  web({});
+  const url = "https://jobs.smartrecruiters.com/BoschGroup/744000166426639-fleet?utm_source=x";
+  assert.ok(onlyByHand(url) && !onlyByHand("https://jobs.smartrecruiters.com/TTP1/7") && !onlyByHand("https://www.bosch.co.uk/careers/"));
+  const { checkLinks, dropGonePostings } = await import("../src/links.js");
+  const listing = (more) => ({ key: "k", company: "Bosch", title: "Placement 2027", url, kind: "Placement", ...more });
+  for (const e of [listing(), listing({ handKept: true })]) {
+    assert.deepEqual((await checkLinks([e])).dead, []);
+    assert.deepEqual(await dropGonePostings([{ source: { id: "firm-boards" }, entries: [e] }]), []);
+  }
+  await assert.rejects(listingText(url));
+  assert.deepEqual(asked, []);
+});
+
+test("Bosch's Fleet & Field placement has its closing date under the listing's own id, and goes after it", async () => {
+  const { programmePages } = await import("../src/sources/firm-boards.js");
+  const on = (day) => programmePages(new Date(`${day}T06:00:00Z`)).find((p) => p.id === "smartrecruiters-BoschGroup-744000166426639");
+  assert.deepEqual([on("2026-12-30").deadline, on("2027-01-04").company, on("2027-01-05")], ["2027-01-04", "Bosch", undefined]);
+  assert.ok(onlyByHand(on("2026-12-30").url));
 });
 
 test("smartRecruitersPage: one request for a job however it's linked, and none after it asks us to slow down", async () => {
