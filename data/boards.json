@@ -176,6 +176,7 @@
  "workday/capitalone/capital_one": {"ats":"workday","slug":"capitalone","wd":12,"site":"Capital_One","company":"Capital One","found":"2026-12-22"},
  "workday/cat/caterpillarcareers": {"ats":"workday","slug":"cat","wd":5,"site":"CaterpillarCareers","company":"Caterpillar","found":"2026-12-22"},
  "workday/centrica/centrica": {"ats":"workday","slug":"centrica","wd":3,"site":"Centrica","company":"Centrica","found":"2026-12-24"},
+ "workday/cgg/viridiencareers": {"ats":"workday","slug":"cgg","wd":103,"site":"viridiencareers","company":"Viridien","found":"2026-12-29"},
  "workday/ciena/careers": {"ats":"workday","slug":"ciena","wd":5,"site":"Careers","company":"Ciena","found":"2026-12-27"},
  "workday/clearwateranalytics/clearwater_analytics_careers": {"ats":"workday","slug":"clearwateranalytics","wd":1,"site":"Clearwater_Analytics_Careers","company":"Clearwater Analytics","found":"2026-12-22"},
  "workday/crowdstrike/crowdstrikecareers": {"ats":"workday","slug":"crowdstrike","wd":5,"site":"crowdstrikecareers","company":"CrowdStrike","found":"2026-12-22"},

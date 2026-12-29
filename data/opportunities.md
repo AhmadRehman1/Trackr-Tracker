@@ -1,11 +1,11 @@
 # First-year opportunities
 
-Everything the watcher currently sees, regenerated on every run (last run: 2026-12-29 05:52 UTC).
+Everything the watcher currently sees, regenerated on every run (last run: 2026-12-29 10:41 UTC).
 ★ = the firm isn't listed anywhere on The Trackr, so it's likely a smaller firm worth a look.
 Listings that appear on more than one site are only shown under the first source.
 First years: for internships and placements, whether first years can apply (from the listing's own words where it says; see src/years.js).
 
-## The Trackr (1225)
+## The Trackr (1224)
 
 | | Firm | Opportunity | Type | First years | When | How to apply | Details | Tags |
 |---|---|---|---|---|---|---|---|---|
@@ -367,7 +367,6 @@ First years: for internships and placements, whether first years can apply (from
 |  | BMT | [Summer Placement 2027](<https://www.bmt.org/careers/graduate-programme/>) | Summer internship | Not stated |  |  | Not open yet | Engineering |
 |  | BMT | [Placement Programme 2027](<https://www.bmt.org/careers/graduate-programme/>) | Placement | No |  |  | Not open yet | Engineering |
 |  | BMW Group | [2027 Intern Engineer](<https://www.bmwgroup.jobs/gb/en/opportunities.html>) | Placement | No |  |  | Not open yet | Engineering |
-|  | BNP Paribas | [FMCG Private Debt Placement Year](<https://bwelcome.hr.bnpparibas/en_US/externalcareers/JobDetails?jobId=119113>) | Placement | No |  | Apply with: CV \| Assessments: Spring insight applicants send a CV and take Aon online tests, then have an interview. \| Rolling: reviewed as they arrive, so apply early |  | Private equity, Bank |
 |  | BNP Paribas | [Client Service Placement Year](<https://group.bnpparibas/en/careers/job-offer/client-service-professional-placement-year-internship>) | Placement | No |  | Apply with: CV \| Assessments: Spring insight applicants send a CV and take Aon online tests, then have an interview. \| Rolling: reviewed as they arrive, so apply early |  | Bank |
 |  | BNP Paribas | [Infrastructure Debt: Professional Placement Year Internship](<https://group.bnpparibas/en/careers/job-offer/infrastructure-debt-professional-placement-year-internship>) | Placement | No |  | Apply with: CV · Cover letter (optional) \| Assessments: Spring insight applicants send a CV and take Aon online tests, then have an interview. \| Rolling: reviewed as they arrive, so apply early |  | Bank |
 |  | BNP Paribas | [Central Services Team Placement Year](<https://bwelcome.hr.bnpparibas/en_US/externalcareers/JobDetails?jobId=119115>) | Placement | No |  | Apply with: CV \| Assessments: Spring insight applicants send a CV and take Aon online tests, then have an interview. \| Rolling: reviewed as they arrive, so apply early |  | Bank |
@@ -458,7 +457,6 @@ First years: for internships and placements, whether first years can apply (from
 |  | Citi | [2027 Citi Summer Insight Programme](<https://jobs.citi.com/early-career-programs-pre-internships>) | Insight programme |  |  | Apply with: CV \| Then: Online test → 2 interviews \| Assessments: After you apply, an online skills survey (technology roles get a coding test), then a one-to-one interview. \| Rolling: reviewed as they arrive, so apply early | Not open yet (last year it opened 4 Mar) | Bank |
 |  | Citi | [Investment Banking, Real Estate, Summer Analyst, 2027](<https://citi.wd5.myworkdayjobs.com/2/job/London--United-Kingdom/Banking--Investment-Banking--Real-Estate--Summer-Analyst--London--United-Kingdom-2027_26998422>) | Summer internship | No |  | Apply with: CV \| Assessments: After you apply, an online skills survey (technology roles get a coding test), then a one-to-one interview. \| Rolling: reviewed as they arrive, so apply early |  | Investment banking, Real estate, Bank |
 |  | CITIC CLSA | [2027 CLSA Internship - Information Technology](<https://www.clsa.com/careers/>) | Summer internship | Not stated |  | Apply with: CV · Written answers | Not open yet here (last year it opened 6 Nov), so check the firm's site | Technology, Bank |
-|  | Clairfield | [2027 Corporate Finance Analyst (12-Month Placement)](<https://www.clairfield.com/>) | Placement | No |  | Apply with: CV · Cover letter \| Then: Interview → Case study \| Rolling: reviewed as they arrive, so apply early \| Note: Apply via email |  | Investment banking |
 |  | Clancy Group | [Placement Engineer 2027](<https://www.clancy.co.uk/careers/>) | Placement | No |  |  | Not open yet | Engineering |
 |  | Clarify | [Finance Intern (Placement)](<https://clarifyb2b.com/>) | Placement | No |  | Apply with: CV \| Rolling: reviewed as they arrive, so apply early | Not open yet here (last year it opened 3 Nov), so check the firm's site | Audit and accounting |
 |  | Clear-Com | [Software Engineering Intern](<https://www.clearcom.com/Company/Career-Opportunities>) | Summer internship | Not stated |  | Apply with: CV | Not open yet (last year it opened 16 Jan) | Technology |
@@ -1195,6 +1193,7 @@ First years: for internships and placements, whether first years can apply (from
 |  | Virgin Media O2 | [Finance Intern](<https://jobs.virginmediao2.co.uk/en_US/careersmarketplace>) | Placement | No |  | Apply with: Written answers \| Rolling: reviewed as they arrive, so apply early | Not open yet (last year it opened 6 Jan) | Audit and accounting |
 |  | Virgin Media O2 | [Summer Intern Engineer 2027](<https://jobs.virginmediao2.co.uk/>) | Summer internship | Not stated |  |  | Not open yet | Engineering |
 |  | Virgin Media O2 | [Industrial Placement Scheme](<https://jobs.virginmediao2.co.uk/>) | Placement | No |  |  | Not open yet | Engineering |
+|  | Viridien | [Software Engineering Intern](<https://cgg.wd103.myworkdayjobs.com/en-US/viridiencareers/job/Software-Engineering-Intern_JR101336-1>) | Summer internship | Not stated |  | Apply with: CV |  | Technology |
 |  | Viridien | [Engineering Intern 2027](<https://www.viridiengroup.com/company/careers/graduate-roles>) | Summer internship | Not stated |  |  | Not open yet | Engineering |
 |  | Viridien | [Placement Engineer 2027](<https://www.viridiengroup.com/company/careers/graduate-roles>) | Placement | No |  |  | Not open yet | Engineering |
 |  | Visa | [Spring Insight Day](<https://www.visa.co.uk/careers.html>) | Insight day |  |  | Apply with: CV · Cover letter (optional) · Written answers \| Then: Online test → Video interview \| Rolling: reviewed as they arrive, so apply early | Not open yet (last year it opened 3 Mar) | Fintech |
@@ -1235,7 +1234,7 @@ First years: for internships and placements, whether first years can apply (from
 |  | Yorkshire Water | [Placement Scheme 2027](<https://www.yorkshirewater.com/careers/early-careers-and-work-experience/>) | Placement | No |  |  | Not open yet | Engineering |
 |  | ZS | [Spring Insight Day](<https://www.zs.com/careers>) | Insight day |  |  | Apply with: CV \| Then: No tests or interviews \| Assessments: Some roles have an online reasoning assessment, then case and behavioural interviews. Practise with ZS's own sample cases. \| Rolling: reviewed as they arrive, so apply early \| Note: Virtual Insight Session | Not open yet (last year it opened 10 Mar) | Consulting, Consultancy |
 
-## Firms' own careers pages (191)
+## Firms' own careers pages (192)
 
 | | Firm | Opportunity | Type | First years | When | How to apply | Details | Tags |
 |---|---|---|---|---|---|---|---|---|
@@ -1272,6 +1271,7 @@ First years: for internships and placements, whether first years can apply (from
 |  | Jane Street | [SEE 2027](<https://www.janestreet.com/apply-see-ldn/>) | Insight programme |  | Closes in 5 days | Assessments: Phone or video interviews rather than an online test. Use Jane Street's free guides to practise probability and mental maths. | London · March 29th - April 3rd, 2027 · Tracks: Quantitative Trading & Research, Software Engineering | Markets and trading, Trading firm |
 |  | L.E.K. Consulting | [London Office - Summer Associate 2027](<https://lek.tal.net/vx/lang-en-GB/mobile-0/appcentre-1/brand-2/candidate/so/pm/1/pl/1/opp/4121-London-Office-Summer-Associate-2027/en-GB>) | Summer internship | No | Closes in 5 days |  | London · 8 weeks from early July | Consulting, Consultancy |
 |  | White & Case | [University Insight Scheme 2027](<https://www.whitecase.com/careers/locations/uk/early-careers/our-offer/university-insight-schemes>) | Insight programme |  | Closes in 5 days |  | London · Two days, 10 and 11 or 17 and 18 March | Law, Law firm |
+|  | Bosch | [Undergraduate Placement Year 2027 Fleet & Field Administrator (Internship)](<https://jobs.smartrecruiters.com/BoschGroup/744000166426639>) | Placement | No | Closes in 6 days |  | Worcester, England, United Kingdom | Engineering |
 |  | Cummins | [Placement Student - Customer Order Management SCP](<https://fa-espx-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/2440054>) | Placement | No | Closes in 6 days |  | Huddersfield, West Yorkshire, United Kingdom |  |
 |  | Glencore | [Glencore – 2027 Industrial Placement Programme – Marine Assurance & Shipping Operations](<https://job-boards.eu.greenhouse.io/glencoreuk/jobs/5025215101>) | Placement | No | Closes in 6 days | Rolling: reviewed as they arrive, so apply early \| (from the listing text) | London | Operations |
 |  | Cummins | [Placement Student: EMEA Supplier Quality, Darlington](<https://fa-espx-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/2438556>) | Placement | No | Closes in 7 days |  | Darlington, County Durham, United Kingdom | Engineering |
