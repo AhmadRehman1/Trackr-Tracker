@@ -1188,6 +1188,18 @@ The iPhone check that finished red just after #193 was merged.
 - **Tests:** which weeks and in what order, what's late and very late, that each programme and day is said once, the towers, the picture's words and dates, what a search result says and that it fits, an empty list, and the site serving it. In a browser: a week's tower, the buttons on both kinds of page, and light and dark at 320 pixels with an accessibility check.
 - npm test: 904 passing. Browser tests, desktop and Android: 507 passing, 17 skipped.
 
+## Ten more pages for what students search for (29 Dec 2026)
+
+- **Why.** Google is the site's best way to reach new people, and the pages made on 28 December are what Ahmad is asking it to index. The list had enough for ten more searches people really make, and no page for them.
+- **New,** with what's open today: insight days and programmes (44), investment banking (11), consulting (30), Big Four (41), accounting internships (51) and placements (58), quant (20), hedge fund (19), asset management (12) and off-cycle internships (14). Each also shows what's likely to open next.
+- **What each takes** comes from the tags the daily run gives (an area of work or a kind of firm). Consulting leaves out engineering and technology roles at consultancies. Data science was left out: its tag takes in too much else.
+- **Each has its own short answer** ("Who are the Big Four?", "What does a quant intern do?"), in general terms and with no figures that could go out of date.
+- **"Search and filter the full list"** at the foot, was "this list": a page can take in slightly more than one filter shows.
+- **A tag put right:** "Quantitative Strategy Developer" at a trading firm counted as consulting. It takes the next run to show.
+- **No slower:** `/spring-weeks` takes 17 ms of processor time to draw here (15 before) and `/summer-internships` 36, the same as before.
+- **Tests:** what each page takes and leaves out, that every title and description fits a search result, and that each link opens a list the app understands.
+- npm test: 905 passing. Browser tests, desktop and Android: 513 passing, 17 skipped.
+
 ## Hearing the same day something opens (29 Dec 2026)
 
 - **Why.** "Tell me when it opens" waited for the next morning's email, though the site is refreshed three times on weekdays and often knows by lunchtime. In Ahmad's article Piper Sandler's spring week opened on 1 December and shut within two days.
