@@ -9,6 +9,7 @@ const COLUMNS = [
       ["/summer-internships", "Summer internships"],
       ["/industrial-placements", "Industrial placements"],
       ["/law-vacation-schemes", "Law vacation schemes"],
+      ["/first-year-law-schemes", "First-year law schemes"],
       ["/finance-internships", "Finance internships"],
       ["/tech-internships", "Tech internships"],
       ["/engineering-placements", "Engineering placements"],
@@ -20,6 +21,7 @@ const COLUMNS = [
     [
       ["/opportunities", "Opportunities"],
       ["/closing", "Closing soon"],
+      ["/opening", "Opening next"],
       ["/city", "See the City"],
       ["/firms", "Firms A to Z"],
       ["/opportunities#tab=mine", "Application tracker"],

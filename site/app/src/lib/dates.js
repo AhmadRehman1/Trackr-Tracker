@@ -81,9 +81,13 @@ export function isRegisterInterest(l) {
   return /^Register interest\b/.test(l.details ?? "") || REGISTER_TITLE.test(l.title ?? "");
 }
 
-/** The title as shown: without "Register your interest" before or after it, and tidied if it's pipe-separated. The stored title is unchanged. */
+// Misspelt where they come from. The run knows some programmes by those very
+// words (src/hand-checked-dec.js), so they're put right only where they're shown.
+const SPELLING = { Programe: "Programme", Reseacher: "Researcher" };
+
+/** The title as shown: without "Register your interest" before or after it, tidied if it's pipe-separated, and spelt right. The stored title is unchanged. */
 export function displayTitle(l) {
-  return tidyTitle((l.title ?? "").replace(REGISTER_TITLE, ""));
+  return tidyTitle((l.title ?? "").replace(REGISTER_TITLE, "")).replace(/\b(?:Programe|Reseacher)\b/g, (word) => SPELLING[word]);
 }
 
 // Parts of a pipe-separated title ("2027 | EMEA | London | Engineering | Summer Analyst",

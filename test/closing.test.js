@@ -92,6 +92,10 @@ test("what a search or a shared link says is worked out from the list", () => {
   assert.equal(meta.title, "Spring weeks and internships closing in December 2026 and January 2027");
   assert.match(meta.description, /^5 UK spring weeks, insight days, internships and placements for students close by 31 January, 1 of them within a week\./);
   assert.equal(meta.ogTitle, "1 programme closes within a week");
+  // Late in a month it reaches the month after next, and the one between isn't skipped.
+  assert.equal(closingMeta(firms(), { now: "2026-12-29" }).title, "Spring weeks and internships closing from December 2026 to February 2027");
+  assert.equal(closingMeta(firms(), { now: "2027-01-29" }).title, "Spring weeks and internships closing from January 2027 to March 2027");
+  assert.equal(closingMeta(firms(), { now: "2026-11-02" }).title, "Spring weeks and internships closing in November 2026 and December 2026");
   const empty = closingMeta(firms([]), { now: NOW });
   assert.doesNotMatch(JSON.stringify(empty), /undefined|NaN|null/);
 });

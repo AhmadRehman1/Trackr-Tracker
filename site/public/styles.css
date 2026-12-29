@@ -3253,8 +3253,8 @@ div.peg { cursor: default; }
 .firm-main > :first-child { margin-top: 0; }
 .firm-section { margin: 72px 0 0; }
 .firm-section[hidden], .date-group[hidden], .more-rows[hidden], .firm-row[hidden], .firm-kinds[hidden] { display: none; }
-.firm-section .section-title { display: block; margin: 0; font-size: clamp(26px, 3vw, 36px); letter-spacing: -0.035em; line-height: 1.1; }
-.firm-section .section-title .count { margin-left: 6px; font-size: inherit; letter-spacing: inherit; font-weight: 600; color: var(--muted); }
+:is(.firm-section, .closing-rest) .section-title { display: block; margin: 0; font-size: clamp(26px, 3vw, 36px); letter-spacing: -0.035em; line-height: 1.1; }
+:is(.firm-section, .closing-rest) .section-title .count { margin-left: 6px; font-size: inherit; letter-spacing: inherit; font-weight: 600; color: var(--muted); }
 .firm-section .section-lede { max-width: 620px; margin: 10px 0 0; font-size: 16px; line-height: 1.55; color: var(--muted); }
 .firm-kinds { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 40px; }
 .firm-kinds + .firm-section { margin-top: 0; }
@@ -4508,6 +4508,14 @@ html.on-list { --under: var(--head, 72px); scroll-padding-top: calc(var(--under)
 .closing-top.page-top > .head-figures { margin-top: 0; }
 /* Its own towers are the city here, so only the dawn is behind them. */
 .closing-top.page-top > .head-figures::after { height: 240px; background: radial-gradient(60% 100% at 72% 100%, rgb(255 160 84 / 0.34), transparent); -webkit-mask: none; mask: none; }
+/* What opens next (/opening, site/src/opening.js): a tower for each week, dark until it opens, with how many over it. */
+.week-towers > * { padding-inline: 3px; }
+.week-towers svg { fill: var(--dim); }
+.week-towers b { display: block; margin-bottom: 6px; font-size: 15px; font-weight: 600; line-height: 1.2; text-align: center; color: var(--text); }
+.week-towers a { text-decoration: none; }
+.week-towers a:hover svg { fill: var(--muted); }
+.date-head.is-dim .date-what::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 7px; border-radius: 1px; background: var(--dim); }
+@media (max-width: 759px) { .week-towers > * { padding-inline: 1px; } .week-towers b { font-size: 13px; } .week-towers .is-minor { display: none; } }
 .closing-layout.firm-layout { grid-template-columns: minmax(0, 920px); }
 .date-group[id] { scroll-margin-top: 88px; }
 .day-firms { padding: 0 20px; border-radius: calc(var(--radius) + 6px); background: var(--surface); box-shadow: 0 1px 2px rgb(6 40 52 / 0.08); }
@@ -4532,6 +4540,7 @@ html.on-list { --under: var(--head, 72px); scroll-padding-top: calc(var(--under)
 /* The search pages (site/src/lists.js): firms with nothing open yet, and the other lists, as lines of links. */
 .list-firms { display: flex; flex-wrap: wrap; gap: 4px 24px; max-width: 60em; margin: 16px 0 0; padding: 0; list-style: none; line-height: 1.5; }
 .list-firms a { display: inline-block; padding-block: 3px; }
+.list-firms .count { margin-left: 2px; font-size: 14px; font-weight: 400; color: var(--muted); opacity: 1; }
 .list-answers h2 { margin: 48px 0 0; font-size: 20px; line-height: 1.25; }
 .list-answers h2:first-child { margin-top: 0; }
 .list-answers h2 + p { margin-top: 8px; }

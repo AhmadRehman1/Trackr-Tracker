@@ -5,21 +5,24 @@
 // static pages' frame, like the firm pages, from the same rows.
 
 import { dayGroup, headFigures, inDays, KINDS, kindChips, LIGHT, lightOf, longDay, plural } from "./firms.js";
+import { keep } from "./keep.js";
 import { day, esc, isOpen, today } from "./seo.js";
 
 const DAY_MS = 86_400_000;
 const WEEKDAY = new Intl.DateTimeFormat("en-GB", { weekday: "long", timeZone: "UTC" });
 const MONTH = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
 const iso = (t) => new Date(t).toISOString().slice(0, 10);
-const add = (date, days) => iso(Date.parse(date) + days * DAY_MS);
+export const add = (date, days) => iso(Date.parse(date) + days * DAY_MS);
 /** The Monday of a day's week. */
-const monday = (date) => add(date, -((new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7));
+export const monday = (date) => add(date, -((new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7));
 
 /** The last day the page covers: the Sunday that ends the fifth week after this one. */
 export const until = (now = today()) => add(monday(now), 5 * 7 + 6);
 
 /** What closes from today to `until`, soonest first: [{ l, firm }]. `later` counts what closes after that. */
-export function closingSoon(firms, now = today()) {
+export const closingSoon = (firms, now = today()) => keep(kept, firms, now, () => soonest(firms, now));
+const kept = new WeakMap();
+function soonest(firms, now) {
   const end = until(now);
   const rows = [];
   let later = 0;
@@ -67,8 +70,8 @@ export function dayTowers(rows, now) {
   return `<div class="day-towers" aria-hidden="true">${days.join("")}</div>`;
 }
 
-/** The kinds that are closing, as words: "spring weeks, internships and placements". */
-function kindsOf(rows) {
+/** The kinds that are closing (or, in opening.js, on their way), as words: "spring weeks, internships and placements". */
+export function kindsOf(rows) {
   const words = KINDS.filter((k) => rows.some(({ l }) => k.kinds.includes(l.kind))).map((k) => k.plural).slice(0, 4);
   return words.length > 1 ? `${words.slice(0, -1).join(", ")} and ${words.at(-1)}` : (words[0] ?? "programmes");
 }
@@ -94,11 +97,14 @@ export function closingCard(firms, now = today()) {
 
 export function closingMeta(firms, { now = today() } = {}) {
   const { rows } = closingSoon(firms, now);
-  const months = [...new Set([now, until(now)].map((d) => MONTH.format(Date.parse(d))))];
+  const [from, to] = [now, until(now)].map((d) => MONTH.format(Date.parse(d)));
+  // From late in a month it reaches the month after next, so there's one in between to allow for.
+  const between = Number(until(now).slice(5, 7)) - Number(now.slice(5, 7));
+  const months = from === to ? `in ${from}` : (between + 12) % 12 > 1 ? `from ${from} to ${to}` : `in ${from} and ${to}`;
   const by = longDay(until(now), now);
   const week = rows.filter(({ l }) => lightOf(l, now) === 2).length;
   return {
-    title: `Spring weeks and internships closing in ${months.join(" and ")}`,
+    title: `Spring weeks and internships closing ${months}`,
     description: `${rows.length} UK ${kindsOf(rows)} for students close by ${by}${week ? `, ${week} of them within a week` : ""}. Every one by the day it closes, with links to apply. Updated through the day.`,
     ogTitle: week ? `${plural(week, "programme")} ${week === 1 ? "closes" : "close"} within a week` : `${plural(rows.length, "programme")} ${rows.length === 1 ? "closes" : "close"} by ${by}`,
     ogDescription: `UK ${kindsOf(rows)}, by the day they close, with links to apply. Free on Ahmad’s Trackr.`,
@@ -143,7 +149,7 @@ ${rows.length ? `${dayTowers(rows, now)}\n${headFigures([[soon || NaN, soon === 
 ${kindChips(rows.map(({ l }) => l), { firstYears: true })}${sections.join("\n")}
 <section class="closing-rest" aria-labelledby="rest-title">
   <h2 class="section-title" id="rest-title">Not here?</h2>
-  <p>${later ? `${later === 1 ? "Another closes" : `Another ${later} close`} after ${end}. ` : ""}Some programmes take applications until they’re full, and some don’t give a closing date. <a href="/opportunities?type=all">See every programme</a>, or <a href="/firms">look up a firm</a>.</p>
+  <p>${later ? `${later === 1 ? "Another closes" : `Another ${later} close`} after ${end}. ` : ""}Some programmes take applications until they’re full, and some don’t give a closing date. <a href="/opening">What opens next</a> has what isn’t open yet, or <a href="/opportunities?type=all">see every programme</a>, or <a href="/firms">look up a firm</a>.</p>
 </section>
 </div>
 </div>`;
