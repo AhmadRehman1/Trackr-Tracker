@@ -17,6 +17,9 @@ import {
   toListing,
   uploadListings,
 } from "../src/site.js";
+import { RETRY } from "../src/http.js";
+
+RETRY.delayMs = 1;
 
 // The real worker code, served over HTTP with a fake D1, like `wrangler dev`.
 async function localSite() {
@@ -45,6 +48,46 @@ const ENTRIES = Array.from({ length: 120 }, (_, i) => ({
   notOnTrackr: i === 0,
   application: { basis: "trackr", materials: [{ name: "CV", optional: false }], stages: ["Online test"], noProcess: false, rolling: null, conversion: null, acceptance: null, note: null, tests: ["SHL"] },
 }));
+
+/** A website that notes what it's asked ([path, body]) and answers from `answers`; a number is an error it always gives. */
+async function notingSite(t, answers) {
+  const calls = [];
+  const server = createServer(async (req, res) => {
+    let raw = "";
+    for await (const chunk of req) raw += chunk;
+    calls.push([req.url.replace("/api/admin/", ""), raw ? JSON.parse(raw) : null]);
+    const answer = answers[req.url.replace("/api/admin/", "")] ?? {};
+    res.writeHead(typeof answer === "number" ? answer : 200, { "Content-Type": "application/json" }).end(JSON.stringify(answer));
+  });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  t.after(() => new Promise((r) => server.close(r)));
+  return { cfg: { url: `http://127.0.0.1:${server.address().port}`, adminToken: "admin" }, calls, asked: (path) => calls.filter(([p]) => p === path).map(([, body]) => body) };
+}
+
+test("a run asks the website for as little as it can: one save of the list, and only the copies somebody tracks", async (t) => {
+  const merges = Array.from({ length: 556 }, (_, i) => [`targetjobs:${i}`, `trackr:${i}`]);
+  const tracked = Object.fromEntries([...merges.slice(100, 112).map(([from]) => [from, {}]), ["trackr:7", {}]]);
+  const site = await notingSite(t, { "listings/tracked": tracked, "listings/retire": { retired: 3 } });
+  assert.deepEqual(await uploadListings(site.cfg, ENTRIES, {}, ["trackr"], merges), { uploaded: 120, retired: 3 });
+  assert.deepEqual(site.asked("listings").map((b) => [b.listings.length, b.more]), [[50, true], [50, true], [20, true]]);
+  assert.deepEqual(site.asked("listings/merge").map((b) => b.pairs.length), [10, 2]);
+  assert.deepEqual(site.asked("listings/merge").flatMap((b) => b.pairs), merges.slice(100, 112));
+  assert.equal(site.calls.at(-1)[0], "listings/retire", "last, as it saves the list");
+});
+
+test("tidying up that fails is tried four times, then left for the next run: it never stops the emails", async (t) => {
+  const merges = [["targetjobs:1", "trackr:1"]];
+  const stuck = await notingSite(t, { "listings/tracked": { "targetjobs:1": {} }, "listings/merge": 503, "listings/retire": { retired: 1 } });
+  const { retired, problems } = await uploadListings(stuck.cfg, ENTRIES.slice(0, 3), {}, ["trackr"], merges);
+  assert.equal(stuck.asked("listings/merge").length, 4);
+  assert.equal(retired, 1, "what's closed still comes off");
+  assert.match(problems.join(), /people's progress .*merge failed: 503/);
+  const shut = await notingSite(t, { "listings/retire": 503 });
+  assert.match((await uploadListings(shut.cfg, ENTRIES.slice(0, 3))).problems.join(), /closed listings .*retire failed: 503/);
+  // Without the listings themselves the website is as good as down.
+  const down = await notingSite(t, { listings: 503 });
+  await assert.rejects(uploadListings(down.cfg, ENTRIES.slice(0, 3)), /listings failed: 503/);
+});
 
 test("siteConfig needs either the Cloudflare secrets or an explicit URL and token", async () => {
   assert.equal(siteConfigured({}), false);

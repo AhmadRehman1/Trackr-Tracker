@@ -364,8 +364,8 @@ test("the morning email goes through Brevo, never Resend", async (t) => {
   assert.match(out, /mail type=digest to=m\*\*\*@example\.com via=brevo/);
 });
 
-/** A stand-in for the website's admin API, with these people signed up. `calls` is given what it's sent: { path, body }. */
-async function fakeSite(t, people, calls = []) {
+/** A stand-in for the website's admin API, with these people signed up. `calls` is given what it's sent ({ path, body }); `failing`: the paths it answers with a 503. */
+async function fakeSite(t, people, { calls = [], failing = [] } = {}) {
   const answers = {
     "/api/admin/listings": { ok: true },
     "/api/admin/listings/retire": { retired: 0 },
@@ -378,17 +378,50 @@ async function fakeSite(t, people, calls = []) {
     let sent = "";
     req.on("data", (part) => (sent += part)).on("end", () => {
       calls.push({ path: req.url, body: sent ? JSON.parse(sent) : null });
-      res.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify(answers[req.url] ?? {}));
+      res.writeHead(failing.includes(req.url) ? 503 : 200, { "Content-Type": "application/json" }).end(JSON.stringify(answers[req.url] ?? {}));
     });
   });
   await new Promise((r) => server.listen(0, "127.0.0.1", r));
   t.after(() => new Promise((r) => server.close(r)));
-  return { TRACKER_URL: `http://127.0.0.1:${server.address().port}`, TRACKER_ADMIN_TOKEN: "test" };
+  return { TRACKER_URL: `http://127.0.0.1:${server.address().port}`, TRACKER_ADMIN_TOKEN: "test", RETRY_DELAY_MS: "1" };
 }
+
+const subscriber = (id, extra) => ({ id, email: `p${id}@example.com`, token: `t${id}`, active: true, confirmed: true, frequency: "daily", welcomedAt: day(-9), progress: {}, ...extra });
+
+test("a website that can't tidy up its list doesn't stop anyone's email", async (t) => {
+  const env = await fakeSite(t, [subscriber(1, { owner: true }), subscriber(2)], { failing: ["/api/admin/listings/retire"] });
+  const dir = await project({ lastDailyRun: day(-1), entries: [] });
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const { code, out, emails, state } = await run(dir, { web: withTrackr(GS), env });
+
+  assert.equal(code, 0, out);
+  assert.deepEqual(emails.map((e) => e.to).flat().sort(), ["p1@example.com", "p2@example.com"]);
+  assert.match(out, /Warning: Tracker website: Couldn't take closed listings off/);
+  assert.equal(state.lastDailyRun, day(0));
+});
+
+test("a website that's down: only the owner is emailed, the day isn't done, and the next run emails everyone what's new", async (t) => {
+  // 29 Dec 2026: the day was marked as done, so the 06:15 retry had nothing to do and nobody got their email.
+  const dir = await project({ lastDailyRun: day(-1), entries: [] });
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const before = await readFile(join(dir, "data/state.json"), "utf8");
+  const people = [subscriber(1, { owner: true }), subscriber(2)];
+  const down = await run(dir, { web: withTrackr(GS), env: await fakeSite(t, people, { failing: ["/api/admin/listings"] }) });
+  assert.equal(down.code, 1, down.out);
+  assert.deepEqual(down.emails.map((e) => e.to), [["me@example.com"]]);
+  assert.match(down.out, /People haven't had today's emails/);
+  assert.equal(down.stateText, before);
+
+  const retry = await run(dir, { web: withTrackr(GS), env: await fakeSite(t, people) });
+  assert.equal(retry.code, 0, retry.out);
+  assert.deepEqual(retry.emails.map((e) => e.to).flat().sort(), ["p1@example.com", "p2@example.com"]);
+  assert.ok(retry.emails.every((e) => /Goldman Sachs/.test(e.text) && /1 new opportunity/.test(e.subject)), "still new to them");
+  assert.equal(retry.state.lastDailyRun, day(0));
+});
 
 test("what the audit found closed is taken off the site by name, though nothing read today has it", async (t) => {
   const calls = [];
-  const env = await fakeSite(t, [{ id: 1, email: "p1@example.com", token: "t1", owner: true, active: true, confirmed: true, frequency: "daily", welcomedAt: day(-9), progress: {} }], calls);
+  const env = await fakeSite(t, [subscriber(1, { owner: true })], { calls });
   const dir = await project({ lastDailyRun: day(-1), entries: [] });
   t.after(() => rm(dir, { recursive: true, force: true }));
   const { code, out } = await run(dir, { web: withTrackr(GS), env });

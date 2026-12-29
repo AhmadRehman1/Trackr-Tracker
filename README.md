@@ -38,8 +38,10 @@ each stage and keep notes.
    test email** ticked. Your email now has an **Open your tracker** button.
    Friends get theirs (with a welcome) on the next daily run.
 
-If the website ever can't be reached, the daily run still sends the usual
-emails and shows as failed, so nothing is missed.
+If the website can't be reached, the daily run emails you the plain list and
+leaves the day open, so the scheduler's retry at 06:15 does the whole of it
+again and everyone gets their email then. A hiccup while it's only tidying up
+(taking closed listings off) never holds the emails up.
 
 ### Your own domain (e.g. ahmadstrackr.me)
 

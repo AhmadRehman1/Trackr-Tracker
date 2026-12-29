@@ -10,6 +10,8 @@ import { daysUntil } from "./dates.js";
 // Must match `name` in site/wrangler.toml.
 const WORKER_NAME = "first-year-tracker";
 const CHUNK = 50;
+// Each pair is several steps in the database.
+const MERGE_CHUNK = 10;
 
 /** True when the site is set up, without making any requests. */
 export function siteConfigured(env = process.env) {
@@ -56,8 +58,9 @@ export function personLink(cfg, person) {
   return `${cfg.url}/#t=${person.token}`;
 }
 
+// Asked up to four times, over about 15 seconds: a morning's emails depend on it.
 function admin(cfg, method, path, body) {
-  return fetchJson(`${cfg.url}${path}`, { method, body, headers: { Authorization: `Bearer ${cfg.adminToken}` } });
+  return fetchJson(`${cfg.url}${path}`, { method, body, retries: 3, headers: { Authorization: `Bearer ${cfg.adminToken}` } });
 }
 
 /**
@@ -67,7 +70,9 @@ function admin(cfg, method, path, body) {
  * their missing listings count as closed. `merges` is [[fromKey, toKey]] for
  * listings now shown under another site's copy. `retire` lists keys found
  * closed this run (a dead link, a posting taken down), retired even when
- * their source wasn't read in full.
+ * their source wasn't read in full. Throws if the listings can't be uploaded;
+ * tidying up after them that fails is only named in `problems`, as every run
+ * does it again, and it mustn't stop the morning's emails (as on 29 Dec 2026).
  */
 export async function uploadListings(cfg, entries, sourceNames = {}, sources = undefined, merges = [], retire = [], partly = {}) {
   const seenAt = new Date().toISOString();
@@ -76,16 +81,35 @@ export async function uploadListings(cfg, entries, sourceNames = {}, sources = u
   for (const quietly of [false, true]) {
     const listings = entries.filter((e) => !!e.quietly === quietly).map((e) => toListing(e, sourceNames));
     for (let i = 0; i < listings.length; i += CHUNK) {
-      await admin(cfg, "POST", "/api/admin/listings", { listings: listings.slice(i, i + CHUNK), seenAt, ...(quietly && { quietly }) });
+      // `more`: the website saves its copy of the whole list once, when it's all there (retire, below), not after every part.
+      await admin(cfg, "POST", "/api/admin/listings", { listings: listings.slice(i, i + CHUNK), seenAt, more: true, ...(quietly && { quietly }) });
     }
   }
+  const problems = [];
+  const tidy = async (what, step) => {
+    try {
+      return await step();
+    } catch (err) {
+      problems.push(`${what} (${err.message})`);
+      return null;
+    }
+  };
   // Before retiring: people tracking a listing that's now shown under another
-  // site's copy keep their progress, on that copy.
-  for (let i = 0; i < merges.length; i += CHUNK) {
-    await admin(cfg, "POST", "/api/admin/listings/merge", { pairs: merges.slice(i, i + CHUNK) });
+  // site's copy keep their progress, on that copy. Only what somebody tracks
+  // has any to move: a few of the hundreds of copies a run finds.
+  if (merges.length) {
+    await tidy("Couldn't move people's progress to the copy that's kept, so the next run will", async () => {
+      const tracked = await fetchTracked(cfg);
+      const moving = merges.filter(([from]) => Object.hasOwn(tracked, from));
+      for (let i = 0; i < moving.length; i += MERGE_CHUNK) {
+        await admin(cfg, "POST", "/api/admin/listings/merge", { pairs: moving.slice(i, i + MERGE_CHUNK) });
+      }
+    });
   }
-  const { retired } = await admin(cfg, "POST", "/api/admin/listings/retire", { seenAt, sources, ...(retire.length && { keys: retire }), ...(Object.keys(partly).length && { partly }) });
-  return { uploaded: entries.length, retired };
+  const done = await tidy("Couldn't take closed listings off the website, or show today's, so the next run will", () =>
+    admin(cfg, "POST", "/api/admin/listings/retire", { seenAt, sources, ...(retire.length && { keys: retire }), ...(Object.keys(partly).length && { partly }) }),
+  );
+  return { uploaded: entries.length, retired: done?.retired ?? 0, ...(problems.length && { problems }) };
 }
 
 /** How each source fared today, for the owner's Stats tab: [{ name, status, listed, note? }]. */
@@ -146,9 +170,11 @@ export async function fetchTracked(cfg) {
 /**
  * Claims `day` (London's date) for the morning emails: true the first time
  * that day, false if a run already did. See morningEmails in site/src/worker.js.
+ * `at` says whose claim it is: asked again because the answer got lost, the
+ * day is still this run's.
  */
-export async function claimMorningEmails(cfg, day) {
-  return (await admin(cfg, "POST", "/api/admin/morning-emails", { day, action: "claim" })).claimed === true;
+export async function claimMorningEmails(cfg, day, at = new Date().toISOString()) {
+  return (await admin(cfg, "POST", "/api/admin/morning-emails", { day, action: "claim", at })).claimed === true;
 }
 
 /** Gives `day` back, after a run that couldn't send any email, so the next run tries again. */

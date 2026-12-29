@@ -315,8 +315,15 @@ async function route(request, env, url) {
 
   if (path.startsWith("/api/admin/")) {
     requireAdmin(request, env);
-    if (method === "POST" && path === "/api/admin/listings") return json(await forgetting(url, db, upsertListings(db, await body(request))));
-    if (method === "POST" && path === "/api/admin/listings/merge") return json(await forgetting(url, db, mergeListings(db, await body(request))));
+    if (method === "POST" && path === "/api/admin/listings") {
+      const sent = await body(request);
+      const saved = upsertListings(db, sent);
+      // `more` to come: the whole list is saved again once, by the last step (retire). Doing it after each
+      // of a run's 50 parts was more than Cloudflare allows, and it cut one off (29 Dec 2026).
+      return json(await (sent?.more === true ? saved : forgetting(url, db, saved)));
+    }
+    // People's progress only: the listings are as they were.
+    if (method === "POST" && path === "/api/admin/listings/merge") return json(await mergeListings(db, await body(request)));
     if (method === "POST" && path === "/api/admin/listings/retire") return json(await forgetting(url, db, retireListings(db, await body(request))));
     if (method === "POST" && path === "/api/admin/people") return json(await syncPeople(db, await body(request)));
     if (method === "GET" && path === "/api/admin/people") return json(await allPeople(db));
@@ -2031,8 +2038,10 @@ async function mergeListings(db, { pairs }) {
  * claims the day before emailing anyone: { claimed: true } the first time,
  * false if a run already has, so a second run that day sends nothing. A run
  * that couldn't send any email releases the day for the next run to retry.
+ * `at`: when the run asked, the same each time it asks again, so one whose
+ * first answer got lost is still told the day is its own.
  */
-async function morningEmails(db, { day, action } = {}) {
+async function morningEmails(db, { day, action, at } = {}) {
   if (typeof day !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(day) || (action !== "claim" && action !== "release")) {
     throw new HttpError(400, 'Expected { day: "YYYY-MM-DD", action: "claim" | "release" }');
   }
@@ -2040,8 +2049,11 @@ async function morningEmails(db, { day, action } = {}) {
     const { meta } = await db.prepare("DELETE FROM morning_emails WHERE day = ?1").bind(day).run();
     return { released: (meta?.changes ?? 0) === 1 };
   }
-  const { meta } = await db.prepare("INSERT INTO morning_emails (day, claimed_at) VALUES (?1, ?2) ON CONFLICT (day) DO NOTHING").bind(day, new Date().toISOString()).run();
-  return { claimed: (meta?.changes ?? 0) === 1 };
+  const mine = typeof at === "string" && /^\d{4}-\d{2}-\d{2}T[\d:.]+Z$/.test(at) ? at : null;
+  const { meta } = await db.prepare("INSERT INTO morning_emails (day, claimed_at) VALUES (?1, ?2) ON CONFLICT (day) DO NOTHING").bind(day, mine ?? new Date().toISOString()).run();
+  if ((meta?.changes ?? 0) === 1) return { claimed: true };
+  const held = mine && (await db.prepare("SELECT claimed_at FROM morning_emails WHERE day = ?1").bind(day).first());
+  return { claimed: !!held && held.claimed_at === mine };
 }
 
 /**
