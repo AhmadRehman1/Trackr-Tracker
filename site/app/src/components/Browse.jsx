@@ -4,7 +4,7 @@ import { DEFAULT_VIEW, FIRM_BATCH, PREVIEW_COUNT, TOGGLES, TYPES } from "../lib/
 import { describeWhen, OPEN_SECTIONS } from "../lib/dates.js";
 import { firmPath } from "../lib/firms.js";
 import { byFirm, campusOf, cityCounts, soonestOf, filtersOn, isNew, matchingListings, openingLabel, openingType, openRank, tagCounts, typeCounts } from "../lib/listings.js";
-import { inSectors, resolveSectors, SECTORS, sectorsOf } from "../lib/sectors.js";
+import { DEFAULT_SECTORS, inSectors, resolveSectors, SECTORS, sectorsOf } from "../lib/sectors.js";
 import { TAG_GROUPS, TAGS } from "../lib/tags.js";
 import { Launcher } from "./Assistant.jsx";
 import { useGlide, useLinger } from "../lib/motion.jsx";
@@ -398,6 +398,7 @@ export default function Browse() {
       >
       <div className="browse-main">
       <SectorTabs />
+      <AddList />
       <div className="type-tabs" id="type-chips" role="group" aria-label="Type">
         {TYPES.filter((t) => t.tab !== false).filter((t) => t.id === type || t.id === "all" || !counts || counts[t.id] > 0).map((t) => (
           <button key={t.id} type="button" className="type-tab press" aria-pressed={type === t.id} data-type={t.id} onClick={() => updateView({ type: t.id })}>
@@ -550,6 +551,34 @@ function SectorTabs() {
         </button>
       ))}
     </div>
+  );
+}
+
+/** Looking at a list you're not on: it isn't in your emails either, and one tap changes that. A visitor has no lists. */
+function AddList() {
+  const { data, view, call, setData, showToast } = useApp();
+  const me = data?.me;
+  const mine = me?.sectors ?? DEFAULT_SECTORS;
+  const list = SECTORS.find((s) => s.id === view.sector);
+  if (!me || !list || mine.includes(list.id)) return null;
+  // A second tap asks for the same lists again, which changes nothing.
+  const add = async () => {
+    try {
+      const saved = await call("PUT", "/api/me/settings", { sectors: [...mine, list.id] });
+      setData((d) => ({ ...d, me: saved }));
+      showToast(`Added ${list.label} to your lists.`);
+    } catch (err) {
+      showToast(err.status ? err.message : "Couldn’t save that. Check your connection and try again.");
+    }
+  };
+  return (
+    <p className="list-add" id="list-add">
+      {/* Emails off, or only about what they follow: no list is in their emails. */}
+      {list.label} isn’t one of your lists{me.emailsOn && me.frequency !== "follows" && ", so it’s not in your emails"}.{" "}
+      <button type="button" className="link-button" onClick={add}>
+        Add {list.label}
+      </button>
+    </p>
   );
 }
 

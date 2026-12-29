@@ -2510,6 +2510,9 @@ html.is-dragging, html.is-dragging * { cursor: grabbing !important; user-select:
 .sector-tab:hover { color: var(--text); }
 .sector-tab[aria-pressed="true"] { border-bottom-color: var(--ink); color: var(--text); }
 .sector-tab:focus-visible { outline-offset: -2px; }
+.list-add { margin: 0 0 16px; color: var(--muted); font-size: 15px; line-height: 1.5; }
+.list-add .link-button { min-height: 24px; font-size: 15px; }
+#set-sectors { scroll-margin-top: 88px; }
 @media (max-width: 640px) { .sector-tabs { gap: 20px; padding-inline-end: 24px; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); } .sector-tab { font-size: 16px; } }
 
 /* Type: one segmented control, the chosen type raised on a white face. */

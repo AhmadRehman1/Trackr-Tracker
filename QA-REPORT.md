@@ -1134,7 +1134,7 @@ The iPhone check that finished red just after #193 was merged.
 
 ## Nobody got a morning email (29 Dec 2026)
 
-- **What happened.** At 05:52 the website answered 503 to one of the run's requests, so the run gave up on it and sent only the owner a plain email. It then marked the day as done, so the 06:15 retry had nothing to do. About 120 people got nothing.
+- **What happened.** At 05:52 the website answered 503 to one of the run's requests, so the run gave up on it and sent only the owner a plain email. It then marked the day as done, so the 06:15 retry had nothing to do. 67 people got nothing until the run at 10:33.
 - **Why the 503.** It isn't an answer the site itself gives there (its own errors are 500): Cloudflare gives it when a request asks for more than the free plan allows. After each of a run's 52 parts, the site read all 1,900 open listings and saved its copy of the whole list again, even after steps that change no listing. That was fine at 1,400 listings. Not confirmed on Cloudflare's own dashboard.
 - **Now** the copy is saved once a run, by its last step. Progress is only moved for copies somebody tracks, a few of the 556 pairs a run finds.
 - **Tidying up can't stop the emails:** moving progress and taking closed listings off are tried four times, then left for the next run.
@@ -1143,3 +1143,16 @@ The iPhone check that finished red just after #193 was merged.
 - **29 December's news** (33 programmes, 26 of them the law ones) is back to unsent in `data/state.json`, so the next run tells everyone.
 - **Tests:** the morning as it happened, which fails with the old code; a website that can't tidy up; how many times the list is saved; which copies are moved; and the claim asked for twice.
 - npm test: 883 passing. No page of the site changes, so the browser tests are left to GitHub.
+
+## Telling people the other three lists exist (29 Dec 2026)
+
+- **Why.** 26 law programmes went out in that morning's emails, and 2 of the 67 people emailed heard about them. The other lists arrived on 26 December, everyone who had already joined is on UK Finance alone, and nothing had told them there was more.
+- **In the morning email, once:** a short card for people on UK Finance and nothing else, on 30 December, and in the Monday roundup of 4 January for people who get that instead. Not for anyone on another list, or who only hears about what they follow. It's the email's own one-off note (`NOTES` in `src/email.js`), which can now be for some people only (`only`) and open part of their tracker (`opens`). It says more than 20 law firms have a first-year scheme: 27 do today, and 26 will on 4 January.
+- **Its link** opens Settings at "Your lists", that once: coming back is just your tracker. Someone who hasn't set up yet is asked for their lists anyway, so they get that.
+- **In Settings,** "Your lists" says to tick as many as you like.
+- **On the list,** looking at one that isn't yours says so, with "Add UK Law" (or whichever) beside it. It doesn't mention emails to someone who has them off.
+- **`?ref=exchange`** counts sign-ups from Ahmad's article for The Exchange, which links to the site twice.
+- **The app's size:** 62,238 bytes of 62,269, so 31 to spare, from 243. The next thing added to it needs room made first. Settings is the one to move out of the first download, except the part that waits for the browser to offer the app, which has to be there from the start.
+- **Put right above:** 67 people had no email that morning, not about 120.
+- **Tests:** who gets the note, on which days, and where it leads; adding a list from the list itself; and the link opening Settings at the lists, then not again.
+- npm test: 891 passing. Browser tests, desktop and Android: 477 passing, 17 skipped.

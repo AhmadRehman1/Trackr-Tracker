@@ -418,6 +418,23 @@ test("a one-off note goes in the emails sent on its own day, and in no others", 
   assert.equal(noteFor(new Date(`${note.on}T05:45:00Z`), "https://github.com/x/y/issues/1").url, "https://ahmadstrackr.me/practice");
 });
 
+test("people on UK Finance alone are told once about the other three lists, with a link that opens them in Settings", async () => {
+  const { NOTES } = await import("../src/email.js");
+  const [daily, monday] = [false, true].map((weekly) => NOTES.find((n) => n.only === "finance" && !!n.weekly === weekly));
+  const send = (over = {}) => renderEmail({ sections: [], outstanding: [], trackerUrl: "https://ahmadstrackr.me/#t=abc", trackerKind: "site", now: new Date(`${daily.on}T05:45:00Z`), sectors: ["finance"], ...over });
+  const { html, text } = send();
+  assert.ok(html.includes(daily.title) && html.includes('href="https://ahmadstrackr.me/#t=abc&amp;lists=1"'));
+  assert.ok(text.includes(`${daily.linkText}: https://ahmadstrackr.me/#t=abc&lists=1`));
+  // Not someone already on another, or who only hears about what they follow, nor the plain email, nor the day after.
+  for (const over of [{ sectors: ["finance", "law"] }, { sectors: ["law"] }, { alertsOnly: true }, { sectors: null }, { now: new Date("2026-12-31T05:45:00Z") }]) {
+    assert.ok(!send(over).html.includes(daily.title), JSON.stringify(over));
+  }
+  // Whoever only gets the Monday roundup has it there.
+  const now = new Date(`${monday.on}T05:45:00Z`);
+  assert.equal(now.getUTCDay(), 1);
+  assert.ok(send({ now, weekly: true }).html.includes(monday.title) && !send({ now }).html.includes(monday.title));
+});
+
 test("coming up: a firm's programmes closing the same day share one row, in the HTML and the text", () => {
   const lloyds = ["Actuarial Internship - Bristol", "Consumer Internship - Leeds", "Risk Internship", "Audit Internship"].map((title, i) => ({ key: `trackr:l${i}`, company: "Lloyds Banking Group", title, url: `https://x.test/l${i}`, kind: "Summer internship", deadline: "2026-11-04" }));
   const other = { key: "trackr:m", company: "M&G", title: "Equities Internship", url: "https://x.test/m", kind: "Summer internship", deadline: "2026-11-04" };
