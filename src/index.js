@@ -12,7 +12,7 @@ import { companyKey, isKnownCompany } from "./filters.js";
 import { checkListings, dropClosed, dropCrossSourceDuplicates, dropListings, dropPastRounds, dropRemovedOnRequest, fullyLoaded, noteOtherDates, partlyLoaded, runHealth, tidyEntry } from "./pipeline.js";
 import { withFirmTests } from "./firm-tests.js";
 import { tagsFor } from "./tags.js";
-import { applyAudit, applyAuditedCopies, auditedSectors } from "./audited.js";
+import { applyAudit, applyAuditedCopies, auditedClosed, auditedSectors } from "./audited.js";
 import { sectorsFromFirms, sectorsFromTags, shareSectors } from "./sectors.js";
 import { DEFAULT_SECTORS, inSectors } from "../site/app/src/lib/sectors.js";
 import { firstYearsOf, firstYearsSince, isWide, readYearsFromPages, shareYears } from "./years.js";
@@ -187,6 +187,7 @@ async function main() {
   const retireKeys = [...deadLinks, ...gone].map((e) => e.key);
   for (const key of retireKeys) notOpen.delete(key);
   handClosed.push(...checkByHand(results), ...applyAudit(results, { last: true }));
+  retireKeys.push(...auditedClosed(results));
   if (handClosed.length > 0) console.log(`Dropped ${handClosed.length} listing${handClosed.length === 1 ? "" : "s"} found closed by hand (src/hand-checked.js).`);
   // Whether first years can apply to each internship and placement: from
   // what the sites said, another site's copy, or the listing's own page

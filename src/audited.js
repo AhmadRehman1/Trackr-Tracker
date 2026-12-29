@@ -57,6 +57,18 @@ export function applyAudit(results, { audited = AUDITED, now = new Date(), last 
   return dropped;
 }
 
+/**
+ * The keys of what the audit found closed, for the website to take off by
+ * name: a listing whose page isn't read any more (Bosch's adverts) is never
+ * in a run, so nothing above reaches it and it would stay up for good.
+ * Leaves out any key in `results`: that's a new programme under the same one.
+ */
+export function auditedClosed(results, { audited = AUDITED, now = new Date() } = {}) {
+  if (today(now) > AUDITED_UNTIL) return [];
+  const here = new Set(results.flatMap((r) => r.entries ?? []).map((e) => e.key));
+  return Object.keys(audited).filter((key) => audited[key].closed && !here.has(key));
+}
+
 /** The repeats the audit found, marked as copies once the usual checks have run. */
 export function applyAuditedCopies(results, { audited = AUDITED, now = new Date() } = {}) {
   const all = results.flatMap((r) => (r.error ? [] : r.entries));

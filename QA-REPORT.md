@@ -1121,3 +1121,13 @@ The iPhone check that finished red just after #193 was merged.
 - **Left:** the nine dates job sites disagree on, as the firms' own pages gave none that morning, and the links to single jobs that have been taken down.
 - **Tests:** all eight listings, taken through the checks as the run does it.
 - npm test: 877 passing, 2 skipped (they need the app's own packages installed). No page of the site changes, so the browser tests are left to GitHub.
+
+## Two closed Bosch adverts were still showing (29 Dec 2026)
+
+- **Why.** Ahmad read Bosch's Fleet & Field advert and sent its closing date, "04/01/2027". Putting it in showed that no correction could reach Bosch's listings: the job site asks automated visitors not to read Bosch's pages, so those four are never in a run, and the site keeps what a run doesn't read. Two that the 26 December audit found closed were still up.
+- **Now** what the audit found closed is taken off by its key, whether or not a run has it. Of its 159, only those two were still showing.
+- **Fleet & Field** closes on 4 January, under the listing's own id, so anyone tracking it keeps it. Read as 4 January, not 1 April: the job is in Worcester, and the advert beside it for the same site says "January 2027".
+- **Bosch's pages are never opened,** whichever site links to one, by the run or by the search's page reader. Before, only its list of jobs was left alone.
+- **Still to look at by hand:** Customer Logistics, which has no date yet.
+- **Tests:** taking one off by key, and not a new programme with the same key; a whole run telling the site; that no request goes to Bosch's pages; and the date, up to and after 4 January.
+- npm test: 882 passing. No page of the site changes, so the browser tests are left to GitHub.
