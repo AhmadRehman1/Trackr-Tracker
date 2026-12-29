@@ -53,7 +53,9 @@ import { gzipSync } from "node:zlib";
 // The scripts the page itself loads. The owner's Stats tab is fetched when
 // it's opened (App.jsx, OwnerPanel), so no visitor downloads it (5.3 KB as
 // split out on 22 December 2026, which paid for the board's drag, stage bar
-// and towers: 56,904 bytes before both, 56,513 after).
+// and towers: 56,904 bytes before both, 56,513 after). So are Settings and
+// setting up (Own.jsx), for people with a tracker, since 29 December 2026:
+// 62,238 bytes before, 57,868 after.
 export const BASELINE = 34_234 + 1_549 + 729 + 1_129 + 754 + 344 + 1_344 + 1_290 + 373 + 856 + 218 + 672 + 1_271 + 389 + 759 + 849 + 175 + 130 + 540 + 1_500 + 500 + 2_100 + 745 + 4_158;
 export const BUDGET = Math.round(BASELINE * 1.1);
 
