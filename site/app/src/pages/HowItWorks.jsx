@@ -43,7 +43,7 @@ export default function HowItWorks() {
           </div>
           <div>
             <dt>Programmes that haven’t opened</dt>
-            <dd>You can see when each one opened last year, and you’re told the morning it opens. Links go to the firm’s own page.</dd>
+            <dd>You can see when each one opened last year, and you’re told the day it opens, or the next morning. Links go to the firm’s own page.</dd>
           </div>
           <div>
             <dt>What each application asks for</dt>

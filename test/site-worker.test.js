@@ -2133,7 +2133,7 @@ test("at 18:00 London, anyone with a test or interview tomorrow gets one reminde
     await fire("2026-12-01T18:30:00Z", s.env);
     assert.equal(p.sent.filter((m) => recipient(m) === "sam@x.com").length, 1);
     const { runs } = await (await worker.fetch(new Request("https://t.test/api/admin/cron-runs", { headers: { Authorization: "Bearer admin-secret" } }), s.env)).json();
-    assert.match(runs[1].reason, /evening reminders: 1 sent \(1 with something tomorrow\)/);
+    assert.match(runs[1].reason, /evening reminders: 1 sent \(1 with something tomorrow, or that opened today\)/);
   } finally {
     await p.close();
   }

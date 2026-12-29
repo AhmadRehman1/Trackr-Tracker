@@ -175,7 +175,7 @@ test("\"Tell me when it opens\" on something not open yet: on, saved, still on a
   const button = card(page, "Deloitte").getByRole("button", { name: /^Tell me when it opens/ });
   await expect(button).toHaveAttribute("aria-pressed", "false");
   await button.click();
-  await expect(page.getByText("We’ll email you the morning Deloitte opens.")).toBeVisible();
+  await expect(page.getByText("We’ll email you the day Deloitte opens, or the next morning.")).toBeVisible();
   await expect.poll(async () => (await savedTracker(request, token)).progress["higherin:4"]?.follow).toBe(true);
 
   await page.reload();

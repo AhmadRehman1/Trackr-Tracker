@@ -29,7 +29,7 @@
   const follow = query.get("follow") || "";
   if (follow) {
     const closes = query.get("closes");
-    const what = closes === "1" ? "remind you before this programme closes" : closes === "date" ? "remind you if this programme gets a closing date" : "email you the morning this programme opens";
+    const what = closes === "1" ? "remind you before this programme closes" : closes === "date" ? "remind you if this programme gets a closing date" : "email you the day this programme opens, or the next morning";
     $("signup-lede").textContent = signIn
       ? `Enter the email you signed up with. Open the link we send, and we’ll ${what}.`
       : `Enter your email and we’ll send your private link. Open it, and we’ll ${what}.`;

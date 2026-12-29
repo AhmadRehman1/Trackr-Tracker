@@ -1,8 +1,8 @@
 import { awaitsDate, daysUntil, describeWhen, isOver, notOpenYet } from "./dates.js";
 
 /**
- * What following a listing brings now: "opens" (an email the morning it
- * opens), "closes" (reminders before its closing date), or null. "closes"
+ * What following a listing brings now: "opens" (an email at 6pm the day it
+ * opens, or the next morning), "closes" (reminders before its closing date), or null. "closes"
  * needs two days or more left, as its last reminder goes at 6pm the evening
  * before. "date": it's open with no closing date yet, and the same reminders
  * come if one is found. "following": they follow it and there's nothing to
@@ -31,7 +31,7 @@ export function followLabel(kind, on, emailsOff) {
 export function followSaid(l, kind, on, emailsOff) {
   if (!on) return { opens: `No email when ${l.company} opens, then.`, closes: `No reminder before ${l.company} closes, then.`, date: `No reminder about ${l.company}, then.` }[kind] ?? `You’ve stopped following ${l.company}.`;
   if (emailsOff && kind) return `You’re following ${l.company}, but your emails are off. Turn them on in Settings to hear from us.`;
-  if (kind === "opens") return `We’ll email you the morning ${l.company} opens.`;
+  if (kind === "opens") return `We’ll email you the day ${l.company} opens, or the next morning.`;
   if (kind === "closes") return `We’ll remind you before ${l.company} closes. Mark it as applied and we’ll stop.`;
   if (kind === "date") return `If ${l.company} gives a closing date in time, we’ll remind you before it. Some close without one, so don’t wait.`;
   return `You’re following ${l.company}. ${l.deadline ? describeWhen(l).label : "It’s open now"}.`;

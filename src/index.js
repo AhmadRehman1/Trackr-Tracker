@@ -41,6 +41,7 @@ import {
   siteConfigured,
   syncPeople,
   uploadListings,
+  reportOpened,
   reportRunHealth,
   fetchTracked,
   claimMorningEmails,
@@ -447,7 +448,17 @@ async function emailFromSite({ current, sections, freshKeys, warnings, done, sta
     console.log(`Tracker website (${site.url}): ${uploaded} listings uploaded, ${retired} closed since last run.`);
     // How each source fared, for the owner's Stats tab. Never worth failing the run over.
     await reportRunHealth(site, health).catch((err) => console.error(`Couldn't send the sources' health to the website: ${err.message}`));
-    if (REFRESH_ONLY) return { due: 0, sent: 0 };
+    if (REFRESH_ONLY) {
+      // Since this morning's emails (a refresh leaves the saved state alone). The next morning's still announce them all.
+      const opened = sections.find((s) => s.sourceId === "opened")?.entries ?? [];
+      if (opened.length > 0) {
+        await reportOpened(site, opened.map((e) => e.key), today()).then(
+          ({ marked }) => console.log(`Opened since this morning: ${marked}. The 6pm email tells whoever follows one.`),
+          (err) => console.warn(`Warning: couldn't tell the website what opened today, so tomorrow morning's emails will: ${err.message}`),
+        );
+      }
+      return { due: 0, sent: 0 };
+    }
     people = await syncPeople(site, [{ ...owner, owner: true }, ...friends]);
   }
 
