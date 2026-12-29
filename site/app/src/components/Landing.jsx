@@ -437,7 +437,7 @@ function ComingUp({ open }) {
           <Words text="What’s coming up" />
         </h2>
         <p>
-          The next closing dates, live. <a href="/closing">See what’s closing, day by day</a>.
+          The next closing dates, live. <a href="/closing">See what’s closing, day by day</a>, or <a href="/opening">what opens next</a>.
         </p>
       </InView>
       {listed && <Closings listings={listed} />}

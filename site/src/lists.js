@@ -6,28 +6,34 @@
 // pages' frame like /closing, with the figures worked out from it. Nothing is
 // written here that the list can say for itself.
 
-import { dayTowers, until } from "./closing.js";
+import { dayTowers, monday, until } from "./closing.js";
+import { openingNext, weekGroups } from "./opening.js";
 import { cycleYear, dayGroup, headFigures, inDays, kindChips, LIGHT, lightOf, longDay, plural } from "./firms.js";
 import { esc, isOpen, today } from "./seo.js";
 import { inSectors } from "../app/src/lib/sectors.js";
+import { keep } from "./keep.js";
 import { firstYearsOf } from "../app/src/lib/tags.js";
 
 const INSIGHT = ["Insight day", "Insight programme", "Programme"];
 const SUMMER = ["Summer internship", "Internship", "Off-cycle internship"];
+/** The kinds that are for first years unless they say otherwise. */
+const forFirstYears = (l) => l.kind === "Spring week" || INSIGHT.includes(l.kind);
 const LENGTH = {
   spring: ["What is a spring week?", "A few days to a week at a firm, usually around Easter, for first years (and second years on a four-year course). You meet people, try the work and often get a head start on the firm’s summer internship. Some firms call it an insight day, week or programme."],
   summer: ["What is a summer internship?", "Usually eight to twelve weeks of paid work over the summer. Most are for students in their second to last year, and many firms offer graduate jobs to their interns."],
   placement: ["What is an industrial placement?", "Paid work for most of a year, usually between the second and final year of a degree. It’s also called a placement year, a sandwich year or a year in industry. Ask your department early if your course doesn’t already have one."],
   law: ["What is a vacation scheme?", "One to four weeks at a law firm in the winter, spring or summer holidays. It’s the main way firms choose their trainees, so many interview for training contracts at the end. Law and non-law students can usually both apply, often from different years, so check each firm’s page."],
+  firstLaw: ["What is a first-year law scheme?", "From a day to a week at a law firm, for first years. Firms call it an insight scheme, an open day or a first-year vacation scheme. You meet trainees, try some of the work and hear how training contracts are given out. Some take any degree and some only law, so check each firm’s page."],
   first: ["Can first years get internships?", "Some, yes. Most summer internships are for students in their second to last year, so the ones here are those whose adverts say first years can apply. Spring weeks and insight days are the more common way in, and they’re on their own page."],
 };
 
 /** Each page: its address, its name, the words for what's on it, what it takes, and where the same list is in the app. */
 export const LISTS = [
-  { slug: "spring-weeks", name: "Spring weeks", one: "spring week or insight day", many: "spring weeks and insight days", takes: (l) => l.kind === "Spring week" || INSIGHT.includes(l.kind), about: LENGTH.spring, app: "type=spring" },
+  { slug: "spring-weeks", name: "Spring weeks", one: "spring week or insight day", many: "spring weeks and insight days", takes: forFirstYears, about: LENGTH.spring, app: "type=spring" },
   { slug: "summer-internships", name: "Summer internships", one: "summer internship", many: "summer internships", takes: (l) => l.kind === "Summer internship", about: LENGTH.summer, app: "type=internships" },
   { slug: "industrial-placements", name: "Industrial placements", one: "placement", many: "industrial placements and placement years", takes: (l) => l.kind === "Placement", about: LENGTH.placement, app: "type=placements" },
   { slug: "law-vacation-schemes", name: "Law vacation schemes", one: "vacation scheme", many: "law vacation schemes", takes: (l) => l.kind === "Vacation scheme", about: LENGTH.law, app: "type=internships&sector=law" },
+  { slug: "first-year-law-schemes", name: "First-year law schemes", one: "first-year law scheme", many: "first-year law schemes", takes: (l) => inSectors(l, ["law"]) && (forFirstYears(l) ? firstYearsOf(l) !== "no" : firstYearsOf(l) === "yes"), about: LENGTH.firstLaw, app: "type=spring&sector=law" },
   { slug: "first-year-internships", name: "First-year internships", one: "internship or placement", many: "internships and placements for first years", takes: (l) => [...SUMMER, "Placement", "Vacation scheme", "Work experience"].includes(l.kind) && firstYearsOf(l) === "yes", about: LENGTH.first, app: "type=internships&first-years=1" },
   { slug: "finance-internships", name: "Finance internships", one: "finance internship", many: "finance internships", takes: (l) => SUMMER.includes(l.kind) && inSectors(l, ["finance"]), about: LENGTH.summer, app: "type=internships&sector=finance" },
   { slug: "tech-internships", name: "Tech internships", one: "tech internship", many: "software, data and tech internships", takes: (l) => SUMMER.includes(l.kind) && inSectors(l, ["tech"]), about: LENGTH.summer, app: "type=internships&sector=tech" },
@@ -38,8 +44,12 @@ export const LISTS = [
 ];
 export const listAt = (path) => LISTS.find((x) => path === `/${x.slug}` || path === `/${x.slug}/`) ?? null;
 
+const keptLists = new WeakMap();
+const keptStanding = new WeakMap();
+
 /** The firms with something on this page, each with only that: what closing.js draws a picture from too. */
-export function narrowed(list, firms) {
+export const narrowed = (list, firms) => keep(keptLists, firms, list, () => narrow(list, firms));
+function narrow(list, firms) {
   const out = new Map();
   for (const [slug, firm] of firms) {
     const listings = firm.listings.filter(list.takes);
@@ -49,7 +59,8 @@ export function narrowed(list, firms) {
 }
 
 /** { dated, undated, later, all }: open with a closing date (soonest first), open without one, and not open (or not confirmed), as [{ l, firm }]. */
-function standing(firms, now) {
+const standing = (firms, now) => keep(keptStanding, firms, now, () => stand(firms, now));
+function stand(firms, now) {
   const all = [...firms.values()].flatMap((firm) => firm.listings.map((l) => ({ l, firm })));
   const open = all.filter(({ l }) => isOpen(l, now));
   const byFirm = (a, b) => a.firm.name.localeCompare(b.firm.name) || (a.l.title ?? "").localeCompare(b.l.title ?? "");
@@ -88,8 +99,18 @@ export function listMeta(list, firms, { now = today(), year = cycleYear() } = {}
   };
 }
 
+// How many that aren't open yet are shown with when they're likely to be: whole weeks, until there are this many.
+const LIKELY_ENOUGH = 60;
+/** Those likely to open next (opening.js), soonest first: as many whole weeks as it takes to reach LIKELY_ENOUGH, or all of them. */
+function likelyNext(firms, now) {
+  const { next } = openingNext(firms, now);
+  if (next.length <= LIKELY_ENOUGH) return next;
+  const week = monday(next[LIKELY_ENOUGH - 1].at);
+  return next.filter(({ at }) => monday(at) <= week);
+}
+
 /** What the figures say, in sentences: only ever from today's list. */
-function answers(list, { dated, undated, later }, now, year) {
+function answers(list, { dated, undated, later }, likely, now, year) {
   const open = dated.length + undated.length;
   const per = new Map();
   for (const { l } of dated) per.set(l.deadline, (per.get(l.deadline) ?? 0) + 1);
@@ -102,7 +123,7 @@ function answers(list, { dated, undated, later }, now, year) {
   return [
     list.about,
     when.length && [`When do ${year} applications close?`, when.join(" ")],
-    [`When do they open?`, `Most open between September and January for the following year.${later.length ? ` ${n(later.length)} on this page ${are(later.length)} not open yet, or we can’t confirm ${later.length === 1 ? "it is" : "they are"}. We can email you when ${later.length === 1 ? "it opens" : "they open"}.` : ""}`],
+    [`When do they open?`, `Most open between September and January for the following year.${likely.length ? ` Going by last time, or the day the firm gives, ${n(likely.length)} more open by ${longDay(likely.at(-1).at, now)}, and the next is ${likely[0].firm.name} on ${longDay(likely[0].at, now)}.` : ""}${later.length ? ` ${n(later.length)} on this page ${are(later.length)} not open yet, or we can’t confirm ${later.length === 1 ? "it is" : "they are"}. We can email you when ${later.length === 1 ? "it opens" : "they open"}.` : ""}`],
   ].filter(Boolean);
 }
 
@@ -123,7 +144,10 @@ export function listBody(list, firms, { now = today(), year = cycleYear() } = {}
   const inView = dated.filter(({ l }) => l.deadline <= until(now));
   const groups = [...days].map(([date, rows]) => dayGroup({ id: `d-${date}`, what: "Closes", big: longDay(date, now), small: inDays(date, now), light: LIGHT[lightOf(rows[0].l, now)] }, perFirm(rows), now, path));
   if (undated.length) groups.push(dayGroup({ id: "no-date", what: "Deadline", big: "None given", small: "read as they arrive, so apply early", light: LIGHT[1] }, perFirm(undated), now, path));
-  const laterFirms = perFirm(later);
+  const likely = likelyNext(narrowed(list, firms), now);
+  const shown = new Set(likely.map(({ l }) => l));
+  const rest = later.filter(({ l }) => !shown.has(l));
+  const laterFirms = perFirm(rest);
   return `<div class="page-top closing-top night">
 <section class="page-head" aria-labelledby="page-title">
   <p class="kicker">Open now</p>
@@ -136,21 +160,26 @@ ${inView.length ? `${dayTowers(inView, now)}\n${headFigures([[open, "taking appl
 </div>
 <div class="firm-layout closing-layout">
 <div class="firm-main">
-${kindChips([...dated, ...undated].map(({ l }) => l), { firstYears: true })}${groups.length ? `<section class="firm-section" aria-labelledby="open-title">
+${kindChips([...dated, ...undated, ...likely].map(({ l }) => l), { firstYears: true })}${groups.length ? `<section class="firm-section" id="open" aria-labelledby="open-title">
   <h2 class="section-title" id="open-title">Taking applications <span class="count">${n(open)}</span></h2>
 ${groups.join("\n")}
 </section>` : ""}
+${likely.length ? `<section class="firm-section" id="next" aria-labelledby="next-title">
+  <h2 class="section-title" id="next-title">Likely to open next <span class="count">${n(likely.length)}</span></h2>
+  <p class="section-lede">Going by when each opened last time. Firms move their dates, so start checking a week or two before.</p>
+${weekGroups(likely, now, path)}
+</section>` : ""}
 ${laterFirms.length ? `<section class="closing-rest" aria-labelledby="later-title">
-  <h2 class="section-title" id="later-title">Not open yet <span class="count">${n(later.length)}</span></h2>
+  <h2 class="section-title" id="later-title">${likely.length ? "Also not" : "Not"} open yet <span class="count">${n(rest.length)}</span></h2>
   <p>Or we can’t confirm they are. Each firm’s page has what we know, and “Tell me when it opens”.</p>
   <ul class="list-firms">${laterFirms.map(({ firm, rows }) => `<li><a href="/firms/${firm.slug}">${esc(firm.name)}</a>${rows.length > 1 ? ` <span class="count">${rows.length}</span>` : ""}</li>`).join("")}</ul>
 </section>` : ""}
 <section class="closing-rest list-answers" aria-label="Questions">
-${answers(list, here, now, year).map(([q, a]) => `  <h2>${esc(q)}</h2>\n  <p>${esc(a)}</p>`).join("\n")}
+${answers(list, here, likely, now, year).map(([q, a]) => `  <h2>${esc(q)}</h2>\n  <p>${esc(a)}</p>`).join("\n")}
 </section>
 <section class="closing-rest" aria-labelledby="more-title">
   <h2 class="section-title" id="more-title">More lists</h2>
-  <ul class="list-firms">${others(list, firms, now).map((x) => `<li><a href="/${x.slug}">${esc(x.name)}</a></li>`).join("")}<li><a href="/closing">Everything closing soon</a></li><li><a href="/opportunities?${esc(list.app)}">Search and filter this list</a></li></ul>
+  <ul class="list-firms">${others(list, firms, now).map((x) => `<li><a href="/${x.slug}">${esc(x.name)}</a></li>`).join("")}<li><a href="/closing">Everything closing soon</a></li><li><a href="/opening">Everything opening next</a></li><li><a href="/opportunities?${esc(list.app)}">Search and filter this list</a></li></ul>
 </section>
 </div>
 </div>`;

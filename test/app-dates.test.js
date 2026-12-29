@@ -95,6 +95,8 @@ test("register-your-interest listings are spotted by title or by the daily run's
   // After the title too.
   assert.ok(isRegisterInterest({ title: "Audit Placement - Register your interest" }));
   assert.equal(displayTitle({ title: "Audit Placement - Register your interest" }), "Audit Placement");
+  assert.equal(displayTitle({ title: "London Insight Programe 2027" }), "London Insight Programme 2027", "misspelt where it comes from");
+  assert.equal(displayTitle({ title: "Programme Researcher" }), "Programme Researcher");
   assert.equal(displayTitle({ title: "Summer Internship – Register interest" }), "Summer Internship");
   for (const title of ["Internship - Interest Rate Derivatives", "Internship - Conflicts of Interest", "Placement - Register of Interests", "Placement: how to register your interest", "Placement - Register your interest in Audit"]) {
     assert.ok(!isRegisterInterest({ title }), title);

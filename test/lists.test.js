@@ -39,6 +39,47 @@ test("each page takes its own kind, and one of the four lists where it says so",
   assert.deepEqual(titles("first-year-internships"), ["Civil Engineering Placement"]);
 });
 
+test("first-year law schemes: a law firm's insight days and schemes, and a vacation scheme only if first years can apply", () => {
+  const law = (title, kind, rest = {}) => L("Freshfields", title, kind, "2027-02-12", { sectors: ["law"], ...rest });
+  const listings = [
+    law("First Years Insight Scheme", "Insight programme"),
+    law("Open Day", "Insight day"),
+    law("Final Years' Insight Day", "Insight day", { firstYears: "no" }),
+    law("Summer Vacation Scheme", "Vacation scheme"),
+    law("Easter Vacation Scheme", "Vacation scheme", { firstYears: "yes" }),
+    L("Barclays", "Spring Programme", "Spring week", "2027-02-12"),
+  ];
+  assert.deepEqual(titles("first-year-law-schemes", listings), ["Easter Vacation Scheme", "First Years Insight Scheme", "Open Day"]);
+});
+
+test("what's not open but likely to be is shown by week, with the rest of the firms named after", () => {
+  const later = (company, title, lastYear) => L(company, title, "Spring week", null, { details: "Not open yet (last year it opened)", ...(lastYear ? { opening: { lastYear } } : { details: "Not open yet" }) });
+  const listings = [...LISTINGS, later("BCG", "Insight Programme", "2026-01-07"), later("Schroders", "Spring Insight", "2026-03-03"), later("Citi", "Late One", "2025-11-20"), later("Sky", "No Idea", null)];
+  const html = listBody(at("spring-weeks"), firms(listings), { now: NOW });
+  const next = html.slice(html.indexOf('id="next"'), html.indexOf('id="later-title"'));
+  assert.match(text(next), /Likely to open next 2 /);
+  assert.deepEqual([...next.matchAll(/class="date-group" id="([^"]*)"/g)].map((m) => m[1]), ["w-2027-01-04", "w-2027-03-01"]);
+  assert.match(next, /Opened 7 January last time/);
+  assert.match(next, /href="\/signup\?from=%2Fspring-weeks&amp;follow=/);
+  const rest = html.slice(html.indexOf('id="later-title"'), html.indexOf("list-answers"));
+  assert.match(text(rest), /Also not open yet 3 /);
+  assert.match(rest, /\/firms\/citi"[\s\S]*\/firms\/pimco"[\s\S]*\/firms\/sky"/);
+  assert.doesNotMatch(rest, /\/firms\/(bcg|schroders)"/, "said once");
+  assert.match(text(html), /Going by last time, or the day the firm gives, 2 more open by 3 March, and the next is BCG on 7 January\./);
+  // A long list shows whole weeks until there are 60 or so, and names the rest.
+  const many = Array.from({ length: 90 }, (_, i) => later(`Firm ${i}`, "Week", i < 40 ? "2026-01-06" : i < 70 ? "2026-01-13" : "2026-01-20"));
+  const long = listBody(at("spring-weeks"), firms(many), { now: NOW });
+  assert.match(text(long), /Likely to open next 70 /);
+  assert.match(text(long), /Also not open yet 20 /);
+});
+
+test("its buttons narrow both what's open and what's next: the script needs a name for each part", () => {
+  const listings = [...LISTINGS, ...Array.from({ length: 6 }, (_, i) => L("BCG", `Insight ${i}`, "Insight programme", null, { details: "Not open yet (last year it opened)", opening: { lastYear: "2026-01-07" } }))];
+  const html = listBody(at("spring-weeks"), firms(listings), { now: NOW });
+  assert.deepEqual([...html.matchAll(/<section class="firm-section" id="([^"]*)"/g)].map((m) => m[1]), ["open", "next"]);
+  assert.match(html, /data-kind="" aria-pressed="true">All <span class="count">11<\/span>/, "5 open and 6 on their way");
+});
+
 test("what's open by the day it closes, then what gives no date, then the firms that aren't open", () => {
   const html = listBody(at("spring-weeks"), firms(), { now: NOW });
   assert.match(html, /<h1 id="page-title">Spring weeks 2027\.<\/h1>/);

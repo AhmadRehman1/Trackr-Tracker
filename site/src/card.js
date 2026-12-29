@@ -163,7 +163,8 @@ const PAPER = 250; // the site's name is on the water to the left of this
 /**
  * What's closing (/closing), as a picture: a tower for each day, a floor for
  * each programme that closes on it, red within a week. `days` are { n, hot,
- * label? } in order; `name` and `line` go above.
+ * label? } in order; `name` and `line` go above. For what opens next
+ * (/opening) they're weeks, with `light: 0`: dark, as nothing's open yet.
  */
 export function drawDays(kit, { name, line, days }) {
   const px = kit.night.slice();
@@ -180,7 +181,7 @@ export function drawDays(kit, { name, line, days }) {
     const x = DAYS.left + Math.round(i * wide);
     const w = Math.max(2, DAYS.left + Math.round((i + 1) * wide) - x - 3);
     const rows = most > fits ? Math.max(d.n ? 1 : 0, Math.round((d.n * fits) / most)) : d.n;
-    const [bright, , , wet] = LIGHTS[d.hot ? 2 : 1];
+    const [bright, , , wet] = LIGHTS[d.light ?? (d.hot ? 2 : 1)];
     for (let k = 0; k < rows; k++) {
       fill(x, SHORE - (k + 1) * floor, w, floor - 1, bright);
       if (k < 4 && k * 3 < rows) fill(x, SHORE + 3 + k * 3, w, 1, wet); // its light on the water, clear of the words there

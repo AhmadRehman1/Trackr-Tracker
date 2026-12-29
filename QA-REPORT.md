@@ -1168,3 +1168,22 @@ The iPhone check that finished red just after #193 was merged.
 - **A test that looked too early.** Picking UK Law and UK Engineering while setting up failed once on Android: it waited for a greeting that's already in the header while setting up, so it could read the answers before they'd saved. With saving slowed down it fails on the live version too. It now waits for the tracker's own greeting, and passes with saving slowed.
 - **Tests:** a visitor never asks for the file, and someone with a tracker does once; what happens when it can't be fetched; and the install offer, made before Settings is there, still in it.
 - npm test: 891 passing. Browser tests, desktop and Android: 482 passing and 17 skipped, and one failing: the new one about the file not being fetched, as offline mode's service worker could still fetch it. With that blocked in the test, it passes 30 times out of 30.
+
+## What opens next, and first-year law schemes (29 Dec 2026)
+
+- **Why.** Ahmad's article for The Exchange is about the half of the season still to come, and sends readers to `/spring-weeks` for dates. That page had none for what isn't open yet: 59 programmes, as a list of their firms' names at the foot. Nothing on the site showed what opens next across firms, though the list has known since each programme's last opening.
+- **`/opening`:** 241 programmes likely to open by 28 March, a week at a time, each with the day it opened last time (or the day the firm itself gives, for 11 of them) and "Tell me when it opens". Its towers are a week each and dark, as none is open yet.
+- **Later than last time:** 93 that had opened by now, the most recently due first (Barclays, Citi). Another 52 are more than ten weeks late, so the page says they may not be running rather than naming them.
+- **It never promises a day.** Every date is said to be last time's, and the page says to start checking a week or two before. In Ahmad's article, half of the firms that could be compared opened within a week of their last date.
+- **Each search page** shows the same weeks under what's open: all of them, or whole weeks until there are about 60 on a long one. The rest are named after, as before.
+- **`/first-year-law-schemes`:** 23 open now, 27 firms. UK Law's insight days and schemes were split between the spring weeks page and vacation schemes, and "first year law schemes 2027" had no page.
+- **Fixed on the way:**
+  - The buttons that narrow a search page to one kind did nothing on the live site: all 55 on `/spring-weeks` stayed, whichever was pressed. The script looks for a part of the page by name, and that part had none.
+  - `/closing`'s title for search results said "December 2026 and February 2027", skipping January.
+  - The small counts beside firms' names on the search pages were too faint on a light page. The page's own accessibility check now covers them.
+  - A programme whose firm gives its opening day said it twice.
+  - "Programe" (BCG's insight programme) and "Reseacher" (GSA Capital's internship), as The Trackr and the firm spell them, are put right where they're shown. The run still knows both by the misspelling.
+- **No heavier to draw.** Cloudflare cut off heavy requests on the morning of 29 December, so each page was timed, drawn once by a fresh process: `/opening` takes 41 ms of processor time here, `/closing` 45 (44 before) and `/summer-internships` 37 (42 before, though it now shows more). A page, its title and its picture each worked out the same list; now it's done once (`site/src/keep.js`).
+- **Links to it** from the site's menu, the footer, the front page's "What's coming up", `/closing` and every search page. It's in the sitemap, and has a picture of its own when shared.
+- **Tests:** which weeks and in what order, what's late and very late, that each programme and day is said once, the towers, the picture's words and dates, what a search result says and that it fits, an empty list, and the site serving it. In a browser: a week's tower, the buttons on both kinds of page, and light and dark at 320 pixels with an accessibility check.
+- npm test: 904 passing. Browser tests, desktop and Android: 507 passing, 17 skipped.

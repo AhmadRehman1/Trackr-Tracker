@@ -17,6 +17,7 @@ import { bootText, isPast, renderPage, sitemap, today } from "./seo.js";
 import { reviewInput, reviewsBody } from "./reviews.js";
 import { cardKit, drawCard, drawDays, H as CARD_H, png, W as CARD_W } from "./card.js";
 import { closingBody, closingCard, closingMeta } from "./closing.js";
+import { openingBody, openingCard, openingMeta } from "./opening.js";
 import { listAt, listBody, listCrumbs, listMeta, LISTS, narrowed } from "./lists.js";
 import { breadcrumbs, firmBody, firmCard, firmMeta, firmsIndexBody, firmsOf, hasPage, indexedFirms, inTemplate } from "./firms.js";
 import { MAX_PICKS, askModel, asksAsFirstYear, isAllowanceError, kindsOf, pickInput, readPicks, readRequest, readSearch, searchInput, shortlist, wordsPlan } from "./suggest.js";
@@ -127,6 +128,8 @@ async function pageResponse(request, env, url) {
   if (firmPath && env.ASSETS && env.DB && (request.method === "GET" || request.method === "HEAD")) return edgeCached(request, env, () => firmPage(env, url, request, firmPath[1] ?? null));
   // What closes in the next few weeks, whichever firm it is (see closing.js).
   if (/^\/closing\/?$/.test(url.pathname) && env.ASSETS && env.DB && (request.method === "GET" || request.method === "HEAD")) return edgeCached(request, env, () => closingPage(env, url, request));
+  // What usually opens next, week by week (see opening.js).
+  if (/^\/opening\/?$/.test(url.pathname) && env.ASSETS && env.DB && (request.method === "GET" || request.method === "HEAD")) return edgeCached(request, env, () => openingPage(env, url, request));
   // "Spring weeks 2027", "Law vacation schemes 2027": a page for what students search for (see lists.js).
   const list = listAt(url.pathname);
   if (list && env.ASSETS && env.DB && (request.method === "GET" || request.method === "HEAD")) return edgeCached(request, env, () => listPage(env, url, request, list));
@@ -2218,11 +2221,15 @@ async function framedPage(env, url, request, draw) {
 }
 
 /** The link's picture for a page of days (card.js drawDays): the day's own, so a new address each day. */
-const daysPicture = (url, slug, name) => ({ url: `${url.origin}/card/${slug}.png?v=${londonDay().replace(/-/g, "")}`, width: CARD_W, height: CARD_H, alt: `${name}: a tower for each day, a floor for each programme that closes on it.` });
+const daysPicture = (url, slug, name, what = "a tower for each day, a floor for each programme that closes on it") => ({ url: `${url.origin}/card/${slug}.png?v=${londonDay().replace(/-/g, "")}`, width: CARD_W, height: CARD_H, alt: `${name}: ${what}.` });
 
 /** /closing: what closes in the next few weeks. */
 const closingPage = (env, url, request) =>
   framedPage(env, url, request, (firms) => ({ ...closingMeta(firms), url: `${url.origin}/closing`, body: closingBody(firms), image: daysPicture(url, "closing", closingCard(firms).name) }));
+
+/** /opening: what usually opens next. */
+const openingPage = (env, url, request) =>
+  framedPage(env, url, request, (firms) => ({ ...openingMeta(firms), url: `${url.origin}/opening`, body: openingBody(firms), image: daysPicture(url, "opening", openingCard(firms).name, "a tower for each week, a dark floor for each programme likely to open in it") }));
 
 /** /spring-weeks and the others in lists.js. */
 const listPage = (env, url, request, list) =>
@@ -2237,9 +2244,9 @@ const listPage = (env, url, request, list) =>
 /** /card/<slug>.png: a firm's tower as it is today. If it can't be drawn, the site's own preview picture. */
 async function firmPicture(env, url, slug) {
   const { firms } = await firmsToday(env.DB);
-  // /card/closing.png: the days' towers, for /closing. (No firm is called that; one would still have its page.)
+  // /card/closing.png: the days' towers, for /closing, and /card/opening.png the weeks', for /opening. (No firm is called either; one would still have its page.)
   const list = listAt(`/${slug}`);
-  const days = slug === "closing" ? firms : list ? narrowed(list, firms) : null;
+  const days = slug === "closing" || slug === "opening" ? firms : list ? narrowed(list, firms) : null;
   const firm = firms.get(slug);
   if (!days && !hasPage(firm)) return new Response("Not found", { status: 404 });
   try {
@@ -2249,7 +2256,8 @@ async function firmPicture(env, url, slug) {
       return res.arrayBuffer();
     })).then(([base, type]) => cardKit(base, type));
     const { palette, ...rest } = await kit;
-    const body = png(days ? drawDays(rest, list ? { ...closingCard(days), name: list.name, line: closingCard(days).name } : closingCard(days)) : drawCard(rest, firmCard(firm)), palette);
+    const towers = days && (slug === "opening" ? openingCard(days) : closingCard(days));
+    const body = png(days ? drawDays(rest, list ? { ...towers, name: list.name, line: towers.name } : towers) : drawCard(rest, firmCard(firm)), palette);
     return new Response(body, { headers: { "Content-Type": "image/png", "Cache-Control": "public, max-age=3600" } });
   } catch (err) {
     kit = null;

@@ -214,7 +214,7 @@ test("the shading at the hero's foot fades away over the flight, so there's no l
 test("nothing you press on the front page moves as it scrolls into view, so a press is never lost", async ({ page }) => {
   await page.goto("/");
   const links = page.locator("#preview-more, .upcoming-copy a, .landing-end .cta :is(.button, .cta-more)");
-  await expect(links).toHaveCount(4);
+  await expect(links).toHaveCount(5);
   for (const link of await links.all()) {
     const moves = await link.evaluate((el) => {
       const names = [];

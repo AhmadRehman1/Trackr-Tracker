@@ -266,6 +266,10 @@ others in `site/src/lists.js`) are drawn by the Worker like `/closing`: the day 
 then what's open by the day it closes, then short answers. Their figures and sentences
 come from the day's list. Add one only for a search people really make, with enough
 open to be worth landing on.
+`/opening` is `/closing` the other way round: what's likely to open, a tower a week,
+going by the day each opened last time. Its floors are dark, as none is open yet, and
+it always says the date is last time's (or the firm's own): never a promise. The same
+weeks are on each search page, under what's open.
 Firm pages (`/firms/<slug>`) and the A to Z (`/firms`) are drawn by the
 Worker (site/src/firms.js) inside faq.html's header, closing band and footer,
 so they never drift from the static pages. The A to Z leads with the firms
