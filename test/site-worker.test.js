@@ -2027,6 +2027,22 @@ test("a front page made without its listings (the database failing) isn't kept i
   }
 });
 
+test("a run's parts don't each save the whole list again: its last step does, once, and moving progress never does", async () => {
+  // 52 times a run, with 1,900 listings, was more than Cloudflare allows: it cut one off, and nobody was emailed (29 Dec 2026).
+  const { call, admin, me, env } = await setUp();
+  const made = async () => JSON.parse((await env.DB.prepare("SELECT data FROM snapshot WHERE part = 0").first()).data).made;
+  const before = await made();
+  const seenAt = "2026-10-14T06:00:00Z";
+  await admin("POST", "/api/admin/listings", { listings: [{ key: "firm-boards:a", company: "Blackstone", title: "Spring Insight" }], seenAt, more: true });
+  await call("PUT", "/api/progress/trackr%3Aa", { token: me.token, body: { status: "applied" } });
+  assert.equal((await admin("POST", "/api/admin/listings/merge", { pairs: [["trackr:a", "firm-boards:a"]] })).data.moved, 1);
+  assert.equal(await made(), before);
+  assert.ok(!(await call("GET", "/api/demo")).data.listings.some((l) => l.key === "firm-boards:a"), "not shown half way through");
+  await admin("POST", "/api/admin/listings/retire", { seenAt });
+  assert.notEqual(await made(), before);
+  assert.deepEqual((await call("GET", "/api/demo")).data.listings.map((l) => l.key), ["firm-boards:a"]);
+});
+
 test("the morning emails can be claimed once a day, and given back for a retry", async () => {
   const { admin } = site();
   const claim = async (day, action = "claim") => (await admin("POST", "/api/admin/morning-emails", { day, action })).data;
@@ -2035,6 +2051,10 @@ test("the morning emails can be claimed once a day, and given back for a retry",
   assert.deepEqual(await claim("2026-12-12"), { claimed: true });
   assert.deepEqual(await claim("2026-12-11", "release"), { released: true });
   assert.deepEqual(await claim("2026-12-11"), { claimed: true }, "after a run that sent nothing, the next run may");
+  // The same run asking again, as its first answer got lost, still has the day. Another run doesn't.
+  const ask = async (at) => (await admin("POST", "/api/admin/morning-emails", { day: "2026-12-13", action: "claim", at })).data.claimed;
+  const [first, second] = ["2026-12-13T05:52:31.871Z", "2026-12-13T06:22:10.004Z"];
+  assert.deepEqual([await ask(first), await ask(first), await ask(second), (await claim("2026-12-13")).claimed], [true, true, false, false]);
   assert.equal((await admin("POST", "/api/admin/morning-emails", { day: "11/12/2026", action: "claim" })).status, 400);
   assert.equal((await admin("POST", "/api/admin/morning-emails", { day: "2026-12-11" })).status, 400);
 });

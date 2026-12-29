@@ -1121,3 +1121,15 @@ The iPhone check that finished red just after #193 was merged.
 - **Left:** the nine dates job sites disagree on, as the firms' own pages gave none that morning, and the links to single jobs that have been taken down.
 - **Tests:** all eight listings, taken through the checks as the run does it.
 - npm test: 877 passing, 2 skipped (they need the app's own packages installed). No page of the site changes, so the browser tests are left to GitHub.
+
+## Nobody got a morning email (29 Dec 2026)
+
+- **What happened.** At 05:52 the website answered 503 to one of the run's requests, so the run gave up on it and sent only the owner a plain email. It then marked the day as done, so the 06:15 retry had nothing to do. About 120 people got nothing.
+- **Why the 503.** It isn't an answer the site itself gives there (its own errors are 500): Cloudflare gives it when a request asks for more than the free plan allows. After each of a run's 52 parts, the site read all 1,900 open listings and saved its copy of the whole list again, even after steps that change no listing. That was fine at 1,400 listings. Not confirmed on Cloudflare's own dashboard.
+- **Now** the copy is saved once a run, by its last step. Progress is only moved for copies somebody tracks, a few of the 556 pairs a run finds.
+- **Tidying up can't stop the emails:** moving progress and taking closed listings off are tried four times, then left for the next run.
+- **A day is only done once people's emails have gone.** If the website is down, nothing counts as seen and the 06:15 retry does it all.
+- **Asking twice is safe:** a run whose claim on the day's emails got no answer is told the day is still its own, not that somebody has already sent them.
+- **29 December's news** (33 programmes, 26 of them the law ones) is back to unsent in `data/state.json`, so the next run tells everyone.
+- **Tests:** the morning as it happened, which fails with the old code; a website that can't tidy up; how many times the list is saved; which copies are moved; and the claim asked for twice.
+- npm test: 883 passing. No page of the site changes, so the browser tests are left to GitHub.

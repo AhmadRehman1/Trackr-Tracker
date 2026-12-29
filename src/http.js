@@ -13,28 +13,29 @@ const USER_AGENT =
 
 /**
  * Fetches a URL and parses the JSON response, throwing on non-2xx. Network
- * errors and 5xx responses are retried once, since a single blip otherwise
- * shows up as "couldn't check" in the email. "Too many requests" (429) is
+ * errors and 5xx responses are retried once (`retries` for more, each after a
+ * longer wait), since a single blip otherwise shows up as "couldn't check" in
+ * the email. "Too many requests" (429) is
  * retried up to three times, waiting as long as the site asks (or longer
  * each time), since that's the site asking us to slow down.
  */
 export function fetchJson(url, options = {}) {
-  return withRetry(() => request(url, options, (response) => response.json()), options.slowDownRetries);
+  return withRetry(() => request(url, options, (response) => response.json()), options);
 }
 
 /** Like fetchJson, for HTML pages. */
 export function fetchText(url, options = {}) {
-  return withRetry(() => request(url, { accept: "text/html", ...options }, (response) => response.text()), options.slowDownRetries);
+  return withRetry(() => request(url, { accept: "text/html", ...options }, (response) => response.text()), options);
 }
 
 // How long to wait before retrying (tests set these lower).
-export const RETRY = { delayMs: 2000, slowDownMs: 5000, maxWaitMs: 60_000 };
+export const RETRY = { delayMs: Number(process.env.RETRY_DELAY_MS ?? 2000), slowDownMs: 5000, maxWaitMs: 60_000 };
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // `slowDownRetries`: how many times a 429 is retried (3 unless a caller,
 // like Workday, knows retrying doesn't help).
-async function withRetry(attempt, slowDownRetries = 3) {
+async function withRetry(attempt, { slowDownRetries = 3, retries = 1 }) {
   for (let tries = 1; ; tries++) {
     try {
       return await attempt();
@@ -44,8 +45,8 @@ async function withRetry(attempt, slowDownRetries = 3) {
         await sleep(Math.min(err.retryAfterMs ?? RETRY.slowDownMs * 2 ** (tries - 1), RETRY.maxWaitMs));
         continue;
       }
-      if (!err.retryable || tries > 1) throw err;
-      await sleep(RETRY.delayMs);
+      if (!err.retryable || tries > retries) throw err;
+      await sleep(RETRY.delayMs * 2 ** (tries - 1));
     }
   }
 }

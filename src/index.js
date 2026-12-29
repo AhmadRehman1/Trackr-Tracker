@@ -373,6 +373,13 @@ async function main() {
     console.warn("Warning: new tracker links need the website set up first (see the README's Morning setup).");
   }
   if (TEST_EMAIL || REFRESH_ONLY) return; // leave saved state alone, so real runs are unaffected
+  // Only the owner has been emailed: everyone else's comes from the website, which couldn't be reached. So
+  // today isn't done and nothing counts as seen, and the retry at 06:15 does the whole of it. (On 29 Dec 2026
+  // the day was marked as done here, and the retry found nothing to do.)
+  if (siteConfigured() && !sentViaSite) {
+    console.error("People haven't had today's emails, as the website couldn't be reached, so today is left for the next run.");
+    return;
+  }
   // Everyone due an email and not one went out (every provider down or full):
   // don't mark today's listings as seen, so the next run emails them.
   if (delivery.due > 0 && delivery.sent === 0) {
@@ -434,7 +441,8 @@ async function emailFromSite({ current, sections, freshKeys, warnings, done, sta
     people = await fetchPeople(site);
   } else {
     const toUpload = uploadOnlyKnown ? current.filter((e) => previous?.has(e.key)) : current;
-    const { uploaded, retired } = await uploadListings(site, toUpload, sourceNames, loaded, merges, retireKeys, partly);
+    const { uploaded, retired, problems = [] } = await uploadListings(site, toUpload, sourceNames, loaded, merges, retireKeys, partly);
+    for (const p of problems) console.warn(`Warning: Tracker website: ${p}`);
     console.log(`Tracker website (${site.url}): ${uploaded} listings uploaded, ${retired} closed since last run.`);
     // How each source fared, for the owner's Stats tab. Never worth failing the run over.
     await reportRunHealth(site, health).catch((err) => console.error(`Couldn't send the sources' health to the website: ${err.message}`));
