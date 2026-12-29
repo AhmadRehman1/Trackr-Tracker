@@ -141,7 +141,8 @@ test("picking UK Law and UK Engineering opens the tracker on those, not UK Finan
   await expect(page.getByRole("checkbox", { name: /^Summer and off-cycle internships/ })).toBeChecked();
   await page.getByRole("button", { name: "Choose how often" }).click();
   await page.getByRole("button", { name: "Open my tracker" }).click();
-  await expect(page.locator("#hello")).toBeVisible();
+  // The tracker's greeting: the header has one of its own while setting up, before anything's saved.
+  await expect(page.locator("#hello")).toHaveText(/^Good (morning|afternoon|evening)/);
   expect((await savedTracker(request, token)).me.sectors).toEqual(["law", "engineering"]);
   await expect(page.locator("#sector-tabs").getByRole("button", { name: "Your lists" })).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("#cards")).toContainText("Forsters");

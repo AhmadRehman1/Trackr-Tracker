@@ -45,7 +45,7 @@ export const PROJECTS = ["desktop", "android", "iphone"];
 // One person per test that changes someone's tracker, and per browser
 // project, so tests running in parallel don't see each other's changes. The
 // first is the site's owner.
-const ROLES = ["status", "note", "emails", "follow", "firm-follow", "settings", "practice", "city", ...Array.from({ length: 16 }, (_, i) => `board${i + 1}`), "invite1", "invite2", "invite3", "invite4", "plan1", "plan2", "saved1", "share1", "sectors", "sectors-set", "sectors-add", "sectors-link"];
+const ROLES = ["status", "note", "emails", "follow", "firm-follow", "settings", "practice", "city", ...Array.from({ length: 16 }, (_, i) => `board${i + 1}`), "invite1", "invite2", "invite3", "invite4", "plan1", "plan2", "saved1", "share1", "sectors", "sectors-set", "sectors-add", "sectors-link", "own"];
 export const PEOPLE = [...ROLES.flatMap((role) => PROJECTS.map((p) => `${role}-${p}`)), "reader"];
 
 export async function admin(method, path, body) {

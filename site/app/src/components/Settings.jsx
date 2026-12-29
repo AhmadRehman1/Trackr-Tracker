@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useApp } from "../App.jsx";
+import { install } from "../lib/install.js";
 import { store } from "../lib/storage.js";
 import { daysUntil } from "../lib/dates.js";
 import { EMAIL_TYPES, FREQUENCY_OPTIONS, YEARS, pickType, typePicked } from "../lib/constants.js";
@@ -211,14 +212,8 @@ export default function Settings() {
   );
 }
 
-let installPrompt = null;
-addEventListener("beforeinstallprompt", (e) => {
-  e.preventDefault();
-  installPrompt = e;
-});
-
 function Install() {
-  const [canPrompt, setCanPrompt] = useState(!!installPrompt);
+  const [canPrompt, setCanPrompt] = useState(!!install.offer);
   useEffect(() => {
     const on = () => setCanPrompt(true);
     addEventListener("beforeinstallprompt", on);
@@ -235,10 +230,10 @@ function Install() {
           type="button"
           className="primary"
           onClick={async () => {
-            if (!installPrompt) return;
-            installPrompt.prompt();
-            await installPrompt.userChoice.catch(() => {});
-            installPrompt = null;
+            if (!install.offer) return;
+            install.offer.prompt();
+            await install.offer.userChoice.catch(() => {});
+            install.offer = null;
             setCanPrompt(false);
           }}
         >

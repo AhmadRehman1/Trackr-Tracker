@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import App from "./App.jsx";
 import { keepTyped } from "./components/Landing.jsx";
 import { PAGE } from "./lib/constants.js";
+import "./lib/install.js";
 import { store } from "./lib/storage.js";
 
 /**

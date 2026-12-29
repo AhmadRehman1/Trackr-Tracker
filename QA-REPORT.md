@@ -1156,3 +1156,15 @@ The iPhone check that finished red just after #193 was merged.
 - **Put right above:** 67 people had no email that morning, not about 120.
 - **Tests:** who gets the note, on which days, and where it leads; adding a list from the list itself; and the link opening Settings at the lists, then not again.
 - npm test: 891 passing. Browser tests, desktop and Android: 477 passing, 17 skipped.
+
+## A lighter first load (29 Dec 2026)
+
+- **Why.** The app was 31 bytes under its size limit, so nothing more could go in it. Settings and the setting-up questions were in the file every visitor downloads, and only someone with a tracker ever sees them.
+- **Now** they're a file of their own (`Own.jsx`), asked for at the same time as the tracker's listings, so it's there when they are. No visitor downloads it. The first load goes from 62,238 bytes to 57,868, which leaves 4,401 under the limit. The limit itself hasn't moved.
+- **Someone new** gets the questions straight away, not the list and then the questions.
+- **With no signal,** Settings says it couldn't open if its file wasn't kept. Everything in it needs a connection anyway.
+- **The browser's offer to install the app** comes once, as the page starts, so it's caught then (`lib/install.js`) and kept for the button in Settings.
+- **"Fewer emails?" stays in the first file:** stopping the emails shouldn't depend on a second one arriving.
+- **A test that looked too early.** Picking UK Law and UK Engineering while setting up failed once on Android: it waited for a greeting that's already in the header while setting up, so it could read the answers before they'd saved. With saving slowed down it fails on the live version too. It now waits for the tracker's own greeting, and passes with saving slowed.
+- **Tests:** a visitor never asks for the file, and someone with a tracker does once; what happens when it can't be fetched; and the install offer, made before Settings is there, still in it.
+- npm test: 891 passing. Browser tests, desktop and Android: 482 passing and 17 skipped, and one failing: the new one about the file not being fetched, as offline mode's service worker could still fetch it. With that blocked in the test, it passes 30 times out of 30.

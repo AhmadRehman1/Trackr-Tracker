@@ -18,9 +18,7 @@ import Landing from "./components/Landing.jsx";
 import Tabs from "./components/Tabs.jsx";
 import Browse from "./components/Browse.jsx";
 import { SkeletonCard } from "./components/Card.jsx";
-import Settings from "./components/Settings.jsx";
 import EmailChoice from "./components/EmailChoice.jsx";
-import Onboarding from "./components/Onboarding.jsx";
 import Footer from "./components/Footer.jsx";
 import Toast from "./components/Toast.jsx";
 import Assistant from "./components/Assistant.jsx";
@@ -125,6 +123,11 @@ const PARTS = {
   mine: { load: () => import("./components/Pipeline.jsx"), what: "your applications" },
   stats: { load: () => import("./components/OwnerStats.jsx"), what: "the stats" },
 };
+// What only someone with a tracker uses (Settings, and setting up): one file,
+// asked for beside their listings, so it's there when they are.
+let own = {};
+const fetchOwn = () => import("./components/Own.jsx").then((m) => (own = m));
+
 const loaded = {};
 const fetchPart = (id) => PARTS[id].load().then((m) => (loaded[id] = m.default));
 
@@ -192,7 +195,7 @@ export default function App({ boot }) {
   const [save, setSaveState] = useState({ text: "", error: false });
   const [message, setMessage] = useState(null);
   const [joinNote, setJoinNote] = useState(boot.deleted ? { text: "Your tracker has been deleted.", tone: "ok" } : null);
-  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [settingsOpen, setOpen] = useState(false);
   // "Fewer emails?" (the link at the bottom of every email): asked, never done on opening.
   const [emailChoice, setEmailChoice] = useState(false);
   // Setting up (their year, what to email them about, how often): asked the
@@ -264,6 +267,15 @@ export default function App({ boot }) {
     [saver],
   );
 
+  /** Opens or closes Settings. If its file hasn't come (no signal), it says so rather than opening nothing. */
+  const setSettingsOpen = useCallback((open) => {
+    if (!open || own.Settings) return setOpen(open);
+    fetchOwn().then(
+      () => setOpen(true),
+      () => setToast({ id: Date.now(), text: "Couldn’t open Settings. Check your connection and try again." }),
+    );
+  }, []);
+
   /** Settings, open at "Your lists": where the morning email's "Choose your lists" leads. */
   const showLists = useCallback(() => {
     setSettingsOpen(true);
@@ -273,15 +285,18 @@ export default function App({ boot }) {
       lists?.scrollIntoView();
       lists?.querySelector("input").focus({ preventScroll: true });
     }, 340);
-  }, []);
+  }, [setSettingsOpen]);
 
   const loadedAt = useRef(0);
   const load = useCallback(
     // Both are only for the link that opened the page: loading again later asks for neither.
     async (stopEmails = false, lists = false) => {
       const tok = tokenRef.current;
+      const mine = fetchOwn().catch(() => {});
       try {
         const res = await api(tok, "GET", "/api/me");
+        // Someone new starts with setting up, not with the list and then that.
+        if (res.me.chosen === false) await mine;
         loadedAt.current = Date.now();
         setDemo(false);
         const carried = carryGuestProgress(res, saver);
@@ -299,9 +314,9 @@ export default function App({ boot }) {
         if (carried) setToast({ id: Date.now(), text: `Added ${carried} ${carried === 1 ? "application" : "applications"} you marked before signing up` });
         if (stopEmails && res.me.emailsOn) setEmailChoice(true);
         // Not set up yet. Not when they came to stop the emails: that's what they asked for.
-        setOnboarding(res.me.chosen === false && !stopEmails);
+        setOnboarding(!!own.Onboarding && res.me.chosen === false && !stopEmails);
         // Setting up asks which lists anyway.
-        if (lists && res.me.chosen !== false) showLists();
+        if (lists && res.me.chosen !== false) mine.then(showLists);
       } catch (err) {
         setSave("");
         const copy = storeJson("tracker-copy", null);
@@ -592,7 +607,7 @@ export default function App({ boot }) {
         </Reveal>
 
         <Reveal show={settingsOpen && !guest}>
-          <Settings />
+          {own.Settings && <own.Settings />}
         </Reveal>
 
         {showWelcome && <Welcome tab={tab} />}
@@ -610,7 +625,7 @@ export default function App({ boot }) {
           </div>
         ) : onboarding && !guest ? (
           <div id="panel">
-            <Onboarding onDone={() => setOnboarding(false)} />
+            <own.Onboarding onDone={() => setOnboarding(false)} />
           </div>
         ) : (
           !home && (
