@@ -35,7 +35,7 @@ const AREA = [
   ["Audit and accounting", /\baudit|forensic|(?<!quality |marine |product )assurance|accounting|accountan|\bacca\b|\baca\b|\bcima\b|(?<!corporate |structured |leveraged |acquisition |trade |project |sustainable |quantitative |asset |real estate |infrastructure )\bfinance (?:function|team|department|graduate|placement|intern|analyst|summer)|financial (?:control|accounting|reporting|analyst)|product control|\btreasury\b|\bfp\s?&\s?a\b|controller|^finance\b|\bcorporate finance and accounting\b/],
   ["Tax", /\btax/],
   ["Deals", /\bdeals?\b|transaction services|valuations?|due diligence|deal advisory|\bstrategy and transactions\b|\bturnaround\b/],
-  ["Consulting", /consult|(?<!investment |trading |portfolio |quant )\bstrategy\b|transformation|management advis|\bparthenon\b/],
+  ["Consulting", /consult|(?<!investment |trading |portfolio |quant |quantitative )\bstrategy\b|transformation|management advis|\bparthenon\b/],
   ["Actuarial", /actuar/],
   ["Insurance", /insur|underwrit|reinsur|\bclaims\b|\bbrok(?:ing|er|ers|erage)\b(?<!prime brok\w*)|lloyd['’]?s market|\bspecialty\b/],
   [

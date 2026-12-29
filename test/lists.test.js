@@ -39,6 +39,39 @@ test("each page takes its own kind, and one of the four lists where it says so",
   assert.deepEqual(titles("first-year-internships"), ["Civil Engineering Placement"]);
 });
 
+test("the pages by area of work and kind of firm take what's tagged so, of their own kind", () => {
+  const T = (title, kind, tags, rest = {}) => L("A Firm", title, kind, "2027-02-12", { tags, ...rest });
+  const listings = [
+    T("IB Summer", "Summer internship", ["Investment banking", "Bank"]),
+    T("Bank Technology Summer", "Summer internship", ["Technology", "Bank"]),
+    T("Strategy Summer", "Summer internship", ["Consulting", "Consultancy"]),
+    T("Data Summer at a Consultancy", "Summer internship", ["Data and AI", "Consultancy"]),
+    T("Radio Engineer at a Consultancy", "Summer internship", ["Engineering", "Consultancy"]),
+    T("Audit Summer", "Summer internship", ["Audit and accounting", "Big Four"]),
+    T("Tax Year", "Placement", ["Tax", "Accountancy firm"]),
+    T("Big Four Insight", "Insight programme", ["Law", "Big Four"]),
+    T("Big Four Evening", "Event", ["Big Four"]),
+    T("Trader", "Summer internship", ["Markets and trading", "Trading firm"]),
+    T("Quant at a Fund", "Off-cycle internship", ["Quant", "Hedge funds", "Hedge fund"]),
+    T("Fund Analyst", "Internship", ["Asset management"]),
+    T("Risk at a Manager", "Summer internship", ["Risk and compliance", "Asset manager"]),
+    T("No Tags", "Summer internship", undefined),
+  ];
+  const want = {
+    "investment-banking-internships": ["IB Summer"],
+    "consulting-internships": ["Data Summer at a Consultancy", "Strategy Summer"],
+    "big-four-internships": ["Audit Summer", "Big Four Insight"],
+    "accounting-internships": ["Audit Summer"],
+    "accounting-placements": ["Tax Year"],
+    "quant-internships": ["Quant at a Fund", "Trader"],
+    "hedge-fund-internships": ["Quant at a Fund"],
+    "asset-management-internships": ["Fund Analyst", "Risk at a Manager"],
+    "off-cycle-internships": ["Quant at a Fund"],
+    "insight-days": ["Big Four Insight"],
+  };
+  for (const [slug, takes] of Object.entries(want)) assert.deepEqual(titles(slug, listings), takes, slug);
+});
+
 test("first-year law schemes: a law firm's insight days and schemes, and a vacation scheme only if first years can apply", () => {
   const law = (title, kind, rest = {}) => L("Freshfields", title, kind, "2027-02-12", { sectors: ["law"], ...rest });
   const listings = [
