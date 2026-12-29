@@ -1,7 +1,7 @@
 import { lookup } from "node:dns/promises";
 import { daysUntil } from "./dates.js";
 import { fetchFinalUrl, fetchJsonStatus, fetchPage, fetchStatus, fetchText, mapWithConcurrency } from "./http.js";
-import { isSmartRecruitersJob, jobGone, smartRecruitersPage } from "./smartrecruiters.js";
+import { isSmartRecruitersJob, jobGone, onlyByHand, smartRecruitersPage } from "./smartrecruiters.js";
 import { companyKey, jobPosting, titleWords } from "./filters.js";
 
 // A firm's general careers page ("/careers/students-and-graduates/"), not a
@@ -318,6 +318,7 @@ export async function dropGonePostings(
   };
   const isGone = async (e) => {
     if (e.handKept) {
+      if (onlyByHand(e.url)) return false;
       const status = await once(`status ${e.url}`, () => statusOf(e.url));
       return status === 404 || status === 410;
     }
@@ -415,8 +416,8 @@ export async function checkLinks(entries, { pageOf = pageAt, hostExists = dnsHas
   };
   const load = async (url) => {
     let page = await pageOf(url);
-    // One more try for a site that didn't answer or had a server error.
-    if (page.failure || page.status === null || page.status >= 500) {
+    // One more try for a site that didn't answer or had a server error (not a page we don't open).
+    if (!page.skipped && (page.failure || page.status === null || page.status >= 500)) {
       await sleep(retryDelayMs);
       page = await pageOf(url);
     }

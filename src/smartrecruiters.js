@@ -15,6 +15,9 @@ export const SMARTRECRUITERS = { gapMs: Number(process.env.SMARTRECRUITERS_GAP_M
 // are kept as they were, so check by hand now and then that Bosch's are open.
 export const LISTED_ELSEWHERE = new Set(["boschgroup", "partnersgroupag", "wise", "iqeq", "shawbrook"]);
 
+// The one whose adverts we don't open either, whoever links to them, as robots.txt names it.
+const NOT_OPENED = new Set(["boschgroup"]);
+
 const LIST_HOST = "careers.smartrecruiters.com";
 // A list without headings shows 49 jobs, and the next ones as you scroll.
 const FLAT_LIST_MAX = 49;
@@ -43,8 +46,14 @@ export function isSmartRecruitersJob(url) {
   }
 }
 
+/** Whether a link is to an advert we don't open: only a person can say what it says, and when it closes. */
+export function onlyByHand(url) {
+  return isSmartRecruitersJob(url) && NOT_OPENED.has(new URL(url).pathname.split("/")[1].toLowerCase());
+}
+
 /** One of its pages, in turn: what fetchPage (src/http.js) returns. */
 export function smartRecruitersPage(url) {
+  if (onlyByHand(url)) return Promise.resolve({ status: null, finalUrl: url, text: "", failure: null, skipped: true });
   // The same job, however its link was written (".../744000-spring-week?utm_source=x").
   const key = isSmartRecruitersJob(url) ? /^\/[^/]+\/\d+/.exec(new URL(url).pathname)[0].toLowerCase() : url;
   if (!pages.has(key)) {

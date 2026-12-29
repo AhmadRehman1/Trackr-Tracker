@@ -264,6 +264,22 @@ export const PROGRAMMES = [
     verified: { on: "2026-12-26", by: "firm" },
     until: "2027-02-14",
   },
+  // Bosch's adverts are only read by a person (onlyByHand in src/smartrecruiters.js), so this has the listing's old id and
+  // its closing date. "Deadline for Applications: 04/01/2027" (Ahmad, 29 Dec 2026): 4 January, as it's a job in Worcester,
+  // and the advert beside it for the same site says "Deadline for Applications: January 2027".
+  {
+    id: "smartrecruiters-BoschGroup-744000166426639",
+    company: "Bosch",
+    title: "Undergraduate Placement Year 2027 Fleet & Field Administrator (Internship)",
+    url: "https://jobs.smartrecruiters.com/BoschGroup/744000166426639",
+    kind: "Placement",
+    wide: true,
+    sectors: ["engineering"],
+    details: "Worcester, England, United Kingdom",
+    deadline: "2027-01-04",
+    verified: { on: "2026-12-29", by: "firm" },
+    until: "2027-01-04",
+  },
   {
     id: "jll-quantity-surveying-intern-2027",
     company: "JLL",

@@ -22,6 +22,7 @@ import { boardOf } from "../src/boards.js";
 import { deadlineFromText, today, toIsoDate } from "../src/dates.js";
 import { companyKey, isKnownCompany } from "../src/filters.js";
 import { fetchJson, fetchPage } from "../src/http.js";
+import { onlyByHand } from "../src/smartrecruiters.js";
 import { readYears } from "../src/year-rules.js";
 import { sectorsOf, SECTOR_IDS, SECTORS } from "../site/app/src/lib/sectors.js";
 import { WIDE_KINDS } from "../site/app/src/lib/tags.js";
@@ -232,7 +233,7 @@ async function mayRead(url) {
 /** A page as { status, url, title, html }, or { refused: why }: nothing here gets round a site that says no. */
 async function readPage(url, { browser = false } = {}) {
   if (WORKDAY.test(new URL(url).hostname)) return { refused: "it's on Workday, which is never opened from here", workday: true };
-  const no = await mayRead(url);
+  const no = onlyByHand(url) ? "the job site asks automated visitors not to read this firm's adverts" : await mayRead(url);
   if (no) return { refused: no };
   let page;
   if (!browser) {

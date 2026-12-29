@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { applyAudit, applyAuditedCopies, auditedSectors } from "../src/audited.js";
+import { applyAudit, applyAuditedCopies, auditedClosed, auditedSectors } from "../src/audited.js";
 import { AUDITED } from "../src/audited-dec-26.js";
 import { dropClosed } from "../src/pipeline.js";
 import { SECTOR_IDS } from "../site/app/src/lib/sectors.js";
@@ -34,6 +34,16 @@ test("a different programme under the same key, and next season, are left alone"
   assert.equal(applyAudit(other, { audited, now, last: true }).length, 0);
   const next = [{ entries: [E("trackr:b", "Old Scheme 2027")] }];
   assert.equal(applyAudit(next, { audited, now: new Date("2027-09-01T06:00:00Z"), last: true }).length, 0);
+});
+
+test("one found closed comes off by its key, even when its page is never read again", () => {
+  // Bosch's adverts, 26 to 29 Dec 2026: no run had them, so the site kept showing two that had closed.
+  assert.deepEqual(auditedClosed([{ entries: [E("trackr:a", "Lab Placement")] }, { error: new Error("down") }], { audited, now }), ["trackr:b"]);
+  // Not a new programme that has the same key, nor next season.
+  assert.deepEqual(auditedClosed([{ entries: [E("trackr:b", "Marketing Placement")] }], { audited, now }), []);
+  assert.deepEqual(auditedClosed([], { audited, now: new Date("2027-09-01T06:00:00Z") }), []);
+  const bosch = ["firm-boards:smartrecruiters-BoschGroup-743999836682599", "firm-boards:smartrecruiters-BoschGroup-744000165047429"];
+  assert.ok(bosch.every((key) => auditedClosed([], { now }).includes(key)));
 });
 
 test("repeats become copies, and lists are set", () => {

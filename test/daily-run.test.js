@@ -196,10 +196,12 @@ test("each internship's own page is read for whether first years can apply, once
 
   assert.equal(code, 0, out);
   // The hand-kept programme pages (src/sources/firm-boards.js PROGRAMMES) that are internships (not spring weeks, like CD&R's) say they're not for first years.
-  const handNo = programmePages().filter((p) => p.wide && p.years?.first === false).length;
-  const handYes = programmePages().filter((p) => p.wide && p.years?.first === true).length;
+  // A placement is taken after second year, whatever its page says (firstYearsOf in src/years.js).
+  const forFirst = (p) => (p.kind === "Placement" ? false : p.years?.first);
+  const handNo = programmePages().filter((p) => p.wide && forFirst(p) === false).length;
+  const handYes = programmePages().filter((p) => p.wide && forFirst(p) === true).length;
   // The science schemes that don't say have their pages read too (nothing there, here).
-  const handQuiet = programmePages().filter((p) => p.wide && typeof p.years?.first !== "boolean");
+  const handQuiet = programmePages().filter((p) => p.wide && typeof forFirst(p) !== "boolean");
   assert.match(out, new RegExp(`First years: ${1 + handYes} internships and placements say first years can apply, ${1 + handNo} say or imply they can't, ${1 + handQuiet.length} don't say \\(\\d+ listing pages read today\\)`));
   assert.deepEqual(Object.fromEntries(Object.entries(state.years).filter(([key]) => key.startsWith("trackr:"))), {
     "trackr:open": { at: day(0), first: true, quote: "We welcome applications from first and second year students.", v: YEARS_RULES },
@@ -362,8 +364,8 @@ test("the morning email goes through Brevo, never Resend", async (t) => {
   assert.match(out, /mail type=digest to=m\*\*\*@example\.com via=brevo/);
 });
 
-/** A stand-in for the website's admin API, with these people signed up. `failing`: the paths it answers with a 503. */
-async function fakeSite(t, people, failing = []) {
+/** A stand-in for the website's admin API, with these people signed up. `calls` is given what it's sent ({ path, body }); `failing`: the paths it answers with a 503. */
+async function fakeSite(t, people, { calls = [], failing = [] } = {}) {
   const answers = {
     "/api/admin/listings": { ok: true },
     "/api/admin/listings/retire": { retired: 0 },
@@ -373,7 +375,11 @@ async function fakeSite(t, people, failing = []) {
     "/api/admin/morning-emails": { claimed: true },
   };
   const server = createServer((req, res) => {
-    req.resume().on("end", () => res.writeHead(failing.includes(req.url) ? 503 : 200, { "Content-Type": "application/json" }).end(JSON.stringify(answers[req.url] ?? {})));
+    let sent = "";
+    req.on("data", (part) => (sent += part)).on("end", () => {
+      calls.push({ path: req.url, body: sent ? JSON.parse(sent) : null });
+      res.writeHead(failing.includes(req.url) ? 503 : 200, { "Content-Type": "application/json" }).end(JSON.stringify(answers[req.url] ?? {}));
+    });
   });
   await new Promise((r) => server.listen(0, "127.0.0.1", r));
   t.after(() => new Promise((r) => server.close(r)));
@@ -383,7 +389,7 @@ async function fakeSite(t, people, failing = []) {
 const subscriber = (id, extra) => ({ id, email: `p${id}@example.com`, token: `t${id}`, active: true, confirmed: true, frequency: "daily", welcomedAt: day(-9), progress: {}, ...extra });
 
 test("a website that can't tidy up its list doesn't stop anyone's email", async (t) => {
-  const env = await fakeSite(t, [subscriber(1, { owner: true }), subscriber(2)], ["/api/admin/listings/retire"]);
+  const env = await fakeSite(t, [subscriber(1, { owner: true }), subscriber(2)], { failing: ["/api/admin/listings/retire"] });
   const dir = await project({ lastDailyRun: day(-1), entries: [] });
   t.after(() => rm(dir, { recursive: true, force: true }));
   const { code, out, emails, state } = await run(dir, { web: withTrackr(GS), env });
@@ -400,7 +406,7 @@ test("a website that's down: only the owner is emailed, the day isn't done, and 
   t.after(() => rm(dir, { recursive: true, force: true }));
   const before = await readFile(join(dir, "data/state.json"), "utf8");
   const people = [subscriber(1, { owner: true }), subscriber(2)];
-  const down = await run(dir, { web: withTrackr(GS), env: await fakeSite(t, people, ["/api/admin/listings"]) });
+  const down = await run(dir, { web: withTrackr(GS), env: await fakeSite(t, people, { failing: ["/api/admin/listings"] }) });
   assert.equal(down.code, 1, down.out);
   assert.deepEqual(down.emails.map((e) => e.to), [["me@example.com"]]);
   assert.match(down.out, /People haven't had today's emails/);
@@ -411,6 +417,21 @@ test("a website that's down: only the owner is emailed, the day isn't done, and 
   assert.deepEqual(retry.emails.map((e) => e.to).flat().sort(), ["p1@example.com", "p2@example.com"]);
   assert.ok(retry.emails.every((e) => /Goldman Sachs/.test(e.text) && /1 new opportunity/.test(e.subject)), "still new to them");
   assert.equal(retry.state.lastDailyRun, day(0));
+});
+
+test("what the audit found closed is taken off the site by name, though nothing read today has it", async (t) => {
+  const calls = [];
+  const env = await fakeSite(t, [subscriber(1, { owner: true })], { calls });
+  const dir = await project({ lastDailyRun: day(-1), entries: [] });
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const { code, out } = await run(dir, { web: withTrackr(GS), env });
+
+  assert.equal(code, 0, out);
+  const { keys } = calls.find((c) => c.path === "/api/admin/listings/retire").body;
+  const { AUDITED_UNTIL } = await import("../src/audited.js");
+  // Bosch's: its adverts are never read, so no run has them.
+  assert.equal(keys.includes("firm-boards:smartrecruiters-BoschGroup-744000165047429"), day(0) <= AUDITED_UNTIL);
+  assert.ok(!keys.includes("firm-boards:smartrecruiters-BoschGroup-744000166426639"), "that one's still open");
 });
 
 test("the run's log says how big the day's biggest email was", async (t) => {
