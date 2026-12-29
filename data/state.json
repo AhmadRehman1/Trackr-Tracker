@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-28T05:54:50.205Z",
+  "updatedAt": "2026-12-29T05:52:52.918Z",
   "trackerIssue": null,
   "siteImported": true,
-  "lastDailyRun": "2026-12-28",
+  "lastDailyRun": "2026-12-29",
   "widened": [
     "efinancialcareers",
     "efinancialcareers/sectors",
@@ -17,12 +17,19 @@
   ],
   "done": [],
   "notOpen": [
+    "firm-boards:ao-shearman-first-year-programme-2027",
+    "firm-boards:arnold-porter-insight-day-2027",
     "firm-boards:bcg-london-summer-internship-2027",
+    "firm-boards:bird-bird-flying-start-2027",
     "firm-boards:crick-summer-students-2027",
     "firm-boards:cruk-cambridge-summer-research-2027",
+    "firm-boards:davis-polk-first-year-insight-day-2027",
+    "firm-boards:hogan-lovells-first-year-insight-scheme-2027",
+    "firm-boards:hsf-kramer-first-year-workshop-2027",
     "firm-boards:kirkland-accelerate-2027",
     "firm-boards:manchester-mrc-research-placements-2027",
     "firm-boards:sainsbury-laboratory-cambridge-summer-2027",
+    "firm-boards:sullivan-cromwell-uk-insight-days-2027",
     "higherin:42885",
     "higherin:42916",
     "higherin:42928",
@@ -154,6 +161,7 @@
     "trackr:83thtydxqe",
     "trackr:845u0cc311",
     "trackr:88hnabafxn",
+    "trackr:8ewu859zh4",
     "trackr:8ftmoa8g00",
     "trackr:8hw6ygn41a",
     "trackr:8kke8h7ybf",
@@ -219,6 +227,7 @@
     "trackr:bvjeo7fxdl",
     "trackr:bvr3dc8j9p",
     "trackr:bzwjykc8ts",
+    "trackr:c0xrteepaf",
     "trackr:c2zevtekgi",
     "trackr:c63hc5wd77",
     "trackr:c79xxq3l2x",
@@ -302,6 +311,7 @@
     "trackr:eynmrahrqq",
     "trackr:ez4juzixva",
     "trackr:f0s3loy82w",
+    "trackr:f0thncway5",
     "trackr:f3er2yh88c",
     "trackr:f3nm6g2rm1",
     "trackr:f4nccfgmwf",
@@ -454,6 +464,7 @@
     "trackr:l11l8frxci",
     "trackr:l24l70ldwx",
     "trackr:l43uvan0tq",
+    "trackr:l5ryzir56x",
     "trackr:l773lcjn4s",
     "trackr:l8mr2r6n7y",
     "trackr:l8uhxnrewn",
@@ -909,10 +920,6 @@
       "label": "KBRA UK — 2027 Intern - CMBS (London)"
     },
     {
-      "id": "efinancialcareers:8m1sFRRwew21qLcA",
-      "label": "NCR Voyix Corporation — Software Engineer Intern"
-    },
-    {
       "id": "efinancialcareers:8mUABlEm3hAWZpaa",
       "label": "Nationwide — Customer Experience Summer Internship 2027"
     },
@@ -1301,6 +1308,18 @@
       "label": "Ryan — Intern, Tax Technology - Summer 2027"
     },
     {
+      "id": "firm-boards:addleshaw-goddard-insight-days-2027",
+      "label": "Addleshaw Goddard — Insight Days 2027"
+    },
+    {
+      "id": "firm-boards:ao-shearman-first-year-programme-2027",
+      "label": "A&O Shearman — First-Year Programme 2027"
+    },
+    {
+      "id": "firm-boards:arnold-porter-insight-day-2027",
+      "label": "Arnold & Porter — London Insight Day 2027"
+    },
+    {
       "id": "firm-boards:ashby-ariesglobal-6c244b09-e2ef-40ef-bf55-f241cbcff089",
       "label": "Aries Global — Growth Intern"
     },
@@ -1333,6 +1352,10 @@
       "label": "Talos — Software Engineer Intern, Infrastructure"
     },
     {
+      "id": "firm-boards:baker-mckenzie-first-year-insight-scheme-2027",
+      "label": "Baker McKenzie — First Year Insight Scheme 2027"
+    },
+    {
       "id": "firm-boards:bamboohr-ashtonfire-78",
       "label": "Ashton Fire — Intern Fire Engineer (Summer 2027, Ashton Fire)"
     },
@@ -1357,6 +1380,10 @@
       "label": "BCG — London Summer Internship 2027"
     },
     {
+      "id": "firm-boards:bird-bird-flying-start-2027",
+      "label": "Bird & Bird — Flying Start Programme 2027"
+    },
+    {
       "id": "firm-boards:cambridge-amgen-scholars-2027",
       "label": "University of Cambridge — Amgen Scholars Programme 2027 - Biomedical Research"
     },
@@ -1365,12 +1392,36 @@
       "label": "CD&R — Private Equity Spring Insight 2027"
     },
     {
+      "id": "firm-boards:clifford-chance-spark-2027",
+      "label": "Clifford Chance — SPARK Development Programme 2027"
+    },
+    {
+      "id": "firm-boards:covington-covinsights-2027",
+      "label": "Covington & Burling — CovInsights 2027"
+    },
+    {
       "id": "firm-boards:crick-summer-students-2027",
       "label": "The Francis Crick Institute — Summer Student Training Programme 2027 - Biomedical Research"
     },
     {
       "id": "firm-boards:cruk-cambridge-summer-research-2027",
       "label": "Cancer Research UK Cambridge Institute — Summer Research Programme 2027 - Cancer Research"
+    },
+    {
+      "id": "firm-boards:davis-polk-first-year-insight-day-2027",
+      "label": "Davis Polk — First Year Insight Day 2027"
+    },
+    {
+      "id": "firm-boards:eversheds-sutherland-virtual-open-day-2027",
+      "label": "Eversheds Sutherland — 1st Year Law / 2nd Year Non-Law Virtual Open Day 2027"
+    },
+    {
+      "id": "firm-boards:freshfields-first-years-insight-scheme-2027",
+      "label": "Freshfields — First Years Insight Scheme 2027"
+    },
+    {
+      "id": "firm-boards:gibson-dunn-first-year-insight-days-2027",
+      "label": "Gibson Dunn — First Year Insight Days 2027"
     },
     {
       "id": "firm-boards:goldman-get-set",
@@ -1737,6 +1788,18 @@
       "label": "Xantium — Quantitative Researcher Intern"
     },
     {
+      "id": "firm-boards:hogan-lovells-first-year-insight-scheme-2027",
+      "label": "Hogan Lovells Cadwalader — First Year Insight Scheme 2027"
+    },
+    {
+      "id": "firm-boards:hsf-kramer-first-year-workshop-2027",
+      "label": "Herbert Smith Freehills Kramer — First Year Workshops 2027"
+    },
+    {
+      "id": "firm-boards:hsf-kramer-roger-leyland-scholarship-2027",
+      "label": "Herbert Smith Freehills Kramer — Roger Leyland Memorial Scholarship Programme 2027"
+    },
+    {
       "id": "firm-boards:janestreet-programmes-bridge-ldn",
       "label": "Jane Street — Bridge 2027"
     },
@@ -1767,6 +1830,10 @@
     {
       "id": "firm-boards:knight-frank-opening-doors-to-property-2027",
       "label": "Knight Frank — Opening Doors to Property"
+    },
+    {
+      "id": "firm-boards:latham-watkins-first-year-spring-scheme-2027",
+      "label": "Latham & Watkins — First-Year Spring Scheme 2027"
     },
     {
       "id": "firm-boards:leeds-biosciences-vacation-research-2027",
@@ -1809,8 +1876,20 @@
       "label": "Parallel Wireless — PHY SW Engineer - 12 Month Internship (July 2027)"
     },
     {
+      "id": "firm-boards:linklaters-pathfinder-2027",
+      "label": "Linklaters — Pathfinder Programme 2027"
+    },
+    {
+      "id": "firm-boards:macfarlanes-first-year-insight-scheme-2027",
+      "label": "Macfarlanes — First Year Insight Scheme 2027"
+    },
+    {
       "id": "firm-boards:manchester-mrc-research-placements-2027",
       "label": "University of Manchester — MRC Undergraduate Research Placements 2027 - Biology, Medicine and Health"
+    },
+    {
+      "id": "firm-boards:mayer-brown-first-year-insight-event-2027",
+      "label": "Mayer Brown — London First Year Insight Event 2027"
     },
     {
       "id": "firm-boards:medical-research-scotland-vacation-2027",
@@ -1895,10 +1974,6 @@
     {
       "id": "firm-boards:oracle-eeho-354942",
       "label": "Oracle — Cloud Sales Support Intern"
-    },
-    {
-      "id": "firm-boards:oracle-eeho-354943",
-      "label": "Oracle — Account Cloud Engineer (ACE) Intern"
     },
     {
       "id": "firm-boards:oracle-eeho-354950",
@@ -2105,6 +2180,10 @@
       "label": "J.P. Morgan — 2027 Applied Research Internship - Associate Program"
     },
     {
+      "id": "firm-boards:osborne-clarke-insight-scheme-2027",
+      "label": "Osborne Clarke — Insight Scheme 2027"
+    },
+    {
       "id": "firm-boards:oxford-statistics-summer-research-2027",
       "label": "University of Oxford — Statistics Summer Research Internships 2027 - including Bioinformatics and Genetics"
     },
@@ -2129,8 +2208,20 @@
       "label": "Menzies — Company Secretarial - Placement Student 2027"
     },
     {
+      "id": "firm-boards:pinsent-masons-vacation-placement-ni-2027",
+      "label": "Pinsent Masons — Vacation Placement 2027 (Northern Ireland)"
+    },
+    {
       "id": "firm-boards:sainsbury-laboratory-cambridge-summer-2027",
       "label": "Sainsbury Laboratory Cambridge University — Undergraduate Summer Research Projects 2027 - Plant Science"
+    },
+    {
+      "id": "firm-boards:slaughter-and-may-spring-forward-2027",
+      "label": "Slaughter and May — Spring Forward Programme 2027"
+    },
+    {
+      "id": "firm-boards:slaughter-and-may-spring-open-days-2027",
+      "label": "Slaughter and May — Spring Open Days 2027"
     },
     {
       "id": "firm-boards:smartrecruiters-BoschGroup-743999836682599",
@@ -2213,8 +2304,24 @@
       "label": "Turner & Townsend — Year Placement 2027 - Building Surveying - Scotland"
     },
     {
+      "id": "firm-boards:sullivan-cromwell-uk-insight-days-2027",
+      "label": "Sullivan & Cromwell — UK Insight Days 2027"
+    },
+    {
       "id": "firm-boards:teamtailor-codestone-7242455",
       "label": "Codestone — Emerging Talent - Internships"
+    },
+    {
+      "id": "firm-boards:vinson-elkins-discover-open-day-2027",
+      "label": "Vinson & Elkins — Open Day: discoVEr V&E 2027"
+    },
+    {
+      "id": "firm-boards:white-case-university-insight-scheme-2027",
+      "label": "White & Case — University Insight Scheme 2027"
+    },
+    {
+      "id": "firm-boards:willkie-first-year-insight-day-2027",
+      "label": "Willkie Farr & Gallagher — First Year Insight Day 2027"
     },
     {
       "id": "firm-boards:workable-burford-capital-23CB1335AC",
@@ -3285,10 +3392,6 @@
       "label": "G-Research — Architecture and Innovation Software Engineering Internship 2027"
     },
     {
-      "id": "higherin:48016",
-      "label": "Airbus — Flight Physics Data Science Engineer Placement (12.5 months) 2027"
-    },
-    {
       "id": "higherin:48017",
       "label": "Airbus — Cyber Security Research Placement (12.5 months) 2027"
     },
@@ -3523,10 +3626,6 @@
     {
       "id": "targetjobs:job-247137",
       "label": "Hypersonica — Internships at Hypersonica"
-    },
-    {
-      "id": "targetjobs:job-247193",
-      "label": "The Lubrizol Corporation — Chemical Design & Synthesis Placement Student"
     },
     {
       "id": "targetjobs:job-247219",
@@ -6217,6 +6316,10 @@
       "label": "J.P. Morgan —  2027 Commercial & Investment Banking - Research - Summer Internship"
     },
     {
+      "id": "trackr:8ewu859zh4",
+      "label": "Aston Martin — Manufacturing Operations Intern 2027"
+    },
+    {
       "id": "trackr:8ftmoa8g00",
       "label": "CWG — Building Services Engineering Intern Programme 2027"
     },
@@ -6637,6 +6740,10 @@
       "label": "Vanguard — Technology Internship (Summer 2027)"
     },
     {
+      "id": "trackr:c0xrteepaf",
+      "label": "Pell Frischmann — Placement Engineer 2027"
+    },
+    {
       "id": "trackr:c2zevtekgi",
       "label": "Citco — 12 Week Fund Services Internship"
     },
@@ -6687,6 +6794,10 @@
     {
       "id": "trackr:cbwmr2rodz",
       "label": "Genesis Quant Capital — Junior Quant Researcher"
+    },
+    {
+      "id": "trackr:cce6kgc5mo",
+      "label": "Nestlé — Engineering Placement"
     },
     {
       "id": "trackr:cjefljqj6m",
@@ -7119,6 +7230,10 @@
     {
       "id": "trackr:f0s3loy82w",
       "label": "The Dot Group — 2027 Summer Internship Programme"
+    },
+    {
+      "id": "trackr:f0thncway5",
+      "label": "Baker Hughes — Baker Hughes Intern Programme 2027"
     },
     {
       "id": "trackr:f1hsone6vr",
@@ -9577,6 +9692,10 @@
       "label": "Brevan Howard — 2027 Summer Internship – Systematic Data Engineering"
     },
     {
+      "id": "trackr:tngov4gsmt",
+      "label": "Addleshaw Goddard — Easter Work Placement 2027"
+    },
+    {
       "id": "trackr:tnplmzxa5i",
       "label": "Flok Health — Software Engineering Summer Internship"
     },
@@ -9635,6 +9754,10 @@
     {
       "id": "trackr:u15x13tz2k",
       "label": "GP Bullhound — Future Stars Spring Week 2027 – Manchester"
+    },
+    {
+      "id": "trackr:u1q1nfoj7m",
+      "label": "Addleshaw Goddard — Legal Summer Vacation Scheme 2027"
     },
     {
       "id": "trackr:u271t0esr1",
@@ -9943,6 +10066,10 @@
     {
       "id": "trackr:vrn29h20d4",
       "label": "McLaughlin & Harvey — 2027 Engineering Intern Scheme"
+    },
+    {
+      "id": "trackr:vs4aa9d5y3",
+      "label": "Nestlé — Product Developer Placement"
     },
     {
       "id": "trackr:vscaes1pb4",
@@ -10834,11 +10961,6 @@
       "first": null,
       "v": 3
     },
-    "higherin:48016": {
-      "at": "2026-12-28",
-      "first": null,
-      "v": 3
-    },
     "higherin:48039": {
       "at": "2026-12-28",
       "first": null,
@@ -11243,6 +11365,11 @@
     "trackr:ezkl5odb9f": {
       "at": "2026-12-01",
       "first": null
+    },
+    "trackr:f0thncway5": {
+      "at": "2026-12-29",
+      "first": null,
+      "v": 3
     },
     "trackr:f2glk3nl6u": {
       "at": "2026-12-22",
