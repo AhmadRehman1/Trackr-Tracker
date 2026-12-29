@@ -29,6 +29,7 @@ test("a firm's kind fills in the area when the title doesn't say", () => {
 test("the more particular kind of firm wins", () => {
   // Public bodies aren't banks, the Big Four aren't consultancies, and an insurer's fund arm is an asset manager.
   assert.deepEqual(tags("Bank of England", "2027 Summer Internship Programme"), ["Public sector"]);
+  assert.ok(!tags("Susquehanna International Group", "Quantitative Strategy Developer Internship: Summer 2027").includes("Consulting"), "a quant's strategy isn't a consultant's");
   assert.deepEqual(tags("EY-Parthenon", "Summer Internship 2027"), ["Consulting", "Big Four"]);
   assert.deepEqual(tags("AXA Investment Managers", "Internship"), ["Asset management", "Asset manager"]);
   assert.deepEqual(tags("Rothschild & Co", "Global Advisory Spring Insight"), ["Investment banking", "Boutique bank"]);
