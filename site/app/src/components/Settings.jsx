@@ -132,7 +132,7 @@ export default function Settings() {
           <fieldset className="set-group" id="set-sectors">
             <div className="set-group-head">
               <legend>Your lists</legend>
-              <p>Your tracker and your emails only cover these. What you’re already tracking stays, whichever you pick.</p>
+              <p>Tick as many as you like: your tracker and your emails cover these and nothing else. What you’re already tracking stays.</p>
             </div>
             <div className="set-group-body onb-options two">
               {SECTORS.map((s) => (

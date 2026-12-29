@@ -264,9 +264,21 @@ export default function App({ boot }) {
     [saver],
   );
 
+  /** Settings, open at "Your lists": where the morning email's "Choose your lists" leads. */
+  const showLists = useCallback(() => {
+    setSettingsOpen(true);
+    // Once the panel has opened (300ms): until then there's nowhere to scroll to.
+    setTimeout(() => {
+      const lists = document.getElementById("set-sectors");
+      lists?.scrollIntoView();
+      lists?.querySelector("input").focus({ preventScroll: true });
+    }, 340);
+  }, []);
+
   const loadedAt = useRef(0);
   const load = useCallback(
-    async (stopEmails = false) => {
+    // Both are only for the link that opened the page: loading again later asks for neither.
+    async (stopEmails = false, lists = false) => {
       const tok = tokenRef.current;
       try {
         const res = await api(tok, "GET", "/api/me");
@@ -288,6 +300,8 @@ export default function App({ boot }) {
         if (stopEmails && res.me.emailsOn) setEmailChoice(true);
         // Not set up yet. Not when they came to stop the emails: that's what they asked for.
         setOnboarding(res.me.chosen === false && !stopEmails);
+        // Setting up asks which lists anyway.
+        if (lists && res.me.chosen !== false) showLists();
       } catch (err) {
         setSave("");
         const copy = storeJson("tracker-copy", null);
@@ -305,7 +319,7 @@ export default function App({ boot }) {
           // An old link from an email, on a device that has the newer one: use that.
           store("tracker-token-before", null);
           setToken(before);
-          return load(stopEmails);
+          return load(stopEmails, lists);
         }
         if (err.status === 401) {
           // An old link (e.g. replaced by a newer one): back to the front page,
@@ -321,11 +335,11 @@ export default function App({ boot }) {
         }
       }
     },
-    [loadDemo, resend, saver, setSave, setToken],
+    [loadDemo, resend, saver, setSave, setToken, showLists],
   );
 
   useEffect(() => {
-    if (boot.token) load(boot.stopEmails);
+    if (boot.token) load(boot.stopEmails, boot.lists);
     // A visitor with the listings the page was sent with already has them.
     else if (!data) loadDemo();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps

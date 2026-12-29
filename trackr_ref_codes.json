@@ -204,6 +204,13 @@
       "status": "planned",
       "to": "/closing"
     },
+    "exchange": {
+      "label": "The Exchange article: The spring week season has a second half",
+      "channel": "article",
+      "placement": "The Exchange (BFS, Exeter), written by Ahmad",
+      "date": null,
+      "status": "planned"
+    },
     "test": {
       "label": "Ref-tracking test, exclude from reports",
       "channel": "internal_test",

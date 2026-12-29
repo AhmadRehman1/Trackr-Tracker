@@ -17,9 +17,21 @@ const SOON_DAYS = 7;
  * One-off notes: each goes in the emails sent on its own day (London time)
  * and in no others. `path` is a page on the site, linked from the note.
  * `weekly: true` puts it in that day's weekly roundups only (for the readers
- * the daily emails' note didn't reach).
+ * the daily emails' note didn't reach). `only: "finance"` is for people whose
+ * emails cover just that list, and `opens: "lists"` links to their own
+ * tracker with Settings open at "Your lists" (site/app/src/App.jsx).
  */
+const MORE_LISTS = {
+  only: "finance",
+  title: "New: UK Tech, UK Law and UK Engineering",
+  text: "You’re on UK Finance, so that’s all your emails cover. Add any of the other three lists and you’ll get those too, including first-year schemes at more than 20 law firms.",
+  opens: "lists",
+  linkText: "Choose your lists",
+};
 export const NOTES = [
+  // On 29 Dec 2026, three days after the other lists arrived, 2 of the 67 people emailed had UK Law.
+  { on: "2026-12-30", ...MORE_LISTS },
+  { on: "2027-01-04", weekly: true, ...MORE_LISTS },
   {
     on: "2026-12-19",
     title: "New: online test practice",
@@ -37,10 +49,11 @@ export const NOTES = [
   },
 ];
 
-/** Today's one-off note, if there is one, with its full link. */
-export function noteFor(now, trackerUrl, notes = NOTES, { weekly = false } = {}) {
-  const note = notes.find((n) => n.on === today(now) && (!n.weekly || weekly));
+/** Today's one-off note, if there is one, with its full link. `sectors`: the person's lists, when it's their own email. */
+export function noteFor(now, trackerUrl, notes = NOTES, { weekly = false, sectors = null } = {}) {
+  const note = notes.find((n) => n.on === today(now) && (!n.weekly || weekly) && (!n.only || sectors?.join() === n.only));
   if (!note) return null;
+  if (note.opens) return { ...note, url: `${trackerUrl}&${note.opens}=1` };
   const site = /^https:\/\/(?!github\.com)/.test(trackerUrl ?? "") ? new URL(trackerUrl).origin : "https://ahmadstrackr.me";
   return { ...note, url: `${site}${note.path}` };
 }
@@ -115,6 +128,7 @@ export function renderEmail({
   brandImage = null,
   applications = null,
   stopUrl = null,
+  sectors = null,
   whyNote = null,
   // The one-off notes to consider (NOTES); [] for none, as the product screenshot asks.
   notes = NOTES,
@@ -227,7 +241,8 @@ export function renderEmail({
     stopUrl,
     stopText: alertsOnly ? "Change or stop these emails" : weekly ? "Stop these weekly emails" : "Fewer emails? Switch to weekly, or stop them",
     whyNote,
-    note: noteFor(now, trackerUrl, notes, { weekly }),
+    // Someone who only hears about what they follow isn't on a list to add to.
+    note: noteFor(now, trackerUrl, notes, { weekly, sectors: alertsOnly ? null : sectors }),
     now,
   };
   return {

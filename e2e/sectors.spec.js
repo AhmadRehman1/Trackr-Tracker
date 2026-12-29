@@ -35,6 +35,34 @@ test("Settings changes whose lists they are, and needs at least one", async ({ p
   await expect(page.locator("#cards")).toContainText("Lubrizol");
 });
 
+test("a list that isn't yours says it's not in your emails, and one tap adds it", async ({ page, request, tokens }, testInfo) => {
+  const token = tokens[`sectors-add-${testInfo.project.name}`];
+  await page.goto(`/#t=${token}`);
+  await expect(page.locator("#cards")).toContainText("Goldman Sachs");
+  await expect(page.locator("#list-add")).toHaveCount(0);
+  await tabs(page).getByRole("button", { name: "UK Law" }).click();
+  await expect(page.locator("#list-add")).toContainText("UK Law isn’t one of your lists, so it’s not in your emails.");
+  await page.getByRole("button", { name: "Add UK Law" }).click();
+  await expect(page.getByText("Added UK Law to your lists.")).toBeVisible();
+  await expect(page.locator("#list-add")).toHaveCount(0);
+  await expect.poll(async () => (await savedTracker(request, token)).me.sectors).toEqual(["finance", "law"]);
+});
+
+test("the morning email's link opens Settings at your lists, once", async ({ page, request, tokens }, testInfo) => {
+  const token = tokens[`sectors-link-${testInfo.project.name}`];
+  await page.goto(`/#t=${token}&lists=1`);
+  const group = page.locator("#set-sectors");
+  await expect(group.getByRole("checkbox", { name: /^UK Finance/ })).toBeFocused();
+  await expect(group).toBeInViewport();
+  await group.getByRole("checkbox", { name: /^UK Tech/ }).check();
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect.poll(async () => (await savedTracker(request, token)).me.sectors).toEqual(["finance", "tech"]);
+  // Coming back later is just your tracker.
+  await page.reload();
+  await expect(page.locator("#cards")).toContainText("Goldman Sachs");
+  await expect(page.locator("#settings")).toHaveCount(0);
+});
+
 test("a visitor sees all four, and a link can open one", async ({ page }) => {
   await page.goto("/opportunities?type=all");
   await expect(tabs(page).getByRole("button", { name: "Every list" })).toHaveAttribute("aria-pressed", "true");

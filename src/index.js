@@ -607,6 +607,7 @@ async function emailFromSite({ current, sections, freshKeys, warnings, done, sta
       alertsOnly: plan.alertsOnly,
       trackerUrl: personLink(site, person),
       stopUrl: `${personLink(site, person)}&stop=1`,
+      sectors: person.sectors ?? DEFAULT_SECTORS,
       whyNote: person.source === "signup" ? `You're getting this because you signed up at ${new URL(site.url).host}.` : null,
       trackerKind: "site",
       warnings: person.owner ? warnings : [],

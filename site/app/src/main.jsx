@@ -8,7 +8,8 @@ import { store } from "./lib/storage.js";
 /**
  * What the address asks for, read before anything renders: the personal
  * link's token (#t=..., saved for next time and removed from the address
- * bar), a tab (#tab=mine), the "stop emails" link (&stop=1), a programme to
+ * bar), a tab (#tab=mine), the "stop emails" link (&stop=1), the one to add
+ * lists (&lists=1: Settings opens at them), a programme to
  * follow (&follow=<key>, from signing up with "Tell me when it opens"), and links from
  * other pages (#feedback, #deleted). Returns null when the page is moving on.
  */
@@ -39,6 +40,7 @@ function boot() {
   }
   const flags = {
     stopEmails: hash.get("stop") === "1",
+    lists: hash.get("lists") === "1",
     // Only with a personal link: a bare "#follow=..." from some other page doesn't follow anything.
     follow: (hash.get("t") && hash.get("follow")) || null,
     feedback: hash.has("feedback"),

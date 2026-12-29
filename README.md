@@ -298,8 +298,10 @@ only shown to you.
 - **Your lists**: the tracker and the emails only cover the lists someone
   picked. Everyone who joined before there were four is on UK Finance, and
   so is anyone who skips. The row above the list looks at another without
-  changing them; Settings changes them. What someone's tracking stays,
-  whichever list it's in. Visitors see all four; `?sector=law` opens one.
+  changing them, and offers to add it; Settings changes them. What someone's
+  tracking stays, whichever list it's in. Visitors see all four;
+  `?sector=law` opens one. `&lists=1` on someone's own link opens Settings
+  there, as the morning email's note about the other three does.
 - **Settings** (⚙ on your tracker): your first name, your year, your lists, emails **daily**,
   **weekly** (a Monday roundup of everything new that week) or **off**, and
   which types to hear about (spring weeks, insight, work experience, events).
