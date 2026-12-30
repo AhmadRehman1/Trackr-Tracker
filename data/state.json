@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-29T10:41:35.812Z",
+  "updatedAt": "2026-12-30T05:53:23.138Z",
   "trackerIssue": null,
   "siteImported": true,
-  "lastDailyRun": "2026-12-29",
+  "lastDailyRun": "2026-12-30",
   "widened": [
     "efinancialcareers",
     "efinancialcareers/sectors",
@@ -920,6 +920,10 @@
       "label": "KBRA UK — 2027 Intern - CMBS (London)"
     },
     {
+      "id": "efinancialcareers:8m1sFRRwew21qLcA",
+      "label": "NCR Voyix Corporation — Software Engineer Intern"
+    },
+    {
       "id": "efinancialcareers:8mUABlEm3hAWZpaa",
       "label": "Nationwide — Customer Experience Summer Internship 2027"
     },
@@ -1520,10 +1524,6 @@
       "label": "Cambridge Consultants — Product Design Engineering Internship - 6 or 12 months  (2027 start)"
     },
     {
-      "id": "firm-boards:greenhouse-cambridgeconsultantslimited-4981237101",
-      "label": "Cambridge Consultants — RF & Electronics Engineering Internship -  Summer Placement (2027 start)"
-    },
-    {
       "id": "firm-boards:greenhouse-cambridgeconsultantslimited-4988184101",
       "label": "Cambridge Consultants — Cloud Software Engineering Internship (2027 start)"
     },
@@ -1534,10 +1534,6 @@
     {
       "id": "firm-boards:greenhouse-cambridgeconsultantslimited-4989398101",
       "label": "Cambridge Consultants — Electronics Engineering Internship - Summer Placement (2027 start)"
-    },
-    {
-      "id": "firm-boards:greenhouse-cambridgeconsultantslimited-4989420101",
-      "label": "Cambridge Consultants — Electronics Systems Engineering Internship - Summer Placement (2027 start)"
     },
     {
       "id": "firm-boards:greenhouse-cambridgeconsultantslimited-4989440101",
@@ -1776,10 +1772,6 @@
       "label": "Hudson River Trading — Software Engineering Internship (C++ or Python) – Summer 2027"
     },
     {
-      "id": "firm-boards:greenhouse-williamblair-5331089007",
-      "label": "William Blair — London Investment Banking Summer Analyst, Debt Advisory"
-    },
-    {
       "id": "firm-boards:greenhouse-xantium-4360768009",
       "label": "Xantium — Quantitative Developer Intern"
     },
@@ -1950,10 +1942,6 @@
     {
       "id": "firm-boards:oracle-eeho-354935",
       "label": "Oracle — Customer Success Services Sales Intern"
-    },
-    {
-      "id": "firm-boards:oracle-eeho-354937",
-      "label": "Oracle — Business Development Intern"
     },
     {
       "id": "firm-boards:oracle-eeho-354938",
@@ -3742,14 +3730,6 @@
     {
       "id": "targetjobs:job-250035",
       "label": "Cambridge Consultants — Mechanical Engineering Internship"
-    },
-    {
-      "id": "targetjobs:job-250047",
-      "label": "Cambridge Consultants — RF & Electronics Engineering Intern - Summer Placement"
-    },
-    {
-      "id": "targetjobs:job-250049",
-      "label": "Cambridge Consultants — Electronics Systems Engineering Internship - Summer Placement"
     },
     {
       "id": "targetjobs:job-250051",
@@ -5576,10 +5556,6 @@
       "label": "Cambridge Consultants — Product Design Engineering Internship"
     },
     {
-      "id": "targetjobs:job-266627",
-      "label": "Cambridge Consultants — RF & Electronics Engineering Internship - Summer Placement (2027 start)"
-    },
-    {
       "id": "targetjobs:job-266629",
       "label": "Cambridge Consultants — RF Systems Engineering Internship, Telecommunications"
     },
@@ -5590,10 +5566,6 @@
     {
       "id": "targetjobs:job-266653",
       "label": "Cambridge Consultants — Electronics Engineering Internship - Summer Placement"
-    },
-    {
-      "id": "targetjobs:job-266655",
-      "label": "Cambridge Consultants — Electronics Systems Engineering Internship - Summer Placement"
     },
     {
       "id": "targetjobs:job-266657",
@@ -5762,10 +5734,6 @@
     {
       "id": "trackr:0ao4f5lh5g",
       "label": "Jane Street — Hardware Engineer (FPGA/ASIC) Internship, June-September"
-    },
-    {
-      "id": "trackr:0bi2i46wyj",
-      "label": "Cambridge Consultants — Electronics Systems Engineering Internship – Summer Placement (2027 start)"
     },
     {
       "id": "trackr:0et5o0kvlk",
@@ -9852,10 +9820,6 @@
       "label": "Waters Corporation — M&A and Strategic Finance, Summer Intern"
     },
     {
-      "id": "trackr:ulqafy3r7q",
-      "label": "Cambridge Consultants — RF & Electronics Engineering Internship – Summer Placement (2027 start)"
-    },
-    {
       "id": "trackr:uls6sy42p3",
       "label": "Immunocore — Year in Industry Placement | Data Sciences"
     },
@@ -11087,8 +11051,9 @@
       "v": 3
     },
     "trackr:4sqpbsmz71": {
-      "at": "2026-11-30",
-      "first": null
+      "at": "2026-12-30",
+      "first": null,
+      "v": 3
     },
     "trackr:5eiqcw0azf": {
       "at": "2026-12-28",
@@ -11232,8 +11197,9 @@
       "v": 3
     },
     "trackr:a63e7uhmeo": {
-      "at": "2026-11-30",
-      "first": null
+      "at": "2026-12-30",
+      "first": null,
+      "v": 3
     },
     "trackr:adj8x2zxw8": {
       "at": "2026-12-28",
@@ -11241,8 +11207,9 @@
       "v": 3
     },
     "trackr:asqixbxhe9": {
-      "at": "2026-11-30",
-      "first": null
+      "at": "2026-12-30",
+      "first": null,
+      "v": 3
     },
     "trackr:atfhek2mxd": {
       "at": "2026-12-27",
@@ -11283,8 +11250,9 @@
       "first": null
     },
     "trackr:cmvtaosnhs": {
-      "at": "2026-11-30",
-      "first": null
+      "at": "2026-12-30",
+      "first": null,
+      "v": 3
     },
     "trackr:d2c1yd7mwy": {
       "at": "2026-12-28",
@@ -11297,12 +11265,14 @@
       "v": 3
     },
     "trackr:d7vme9caur": {
-      "at": "2026-11-30",
-      "first": null
+      "at": "2026-12-30",
+      "first": null,
+      "v": 3
     },
     "trackr:daqwrk66g1": {
-      "at": "2026-11-30",
-      "first": null
+      "at": "2026-12-30",
+      "first": null,
+      "v": 3
     },
     "trackr:dgeh78wccy": {
       "at": "2026-12-28",
@@ -11311,8 +11281,9 @@
       "v": 3
     },
     "trackr:dlhbfnejrk": {
-      "at": "2026-11-30",
-      "first": null
+      "at": "2026-12-30",
+      "first": null,
+      "v": 3
     },
     "trackr:dlry2les91": {
       "at": "2026-12-27",
@@ -11320,8 +11291,9 @@
       "v": 3
     },
     "trackr:douou3n291": {
-      "at": "2026-11-30",
-      "first": null
+      "at": "2026-12-30",
+      "first": null,
+      "v": 3
     },
     "trackr:dp9a4ewi52": {
       "at": "2026-12-28",
@@ -11477,8 +11449,9 @@
       "v": 3
     },
     "trackr:hyt2ot2izo": {
-      "at": "2026-11-30",
-      "first": null
+      "at": "2026-12-30",
+      "first": null,
+      "v": 3
     },
     "trackr:hzznfs7671": {
       "at": "2026-12-22",
@@ -11486,8 +11459,9 @@
       "v": 2
     },
     "trackr:i3yr3idl7p": {
-      "at": "2026-11-30",
-      "first": null
+      "at": "2026-12-30",
+      "first": null,
+      "v": 3
     },
     "trackr:i60wmajljd": {
       "at": "2026-12-27",
@@ -11530,12 +11504,14 @@
       "v": 3
     },
     "trackr:j9bml0081h": {
-      "at": "2026-11-30",
-      "first": null
+      "at": "2026-12-30",
+      "first": null,
+      "v": 3
     },
     "trackr:jn9zcttrcn": {
-      "at": "2026-11-30",
-      "first": null
+      "at": "2026-12-30",
+      "first": null,
+      "v": 3
     },
     "trackr:jsgjg5ws36": {
       "at": "2026-12-27",
@@ -11564,8 +11540,9 @@
       "v": 3
     },
     "trackr:kioih9k2qe": {
-      "at": "2026-11-30",
-      "first": null
+      "at": "2026-12-30",
+      "first": null,
+      "v": 3
     },
     "trackr:kk4d7ucseu": {
       "at": "2026-12-28",
@@ -11583,8 +11560,9 @@
       "v": 3
     },
     "trackr:km5u0yio7b": {
-      "at": "2026-11-30",
-      "first": null
+      "at": "2026-12-30",
+      "first": null,
+      "v": 3
     },
     "trackr:kqunipdn13": {
       "at": "2026-12-28",
@@ -11635,8 +11613,9 @@
       "v": 3
     },
     "trackr:l773lcjn4s": {
-      "at": "2026-11-30",
-      "first": null
+      "at": "2026-12-30",
+      "first": null,
+      "v": 3
     },
     "trackr:l9b5rbiirq": {
       "at": "2026-12-17",
@@ -11644,8 +11623,9 @@
       "v": 2
     },
     "trackr:l9iw6j54pe": {
-      "at": "2026-11-30",
-      "first": null
+      "at": "2026-12-30",
+      "first": null,
+      "v": 3
     },
     "trackr:ldarbj4hoi": {
       "at": "2026-12-27",
@@ -11684,8 +11664,9 @@
       "v": 3
     },
     "trackr:lofwodoeg3": {
-      "at": "2026-11-30",
-      "first": null
+      "at": "2026-12-30",
+      "first": null,
+      "v": 3
     },
     "trackr:lqf7umgi4m": {
       "at": "2026-12-28",
@@ -11698,12 +11679,14 @@
       "v": 3
     },
     "trackr:ls80h3yvi5": {
-      "at": "2026-11-30",
-      "first": null
+      "at": "2026-12-30",
+      "first": null,
+      "v": 3
     },
     "trackr:ltxqa4bxec": {
-      "at": "2026-11-30",
-      "first": null
+      "at": "2026-12-30",
+      "first": null,
+      "v": 3
     },
     "trackr:m4i6m8yfi1": {
       "at": "2026-12-19",
@@ -11729,9 +11712,15 @@
       "at": "2026-12-01",
       "first": null
     },
+    "trackr:mt68m1yml8": {
+      "at": "2026-12-30",
+      "first": null,
+      "v": 3
+    },
     "trackr:n1325fc88w": {
-      "at": "2026-11-30",
-      "first": null
+      "at": "2026-12-30",
+      "first": null,
+      "v": 3
     },
     "trackr:n1lt3xwmb5": {
       "at": "2026-12-28",
@@ -11822,8 +11811,9 @@
       "v": 2
     },
     "trackr:pkd8satjw1": {
-      "at": "2026-11-30",
-      "first": null
+      "at": "2026-12-30",
+      "first": null,
+      "v": 3
     },
     "trackr:pm1vd95wz3": {
       "at": "2026-12-27",
@@ -11834,6 +11824,11 @@
     "trackr:pqi68hrixa": {
       "at": "2026-12-01",
       "first": null
+    },
+    "trackr:prd4ctad6q": {
+      "at": "2026-12-30",
+      "first": null,
+      "v": 3
     },
     "trackr:ps8wl9jc27": {
       "at": "2026-12-28",
@@ -11908,8 +11903,9 @@
       "first": null
     },
     "trackr:r40wlxatr8": {
-      "at": "2026-11-30",
-      "first": null
+      "at": "2026-12-30",
+      "first": null,
+      "v": 3
     },
     "trackr:r7hkz888wq": {
       "at": "2026-12-22",
@@ -11922,12 +11918,14 @@
       "v": 3
     },
     "trackr:r9gx7phnh1": {
-      "at": "2026-11-30",
-      "first": null
+      "at": "2026-12-30",
+      "first": null,
+      "v": 3
     },
     "trackr:rfey4f7mgn": {
-      "at": "2026-11-30",
-      "first": null
+      "at": "2026-12-30",
+      "first": null,
+      "v": 3
     },
     "trackr:rh0p6c84y7": {
       "at": "2026-12-22",
@@ -12008,8 +12006,9 @@
       "v": 3
     },
     "trackr:sy6ujhpmmm": {
-      "at": "2026-11-30",
-      "first": null
+      "at": "2026-12-30",
+      "first": null,
+      "v": 3
     },
     "trackr:sywjs8suf4": {
       "at": "2026-12-28",
@@ -12059,8 +12058,9 @@
       "first": null
     },
     "trackr:ubbv6p9tsy": {
-      "at": "2026-11-30",
-      "first": null
+      "at": "2026-12-30",
+      "first": null,
+      "v": 3
     },
     "trackr:udldh99my2": {
       "at": "2026-12-23",
@@ -12083,12 +12083,14 @@
       "first": null
     },
     "trackr:ulgxdgimpl": {
-      "at": "2026-11-30",
-      "first": null
+      "at": "2026-12-30",
+      "first": null,
+      "v": 3
     },
     "trackr:upbolwmmx6": {
-      "at": "2026-11-30",
-      "first": null
+      "at": "2026-12-30",
+      "first": null,
+      "v": 3
     },
     "trackr:urpxbkoyfr": {
       "at": "2026-12-12",
@@ -12145,8 +12147,9 @@
       "first": null
     },
     "trackr:vou9rfeo4t": {
-      "at": "2026-11-30",
-      "first": null
+      "at": "2026-12-30",
+      "first": null,
+      "v": 3
     },
     "trackr:vrn29h20d4": {
       "at": "2026-12-28",
@@ -12164,8 +12167,9 @@
       "v": 3
     },
     "trackr:wjpek44jr1": {
-      "at": "2026-11-30",
-      "first": null
+      "at": "2026-12-30",
+      "first": null,
+      "v": 3
     },
     "trackr:x3pn87uz0d": {
       "at": "2026-12-07",
@@ -12240,8 +12244,9 @@
       "v": 3
     },
     "trackr:y4qrqbhtim": {
-      "at": "2026-11-30",
-      "first": null
+      "at": "2026-12-30",
+      "first": null,
+      "v": 3
     },
     "trackr:y6pp3at7zp": {
       "at": "2026-12-28",
@@ -12298,8 +12303,9 @@
       "v": 3
     },
     "trackr:zbyismcu8o": {
-      "at": "2026-11-30",
-      "first": null
+      "at": "2026-12-30",
+      "first": null,
+      "v": 3
     },
     "trackr:zdngpioe4z": {
       "at": "2026-11-30",
@@ -12316,8 +12322,9 @@
       "v": 3
     },
     "trackr:zju1cerqg5": {
-      "at": "2026-11-30",
-      "first": null
+      "at": "2026-12-30",
+      "first": null,
+      "v": 3
     },
     "trackr:zjux703elh": {
       "at": "2026-12-12",
