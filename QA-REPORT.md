@@ -1199,3 +1199,16 @@ The iPhone check that finished red just after #193 was merged.
 - **No slower:** `/spring-weeks` takes 17 ms of processor time to draw here (15 before) and `/summer-internships` 36, the same as before.
 - **Tests:** what each page takes and leaves out, that every title and description fits a search result, and that each link opens a list the app understands.
 - npm test: 905 passing. Browser tests, desktop and Android: 513 passing, 17 skipped.
+
+## Hearing the same day something opens (29 Dec 2026)
+
+- **Why.** "Tell me when it opens" waited for the next morning's email, though the site is refreshed three times on weekdays and often knows by lunchtime. In Ahmad's article Piper Sandler's spring week opened on 1 December and shut within two days.
+- **Now** a refresh tells the website what has opened since that morning (`/api/admin/listings/opened`), and the 6pm email, which already went to people with a test, an interview or a closing date tomorrow, also goes to whoever follows one. It uses the morning email's own rules for "just opened", so nothing a hand check found open counts as news.
+- **What it says:** "BCG has just opened", when it closes, and one button to apply. With something tomorrow as well, that leads and what's opened has a part of its own.
+- **Said once.** The next morning's email leaves it out of "Opened, as you asked", so nobody who only hears about what they follow gets a second email for it. If the evening's couldn't be sent, the morning's says it as before.
+- **Not sent** to someone who has marked it as applied or anything else, has their emails off, or hasn't opened their link yet, nor for a listing that has closed since.
+- **What opens later than the last refresh** (about 16:15), or at a weekend, still comes the next morning. The site, the sign-up page and How it works say "the day it opens, or the next morning".
+- **The privacy page** says the site notes when it told someone a programme had opened, and the days it sends some emails (it already did, so nobody gets one twice). Its date is now 30 December 2026.
+- **The database:** migration 0029 adds `listings.opened_on` and `progress.opened_told`. Both start empty, so nothing already open is announced.
+- **Tests:** what opened, once and never twice; the next morning with and without it; who isn't told; both kinds of news in one email; and a whole refresh telling the website and emailing nobody. The 6pm email's earlier test, from the scheduler to the inbox, passes with only the words of its log line changed.
+- npm test: 911 passing. Browser tests, desktop and Android: 507 passing, 17 skipped.

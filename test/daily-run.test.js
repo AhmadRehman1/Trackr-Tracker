@@ -419,6 +419,26 @@ test("a website that's down: only the owner is emailed, the day isn't done, and 
   assert.equal(retry.state.lastDailyRun, day(0));
 });
 
+test("a refresh emails nobody, but tells the website what has opened since that morning", async (t) => {
+  // Goldman wasn't open this morning, and J.P. Morgan was.
+  const saved = { lastDailyRun: day(0), notOpen: ["trackr:gs"], entries: [{ id: "trackr:gs", label: "Goldman Sachs — Spring Week" }, { id: "trackr:jpm", label: "J.P. Morgan — Markets Spring Insight" }] };
+  const refresh = async (options) => {
+    const calls = [];
+    const env = await fakeSite(t, [subscriber(1, { owner: true, progress: { "trackr:gs": { status: "not_started", follow: true } } })], { calls, ...options });
+    const dir = await project(saved);
+    t.after(() => rm(dir, { recursive: true, force: true }));
+    const before = await readFile(join(dir, "data/state.json"), "utf8");
+    const ran = await run(dir, { args: ["--refresh-listings"], web: withTrackr(GS, JPM), env });
+    assert.equal(ran.code, 0, ran.out);
+    assert.deepEqual(ran.emails, []);
+    assert.equal(ran.stateText, before, "the next morning's emails still announce it");
+    return { ...ran, told: calls.filter((c) => c.path === "/api/admin/listings/opened").map((c) => c.body) };
+  };
+  assert.deepEqual((await refresh()).told, [{ keys: ["trackr:gs"], day: day(0) }]);
+  // It's only for the 6pm email: a website that can't take it doesn't fail the refresh.
+  assert.match((await refresh({ failing: ["/api/admin/listings/opened"] })).out, /couldn't tell the website what opened today, so tomorrow morning's emails will/);
+});
+
 test("what the audit found closed is taken off the site by name, though nothing read today has it", async (t) => {
   const calls = [];
   const env = await fakeSite(t, [subscriber(1, { owner: true })], { calls });

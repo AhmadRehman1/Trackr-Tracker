@@ -144,7 +144,7 @@ test("a visitor taps \"Tell me when it opens\", signs up, and is following it on
   const follow = row.getByRole("link", { name: /^Tell me when it opens/ });
   await expect(follow).toHaveAttribute("href", /^\/signup\?from=%2Fopportunities&follow=higherin%3A4$/);
   await follow.click();
-  await expect(page.locator("#signup-lede")).toContainText("the morning this programme opens");
+  await expect(page.locator("#signup-lede")).toContainText("the day this programme opens, or the next morning");
   await page.getByLabel("Email address").fill(address);
   await page.getByRole("button", { name: "Get my tracker" }).click();
   await expect(page.getByRole("heading", { name: "Check your inbox" })).toBeVisible();
@@ -152,7 +152,7 @@ test("a visitor taps \"Tell me when it opens\", signs up, and is following it on
   const link = (await emailTo(request, address)).text.match(/http:\/\/127\.0\.0\.1:\d+\/#t=[\w-]+&follow=higherin%3A4/)?.[0];
   expect(link, "the emailed link carries the programme").toBeTruthy();
   await page.goto(link);
-  await expect(page.getByText("We’ll email you the morning Deloitte opens.")).toBeVisible();
+  await expect(page.getByText("We’ll email you the day Deloitte opens, or the next morning.")).toBeVisible();
   const token = link.match(/#t=([\w-]+)/)[1];
   await expect.poll(async () => (await savedTracker(request, token)).progress["higherin:4"]?.follow).toBe(true);
   await skipSetup(page);
@@ -251,7 +251,7 @@ test("the sign-up page's words change only for the values it knows", async ({ pa
   await expect(page.locator("#signup-lede")).toHaveText("Enter your email and we’ll send your private link. Open it, and we’ll remind you if this programme gets a closing date.");
   for (const closes of ["", "0", "true", "constructor", "%3Cb%3Ehi%3C%2Fb%3E"]) {
     await page.goto(`/signup?follow=trackr%3A2&closes=${closes}`);
-    await expect(page.locator("#signup-lede")).toHaveText("Enter your email and we’ll send your private link. Open it, and we’ll email you the morning this programme opens.");
+    await expect(page.locator("#signup-lede")).toHaveText("Enter your email and we’ll send your private link. Open it, and we’ll email you the day this programme opens, or the next morning.");
   }
 });
 

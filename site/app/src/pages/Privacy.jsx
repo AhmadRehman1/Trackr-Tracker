@@ -13,7 +13,7 @@ export default function Privacy() {
       <div className="doc-cols">
       <div className="doc-intro">
       <h1>Privacy policy</h1>
-      <p className="updated">Last updated 24 December 2026. This version takes effect on that date.</p>
+      <p className="updated">Last updated 30 December 2026. This version takes effect on that date.</p>
       <div className="doc-summary">
         <h2 id="summary">The short version</h2>
         <ul>
@@ -121,7 +121,7 @@ export default function Privacy() {
       <p>3.2 <strong>Information created when you use the service.</strong></p>
       <ul>
         <li><strong>Private links.</strong> When you sign up, we create a long random link that opens your tracker. If you ask for one, we also create a separate private calendar link. These links identify your tracker, so they are personal data.</li>
-        <li><strong>Account records.</strong> When your tracker was created and when you first opened your link. This confirms the email address belongs to you before we send you any regular emails. If you turn the emails off, we also note when and how (for example in Settings, or with your mail app’s Unsubscribe button).</li>
+        <li><strong>Account records.</strong> When your tracker was created and when you first opened your link. This confirms the email address belongs to you before we send you any regular emails. If you turn the emails off, we also note when and how (for example in Settings, or with your mail app’s Unsubscribe button). We note the days we send you some emails, and when we told you a programme you follow had opened, so you don’t get the same news twice.</li>
         <li><strong>Where you came from.</strong> When you sign up on the site, we note the website that sent you (for example Google, if it says), any label on the link you followed (such as a society’s, or the code on a friend’s invite link, so we can count how many people each friend has introduced), and which of our pages you signed up from. So that this still counts if you sign up a few days after your first visit, the label and the website that sent you are kept on your device for up to 30 days (see <a href="#device">section 6</a>). If you follow more than one labelled link, the first one counts. We also count visits from labelled links, whether or not you sign up: the first time a device arrives with a label, we record the label, the page it landed on and the time, and nothing about you or your device, so we can see which of our posts people find useful.</li>
         <li><strong>Sign-up requests.</strong> Each time someone asks for a sign-in link, we record the email address, the time, whether the email was sent, and the IP address the request came from.</li>
         <li><strong>Feedback records.</strong> The time a message was sent, the IP address it came from, and, if you were signed in, which tracker it came from.</li>

@@ -67,9 +67,9 @@ export function emailFor(person, { sections, current, freshKeys, listings, first
   const weekly = person.frequency === "weekly";
   const followsOnly = person.frequency === "follows";
 
-  // Followed programmes that opened since the last run, unless they've since said no.
+  // Followed programmes that opened since the last run, unless they've since said no, or yesterday's 6pm email told them (`told`).
   const opened = sections.find((s) => s.sourceId === "opened")?.entries ?? [];
-  const alerts = opened.filter((e) => person.progress?.[e.key]?.follow && !["not_interested", "rejected"].includes(person.progress[e.key].status));
+  const alerts = opened.filter((e) => person.progress?.[e.key]?.follow && !person.progress[e.key].told && !["not_interested", "rejected"].includes(person.progress[e.key].status));
   const alertKeys = new Set(alerts.map((e) => e.key));
   const alertSection = alerts.length > 0 ? [{ name: "Opened, as you asked", sourceId: "followed", firstScan: false, entries: alerts }] : [];
 

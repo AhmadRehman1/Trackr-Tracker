@@ -112,6 +112,11 @@ export async function uploadListings(cfg, entries, sourceNames = {}, sources = u
   return { uploaded: entries.length, retired: done?.retired ?? 0, ...(problems.length && { problems }) };
 }
 
+/** What a refresh found open that wasn't this morning, by key: the website's 6pm email tells whoever follows one. */
+export async function reportOpened(cfg, keys, day) {
+  return admin(cfg, "POST", "/api/admin/listings/opened", { keys, day });
+}
+
 /** How each source fared today, for the owner's Stats tab: [{ name, status, listed, note? }]. */
 export async function reportRunHealth(cfg, sources) {
   return admin(cfg, "POST", "/api/admin/run-health", { sources });

@@ -327,6 +327,7 @@ async function route(request, env, url) {
     }
     // People's progress only: the listings are as they were.
     if (method === "POST" && path === "/api/admin/listings/merge") return json(await mergeListings(db, await body(request)));
+    if (method === "POST" && path === "/api/admin/listings/opened") return json(await openedToday(db, await body(request)));
     if (method === "POST" && path === "/api/admin/listings/retire") return json(await forgetting(url, db, retireListings(db, await body(request))));
     if (method === "POST" && path === "/api/admin/people") return json(await syncPeople(db, await body(request)));
     if (method === "GET" && path === "/api/admin/people") return json(await allPeople(db));
@@ -1416,7 +1417,7 @@ async function refreshListings(env, date) {
 export async function remindForTomorrow(env, date) {
   const origin = `https://${env.MAIL_DOMAIN || "ahmadstrackr.me"}`;
   const r = await eveningReminders(env, date, origin).catch((err) => ({ reason: `failed: ${err.message}` }));
-  const reason = r.reason ?? `evening reminders: ${r.sent} sent${r.failed ? `, ${r.failed} failed` : ""} (${r.people} with something tomorrow)`;
+  const reason = r.reason ?? `evening reminders: ${r.sent} sent${r.failed ? `, ${r.failed} failed` : ""} (${r.people} with something tomorrow, or that opened today)`;
   return recordFiring(env, date, reason);
 }
 
@@ -1983,6 +1984,15 @@ async function upsertListings(db, { listings, seenAt, quietly = false }) {
   return { upserted: listings.length };
 }
 
+/** { keys, day } from a refresh: programmes open now that weren't that morning, for the 6pm email (reminders.js). */
+async function openedToday(db, { keys, day } = {}) {
+  if (!Array.isArray(keys) || !keys.every((k) => typeof k === "string" && k) || typeof day !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(day)) {
+    throw new HttpError(400, 'Expected { keys: ["..."], day: "YYYY-MM-DD" }');
+  }
+  const { meta } = await db.prepare("UPDATE listings SET opened_on = ?2 WHERE active = 1 AND key IN (SELECT value FROM json_each(?1))").bind(JSON.stringify(keys), day).run();
+  return { marked: meta?.changes ?? 0 };
+}
+
 /**
  * { seenAt, sources? } - listings not uploaded in this run have closed.
  * They're kept, but hidden unless tracked. With `sources` (the websites that
@@ -2389,8 +2399,10 @@ async function allPeople(db) {
         "SELECT id, email, name, token, unsubscribe_key, is_owner, active, welcomed_at, source, emails_off, email_frequency, email_types, confirmed_at, university, year_of_study, sectors FROM people ORDER BY id",
       )
       .all(),
-    db.prepare("SELECT person_id, key, status, note, next_step, follow FROM progress").all(),
+    db.prepare("SELECT person_id, key, status, note, next_step, follow, opened_told FROM progress").all(),
   ]);
+  // Told by the 6pm email in the last day or two that it had opened: the morning's needn't say so again.
+  const lately = new Date(Date.now() - 2 * 86_400_000).toISOString().slice(0, 10);
   return {
     people: people.results.map((p) => ({
       id: p.id,
@@ -2411,7 +2423,7 @@ async function allPeople(db) {
       sectors: p.sectors ? JSON.parse(p.sectors) : null,
       searches: searches.results.filter((s) => s.person_id === p.id).map((s) => s.query),
       progress: Object.fromEntries(
-        progress.results.filter((r) => r.person_id === p.id).map((r) => [r.key, { status: r.status, note: r.note, nextStep: r.next_step, ...(r.follow === 1 ? { follow: true } : {}) }]),
+        progress.results.filter((r) => r.person_id === p.id).map((r) => [r.key, { status: r.status, note: r.note, nextStep: r.next_step, ...(r.follow === 1 ? { follow: true } : {}), ...(r.opened_told >= lately ? { told: true } : {}) }]),
       ),
     })),
   };

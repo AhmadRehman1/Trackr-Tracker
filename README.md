@@ -133,8 +133,9 @@ those secrets instead). The sign-up box (and
   you follow, or stop), and Settings has the same choices. Turning emails off
   keeps the tracker working.
 - **Tell me when it opens**: anything listed but not open yet (on the list
-  and on firm pages) can be followed. The morning after it opens, that
-  person's email leads with it, whether they're on daily, weekly (a short
+  and on firm pages) can be followed. If a refresh sees it open on a
+  weekday, the 6pm email says so that evening (`site/src/reminders.js`).
+  Otherwise the next morning's email leads with it, whether they're on daily, weekly (a short
   email that day) or "only programmes I follow". Visitors without a tracker
   are taken to sign up, and opening the emailed link follows it.
 - **Remind me before it closes**: the same follow, on anything open with a
@@ -871,7 +872,9 @@ repo whenever anything changed.
 13:15 and 16:15 UTC on weekdays and updates the website, so what opens in the
 morning is on the site the same day and what closes comes off. It has no
 email keys, so it can't email anyone, and it doesn't touch `data/`, so the
-next morning's emails still announce whatever it found. The website's
+next morning's emails still announce whatever it found. It does tell the
+website what has opened since the morning (`/api/admin/listings/opened`), for
+the 6pm email to people who follow it. The website's
 scheduler starts it too: GitHub's own schedule has been running 6 to 16 hours
 late. `/api/admin/cron-runs` says when each one started.
 
