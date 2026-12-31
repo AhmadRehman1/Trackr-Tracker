@@ -3,6 +3,9 @@
 import AxeBuilder from "@axe-core/playwright";
 import { test, expect } from "./helpers.js";
 
+// The service worker asks for the stats itself on iPhone, past the numbers below.
+test.use({ serviceWorkers: "block" });
+
 const day = (i) => `2026-12-${String(18 + i).padStart(2, "0")}`;
 const DAYS = [4, 2, 0, 1, 3, 9, 2, 12, 41, 23, 8, 5, 3, 2].map((count, i) => ({ day: day(i), count }));
 const WEEKS = [3, 5, 12, 31, 18, 27, 91, 13].map((count, i) => ({ weekStart: new Date(Date.UTC(2026, 10, 9 + i * 7)).toISOString().slice(0, 10), count }));
