@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-30T05:53:23.138Z",
+  "updatedAt": "2026-12-31T05:53:27.532Z",
   "trackerIssue": null,
   "siteImported": true,
-  "lastDailyRun": "2026-12-30",
+  "lastDailyRun": "2026-12-31",
   "widened": [
     "efinancialcareers",
     "efinancialcareers/sectors",
@@ -1020,6 +1020,10 @@
       "label": "Burns & McDonnell — Environmental Services Intern, Summer 2027 (Glasgow, UK)"
     },
     {
+      "id": "efinancialcareers:f9LtzIFNY9U7iGan",
+      "label": "Balyasny Asset Management — Quantitative Researcher - Quantitative Strategies (Summer Internship)"
+    },
+    {
       "id": "efinancialcareers:FBS6JXN6UMaGpEsN",
       "label": "Centrica — People Summer Intern"
     },
@@ -1034,6 +1038,10 @@
     {
       "id": "efinancialcareers:guzj0OVUw2iO2oXY",
       "label": "Burns & McDonnell — Civil Engineering Intern, Summer 2027 - Transmission & Distribution (Glasgow, UK)"
+    },
+    {
+      "id": "efinancialcareers:gYvMgsYSZc0hS6sX",
+      "label": "Balyasny Asset Management — Seasonal Associate - Business Development (Part-Time Internship)"
     },
     {
       "id": "efinancialcareers:h9vwJgNuAVF3m7qF",
@@ -1148,6 +1156,10 @@
       "label": "Burns & McDonnell — Electrical Engineering Intern, Summer 2027 - Transmission & Distribution (Birmingham, UK)"
     },
     {
+      "id": "efinancialcareers:OO1Sl1SiQVqV49ko",
+      "label": "S&P Global — S&P Global Energy Summer Intern - (Commercial and CX team) - London"
+    },
+    {
       "id": "efinancialcareers:OuYKxsH79fGhN8Yj",
       "label": "Burns & McDonnell — Project Controls Intern, Summer 2027 - T&D Construction (Multiple Locations, UK)"
     },
@@ -1228,6 +1240,10 @@
       "label": "Financial Conduct Authority — 2027 Change Summer Internship - Leeds"
     },
     {
+      "id": "efinancialcareers:um4KuMqmOquCDmW9",
+      "label": "Balyasny Asset Management — Software Engineering (Summer Internship)"
+    },
+    {
       "id": "efinancialcareers:uszf8gu9BWn92BhM",
       "label": "Clearwater Analytics — Product Management Intern"
     },
@@ -1290,6 +1306,10 @@
     {
       "id": "efinancialcareers:xg0yuTXrdRirSkVF",
       "label": "Centrica — Technology Summer Intern"
+    },
+    {
+      "id": "efinancialcareers:XPuQVKS2zOXhu8Ps",
+      "label": "Balyasny Asset Management — Quantitative Researcher - Risk (Summer Internship)"
     },
     {
       "id": "efinancialcareers:XShj2006Izv7uOEJ",
@@ -1614,10 +1634,6 @@
     {
       "id": "firm-boards:greenhouse-dvtrading-4732700005",
       "label": "DV Trading — Client Platforms Engineer Intern - Summer 2027"
-    },
-    {
-      "id": "firm-boards:greenhouse-dvtrading-4736603005",
-      "label": "DV Trading — Security Engineer Intern - Summer 2027"
     },
     {
       "id": "firm-boards:greenhouse-figma-6152695004",
@@ -2094,10 +2110,6 @@
     {
       "id": "firm-boards:oracle-fa-espx-saasfaprod1-2438556",
       "label": "Cummins — Placement Student: EMEA Supplier Quality, Darlington"
-    },
-    {
-      "id": "firm-boards:oracle-fa-espx-saasfaprod1-2438675",
-      "label": "Cummins — Placement Student- Marine Project Management & Business Support"
     },
     {
       "id": "firm-boards:oracle-fa-espx-saasfaprod1-2439564",
@@ -2846,10 +2858,6 @@
     {
       "id": "higherin:45386",
       "label": "BAT — Liquids Discovery Placement 2027"
-    },
-    {
-      "id": "higherin:45387",
-      "label": "BAT — Wellbeing and Stimulation Placement 2027"
     },
     {
       "id": "higherin:45388",
@@ -4740,10 +4748,6 @@
       "label": "M&G — Life Investment Office Internship (London)"
     },
     {
-      "id": "targetjobs:job-261615",
-      "label": "P&G — Electrical & Electronic Engineer Placement (Associate Researcher - BSc) 2027"
-    },
-    {
       "id": "targetjobs:job-261837",
       "label": "Tesco — Technology - Product Management Internship"
     },
@@ -4758,38 +4762,6 @@
     {
       "id": "targetjobs:job-261889",
       "label": "National Grid — Cyber Security Summer Internship, Warwick"
-    },
-    {
-      "id": "targetjobs:job-262111",
-      "label": "Azets — Audit Summer Intern, York, 2027"
-    },
-    {
-      "id": "targetjobs:job-262113",
-      "label": "Azets — Audit Summer Intern, Leeds, 2027"
-    },
-    {
-      "id": "targetjobs:job-262115",
-      "label": "Azets — Audit 12-Month Placement, Leeds, September 2027"
-    },
-    {
-      "id": "targetjobs:job-262117",
-      "label": "Azets — Audit 12-Month Placement, Newcastle, September 2027"
-    },
-    {
-      "id": "targetjobs:job-262119",
-      "label": "Azets — Audit 12-Month Placement, Stockport, September 2027"
-    },
-    {
-      "id": "targetjobs:job-262121",
-      "label": "Azets — Audit 12-Month Placement, York, September 2027"
-    },
-    {
-      "id": "targetjobs:job-262123",
-      "label": "Azets — Corporate Finance 12-Month Placement, Guildford, September 2027"
-    },
-    {
-      "id": "targetjobs:job-262125",
-      "label": "Azets — Public Sector External Audit 12-Month Placement, Birmingham, September 2027"
     },
     {
       "id": "targetjobs:job-262167",
@@ -5056,10 +5028,6 @@
       "label": "Susquehanna International Group — Quantitative Strategy Developer Internship: Summer 2027"
     },
     {
-      "id": "targetjobs:job-263941",
-      "label": "P&G — Electrical & Electronic Engineer Placement (Associate Researcher - BSc)"
-    },
-    {
       "id": "targetjobs:job-263961",
       "label": "Havant Borough Council — Civil & Coastal Engineering Industrial Placement"
     },
@@ -5098,10 +5066,6 @@
     {
       "id": "targetjobs:job-264131",
       "label": "Egger Group — Project Engineering Undergraduate"
-    },
-    {
-      "id": "targetjobs:job-264135",
-      "label": "P&G — Electrical & Electronic Engineer Placement (Associate Researcher - BSc)"
     },
     {
       "id": "targetjobs:job-264175",
@@ -5444,10 +5408,6 @@
       "label": "National Grid — Audit Summer Internship, Warwick"
     },
     {
-      "id": "targetjobs:job-265879",
-      "label": "P&G — Finance & Accounting Summer Internship 2027"
-    },
-    {
       "id": "targetjobs:job-265945",
       "label": "Cummins — Placement Student - IT Business Analyst"
     },
@@ -5694,10 +5654,6 @@
     {
       "id": "targetjobs:job-267003",
       "label": "Thermulon — Chemistry Intern - Year 2/3 Student (12-Month Placement)"
-    },
-    {
-      "id": "targetjobs:job-267075",
-      "label": "P&G — Finance & Accounting Summer Internship 2027"
     },
     {
       "id": "trackr:00jhzrcpp5",
@@ -6445,7 +6401,7 @@
     },
     {
       "id": "trackr:a73ml23s0t",
-      "label": "Aspect Capital — Finance Assistant - Placement"
+      "label": "Aspect Capital — MBO Assistant - Placement"
     },
     {
       "id": "trackr:a73n5hcktc",
@@ -8896,10 +8852,6 @@
       "label": "Raytheon — Engineering Intern 2027"
     },
     {
-      "id": "trackr:pcdmuyy5jr",
-      "label": "BNP Paribas — Commercial Real Estate Debt Placement Year"
-    },
-    {
       "id": "trackr:pcef45k85e",
       "label": "TikTok — Intern, 2027 Summer"
     },
@@ -9266,6 +9218,10 @@
     {
       "id": "trackr:r9gx7phnh1",
       "label": "Fide Partners — Associate Consultant Intern Off-cycle Internship"
+    },
+    {
+      "id": "trackr:ra0siufh6r",
+      "label": "Aspect Capital — Finance Assistant - Placement"
     },
     {
       "id": "trackr:raxklkcbqb",
@@ -10380,10 +10336,6 @@
       "label": "Ricardo — Ricardo Intern Scheme 2027"
     },
     {
-      "id": "trackr:xphn2iuqk5",
-      "label": "Dare — Trading Summer Internship 2027"
-    },
-    {
       "id": "trackr:xq0kqq87g7",
       "label": "Dimensional Fund Advisors — Accountancy Internship, Summer 2027"
     },
@@ -10814,44 +10766,54 @@
       "v": 3
     },
     "firm-boards:goldman-gs-165357_GS_CAMPUS": {
-      "at": "2026-12-01",
-      "first": null
+      "at": "2026-12-31",
+      "first": null,
+      "v": 3
     },
     "firm-boards:goldman-gs-166820_GS_CAMPUS": {
-      "at": "2026-12-01",
-      "first": null
+      "at": "2026-12-31",
+      "first": null,
+      "v": 3
     },
     "firm-boards:goldman-gs-170160_GS_CAMPUS": {
-      "at": "2026-12-01",
-      "first": null
+      "at": "2026-12-31",
+      "first": null,
+      "v": 3
     },
     "firm-boards:goldman-gs-170637_GS_CAMPUS": {
-      "at": "2026-12-01",
-      "first": null
+      "at": "2026-12-31",
+      "first": null,
+      "v": 3
     },
     "firm-boards:goldman-gs-170644_GS_CAMPUS": {
-      "at": "2026-12-01",
-      "first": null
+      "at": "2026-12-31",
+      "first": null,
+      "v": 3
     },
     "firm-boards:goldman-gs-171437_GS_CAMPUS": {
-      "at": "2026-12-01",
-      "first": null
+      "at": "2026-12-31",
+      "first": null,
+      "v": 3
     },
     "firm-boards:goldman-gs-174854_GS_CAMPUS": {
-      "at": "2026-12-01",
-      "first": null
+      "at": "2026-12-31",
+      "first": null,
+      "v": 3
     },
     "firm-boards:goldman-gs-175424_GS_CAMPUS": {
-      "at": "2026-12-01",
-      "first": null
+      "at": "2026-12-31",
+      "first": null,
+      "v": 3
     },
     "firm-boards:goldman-gs-183954_GS_CAMPUS": {
-      "at": "2026-12-01",
-      "first": null
+      "at": "2026-12-31",
+      "first": null,
+      "v": 3
     },
     "firm-boards:goldman-gs-189736_GS_CAMPUS": {
-      "at": "2026-12-01",
-      "first": null
+      "at": "2026-12-31",
+      "first": null,
+      "v": 3
     },
     "firm-boards:jll-quantity-surveying-intern-2027": {
       "at": "2026-12-28",
@@ -11201,6 +11163,11 @@
       "first": null,
       "v": 3
     },
+    "trackr:a73ml23s0t": {
+      "at": "2026-12-31",
+      "first": null,
+      "v": 3
+    },
     "trackr:adj8x2zxw8": {
       "at": "2026-12-28",
       "first": null,
@@ -11232,8 +11199,9 @@
       "v": 3
     },
     "trackr:btb0zux57y": {
-      "at": "2026-12-01",
-      "first": null
+      "at": "2026-12-31",
+      "first": null,
+      "v": 3
     },
     "trackr:bzwjykc8ts": {
       "at": "2026-12-23",
@@ -11242,12 +11210,14 @@
       "v": 3
     },
     "trackr:cjefljqj6m": {
-      "at": "2026-12-01",
-      "first": null
+      "at": "2026-12-31",
+      "first": null,
+      "v": 3
     },
     "trackr:cjuzfkaer4": {
-      "at": "2026-12-01",
-      "first": null
+      "at": "2026-12-31",
+      "first": null,
+      "v": 3
     },
     "trackr:cmvtaosnhs": {
       "at": "2026-12-30",
@@ -11330,10 +11300,6 @@
       "first": null,
       "v": 3
     },
-    "trackr:ezkl5odb9f": {
-      "at": "2026-12-01",
-      "first": null
-    },
     "trackr:f0thncway5": {
       "at": "2026-12-29",
       "first": null,
@@ -11354,8 +11320,9 @@
       "first": null
     },
     "trackr:f6kuqz89fe": {
-      "at": "2026-12-01",
-      "first": null
+      "at": "2026-12-31",
+      "first": null,
+      "v": 3
     },
     "trackr:f9q3i1w23b": {
       "at": "2026-12-23",
@@ -11390,12 +11357,14 @@
       "v": 3
     },
     "trackr:g6ukd6g76k": {
-      "at": "2026-12-01",
-      "first": null
+      "at": "2026-12-31",
+      "first": null,
+      "v": 3
     },
     "trackr:g7zwm2m26p": {
-      "at": "2026-12-01",
-      "first": null
+      "at": "2026-12-31",
+      "first": null,
+      "v": 3
     },
     "trackr:gbarvsv1dr": {
       "at": "2026-12-28",
@@ -11407,8 +11376,9 @@
       "first": null
     },
     "trackr:goup9w3u5a": {
-      "at": "2026-12-01",
-      "first": null
+      "at": "2026-12-31",
+      "first": null,
+      "v": 3
     },
     "trackr:gqj1jnhkyl": {
       "at": "2026-12-28",
@@ -11668,11 +11638,6 @@
       "first": null,
       "v": 3
     },
-    "trackr:lqf7umgi4m": {
-      "at": "2026-12-28",
-      "first": null,
-      "v": 3
-    },
     "trackr:lr7dxieic7": {
       "at": "2026-12-27",
       "first": null,
@@ -11709,8 +11674,9 @@
       "v": 3
     },
     "trackr:mrrs2411uf": {
-      "at": "2026-12-01",
-      "first": null
+      "at": "2026-12-31",
+      "first": null,
+      "v": 3
     },
     "trackr:mt68m1yml8": {
       "at": "2026-12-30",
@@ -11744,8 +11710,9 @@
       "v": 3
     },
     "trackr:njmrrv1z68": {
-      "at": "2026-12-01",
-      "first": null
+      "at": "2026-12-31",
+      "first": null,
+      "v": 3
     },
     "trackr:nkolo41yma": {
       "at": "2026-12-29",
@@ -11753,8 +11720,9 @@
       "v": 3
     },
     "trackr:nns3xm7sqa": {
-      "at": "2026-12-01",
-      "first": null
+      "at": "2026-12-31",
+      "first": null,
+      "v": 3
     },
     "trackr:nqzeecl1s5": {
       "at": "2026-12-22",
@@ -11782,18 +11750,14 @@
       "v": 3
     },
     "trackr:p6sa190bce": {
-      "at": "2026-12-01",
-      "first": null
+      "at": "2026-12-31",
+      "first": null,
+      "v": 3
     },
     "trackr:p9h76ldy7w": {
       "at": "2026-12-27",
       "first": null,
       "v": 3
-    },
-    "trackr:pcdmuyy5jr": {
-      "at": "2026-12-22",
-      "first": null,
-      "v": 2
     },
     "trackr:pdotsicxow": {
       "at": "2026-12-28",
@@ -11822,8 +11786,9 @@
       "v": 3
     },
     "trackr:pqi68hrixa": {
-      "at": "2026-12-01",
-      "first": null
+      "at": "2026-12-31",
+      "first": null,
+      "v": 3
     },
     "trackr:prd4ctad6q": {
       "at": "2026-12-30",
@@ -11847,8 +11812,9 @@
       "v": 3
     },
     "trackr:pwqtkxp4oi": {
-      "at": "2026-12-01",
-      "first": null
+      "at": "2026-12-31",
+      "first": null,
+      "v": 3
     },
     "trackr:pzc3nkipwb": {
       "at": "2026-12-12",
@@ -11865,8 +11831,9 @@
       "first": null
     },
     "trackr:qf7a5tsh8j": {
-      "at": "2026-12-01",
-      "first": null
+      "at": "2026-12-31",
+      "first": null,
+      "v": 3
     },
     "trackr:qkb7d8k1jh": {
       "at": "2026-12-28",
@@ -11922,6 +11889,11 @@
       "first": null,
       "v": 3
     },
+    "trackr:ra0siufh6r": {
+      "at": "2026-12-31",
+      "first": null,
+      "v": 3
+    },
     "trackr:rfey4f7mgn": {
       "at": "2026-12-30",
       "first": null,
@@ -11933,8 +11905,9 @@
       "v": 2
     },
     "trackr:rhvgwzhez5": {
-      "at": "2026-12-01",
-      "first": null
+      "at": "2026-12-31",
+      "first": null,
+      "v": 3
     },
     "trackr:rl65ksdt56": {
       "at": "2026-12-27",
@@ -12079,8 +12052,9 @@
       "v": 3
     },
     "trackr:ukd40zxt9d": {
-      "at": "2026-12-01",
-      "first": null
+      "at": "2026-12-31",
+      "first": null,
+      "v": 3
     },
     "trackr:ulgxdgimpl": {
       "at": "2026-12-30",
@@ -12124,8 +12098,9 @@
       "v": 3
     },
     "trackr:vcereff810": {
-      "at": "2026-12-01",
-      "first": null
+      "at": "2026-12-31",
+      "first": null,
+      "v": 3
     },
     "trackr:vdcbqy5xab": {
       "at": "2026-12-12",
@@ -12143,8 +12118,9 @@
       "v": 3
     },
     "trackr:vnzzq1fhgj": {
-      "at": "2026-12-01",
-      "first": null
+      "at": "2026-12-31",
+      "first": null,
+      "v": 3
     },
     "trackr:vou9rfeo4t": {
       "at": "2026-12-30",
@@ -12216,12 +12192,6 @@
       "first": null,
       "v": 3
     },
-    "trackr:xphn2iuqk5": {
-      "at": "2026-12-23",
-      "first": false,
-      "quote": "You are in your final or penultimate year of study at university.",
-      "v": 3
-    },
     "trackr:xs9vqg4rnp": {
       "at": "2026-12-09",
       "first": null
@@ -12288,8 +12258,9 @@
       "v": 3
     },
     "trackr:yytzcyyd29": {
-      "at": "2026-12-01",
-      "first": null
+      "at": "2026-12-31",
+      "first": null,
+      "v": 3
     },
     "trackr:yyx3r7tvs3": {
       "at": "2026-12-12",
@@ -12343,6 +12314,7 @@
     }
   },
   "firstYearsOpen": {
+    "efinancialcareers:gYvMgsYSZc0hS6sX": "2026-12-31",
     "firm-boards:greenhouse-addepar1-8910310002": "2026-12-23",
     "higherin:42996": "2026-11-30",
     "higherin:43602": "2026-12-27",
