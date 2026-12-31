@@ -1228,3 +1228,14 @@ The iPhone check that finished red just after #193 was merged.
 - **Only the firm's words are shown.** The site shows a quote for who each programme is for, from the check's evidence column, and this time that had notes after the quote ("Page conflict: End Date field says…"). Those are left out now.
 - **Tests:** a check in parts, boards by the day they were read, the quotes, what's listed and what isn't with each date, and a run that moves a programme to another site's listing without emailing anyone.
 - npm test: 917 passing. Browser tests, desktop and Android: 513 passing, 17 skipped.
+
+## The owner's Stats, redrawn (31 Dec 2026)
+
+- **Why.** Ahmad sent a video about redesigning a dashboard and asked for its ideas on the Stats tab. Its main point is that a number alone doesn't say whether it's good.
+- **Four headline numbers,** each with what it's worth. This week's sign-ups are compared with last week's up to the same moment, not with the whole of it.
+- **New people as towers,** by day (14) or week (8): a floor each, or several to a floor when there are many, with the busiest lit. Every tower has its number.
+- **What year they're in** is a ring, with the numbers beside it. The four shares (tracking, following, weekly emails, only what they follow) are rows of windows.
+- **Everything else** is as it was, in cards on one grid. The video's bubbles and AI chat were left out: bars are easier to compare beside long programme names.
+- **Counted right:** "tracking" and "updated this week" could include someone no longer on the site, though they're given as a share of those who are.
+- **Tests:** the comparison and the fourteen days on the server; the towers, notes, an empty site, and light and dark in a browser.
+- npm test: 918 passing. Browser tests, desktop and Android: 523 passing, 17 skipped.

@@ -737,6 +737,27 @@ test("stats: this week is since Monday, so last week's sign-ups and activity are
   assert.deepEqual(data.newByWeek.slice(-2).map((w) => w.count), [1, 1]);
 });
 
+test("stats: the last fourteen days, and this week against last week by the same moment, not all of it", async () => {
+  const { call, env, me } = await setUp();
+  const now = new Date();
+  const monday = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - ((now.getUTCDay() + 6) % 7));
+  const at = (ms) => new Date(ms).toISOString();
+  const lastMonday = monday - 7 * 86_400_000;
+  // In last week by now; later last week than now; and the week before.
+  const joined = [lastMonday, monday - 1, lastMonday - 1];
+  for (const [i, ms] of joined.entries())
+    await env.DB.prepare("INSERT INTO people (email, token, active, source, created_at) VALUES (?1, ?2, 1, 'signup', ?3)").bind(`p${i}@example.com`, `tok-${i}-0123456789`, at(ms)).run();
+  await env.DB.prepare("UPDATE people SET source = 'signup' WHERE email = 'me@example.com'").run();
+  const { data } = await call("GET", "/api/stats", { token: me.token });
+  assert.equal(data.people.signupsThisWeek, 1);
+  assert.equal(data.people.signupsLastWeekByNow, 1);
+  assert.equal(data.newByDay.length, 14);
+  assert.equal(data.newByDay[13].day, now.toISOString().slice(0, 10));
+  assert.deepEqual([...data.newByDay].sort((a, b) => a.day.localeCompare(b.day)), data.newByDay, "oldest first");
+  assert.equal(data.newByDay[13].count, 2, "both people set up just now");
+  assert.equal(data.newByDay.find((d) => d.day === at(lastMonday).slice(0, 10)).count, 1);
+});
+
 test("stats count people by the year they said they're in, in year order, and how emails were turned off while setting up", async () => {
   const { call, me, sam } = await setUp();
   await call("PUT", "/api/me/settings", { token: sam.token, body: { year: "second", types: ["internships"], emailsOn: false, via: "setup" } });
