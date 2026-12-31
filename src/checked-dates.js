@@ -163,7 +163,37 @@ export const CHECKED_28_DEC_CLOSING = [
   { firm: "Addleshaw Goddard", title: "Legal Summer Vacation Scheme 2027", url: "https://www.addleshawgoddard.com/en/careers/", open: true, opened: "2026-10-01", deadline: "2027-01-05", verified: ON_28_DEC },
 ];
 
+const ON_31_DEC = { on: "2026-12-31", by: "firm" };
+const BARCLAYS_DATA = "https://barclays.wd3.myworkdayjobs.com/External_Career_Site_Barclays/job/";
+
+// Checked 31 Dec 2026: the Workday boards Ahmad read in Chrome that day (data/workday.json), and the firms' own careers sites.
+export const CHECKED_31_DEC_CLOSING = [
+  // Lloyds' page for each placement (lloydsbankinggrouptalent.com/our-opportunities/undergraduates). Software: "10th January for
+  // Edinburgh and Bristol". Products: "close 10th January, aside from London which will close on 8th November". Wealth: "Edinburgh
+  // will close on 10th January" (it was 13 December). The adverts' own text still says 8 November, and TargetJobs
+  // 3 January. "May close early if we receive a high number of applications".
+  ...[
+    ["Software Engineering Industrial Placement (Bristol)", "Bristol/Software-Engineering-Industrial-Placement--Bristol-_163354-1"],
+    ["Software Engineering Industrial Placement (Edinburgh)", "Edinburgh/Software-Engineering-Industrial-Placement---Edinburgh-_163359-1"],
+    ["Wealth & Insurance Industrial Placement (Edinburgh)", "Edinburgh/Wealth---Insurance-Industrial-Placement--Edinburgh-_163481"],
+    ["Wealth and Insurance Industrial Placement Scheme - Edinburgh", "Edinburgh/Wealth---Insurance-Industrial-Placement--Edinburgh-_163481"],
+    ["Product & Partnerships Industrial Placement (Leeds)", "Leeds-Wellington-Place/Product---Partnerships-Industrial-Placement---Leeds-_163483-1"],
+    ["Product & Partnerships Industrial Placement (Cardiff)", "Cardiff-John-Street/Product---Partnerships-Industrial-Placement---Cardiff-_163479-1"],
+    ["Product & Partnerships Industrial Placement (Chester)", "Chester/Product---Partnerships-Industrial-Placement---Chester-_163488-1"],
+    ["Product & Partnerships Industrial Placement (Manchester)", "Manchester/Product---Partnerships-Industrial-Placement---Manchester-_163467-1"],
+  ].map(([title, job]) => ({ firm: "Lloyds Banking Group", title, url: `https://lbg.wd3.myworkdayjobs.com/Undergraduate_careers/job/${job}`, deadline: "2027-01-10", mayCloseEarly: true, verified: ON_31_DEC })),
+  // Barclays' adverts give two dates. "The closing date for applications is 25 September 2026" is the first round's: its careers site
+  // (search.jobs.barclays) has Glasgow's live again from 8 December and London's from 15 December, and these are their new end dates.
+  { firm: "Barclays", title: "2027 Customer and Digital - Data Science Summer Internship Programme Glasgow", url: `${BARCLAYS_DATA}Glasgow-Campus/XMLNAME-2027-Customer-and-Digital---Data-Science-Summer-Internship-Programme-Glasgow_JR-0000129291`, deadline: "2027-01-15", mayCloseEarly: true, verified: ON_31_DEC },
+  { firm: "Barclays", title: "2027 Customer and Digital - Data Science Summer Internship Programme London", url: `${BARCLAYS_DATA}Canary-Wharf-1-Churchill-Place/XMLNAME-2027-Customer-and-Digital---Data-Science-Summer-Internship-Programme-London_JR-0000129301`, deadline: "2027-02-26", mayCloseEarly: true, verified: ON_31_DEC },
+  { firm: "Citi", title: "Technology - Application Development, Placement Analyst, Belfast 2027", url: "https://citi.wd5.myworkdayjobs.com/2/job/Belfast--United-Kingdom/Technology---Application-Development--Placement-Analyst--Belfast-2027_261002927", deadline: "2027-01-08", verified: ON_31_DEC },
+  // No closing date: applications are read as they arrive.
+  { firm: "Citi", title: "Banking, Financing, Summer Analyst, London - United Kingdom 2027", url: "https://citi.wd5.myworkdayjobs.com/2/job/London--United-Kingdom/Banking--Financing--Summer-Analyst--London---United-Kingdom-2027_26993182", rolling: true, verified: ON_31_DEC },
+  { firm: "Citi", title: "Investment Banking, Real Estate, Summer Analyst, 2027", url: "https://citi.wd5.myworkdayjobs.com/2/job/London--United-Kingdom/Banking--Investment-Banking--Real-Estate--Summer-Analyst--London--United-Kingdom-2027_26998422", rolling: true, verified: ON_31_DEC },
+];
+
 export const CHECKED_DATES = [
+  ...CHECKED_31_DEC_CLOSING,
   ...CHECKED_28_DEC_CLOSING,
   ...CHECKED_24_DEC_CLOSING,
   ...CHECKED_22_DEC_DATES,
@@ -191,10 +221,8 @@ export const CHECKED_DATES = [
   { firm: "Lloyds Banking Group", title: "Consumer Internship - Bristol", url: "https://lbg.wd3.myworkdayjobs.com/Undergraduate_careers/job/Bristol/Consumer-Internship--Bristol-_164881", ...LLOYDS_20_DEC, opened: "2026-11-27" },
   { firm: "Lloyds Banking Group", title: "Consumer Internship - Leeds", url: "https://lbg.wd3.myworkdayjobs.com/Undergraduate_careers/job/Leeds-Wellington-Place/Consumer-Internship--Leeds-_164873", ...LLOYDS_20_DEC, opened: "2026-11-27" },
   { firm: "Lloyds Banking Group", title: "Business & Commercial Banking Internship", url: "https://lbg.wd3.myworkdayjobs.com/Undergraduate_careers/job/Edinburgh/Business---Commercial-Banking-Internship--Edinburgh-_164866", ...LLOYDS_20_DEC, opened: "2026-11-03" },
-  // Lloyds' placements: Sunday 13 December (not 3 Jan), and the Imperial Work Placements 7 January (not 18 Dec).
-  { firm: "Lloyds Banking Group", title: "Wealth and Insurance Industrial Placement Scheme - Edinburgh", url: "https://lbg.wd3.myworkdayjobs.com/Undergraduate_careers/job/Edinburgh/Wealth---Insurance-Industrial-Placement--Edinburgh-_163481", deadline: "2026-12-13", opened: "2026-11-25", mayCloseEarly: true, verified: ON_7_DEC },
+  // Lloyds' placements: Sunday 13 December (not 3 Jan). Its Wealth and Insurance one was extended since (CHECKED_31_DEC_CLOSING).
   { firm: "Lloyds Banking Group", title: "Risk Industrial Placement Scheme - Edinburgh", url: "https://lbg.wd3.myworkdayjobs.com/Undergraduate_careers/job/Edinburgh/Risk-Industrial-Placement--Edinburgh-_163442-1", deadline: "2026-12-13", opened: "2026-11-20", mayCloseEarly: true, verified: ON_7_DEC },
-  { firm: "Lloyds Banking Group", title: "Imperial Work Placements", url: "https://lbg.wd3.myworkdayjobs.com/Undergraduate_careers/job/Leeds-Wellington-Place/Imperial-Work-Placements---Regional_166436", deadline: "2027-01-07", opened: "2026-11-12", mayCloseEarly: true, verified: ON_7_DEC },
   // No longer on Lloyds' board on 7 Dec (the board lists 23 jobs; these aren't among them).
   { firm: "Lloyds Banking Group", title: "Corporate Banking & Markets Internship", url: "https://lbg.wd3.myworkdayjobs.com/Undergraduate_careers/job/London/Corporate-Banking---Markets-Internship_164781", closed: true },
   { firm: "Lloyds Banking Group", title: "Consumer Internship", url: "https://lbg.wd3.myworkdayjobs.com/Undergraduate_careers/job/London/Consumer-Internship--London-_164876", closed: true },

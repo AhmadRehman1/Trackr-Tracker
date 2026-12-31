@@ -501,6 +501,25 @@ export function noteCopies(results) {
   }
 }
 
+/**
+ * A programme already on the site through another site's copy, which this
+ * listing now stands in for (a firm's own board read for the first time):
+ * people have seen it, so it's added quietly, not announced as new. Not one
+ * whose copy wasn't open yet (`wasNotOpen`). Returns how many.
+ */
+export function quietTakeovers(results, { previous, wasNotOpen = new Set() }) {
+  const taken = new Set();
+  for (const e of previous ? results.flatMap((r) => (r.error ? [] : r.entries)) : []) {
+    if (!e.duplicateOf || !previous.has(e.key) || wasNotOpen.has(e.key)) continue;
+    let root = e.duplicateOf;
+    for (let hops = 0; root.duplicateOf && hops < 10; hops++) root = root.duplicateOf;
+    if (previous.has(root.key)) continue;
+    root.quietly = true;
+    taken.add(root);
+  }
+  return taken.size;
+}
+
 // A date further off than this is nobody's reason to hurry (days).
 const SOON_ENOUGH = 60;
 const DAY_MONTH = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", timeZone: "UTC" });

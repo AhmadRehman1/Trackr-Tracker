@@ -16,8 +16,9 @@ test("corrections: the firm's own date replaces a wrong one on every copy, and c
         // The same Workday job, with /en-US and a different path: still M&G's R20891.
         L("trackr:mg", "M&G", "Technology Internship", { url: "https://mgpru.wd3.myworkdayjobs.com/en-US/mandgprudential/job/London/Technology-Internship--London-_R20891", deadline: "2027-01-04" }),
         L("trackr:ow", "Oliver Wyman", "Summer Internship 2027", { url: "https://careers.marsh.com/global/en/job/R_363389/Oliver-Wyman-Summer-Internship-2027-London" }),
-        L("trackr:bar", "Barclays", "2027 Retail, Business and Customer Banking Summer Internship Programme - Manchester", {
-          url: "https://barclays.wd3.myworkdayjobs.com/External_Career_Site_Barclays/job/Manchester-4-Piccadilly-Place/XMLNAME-2027-Retail--Business-and-Customer-Banking-Summer-Internship-Programme-Manchester_JR-0000129188",
+        // By its job number, whatever a site calls it.
+        L("trackr:bar", "Barclays", "Quantitative Finance Off-Cycle Internship 2027", {
+          url: "https://barclays.wd3.myworkdayjobs.com/en-US/External_Career_Site_Barclays/job/Canary-Wharf-1-Churchill-Place/Quantitative-Finance-Associate-Off-Cycle-Internship-Programme-2027-London_JR-0000124685",
           deadline: "2026-12-19",
         }),
         L("trackr:other", "M&G", "Technology Internship (Stirling)", { url: "https://mgpru.wd3.myworkdayjobs.com/mandgprudential/job/Stirling/Technology-Internship--Stirling-_R20892", deadline: "2026-12-31" }),

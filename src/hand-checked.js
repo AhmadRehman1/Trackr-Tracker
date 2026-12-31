@@ -278,7 +278,22 @@ export const CHECKED_28_DEC = [
   { firm: "A&O Shearman", title: "Summer Internship 2027", url: "https://www.aoshearman.com/en/careers", closed: true },
 ];
 
+// Checked 31 Dec 2026: what a student reading the firm's page needs to know first (dates in src/checked-dates.js).
+const OLD_DATE = "Its page still gives an old closing date, 25 September";
+const BARCLAYS_DATA_YEARS = { first: false, quote: "you must be in your penultimate year of university" };
+export const CHECKED_31_DEC = [
+  { firm: "Barclays", title: "2027 Customer and Digital - Data Science Summer Internship Programme Glasgow", url: "https://barclays.wd3.myworkdayjobs.com/External_Career_Site_Barclays/job/Glasgow-Campus/XMLNAME-2027-Customer-and-Digital---Data-Science-Summer-Internship-Programme-Glasgow_JR-0000129291", years: BARCLAYS_DATA_YEARS, details: `Advertised again on 8 December · ${OLD_DATE}` },
+  { firm: "Barclays", title: "2027 Customer and Digital - Data Science Summer Internship Programme London", url: "https://barclays.wd3.myworkdayjobs.com/External_Career_Site_Barclays/job/Canary-Wharf-1-Churchill-Place/XMLNAME-2027-Customer-and-Digital---Data-Science-Summer-Internship-Programme-London_JR-0000129301", years: BARCLAYS_DATA_YEARS, details: `Advertised again on 15 December · ${OLD_DATE}` },
+  // Lloyds' own adverts for the two Higherin has under a slightly different title, so each is listed once.
+  { firm: "Lloyds Banking Group", title: "Software Engineer Industrial Placement - Bristol", url: "https://higherin.com/jobs/44408/lloyds-banking-group/software-engineer-industrial-placement-bristol", newUrl: "https://lbg.wd3.myworkdayjobs.com/Undergraduate_careers/job/Bristol/Software-Engineering-Industrial-Placement--Bristol-_163354-1" },
+  { firm: "Lloyds Banking Group", title: "Software Engineer Industrial Placement - Edinburgh", url: "https://higherin.com/jobs/44406/lloyds-banking-group/software-engineer-industrial-placement-edinburgh", newUrl: "https://lbg.wd3.myworkdayjobs.com/Undergraduate_careers/job/Edinburgh/Software-Engineering-Industrial-Placement---Edinburgh-_163359-1" },
+  // "You will either be in the final year of your undergraduate studies, or a current Master's or PhD student in Economics", and "Students
+  // in the 2nd year of their undergraduate studies should apply the following academic year". Most summer internships are for that year.
+  { firm: "NERA", title: "Summer Internship 2027", url: "https://careers.marsh.com/global/en/job/R_363208/NERA-Summer-Intern-2027-London", years: { first: false, quote: "in the final year of your undergraduate studies" }, details: "For final-year undergraduates, or master’s and PhD students in economics" },
+];
+
 export const HAND_CHECKS = [
+  ["2026-12-31", CHECKED_31_DEC],
   ["2026-12-28", CHECKED_28_DEC],
   ["2026-12-24", CHECKED_24_DEC],
   ["2026-12-22", [...CHECKED_22_DEC, ...FOR_SCHOOLS_22_DEC, ...YEARS_22_DEC, ...NOT_UK_22_DEC]],

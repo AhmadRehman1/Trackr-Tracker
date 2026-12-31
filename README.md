@@ -560,7 +560,7 @@ minutes), saves what it found in
 nothing else changed; otherwise it prints the commands). The daily run then
 uses the file instead of asking Workday. Run it every week or two while
 programmes are opening (October to February); after 10 days the morning email
-reminds you, and after 45 days the file isn't used. Not on a VPN or a
+reminds you, and a board read more than 45 days ago isn't used. Not on a VPN or a
 university network: those can be turned away too, and then nothing is saved.
 
 ### Tracker website

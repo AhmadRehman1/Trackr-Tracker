@@ -1,5 +1,5 @@
 {
- "at": "2026-12-20T12:00:00.000Z",
+ "at": "2026-12-31T12:00:00.000Z",
  "from": "hand check (docs/chrome-workday-check-prompt.md)",
  "boards": {
   "mmc/Careers": {
@@ -9,16 +9,16 @@
      "id": "workday-mmc-363208-2",
      "company": "Marsh McLennan",
      "title": "NERA Summer Internship 2027 - London",
-     "url": "https://mmc.wd1.myworkdayjobs.com/careers/job/London---St-Botolph/NERA-Summer-Intern-2027---London_R_363208-2",
+     "url": "https://mmc.wd1.myworkdayjobs.com/Careers/job/London---St-Botolph/NERA-Summer-Intern-2027---London_R_363208-2",
      "direct": true,
      "kind": "Summer internship",
      "wide": true,
      "deadline": null,
-     "details": "London - St. Botolph",
+     "details": "London",
      "application": null,
      "years": {
       "first": false,
-      "quote": "in the final year of your undergraduate studies, or a current Master's",
+      "quote": "in the final year of your undergraduate studies",
       "from": "listing"
      },
      "described": true
@@ -27,16 +27,16 @@
      "id": "workday-mmc-363389",
      "company": "Marsh McLennan",
      "title": "Oliver Wyman - Summer Internship 2027 - London",
-     "url": "https://mmc.wd1.myworkdayjobs.com/careers/job/London---Baker/Oliver-Wyman---Summer-Internship-2027---London_R_363389",
+     "url": "https://mmc.wd1.myworkdayjobs.com/Careers/job/London---Baker/Oliver-Wyman---Summer-Internship-2027---London_R_363389",
      "direct": true,
      "kind": "Summer internship",
      "wide": true,
      "deadline": "2027-01-15",
-     "details": "London - Baker",
+     "details": "London",
      "application": null,
      "years": {
       "first": false,
-      "quote": "Penultimate year students currently pursuing a Bachelor",
+      "quote": "Penultimate year students",
       "from": "listing"
      },
      "described": true
@@ -45,16 +45,16 @@
      "id": "workday-mmc-375360",
      "company": "Marsh McLennan",
      "title": "Marsh Summer Internship Programme 2027 - WEX Programme Fast Track",
-     "url": "https://mmc.wd1.myworkdayjobs.com/careers/job/London---Tower-Place-East/Marsh-Summer-Internship-Programme-2027---WEX-Programme-Fast-Track_R_375360",
+     "url": "https://mmc.wd1.myworkdayjobs.com/Careers/job/London---Tower-Place-East/Marsh-Summer-Internship-Programme-2027---WEX-Programme-Fast-Track_R_375360",
      "direct": true,
      "kind": "Summer internship",
      "wide": true,
      "deadline": null,
-     "details": "London - Tower Place East",
+     "details": "London",
      "application": null,
      "years": {
       "first": false,
-      "quote": "designed for penultimate-year university students",
+      "quote": "penultimate-year university students",
       "from": "listing"
      },
      "described": true
@@ -63,16 +63,16 @@
      "id": "workday-mmc-364984",
      "company": "Marsh McLennan",
      "title": "Oliver Wyman - Data & Analytics Summer Internship 2027 - Newcastle",
-     "url": "https://mmc.wd1.myworkdayjobs.com/careers/job/Newcastle---Bank/Oliver-Wyman---Data---Analytics-Summer-Internship-2027---Newcastle_R_364984",
+     "url": "https://mmc.wd1.myworkdayjobs.com/Careers/job/Newcastle---Bank/Oliver-Wyman---Data---Analytics-Summer-Internship-2027---Newcastle_R_364984",
      "direct": true,
      "kind": "Summer internship",
      "wide": true,
      "deadline": "2027-01-15",
-     "details": "Newcastle - Bank",
+     "details": "Newcastle",
      "application": null,
      "years": {
       "first": false,
-      "quote": "Applicants in their penultimate year of study in a quantitative/STEM discipline",
+      "quote": "in their penultimate year of study",
       "from": "listing"
      },
      "described": true
@@ -81,25 +81,87 @@
   },
   "mufgub/MUFG-Careers": {
    "company": "MUFG",
-   "entries": [
-    {
-     "id": "workday-mufgub-10081210-WD-1",
-     "company": "MUFG",
-     "title": "2027 UK MUFG Work Experience Programme",
-     "url": "https://mufgub.wd3.myworkdayjobs.com/MUFG-Careers/job/London/XMLNAME-2027-UK-MUFG-Work-Experience-Programme_10081210-WD-1",
-     "direct": true,
-     "kind": "Spring week",
-     "deadline": "2027-01-17",
-     "details": "London",
-     "application": null,
-     "years": null,
-     "described": true
-    }
-   ]
+   "entries": []
+  },
+  "mufgub/MUFG-EarlyCareers": {
+   "company": "MUFG",
+   "entries": []
   },
   "citi/2": {
    "company": "Citi",
    "entries": [
+    {
+     "id": "workday-citi-261002927",
+     "company": "Citi",
+     "title": "Technology - Application Development, Placement Analyst, Belfast 2027",
+     "url": "https://citi.wd5.myworkdayjobs.com/2/job/Belfast--United-Kingdom/Technology---Application-Development--Placement-Analyst--Belfast-2027_261002927",
+     "direct": true,
+     "kind": "Placement",
+     "wide": true,
+     "deadline": "2027-01-08",
+     "details": "Belfast",
+     "application": null,
+     "years": {
+      "first": true,
+      "quote": "Graduation between Dec 2028 and July 2029",
+      "from": "listing"
+     },
+     "described": true
+    },
+    {
+     "id": "workday-citi-26993182",
+     "company": "Citi",
+     "title": "Banking, Financing, Summer Analyst, London - United Kingdom 2027",
+     "url": "https://citi.wd5.myworkdayjobs.com/2/job/London--United-Kingdom/Banking--Financing--Summer-Analyst--London---United-Kingdom-2027_26993182",
+     "direct": true,
+     "kind": "Summer internship",
+     "wide": true,
+     "deadline": null,
+     "details": "London",
+     "application": null,
+     "years": {
+      "first": false,
+      "quote": "penultimate/final year of university",
+      "from": "listing"
+     },
+     "described": true
+    },
+    {
+     "id": "workday-citi-261006361",
+     "company": "Citi",
+     "title": "Human Resources - Summer Analyst, United Kingdom - Belfast, 2027",
+     "url": "https://citi.wd5.myworkdayjobs.com/2/job/Belfast--United-Kingdom/Human-Resources---Summer-Analyst--United-Kingdom---Belfast--2027_261006361",
+     "direct": true,
+     "kind": "Summer internship",
+     "wide": true,
+     "deadline": null,
+     "details": "Belfast",
+     "application": null,
+     "years": {
+      "first": false,
+      "quote": "Bachelor's degree in Summer 2028",
+      "from": "listing"
+     },
+     "described": true
+    },
+    {
+     "id": "workday-citi-26994966",
+     "company": "Citi",
+     "title": "Client - Citi Research, Summer Analyst, London - United Kingdom, 2027",
+     "url": "https://citi.wd5.myworkdayjobs.com/2/job/London--United-Kingdom/Client---Citi-Research--Summer-Analyst--London---United-Kingdom--2027_26994966",
+     "direct": true,
+     "kind": "Summer internship",
+     "wide": true,
+     "deadline": null,
+     "details": "London",
+     "application": null,
+     "years": {
+      "first": false,
+      "quote": "graduating in Summer 2028",
+      "from": "listing"
+     },
+     "described": true
+    },
     {
      "id": "workday-citi-26998422",
      "company": "Citi",
@@ -109,11 +171,11 @@
      "kind": "Summer internship",
      "wide": true,
      "deadline": null,
-     "details": "London United Kingdom",
+     "details": "London",
      "application": null,
      "years": {
       "first": false,
-      "quote": "You are in your penultimate/final year of university",
+      "quote": "penultimate/final year of university",
       "from": "listing"
      },
      "described": true
@@ -128,37 +190,37 @@
    "company": "Barclays",
    "entries": [
     {
-     "id": "workday-barclays-JR-0000124716",
+     "id": "workday-barclays-JR-0000129301",
      "company": "Barclays",
-     "title": "Sales, Trading and Structuring Off Cycle Internship Programme 2027 London",
-     "url": "https://barclays.wd3.myworkdayjobs.com/External_Career_Site_Barclays/job/Canary-Wharf-1-Churchill-Place/Sales--Trading-and-Structuring-Off-Cycle-Internship-Programme-2027-London_JR-0000124716",
+     "title": "2027 Customer and Digital - Data Science Summer Internship Programme London",
+     "url": "https://barclays.wd3.myworkdayjobs.com/External_Career_Site_Barclays/job/Canary-Wharf-1-Churchill-Place/XMLNAME-2027-Customer-and-Digital---Data-Science-Summer-Internship-Programme-London_JR-0000129301",
      "direct": true,
-     "kind": "Off-cycle internship",
+     "kind": "Summer internship",
      "wide": true,
-     "deadline": null,
-     "details": "Canary Wharf, 1 Churchill Place",
+     "deadline": "2027-02-26",
+     "details": "London",
      "application": null,
      "years": {
       "first": false,
-      "quote": "must be in your penultimate or final year of your degree",
+      "quote": "penultimate year of university. You must be graduating in 2028",
       "from": "listing"
      },
      "described": true
     },
     {
-     "id": "workday-barclays-JR-0000124685",
+     "id": "workday-barclays-JR-0000129291",
      "company": "Barclays",
-     "title": "Quantitative Finance Associate Off Cycle Internship Programme 2027 London",
-     "url": "https://barclays.wd3.myworkdayjobs.com/External_Career_Site_Barclays/job/Canary-Wharf-1-Churchill-Place/Quantitative-Finance-Associate-Off-Cycle-Internship-Programme-2027-London_JR-0000124685",
+     "title": "2027 Customer and Digital - Data Science Summer Internship Programme Glasgow",
+     "url": "https://barclays.wd3.myworkdayjobs.com/External_Career_Site_Barclays/job/Glasgow-Campus/XMLNAME-2027-Customer-and-Digital---Data-Science-Summer-Internship-Programme-Glasgow_JR-0000129291",
      "direct": true,
-     "kind": "Off-cycle internship",
+     "kind": "Summer internship",
      "wide": true,
-     "deadline": null,
-     "details": "Canary Wharf, 1 Churchill Place",
+     "deadline": "2027-01-15",
+     "details": "Glasgow",
      "application": null,
      "years": {
       "first": false,
-      "quote": "completed (or be in your final year of) a postgraduate qualification",
+      "quote": "penultimate year of university. You must be graduating in 2028",
       "from": "listing"
      },
      "described": true
@@ -172,11 +234,47 @@
      "kind": "Summer internship",
      "wide": true,
      "deadline": null,
-     "details": "Canary Wharf, 1 Churchill Place",
+     "details": "London",
      "application": null,
      "years": {
       "first": false,
-      "quote": "looking for students in their penultimate year from any academic background",
+      "quote": "students in their penultimate year from any academic background",
+      "from": "listing"
+     },
+     "described": true
+    },
+    {
+     "id": "workday-barclays-JR-0000124716",
+     "company": "Barclays",
+     "title": "Sales, Trading and Structuring Off Cycle Internship Programme 2027 London",
+     "url": "https://barclays.wd3.myworkdayjobs.com/External_Career_Site_Barclays/job/Canary-Wharf-1-Churchill-Place/Sales--Trading-and-Structuring-Off-Cycle-Internship-Programme-2027-London_JR-0000124716",
+     "direct": true,
+     "kind": "Off-cycle internship",
+     "wide": true,
+     "deadline": null,
+     "details": "London",
+     "application": null,
+     "years": {
+      "first": false,
+      "quote": "penultimate or final year of your degree",
+      "from": "listing"
+     },
+     "described": true
+    },
+    {
+     "id": "workday-barclays-JR-0000124685",
+     "company": "Barclays",
+     "title": "Quantitative Finance Associate Off Cycle Internship Programme 2027 London",
+     "url": "https://barclays.wd3.myworkdayjobs.com/External_Career_Site_Barclays/job/Canary-Wharf-1-Churchill-Place/Quantitative-Finance-Associate-Off-Cycle-Internship-Programme-2027-London_JR-0000124685",
+     "direct": true,
+     "kind": "Off-cycle internship",
+     "wide": true,
+     "deadline": null,
+     "details": "London",
+     "application": null,
+     "years": {
+      "first": false,
+      "quote": "Master's degree or higher",
       "from": "listing"
      },
      "described": true
@@ -191,16 +289,201 @@
    "company": "Santander",
    "entries": []
   },
+  "lbg/Undergraduate_careers": {
+   "company": "Lloyds Banking Group",
+   "entries": [
+    {
+     "id": "workday-lbg-164881",
+     "company": "Lloyds Banking Group",
+     "title": "Consumer Internship (Bristol)",
+     "url": "https://lbg.wd3.myworkdayjobs.com/Undergraduate_careers/job/Bristol/Consumer-Internship--Bristol-_164881",
+     "direct": true,
+     "kind": "Summer internship",
+     "wide": true,
+     "deadline": "2027-01-10",
+     "details": "Bristol",
+     "application": null,
+     "years": {
+      "first": false,
+      "quote": "Be in your penultimate year at university.",
+      "from": "listing"
+     },
+     "described": true
+    },
+    {
+     "id": "workday-lbg-163354-1",
+     "company": "Lloyds Banking Group",
+     "title": "Software Engineering Industrial Placement (Bristol)",
+     "url": "https://lbg.wd3.myworkdayjobs.com/Undergraduate_careers/job/Bristol/Software-Engineering-Industrial-Placement--Bristol-_163354-1",
+     "direct": true,
+     "kind": "Placement",
+     "wide": true,
+     "deadline": "2027-01-10",
+     "details": "Bristol",
+     "application": null,
+     "years": {
+      "first": false,
+      "quote": "Be in your penultimate year at university.",
+      "from": "listing"
+     },
+     "described": true
+    },
+    {
+     "id": "workday-lbg-163359-1",
+     "company": "Lloyds Banking Group",
+     "title": "Software Engineering Industrial Placement (Edinburgh)",
+     "url": "https://lbg.wd3.myworkdayjobs.com/Undergraduate_careers/job/Edinburgh/Software-Engineering-Industrial-Placement---Edinburgh-_163359-1",
+     "direct": true,
+     "kind": "Placement",
+     "wide": true,
+     "deadline": "2027-01-10",
+     "details": "Edinburgh",
+     "application": null,
+     "years": {
+      "first": false,
+      "quote": "Be in your penultimate year at university.",
+      "from": "listing"
+     },
+     "described": true
+    },
+    {
+     "id": "workday-lbg-163481",
+     "company": "Lloyds Banking Group",
+     "title": "Wealth & Insurance Industrial Placement (Edinburgh)",
+     "url": "https://lbg.wd3.myworkdayjobs.com/Undergraduate_careers/job/Edinburgh/Wealth---Insurance-Industrial-Placement--Edinburgh-_163481",
+     "direct": true,
+     "kind": "Placement",
+     "wide": true,
+     "deadline": "2027-01-10",
+     "details": "Edinburgh",
+     "application": null,
+     "years": {
+      "first": false,
+      "quote": "Be in your penultimate year at university.",
+      "from": "listing"
+     },
+     "described": true
+    },
+    {
+     "id": "workday-lbg-163483-1",
+     "company": "Lloyds Banking Group",
+     "title": "Product & Partnerships Industrial Placement (Leeds)",
+     "url": "https://lbg.wd3.myworkdayjobs.com/Undergraduate_careers/job/Leeds-Wellington-Place/Product---Partnerships-Industrial-Placement---Leeds-_163483-1",
+     "direct": true,
+     "kind": "Placement",
+     "wide": true,
+     "deadline": "2027-01-10",
+     "details": "Leeds",
+     "application": null,
+     "years": {
+      "first": false,
+      "quote": "Be in your penultimate year at university.",
+      "from": "listing"
+     },
+     "described": true
+    },
+    {
+     "id": "workday-lbg-163479-1",
+     "company": "Lloyds Banking Group",
+     "title": "Product & Partnerships Industrial Placement (Cardiff)",
+     "url": "https://lbg.wd3.myworkdayjobs.com/Undergraduate_careers/job/Cardiff-John-Street/Product---Partnerships-Industrial-Placement---Cardiff-_163479-1",
+     "direct": true,
+     "kind": "Placement",
+     "wide": true,
+     "deadline": "2027-01-10",
+     "details": "Cardiff",
+     "application": null,
+     "years": {
+      "first": false,
+      "quote": "Be in your penultimate year at university.",
+      "from": "listing"
+     },
+     "described": true
+    },
+    {
+     "id": "workday-lbg-163488-1",
+     "company": "Lloyds Banking Group",
+     "title": "Product & Partnerships Industrial Placement (Chester)",
+     "url": "https://lbg.wd3.myworkdayjobs.com/Undergraduate_careers/job/Chester/Product---Partnerships-Industrial-Placement---Chester-_163488-1",
+     "direct": true,
+     "kind": "Placement",
+     "wide": true,
+     "deadline": "2027-01-10",
+     "details": "Chester",
+     "application": null,
+     "years": {
+      "first": false,
+      "quote": "Be in your penultimate year at university.",
+      "from": "listing"
+     },
+     "described": true
+    },
+    {
+     "id": "workday-lbg-163467-1",
+     "company": "Lloyds Banking Group",
+     "title": "Product & Partnerships Industrial Placement (Manchester)",
+     "url": "https://lbg.wd3.myworkdayjobs.com/Undergraduate_careers/job/Manchester/Product---Partnerships-Industrial-Placement---Manchester-_163467-1",
+     "direct": true,
+     "kind": "Placement",
+     "wide": true,
+     "deadline": "2027-01-10",
+     "details": "Manchester",
+     "application": null,
+     "years": {
+      "first": false,
+      "quote": "Be in your penultimate year at university.",
+      "from": "listing"
+     },
+     "described": true
+    },
+    {
+     "id": "workday-lbg-166436",
+     "company": "Lloyds Banking Group",
+     "title": "Imperial Work Placements - Regional",
+     "url": "https://lbg.wd3.myworkdayjobs.com/Undergraduate_careers/job/Leeds-Wellington-Place/Imperial-Work-Placements---Regional_166436",
+     "direct": true,
+     "kind": "Placement",
+     "wide": true,
+     "deadline": "2027-01-07",
+     "details": "Leeds; Bristol; Edinburgh; Halifax",
+     "application": null,
+     "years": {
+      "first": false,
+      "quote": "studying for your MSc",
+      "from": "listing"
+     },
+     "described": true
+    },
+    {
+     "id": "workday-lbg-166432",
+     "company": "Lloyds Banking Group",
+     "title": "Imperial Work Placements",
+     "url": "https://lbg.wd3.myworkdayjobs.com/Undergraduate_careers/job/London/Imperial-Work-Placements_166432",
+     "direct": true,
+     "kind": "Placement",
+     "wide": true,
+     "deadline": "2027-01-07",
+     "details": "London",
+     "application": null,
+     "years": {
+      "first": false,
+      "quote": "studying for your MSc",
+      "from": "listing"
+     },
+     "described": true
+    }
+   ]
+  },
   "lbg/lbg_Careers": {
    "company": "Lloyds Banking Group",
    "entries": []
   },
   "rbs/RBS": {
-   "company": "NatWest Group",
+   "company": "NatWest",
    "entries": [
     {
      "id": "workday-rbs-R-00285744",
-     "company": "NatWest Group",
+     "company": "NatWest",
      "title": "Finance - Internship",
      "url": "https://rbs.wd3.myworkdayjobs.com/RBS/job/Edinburgh/Finance---Internship_R-00285744",
      "direct": true,
@@ -211,14 +494,14 @@
      "application": null,
      "years": {
       "first": false,
-      "quote": "you'll need: To be in your penultimate year of university (internship type not stated on page)",
+      "quote": "To be in your penultimate year of university",
       "from": "listing"
      },
      "described": true
     },
     {
      "id": "workday-rbs-R-00285733",
-     "company": "NatWest Group",
+     "company": "NatWest",
      "title": "Engineering - Internship",
      "url": "https://rbs.wd3.myworkdayjobs.com/RBS/job/Edinburgh/Engineering----Internship_R-00285733",
      "direct": true,
@@ -229,7 +512,7 @@
      "application": null,
      "years": {
       "first": false,
-      "quote": "you'll need: To be in your penultimate year of university (internship type not stated on page)",
+      "quote": "To be in your penultimate year of university",
       "from": "listing"
      },
      "described": true
@@ -238,23 +521,28 @@
   },
   "statestreet/Global": {
    "company": "State Street",
-   "entries": []
+   "entries": [],
+   "keptFrom": "2026-12-20T12:00:00.000Z"
   },
   "ntrs/northerntrust": {
    "company": "Northern Trust",
-   "entries": []
+   "entries": [],
+   "keptFrom": "2026-12-20T12:00:00.000Z"
   },
   "wf/WellsFargoJobs": {
    "company": "Wells Fargo",
-   "entries": []
+   "entries": [],
+   "keptFrom": "2026-12-20T12:00:00.000Z"
   },
   "rbc/RBCGLOBAL1": {
    "company": "RBC Capital Markets",
-   "entries": []
+   "entries": [],
+   "keptFrom": "2026-12-20T12:00:00.000Z"
   },
   "bmo/Campus": {
    "company": "BMO",
-   "entries": []
+   "entries": [],
+   "keptFrom": "2026-12-20T12:00:00.000Z"
   },
   "td/TD_Bank_Careers": {
    "company": "TD Securities",
@@ -273,19 +561,23 @@
      "years": null,
      "described": true
     }
-   ]
+   ],
+   "keptFrom": "2026-12-20T12:00:00.000Z"
   },
   "mq/CareersatMQ": {
    "company": "Macquarie Group",
-   "entries": []
+   "entries": [],
+   "keptFrom": "2026-12-20T12:00:00.000Z"
   },
   "rothschildandco/Rothschildandco_Lateral": {
    "company": "Rothschild & Co",
-   "entries": []
+   "entries": [],
+   "keptFrom": "2026-12-20T12:00:00.000Z"
   },
   "moelis/Experienced-Hires": {
    "company": "Moelis & Company",
-   "entries": []
+   "entries": [],
+   "keptFrom": "2026-12-20T12:00:00.000Z"
   },
   "hl/Campus": {
    "company": "Houlihan Lokey",
@@ -321,15 +613,18 @@
      "years": null,
      "described": true
     }
-   ]
+   ],
+   "keptFrom": "2026-12-20T12:00:00.000Z"
   },
   "pjtpartners/Careers": {
    "company": "PJT Partners",
-   "entries": []
+   "entries": [],
+   "keptFrom": "2026-12-20T12:00:00.000Z"
   },
   "blackstone/Blackstone_Careers": {
    "company": "Blackstone",
-   "entries": []
+   "entries": [],
+   "keptFrom": "2026-12-20T12:00:00.000Z"
   },
   "carlyle/Carlyle": {
    "company": "Carlyle",
@@ -348,15 +643,18 @@
      "years": null,
      "described": true
     }
-   ]
+   ],
+   "keptFrom": "2026-12-20T12:00:00.000Z"
   },
   "blackrock/BlackRock_Professional": {
    "company": "BlackRock",
-   "entries": []
+   "entries": [],
+   "keptFrom": "2026-12-20T12:00:00.000Z"
   },
   "fil/001": {
    "company": "Fidelity International",
-   "entries": []
+   "entries": [],
+   "keptFrom": "2026-12-20T12:00:00.000Z"
   },
   "pimco/pimco-careers": {
    "company": "PIMCO",
@@ -375,11 +673,13 @@
      "years": null,
      "described": true
     }
-   ]
+   ],
+   "keptFrom": "2026-12-20T12:00:00.000Z"
   },
   "abrdn/abrdn": {
    "company": "abrdn",
-   "entries": []
+   "entries": [],
+   "keptFrom": "2026-12-20T12:00:00.000Z"
   },
   "mgpru/mandgprudential": {
    "company": "M&G",
@@ -492,19 +792,23 @@
      },
      "described": true
     }
-   ]
+   ],
+   "keptFrom": "2026-12-20T12:00:00.000Z"
   },
   "jupiteram/Jupiter_Careers": {
    "company": "Jupiter Asset Management",
-   "entries": []
+   "entries": [],
+   "keptFrom": "2026-12-20T12:00:00.000Z"
   },
   "wellington/Campus": {
    "company": "Wellington Management",
-   "entries": []
+   "entries": [],
+   "keptFrom": "2026-12-20T12:00:00.000Z"
   },
   "ameriprise/Ameriprise": {
    "company": "Columbia Threadneedle",
-   "entries": []
+   "entries": [],
+   "keptFrom": "2026-12-20T12:00:00.000Z"
   },
   "gresearch/G-Research": {
    "company": "G-Research",
@@ -655,7 +959,8 @@
      },
      "described": true
     }
-   ]
+   ],
+   "keptFrom": "2026-12-20T12:00:00.000Z"
   },
   "brevanhoward/BH_ExternalCareers": {
    "company": "Brevan Howard",
@@ -714,51 +1019,63 @@
      },
      "described": true
     }
-   ]
+   ],
+   "keptFrom": "2026-12-20T12:00:00.000Z"
   },
   "aviva/External": {
    "company": "Aviva",
-   "entries": []
+   "entries": [],
+   "keptFrom": "2026-12-20T12:00:00.000Z"
   },
   "hiscox/Hiscox_External_Site": {
    "company": "Hiscox",
-   "entries": []
+   "entries": [],
+   "keptFrom": "2026-12-20T12:00:00.000Z"
   },
   "aig/aig": {
    "company": "AIG",
-   "entries": []
+   "entries": [],
+   "keptFrom": "2026-12-20T12:00:00.000Z"
   },
   "lseg/Careers": {
    "company": "LSEG",
-   "entries": []
+   "entries": [],
+   "keptFrom": "2026-12-20T12:00:00.000Z"
   },
   "spgi/SPGI_Careers": {
    "company": "S&P Global",
-   "entries": []
+   "entries": [],
+   "keptFrom": "2026-12-20T12:00:00.000Z"
   },
   "cmegroup/cme_careers": {
    "company": "CME Group",
-   "entries": []
+   "entries": [],
+   "keptFrom": "2026-12-20T12:00:00.000Z"
   },
   "mastercard/Campus": {
    "company": "Mastercard",
-   "entries": []
+   "entries": [],
+   "keptFrom": "2026-12-20T12:00:00.000Z"
   },
   "visa/Visa": {
    "company": "Visa",
-   "entries": []
+   "entries": [],
+   "keptFrom": "2026-12-20T12:00:00.000Z"
   },
   "hargreaveslansdown/hargreaveslansdown": {
    "company": "Hargreaves Lansdown",
-   "entries": []
+   "entries": [],
+   "keptFrom": "2026-12-20T12:00:00.000Z"
   },
   "fticonsulting/fticonsultingcareers": {
    "company": "FTI Consulting",
-   "entries": []
+   "entries": [],
+   "keptFrom": "2026-12-20T12:00:00.000Z"
   },
   "accenture/accentureCareers": {
    "company": "Accenture",
-   "entries": []
+   "entries": [],
+   "keptFrom": "2026-12-20T12:00:00.000Z"
   }
  }
 }

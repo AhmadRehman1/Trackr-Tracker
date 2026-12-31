@@ -5,10 +5,11 @@
 //   node scripts/workday-from-csv.mjs trackr-workday-check.csv [YYYY-MM-DD]
 //
 // The date is when the check was done (today if left out). A board with a
-// NONE row has no student programmes; a board with only NOT_CHECKED rows, or
-// none at all, is left out, so the daily run asks it as before. Programmes
-// already past their closing date are left out.
-import { readFileSync, writeFileSync } from "node:fs";
+// NONE row has no student programmes. A board with only NOT_CHECKED rows, or
+// none at all (the check can be done in several sittings), keeps what the file
+// already had, marked with the day that was read. Programmes already past
+// their closing date are left out.
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { WORKDAY_SNAPSHOT } from "../src/sources/firm-boards.js";
 
 const KINDS = {
@@ -71,18 +72,27 @@ export function snapshotFromRows(rows, day) {
       id: `workday-${tenant}-${ref}`,
       company: r.firm,
       title: r.title,
-      url: r.url,
+      url: r.url.replace(/(\.myworkdayjobs\.com)\/[a-z]{2}-[A-Z]{2}\//, "$1/"),
       direct: true,
       kind,
       ...(WIDE.has(kind) ? { wide: true } : {}),
       deadline: /^\d{4}-\d\d-\d\d$/.test(r.deadline) ? r.deadline : null,
       details: r.location ?? "",
       application: null,
-      years: typeof who === "boolean" ? { first: who, quote: r.evidence.replace(/^"+|"+$/g, ""), from: "listing" } : null,
+      // Only the firm's words, which the site shows: the check's own notes come after them ("...; rolling, no deadline").
+      years: typeof who === "boolean" ? { first: who, quote: /"([^"]+)"/.exec(r.evidence)?.[1] ?? r.evidence, from: "listing" } : null,
       described: true,
     });
   }
   return { at: `${day}T12:00:00.000Z`, from: "hand check (docs/chrome-workday-check-prompt.md)", boards };
+}
+
+/** The file after a check that may not have reached every board: what it read, and the rest as they were (`keptFrom`, as scripts/workday.mjs marks them). */
+export function addToSnapshot(old, read) {
+  const kept = Object.entries(old?.boards ?? {})
+    .filter(([key, b]) => !read.boards[key] && b.entries)
+    .map(([key, b]) => [key, { ...b, keptFrom: b.keptFrom ?? old.at }]);
+  return { ...read, boards: { ...read.boards, ...Object.fromEntries(kept) } };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
@@ -91,8 +101,11 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     console.error("Usage: node scripts/workday-from-csv.mjs trackr-workday-check.csv [YYYY-MM-DD]");
     process.exit(1);
   }
-  const snap = snapshotFromRows(parseCsv(readFileSync(file, "utf8")), day);
+  const read = snapshotFromRows(parseCsv(readFileSync(file, "utf8")), day);
+  const snap = addToSnapshot(existsSync(WORKDAY_SNAPSHOT.path) ? JSON.parse(readFileSync(WORKDAY_SNAPSHOT.path, "utf8")) : null, read);
   writeFileSync(WORKDAY_SNAPSHOT.path, `${JSON.stringify(snap, null, 1)}\n`);
-  const boards = Object.values(snap.boards);
-  console.log(`${boards.length} boards, ${boards.reduce((n, b) => n + b.entries.length, 0)} programmes still open, saved in data/workday.json.`);
+  const say = (boards) => `${boards.length} boards, ${boards.reduce((n, b) => n + b.entries.length, 0)} programmes`;
+  console.log(`${say(Object.values(read.boards))} still open, saved in data/workday.json.`);
+  const kept = Object.values(snap.boards).filter((b) => b.keptFrom);
+  if (kept.length) console.log(`Not in this check, so kept as they were last read: ${say(kept)} (${kept.map((b) => `${b.company}, ${b.keptFrom.slice(0, 10)}`).join("; ")}).`);
 }

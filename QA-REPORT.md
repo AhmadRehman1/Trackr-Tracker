@@ -1212,3 +1212,19 @@ The iPhone check that finished red just after #193 was merged.
 - **The database:** migration 0029 adds `listings.opened_on` and `progress.opened_told`. Both start empty, so nothing already open is announced.
 - **Tests:** what opened, once and never twice; the next morning with and without it; who isn't told; both kinds of news in one email; and a whole refresh telling the website and emailing nobody. The 6pm email's earlier test, from the scheduler to the inbox, passes with only the words of its log line changed.
 - npm test: 911 passing. Browser tests, desktop and Android: 507 passing, 17 skipped.
+
+## The Workday check, first sitting (31 Dec 2026)
+
+- **What came.** Ahmad read 11 of the 89 Workday boards in Chrome (Marsh McLennan, MUFG's two, Citi, Morgan Stanley, Barclays, Deutsche Bank, Santander, Lloyds' two and NatWest). StoneX couldn't be checked: iCIMS, which runs its job site, has an outage, so its two internships stay off the list until their pages work again.
+- **It adds to the file now.** `scripts/workday-from-csv.mjs` used to replace `data/workday.json`, so a part-finished check lost the other boards' programmes. The 34 it didn't reach keep what was found on 20 December (23 programmes), with that day noted, for up to 45 days.
+- **New on the list:** five Lloyds placements (Wealth & Insurance in Edinburgh; Product & Partnerships in Leeds, Cardiff, Chester and Manchester), closing 10 January, and Barclays' data science internships in London (26 February) and Glasgow (15 January).
+- **Dates put right.** Lloyds' software placements in Bristol and Edinburgh close on 10 January, not 3 January: its own page says so, and the site had taken TargetJobs' earlier date. Citi's Belfast technology placement closes on 8 January; it had no date.
+- **Not closed after all.** The check had seven Barclays internships (Knutsford, Northampton and Manchester) as closed on 27 November, from the words on their pages. Barclays' own careers site has them live again from 30 November, and TargetJobs gives 31 December, so the five on the list stayed. Manchester's retail one had been taken off on 7 December for the same reason, by mistake. Their real end date still needs a look in a browser.
+- **The two data science ones** say 25 September in their text, and went up again on 8 and 15 December with new end dates. Each listing says so, or their pages would put people off.
+- **Taken off:** Barclays' Quantitative Finance Associate internship (a master's or higher). Lloyds' two Imperial placements (its MSc students only) weren't added.
+- **NERA's internship** says it's for final-year economics students and postgraduates, not second years. The listing does too now.
+- **Not announced twice.** When a firm's own advert takes the place of a job site's copy, it had counted as new. Six would have been in the next morning's emails again. They're added quietly now, unless the old copy wasn't open yet.
+- **How it was tested:** the day's real listings from the four job sites, put through the run's own steps before and after, with nothing sent. Before, it matched the live site, apart from four listings only the link check takes off.
+- **Only the firm's words are shown.** The site shows a quote for who each programme is for, from the check's evidence column, and this time that had notes after the quote ("Page conflict: End Date field says…"). Those are left out now.
+- **Tests:** a check in parts, boards by the day they were read, the quotes, what's listed and what isn't with each date, and a run that moves a programme to another site's listing without emailing anyone.
+- npm test: 917 passing. Browser tests, desktop and Android: 513 passing, 17 skipped.

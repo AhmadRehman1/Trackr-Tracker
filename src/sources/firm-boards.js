@@ -717,15 +717,18 @@ export async function tryBoard(link, { company, sectors } = {}) {
 // person's own computer isn't turned away, so `npm run workday`
 // (scripts/workday.mjs) reads every Workday board from there and saves what it
 // found in data/workday.json; the daily run uses that instead of asking
-// Workday itself. A board the file doesn't have (or a file older than
-// WORKDAY_SNAPSHOT.maxDays) is asked as before. After WORKDAY_SNAPSHOT.oldDays
-// the email says it's time to run it again.
+// Workday itself. A board the file doesn't have (or had read more than
+// WORKDAY_SNAPSHOT.maxDays ago) is asked as before. After WORKDAY_SNAPSHOT.oldDays
+// the run says it's time to read it again. One left out of the latest reading
+// keeps what the one before found, with the day that was (`keptFrom`).
 export const WORKDAY_SNAPSHOT = { path: new URL("../../data/workday.json", import.meta.url), maxDays: 45, oldDays: 10 };
 const boardKey = (b) => `${b.slug}/${b.site}`;
+/** How many days ago a board in the file was read. */
+const daysSinceRead = (snap, board, now) => (now - new Date(board.keptFrom ?? snap.at)) / 86_400_000;
 /** The boards found from listings' links that aren't in the list above. */
 const foundToRead = (found, now) => boardsToRead(found, { day: now.toISOString().slice(0, 10), known: KNOWN_BOARDS });
 
-/** data/workday.json, if it's there and not too old: { at, boards: { "<tenant>/<site>": { entries } } }, else null. */
+/** data/workday.json, with the boards read lately enough to use: { at, boards: { "<tenant>/<site>": { entries, keptFrom? } } }, or null if there are none. */
 export function readWorkdaySnapshot(now = new Date(), { path = WORKDAY_SNAPSHOT.path } = {}) {
   let snap;
   try {
@@ -733,8 +736,9 @@ export function readWorkdaySnapshot(now = new Date(), { path = WORKDAY_SNAPSHOT.
   } catch {
     return null;
   }
-  if (!snap?.at || !snap.boards || (now - new Date(snap.at)) / 86_400_000 > WORKDAY_SNAPSHOT.maxDays) return null;
-  return snap;
+  if (!snap?.at || !snap.boards) return null;
+  const boards = Object.entries(snap.boards).filter(([, b]) => daysSinceRead(snap, b, now) <= WORKDAY_SNAPSHOT.maxDays);
+  return boards.length ? { ...snap, boards: Object.fromEntries(boards) } : null;
 }
 
 /**
@@ -820,10 +824,10 @@ export default {
       warnings.push(`couldn't read ${unreadDescriptions} job description${unreadDescriptions === 1 ? "" : "s"}, so ${unreadDescriptions === 1 ? "that listing has" : "those listings have"} no closing date from ${unreadDescriptions === 1 ? "its" : "their"} text or year groups today`);
     }
     const workdayBoards = BOARDS.filter((b) => b.ats === "workday").length;
-    const saved = BOARDS.filter((b) => fromSnapshot(b)).length;
-    const days = snapshot ? Math.floor((now - new Date(snapshot.at)) / 86_400_000) : null;
-    if (snapshot && days >= WORKDAY_SNAPSHOT.oldDays) {
-      warnings.push(`The ${saved} Workday careers pages were last read on your computer ${days} days ago: run \`npm run workday\` there to bring them up to date.`);
+    const saved = BOARDS.filter((b) => fromSnapshot(b)).map((b) => Math.floor(daysSinceRead(snapshot, snapshot.boards[boardKey(b)], now)));
+    const old = saved.filter((days) => days >= WORKDAY_SNAPSHOT.oldDays);
+    if (old.length) {
+      warnings.push(`${old.length < saved.length ? `${old.length} of the` : "The"} ${saved.length} Workday careers pages were last read on your computer ${Math.max(...old)} days ago: run \`npm run workday\` there to bring them up to date.`);
     } else if (!snapshot && failures.some((f) => f.ats === "workday" && f.status === 429)) {
       warnings.push(`Workday turns away GitHub's servers, so its ${workdayBoards} careers pages weren't read: run \`npm run workday\` on your own computer to read them.`);
     }

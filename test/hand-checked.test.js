@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { applyHandChecks, CDR_SPRING_INSIGHT, CHECKED_18_DEC, CHECKED_20_DEC, CHECKED_22_DEC, CHECKED_24_DEC, CHECKED_28_DEC, FIXED_7_DEC, FOR_SCHOOLS_22_DEC, HAND_CHECKED, HAND_CHECKED_UNTIL, HAND_CHECKS, NOT_UK_22_DEC, YEARS_22_DEC } from "../src/hand-checked.js";
+import { applyHandChecks, CDR_SPRING_INSIGHT, CHECKED_18_DEC, CHECKED_20_DEC, CHECKED_22_DEC, CHECKED_24_DEC, CHECKED_28_DEC, CHECKED_31_DEC, FIXED_7_DEC, FOR_SCHOOLS_22_DEC, HAND_CHECKED, HAND_CHECKED_UNTIL, HAND_CHECKS, NOT_UK_22_DEC, YEARS_22_DEC } from "../src/hand-checked.js";
 import { CHECKED_5_DEC } from "../src/hand-checked-dec.js";
 import { firstYearsOf } from "../src/years.js";
 
@@ -41,7 +41,7 @@ test("applyHandChecks: checks go stale, so nothing applies after HAND_CHECKED_UN
 
 test("each check says what was found, once per listing; closed means nothing else", () => {
   assert.ok(NOW.toISOString().slice(0, 10) <= HAND_CHECKED_UNTIL);
-  for (const list of [HAND_CHECKED, CHECKED_5_DEC, FIXED_7_DEC, CHECKED_18_DEC, CHECKED_20_DEC, CHECKED_22_DEC, FOR_SCHOOLS_22_DEC, YEARS_22_DEC, NOT_UK_22_DEC, CHECKED_24_DEC, CHECKED_28_DEC]) {
+  for (const list of [HAND_CHECKED, CHECKED_5_DEC, FIXED_7_DEC, CHECKED_18_DEC, CHECKED_20_DEC, CHECKED_22_DEC, FOR_SCHOOLS_22_DEC, YEARS_22_DEC, NOT_UK_22_DEC, CHECKED_24_DEC, CHECKED_28_DEC, CHECKED_31_DEC]) {
     const seen = new Set();
     for (const c of list) {
       assert.ok(c.title && /^https?:\/\//.test(c.url), JSON.stringify(c));
@@ -55,10 +55,10 @@ test("each check says what was found, once per listing; closed means nothing els
       seen.add(key);
     }
   }
-  assert.deepEqual(HAND_CHECKS[0], { on: "2026-12-28", ...CHECKED_28_DEC[0] }, "the newest check first");
+  assert.deepEqual(HAND_CHECKS[0], { on: "2026-12-31", ...CHECKED_31_DEC[0] }, "the newest check first");
   // A listing is in one list only, so the order never hides a check.
   const keys = (list) => new Set(list.map((c) => `${c.title} ${c.url}`));
-  const [l, m, n, a, b, c] = [[...CHECKED_28_DEC, ...CHECKED_24_DEC, ...CHECKED_22_DEC, ...FOR_SCHOOLS_22_DEC, ...YEARS_22_DEC, ...NOT_UK_22_DEC], CHECKED_20_DEC, CHECKED_18_DEC, FIXED_7_DEC, CHECKED_5_DEC, HAND_CHECKED].map(keys);
+  const [l, m, n, a, b, c] = [[...CHECKED_31_DEC, ...CHECKED_28_DEC, ...CHECKED_24_DEC, ...CHECKED_22_DEC, ...FOR_SCHOOLS_22_DEC, ...YEARS_22_DEC, ...NOT_UK_22_DEC], CHECKED_20_DEC, CHECKED_18_DEC, FIXED_7_DEC, CHECKED_5_DEC, HAND_CHECKED].map(keys);
   for (const k of l) assert.ok(!m.has(k) && !n.has(k) && !a.has(k) && !b.has(k) && !c.has(k), `in two lists: ${k}`);
   for (const k of m) assert.ok(!n.has(k) && !a.has(k) && !b.has(k) && !c.has(k), `in two lists: ${k}`);
   for (const k of a) assert.ok(!b.has(k) && !c.has(k), `in two lists: ${k}`);
@@ -437,4 +437,70 @@ test("28 Dec: Addleshaw Goddard's schemes are open on its new site, Energia give
     ["https://pellfrischmann.com/our-careers/work-placements/", "Not open yet", null],
     ["https://careers.bakerhughes.com/global/en/Early-Careers-BakerHughes", "Not open yet", null],
   ]);
+});
+
+test("31 Dec: what the Workday check and the firms' own sites say, once each, in the firm's words", async () => {
+  const { dropCrossSourceDuplicates, dropClosed } = await import("../src/pipeline.js");
+  const { applyCorrections } = await import("../src/corrections.js");
+  const { snapshotFromRows } = await import("../scripts/workday-from-csv.mjs");
+  const now = new Date("2026-12-31T16:20:00Z");
+  // The rows of that day's check that these are about.
+  const row = (firm, board_url) => (title, job, location, kind, deadline = "", who_its_for = "penultimate", evidence = "") => ({ firm, board_url, title, url: `${board_url.replace(".com/", ".com/en-US/")}/job/${job}`, location, kind, deadline, who_its_for, evidence });
+  const lloydsRow = row("Lloyds Banking Group", "https://lbg.wd3.myworkdayjobs.com/Undergraduate_careers");
+  const barclaysRow = row("Barclays", "https://barclays.wd3.myworkdayjobs.com/External_Career_Site_Barclays");
+  const citiRow = row("Citi", "https://citi.wd5.myworkdayjobs.com/2");
+  const products = [["Leeds", "Leeds-Wellington-Place", "163483-1"], ["Cardiff", "Cardiff-John-Street", "163479-1"], ["Chester", "Chester", "163488-1"], ["Manchester", "Manchester", "163467-1"]];
+  const { boards } = snapshotFromRows([
+    lloydsRow("Software Engineering Industrial Placement (Bristol)", "Bristol/Software-Engineering-Industrial-Placement--Bristol-_163354-1", "Bristol", "placement", "2027-01-10"),
+    lloydsRow("Software Engineering Industrial Placement (Edinburgh)", "Edinburgh/Software-Engineering-Industrial-Placement---Edinburgh-_163359-1", "Edinburgh", "placement", "2027-01-10"),
+    lloydsRow("Wealth & Insurance Industrial Placement (Edinburgh)", "Edinburgh/Wealth---Insurance-Industrial-Placement--Edinburgh-_163481", "Edinburgh", "placement", "2027-01-10"),
+    ...products.map(([city, place, n]) => lloydsRow(`Product & Partnerships Industrial Placement (${city})`, `${place}/Product---Partnerships-Industrial-Placement---${city}-_${n}`, city, "placement", "2027-01-10")),
+    lloydsRow("Imperial Work Placements - Regional", "Leeds-Wellington-Place/Imperial-Work-Placements---Regional_166436", "Leeds; Bristol", "placement", "2027-01-07", "final_or_grad"),
+    lloydsRow("Imperial Work Placements", "London/Imperial-Work-Placements_166432", "London", "placement", "2027-01-07", "final_or_grad"),
+    barclaysRow("2027 Customer and Digital - Data Science Summer Internship Programme London", "Canary-Wharf-1-Churchill-Place/XMLNAME-2027-Customer-and-Digital---Data-Science-Summer-Internship-Programme-London_JR-0000129301", "London", "summer_internship", "2027-02-26"),
+    barclaysRow("2027 Customer and Digital - Data Science Summer Internship Programme Glasgow", "Glasgow-Campus/XMLNAME-2027-Customer-and-Digital---Data-Science-Summer-Internship-Programme-Glasgow_JR-0000129291", "Glasgow", "summer_internship", "2027-01-15"),
+    barclaysRow("Quantitative Finance Associate Off Cycle Internship Programme 2027 London", "Canary-Wharf-1-Churchill-Place/Quantitative-Finance-Associate-Off-Cycle-Internship-Programme-2027-London_JR-0000124685", "London", "off_cycle_internship", "", "final_or_grad"),
+    citiRow("Technology - Application Development, Placement Analyst, Belfast 2027", "Belfast--United-Kingdom/Technology---Application-Development--Placement-Analyst--Belfast-2027_261002927", "Belfast", "placement", "2027-01-08", "first_year"),
+    citiRow("Banking, Financing, Summer Analyst, London - United Kingdom 2027", "London--United-Kingdom/Banking--Financing--Summer-Analyst--London---United-Kingdom-2027_26993182", "London", "summer_internship"),
+  ], "2026-12-31");
+  const board = (key) => boards[key].entries.map((e) => ({ ...e, key: `firm-boards:${e.id}` }));
+  const entry = (key, company, title, url, deadline, details = "", kind = "Placement") => ({ key, company, title, url, deadline, details, kind, wide: true });
+  const lbg = (job) => `https://lbg.wd3.myworkdayjobs.com/Undergraduate_careers/job/${job}?source=targetjobs-via-et-site`;
+  const barclays = (place, n) => entry(`targetjobs:${n}`, "Barclays", `2027 Technology Analyst Summer Internship Programme - ${place}`, `https://barclays.wd3.myworkdayjobs.com/External_Career_Site_Barclays/job/${place}/x_JR-${n}`, "2026-12-31", place, "Summer internship");
+  const retail = entry("targetjobs:retail", "Barclays", "2027 Retail, Business and Customer Banking Summer Internship Programme - Manchester", "https://barclays.wd3.myworkdayjobs.com/External_Career_Site_Barclays/job/Manchester-4-Piccadilly-Place/XMLNAME-2027-Retail--Business-and-Customer-Banking-Summer-Internship-Programme-Manchester_JR-0000129188", "2026-12-31", "Manchester", "Summer internship");
+  const results = [
+    { source: { id: "trackr" }, entries: [entry("trackr:nera", "NERA", "Summer Internship 2027", "https://careers.marsh.com/global/en/job/R_363208/NERA-Summer-Intern-2027-London", null, null, "Summer internship")] },
+    { source: { id: "firm-boards" }, entries: [...board("lbg/Undergraduate_careers"), ...board("barclays/External_Career_Site_Barclays"), ...board("citi/2")] },
+    { source: { id: "higherin" }, entries: [
+      entry("higherin:44408", "Lloyds Banking Group", "Software Engineer Industrial Placement - Bristol", "https://higherin.com/jobs/44408/lloyds-banking-group/software-engineer-industrial-placement-bristol", "2027-01-10", "For 1st and 2nd years · Bristol"),
+    ] },
+    { source: { id: "targetjobs" }, entries: [
+      entry("targetjobs:se", "Lloyds Banking Group", "Software Engineer Industrial Placement - Bristol", lbg("Bristol/Software-Engineering-Industrial-Placement--Bristol-_163354-1"), "2027-01-03"),
+      entry("targetjobs:wi", "Lloyds Banking Group", "Wealth and Insurance Industrial Placement Scheme - Edinburgh", lbg("Edinburgh/Wealth---Insurance-Industrial-Placement--Edinburgh-_163481"), "2027-01-03"),
+      barclays("Knutsford", "0000129510"), barclays("Northampton", "0000129498"), retail,
+    ] },
+  ];
+  applyHandChecks(results, { now });
+  const { dropped } = applyCorrections(results, { now });
+  assert.deepEqual(dropped.map((e) => e.key), ["firm-boards:workday-lbg-166436", "firm-boards:workday-lbg-166432", "firm-boards:workday-barclays-JR-0000124685"], "only for postgraduates");
+  dropClosed(results, now);
+  dropCrossSourceDuplicates(results);
+  const shown = results.flatMap((r) => r.entries).filter((e) => !e.duplicate);
+  const by = (key) => shown.find((e) => e.key === key);
+
+  // Lloyds: the one advert for each, closing on its own page's date and not a job site's earlier one.
+  const lloyds = shown.filter((e) => e.company === "Lloyds Banking Group" && e.kind === "Placement");
+  assert.deepEqual(lloyds.map((e) => e.title), ["Software Engineering Industrial Placement (Bristol)", "Software Engineering Industrial Placement (Edinburgh)", "Wealth & Insurance Industrial Placement (Edinburgh)", ...["Leeds", "Cardiff", "Chester", "Manchester"].map((c) => `Product & Partnerships Industrial Placement (${c})`)]);
+  for (const e of lloyds) assert.deepEqual([e.deadline, e.mayCloseEarly, e.verified], ["2027-01-10", true, { on: "2026-12-31", by: "firm" }], e.title);
+
+  // Barclays: live again after the date in their text, so they stay, and the two with new dates say why their page disagrees.
+  assert.deepEqual(shown.filter((e) => e.key.startsWith("targetjobs:")).map((e) => [e.details, e.deadline]), [["Knutsford", "2026-12-31"], ["Northampton", "2026-12-31"], ["Manchester", "2026-12-31"]]);
+  const [london, glasgow] = ["JR-0000129301", "JR-0000129291"].map((n) => by(`firm-boards:workday-barclays-${n}`));
+  assert.deepEqual([london.deadline, london.details], ["2027-02-26", "London · Advertised again on 15 December · Its page still gives an old closing date, 25 September"]);
+  assert.deepEqual([glasgow.deadline, glasgow.details], ["2027-01-15", "Glasgow · Advertised again on 8 December · Its page still gives an old closing date, 25 September"]);
+
+  assert.equal(by("trackr:nera").details, "For final-year undergraduates, or master’s and PhD students in economics");
+  const citi = Object.fromEntries(shown.filter((e) => e.company === "Citi").map((e) => [e.title, [e.deadline, !!e.mayCloseEarly]]));
+  assert.deepEqual(citi["Technology - Application Development, Placement Analyst, Belfast 2027"], ["2027-01-08", false]);
+  assert.deepEqual(citi["Banking, Financing, Summer Analyst, London - United Kingdom 2027"], [null, true], "rolling");
 });

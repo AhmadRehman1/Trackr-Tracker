@@ -376,6 +376,23 @@ test("an old data/workday.json still counts, with a nudge to run it again; a ver
   assert.equal(readWorkdaySnapshot(new Date(), { path: join(dir, "missing.json") }), null);
 });
 
+test("a board kept from an earlier reading counts from the day it was read, not from the latest check", async () => {
+  fakeBoards();
+  const snapshot = snapshotOf("2026-12-19T20:00:00Z");
+  snapshot.boards["citi/2"] = { company: "Citi", entries: [{ ...savedEntry, id: "workday-citi-1", company: "Citi", url: "https://citi.example/1" }], keptFrom: "2026-12-08T20:00:00Z" };
+  const { entries, warnings } = await firmBoards.fetch({ now: new Date("2026-12-20T06:00:00Z"), snapshot });
+  assert.ok(byId(entries)["workday-barclays-R9"] && byId(entries)["workday-citi-1"]);
+  assert.match(warnings.join("\n"), /1 of the 2 Workday careers pages were last read on your computer 11 days ago: run `npm run workday`/);
+
+  const dir = await mkdtemp(join(tmpdir(), "workday-"));
+  const path = join(dir, "workday.json");
+  await writeFile(path, JSON.stringify(snapshot));
+  const boardsOn = (day) => Object.keys(readWorkdaySnapshot(new Date(`${day}T06:00:00Z`), { path })?.boards ?? {});
+  assert.deepEqual(boardsOn("2027-01-20"), ["barclays/External_Career_Site_Barclays", "citi/2"]);
+  assert.deepEqual(boardsOn("2027-01-25"), ["barclays/External_Career_Site_Barclays"], "Citi was read over 45 days ago");
+  assert.deepEqual(boardsOn("2027-02-05"), [], "and now both were");
+});
+
 test("with no file and Workday turning GitHub away, the email says to run it on your own computer", async () => {
   fakeBoards([[(r) => r.url.includes("myworkdayjobs.com"), 429]]);
   const { warnings } = await firmBoards.fetch({ now: new Date("2026-12-10T06:00:00Z"), snapshot: null });

@@ -167,6 +167,19 @@ test("the next day, only what's new is emailed as new", async (t) => {
   assert.deepEqual(ids(state), ["trackr:gs", "trackr:jpm"]);
 });
 
+test("a programme already listed through another site isn't announced again when a new listing takes its place", async (t) => {
+  // One of the hand-checked pages, seen before; now The Trackr, which comes first, lists it too.
+  const page = programmePages().find((p) => !p.wide && !p.opening && (!p.deadline || p.deadline > day(20)));
+  const dir = await project({ lastDailyRun: day(-1), widened: ["trackr", "firm-boards"], entries: [{ id: "trackr:gs", label: "Goldman Sachs — Spring Week" }] });
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const { code, out, emails, state } = await run(dir, { web: withTrackr(GS, programme("same", page.company, page.title, 40)) });
+
+  assert.equal(code, 0, out);
+  assert.match(out, /Already listed through another site, so not announced again: 1\./);
+  assert.equal(emails.length, 0, "nothing new");
+  assert.deepEqual(ids(state), ["trackr:gs", "trackr:same"], "and it's remembered");
+});
+
 test("internships and placements are added quietly the first time, and announced after that", async (t) => {
   const seen = [{ id: "trackr:gs", label: "Goldman Sachs — Spring Week" }];
   const SUMMER = programme("si", "Morgan Stanley", "2027 Summer Analyst Internship", 40);
