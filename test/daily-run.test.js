@@ -55,6 +55,10 @@ after(() => mail.close());
 // The hand-checked programme pages are listed every run while in season;
 // saved runs have already seen them.
 const SEEN_PAGES = programmePages().map((p) => ({ id: `firm-boards:${p.id}`, label: `${p.company} — ${p.title}` }));
+// Those a reminder is due for (closing within REMIND_DAYS in src/index.js) are already ticked off, and the internships among
+// them that take first years were announced before, so the day the tests run on doesn't change what they see.
+const TICKED_PAGES = programmePages().filter((p) => p.deadline && p.deadline <= day(3)).map((p) => `firm-boards:${p.id}`);
+const ANNOUNCED_PAGES = Object.fromEntries(programmePages().filter((p) => p.wide && p.years?.first).map((p) => [`firm-boards:${p.id}`, day(-10)]));
 
 /** A copy of the project with its own data/, optionally with saved state. */
 async function project(state) {
@@ -68,7 +72,13 @@ async function project(state) {
   await symlink(join(ROOT, "node_modules"), join(dir, "node_modules"), "dir");
   await mkdir(join(dir, "data"));
   if (state) {
-    const saved = { trackerIssue: null, done: [], ...state, entries: [...SEEN_PAGES, ...(state.entries ?? [])] };
+    const saved = {
+      trackerIssue: null,
+      ...state,
+      done: [...TICKED_PAGES, ...(state.done ?? [])],
+      firstYearsOpen: { ...ANNOUNCED_PAGES, ...state.firstYearsOpen },
+      entries: [...SEEN_PAGES, ...(state.entries ?? [])],
+    };
     await writeFile(join(dir, "data/state.json"), JSON.stringify(saved));
   }
   return dir;
@@ -226,7 +236,7 @@ test("an internship already listed that's found to take first years is news to f
   const { code, out, emails, state } = await run(dir, { web });
 
   assert.equal(code, 0, out);
-  assert.deepEqual(state.firstYearsOpen, { "trackr:found": day(0) });
+  assert.deepEqual(state.firstYearsOpen, { ...ANNOUNCED_PAGES, "trackr:found": day(0) });
   // Nothing else is new, but the owner (who hasn't said what they're applying for: a first year) hears about it.
   assert.equal(emails.length, 1);
   assert.match(emails[0].subject, /^1 new opportunity\b/);
@@ -238,7 +248,7 @@ test("an internship already listed that's found to take first years is news to f
   const again = await run(next, { web });
   assert.equal(again.code, 0, again.out);
   assert.equal(again.emails.length, 0);
-  assert.deepEqual(again.state.firstYearsOpen, { "trackr:found": day(-1) });
+  assert.deepEqual(again.state.firstYearsOpen, { ...ANNOUNCED_PAGES, "trackr:found": day(-1) });
 });
 
 test("a flood of new listings from one source is added without emailing anyone, and the owner is told", async (t) => {
