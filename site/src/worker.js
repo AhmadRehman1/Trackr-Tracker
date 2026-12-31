@@ -698,7 +698,8 @@ async function stats(db, me) {
          FROM people`,
       )
       .first(),
-    db.prepare("SELECT COUNT(DISTINCT person_id) AS n FROM progress WHERE status != 'not_started'").first(),
+    // Of the people with a tracker now, as the page gives them as a share of those.
+    db.prepare("SELECT COUNT(DISTINCT p.person_id) AS n FROM progress p JOIN people pe ON pe.id = p.person_id WHERE p.status != 'not_started' AND pe.active = 1").first(),
     db.prepare("SELECT status, COUNT(*) AS n FROM progress WHERE status != 'not_started' GROUP BY status").all(),
     db
       .prepare(
@@ -709,7 +710,7 @@ async function stats(db, me) {
     db.prepare("SELECT email, message, created_at FROM feedback ORDER BY id DESC LIMIT 50").all(),
     // Anyone who changed a status, note or date since Monday. Only each
     // listing's latest change is kept, so earlier weeks can't be counted.
-    db.prepare("SELECT COUNT(DISTINCT person_id) AS n FROM progress WHERE updated_at >= ?1").bind(thisWeek).first(),
+    db.prepare("SELECT COUNT(DISTINCT p.person_id) AS n FROM progress p JOIN people pe ON pe.id = p.person_id WHERE p.updated_at >= ?1 AND pe.active = 1").bind(thisWeek).first(),
     db.prepare("SELECT created_at, source, signup_from FROM people WHERE created_at >= ?1").bind(weekStarts[0]).all(),
     db.prepare("SELECT email, created_at, emails_off_at, emails_off_via FROM people WHERE active = 1 AND emails_off = 1").all(),
     // "Tell me when it opens": who follows something, and what.
@@ -732,6 +733,13 @@ async function stats(db, me) {
     weekStart: start.slice(0, 10),
     count: recent.results.filter((p) => p.created_at >= start && (i === 7 || p.created_at < weekStarts[i + 1])).length,
   }));
+  // The last fourteen days (UTC, as the weeks are), today last.
+  const newByDay = Array.from({ length: 14 }, (_, i) => {
+    const day = new Date(now.getTime() - (13 - i) * 86_400_000).toISOString().slice(0, 10);
+    return { day, count: recent.results.filter((p) => p.created_at.slice(0, 10) === day).length };
+  });
+  // Last week up to this same moment, so a part-finished week is compared with a part of one.
+  const weekAgo = new Date(now.getTime() - 7 * 86_400_000).toISOString();
   // Counted in order of size, biggest first.
   const tally = (labels) => [...labels.reduce((m, l) => m.set(l, (m.get(l) ?? 0) + 1), new Map())].sort((a, b) => b[1] - a[1]);
   const daysIn = (p) => (Date.parse(p.emails_off_at) - Date.parse(p.created_at)) / 86_400_000;
@@ -778,6 +786,7 @@ async function stats(db, me) {
       active: people.active ?? 0,
       signups: people.signups ?? 0,
       signupsThisWeek: recent.results.filter((p) => p.source === "signup" && p.created_at >= thisWeek).length,
+      signupsLastWeekByNow: signups.filter((p) => p.created_at >= weekStarts[6] && p.created_at <= weekAgo).length,
       emailsOff: people.emails_off ?? 0,
       weekly: people.weekly ?? 0,
       followsOnly: people.follows_only ?? 0,
@@ -785,6 +794,7 @@ async function stats(db, me) {
       activeThisWeek: activeThisWeek.n,
     },
     newByWeek,
+    newByDay,
     statuses: Object.fromEntries(statuses.results.map((r) => [r.status, r.n])),
     topTracked: top.results.map((r) => {
       const l = JSON.parse(r.data);

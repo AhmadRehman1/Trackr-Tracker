@@ -154,6 +154,10 @@ Every grey leans to petrol. Text is 4.5:1 or better on what's behind it.
 - Anything made to be shared (Recap.jsx, a firm's link preview in
   site/src/card.js) is the City with real figures, and a season's picture
   never names a firm.
+- The owner's Stats tab (OwnerStats.jsx) is white cards on one 16px grid. A
+  headline number always says what it's worth (against last week by the same
+  moment, or as a share of everyone). New people are towers, a floor each,
+  with the busiest lit; shares are a row of 20 windows.
 - `.quiet` is the outlined button's class. Nothing else may use it.
 - How long a firm takes to reply (site/src/timings.js) is opt-in, needs five
   different people, and never shows how many or who. Don't lower that, and
