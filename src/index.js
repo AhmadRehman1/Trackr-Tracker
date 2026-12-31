@@ -9,7 +9,7 @@ import { brevoMisses, describeBrevo, readBrevo } from "./brevo-report.js";
 import { applyCorrections } from "./corrections.js";
 import { checkLinks, cleanUrl, deadLinkWarnings, dropGonePostings, justOpened, recheckOverdue, settleLinks } from "./links.js";
 import { companyKey, isKnownCompany } from "./filters.js";
-import { checkListings, dropClosed, dropCrossSourceDuplicates, dropListings, dropPastRounds, dropRemovedOnRequest, fullyLoaded, noteOtherDates, partlyLoaded, runHealth, tidyEntry } from "./pipeline.js";
+import { checkListings, dropClosed, dropCrossSourceDuplicates, dropListings, dropPastRounds, dropRemovedOnRequest, fullyLoaded, noteOtherDates, partlyLoaded, quietTakeovers, runHealth, tidyEntry } from "./pipeline.js";
 import { withFirmTests } from "./firm-tests.js";
 import { tagsFor } from "./tags.js";
 import { applyAudit, applyAuditedCopies, auditedClosed, auditedSectors } from "./audited.js";
@@ -220,6 +220,8 @@ async function main() {
     for (const { entry: e, date } of twoDates) console.log(`  ${e.company} (${e.title}) ${e.url}: ${e.deadline ?? "no date"} here, ${date} elsewhere`);
   }
 
+  const takenOver = quietTakeovers(results, { previous, wasNotOpen: state.notOpen });
+  if (takenOver > 0) console.log(`Already listed through another site, so not announced again: ${takenOver}.`);
   const sections = [];
   const floods = [];
   for (const r of results) {

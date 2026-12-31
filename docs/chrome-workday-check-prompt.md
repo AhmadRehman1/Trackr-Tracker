@@ -14,7 +14,7 @@ Today is [today's date, e.g. 30 December 2026]. Programmes are mostly for 2027. 
    - **url**: the address of that job's own page (it usually ends in a reference such as `_R123456` or `JR-0000123`).
    - **location**: the UK city or cities shown.
    - **kind**: one of `spring_week`, `insight`, `summer_internship`, `off_cycle_internship`, `placement`.
-   - **deadline**: the closing date as YYYY-MM-DD if the page gives one, else leave blank.
+   - **deadline**: the closing date as YYYY-MM-DD if the page gives one, else leave blank. If it gives two, an **End Date** at the top and another in the text, put the End Date here and both in **evidence**. A date in the text that has passed doesn't mean it's closed: firms put a programme up again and forget to change the text. While there's an **Apply** button, record it as open.
    - **who_its_for**: `first_year` if it accepts first years (or "any year", or graduating 2029 or later); `penultimate` if it's for penultimate / 2nd-year students (graduating 2028); `final_or_grad` for final years or graduates; `not_stated` if it doesn't say.
    - **evidence**: a short quote supporting who_its_for, e.g. "graduating in 2028".
 5. If a board has **no** UK student programmes right now, write one row for it with title `NONE`. If you **couldn't** read a board (security check you can't pass, error, login needed), write one row with title `NOT_CHECKED` and say why in evidence. Never create an account, log in, apply or submit anything.

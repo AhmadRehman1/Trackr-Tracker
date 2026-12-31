@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { decodeEntities, dropClosed, dropCrossSourceDuplicates, dropForPupils, dropListings, dropRemovedOnRequest, fullyLoaded, noteOtherDates, partlyLoaded, runHealth, tidyEntry } from "../src/pipeline.js";
+import { decodeEntities, dropClosed, dropCrossSourceDuplicates, dropForPupils, dropListings, dropRemovedOnRequest, fullyLoaded, noteOtherDates, partlyLoaded, quietTakeovers, runHealth, tidyEntry } from "../src/pipeline.js";
 
 const NOW = new Date("2026-10-14T05:00:00Z");
 const L = (key, company, title, extra = {}) => ({ key, company, title, url: `https://x.example/${key}`, deadline: null, eventDate: null, ...extra });
@@ -465,4 +465,20 @@ test("where another site gives an earlier closing date, or the only one, the lis
   assert.deepEqual([later.details, settled.details, stream.details, gone.details, far.details], [undefined, "Rolling", undefined, undefined, undefined]);
   // Said once, however often it's looked at.
   assert.deepEqual(noteOtherDates(results, now), []);
+});
+
+test("a programme that was on the site through another site's copy isn't news when a new listing takes its place", () => {
+  const root = (key) => ({ key });
+  const copy = (key, duplicateOf) => ({ key, duplicateOf, duplicate: true });
+  const [board, known, brandNew, opens, main] = ["firm-boards:citi", "trackr:known", "firm-boards:lloyds", "firm-boards:opens", "trackr:main"].map(root);
+  const middle = copy("higherin:middle", main);
+  const results = [
+    { source: { id: "trackr" }, entries: [board, known, brandNew, opens, main] },
+    { source: { id: "higherin" }, entries: [copy("efinancialcareers:citi", board), copy("higherin:known", known), copy("higherin:never-seen", brandNew), copy("higherin:not-open", opens), middle, copy("targetjobs:chain", middle)] },
+    { source: { id: "targetjobs" }, error: new Error("down") },
+  ];
+  const previous = new Map(["efinancialcareers:citi", "trackr:known", "higherin:known", "higherin:not-open", "targetjobs:chain"].map((k) => [k, "x"]));
+  assert.equal(quietTakeovers(results, { previous, wasNotOpen: new Set(["higherin:not-open"]) }), 2);
+  assert.deepEqual([board, known, brandNew, opens, main].map((e) => !!e.quietly), [true, false, false, false, true], "one nobody has seen, or that has only now opened, is still news");
+  assert.equal(quietTakeovers(results, { previous: null }), 0, "the first run ever");
 });

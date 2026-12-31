@@ -18,13 +18,31 @@ export const CORRECTIONS_UNTIL = "2027-03-31";
 // From the QA pass of 7 Dec 2026 (the firms' own Workday boards, read by hand
 // that night: data/workday.json), and Bank of America's own pages.
 export const CORRECTIONS = [
-  // The Trackr said 19 Dec; Barclays' Workday advert closed on 27 Nov 2026.
+  // Barclays' summer internships in Knutsford, Northampton and Manchester say "The closing date for applications is 27 November 2026",
+  // but its careers site (search.jobs.barclays) has them live again from 30 November with that text left in, and TargetJobs gives
+  // 31 December. Manchester's was dropped here as closed from 7 to 31 Dec by mistake; noted so nobody "closes" them again.
+  // "You'll have completed (or be in your final year of) a postgraduate qualification (Master's degree or higher)".
   {
     firm: "Barclays",
-    title: "2027 Retail, Business and Customer Banking Summer Internship Programme - Manchester",
-    url: "https://barclays.wd3.myworkdayjobs.com/External_Career_Site_Barclays/job/Manchester-4-Piccadilly-Place/XMLNAME-2027-Retail--Business-and-Customer-Banking-Summer-Internship-Programme-Manchester_JR-0000129188",
-    closed: "closed 27 Nov 2026 on Barclays' Workday board",
-    checked: "2026-12-07, Barclays' Workday board",
+    title: "Quantitative Finance Associate Off Cycle Internship Programme 2027 London",
+    url: "https://barclays.wd3.myworkdayjobs.com/External_Career_Site_Barclays/job/Canary-Wharf-1-Churchill-Place/Quantitative-Finance-Associate-Off-Cycle-Internship-Programme-2027-London_JR-0000124685",
+    closed: "only for people with a master's degree or higher",
+    checked: "2026-12-31, Barclays' careers site",
+  },
+  // "studying for your MSc" and "Be a student at Imperial College London".
+  {
+    firm: "Lloyds Banking Group",
+    title: "Imperial Work Placements - Regional",
+    url: "https://lbg.wd3.myworkdayjobs.com/Undergraduate_careers/job/Leeds-Wellington-Place/Imperial-Work-Placements---Regional_166436",
+    closed: "only for MSc students at Imperial College London",
+    checked: "2026-12-31, Lloyds' Workday board",
+  },
+  {
+    firm: "Lloyds Banking Group",
+    title: "Imperial Work Placements",
+    url: "https://lbg.wd3.myworkdayjobs.com/Undergraduate_careers/job/London/Imperial-Work-Placements_166432",
+    closed: "only for MSc students at Imperial College London",
+    checked: "2026-12-31, Lloyds' Workday board",
   },
   // The Trackr said 28 Dec; M&G's Workday advert says 31 Dec 2026.
   {
