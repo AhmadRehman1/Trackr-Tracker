@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-31T05:53:27.532Z",
+  "updatedAt": "2027-01-01T05:53:31.536Z",
   "trackerIssue": null,
   "siteImported": true,
-  "lastDailyRun": "2026-12-31",
+  "lastDailyRun": "2027-01-01",
   "widened": [
     "efinancialcareers",
     "efinancialcareers/sectors",
@@ -21,6 +21,9 @@
     "firm-boards:arnold-porter-insight-day-2027",
     "firm-boards:bcg-london-summer-internship-2027",
     "firm-boards:bird-bird-flying-start-2027",
+    "firm-boards:cambridge-mathematics-open-internships-2027",
+    "firm-boards:cambridge-philippa-fawcett-internships-2027",
+    "firm-boards:cambridge-research-experience-placements-physical-sciences-2027",
     "firm-boards:crick-summer-students-2027",
     "firm-boards:cruk-cambridge-summer-research-2027",
     "firm-boards:davis-polk-first-year-insight-day-2027",
@@ -30,6 +33,7 @@
     "firm-boards:manchester-mrc-research-placements-2027",
     "firm-boards:sainsbury-laboratory-cambridge-summer-2027",
     "firm-boards:sullivan-cromwell-uk-insight-days-2027",
+    "firm-boards:warwick-statistics-summer-research-2027",
     "higherin:42885",
     "higherin:42916",
     "higherin:42928",
@@ -127,6 +131,7 @@
     "trackr:4bxbbcah15",
     "trackr:4ghq8sk26g",
     "trackr:4gxykdff8o",
+    "trackr:4h949ystuj",
     "trackr:4iuuh5cgil",
     "trackr:4pu7i0uga3",
     "trackr:4r509nejrm",
@@ -158,6 +163,7 @@
     "trackr:7u36wnk9ap",
     "trackr:7xm0r1gpod",
     "trackr:82kaffqeky",
+    "trackr:83pc7xklvu",
     "trackr:83thtydxqe",
     "trackr:845u0cc311",
     "trackr:88hnabafxn",
@@ -641,7 +647,6 @@
     "trackr:shcq22w8th",
     "trackr:siw1awdkol",
     "trackr:skodgn5p0f",
-    "trackr:slk5k6h2ny",
     "trackr:snpf5u5ao0",
     "trackr:solur51h9q",
     "trackr:sq1mlpze9w",
@@ -810,7 +815,6 @@
     "trackr:ycc89b6ia3",
     "trackr:ydwv0yqrrl",
     "trackr:ye2myllwy5",
-    "trackr:yfy1p5nt06",
     "trackr:yi8k8k7xf7",
     "trackr:yjsf8q5dqp",
     "trackr:yk4dvmndo6",
@@ -920,10 +924,6 @@
       "label": "KBRA UK — 2027 Intern - CMBS (London)"
     },
     {
-      "id": "efinancialcareers:8m1sFRRwew21qLcA",
-      "label": "NCR Voyix Corporation — Software Engineer Intern"
-    },
-    {
       "id": "efinancialcareers:8mUABlEm3hAWZpaa",
       "label": "Nationwide — Customer Experience Summer Internship 2027"
     },
@@ -1026,6 +1026,10 @@
     {
       "id": "efinancialcareers:FBS6JXN6UMaGpEsN",
       "label": "Centrica — People Summer Intern"
+    },
+    {
+      "id": "efinancialcareers:fnzWxsy9iwFvhiUj",
+      "label": "Vanguard — ISG Economics & Markets Internship - 12-Month Contractor"
     },
     {
       "id": "efinancialcareers:FZoKg4NtShi0J1zu",
@@ -1172,10 +1176,6 @@
       "label": "Azets — Audit 12-Month Placement, York, September 2027"
     },
     {
-      "id": "efinancialcareers:q5wQ4q3aVkgMth62",
-      "label": "Citi — Functions - Internal Audit, Summer Analyst - London, 2027"
-    },
-    {
       "id": "efinancialcareers:QCFYdmbgV97hefvE",
       "label": "Deloitte — 2027 Audit & Assurance Summer Internship Programme - NI"
     },
@@ -1292,10 +1292,6 @@
       "label": "Financial Conduct Authority — 2027 Regulatory Summer Internship - Edinburgh"
     },
     {
-      "id": "efinancialcareers:wIoIrUkis3xig9XS",
-      "label": "Hudson River Trading — Algorithm Development (Quant Research & Trading) Internship - Summer 2027"
-    },
-    {
       "id": "efinancialcareers:WqoHE8UXX3nHBzYf",
       "label": "Burns & McDonnell — Project Management Intern, Summer 2027 - T&D Construction (Glasgow, UK)"
     },
@@ -1310,10 +1306,6 @@
     {
       "id": "efinancialcareers:XPuQVKS2zOXhu8Ps",
       "label": "Balyasny Asset Management — Quantitative Researcher - Risk (Summer Internship)"
-    },
-    {
-      "id": "efinancialcareers:XShj2006Izv7uOEJ",
-      "label": "Deloitte — Internship, 2028, US Business Tax"
     },
     {
       "id": "efinancialcareers:YB1ywzQnDfM44NgR",
@@ -1376,6 +1368,10 @@
       "label": "Talos — Software Engineer Intern, Infrastructure"
     },
     {
+      "id": "firm-boards:atkinsrealis-summer-placements-2027",
+      "label": "AtkinsRéalis — Summer Placements 2027"
+    },
+    {
       "id": "firm-boards:baker-mckenzie-first-year-insight-scheme-2027",
       "label": "Baker McKenzie — First Year Insight Scheme 2027"
     },
@@ -1410,6 +1406,22 @@
     {
       "id": "firm-boards:cambridge-amgen-scholars-2027",
       "label": "University of Cambridge — Amgen Scholars Programme 2027 - Biomedical Research"
+    },
+    {
+      "id": "firm-boards:cambridge-astronomy-summer-internships-2027",
+      "label": "University of Cambridge — Institute of Astronomy Summer Internship Programme 2027"
+    },
+    {
+      "id": "firm-boards:cambridge-mathematics-open-internships-2027",
+      "label": "University of Cambridge — Cambridge Mathematics Open Internships 2027"
+    },
+    {
+      "id": "firm-boards:cambridge-philippa-fawcett-internships-2027",
+      "label": "University of Cambridge — Philippa Fawcett Internship Programme 2027 - Mathematics"
+    },
+    {
+      "id": "firm-boards:cambridge-research-experience-placements-physical-sciences-2027",
+      "label": "University of Cambridge — Research Experience Placements in the Physical Sciences (Cam REPPS) 2027"
     },
     {
       "id": "firm-boards:cdr-spring-insight-2027",
@@ -1498,6 +1510,10 @@
     {
       "id": "firm-boards:goldman-gs-189736_GS_CAMPUS",
       "label": "Goldman Sachs — 2027 | EMEA | London | FICC & Equities (Structuring) | Seasonal/Off Cycle Internship"
+    },
+    {
+      "id": "firm-boards:goldman-gs-189876_GS_CAMPUS",
+      "label": "Goldman Sachs — 2028 | Americas | Newport Beach | Asset & Wealth Management, Financial Planning | Summer Analyst"
     },
     {
       "id": "firm-boards:greenhouse-addepar1-8910310002",
@@ -1884,6 +1900,10 @@
       "label": "Parallel Wireless — PHY SW Engineer - 12 Month Internship (July 2027)"
     },
     {
+      "id": "firm-boards:link-engineering-industrial-placements-2027",
+      "label": "Link Engineering — Industrial Placements 2027"
+    },
+    {
       "id": "firm-boards:linklaters-pathfinder-2027",
       "label": "Linklaters — Pathfinder Programme 2027"
     },
@@ -1902,6 +1922,10 @@
     {
       "id": "firm-boards:medical-research-scotland-vacation-2027",
       "label": "Medical Research Scotland — Undergraduate Vacation Scholarships 2027 - Medical Research"
+    },
+    {
+      "id": "firm-boards:narro-summer-placement-2027",
+      "label": "Narro — Summer Placement 2027"
     },
     {
       "id": "firm-boards:oracle-dnn-6481",
@@ -1954,10 +1978,6 @@
     {
       "id": "firm-boards:oracle-eeho-354933",
       "label": "Oracle — Marketing Intern"
-    },
-    {
-      "id": "firm-boards:oracle-eeho-354935",
-      "label": "Oracle — Customer Success Services Sales Intern"
     },
     {
       "id": "firm-boards:oracle-eeho-354938",
@@ -2100,14 +2120,6 @@
       "label": "Travelport — Financial Planning& Reporting Intern"
     },
     {
-      "id": "firm-boards:oracle-emit-96778",
-      "label": "WSP — 2027 Summer Placements UK & IE"
-    },
-    {
-      "id": "firm-boards:oracle-emit-96789",
-      "label": "WSP — 2027 Year in Industry Placements (UK)"
-    },
-    {
       "id": "firm-boards:oracle-fa-espx-saasfaprod1-2438556",
       "label": "Cummins — Placement Student: EMEA Supplier Quality, Darlington"
     },
@@ -2168,10 +2180,6 @@
       "label": "BGC Group — BGC & Cantor 2027 UK Technology Summer Internship Programme - FMX"
     },
     {
-      "id": "firm-boards:oracle-iagtme-10382",
-      "label": "RBTG — Student Placement PU Mechanical Development"
-    },
-    {
       "id": "firm-boards:oracle-iagtme-10393",
       "label": "RBTG — IT Student Placement"
     },
@@ -2210,6 +2218,10 @@
     {
       "id": "firm-boards:pinsent-masons-vacation-placement-ni-2027",
       "label": "Pinsent Masons — Vacation Placement 2027 (Northern Ireland)"
+    },
+    {
+      "id": "firm-boards:price-myers-summer-placement-2027",
+      "label": "Price & Myers — Summer Placement 2027"
     },
     {
       "id": "firm-boards:sainsbury-laboratory-cambridge-summer-2027",
@@ -2316,6 +2328,10 @@
       "label": "Vinson & Elkins — Open Day: discoVEr V&E 2027"
     },
     {
+      "id": "firm-boards:warwick-statistics-summer-research-2027",
+      "label": "University of Warwick — Summer Research Experience 2027 - Statistics"
+    },
+    {
       "id": "firm-boards:white-case-university-insight-scheme-2027",
       "label": "White & Case — University Insight Scheme 2027"
     },
@@ -2334,14 +2350,6 @@
     {
       "id": "firm-boards:workable-capula-investment-management-ltd-96EBCF5617",
       "label": "Capula Investment Management — 2027 Technology Internship"
-    },
-    {
-      "id": "firm-boards:workable-control-risks-6-F459106615",
-      "label": "Control Risks — Control Risks Summer 2027 Consulting Internship Programme - Applications Open"
-    },
-    {
-      "id": "firm-boards:workable-coppett-hill-F57DD46557",
-      "label": "Coppett Hill — Analyst - Industrial Placement Scheme, September 2027"
     },
     {
       "id": "firm-boards:workable-focusrite-87A40D87A0",
@@ -2364,12 +2372,16 @@
       "label": "Winthrop Technologies — Winthrop Technologies: Engineering Internship Programme 2027"
     },
     {
-      "id": "firm-boards:workday-barclays-JR-0000124685",
-      "label": "Barclays — Quantitative Finance Associate Off Cycle Internship Programme 2027 London"
-    },
-    {
       "id": "firm-boards:workday-barclays-JR-0000124716",
       "label": "Barclays — Sales, Trading and Structuring Off Cycle Internship Programme 2027 London"
+    },
+    {
+      "id": "firm-boards:workday-barclays-JR-0000129291",
+      "label": "Barclays — 2027 Customer and Digital - Data Science Summer Internship Programme Glasgow"
+    },
+    {
+      "id": "firm-boards:workday-barclays-JR-0000129301",
+      "label": "Barclays — 2027 Customer and Digital - Data Science Summer Internship Programme London"
     },
     {
       "id": "firm-boards:workday-barclays-JR-0000135782",
@@ -2390,6 +2402,22 @@
     {
       "id": "firm-boards:workday-carlyle-R-00390-1",
       "label": "The Carlyle Group — Intern - CETP Benelux"
+    },
+    {
+      "id": "firm-boards:workday-citi-261002927",
+      "label": "Citi — Technology - Application Development, Placement Analyst, Belfast 2027"
+    },
+    {
+      "id": "firm-boards:workday-citi-261006361",
+      "label": "Citi — Human Resources - Summer Analyst, United Kingdom - Belfast, 2027"
+    },
+    {
+      "id": "firm-boards:workday-citi-26993182",
+      "label": "Citi — Banking, Financing, Summer Analyst, London - United Kingdom 2027"
+    },
+    {
+      "id": "firm-boards:workday-citi-26994966",
+      "label": "Citi — Client - Citi Research, Summer Analyst, London - United Kingdom, 2027"
     },
     {
       "id": "firm-boards:workday-citi-26998422",
@@ -2432,6 +2460,38 @@
       "label": "Houlihan Lokey — 2027 Black Heritage M&A Insight Day"
     },
     {
+      "id": "firm-boards:workday-lbg-163354-1",
+      "label": "Lloyds Banking Group — Software Engineering Industrial Placement (Bristol)"
+    },
+    {
+      "id": "firm-boards:workday-lbg-163359-1",
+      "label": "Lloyds Banking Group — Software Engineering Industrial Placement (Edinburgh)"
+    },
+    {
+      "id": "firm-boards:workday-lbg-163467-1",
+      "label": "Lloyds Banking Group — Product & Partnerships Industrial Placement (Manchester)"
+    },
+    {
+      "id": "firm-boards:workday-lbg-163479-1",
+      "label": "Lloyds Banking Group — Product & Partnerships Industrial Placement (Cardiff)"
+    },
+    {
+      "id": "firm-boards:workday-lbg-163481",
+      "label": "Lloyds Banking Group — Wealth & Insurance Industrial Placement (Edinburgh)"
+    },
+    {
+      "id": "firm-boards:workday-lbg-163483-1",
+      "label": "Lloyds Banking Group — Product & Partnerships Industrial Placement (Leeds)"
+    },
+    {
+      "id": "firm-boards:workday-lbg-163488-1",
+      "label": "Lloyds Banking Group — Product & Partnerships Industrial Placement (Chester)"
+    },
+    {
+      "id": "firm-boards:workday-lbg-164881",
+      "label": "Lloyds Banking Group — Consumer Internship (Bristol)"
+    },
+    {
       "id": "firm-boards:workday-mgpru-R20810",
       "label": "M&G — Finance Actuarial Internship (Stirling)"
     },
@@ -2442,10 +2502,6 @@
     {
       "id": "firm-boards:workday-mgpru-R20870",
       "label": "M&G — Risk & Compliance Internship (Stirling)"
-    },
-    {
-      "id": "firm-boards:workday-mgpru-R20871",
-      "label": "M&G — Risk & Compliance Internship (London)"
     },
     {
       "id": "firm-boards:workday-mgpru-R20892",
@@ -2473,11 +2529,11 @@
     },
     {
       "id": "firm-boards:workday-rbs-R-00285733",
-      "label": "NatWest Group — Engineering - Internship"
+      "label": "NatWest — Engineering - Internship"
     },
     {
       "id": "firm-boards:workday-rbs-R-00285744",
-      "label": "NatWest Group — Finance - Internship"
+      "label": "NatWest — Finance - Internship"
     },
     {
       "id": "firm-boards:workday-td-1528160",
@@ -2646,6 +2702,10 @@
     {
       "id": "higherin:44408",
       "label": "Lloyds Banking Group — Software Engineer Industrial Placement - Bristol"
+    },
+    {
+      "id": "higherin:44420",
+      "label": "Lloyds Banking Group — Wealth and Insurance Industrial Placement Scheme - Edinburgh"
     },
     {
       "id": "higherin:44462",
@@ -2836,42 +2896,6 @@
       "label": "Deloitte — Tax Consulting Industrial Placement 2027 - Bristol"
     },
     {
-      "id": "higherin:45379",
-      "label": "BAT — Applied Product Science Placement 2027"
-    },
-    {
-      "id": "higherin:45381",
-      "label": "BAT — Mechanical, Material & Process Engineering Placement 2027"
-    },
-    {
-      "id": "higherin:45382",
-      "label": "BAT — Modelling & Simulation Placement 2027"
-    },
-    {
-      "id": "higherin:45383",
-      "label": "BAT — Modern Oral Substrate Innovation Placement 2027"
-    },
-    {
-      "id": "higherin:45385",
-      "label": "BAT — Sustainability Placement 2027"
-    },
-    {
-      "id": "higherin:45386",
-      "label": "BAT — Liquids Discovery Placement 2027"
-    },
-    {
-      "id": "higherin:45388",
-      "label": "BAT — Packaging Placement 2027"
-    },
-    {
-      "id": "higherin:45389",
-      "label": "BAT — Population Health Science Placement - Research & Science 2027"
-    },
-    {
-      "id": "higherin:45390",
-      "label": "BAT — Scientific Affairs Placement - Research & Science 2027"
-    },
-    {
       "id": "higherin:45435",
       "label": "EY — Technology Risk Industrial Placement – Northern Ireland – July 2027"
     },
@@ -2958,14 +2982,6 @@
     {
       "id": "higherin:46011",
       "label": "Mott MacDonald — 2027 UK Industrial Placement Programme 2027 - Belfast"
-    },
-    {
-      "id": "higherin:46073",
-      "label": "Mercedes AMG High Performance Powertrains — Health, Safety, and Environment Placement 2027"
-    },
-    {
-      "id": "higherin:46077",
-      "label": "Mercedes AMG High Performance Powertrains — Manufacturing Scheduling Placement 2027"
     },
     {
       "id": "higherin:46332",
@@ -3092,20 +3108,8 @@
       "label": "M&G — Finance Internship 2027 - Stirling"
     },
     {
-      "id": "higherin:47048",
-      "label": "M&G — Finance Internship 2027 - Edinburgh"
-    },
-    {
-      "id": "higherin:47108",
-      "label": "BAT — Innovation Development Centre Placement 2027"
-    },
-    {
       "id": "higherin:47134",
       "label": "M&G — Risk & Compliance Internship (Stirling) 2027"
-    },
-    {
-      "id": "higherin:47135",
-      "label": "M&G — Risk & Compliance Internship (London) 2027"
     },
     {
       "id": "higherin:47137",
@@ -3520,10 +3524,6 @@
       "label": "J.P. Morgan — 2027 Commercial & Investment Banking - Markets - Research - Summer Internship"
     },
     {
-      "id": "targetjobs:job-240791",
-      "label": "J.P. Morgan — 2027 Software Engineer Immersion Program - Summer Internship"
-    },
-    {
       "id": "targetjobs:job-241469",
       "label": "Brevan Howard — 2027 Summer Internship Program – Trading"
     },
@@ -3548,18 +3548,6 @@
       "label": "Graham Capital Management, L.P. — 2027 Graham Capital Summer Internship"
     },
     {
-      "id": "targetjobs:job-242567",
-      "label": "BAE Systems — Undergraduate Systems Engineer"
-    },
-    {
-      "id": "targetjobs:job-242569",
-      "label": "BAE Systems — Undergraduate Support Engineer"
-    },
-    {
-      "id": "targetjobs:job-242589",
-      "label": "BAE Systems — Undergraduate Hardware Engineer"
-    },
-    {
       "id": "targetjobs:job-244507",
       "label": "MBDA — Test, Calibration & Maintenance Engineer - Undergraduate Placement"
     },
@@ -3574,34 +3562,6 @@
     {
       "id": "targetjobs:job-245067",
       "label": "G-Research — Software Engineering Internship"
-    },
-    {
-      "id": "targetjobs:job-245215",
-      "label": "Barclays — 2027 Technology Developer Summer Internship Programme - Knutsford"
-    },
-    {
-      "id": "targetjobs:job-245255",
-      "label": "Barclays — 2027 Technology Developer Summer Internship Programme - Northampton"
-    },
-    {
-      "id": "targetjobs:job-245259",
-      "label": "Barclays — 2027 Retail, Business and Customer Banking Summer Internship Programme Northampton"
-    },
-    {
-      "id": "targetjobs:job-245263",
-      "label": "Barclays — 2027 Technology Analyst Summer Internship Programme - Knutsford"
-    },
-    {
-      "id": "targetjobs:job-245323",
-      "label": "Barclays — 2027 Technology Analyst Summer Internship Programme - Northampton"
-    },
-    {
-      "id": "targetjobs:job-245397",
-      "label": "BAE Systems — Summer Intern Electronic Engineer"
-    },
-    {
-      "id": "targetjobs:job-245407",
-      "label": "BAE Systems — Summer Intern Software Engineer"
     },
     {
       "id": "targetjobs:job-246201",
@@ -3704,26 +3664,6 @@
       "label": "G-Research — Machine Learning Engineer Intern"
     },
     {
-      "id": "targetjobs:job-249779",
-      "label": "BAE Systems — Undergraduate Electrical Power Engineer"
-    },
-    {
-      "id": "targetjobs:job-249781",
-      "label": "BAE Systems — Undergraduate Electrical Engineer"
-    },
-    {
-      "id": "targetjobs:job-249835",
-      "label": "BAE Systems — Undergraduate Mechanical Engineer"
-    },
-    {
-      "id": "targetjobs:job-249855",
-      "label": "BAE Systems — Undergraduate Integrated Logistics Support Engineer"
-    },
-    {
-      "id": "targetjobs:job-249857",
-      "label": "BAE Systems — Undergraduate Naval Architect"
-    },
-    {
       "id": "targetjobs:job-250017",
       "label": "Cambridge Consultants — Cloud Software Engineering Internship"
     },
@@ -3744,60 +3684,8 @@
       "label": "Cambridge Consultants — RF Systems Engineering Internship, Telecommunications"
     },
     {
-      "id": "targetjobs:job-250069",
-      "label": "BAE Systems — Undergraduate Project Management"
-    },
-    {
       "id": "targetjobs:job-250093",
       "label": "BNY — 2027 BNY Summer Internship Program - Delivery"
-    },
-    {
-      "id": "targetjobs:job-250301",
-      "label": "Coppett Hill — Analyst - Industrial Placement Scheme"
-    },
-    {
-      "id": "targetjobs:job-250359",
-      "label": "Pirelli — Treasury Assistant - Undergraduate Placement"
-    },
-    {
-      "id": "targetjobs:job-250361",
-      "label": "Pirelli — Quality Improvement Technician (undergraduate placement)"
-    },
-    {
-      "id": "targetjobs:job-250363",
-      "label": "Pirelli — Management Accounts Assistant - Undergraduate Placement"
-    },
-    {
-      "id": "targetjobs:job-250365",
-      "label": "Pirelli — Industrial Accounts Assistant (undergraduate placement)"
-    },
-    {
-      "id": "targetjobs:job-250367",
-      "label": "Pirelli — Materials Technology Assistant (undergraduate placement)"
-    },
-    {
-      "id": "targetjobs:job-250375",
-      "label": "Pirelli — Project Engineering Assistant (undergraduate placement)"
-    },
-    {
-      "id": "targetjobs:job-250381",
-      "label": "Pirelli — Purchase Ledger Assistant - Undergraduate Placement"
-    },
-    {
-      "id": "targetjobs:job-250395",
-      "label": "BAE Systems — Undergraduate Safety, Health and Environment (SHE)"
-    },
-    {
-      "id": "targetjobs:job-250467",
-      "label": "BAE Systems — Undergraduate Technology Management"
-    },
-    {
-      "id": "targetjobs:job-250473",
-      "label": "BAE Systems — Summer Intern Naval Architect"
-    },
-    {
-      "id": "targetjobs:job-250477",
-      "label": "BAE Systems — Summer Intern Systems Engineer"
     },
     {
       "id": "targetjobs:job-250501",
@@ -3846,18 +3734,6 @@
     {
       "id": "targetjobs:job-251283",
       "label": "Kepak Group — Kepak Technical 12 Month Industrial Placement Programme 2027"
-    },
-    {
-      "id": "targetjobs:job-251313",
-      "label": "Pirelli — Engineering Assistant - Undergraduate Placement"
-    },
-    {
-      "id": "targetjobs:job-251315",
-      "label": "Pirelli — R&D-Product Development Assistant (undergraduate placement)"
-    },
-    {
-      "id": "targetjobs:job-251451",
-      "label": "Pirelli — Efficiency Assistant - Undergraduate Placement"
     },
     {
       "id": "targetjobs:job-251553",
@@ -3944,38 +3820,6 @@
       "label": "Capgemini — Industrial Placement Consulting or Technical routes 2027"
     },
     {
-      "id": "targetjobs:job-252871",
-      "label": "Siemens Mobility — Rail Signalling Intern (12 months) - Chippenham"
-    },
-    {
-      "id": "targetjobs:job-252877",
-      "label": "Siemens Mobility — Rail Signalling Intern (3 months) - Glasgow"
-    },
-    {
-      "id": "targetjobs:job-252883",
-      "label": "Siemens Mobility — Rail Signalling Intern (12 months) - York"
-    },
-    {
-      "id": "targetjobs:job-252885",
-      "label": "Siemens Mobility — Rail Signalling Intern (12 months) - Manchester"
-    },
-    {
-      "id": "targetjobs:job-252887",
-      "label": "Siemens Mobility — Rail Signalling Intern (12 months) - Derby"
-    },
-    {
-      "id": "targetjobs:job-252889",
-      "label": "Siemens Mobility — Rail Signalling Intern (12 months) - Birmingham"
-    },
-    {
-      "id": "targetjobs:job-252961",
-      "label": "Siemens Mobility — Rail Signalling Intern (12 months) - Croydon"
-    },
-    {
-      "id": "targetjobs:job-252985",
-      "label": "Siemens Mobility — IT Project Intern (12 months)"
-    },
-    {
       "id": "targetjobs:job-253053",
       "label": "EY — Audit Summer Internship Programmes - July 2027"
     },
@@ -4054,10 +3898,6 @@
     {
       "id": "targetjobs:job-254421",
       "label": "Barclays — Client Data and Engineering Group Summer Internship Programme 2027"
-    },
-    {
-      "id": "targetjobs:job-254613",
-      "label": "Siemens Mobility — Electrification Intern (12 months)"
     },
     {
       "id": "targetjobs:job-254625",
@@ -4174,10 +4014,6 @@
     {
       "id": "targetjobs:job-256677",
       "label": "Marsh McLennan — NERA Summer Internship 2027"
-    },
-    {
-      "id": "targetjobs:job-256707",
-      "label": "MHB Consultants — Assistant Engineer – Summer Placement"
     },
     {
       "id": "targetjobs:job-256809",
@@ -4312,14 +4148,6 @@
       "label": "McCain Foods — Agriculture - Placement Opportunity"
     },
     {
-      "id": "targetjobs:job-258201",
-      "label": "M&G — Finance Actuarial Internship"
-    },
-    {
-      "id": "targetjobs:job-258203",
-      "label": "M&G — Finance Internship"
-    },
-    {
       "id": "targetjobs:job-258231",
       "label": "Globachem — Industrial Placement in Synthetic Organic Chemistry"
     },
@@ -4348,20 +4176,8 @@
       "label": "Palantir — Software Engineer, Internship - Sovereign AI Systems"
     },
     {
-      "id": "targetjobs:job-258489",
-      "label": "M&G — Finance Actuarial Internship"
-    },
-    {
-      "id": "targetjobs:job-258491",
-      "label": "M&G — Finance Internship"
-    },
-    {
       "id": "targetjobs:job-258645",
       "label": "M&G — Risk & Compliance Internship (Stirling)"
-    },
-    {
-      "id": "targetjobs:job-258647",
-      "label": "M&G — Risk & Compliance Internship (London)"
     },
     {
       "id": "targetjobs:job-258651",
@@ -4412,10 +4228,6 @@
       "label": "MBDA — Guidance, Control and Navigation Engineer - Undergraduate Placement 2027"
     },
     {
-      "id": "targetjobs:job-259229",
-      "label": "M&G — Risk & Compliance Internship"
-    },
-    {
       "id": "targetjobs:job-259253",
       "label": "Apple — Virtualisation Software Engineering Internship, CoreOS"
     },
@@ -4438,10 +4250,6 @@
     {
       "id": "targetjobs:job-259501",
       "label": "PRGX Global — AI Placement Analyst"
-    },
-    {
-      "id": "targetjobs:job-259561",
-      "label": "M&G — Technology Internship"
     },
     {
       "id": "targetjobs:job-259599",
@@ -4478,86 +4286,6 @@
     {
       "id": "targetjobs:job-259711",
       "label": "ASMPT — Electrical Engineering Placement Student"
-    },
-    {
-      "id": "targetjobs:job-259885",
-      "label": "RSM UK — Audit Internship - Hull - June 2027"
-    },
-    {
-      "id": "targetjobs:job-259887",
-      "label": "RSM UK — Audit Internship - Leeds - June 2027"
-    },
-    {
-      "id": "targetjobs:job-259897",
-      "label": "RSM UK — Audit Internship - Newcastle - June 2027"
-    },
-    {
-      "id": "targetjobs:job-259903",
-      "label": "RSM UK — Audit Internship - Preston - June 2027"
-    },
-    {
-      "id": "targetjobs:job-259907",
-      "label": "RSM UK — Audit Internship - Southampton - June 2027"
-    },
-    {
-      "id": "targetjobs:job-259909",
-      "label": "RSM UK — Tax Internship - Bristol - June 2027"
-    },
-    {
-      "id": "targetjobs:job-259911",
-      "label": "RSM UK — Tax Internship - Birmingham - June 2027"
-    },
-    {
-      "id": "targetjobs:job-259913",
-      "label": "RSM UK — Audit Internship - Stoke - June 2027"
-    },
-    {
-      "id": "targetjobs:job-259915",
-      "label": "RSM UK — Tax Internship - Edinburgh - June 2027"
-    },
-    {
-      "id": "targetjobs:job-259917",
-      "label": "RSM UK — Tax Internship - Hull - June 2027"
-    },
-    {
-      "id": "targetjobs:job-259919",
-      "label": "RSM UK — Tax Internship - Leeds - June 2027"
-    },
-    {
-      "id": "targetjobs:job-259921",
-      "label": "RSM UK — Tax Internship - Manchester - June 2027"
-    },
-    {
-      "id": "targetjobs:job-259925",
-      "label": "RSM UK — Tax Internship - Leicester - June 2027"
-    },
-    {
-      "id": "targetjobs:job-259927",
-      "label": "RSM UK — Tax Internship - Milton Keynes - June 2027"
-    },
-    {
-      "id": "targetjobs:job-259929",
-      "label": "RSM UK — Tax Internship - Newcastle - June 2027"
-    },
-    {
-      "id": "targetjobs:job-259931",
-      "label": "RSM UK — Tax Internship - Preston - June 2027"
-    },
-    {
-      "id": "targetjobs:job-259933",
-      "label": "RSM UK — Tax Internship - Stoke - June 2027"
-    },
-    {
-      "id": "targetjobs:job-259935",
-      "label": "RSM UK — Tax Internship - Southampton- June 2027"
-    },
-    {
-      "id": "targetjobs:job-259937",
-      "label": "RSM UK — Tax Internship - Reading - June 2027"
-    },
-    {
-      "id": "targetjobs:job-260075",
-      "label": "NESO — Industrial Placement – Power System Engineer"
     },
     {
       "id": "targetjobs:job-260149",
@@ -4604,20 +4332,12 @@
       "label": "Ofr Consultants — Summer Internship 2027"
     },
     {
-      "id": "targetjobs:job-260327",
-      "label": "M&G — Technology Internship"
-    },
-    {
       "id": "targetjobs:job-260391",
       "label": "Codestone — Emerging Talent - Internships"
     },
     {
       "id": "targetjobs:job-260401",
       "label": "EXL — DATA & AI INTERNSHIP 2027"
-    },
-    {
-      "id": "targetjobs:job-260645",
-      "label": "RTX — EH&S Industrial Placement Student"
     },
     {
       "id": "targetjobs:job-260681",
@@ -4630,10 +4350,6 @@
     {
       "id": "targetjobs:job-260691",
       "label": "Amey — Industry Placement - Geotechnical Engineering"
-    },
-    {
-      "id": "targetjobs:job-260705",
-      "label": "Amey — Industry Placement - Civil Engineering"
     },
     {
       "id": "targetjobs:job-260721",
@@ -4752,20 +4468,8 @@
       "label": "Tesco — Technology - Product Management Internship"
     },
     {
-      "id": "targetjobs:job-261855",
-      "label": "RSM UK — Tax Internship - June 2027"
-    },
-    {
-      "id": "targetjobs:job-261857",
-      "label": "RSM UK — Audit Internship - June 2027"
-    },
-    {
       "id": "targetjobs:job-261889",
       "label": "National Grid — Cyber Security Summer Internship, Warwick"
-    },
-    {
-      "id": "targetjobs:job-262167",
-      "label": "Cummins — Placement Student - EBU Product Engineering"
     },
     {
       "id": "targetjobs:job-262169",
@@ -4774,14 +4478,6 @@
     {
       "id": "targetjobs:job-262191",
       "label": "OCIMF — International Publication Review Intern / Maritime Publications Intern - International Safety Guide for Oil Tankers and Terminals, 6th Edition (ISGOTT6)"
-    },
-    {
-      "id": "targetjobs:job-262351",
-      "label": "Teva Pharmaceuticals — Human Factors Intern"
-    },
-    {
-      "id": "targetjobs:job-262353",
-      "label": "Teva Pharmaceuticals — Medical Device Engineering Placement Student"
     },
     {
       "id": "targetjobs:job-262405",
@@ -4820,24 +4516,12 @@
       "label": "SAS — Technical Support Intern | CareerStart Internship Program 2027"
     },
     {
-      "id": "targetjobs:job-262519",
-      "label": "Coppett Hill — Analyst - Industrial Placement Scheme"
-    },
-    {
       "id": "targetjobs:job-262521",
       "label": "Glanua — Engineering Summer Placement"
     },
     {
       "id": "targetjobs:job-262529",
       "label": "Financial Conduct Authority — 2027 Change Summer Internship"
-    },
-    {
-      "id": "targetjobs:job-262555",
-      "label": "M&G — Life Investment Office Internship"
-    },
-    {
-      "id": "targetjobs:job-262581",
-      "label": "M&G — Life Investment Office Internship"
     },
     {
       "id": "targetjobs:job-262651",
@@ -4942,6 +4626,10 @@
     {
       "id": "targetjobs:job-263507",
       "label": "Lloyds Banking Group — Software Engineer Industrial Placement - Edinburgh"
+    },
+    {
+      "id": "targetjobs:job-263509",
+      "label": "Lloyds Banking Group — Wealth and Insurance Industrial Placement Scheme - Edinburgh"
     },
     {
       "id": "targetjobs:job-263579",
@@ -5568,16 +5256,8 @@
       "label": "Cambridge Consultants — Software Test Engineering Internship"
     },
     {
-      "id": "targetjobs:job-266703",
-      "label": "Red Bull Technology Group — Student Placement PU Mechanical Development"
-    },
-    {
       "id": "targetjobs:job-266711",
       "label": "Quotient Sciences — Formulation Scientist Industrial Placement"
-    },
-    {
-      "id": "targetjobs:job-266719",
-      "label": "RBTG — Student Placement PU Mechanical Development"
     },
     {
       "id": "targetjobs:job-266727",
@@ -5912,10 +5592,6 @@
       "label": "ScottishPower — Summer Placement Programme 2027"
     },
     {
-      "id": "trackr:3qmn725nd4",
-      "label": "Standard Chartered — Audit Internship Programme 2027"
-    },
-    {
       "id": "trackr:3riaowrtef",
       "label": "Clancy Group — Placement Engineer 2027"
     },
@@ -6116,10 +5792,6 @@
       "label": "Cleary Gottlieb Steen & Hamilton — Summer Vacation Scheme"
     },
     {
-      "id": "trackr:6we0yj0ly5",
-      "label": "Broadfield — Vacation Scheme"
-    },
-    {
       "id": "trackr:6xm2i0wchl",
       "label": "Binnies — Engineering Internship 2027"
     },
@@ -6142,10 +5814,6 @@
     {
       "id": "trackr:7534n7hqri",
       "label": "Ofgem — Ofgem Intern Development Programme 2027"
-    },
-    {
-      "id": "trackr:76jcnn0jph",
-      "label": "WSP — 2027 Summer Placements (UK)"
     },
     {
       "id": "trackr:7c7c0g7wn1",
@@ -6190,10 +5858,6 @@
     {
       "id": "trackr:7u36wnk9ap",
       "label": "Rayden Solicitors — Summer Vacation Scheme 2027"
-    },
-    {
-      "id": "trackr:7vtt9zn4bw",
-      "label": "Dechert LLP — Spring Vacation Scheme 2027"
     },
     {
       "id": "trackr:7vtxebw61y",
@@ -6302,10 +5966,6 @@
     {
       "id": "trackr:960bh4sewa",
       "label": "Citadel Securities — Citadel Securities Spark"
-    },
-    {
-      "id": "trackr:971tbvetgg",
-      "label": "Control Risks — Summer 2027 Consulting Intern Programme"
     },
     {
       "id": "trackr:97xbrwlct5",
@@ -6694,10 +6354,6 @@
     {
       "id": "trackr:c9mylicqf5",
       "label": "Dare — Spring Insight Week 2027"
-    },
-    {
-      "id": "trackr:ca02tnadoi",
-      "label": "Quadrature — Quant Developer Internship"
     },
     {
       "id": "trackr:caqewwjdhr",
@@ -7160,24 +6816,12 @@
       "label": "Baker Hughes — Baker Hughes Intern Programme 2027"
     },
     {
-      "id": "trackr:f1hsone6vr",
-      "label": "Walker Morris — Summer Vacation Scheme"
-    },
-    {
-      "id": "trackr:f2glk3nl6u",
-      "label": "Man Group — 2027 Systematic Quant Researcher Internship (6-Month Off-Cycle)"
-    },
-    {
       "id": "trackr:f3er2yh88c",
       "label": "Wise — Analytics Intern"
     },
     {
       "id": "trackr:f3nm6g2rm1",
       "label": "Centalion (formerly Gunvor) — Analytics Intern – Power & Gas Trading"
-    },
-    {
-      "id": "trackr:f3pwbuuqmz",
-      "label": "WSP — 2027 Year in Industry Placements (UK)"
     },
     {
       "id": "trackr:f4nccfgmwf",
@@ -7418,10 +7062,6 @@
     {
       "id": "trackr:ga8pzw7qs5",
       "label": "Ropes & Gray — Summer Vacation Scheme 2027"
-    },
-    {
-      "id": "trackr:gakhrkev9f",
-      "label": "UPS — Treasury Finance and Banking Internship"
     },
     {
       "id": "trackr:gb975qmngx",
@@ -7782,10 +7422,6 @@
     {
       "id": "trackr:im5xmznnq7",
       "label": "Everest — 2027 Underwriting Internship Programme Scheme"
-    },
-    {
-      "id": "trackr:im8ii2ll6w",
-      "label": "Walker Morris — Spring Vacation Scheme 2027"
     },
     {
       "id": "trackr:imfvsniqf4",
@@ -9112,10 +8748,6 @@
       "label": "Centrica — Placement Engineer 2027"
     },
     {
-      "id": "trackr:qvefartzmq",
-      "label": "AVEVA — Software Developer Intern"
-    },
-    {
       "id": "trackr:qvrmyyawcv",
       "label": "Glencore — 2027 Commodities Spring Week"
     },
@@ -9340,10 +8972,6 @@
       "label": "GP Bullhound — Future Stars Spring Week 2027 - London"
     },
     {
-      "id": "trackr:s0ndstm88r",
-      "label": "Siemens — Engineering Internship (12 Months)"
-    },
-    {
       "id": "trackr:s0nx10jlg2",
       "label": "Genuit Group — Placement Engineer 2027"
     },
@@ -9420,6 +9048,10 @@
       "label": "Dow Jones — Summer 2027 Internship – Data Analyst Intern"
     },
     {
+      "id": "trackr:selery4p7x",
+      "label": "NCR Voyix — Software Engineer Intern"
+    },
+    {
       "id": "trackr:shcq22w8th",
       "label": "CME Group — 1 year Industrial Placement - Fixed Income Markets"
     },
@@ -9434,10 +9066,6 @@
     {
       "id": "trackr:skodgn5p0f",
       "label": "Vodafone — Industrial Placement Programme"
-    },
-    {
-      "id": "trackr:slk5k6h2ny",
-      "label": "Tarmac — Year in Industry - Finance Internship"
     },
     {
       "id": "trackr:smugjc9mec",
@@ -9872,10 +9500,6 @@
       "label": "AMETEK — Student Placement - Mechanical Engineer"
     },
     {
-      "id": "trackr:v54vheoze8",
-      "label": "Orrick, Herrington & Sutcliffe — Vacation Scheme Summer 2027"
-    },
-    {
       "id": "trackr:v58mraq0cs",
       "label": "Thornton Tomasetti — Placement Engineer 2027"
     },
@@ -9954,6 +9578,10 @@
     {
       "id": "trackr:vmyqfvzafm",
       "label": "UnlikelyAI — Machine Learning Engineer Intern"
+    },
+    {
+      "id": "trackr:vncsukqcci",
+      "label": "Fenchurch Advisory — 2027 Female Insight Week"
     },
     {
       "id": "trackr:vnzzq1fhgj",
@@ -10376,10 +10004,6 @@
       "label": "Costain — Summer Intern Engineer 2027"
     },
     {
-      "id": "trackr:xy6p614fvk",
-      "label": "M&G — Risk & Compliance Internship"
-    },
-    {
       "id": "trackr:xyn3tm5ytg",
       "label": "Cboe Global Markets — Quantitative Analytics Intern"
     },
@@ -10753,6 +10377,11 @@
     }
   ],
   "years": {
+    "firm-boards:cambridge-research-experience-placements-physical-sciences-2027": {
+      "at": "2027-01-01",
+      "first": null,
+      "v": 3
+    },
     "firm-boards:crick-summer-students-2027": {
       "at": "2026-12-28",
       "first": false,
@@ -10815,6 +10444,11 @@
       "first": null,
       "v": 3
     },
+    "firm-boards:goldman-gs-189876_GS_CAMPUS": {
+      "at": "2027-01-01",
+      "first": null,
+      "v": 3
+    },
     "firm-boards:jll-quantity-surveying-intern-2027": {
       "at": "2026-12-28",
       "first": false,
@@ -10825,6 +10459,11 @@
       "at": "2026-12-28",
       "first": false,
       "quote": "…Mathematics, Statistics, Computer Science or a closely related subject, and be in at least the second year of a course at a UK or Irish university",
+      "v": 3
+    },
+    "firm-boards:price-myers-summer-placement-2027": {
+      "at": "2027-01-01",
+      "first": null,
       "v": 3
     },
     "firm-boards:sainsbury-laboratory-cambridge-summer-2027": {
@@ -11094,12 +10733,6 @@
       "first": null,
       "v": 2
     },
-    "trackr:7vtt9zn4bw": {
-      "at": "2026-12-27",
-      "first": false,
-      "quote": "We offer places on our schemes to penultimate year law undergraduates, all final year undergraduates (both law and non-law), all graduates, post-graduates, and career changers.",
-      "v": 3
-    },
     "trackr:7vtxebw61y": {
       "at": "2026-12-12",
       "first": null,
@@ -11302,16 +10935,6 @@
     },
     "trackr:f0thncway5": {
       "at": "2026-12-29",
-      "first": null,
-      "v": 3
-    },
-    "trackr:f2glk3nl6u": {
-      "at": "2026-12-22",
-      "first": null,
-      "v": 2
-    },
-    "trackr:f3pwbuuqmz": {
-      "at": "2026-12-28",
       "first": null,
       "v": 3
     },
@@ -11852,8 +11475,9 @@
       "v": 3
     },
     "trackr:qtbxaaaqhm": {
-      "at": "2026-12-02",
-      "first": null
+      "at": "2027-01-01",
+      "first": null,
+      "v": 3
     },
     "trackr:quig4d87tl": {
       "at": "2026-12-22",
@@ -11933,11 +11557,6 @@
       "at": "2026-12-07",
       "first": null
     },
-    "trackr:s0ndstm88r": {
-      "at": "2026-12-28",
-      "first": null,
-      "v": 3
-    },
     "trackr:s0nx10jlg2": {
       "at": "2026-12-28",
       "first": null,
@@ -11954,6 +11573,11 @@
     },
     "trackr:sckqfkw964": {
       "at": "2026-12-28",
+      "first": null,
+      "v": 3
+    },
+    "trackr:selery4p7x": {
+      "at": "2027-01-01",
       "first": null,
       "v": 3
     },
@@ -12083,12 +11707,6 @@
     "trackr:v43z609wcf": {
       "at": "2026-12-28",
       "first": null,
-      "v": 3
-    },
-    "trackr:v54vheoze8": {
-      "at": "2026-12-27",
-      "first": false,
-      "quote": "Undergraduates can apply from their penultimate year onward.",
       "v": 3
     },
     "trackr:vbzbea4pwa": {
@@ -12315,6 +11933,7 @@
   },
   "firstYearsOpen": {
     "efinancialcareers:gYvMgsYSZc0hS6sX": "2026-12-31",
+    "firm-boards:atkinsrealis-summer-placements-2027": "2027-01-01",
     "firm-boards:greenhouse-addepar1-8910310002": "2026-12-23",
     "higherin:42996": "2026-11-30",
     "higherin:43602": "2026-12-27",
@@ -12333,7 +11952,6 @@
     "higherin:46007": "2026-12-07",
     "higherin:46008": "2026-12-07",
     "higherin:46908": "2026-12-27",
-    "targetjobs:job-240791": "2026-12-27",
     "targetjobs:job-258041": "2026-12-27",
     "targetjobs:job-258239": "2026-12-27",
     "targetjobs:job-265205": "2026-12-27",
