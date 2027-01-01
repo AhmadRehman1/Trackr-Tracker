@@ -1,5 +1,6 @@
 import { test, beforeEach, after } from "node:test";
 import assert from "node:assert/strict";
+import { academicStartYear } from "../src/filters.js";
 
 // The job sites' APIs, faked with undici's MockAgent. http.js picks its proxy
 // when it's first imported, so the proxy variables are cleared before then
@@ -89,7 +90,8 @@ test("trackr: closed, past, duplicate and penultimate-only listings are dropped"
 });
 
 test("trackr: a listing not open yet links to the careers page with its expected opening", async () => {
-  const lastYear = Number(day(0).slice(0, 4)) - 1;
+  // The October of the round before this one: from January that's two calendar years back.
+  const lastYear = academicStartYear(new Date(`${day(0)}T12:00:00Z`)) - 1;
   fakeTrackr({
     "spring-weeks": [
       programme({ id: "a", url: null, closingDate: null, openingDate: `${day(10)}T00:00:00Z`, lastYearOpening: `${lastYear}-10-01T00:00:00Z` }),

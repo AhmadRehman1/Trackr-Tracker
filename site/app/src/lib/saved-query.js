@@ -1,6 +1,6 @@
 import { DEFAULT_VIEW, TOGGLES, TYPES } from "./constants.js";
 import { SECTORS } from "./sectors.js";
-import { searchWithView, viewFromSearch } from "./viewUrl.js";
+import { picked, searchWithView, viewFromSearch } from "./viewUrl.js";
 
 // Saved searches: shared by the list (Browse.jsx), the Worker, which keeps
 // them (site/src/worker.js), and the morning email (src/personal.js), so
@@ -22,7 +22,8 @@ export function nameOf(query) {
   const v = { ...DEFAULT_VIEW, ...viewFromSearch(query) };
   const type = TYPES.find((t) => t.id === v.type && t.id !== "all");
   const sector = SECTORS.find((s) => s.id === v.sector)?.label;
-  const parts = [v.q && `“${v.q}”`, sector, type?.label, v.area, v.firm, v.group && `for ${v.group}`, v.city, ...TOGGLES.filter((t) => v[t.id]).map((t) => t.label), v.allCampuses && "every campus’s events"].filter(Boolean);
-  const name = parts.map((p, i) => (i && !/^(?:[A-Z]{2}|“)/.test(p) && ![v.area, v.firm, v.city].includes(p) && !p.startsWith("for ") ? p.charAt(0).toLowerCase() + p.slice(1) : p)).join(", ");
+  const [area, firm, group, city] = [v.area, v.firm, v.group, v.city].map((text) => picked(text).join(" or "));
+  const parts = [v.q && `“${v.q}”`, sector, type?.label, area, firm, group && `for ${group}`, city, ...TOGGLES.filter((t) => v[t.id]).map((t) => t.label), v.allCampuses && "every campus’s events"].filter(Boolean);
+  const name = parts.map((p, i) => (i && !/^(?:[A-Z]{2}|“)/.test(p) && ![area, firm, city].includes(p) && !p.startsWith("for ") ? p.charAt(0).toLowerCase() + p.slice(1) : p)).join(", ");
   return name || "Everything";
 }

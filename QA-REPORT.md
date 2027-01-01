@@ -1239,3 +1239,11 @@ The iPhone check that finished red just after #193 was merged.
 - **Counted right:** "tracking" and "updated this week" could include someone no longer on the site, though they're given as a share of those who are.
 - **Tests:** the comparison and the fourteen days on the server; the towers, notes, an empty site, and light and dark in a browser.
 - npm test: 918 passing. Browser tests, desktop and Android: 523 passing, 17 skipped.
+
+## Several areas at once (1 Jan 2027)
+
+- **Why.** Someone using the site wanted asset management and investment banking together, and "Narrow down" took one at a time.
+- **Now** Area, Firm type, Programmes for and Location each take as many as you like. What's picked sits under its menu, to take off one by one. Within a menu any will do; the menus still narrow each other.
+- **Links and saved searches** keep them all ("Investment banking or Asset management"), and older ones work as before.
+- **A test that broke at midnight.** One took "last year" to be the calendar year, when the run goes by the recruiting round, so it failed on main from 1 January. The run itself was right.
+- npm test: 919 passing. Browser tests, desktop and Android: 523 passing, 17 skipped.

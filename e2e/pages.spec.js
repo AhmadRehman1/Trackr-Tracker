@@ -67,11 +67,26 @@ test("internships say whether first years can apply, and the list narrows by tha
   await expect(page.locator("#area-filter").locator("option", { hasText: "Investment banking (2)" })).toHaveCount(1);
   await page.locator("#firm-filter").selectOption("Bank");
   await expect(page.locator("#summary")).toHaveText("0 listings");
-  await page.locator("#firm-filter").selectOption("");
+  await page.getByRole("button", { name: "Remove Bank", exact: true }).click();
   await page.locator("#area-filter").selectOption("Investment banking");
   await expect(page.locator("#summary")).toHaveText("2 listings at 2 firms");
   await page.getByRole("button", { name: "Clear filters" }).click();
+  await expect(page.locator(".picked")).toHaveCount(0);
   await expect(page.locator("#area-filter")).toHaveValue("");
+
+  // Several areas at once: any of them, kept in the address, each taken off by itself.
+  const areas = await page.locator("#area-filter option").evaluateAll((all) => all.slice(1).map((o) => o.value));
+  const other = areas.find((a) => a !== "Investment banking");
+  await page.locator("#area-filter").selectOption("Investment banking");
+  await page.locator("#area-filter").selectOption(other);
+  await expect(page.locator(".picked button")).toHaveCount(2);
+  await expect(page.locator("#area-filter option").first()).toHaveText("Add another");
+  await expect(page.locator("#summary")).not.toHaveText("2 listings at 2 firms");
+  await expect.poll(() => new URL(page.url()).searchParams.get("area")?.split(",").sort()).toEqual(["Investment banking", other].sort());
+  await page.getByRole("button", { name: `Remove ${other}`, exact: true }).click();
+  await expect(page.locator("#area-filter")).toBeFocused();
+  await expect(page.locator("#summary")).toHaveText("2 listings at 2 firms");
+  await page.getByRole("button", { name: "Clear filters" }).click();
 
   // A search finds tags by their other names.
   await page.locator("#q").fill("M&A");

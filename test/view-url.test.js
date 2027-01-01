@@ -22,3 +22,15 @@ test("an address's filters are read only when they're real ones", () => {
   assert.deepEqual(viewFromSearch("?opening=1&for=women"), { opening: true, group: "Women" });
   assert.equal(viewFromSearch(`?q=${"x".repeat(200)}`).q.length, 80);
 });
+
+test("several areas, firm types or places: kept in one order, without what isn't known, and named for a saved search", async () => {
+  const { nameOf, tidySearch } = await import("../site/app/src/lib/saved-query.js");
+  const view = viewFromSearch("?area=asset%20management, Investment Banking,nonsense&city=Leeds,London");
+  assert.equal(view.area, "Investment banking,Asset management");
+  assert.deepEqual(view.city.split(",").sort(), ["Leeds", "London"]);
+  assert.deepEqual(viewFromSearch(searchWithView("", view)), view, "there and back");
+  assert.equal(tidySearch("?area=Asset management,Investment banking"), tidySearch("?area=Investment banking,Asset management"), "one search, however it was picked");
+  assert.match(nameOf("?area=Investment banking,Asset management"), /Investment banking or Asset management/);
+  assert.equal(viewFromSearch("?area=Investment+banking").area, "Investment banking", "an old link still works");
+  assert.ok(!("area" in viewFromSearch("?area=,")));
+});
