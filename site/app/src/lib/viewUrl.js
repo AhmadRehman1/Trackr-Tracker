@@ -23,6 +23,14 @@ const SORTS = ["open", "date", "new", "firm"];
 // Menus: the view's name -> the address's, and the tag group it picks from.
 const MENUS = { area: ["area", "area"], firm: ["firm", "firm"], group: ["for", "group"] };
 
+/** What's picked in one of these menus (or Location): several are kept as one text, with commas. */
+export const picked = (text) => (text ? text.split(",") : []);
+/** The names from `known` that an address asks for, in the order they're known, as that text. */
+const among = (known, asked) => {
+  const wanted = picked(asked).map((w) => w.trim());
+  return known.filter((name) => wanted.some((w) => same(name, w))).join(",");
+};
+
 const PARAMS = ["q", "sector", "type", "status", "sort", "city", ...Object.values(MENUS).map(([p]) => p), ...Object.values(SWITCHES)];
 
 const same = (a, b) => a.toLowerCase() === String(b ?? "").toLowerCase();
@@ -41,11 +49,11 @@ export function viewFromSearch(search) {
   if (status) view.status = status;
   const sort = SORTS.find((s) => same(s, params.get("sort")));
   if (sort) view.sort = sort;
-  const city = [...CITIES, "Online"].find((c) => same(c, params.get("city")));
+  const city = among([...CITIES, "Online"], params.get("city"));
   if (city) view.city = city;
   for (const [key, [param, group]] of Object.entries(MENUS)) {
-    const tag = TAGS.find((t) => t.group === group && same(t.tag, params.get(param)))?.tag;
-    if (tag) view[key] = tag;
+    const tags = among(TAGS.filter((t) => t.group === group).map((t) => t.tag), params.get(param));
+    if (tags) view[key] = tags;
   }
   for (const [key, param] of Object.entries(SWITCHES)) if (params.get(param) === "1") view[key] = true;
   return view;

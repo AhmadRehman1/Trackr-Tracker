@@ -58,6 +58,9 @@ test("the list filters by area, kind of firm and whether first years can apply, 
   assert.deepEqual(keys({ firstYears: true }), ["ib-yes", "spring"]);
   assert.deepEqual(keys({ area: "Investment banking" }), ["ib-no", "ib-yes", "spring"]);
   assert.deepEqual(keys({ area: "Investment banking", firm: "Boutique bank" }), ["ib-yes"]);
+  // Several in one menu: any of them. Each menu still narrows the others.
+  assert.deepEqual(keys({ area: "Investment banking,Technology" }), ["ib-no", "ib-yes", "spring", "tech"]);
+  assert.deepEqual(keys({ area: "Investment banking,Technology", firm: "Bank" }), ["ib-no", "spring"]);
   assert.deepEqual(keys({ q: "IB" }), ["ib-no", "ib-yes", "spring"]);
   // "M&A" is one word, not the letters m and a.
   assert.deepEqual(keys({ q: "M&A" }), ["ib-no", "ib-yes", "spring"]);

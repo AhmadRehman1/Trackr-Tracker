@@ -3,6 +3,7 @@ import { citiesOf, closesWithin, dateOf, daysUntil, expectedOpening, formatDate,
 import { campusAllowed, campusOf, sameUniversity } from "./universities.js";
 import { inSectors, resolveSectors } from "./sectors.js";
 import { firstYearsOf, tagWords } from "./tags.js";
+import { picked } from "./viewUrl.js";
 
 export { campusOf };
 
@@ -288,14 +289,15 @@ export function matchingListings(data, view) {
   // UK Finance, UK Law...: the one picked, else your own. What you're tracking shows whichever list it's in.
   const sectors = resolveSectors(view, data.me);
   let words = searchWords(view.q);
+  // Several picked in one menu: any of them will do. Each menu still narrows the others.
+  const tagMenus = [view.area, view.firm, view.group].filter(Boolean).map(picked);
+  const cities = picked(view.city);
   const keep = (l) => {
     if (statusOf(l.key) === "not_started" && (!l.active || !(inSectors(l, sectors) || data.progress[l.key]?.follow || data.progress[l.key]?.note))) return false;
     if (type.kinds && !type.kinds.includes(l.kind)) return false;
     if (view.firstYears && firstYearsOf(l) !== "yes") return false;
-    if (view.area && !l.tags?.includes(view.area)) return false;
-    if (view.firm && !l.tags?.includes(view.firm)) return false;
-    if (view.group && !l.tags?.includes(view.group)) return false;
-    if (view.city && !citiesOf(l).includes(view.city)) return false;
+    if (!tagMenus.every((tags) => tags.some((t) => l.tags?.includes(t)))) return false;
+    if (cities.length && !citiesOf(l).some((c) => cities.includes(c))) return false;
     if (view.early && !isRolling(l)) return false;
     if (view.opening && !opensWithin(l, OPENING_DAYS)) return false;
     if (view.openNow && !isOpenNow(l)) return false;

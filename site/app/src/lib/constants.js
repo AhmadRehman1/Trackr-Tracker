@@ -91,7 +91,7 @@ export const NEXT_STEP_LABELS = {
 export const ADD_DATE_LABELS = { applied: "Add next step", online_test: "Add test date", interview: "Add interview date" };
 
 // type "auto": the tab for what you're applying for (see resolveType).
-// area and firm: a tag from TAG_GROUPS (lib/tags.js), or "" for any.
+// area, firm, group and city: what's picked, with commas between several (lib/viewUrl.js picked), or "" for any.
 // sector: one of the site's lists (lib/sectors.js), "all", or "" for your own.
 export const DEFAULT_VIEW = { tab: "browse", q: "", sector: "", type: "auto", firstYears: false, area: "", firm: "", group: "", city: "", early: false, opening: false, openNow: false, soon: false, fresh: false, status: "todo", sort: "open", allCampuses: false, myCampus: false };
 

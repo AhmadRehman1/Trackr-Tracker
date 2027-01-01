@@ -12,7 +12,7 @@ import { Floors, lightOf } from "./Skyline.jsx";
 import Card, { SkeletonCard } from "./Card.jsx";
 import { newIn } from "../lib/saved.js";
 import { nameOf, searchOf } from "../lib/saved-query.js";
-import { viewFromSearch } from "../lib/viewUrl.js";
+import { picked, viewFromSearch } from "../lib/viewUrl.js";
 import Finder, { isWide, listLine } from "./Finder.jsx";
 import StatsBar from "./StatsBar.jsx";
 
@@ -46,13 +46,14 @@ export default function Browse() {
     () => (data && matches?.length === 0 && resolveSectors(view, data.me) ? matchingListings(data, { ...view, sector: "all", type: "all" }).length : 0),
     [data, matches, view],
   );
-  const filterCount = [!!view.allCampuses, !!view.myCampus, view.firstYears, !!view.area, !!view.firm, !!view.group, !!view.city, view.early, view.opening, view.openNow, view.soon, view.fresh, view.status !== "todo"].filter(Boolean).length;
+  const filterCount = [!!view.allCampuses, !!view.myCampus, view.firstYears, ...[view.area, view.firm, view.group, view.city].flatMap(picked), view.early, view.opening, view.openNow, view.soon, view.fresh, view.status !== "todo"].filter(Boolean).length;
   // The tags on today's list, with how many listings have each, for the Area and Firm type menus.
   const here = useMemo(() => {
     const sectors = resolveSectors(view, data?.me);
     return data ? data.listings.filter((l) => l.active && inSectors(l, sectors)) : [];
   }, [data, view.sector]);
   const tags = useMemo(() => tagCounts(here), [here]);
+  const tagsOf = (group) => TAG_GROUPS.find((g) => g.id === group).tags.map((t) => [t.tag, tags.get(t.tag) ?? 0]);
   // A tag on a card narrows the list to it.
   const onTag = useCallback(
     (tag) => {
@@ -322,23 +323,11 @@ export default function Browse() {
           </label>
         )}
         <div className="row">
-          <TagSelect id="area-filter" label="Area" any="Any area" groups={TAG_GROUPS.filter((g) => g.id === "area")} counts={tags} value={view.area} onChange={(area) => updateView({ area })} />
-          <TagSelect id="firm-filter" label="Firm type" any="Any kind of firm" groups={TAG_GROUPS.filter((g) => g.id === "firm")} counts={tags} value={view.firm} onChange={(firm) => updateView({ firm })} />
+          <Pick id="area-filter" label="Area" any="Any area" options={tagsOf("area")} value={view.area} onChange={(area) => updateView({ area })} />
+          <Pick id="firm-filter" label="Firm type" any="Any kind of firm" options={tagsOf("firm")} value={view.firm} onChange={(firm) => updateView({ firm })} />
           {/* Programmes for women, Black heritage, social mobility and more: many first-year spring weeks are. */}
-          <TagSelect id="group-filter" label="Programmes for" any="Everyone" groups={TAG_GROUPS.filter((g) => g.id === "group")} counts={tags} value={view.group} onChange={(group) => updateView({ group })} />
-          {places.size > 0 && (
-            <label htmlFor="city-filter">
-              Location{" "}
-              <select id="city-filter" value={view.city} onChange={(e) => updateView({ city: e.target.value })}>
-                <option value="">Anywhere</option>
-                {[...places].map(([city, n]) => (
-                  <option key={city} value={city}>
-                    {city} ({n})
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
+          <Pick id="group-filter" label="Programmes for" any="Everyone" options={tagsOf("group")} value={view.group} onChange={(group) => updateView({ group })} />
+          <Pick id="city-filter" label="Location" any="Anywhere" options={[...places]} value={view.city} onChange={(city) => updateView({ city })} />
         </div>
         </div>
         <div className="filter-section">
@@ -742,32 +731,57 @@ function More({ left, onMore }) {
 }
 
 /**
- * A menu of tags (Area, or Firm type), each with how many listings have it.
- * Only tags on today's list are offered, plus the chosen one if it's gone.
+ * A menu you can pick several from: each one picked goes under it, to take
+ * off again. `options`: [[name, how many]], in the order they're kept in.
  */
-function TagSelect({ id, label, any, groups, counts, value, onChange }) {
-  const offered = groups.map((g) => ({ ...g, tags: g.tags.filter((t) => counts.has(t.tag) || t.tag === value) })).filter((g) => g.tags.length > 0);
-  if (offered.length === 0) return null;
-  const options = (g) =>
-    g.tags.map((t) => (
-      <option key={t.tag} value={t.tag}>
-        {t.tag} ({counts.get(t.tag) ?? 0})
-      </option>
-    ));
+function Pick({ id, label, any, options, value, onChange }) {
+  const menu = useRef(null);
+  const on = picked(value);
+  const offered = options.filter(([name, n]) => n > 0 || on.includes(name));
+  if (!offered.length) return null;
+  const set = (names) => onChange([...options.map(([name]) => name), ...on].filter((name, i, all) => names.includes(name) && all.indexOf(name) === i).join(","));
   return (
-    <label htmlFor={id}>
-      {label}{" "}
-      <select id={id} value={value} onChange={(e) => onChange(e.target.value)}>
-        <option value="">{any}</option>
-        {offered.length === 1
-          ? options(offered[0])
-          : offered.map((g) => (
-              <optgroup key={g.id} label={g.id === "group" ? "Programmes for" : g.label}>
-                {options(g)}
-              </optgroup>
+    <div className="pick">
+      <label htmlFor={id}>
+        {label}{" "}
+        <select
+          id={id}
+          ref={menu}
+          value=""
+          onChange={(e) => {
+            set([...on, e.target.value]);
+            e.target.value = "";
+          }}
+        >
+          <option value="">{on.length ? "Add another" : any}</option>
+          {offered
+            .filter(([name]) => !on.includes(name))
+            .map(([name, n]) => (
+              <option key={name} value={name}>
+                {name} ({n})
+              </option>
             ))}
-      </select>
-    </label>
+        </select>
+      </label>
+      {on.length > 0 && (
+        <ul className="picked" aria-label={`${label}: picked`}>
+          {on.map((name) => (
+            <li key={name}>
+              <button
+                type="button"
+                aria-label={`Remove ${name}`}
+                onClick={() => {
+                  set(on.filter((other) => other !== name));
+                  menu.current?.focus();
+                }}
+              >
+                {name}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }
 
