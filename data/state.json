@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2027-01-01T05:53:31.536Z",
+  "updatedAt": "2027-01-02T05:53:28.803Z",
   "trackerIssue": null,
   "siteImported": true,
-  "lastDailyRun": "2027-01-01",
+  "lastDailyRun": "2027-01-02",
   "widened": [
     "efinancialcareers",
     "efinancialcareers/sectors",
@@ -888,10 +888,6 @@
       "label": "Centrica — Procurement Summer Intern"
     },
     {
-      "id": "efinancialcareers:39g96KGUTGN3pCCe",
-      "label": "Man Group — 2027 Systematic Quant Researcher Internship (6-Month Off-Cycle)"
-    },
-    {
       "id": "efinancialcareers:3xncwXT3oK7kAm20",
       "label": "Groupe BPCE — Intern - SPG Sales"
     },
@@ -1040,6 +1036,10 @@
       "label": "Credit Agricole CIB — 12 Month Internship - Leveraged Finance H/F"
     },
     {
+      "id": "efinancialcareers:GolSVfSbjuZ1NkbM",
+      "label": "Goldman Sachs — 2027 | EMEA | London | Asset Management, Infrastructure Private Equity | Seasonal/Off-Cycle"
+    },
+    {
       "id": "efinancialcareers:guzj0OVUw2iO2oXY",
       "label": "Burns & McDonnell — Civil Engineering Intern, Summer 2027 - Transmission & Distribution (Glasgow, UK)"
     },
@@ -1096,6 +1096,10 @@
       "label": "Ryan — Summer 2027 Intern, Property Tax"
     },
     {
+      "id": "efinancialcareers:iuTQaKyzu9UugwSX",
+      "label": "PJT Partners — PJT 2027 Spring Insight Programme (London)"
+    },
+    {
       "id": "efinancialcareers:j5B7fMJTgGRlrey7",
       "label": "Financial Conduct Authority — 2027 Regulatory Summer Internship - London"
     },
@@ -1134,6 +1138,10 @@
     {
       "id": "efinancialcareers:LUuWOLRyPaoRlrov",
       "label": "Credit Agricole CIB — 12 Month Internship - Support Function Accountant H/F"
+    },
+    {
+      "id": "efinancialcareers:lyQqnsAoLRMTubBX",
+      "label": "Hudson River Trading — Algorithm Development (Quant Research & Trading) Internship - Summer 2027"
     },
     {
       "id": "efinancialcareers:m8l1OBjOdGg5hG1x",
@@ -1242,6 +1250,10 @@
     {
       "id": "efinancialcareers:um4KuMqmOquCDmW9",
       "label": "Balyasny Asset Management — Software Engineering (Summer Internship)"
+    },
+    {
+      "id": "efinancialcareers:UOf6cZDklTX8a2oR",
+      "label": "Goldman Sachs — 2027 | EMEA | London | Asset Management, Private Investing, Private Equity| Seasonal/Off-Cycle"
     },
     {
       "id": "efinancialcareers:uszf8gu9BWn92BhM",
@@ -1696,10 +1708,6 @@
       "label": "KBRA UK — 2027 Intern - CMBS (London)"
     },
     {
-      "id": "firm-boards:greenhouse-mangroup-5082551101",
-      "label": "Man Group — 2027 Systematic Quant Researcher Internship (6-Month Off-Cycle)"
-    },
-    {
       "id": "firm-boards:greenhouse-mavensecuritiesholdingltd-7806970",
       "label": "Maven Securities — London Trader Summer Internship 2027"
     },
@@ -2136,10 +2144,6 @@
       "label": "Cummins — Placement Student - EBU Product Engineering"
     },
     {
-      "id": "firm-boards:oracle-fa-espx-saasfaprod1-2442367",
-      "label": "Cummins — Placement Student-Quality New Product Introduction"
-    },
-    {
       "id": "firm-boards:oracle-fa-espx-saasfaprod1-2442454",
       "label": "Cummins — Placement Student- Finance, Costing and Inventory"
     },
@@ -2362,10 +2366,6 @@
     {
       "id": "firm-boards:workable-fuseenergy-AECD816804",
       "label": "Fuse Energy — Operations Intern"
-    },
-    {
-      "id": "firm-boards:workable-holiday-extras-229405F2FA",
-      "label": "Holiday Extras — Software Engineer Industrial Placement 2027"
     },
     {
       "id": "firm-boards:workable-winthrop-technologies-AF785F4768",
@@ -4352,14 +4352,6 @@
       "label": "Amey — Industry Placement - Geotechnical Engineering"
     },
     {
-      "id": "targetjobs:job-260721",
-      "label": "Pirelli — Software Development Assistant (Undergraduate Placement)"
-    },
-    {
-      "id": "targetjobs:job-260847",
-      "label": "Credit Agricole CIB — Industrial Placement Programme 2027 - Global Markets Division"
-    },
-    {
       "id": "targetjobs:job-260891",
       "label": "Moog — Design Engineering Internship"
     },
@@ -4476,10 +4468,6 @@
       "label": "Cummins — Placement Student -Finance: Warehousing & Transportation"
     },
     {
-      "id": "targetjobs:job-262191",
-      "label": "OCIMF — International Publication Review Intern / Maritime Publications Intern - International Safety Guide for Oil Tankers and Terminals, 6th Edition (ISGOTT6)"
-    },
-    {
       "id": "targetjobs:job-262405",
       "label": "Financial Conduct Authority — 2027 Data, Digital & Technology, Data Science Summer Internship"
     },
@@ -4538,10 +4526,6 @@
     {
       "id": "targetjobs:job-262731",
       "label": "Cummins — Placement Student - EBU Product Engineering"
-    },
-    {
-      "id": "targetjobs:job-262733",
-      "label": "Cummins — Placement Student-Quality New Product Introduction"
     },
     {
       "id": "targetjobs:job-262765",
@@ -5160,16 +5144,8 @@
       "label": "Takeda — Regulatory Affairs Assistant - Placement Programme"
     },
     {
-      "id": "targetjobs:job-266493",
-      "label": "Uniper — Engineering Undergraduate - Project Development"
-    },
-    {
       "id": "targetjobs:job-266497",
       "label": "SOCOTEC UK & Ireland — Part Time AI Internship"
-    },
-    {
-      "id": "targetjobs:job-266503",
-      "label": "Uniper — Asset Incomes Industrial Placement"
     },
     {
       "id": "targetjobs:job-266505",
@@ -7216,10 +7192,6 @@
       "label": "Petroineos — 2027 Engineering Intern Scheme"
     },
     {
-      "id": "trackr:h8f69ersb1",
-      "label": "Holiday Extras — Software Engineer Industrial Placement 2027"
-    },
-    {
       "id": "trackr:h9i218fwpq",
       "label": "Oxford Instruments — Finance Placement Student"
     },
@@ -8812,10 +8784,6 @@
       "label": "Onestream — Summer Intern"
     },
     {
-      "id": "trackr:r40wlxatr8",
-      "label": "Capital D — Growth Private Equity Internship - January 2027"
-    },
-    {
       "id": "trackr:r41wyhdxz6",
       "label": "Wood — 2027 Intern Engineer"
     },
@@ -8930,6 +8898,10 @@
     {
       "id": "trackr:rpwfds4klk",
       "label": "Safran — Industrial Placement 2027 - Digital Technology Infrastructure"
+    },
+    {
+      "id": "trackr:rtnw0s9dsh",
+      "label": "Stantec — Industrial Placement Civil Engineer - Water - Belfast (Autumn 2027 start)"
     },
     {
       "id": "trackr:rtt79rsij9",
@@ -9878,10 +9850,6 @@
     {
       "id": "trackr:xcn66er9k5",
       "label": "BASF — 2027 Engineering Intern Scheme"
-    },
-    {
-      "id": "trackr:xczlayl3yv",
-      "label": "Müller — Engineering Intern"
     },
     {
       "id": "trackr:xdhej7ki0q",
@@ -11009,11 +10977,6 @@
       "quote": "In France, we are awarded the HappyTrainees label every year, which measures the recommendation rate given by our interns and apprentices.",
       "v": 3
     },
-    "trackr:h8f69ersb1": {
-      "at": "2026-12-12",
-      "first": null,
-      "v": 2
-    },
     "trackr:hca6kkbr24": {
       "at": "2026-12-27",
       "first": false,
@@ -11493,11 +11456,6 @@
       "at": "2026-12-04",
       "first": null
     },
-    "trackr:r40wlxatr8": {
-      "at": "2026-12-30",
-      "first": null,
-      "v": 3
-    },
     "trackr:r7hkz888wq": {
       "at": "2026-12-22",
       "first": null,
@@ -11778,11 +11736,6 @@
       "at": "2026-12-12",
       "first": null,
       "v": 2
-    },
-    "trackr:xczlayl3yv": {
-      "at": "2026-12-28",
-      "first": null,
-      "v": 3
     },
     "trackr:xetcazb7wg": {
       "at": "2026-12-23",
